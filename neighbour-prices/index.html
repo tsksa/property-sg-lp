@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>What Did Your Neighbour's Flat Sell For? | PropertySG</title>
-<meta name="description" content="Enter your postal code and see the actual HDB resale prices in your block and street — official transaction data, updated monthly. Free, no sign-up.">
+<title>HDB Resale Prices by Block and Street | PropertySG</title>
+<meta name="description" content="Check HDB resale prices by block and street or postal code. See registered sale prices, floor areas and dates from data.gov.sg. Free, no sign-up.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/neighbour-prices/">
@@ -12,15 +12,15 @@
 <link rel="alternate" hreflang="x-default" href="https://joetay.com/neighbour-prices/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
-<meta property="og:title" content="What Did Your Neighbour's Flat Sell For?">
-<meta property="og:description" content="See the actual HDB resale prices in your block — official data, updated monthly. Enter your postal code.">
+<meta property="og:title" content="HDB Resale Prices by Block and Street">
+<meta property="og:description" content="Search by block and street or postal code. See HDB sale prices, floor areas and transaction dates.">
 <meta property="og:url" content="https://joetay.com/neighbour-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What Did Your Neighbour's Flat Sell For?">
+<meta name="twitter:title" content="HDB Resale Prices by Block and Street">
 <meta name="twitter:description" content="Actual HDB resale prices in your block — official data, updated monthly.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
@@ -29,7 +29,7 @@
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
- "name": "What Did Your Neighbour's Flat Sell For?",
+ "name": "HDB Resale Prices by Block and Street",
  "url": "https://joetay.com/neighbour-prices/",
  "applicationCategory": "RealEstateApplication",
  "operatingSystem": "Web",
@@ -98,6 +98,15 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);fon
 
 .np-card{background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px -24px rgba(11,30,63,0.18),0 3px 10px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);max-width:560px}
 .np-card label{display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:0.2px}
+#block-search{scroll-margin-top:100px;border-bottom:1px solid #94a3b8;margin-bottom:20px;padding-bottom:20px}
+#block-search .np-row input{min-width:0;width:100%;letter-spacing:normal}
+#block-search .np-row label{flex:1 1 210px;margin:0}
+#block-search .np-row label:first-child{flex:1 1 90px}
+#block-search input{margin-top:6px}
+#block-search button{background:#047857;min-height:44px}
+#block-search button:hover{background:#065f46}
+#block-search .np-hint{color:inherit}
+html.jt-theme-dark #block-search label{color:#e8ecf3}
 .np-row{display:flex;gap:10px;flex-wrap:wrap}
 .np-row input{flex:1 1 200px;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1.05rem;font-family:inherit;color:var(--navy);letter-spacing:1px;transition:border-color .2s}
 .np-row input:focus{border-color:var(--emerald)}
@@ -218,11 +227,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <span class="np-eyebrow">Free · Official HDB data · No sign-up</span>
   <h1>What did your neighbour's flat sell for?</h1>
-  <p class="np-lede">Enter your postal code and see the actual resale transactions in your block and street — real prices, real dates, straight from HDB's official records.</p>
+  <p class="np-lede">Search by block and street or postal code to see HDB resale transactions — real prices, real dates, straight from HDB's official records.</p>
   <p class="np-source">Source: <strong>HDB Resale Flat Prices</strong> via data.gov.sg · updated monthly · or browse <a href="/hdb-prices/">town-level medians &amp; trends</a></p>
   <div class="np-card">
+    <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off">
+      <div class="np-row">
+        <label for="npBlock">Block number<input id="npBlock" type="text" maxlength="6" required placeholder="640"></label>
+        <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Rowell Road"></label>
+        <button type="submit" id="npManualGo">Find HDB sales</button>
+      </div>
+      <p class="np-hint">Use the street name only. Leave out your unit number.</p>
+    </form>
     <form id="npForm" novalidate>
-      <label for="npPostal">Your postal code</label>
+      <label for="npPostal">Or enter your postal code</label>
       <div class="np-row">
         <input id="npPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 560123" autocomplete="postal-code" required>
         <button type="submit" id="npGo">Show sold prices</button>
@@ -463,6 +480,10 @@ import { fetchSales } from '/assets/block-sales-data.mjs';
 
 
 var form = document.getElementById('npForm');
+var manual = document.getElementById('block-search');
+var blockInput = document.getElementById('npBlock');
+var streetInput = document.getElementById('npStreet');
+var manualButton = document.getElementById('npManualGo');
 var postalInput = document.getElementById('npPostal');
 var goBtn = document.getElementById('npGo');
 var addrBox = document.getElementById('npAddr');
@@ -487,7 +508,8 @@ function clearError(){
   errBox.classList.remove('show');
 }
 function setBusy(busy){
-  goBtn.disabled = busy;
+  goBtn.disabled = manualButton.disabled = busy;
+  postalInput.readOnly = blockInput.readOnly = streetInput.readOnly = busy;
   loading.classList.toggle('show', busy);
 }
 
@@ -644,9 +666,10 @@ function render(addr, sales, code){
   // Reveal the price-alert subscribe card with this lookup's context.
   var srcRec = (blockRecs[0] || streetRecs[0] || {});
   var alertHost = document.getElementById('npAlert');
-  if (alertHost && window.jtBlockAlert) {
+  if (alertHost) alertHost.hidden = true;
+  if (code && alertHost && window.jtBlockAlert) {
     window.jtBlockAlert.mount(alertHost, {
-      postal_code: postalInput.value, block: addr.block, street_name: addr.road, town: srcRec.town || '',
+      postal_code: code, block: addr.block, street_name: addr.road, town: srcRec.town || '',
     }, { source: 'neighbour-prices' });
   }
   resultsHead.focus({preventScroll: true});
@@ -654,43 +677,62 @@ function render(addr, sales, code){
 }
 
 
-form.addEventListener('submit', function(e){
+function startSearch(e){
   e.preventDefault();
+  if(goBtn.disabled) return;
   clearError();
   addrBox.classList.remove('show');
   results.classList.remove('show');
-
-  var code = postalInput.value.replace(/\D/g, '');
-  postalInput.value = code;
-  if(code.length !== 6){
+  var byBlock = e.currentTarget === manual;
+  var code = byBlock ? '' : postalInput.value.replace(/\D/g, '');
+  var block = blockInput.value.trim().toUpperCase();
+  var road = streetInput.value.trim().replace(/\s+/g,' ').toUpperCase();
+  if(byBlock && !/^\d{1,4}[A-Z]?$/.test(block)){
+    setError('Enter a block number, for example 640 or 123A.');
+    blockInput.focus();
+    return;
+  }
+  if(byBlock && (!/^[A-Z][A-Z0-9 .’'-]{1,63}$/.test(road) || /\d{6}/.test(road))){
+    setError('Enter the street name only, for example Rowell Road.');
+    streetInput.focus();
+    return;
+  }
+  if(!byBlock && code.length !== 6){
     setError('Please enter a valid 6-digit Singapore postal code.');
     postalInput.focus();
     return;
   }
-
   setBusy(true);
   var addr;
-  lookupAddress(code)
-    .then(function(a){
-      if(!a) throw {user: 'That postal code was not found. Double-check it — or WhatsApp me and I’ll pull the numbers for you.'};
+  var search = byBlock ? Promise.resolve({block:block, road:road, building:''}) : lookupAddress(code);
+  return search.then(function(a){
+      if(!a) throw {user:'Postal code not found. Try the block number and street above.'};
       addr = a;
       addrBox.textContent = '';
       var lbl = document.createElement('strong');
-      lbl.textContent = 'Found your block';
+      lbl.textContent = byBlock ? 'Searching for' : 'Found your block';
       addrBox.appendChild(lbl);
       addrBox.appendChild(document.createTextNode('Blk ' + addr.block + ' ' + addr.road + (addr.building && addr.building !== 'NIL' ? ' · ' + addr.building : '')));
-      addrBox.classList.add('show');
+      if(!byBlock) addrBox.classList.add('show');
 
       return fetchSales(addr, fetchJSON);
     })
     .then(function(sales){
-      try{ if(typeof gtag === 'function') gtag('event', 'neighbour_prices_search', {found: validSalesRecords(sales.block).length > 0}); }catch(_e){}
+      if(byBlock && !validSalesRecords(sales.block).length && !validSalesRecords(sales.street).length){
+        throw {user:'No matching sales found. Check the spelling or try the HDB street abbreviation.'};
+      }
+      try{ if(typeof gtag === 'function') gtag('event', 'neighbour_prices_search', {lookup_method:byBlock?'block':'postal', found: validSalesRecords(sales.block).length > 0}); }catch(_e){}
       setBusy(false);
       render(addr, sales, code);
     })
     .catch(function(err){
       setBusy(false);
       if(err && err.user){ setError(err.user); return; }
+      if(!byBlock && !addr){
+        setError('Postal lookup is unavailable. Enter your block number and street above.');
+        blockInput.focus();
+        return;
+      }
       var timeout = err.name === 'TimeoutError' || err.name === 'AbortError' || err.message === 'timeout';
       setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
       var town = document.createElement('a'), wa = document.createElement('a');
@@ -698,7 +740,9 @@ form.addEventListener('submit', function(e){
       wa.href = 'https://wa.me/6581881488'; wa.textContent = 'WhatsApp Joe';
       errBox.append(town, ' or ', wa, '.');
     });
-});
+}
+form.addEventListener('submit', startSearch);
+manual.addEventListener('submit', startSearch);
 
 })();
 </script>

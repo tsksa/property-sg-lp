@@ -187,7 +187,7 @@ class RenderNode {
 }
 function descend(node) { return node.children.flatMap((n) => n instanceof RenderNode ? [n, ...descend(n)] : []); }
 
-function renderHarness() {
+function renderHarness(salesLookup = fetchSales) {
   const nodes = new Map();
   const link = Object.assign(new RenderNode('a'), {className:'np-val'});
   const results = new RenderNode(); results.append(link); nodes.set('results', results);
@@ -201,10 +201,10 @@ function renderHarness() {
   const imports = /^import[\s\S]*?from ['"][^'"]+['"];\s*/gm;
   const widget = { ...context };
   vm.runInNewContext(read('assets/block-estimate.js').replace(imports, '') + '\nglobalThis.renderWidget = renderResult;', widget);
-  const neighbour = { ...context, window:{jtBindWrittenValuation:(...args)=>handoffs.push(args)} };
+  const neighbour = { ...context, fetchSales:salesLookup, window:{jtBindWrittenValuation:(...args)=>handoffs.push(args)} };
   const page = read('neighbour-prices/index.html').match(/<script type="module">([\s\S]*?)<\/script>/)[1];
-  vm.runInNewContext(page.replace(imports, '').replace(/\}\)\(\);\s*$/, 'globalThis.renderNeighbour = render;\n})();'), neighbour);
-  return { nodes, link, handoffs, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
+  vm.runInNewContext(page.replace(imports, '').replace(/\}\)\(\);\s*$/, 'globalThis.runLookup = startSearch; globalThis.renderNeighbour = render;\n})();'), neighbour);
+  return { nodes, link, handoffs, runLookup:neighbour.runLookup, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
 }
 
 test('written valuation receives the rendered result code even when the lookup input has changed', () => {
@@ -375,4 +375,25 @@ test('widget colour tokens meet WCAG AA in both themes', () => {
 test('the cash-proceeds disclosure can collapse after being opened', () => {
   assert.match(read('assets/block-estimate.js'), /panel\.hidden = !open/);
   assert.match(read('assets/block-estimate.css'), /\.jte-proceeds\[hidden\]\{display:none\}/);
+});
+
+test('block search needs no postal API and cannot reuse an earlier postal code', async () => {
+  const requests = [];
+  const h = renderHarness(async addr => {
+    requests.push([addr.block, addr.road]);
+    return {block:[sale('2026-08',500000)],street:[]};
+  });
+  const submit = () => h.runLookup({preventDefault(){},currentTarget:h.nodes.get('block-search')});
+  h.nodes.get('npPostal').value = '012345';
+  h.nodes.get('npBlock').value = '123';
+  h.nodes.get('npStreet').value = 'Test Road #04-23';
+  await submit();
+  assert.equal(requests.length,0);
+  h.nodes.get('npStreet').value = '  Test   Road  ';
+  await submit();
+  assert.deepEqual(requests,[['123','TEST ROAD']]);
+  assert.deepEqual(h.handoffs,[[h.link,'']]);
+  assert.equal(h.nodes.get('npAlert').hidden,true);
+  assert.equal(h.nodes.get('npManualGo').disabled,false);
+  assert.match(h.nodes.get('resultsSub').textContent,/1 valid record/);
 });

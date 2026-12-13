@@ -605,3 +605,16 @@ test('conversion URLs exclude postal, contact and fragment values even on explic
   assert.equal(payload.page_location, 'https://joetay.com/valuation.html');
   assert.equal(payload.page_referrer, 'https://joetay.com/');
 });
+
+test('seller events distinguish entry and conversion page types without address or campaign data', () => {
+  const session = new Map();
+  harness({session,pathname:'/hdb-prices/yishun/',search:'?utm_source=weekly&postal=012345'});
+  const h = harness({session,pathname:'/valuation.html'});
+  for(const event of ['cta_click','contact_click','generate_lead']){
+    h.context.jtTrackConversion(event,{lead_type:'valuation'});
+    const payload = h.events.at(-1)[2];
+    assert.equal(payload.entry_page_type,'hdb_prices');
+    assert.equal(payload.page_type,'valuation');
+    assert.doesNotMatch(JSON.stringify(payload),/weekly|012345|yishun/);
+  }
+});

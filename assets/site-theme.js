@@ -83,7 +83,7 @@
 // Preserve the banner's listeners and original desktop position on rotation.
 (function(){
   function placeConsent(){
-    var card = document.querySelector('#heroCard, .val-card');
+    var card = document.querySelector('#heroCard, .val-card, .np-card');
     var banner = document.querySelector('#cookieBanner, #jtConsentBanner');
     if (!card || !banner || !window.matchMedia) return;
     var anchor = document.createComment('consent');

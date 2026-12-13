@@ -300,7 +300,8 @@ function mount(root) {
       const reason = timeout ? 'timeout' : err.message === 'address' ? 'address_unavailable' : 'sales_unavailable';
       track('estimate_error', { reason, context: root.dataset.context || '' });
       setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
-      error.append(el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
+      error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ',
+        el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
         el('a', {href:'https://wa.me/6581881488', text:'WhatsApp Joe'}), '.');
     } finally {
       button.disabled = false;
