@@ -280,10 +280,13 @@ footer > span a{text-decoration:underline;text-underline-offset:0.18em}
   .val-chips{gap:8px}
   .val-chip{white-space:normal}
   .val-nav{flex-wrap:wrap}
+  .val-nav button{white-space:normal;padding-inline:12px}
   .val-next,.val-submit{flex:1 1 100%}
   .val-review-row{display:block}
   .val-review-row strong{display:block;text-align:left;margin-top:2px}
 }
+/* Keep the right edge free for the collapsed reCAPTCHA badge. */
+@media(max-width:900px){.val-nav{margin-right:44px}}
 @media(max-width:380px){
   .topbar{padding-left:14px;padding-right:14px}
   main{padding-left:16px;padding-right:16px}

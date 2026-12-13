@@ -177,9 +177,11 @@
     var payload = clean(Object.assign({
       source_site: 'joetay.com',
       page_path: location.pathname,
-      page_type: pageType(location.pathname),
-      page_location: location.href
-    }, params || {}));
+      page_type: pageType(location.pathname)
+    }, params || {}, {
+      page_location: location.href.split(/[?#]/)[0],
+      page_referrer: (document.referrer || '').split(/[?#]/)[0]
+    }));
 
     if(typeof window.gtag === 'function'){
       window.gtag('event', eventName, payload);

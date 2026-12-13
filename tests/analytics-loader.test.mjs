@@ -307,3 +307,17 @@ test('HDB seller inline bootstrap drops early CTA events before the deferred loa
   const returning = harness({ consent: 'accepted', beforeLoader: `${stub};gtag('event', 'accepted_conversion');` });
   assert.equal(returning.queuedGoogleCalls().filter(call => call[1] === 'accepted_conversion').length, 1);
 });
+
+test('only consenting visits report bounded CSP categories once, without URLs', () => {
+  const h = harness();
+  const violation = { disposition: 'report', effectiveDirective: 'connect-src', blockedURI: 'https://example.org/?postal=123456' };
+  const events = () => h.queuedGoogleCalls().filter(call => call[1] === 'csp_violation');
+  h.fireDocument('securitypolicyviolation', violation);
+  assert.equal(events().length, 0);
+  h.context.jtSetAnalyticsConsent('accepted');
+  h.fireDocument('securitypolicyviolation', violation);
+  h.fireDocument('securitypolicyviolation', violation);
+  h.fireDocument('securitypolicyviolation', {...violation, effectiveDirective:'private'});
+  assert.equal(events().length, 1);
+  assert.deepEqual({...events()[0][2]}, {directive:'connect-src', disposition:'report'});
+});

@@ -596,3 +596,12 @@ test('conversion helpers honor the shared in-memory choice when storage is unava
   assert.equal(h.events.length, 1);
   assert.equal(h.pixels.length, 1);
 });
+
+test('conversion URLs exclude postal, contact and fragment values even on explicit override', () => {
+  const h = harness({ pathname: '/valuation.html', search: '?postal=123456#contact' });
+  h.context.document.referrer = 'https://joetay.com/?name=private';
+  h.context.jtTrackConversion('contact_click', {page_location: h.context.location.href});
+  const payload = h.events[0][2];
+  assert.equal(payload.page_location, 'https://joetay.com/valuation.html');
+  assert.equal(payload.page_referrer, 'https://joetay.com/');
+});

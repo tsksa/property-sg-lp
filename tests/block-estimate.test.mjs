@@ -319,7 +319,7 @@ test('the widget renders API data as text, keeps its figures labelled and tracks
 
 test('the content security policy admits the two data sources the widget calls', () => {
   const toml = read('netlify.toml');
-  const csp = toml.match(/Content-Security-Policy[^=]*=\s*"([^"]+)"/)?.[1] || '';
+  const csp = toml.match(/Content-Security-Policy-Report-Only\s*=\s*"([^"]+)"/)?.[1] || '';
   const connect = csp.match(/connect-src ([^;]+)/)?.[1] || '';
   assert.match(connect, /https:\/\/data\.gov\.sg/);
   assert.match(connect, /https:\/\/www\.onemap\.gov\.sg/);

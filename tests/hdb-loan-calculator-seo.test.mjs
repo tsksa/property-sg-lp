@@ -20,14 +20,7 @@ test('calculator targets HDB loan calculator search intent', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
-  // 19 Oct 2026 report: the generic query "loan calculator" sat at position 11
-  // (211 impressions), with "home loan calculator singapore" at 40. The page
-  // already handles bank loans, so the title and H1 now say so (JOE-345).
-  // 30 Oct 2026 (JOE-470): still 0 clicks at position 10.6. A title that opens
-  // with "HDB" tells most "loan calculator" searchers the page is not for them,
-  // so it now leads with "Home Loan Calculator Singapore", which also contains
-  // the exact phrase "loan calculator singapore", and keeps HDB in view.
-  assert.equal(title, 'Home Loan Calculator Singapore: HDB &amp; Bank | PropertySG');
+  assert.equal(title, 'Singapore Home Loan Calculator: HDB &amp; Bank | PropertySG');
   assert.ok(title.replaceAll('&amp;', '&').length <= 60, `title is ${title.length} characters`);
   assert.ok(description.length <= 155, `description is ${description.length} characters`);
   assert.match(description, /home loan calculator/i);
@@ -76,12 +69,9 @@ test('calculator hands BTO and renovation queries to their own calculators', () 
   assert.ok(questions.includes('Can I use this calculator for a new or resale flat?'));
   assert.match(html, /<a href="\/renovation-loan-calculator\/">renovation loan calculator<\/a> instead\.<\/p>/);
   assert.match(html, /use the <a href="\/bto-calculator\/">BTO calculator<\/a> instead\.<\/p>/);
-  // The other calculators sit in a visible chip row in the hero, not behind a
-  // disclosure, so the hand-off is one click from the top of the page.
-  const hero = html.match(/<section class="calc-hero"[\s\S]*?<\/section>/)[0];
-  const chips = hero.match(/<p class="calc-tools">[\s\S]*?<\/p>/)?.[0];
-  assert.ok(chips, 'missing the other-calculators chip row');
-  assert.ok(hero.indexOf(chips) < (hero.indexOf('<details') === -1 ? Infinity : hero.indexOf('<details')), 'chip row must sit outside the disclosure');
+  const chips = html.match(/<p class="calc-tools">[\s\S]*?<\/p>/)?.[0];
+  assert.ok(chips && html.indexOf(chips) > html.indexOf('id="affordabilityResults"'));
+  assert.ok(chips.includes('href="/sell/guide/"'));
   for (const href of ['/bto-calculator/', '/renovation-loan-calculator/', '/stamp-duty-calculator/']) {
     assert.ok(chips.includes(`href="${href}"`), `chip row is missing ${href}`);
   }
@@ -146,7 +136,7 @@ test('glossary stamp duty entries link the stamp duty calculator by name', () =>
 
 test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => {
   const html = read('calculator/index.html');
-  const decoded = 'Home Loan Calculator Singapore: HDB & Bank | PropertySG';
+  const decoded = 'Singapore Home Loan Calculator: HDB & Bank | PropertySG';
   for (const pattern of [
     /<meta property="og:title" content="([^"]+)">/,
     /<meta name="twitter:title" content="([^"]+)">/,

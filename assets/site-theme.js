@@ -79,3 +79,23 @@
     setupControls();
   }
 })();
+
+// Preserve the banner's listeners and original desktop position on rotation.
+(function(){
+  function placeConsent(){
+    var card = document.querySelector('#heroCard, .val-card');
+    var banner = document.querySelector('#cookieBanner, #jtConsentBanner');
+    if (!card || !banner || !window.matchMedia) return;
+    var anchor = document.createComment('consent');
+    banner.before(anchor);
+    var mobile = window.matchMedia('(max-width:768px)');
+    function place(){
+      if (mobile.matches) card.appendChild(banner);
+      else anchor.after(banner);
+    }
+    place();
+    if (mobile.addEventListener) mobile.addEventListener('change', place);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', placeConsent);
+  else placeConsent();
+})();

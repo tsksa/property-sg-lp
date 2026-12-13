@@ -10,6 +10,7 @@
 // window/anchoring rules (scripts/lib/estate-windows.mjs), same visible-FAQ
 // contract — so the two clusters stay maintainable as one pattern.
 
+import { projectComparison } from './lib/local-comparisons.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { siteFooterHtml } from './lib/site-footer.mjs';
@@ -314,7 +315,7 @@ for (const [d, cur] of live) {
   });
 
   const projectSection = projectList.length ? `
-  <h2 id="district-projects">District ${dn} condo prices by project</h2>
+  <h2 id="district-projects">District ${dn} condo prices by project</h2>${projectComparison(dn, monthLabel(generatedAt), projectList)}
   <p class="src" style="margin-bottom:12px">Projects with at least ${minSales} resale caveats in the 12 months to ${generatedAt}, most sales first. Project and street names as URA records them.</p>
   ${projectTable(projectList.slice(0, PROJECT_TABLE_TOP))}${projectList.length > PROJECT_TABLE_TOP ? `
   <details class="more"><summary>Show ${projectList.length - PROJECT_TABLE_TOP} more projects</summary>

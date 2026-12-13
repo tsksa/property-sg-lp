@@ -275,12 +275,12 @@ export const HUB = {
   steps: [
     {
       title: 'Know what your home is worth',
-      intro: 'Price decides how long a sale takes and how much you keep. Start with registered sales, not asking prices.',
+      intro: 'Start with registered sales for similar homes. An agent can estimate a selling range. For HDB flats, the buyer requests the official value after getting the Option to Purchase.',
       links: [
         ['/neighbour-prices/', 'Your block’s sold prices', 'Every registered HDB resale in your block and street, by postal code.'],
         ['/hdb-prices/', 'HDB resale prices by town', 'Median price by flat type for all 26 towns, updated monthly.'],
         ['/condo-prices/', 'Condo prices by district', 'Resale prices per square foot from URA caveats.'],
-        ['/insights/hdb-valuation-explained.html', 'HDB valuation explained', 'When HDB values a flat, who pays, and what Cash Over Valuation means.'],
+        ['/insights/hdb-valuation-explained.html#hdb-valuation-fee', 'HDB valuation request and fee', 'The buyer pays HDB $120 including GST. See when to apply and how cash over valuation works.'],
       ],
     },
     {

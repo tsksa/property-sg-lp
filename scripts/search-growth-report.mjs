@@ -1903,6 +1903,23 @@ export function renderMarkdown(report) {
   } else {
     lines.push('**No non-branded query/page rows were returned for this window. This does not prove the site had no search visibility; Search Console omits some queries.**', '');
   }
+  const tracked = (report.visibilityWatchlist || [])
+    .filter(row => row.impressions >= 10 && row.position > 0 && row.position <= 20);
+  const nearTop10 = tracked.filter(row => row.position > 10)
+    .sort((a, b) => b.impressions - a.impressions || a.position - b.position || compareText(a.query, b.query));
+  lines.push(
+    '## Singapore top-10 watchlist',
+    '',
+    `Non-brand query/page pairs with at least 10 impressions and average position 1–10: ${tracked.length - nearTop10.length}. Above 10 through 20: ${nearTop10.length}. These are period averages.`,
+    '',
+  );
+  if (nearTop10.length) lines.push(
+    '| Query | Page | Impressions | Clicks | Avg position |',
+    '|---|---|---:|---:|---:|',
+    ...nearTop10.slice(0, 100).map(row =>
+      `| ${escapeMarkdownCell(row.query)} | ${escapeMarkdownCell(row.page)} | ${formatInteger(row.impressions)} | ${formatInteger(row.clicks)} | ${formatPosition(row.position)} |`),
+    '',
+  );
   const nearTop20 = (report.visibilityWatchlist || [])
     .filter((row) => row.nearTop20)
     .sort((left, right) => left.position - right.position || right.impressions - left.impressions || compareText(left.query, right.query));
@@ -1954,10 +1971,10 @@ export function renderMarkdown(report) {
   const landingPages = report.ga4.landingPages || [];
   if (landingPages.length) {
     lines.push(
-      '| Landing page | Current sessions | Prior sessions | Current engaged sessions | Current lead submissions | Prior lead submissions | Current contact intent |',
-      '|---|---:|---:|---:|---:|---:|---:|',
+      '| Landing page | Current sessions | Prior sessions | Current engaged sessions | Current lead submissions | Prior lead submissions | Current seller/owner events | Prior seller/owner events | Current contact intent |',
+      '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
       ...landingPages.slice(0, 100).map((row) =>
-        `| ${escapeMarkdownCell(row.normalizedPath)} | ${formatInteger(row.current.organicSessions)} | ${formatInteger(row.prior.organicSessions)} | ${formatInteger(row.current.engagedSessions)} | ${formatInteger(row.current.totalLeads)} | ${formatInteger(row.prior.totalLeads)} | ${formatInteger(row.current.contactIntent.total)} |`),
+        `| ${escapeMarkdownCell(row.normalizedPath)} | ${formatInteger(row.current.organicSessions)} | ${formatInteger(row.prior.organicSessions)} | ${formatInteger(row.current.engagedSessions)} | ${formatInteger(row.current.totalLeads)} | ${formatInteger(row.prior.totalLeads)} | ${formatInteger(row.current.sellerOwnerLeads)} | ${formatInteger(row.prior.sellerOwnerLeads)} | ${formatInteger(row.current.contactIntent.total)} |`),
       '',
       'Lead submissions and contact clicks are event counts, not verified qualified customers. Full current/prior metrics and lead-type breakdowns are in JSON ga4.landingPages. GA4 Organic Search is not restricted to Singapore; do not equate these sessions with Singapore Search Console clicks.',
       '',
@@ -2007,12 +2024,12 @@ export function renderMarkdown(report) {
     lines.push('No unmatched normalized GA4 landing pages.', '');
   } else {
     lines.push(
-      '| Normalized path | Current sessions | Prior sessions | Current leads | Prior leads | Current contact intent | Prior contact intent |',
-      '|---|---:|---:|---:|---:|---:|---:|',
+      '| Normalized path | Current sessions | Prior sessions | Current leads | Prior leads | Current seller/owner events | Prior seller/owner events | Current contact intent | Prior contact intent |',
+      '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     );
     for (const row of report.ga4.unmatchedLandingPages) {
       lines.push(
-        `| ${escapeMarkdownCell(row.normalizedPath)} | ${formatInteger(row.current.organicSessions)} | ${formatInteger(row.prior.organicSessions)} | ${formatInteger(row.current.totalLeads)} | ${formatInteger(row.prior.totalLeads)} | ${formatInteger(row.current.contactIntent.total)} | ${formatInteger(row.prior.contactIntent.total)} |`,
+        `| ${escapeMarkdownCell(row.normalizedPath)} | ${formatInteger(row.current.organicSessions)} | ${formatInteger(row.prior.organicSessions)} | ${formatInteger(row.current.totalLeads)} | ${formatInteger(row.prior.totalLeads)} | ${formatInteger(row.current.sellerOwnerLeads)} | ${formatInteger(row.prior.sellerOwnerLeads)} | ${formatInteger(row.current.contactIntent.total)} | ${formatInteger(row.prior.contactIntent.total)} |`,
       );
     }
     lines.push('');
