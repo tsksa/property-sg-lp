@@ -852,7 +852,11 @@ document.getElementById('valEstimate')?.addEventListener('jte:valuation',e=>{
 const detectPostalAddress = debounce(async code=>{
   if(!/^\d{6}$/.test(code)) return;
   try {
-    const res = await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=N&getAddrDetails=Y&pageNum=1`);
+    const res = await fetch('/api/postal-address', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+    });
+    if (!res.ok) throw Error('Address lookup unavailable');
     const data = await res.json();
     if(postalEl.value.trim() !== code) return;
     if(data.results && data.results.length > 0){
@@ -875,7 +879,9 @@ const detectPostalAddress = debounce(async code=>{
     }
   } catch(err){
     if(postalEl.value.trim() !== code) return;
-    addrBox.style.display='none';
+    addrBox.className = 'val-address-detected val-address-error';
+    addrBox.textContent = 'Address lookup is unavailable. You can still continue and Joe will confirm the address.';
+    addrBox.style.display = 'block';
     detectedAddress='';
   }
 }, 400);

@@ -63,7 +63,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="preconnect" href="https://data.gov.sg">
-<link rel="preconnect" href="https://www.onemap.gov.sg">
+
 
 
 
@@ -461,7 +461,6 @@ import { fetchSales } from '/assets/block-sales-data.mjs';
 (function(){
 'use strict';
 
-var ONEMAP_API = 'https://www.onemap.gov.sg/api/common/elastic/search';
 
 var form = document.getElementById('npForm');
 var postalInput = document.getElementById('npPostal');
@@ -503,8 +502,13 @@ function fetchJSON(url, timeoutMs){
 }
 
 function lookupAddress(code){
-  var url = ONEMAP_API + '?searchVal=' + encodeURIComponent(code) + '&returnGeom=N&getAddrDetails=Y&pageNum=1';
-  return fetchJSON(url).then(function(data){
+  return fetch('/api/postal-address', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+    }).then(function(res){
+    if(!res.ok) throw Error(res.status === 504 ? 'timeout' : 'address');
+    return res.json();
+  }).then(function(data){
     var r = data && data.results && data.results[0];
     if(!r || !r.BLK_NO || !r.ROAD_NAME) return null;
     return { block: String(r.BLK_NO).trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING || '' };
@@ -687,7 +691,12 @@ form.addEventListener('submit', function(e){
     .catch(function(err){
       setBusy(false);
       if(err && err.user){ setError(err.user); return; }
-      setError('The official data service didn’t respond just now. Try again in a minute — or WhatsApp me at +65 8188 1488 and I’ll send you your block’s numbers directly.');
+      var timeout = err.name === 'TimeoutError' || err.name === 'AbortError' || err.message === 'timeout';
+      setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
+      var town = document.createElement('a'), wa = document.createElement('a');
+      town.href = '/hdb-prices/'; town.textContent = 'check prices by town';
+      wa.href = 'https://wa.me/6581881488'; wa.textContent = 'WhatsApp Joe';
+      errBox.append(town, ' or ', wa, '.');
     });
 });
 
