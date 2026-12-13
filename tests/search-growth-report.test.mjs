@@ -1035,7 +1035,12 @@ test('organic landing pages remain visible when no query meets the opportunity t
     siteUrl: 'sc-domain:example.test', ga4PropertyId: '123456789',
     windows: calculateDateWindows(new Date('2026-08-26T02:00:00Z')),
     generatedAt: '2026-08-26T02:00:00Z',
-    currentRows: [row({ query: 'loan | comparison', impressions: 9, clicks: 0, position: 24.1 })],
+    currentRows: [
+      row({ query: 'loan | comparison', impressions: 9, clicks: 0, position: 24.1 }),
+      row({ query: 'seller estimate', impressions: 10, clicks: 0, position: 10 }),
+      row({ query: 'valuation fee', impressions: 10, clicks: 0, position: 10.2 }),
+      row({ query: 'small sample', impressions: 9, clicks: 0, position: 15 }),
+    ],
     priorRows: [], currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
     currentGlobalTotalRows: [], priorGlobalTotalRows: [],
     currentGa4SessionRows: ga4Rows(await ga4Fixture('current-sessions'), ['landingPagePlusQueryString'], ['sessions', 'engagedSessions']),
@@ -1049,6 +1054,8 @@ test('organic landing pages remain visible when no query meets the opportunity t
   assert.ok(report.ga4.landingPages.some(item => item.current.contactIntent.total > 0));
   const markdown = renderMarkdown(report);
   assert.match(markdown, /All organic landing pages, independent of ranking thresholds/);
+  assert.match(markdown, /position 1–10: 1. Above 10 through 20: 1/);
+  assert.match(markdown, /Current seller\/owner events/);
   assert.match(markdown, /loan &#124; comparison/);
   assert.match(markdown, /low-volume/);
   assert.match(markdown, /not restricted to Singapore/);

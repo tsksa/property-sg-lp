@@ -258,7 +258,7 @@ function mount(root) {
   const button = form.querySelector('button[type="submit"]');
   const error = form.querySelector('.jte-error');
   const status = form.querySelector('.jte-status');
-  const setError = (msg) => { error.textContent = msg; error.hidden = !msg; input.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
+  const setError = (msg, invalid = false) => { error.textContent = msg; error.hidden = !msg; input.setAttribute('aria-invalid', invalid ? 'true' : 'false'); };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -269,14 +269,14 @@ function mount(root) {
     previous.hidden = true;
     previous.textContent = '';
     root.classList.remove('has-result');
-    if (!postal) { setError('Enter a 6-digit Singapore postal code.'); input.focus(); return; }
+    if (!postal) { setError('Enter a 6-digit Singapore postal code.', true); input.focus(); return; }
     input.value = postal;
     button.disabled = true;
     status.textContent = 'Looking up official sales…';
     track('estimate_search', { context: root.dataset.context || '' });
     try {
       const addr = await lookupAddress(postal);
-      if (!addr) { setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.'); return; }
+      if (!addr) { setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
       const fetched = await fetchSales(addr, fetchJSON);
       const now = new Date();
       const sales = { ...fetched, block: validSalesRecords(fetched.block, now), street: validSalesRecords(fetched.street, now) };
@@ -293,6 +293,7 @@ function mount(root) {
       heading.focus({ preventScroll: true });
       if (root.dataset.scrollOnResult !== 'false') heading.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     } catch {
+      track('estimate_error', { reason: 'service_unavailable', context: root.dataset.context || '' });
       setError('The official data service did not respond. Try again in a minute, or WhatsApp Joe on +65 8188 1488 for your block’s numbers.');
     } finally {
       button.disabled = false;

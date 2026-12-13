@@ -10,6 +10,7 @@
 //
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
+import { streetComparison } from './lib/local-comparisons.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -374,18 +375,20 @@ for (const town of towns) {
     byStreet.get(r.street_name).push(r);
   }
   const minStreetSales = [...byStreet.values()].filter((tx) => tx.length >= 10).length >= 3 ? 10 : 5;
-  const streetRows = [...byStreet.entries()]
+  const streets = [...byStreet.entries()]
     .filter(([, tx]) => tx.length >= minStreetSales)
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
     .slice(0, 10)
     .map(([street, tx]) => {
       const psf = median(tx.map((r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT)).filter(Number.isFinite));
       const four = tx.filter((r) => r.flat_type === '4 ROOM').map((r) => Number(r.resale_price));
-      return `<tr><td style="text-align:left">${esc(title(street))}</td><td>${tx.length}</td><td>${'$' + Math.round(psf)}</td><td>${four.length >= 5 ? money(median(four)) : '—'}</td></tr>`;
-    })
+      return { street: title(street), n: tx.length, psf, four: four.length >= 5 ? median(four) : null };
+    });
+  const streetRows = streets.map(({ street, n, psf, four }) =>
+    `<tr><td style="text-align:left">${esc(street)}</td><td>${n}</td><td>${'$' + Math.round(psf)}</td><td>${four == null ? '—' : money(four)}</td></tr>`)
     .join('\n      ');
   const streetTable = streetRows ? `
-  <h2>${t} HDB resale prices by street</h2>
+  <h2>${t} HDB resale prices by street</h2>${streetComparison(t, monthLabel(generatedAt), streets)}
   <p class="src">The ${t} streets with the most resale sales in the last 12 months (at least ${minStreetSales} each). Median $psf compares flats of different sizes; the 4-room median is shown where a street had at least five 4-room sales.</p>
   <div class="tbl"><table>
     <thead><tr><th style="text-align:left">Street</th><th>Sales</th><th>Median $psf</th><th>4-room median</th></tr></thead>

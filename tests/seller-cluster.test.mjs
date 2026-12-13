@@ -91,7 +91,9 @@ test('the seller’s guide hub is current and every link on it resolves', () => 
   for (const step of HUB.steps) {
     assert.ok(step.links.length >= 1);
     for (const [href] of step.links) {
-      const file = href.endsWith('/') ? `${href.slice(1)}index.html` : href.slice(1);
+      const [url, anchor] = href.split('#');
+      const file = url.endsWith('/') ? `${url.slice(1)}index.html` : url.slice(1);
+      if (anchor) assert.ok(read(file).includes(`id="${anchor}"`), `missing target for ${href}`);
       assert.ok(fs.existsSync(path.join(ROOT, file)), `hub links to missing page ${href}`);
       assert.ok(html.includes(`<a href="${href}">`), `${href} missing from hub`);
     }

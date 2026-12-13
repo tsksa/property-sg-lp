@@ -123,3 +123,17 @@ test('the reading list names the HDB loan calculator and varies two links by lea
     assert.ok(fs.existsSync(path.join(ROOT, target)), `${target} does not exist`);
   }
 });
+
+test('local comparisons use published medians, escape data and skip thin samples', async () => {
+  const { streetComparison, projectComparison } = await import('../scripts/lib/local-comparisons.mjs');
+  const streets = [{ street: 'Thin', four: null }, { street: 'A & B', four: 510000 }, { street: 'C', four: 521000 }];
+  const text = streetComparison('Yishun', 'Oct 2026', streets);
+  assert.match(text, /A &amp; B/);
+  assert.match(text, /\$11,000/);
+  assert.doesNotMatch(text, /Thin/);
+  assert.equal(streetComparison('Yishun', 'Oct 2026', streets.slice(0, 2)), '');
+  const projects = [{project: 'A', n: 24, psf: 1850, tenure: 'Freehold'}, {project: 'B', n: 10, psf: 1730, tenure: 'Freehold'}];
+  assert.match(projectComparison(19, 'Sep 2026', projects), /\$120 per sq ft/);
+  projects[1].n = 9;
+  assert.equal(projectComparison(19, 'Sep 2026', projects), '');
+});

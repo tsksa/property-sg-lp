@@ -22,7 +22,7 @@ test('the authority page identifies Joe and exposes independently verifiable cre
   assert.match(page, /"@type": "ProfilePage"/);
   assert.match(page, /"name": "Joe Tay"/);
   assert.match(page, /"identifier": "R009618D"/);
-  assert.match(page, /propertyportal\.era\.com\.sg\/agent\/detail\/R009618D/);
+  assert.match(page, /propertyportal\.era\.com\.sg\/agent\/R009618D-joe-tay/);
   assert.match(page, /propertyguru\.com\.sg\/agent\/joe-tay-80979/);
   assert.match(page, /href="https:\/\/eservices\.cea\.gov\.sg\/aceas\/public-register\/"/);
 });

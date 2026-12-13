@@ -72,7 +72,7 @@ test('homepage commission claims match CEA guidance and the article', () => {
 test('commission article connects Joe to independently verifiable profiles', () => {
   const html = read('insights/property-agent-commission-singapore.html');
   for (const url of [
-    'https://propertyportal.era.com.sg/agent/detail/R009618D',
+    'https://propertyportal.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]) {
@@ -84,7 +84,7 @@ test('commission article connects Joe to independently verifiable profiles', () 
     .find((schema) => schema['@type'] === 'Article');
   assert.ok(articleSchema, 'missing Article structured data');
   assert.deepEqual(articleSchema.author.sameAs, [
-    'https://propertyportal.era.com.sg/agent/detail/R009618D',
+    'https://propertyportal.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]);

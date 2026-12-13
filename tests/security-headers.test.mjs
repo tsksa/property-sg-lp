@@ -52,12 +52,8 @@ test('the site-wide header block ships a report-only CSP', () => {
     );
   }
 
-  // Report-only by construction (the enforcing `Content-Security-Policy`
-  // header name is deliberately not used yet — see netlify.toml comment).
-  assert.ok(
-    !/(?<!-Report-Only)\s*Content-Security-Policy\s*=/.test(block.replace(match[0], '')),
-    'an enforcing Content-Security-Policy header would risk breaking the site — ship Report-Only first',
-  );
+  const enforced = block.match(/Content-Security-Policy\s*=\s*"([^"]+)"/g);
+  assert.deepEqual(enforced, [`Content-Security-Policy = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"`]);
 });
 
 test('the CSP does not allow arbitrary third-party script origins', () => {

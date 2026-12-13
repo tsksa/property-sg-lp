@@ -71,3 +71,9 @@ html.jt-theme-dark main a.button-primary:hover{background:#6ee7c1;color:#052e22}
 html.jt-theme-dark main a.button-secondary{color:#fff}
 
 @media(prefers-reduced-motion:reduce){.jt-theme-toggle{transition:none}}
+
+/* Put consent in the reading order on phones, clear of form controls. */
+@media(max-width:768px){
+  #heroCard #cookieBanner,.val-card #jtConsentBanner{position:static;transform:none;width:100%;margin:18px 0 0;text-align:left;box-sizing:border-box}
+  #heroCard #cookieBanner button,.val-card #jtConsentBanner button{min-height:44px;white-space:normal}
+}
