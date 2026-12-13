@@ -841,7 +841,7 @@ document.getElementById('valEstimate')?.addEventListener('jte:valuation',e=>{
   const d=e.detail||{};
   postalEl.value=d.postal||'';
   postalEl.dispatchEvent(new Event('input',{bubbles:true}));
-  const type=document.querySelector(`[name="propType"][value="${d.propType==='HDB'?'HDB':'Condo / Apartment'}"]`);
+  const type=d.propType==='HDB' && document.querySelector('[name="propType"][value="HDB"]');
   if(type){ type.checked=true; type.dispatchEvent(new Event('change',{bubbles:true})); }
   const flat=HDB_TYPE_VALUE[d.flatType]&&document.querySelector(`[name="hdbType"][value="${HDB_TYPE_VALUE[d.flatType]}"]`);
   if(flat) flat.checked=true;

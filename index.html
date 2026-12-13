@@ -983,7 +983,7 @@ body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0
 </style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
-<link rel="preconnect" href="https://www.onemap.gov.sg">
+
 <link rel="preconnect" href="https://data.gov.sg">
 <link rel="stylesheet" href="/assets/block-estimate.css">
 <!-- The alert card is only revealed after a sold-price lookup. -->
@@ -2075,7 +2075,7 @@ document.querySelector('[data-motion-lookup]').addEventListener('click',()=>show
 const HDB_TYPE_OPTION={'2 ROOM':'2-room','3 ROOM':'3-room','4 ROOM':'4-room','5 ROOM':'5-room','EXECUTIVE':'Executive'};
 heroEstimate.addEventListener('jte:valuation',e=>{
   const d=e.detail||{};
-  openValPopup('','',d.propType==='HDB'?'HDB':'Condo',0);
+  openValPopup('','',d.propType==='HDB'?'HDB':'',0);
   valPostalInput.value=d.postal||'';
   valPostalInput.dispatchEvent(new Event('input',{bubbles:true}));
   const hdbType=document.getElementById('valHdbType');
@@ -2165,13 +2165,22 @@ document.getElementById('valPopupClose').addEventListener('click',closeValPopup)
 valPopup.addEventListener('click',e=>{if(e.target===valPopup) closeValPopup();});
 
 function _valDebounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+valPostalInput.addEventListener('input',()=>{
+  valDetectedAddress='';
+  valAddrBox.style.display='none';
+});
 valPostalInput.addEventListener('input',_valDebounce(async()=>{
   const code=valPostalInput.value.replace(/\D/g,'').slice(0,6);
   if(code!==valPostalInput.value) valPostalInput.value=code;
   if(code.length!==6){valAddrBox.style.display='none';valDetectedAddress='';return;}
   try{
-    const res=await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=N&getAddrDetails=Y&pageNum=1`);
+    const res=await fetch('/api/postal-address',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postal:code}),signal:AbortSignal.timeout(15000)
+    });
+    if(!res.ok) throw Error('Address lookup unavailable');
     const data=await res.json();
+    if(valPostalInput.value!==code)return;
     if(data.results&&data.results.length>0){
       const r=data.results[0];
       valDetectedAddress=`${r.BLK_NO?r.BLK_NO+' ':''}${r.ROAD_NAME||''}, Singapore ${r.POSTAL||code}`.trim().replace(/\s+/g,' ');
@@ -2190,7 +2199,13 @@ valPostalInput.addEventListener('input',_valDebounce(async()=>{
       valAddrBox.style.display='block';
       valDetectedAddress='';
     }
-  }catch(err){valAddrBox.style.display='none';valDetectedAddress='';}
+  }catch(err){
+    if(valPostalInput.value!==code)return;
+    valDetectedAddress='';
+    valAddrBox.className='val-popup-addr error';
+    valAddrBox.textContent='Address lookup is unavailable. You can still continue and Joe will confirm the address.';
+    valAddrBox.style.display='block';
+  }
 },400));
 
 valPopupForm.addEventListener('submit',e=>{

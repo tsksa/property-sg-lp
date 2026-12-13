@@ -222,7 +222,7 @@ function renderPrivate(root, { addr, postal }) {
         type: 'button', class: 'jte-primary', text: 'Ask Joe to value it',
         onclick: () => {
           track('estimate_cta', { cta: 'private_valuation' });
-          root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType: '', propType: 'Condo', range: null } }));
+          root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType: '', propType: '', range: null } }));
         },
       }),
       el('a', { class: 'jte-secondary', href: '/condo-prices/', text: 'Condo prices by district' })),

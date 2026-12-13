@@ -202,3 +202,13 @@ test('parallel lookups share renewal, retry expired credentials once and return 
   }
   assert.equal(count,2);
 });
+
+test('all postal lookup clients use the server route, including the homepage popup', () => {
+  for (const path of ['index.html','assets/block-estimate.js','valuation.html','neighbour-prices/index.html']) {
+    const html = read(path);
+    assert.ok(html.includes("fetch('/api/postal-address'"),path);
+    assert.doesNotMatch(html,/api\/common\/elastic|ONEMAP_PASSWORD/);
+  }
+  assert.ok(read('index.html').includes('if(valPostalInput.value!==code)return;'));
+  assert.ok(read('assets/block-estimate.js').includes("propType: '', range: null"));
+});
