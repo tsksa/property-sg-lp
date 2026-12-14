@@ -183,6 +183,12 @@
       page_referrer: (document.referrer || '').split(/[?#]/)[0]
     }));
 
+    // A category links an enquiry to the page where the visit started.
+    // Keep campaign values and raw landing URLs out of event parameters.
+    if(eventName === 'generate_lead' || eventName === 'contact_click' || eventName === 'cta_click'){
+      var entry = window.jtGetLeadAttribution();
+      payload.entry_page_type = pageType(entry.landing_page || location.pathname);
+    }
     if(typeof window.gtag === 'function'){
       window.gtag('event', eventName, payload);
 

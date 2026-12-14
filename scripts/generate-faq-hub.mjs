@@ -200,7 +200,7 @@ ${siteHeaderHtml({ pagePath: '/faq/' })}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">FAQ</span></div>
 <header class="article-header">
 <h1 id="article-title">${esc(FAQ_HEADLINE)}</h1><p class="article-lede">Short answers to the questions owners ask most before they sell or rent out a home. Each answer comes from a longer guide that cites the official HDB, CPF Board, IRAS, URA or CEA page it relies on.</p>
-<div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · District Director, ERA Realty Network · CEA R009618D</div></div></header>
+<div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
 <nav aria-labelledby="faq-topics-title"><p id="faq-topics-title"><strong>Topics</strong></p>
   <ul class="faq-topics">
@@ -220,7 +220,7 @@ ${sections}
 </section></article></main>
 <footer class="blog-footer">
 ${siteFooterHtml()}
-<div class="blog-footer-inner"><p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p><p class="creds">Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p></div>
+<div class="blog-footer-inner"><p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p><p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p></div>
 </footer>
 <script src="/assets/conversion-tracking.js" defer></script>
 ${consentBannerHtml()}

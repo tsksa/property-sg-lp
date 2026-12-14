@@ -938,7 +938,7 @@ function formCard(project) {
     <div class="pf-row"><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Bedroom preference</option><option>1 BR</option><option>2 BR</option><option>3 BR</option><option>4 BR +</option><option>Just exploring</option></select></div>
     <div class="pf-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
     <button type="submit">${button}</button>
-    <p class="pf-micro">CEA R009618D · ERA District Director · No obligation</p>
+    <p class="pf-micro">CEA R009618D · ERA Division Director · No obligation</p>
   </form>
 </div>`;
 }
@@ -1106,7 +1106,7 @@ export function applyDesignPilot(html, project) {
   <div class="project-pilot-brief-inner">
     <p class="project-pilot-eyebrow">Joe’s buyer brief</p>
     <h2 id="buyer-brief-${esc(project.slug)}">Is ${esc(project.name)} right for you?</h2>
-    <p class="project-pilot-byline">Joe Tay · ERA District Director · CEA R009618D</p>
+    <p class="project-pilot-byline">Joe Tay · ERA Division Director · CEA R009618D</p>
     <div class="project-pilot-brief-grid"><div><h3>Who it suits</h3><p>${esc(pilot.fit)}</p></div><div><h3>The trade-off</h3><p>${esc(pilot.tradeoff)}</p></div><div><h3>Before you decide</h3><p>${esc(pilot.beforeDeciding)}</p></div></div>
     <nav class="project-pilot-links" aria-label="Continue exploring ${esc(project.name)}"><a href="#joe-take-${esc(project.slug)}">Read Joe’s full take</a><a href="#alternatives-${esc(project.slug)}">Compare alternatives</a><a href="#projectForm">Use the enquiry form</a></nav>
   </div>

@@ -64,3 +64,14 @@ test('search and AI discovery surfaces publish the authority page, not the legac
   assert.match(homepage, /href="\/about-joe\/">About Joe<\/a>/);
   assert.doesNotMatch(homepage, /href="\/agents\//);
 });
+
+test('Joe’s current ERA title is consistent across the public profiles and metadata', () => {
+  for (const rel of ['about-joe/index.html', 'zh/about-joe/index.html']) {
+    assert.match(read(rel), /"jobTitle":\s*"Division Director"/, rel);
+  }
+  assert.match(read('about-joe/index.html'), /ERA Division Director/);
+  assert.match(read('zh/about-joe/index.html'), /ERA 部门总监/);
+  for (const file of [...publishedHtmlFiles(), ...['humans.txt', 'llms.txt', 'site.webmanifest'].map(f => path.join(ROOT, f))]) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /District Director|区域总监/i, file);
+  }
+});

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,6 +45,8 @@ test('every town page has the seller block under the price card, with a lazily l
     assert.ok(block, `${town}: no seller block`);
     assert.ok(html.indexOf('class="est-sell"') < html.indexOf('<h2>Median price by flat type'), `${town}: seller block is not above the flat-type table`);
     assert.match(block, /<h2 id="est-sell-h">Selling your HDB flat in [^<]+\?<\/h2>/, town);
+    const css = '<link rel="stylesheet" href="/assets/block-estimate.css">';
+    assert.ok(html.split('</head>')[0].includes(css), town + ': button styling must be ready before the first tap');
     assert.match(block, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/, `${town}: lookup form needs its no-JS fallback`);
     assert.match(block, /href="https:\/\/wa\.me\/6581881488\?text=/, `${town}: WhatsApp link`);
     assert.match(block, /href="#estateLeadForm"/, town);
@@ -54,6 +57,48 @@ test('every town page has the seller block under the price card, with a lazily l
   assert.match(client, /import\('\/assets\/block-estimate\.js'\)/);
   assert.match(client, /IntersectionObserver/);
   assert.match(client, /addEventListener\('jte:valuation'/);
+});
+
+test('a fast first search waits once for the lazy module and falls back on failure or timeout', async () => {
+  for (const outcome of ['loaded', 'failed', 'timeout']) {
+    const load = Promise.withResolvers();
+    const status = {}, button = {};
+    let submit, timeout, inline = 0, fallback = 0;
+    const form = {
+      querySelector: selector => selector === '.jte-status' ? status : button,
+      addEventListener: (name, listener) => { if (name === 'submit') submit = listener; },
+      requestSubmit() {
+        const event = { preventDefault() { this.prevented = true; } };
+        submit(event);
+        if (!event.prevented) inline++;
+      },
+      submit() { fallback++; },
+    };
+    const root = { dataset: {}, querySelector: () => form, addEventListener() {} };
+    const document = {
+      querySelector: selector => selector.includes('data-jt-estimate') ? root : null,
+      getElementById: () => null,
+    };
+    vm.runInNewContext(read('js/estate-lead.js').replace("import('/assets/block-estimate.js')", 'moduleLoad'), {
+      document, window: {}, moduleLoad: load.promise,
+      setTimeout(fn) { timeout = fn; }, clearTimeout() {},
+    });
+    form.requestSubmit();
+    form.requestSubmit();
+    assert.equal(button.disabled, true);
+    assert.match(status.textContent, /Loading/);
+    assert.equal(inline + fallback, 0);
+    if (outcome === 'timeout') timeout();
+    if (outcome === 'failed') load.reject(new Error('offline'));
+    else {
+      root.dataset.jteReady = 'true';
+      load.resolve();
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual([inline, fallback], outcome === 'loaded' ? [1, 0] : [0, 1], outcome);
+    assert.equal(button.disabled, false);
+    assert.equal(status.textContent, '');
+  }
 });
 
 // AUDIT.md G7: the condo district pages carry the same seller block under the

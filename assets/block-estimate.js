@@ -3,8 +3,7 @@
 // Progressive enhancement over a plain GET form to /neighbour-prices/: without
 // JavaScript the visitor still reaches the full sold-prices page. With it, every
 // `[data-jt-estimate]` root looks the postal code up on OneMap, pulls the block's
-// and street's HDB resale transactions from data.gov.sg (both public and
-// CORS-enabled, the same sources /neighbour-prices/ has used since launch) and
+// and street's HDB resale transactions from data.gov.sg and
 // shows an indicative range on the page, before any contact details are asked.
 //
 // The host page decides what "Get Joe's valuation" does: the widget dispatches a
@@ -18,7 +17,6 @@ import {
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
-const ONEMAP_API = 'https://www.onemap.gov.sg/api/common/elastic/search';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const money = (n) => (Number.isFinite(n) ? `$${Math.round(n).toLocaleString('en-SG')}` : '—');
@@ -63,7 +61,12 @@ async function fetchJSON(url, timeoutMs = 12000, retries = 2) {
 }
 
 async function lookupAddress(code) {
-  const data = await fetchJSON(`${ONEMAP_API}?searchVal=${encodeURIComponent(code)}&returnGeom=N&getAddrDetails=Y&pageNum=1`);
+  const res = await fetch('/api/postal-address', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+    });
+  if (!res.ok) throw Error(res.status === 504 ? 'timeout' : 'address');
+  const data = await res.json();
   const r = data?.results?.[0];
   if (!r || !r.ROAD_NAME) return null;
   return { block: String(r.BLK_NO || '').trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING && r.BUILDING !== 'NIL' ? String(r.BUILDING) : '' };
@@ -213,13 +216,13 @@ function renderPrivate(root, { addr, postal }) {
   result.textContent = '';
   const heading = el('h3', { class: 'jte-address', tabindex: '-1', text: addr.building ? titleCase(addr.building) : `${addr.block ? `${addr.block} ` : ''}${titleCase(addr.road)}` });
   result.append(heading,
-    el('p', { class: 'jte-help', text: 'No HDB resale sales are recorded at this address, so it is likely private property: a condo, landed home or non-residential building. The HDB data does not cover those.' }),
+    el('p', { class: 'jte-help', text: 'No matching HDB resale records were found. This can happen for newer blocks or private properties. Check the address or ask Joe to review it.' }),
     el('div', { class: 'jte-actions' },
       el('button', {
         type: 'button', class: 'jte-primary', text: 'Ask Joe to value it',
         onclick: () => {
           track('estimate_cta', { cta: 'private_valuation' });
-          root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType: '', propType: 'Condo', range: null } }));
+          root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType: '', propType: '', range: null } }));
         },
       }),
       el('a', { class: 'jte-secondary', href: '/condo-prices/', text: 'Condo prices by district' })),
@@ -276,7 +279,7 @@ function mount(root) {
     track('estimate_search', { context: root.dataset.context || '' });
     try {
       const addr = await lookupAddress(postal);
-      if (!addr) { setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
+      if (!addr) { track('estimate_error', {reason:'not_found'}); setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
       const fetched = await fetchSales(addr, fetchJSON);
       const now = new Date();
       const sales = { ...fetched, block: validSalesRecords(fetched.block, now), street: validSalesRecords(fetched.street, now) };
@@ -292,9 +295,14 @@ function mount(root) {
       status.textContent = '';
       heading.focus({ preventScroll: true });
       if (root.dataset.scrollOnResult !== 'false') heading.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    } catch {
-      track('estimate_error', { reason: 'service_unavailable', context: root.dataset.context || '' });
-      setError('The official data service did not respond. Try again in a minute, or WhatsApp Joe on +65 8188 1488 for your block’s numbers.');
+    } catch (err) {
+      const timeout = ['TimeoutError','AbortError'].includes(err.name) || err.message === 'timeout';
+      const reason = timeout ? 'timeout' : err.message === 'address' ? 'address_unavailable' : 'sales_unavailable';
+      track('estimate_error', { reason, context: root.dataset.context || '' });
+      setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
+      error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ',
+        el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
+        el('a', {href:'https://wa.me/6581881488', text:'WhatsApp Joe'}), '.');
     } finally {
       button.disabled = false;
       if (status.textContent.startsWith('Looking')) status.textContent = '';

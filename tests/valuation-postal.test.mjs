@@ -139,8 +139,9 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
       createElement:() => ({}), createTextNode:s => s,
     },
     setTimeout:cb => {timer = cb; return 1;}, clearTimeout:() => {},
-    fetch:url => new Promise((resolve, reject) => {
-      requests.set(new URL(url).searchParams.get('searchVal'), {resolve, reject});
+    AbortSignal, fetch:(url, options) => new Promise((resolve, reject) => {
+      assert.equal(url, '/api/postal-address');
+      requests.set(JSON.parse(options.body).postal, {resolve, reject});
     }),
   });
   vm.runInContext(source, context);
@@ -149,7 +150,7 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   const secondLookup = edit('234567');
   const lastLookup = edit('345678');
   function reply(code) {
-    requests.get(code).resolve({json:async () => ({results:[{BLK_NO:'9', ROAD_NAME:'TEST ROAD', POSTAL:code}]})});
+    requests.get(code).resolve({ok:true, json:async () => ({results:[{BLK_NO:'9', ROAD_NAME:'TEST ROAD', POSTAL:code}]})});
   }
   reply('345678');
   await lastLookup;
@@ -162,4 +163,52 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   await edit('');
   assert.equal(vm.runInContext('detectedAddress', context), '');
   assert.equal(address.style.display, 'none');
+});
+
+import postalService from '../netlify/functions/postal-address.js';
+
+const request = {httpMethod:'POST', headers:{'content-type':'application/json'}, body:'{"postal":"012345"}'};
+const account = {ONEMAP_EMAIL:'test@example.org', ONEMAP_PASSWORD:'test-only'};
+const token = value => Response.json({access_token:value, expiry_timestamp:Date.now()/1000+3600});
+
+test('address service validates input and keeps provider errors separate from no match', async () => {
+  const noCall = () => {throw Error('unexpected request');};
+  const handler = postalService.createHandler(noCall, account);
+  assert.equal((await handler({...request,httpMethod:'GET'})).statusCode,405);
+  assert.equal((await handler({...request,body:'{"postal":123456}'})).statusCode,400);
+  assert.equal((await postalService.createHandler(noCall, {})(request)).statusCode,503);
+  for (const [reply, expected] of [[{results:[],found:0},200],[{error:'failed',results:[]},503],
+    [{results:[{POSTAL:'111111',ROAD_NAME:'Other'}]},503]]) {
+    const lookup = postalService.createHandler(async url => url.includes('getToken') ? token('test') : Response.json(reply), account);
+    const response = await lookup(request);
+    assert.equal(response.statusCode,expected);
+    if (expected === 200) assert.deepEqual(JSON.parse(response.body),{results:[]});
+  }
+  const timeout = postalService.createHandler(async () => {throw new DOMException('slow','TimeoutError');},account);
+  assert.equal((await timeout(request)).statusCode,504);
+});
+
+test('parallel lookups share renewal, retry expired credentials once and return only address fields', async () => {
+  let count = 0;
+  const lookup = postalService.createHandler(async (url, options) => {
+    if (url.endsWith('getToken')) return token('key'+(++count));
+    if (options.headers.Authorization === 'key1') return new Response(null,{status:401});
+    assert.equal(options.headers.Authorization,'key2');
+    return Response.json({results:[{POSTAL:'012345',BLK_NO:'3',ROAD_NAME:'Test Road',extra:'omit'}]});
+  }, account);
+  for (const result of await Promise.all([lookup(request),lookup(request)])) {
+    assert.equal(result.headers['Cache-Control'],'no-store');
+    assert.deepEqual(JSON.parse(result.body),{results:[{POSTAL:'012345',BLK_NO:'3',ROAD_NAME:'Test Road'}]});
+  }
+  assert.equal(count,2);
+});
+
+test('all postal lookup clients use the server route, including the homepage popup', () => {
+  for (const path of ['index.html','assets/block-estimate.js','valuation.html','neighbour-prices/index.html']) {
+    const html = read(path);
+    assert.ok(html.includes("fetch('/api/postal-address'"),path);
+    assert.doesNotMatch(html,/api\/common\/elastic|ONEMAP_PASSWORD/);
+  }
+  assert.ok(read('index.html').includes('if(valPostalInput.value!==code)return;'));
+  assert.ok(read('assets/block-estimate.js').includes("propType: '', range: null"));
 });
