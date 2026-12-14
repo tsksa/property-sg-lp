@@ -175,3 +175,11 @@ test('valuation fee intent: title, answer box, fee section and sources', () => {
   assert.equal((visible.match(/<table aria-label="Illustrative HDB price and valuation examples">/g) || []).length, 1);
   assert.equal((visible.match(/<h2 id="check-the-transaction-data/g) || []).length, 1);
 });
+
+test('valuation introduction distinguishes estimates from the official value and links to evidence', () => {
+  const intro = visible.split('<section class="article-body"')[1].split('<h2 ')[0].split('</nav>').pop();
+  assert.match(intro, /only HDB can confirm the official value/);
+  assert.ok(intro.includes('href="/neighbour-prices/"'));
+  assert.ok(intro.includes('href="#a-worked-example"'));
+  assert.ok(visible.includes('id="a-worked-example"'));
+});

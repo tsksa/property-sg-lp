@@ -241,3 +241,9 @@ test('guide-end CTA offers HDB financing help with tracked, figure-free WhatsApp
   assert.match(cta, /href="\/insights\/hfe-letter-singapore-guide\.html"/);
   assert.ok(guide.includes(cta), 'CTA should sit inside the calculator guide');
 });
+
+test('mortgage quote comparison describes the single-rate estimate', () => {
+  const html = read('calculator/index.html');
+  assert.match(html, /How do I compare two mortgage quotes\?/);
+  assert.match(html, /one rate at a time and does not issue a bank offer/);
+});

@@ -87,7 +87,13 @@
 
   var loadedAt = Date.now();
   var town = form.getAttribute('data-town') || '';
-  var params = new URLSearchParams(window.location.search);
+  // The shared consent-aware helper is deferred after this script.
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.jtObserveLeadForm) window.jtObserveLeadForm(form, { leadType: 'valuation' });
+  });
+  function trackStage(stage) {
+    if (window.jtTrackLeadFormStage) window.jtTrackLeadFormStage(form, stage, { lead_type: 'valuation' });
+  }
 
   function showError(message) {
     var box = form.querySelector('.est-form-err');
@@ -127,13 +133,17 @@
     // success — so with no client-side gate at all, a real visitor whose autofill
     // fills name+phone in well under a second gets shown "Got it" while the lead is
     // dropped. tests/estate-lead-form.test.mjs pins this against the server floor.
-    if (Date.now() - loadedAt < 3000) return;
-
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
+    if (window.jtWaitForSpamFloor && !window.jtWaitForSpamFloor(form, loadedAt, 3000, function () {
+      form.requestSubmit();
+    })) return;
+    if (Date.now() - loadedAt < 3000) return;
+
+    trackStage('submit_attempt');
     var originalLabel = submit.textContent;
     submit.disabled = true;
     submit.textContent = 'Sending…';
@@ -150,9 +160,7 @@
       submitted_at: new Date().toISOString(),
       time_on_form_ms: Date.now() - loadedAt,
     };
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
-      payload[k] = params.get(k) || '';
-    });
+    if (window.jtGetLeadAttribution) Object.assign(payload, window.jtGetLeadAttribution());
 
     var tokenPromise = window.getRecaptchaToken
       ? window.getRecaptchaToken('estate_valuation')
@@ -168,10 +176,11 @@
         });
       })
       .then(function (res) {
-        return res.json().catch(function () { return { ok: res.ok }; });
+        if (!res.ok) throw new Error('submit failed');
+        return res.json();
       })
       .then(function (result) {
-        if (!result.ok) throw new Error(result.error || 'submit failed');
+        if (result.ok !== true) throw new Error(result.error || 'submit failed');
         var done = document.createElement('div');
         done.className = 'est-form-done';
         done.setAttribute('role', 'status');
@@ -181,11 +190,15 @@
         form.replaceWith(done);
         done.setAttribute('tabindex', '-1');
         done.focus();
-        if (window.gtag) window.gtag('event', 'generate_lead', { lead_type: 'valuation', town: town });
+        trackStage('success');
+        if (window.jtTrackConversion) window.jtTrackConversion('generate_lead', {
+          method: 'website_form', lead_type: 'valuation', property_type: 'HDB', town: town
+        });
       })
       .catch(function () {
         submit.disabled = false;
         submit.textContent = originalLabel;
+        trackStage('recovery');
         showError('Could not send that just now.');
       });
   });

@@ -612,3 +612,22 @@ test('live-price FAQs describe the table and its fallback without claiming no pr
   const unmapped = { ...DATA.projects.find(({ slug }) => slug === 'pinery-residences'), slug: 'no-live-listing' };
   assert.match(projectFaqEntries(unmapped).find(([question]) => question.startsWith('What is the price'))[1], /No verified price is published/);
 });
+
+test('buyer comparisons link both ways and distinguish project size from available units', () => {
+  const pairs = new Set();
+  for (const project of DATA.projects) {
+    const note = pageFor(project).match(/data-project-comparison>(.*?)<\/p>/)?.[1];
+    if (!note) continue;
+    const href = note.match(/href="([^"]+)"/)?.[1];
+    const other = DATA.projects.find(p => new URL(p.canonicalUrl).pathname === href);
+    assert.ok(other && other.slug !== project.slug, project.slug);
+    const reverse = pageFor(other).match(/data-project-comparison>(.*?)<\/p>/)?.[1];
+    assert.ok(reverse?.includes('href="' + new URL(project.canonicalUrl).pathname + '"'), other.slug);
+    for (const entry of [project, other]) {
+      assert.ok(note.includes('(' + entry.unitCount.toLocaleString('en-SG') + ' homes)'), entry.slug);
+      if (entry.status === 'sold-out') assert.match(note, /sold-out/);
+    }
+    pairs.add([project.slug, other.slug].sort().join('/'));
+  }
+  assert.equal(pairs.size, 10);
+});

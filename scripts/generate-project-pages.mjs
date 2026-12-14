@@ -903,6 +903,31 @@ function nearbyPricesHtml(project) {
   return links.length ? `\n    <p class="project-related-prices">Resale prices nearby: ${links.join(' · ')}</p>` : '';
 }
 
+// Buyer questions are separate from the three active alternatives. A sold-out
+// development can illustrate a layout or location without implying availability.
+const comparisonPairs = [
+  ['rivelle-tampines', 'coastal-cabana', 'How do the two eastern EC locations compare?', 'Use the sold-out Rivelle as a location reference. Try the same school or work trip from Tampines Street 95 and Jalan Loyang Besar at your usual departure time. Include the walk and any bus transfer.'],
+  ['vela-bay', 'pinery-residences', 'Would Bayshore Road or Tampines Street 94 suit your weekday routine?', 'Map the trip from each entrance to your usual grocery shop and onward to work. Check the return trip with shopping bags as well.'],
+  ['zyon-grand', 'river-modern', 'Which walk works better for you near the river?', 'Trace the actual crossings from Kim Seng Road and River Valley Green to the places you visit. A straight line on a map can hide a detour to a bridge.'],
+  ['newport-residences', 'w-residences-marina-view', 'How do you compare homes on Anson Road and Marina View?', 'Ask for the same bedroom count and floor band at both. Compare usable living space and monthly maintenance estimates alongside the purchase price.'],
+  ['narra-residences', 'faber-residence', 'Which west-side location fits your commute?', 'Time the first leg from Dairy Farm Walk and Faber Walk separately. Include the wait for a feeder bus if your route depends on one.'],
+  ['amberwood-at-holland', 'hudson-place-residences', 'What if you work around Media Circle?', 'Compare the door-to-door trip from Holland Link with a home on Media Circle. Check evening and weekend transport separately from the morning commute.'],
+  ['dunearn-house', 'lucerne-grand', 'What does the same budget buy at Lakeside Drive and Dunearn Road?', 'Set one total price limit, then check which layouts fit your beds and dining table. A lower price per square foot can still mean a larger total bill.'],
+  ['senja-close-ec', 'woodlands-drive-17-ec', 'Should you shortlist an EC at Senja Close or Woodlands Drive 17?', 'Check the journey to family support from both sites. For each project, ask for the expected key collection window before planning a sale.'],
+  ['chencharu-close', 'sembawang-road-ec', 'Are both District 27 projects the same type of home?', 'Sembawang Road is an executive condominium and Chencharu Close is a private condo. Check your EC eligibility before comparing floor plans.'],
+  ['thomson-reserve', 'tengah-garden-residences', 'How do you compare two large developments?', 'Use the site plans for Bright Hill Drive and Tengah Garden Avenue to trace the route from a specific block to the exit. Treat the sold-out Tengah layout as a reference only.'],
+];
+
+function comparisonHtml(project) {
+  const pair = comparisonPairs.find(([a, b]) => a === project.slug || b === project.slug);
+  if (!pair) return '';
+  const [a, b, question, answer] = pair;
+  const other = data.projects.find(({ slug }) => slug === (project.slug === a ? b : a));
+  if (!other) throw new Error(`Missing comparison for ${project.slug}`);
+  const link = `<a href="${esc(new URL(other.canonicalUrl).pathname)}">${esc(other.name)}</a>`;
+  return `\n    <p class="project-related-prices" data-project-comparison><strong>${esc(question)}</strong> ${esc(answer)} Compare ${esc(project.name)} (${project.unitCount.toLocaleString('en-SG')} homes) with ${link} (${other.unitCount.toLocaleString('en-SG')} homes).</p>`;
+}
+
 function relatedSection(project) {
   const alternatives = alternativesFor(project);
   const comparisons = content[project.slug]?.comparisons;
@@ -911,7 +936,7 @@ function relatedSection(project) {
     <div class="project-related-head"><div><div class="project-eyebrow">Compare before deciding</div><h2 id="alternatives-${esc(project.slug)}">${esc(comparisons?.heading || 'Three active alternatives.')}</h2>${comparisons ? `<p>${esc(comparisons.intro)}</p>` : ''}</div></div>
     <div class="project-related-grid">
 ${alternatives.map((alternative) => `      <a href="${esc(new URL(alternative.canonicalUrl).pathname)}" class="project-related-card"><div class="project-related-card-body"><div class="project-related-card-meta">${esc(alternative.district)} · ${esc(alternative.region)} · ${esc(STATUSES[alternative.status])}${comparisons ? ` as of ${esc(formatDate(alternative.verifiedAt))}` : ''}</div><div class="project-related-card-title">${esc(alternative.name)}</div>${comparisons ? `<p class="project-related-reason">${esc(comparisons.items.find(({ slug }) => slug === alternative.slug).reason)}</p>` : ''}<div class="project-related-card-cta">Compare</div></div></a>`).join('\n')}
-    </div>${nearbyPricesHtml(project)}
+    </div>${comparisonHtml(project)}${nearbyPricesHtml(project)}
   </div>
 </section>`;
 }
