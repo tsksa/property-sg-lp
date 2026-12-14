@@ -269,15 +269,15 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  title: 'Seller’s Guide: Selling a Home in Singapore | PropertySG',
-  headline: 'The seller’s guide: selling a home in Singapore, step by step',
-  description: 'Every selling guide in order: what your home is worth, whether you can sell, how long it takes, what it costs, commission, stamp duty and what to do next.',
+  title: 'Selling an HDB Flat or Condo in Singapore | PropertySG',
+  headline: 'How to sell an HDB flat or condo in Singapore',
+  description: 'Selling an HDB flat or condo? Check recent sales, who pays the HDB valuation fee, how long a sale takes and what you keep after costs and CPF refunds.',
   steps: [
     {
       title: 'Know what your home is worth',
-      intro: 'Start with registered sales for similar homes. An agent can estimate a selling range. For HDB flats, the buyer requests the official value after getting the Option to Purchase.',
+      intro: 'Who requests the HDB valuation? The buyer or their appointed salesperson submits the Request for Value after the seller grants the Option to Purchase. As a seller, you can estimate an asking range from recent sales before that step.',
       links: [
-        ['/neighbour-prices/', 'Your block’s sold prices', 'Every registered HDB resale in your block and street, by postal code.'],
+        ['/neighbour-prices/', 'Your block’s sold prices', 'Check recent HDB resale transactions by block and street or postal code.'],
         ['/hdb-prices/', 'HDB resale prices by town', 'Median price by flat type for all 26 towns, updated monthly.'],
         ['/condo-prices/', 'Condo prices by district', 'Resale prices per square foot from URA caveats.'],
         ['/insights/hdb-valuation-explained.html#hdb-valuation-fee', 'HDB valuation request and fee', 'The buyer pays HDB $120 including GST. See when to apply and how cash over valuation works.'],
@@ -314,6 +314,8 @@ export const HUB = {
         ['/insights/sell-hdb-first-or-buy-condo-first.html', 'Sell first or buy first?', 'The stamp duty, loan and timing consequences of each order.'],
         ['/insights/15-month-wait-out-removed-private-owners-hdb.html', 'The 15-month wait-out is gone', 'What changed for private owners buying a resale flat.'],
         ['/stamp-duty-calculator/', 'Stamp duty calculator', 'Buyer’s Stamp Duty and ABSD on your next home.'],
+        ['/buy/', 'Buying a resale HDB flat or condo', 'See how a buyer’s agent can help you shortlist homes and compare asking prices.'],
+        ['/rent/', 'Renting between homes', 'If your move-in date falls after completion, check how a tenant’s agent can help with the search and lease.'],
       ],
     },
     {
@@ -487,7 +489,7 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">Seller’s guide</span></div>
 <header class="article-header">
-<h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Every selling guide on this site, in the order an owner needs them. Each one cites the official HDB, CPF Board, IRAS, URA or CEA page it relies on.</p>
+<h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Start with recent sales of similar homes. Then check when you can sell and how much cash you expect to keep. Plan your next move around those figures.</p>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 ${steps}

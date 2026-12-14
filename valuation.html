@@ -748,11 +748,6 @@ const params = new URLSearchParams(location.search);
   }
 });
 
-// ── UTM capture ──
-const UTM_KEYS = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
-const utm = {};
-UTM_KEYS.forEach(k=>{ utm[k] = params.get(k) || ''; });
-
 // ── Conditional field visibility (HDB flat type / Landed year built) ──
 const hdbTypeGroup = document.getElementById('hdbTypeGroup');
 const yearBuiltGroup = document.getElementById('yearBuiltGroup');
@@ -1002,7 +997,8 @@ document.getElementById('valForm').addEventListener('submit', async e=>{
     source_site: 'joetay.com',
     submitted_at: new Date().toISOString(),
     time_on_form_ms: Date.now() - PAGE_LOADED_AT,
-    ...utm
+    landing_page: location.pathname,
+    ...(typeof window.jtGetLeadAttribution === 'function' ? window.jtGetLeadAttribution() : {})
   };
   if(propType === 'HDB'){
     const hdbType = document.querySelector('[name="hdbType"]:checked')?.value;

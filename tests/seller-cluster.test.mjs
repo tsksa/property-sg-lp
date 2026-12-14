@@ -102,3 +102,10 @@ test('the seller’s guide hub is current and every link on it resolves', () => 
   // The hub carries the checklist form, so it needs the honeypot and token helper.
   assert.ok(html.includes('<div data-jt-checklist></div>') && html.includes('/js/recaptcha-helper.js'));
 });
+
+test('seller guide links to buying and rental help from the next-move step', () => {
+  const step = HUB.steps.find(step => step.title === 'Decide what happens next');
+  const links = step.links.map(([href]) => href);
+  for (const href of ['/buy/', '/rent/']) assert.ok(links.includes(href));
+  assert.match(HUB.steps[0].intro, /buyer or their appointed salesperson/);
+});

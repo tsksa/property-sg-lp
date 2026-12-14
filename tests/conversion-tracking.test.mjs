@@ -618,3 +618,53 @@ test('seller events distinguish entry and conversion page types without address 
     assert.doesNotMatch(JSON.stringify(payload),/weekly|012345|yishun/);
   }
 });
+
+test('town enquiries preserve the consented entry, respect opt-out and only count confirmed deliveries', async () => {
+  for (const [consent, status, ok] of [['accepted',200,true],['declined',200,true],['accepted',503,true],['accepted',200,false]]) {
+    const session = new Map();
+    harness({consent, session, pathname:'/sell/guide/', search:'?utm_source=article'});
+    const h = harness({consent, session, pathname:'/hdb-prices/yishun/'});
+    const handlers = {}, button = {textContent:'Get my valuation'};
+    let body, delivered = false;
+    const form = {
+      id:'estateLeadForm', elements:{name:{value:'Example Name'},phone:{value:'81234567'}},
+      addEventListener(name, fn){handlers[name] = fn;},
+      getAttribute(name){return name === 'data-town' ? 'Yishun' : 'valuation';},
+      setAttribute(){}, checkValidity(){return true;}, appendChild(){},
+      querySelector(sel){return sel.startsWith('button') ? button : null;},
+      replaceWith(){delivered = true;},
+    };
+    Object.assign(h.context.document,{
+      querySelector(){return null;}, getElementById(){return form;},
+      addEventListener(event,fn){if(event==='DOMContentLoaded') fn();},
+      createElement(){return {setAttribute(){},focus(){},appendChild(){}};},createTextNode(t){return t;},
+    });
+    h.context.fetch = async (_, opts)=>{
+      body = JSON.parse(opts.body);
+      return {ok: status === 200,json:async()=>({ok})};
+    };
+    vm.runInContext(read('js/estate-lead.js'), h.context);
+    h.context.Date.now = () => 1004000;
+    handlers.input();
+    handlers.submit({preventDefault(){}});
+    await new Promise(resolve=>setImmediate(resolve));
+    const success = status === 200 && ok;
+    assert.equal(delivered, success);
+    assert.equal(body.landing_page,consent==='accepted'?'/sell/guide/':'/hdb-prices/yishun/');
+    assert.equal(body.utm_source,consent==='accepted'?'article':undefined);
+    if (consent === 'declined') assert.equal(h.events.length,0);
+    else {
+      const names=h.events.map(e=>e[1]);
+      assert.ok(names.includes('lead_form_start') && names.includes('lead_form_submit_attempt'));
+      assert.ok(names.includes(success?'lead_form_submit_success':'lead_form_recovery'));
+      assert.equal(names.filter(n=>n==='generate_lead').length,Number(success));
+      assert.doesNotMatch(JSON.stringify(h.events),/Example Name|81234567|utm_source/);
+    }
+  }
+});
+
+test('standalone valuation uses the same filtered entry attribution when submitting', () => {
+  const html=read('valuation.html');
+  assert.match(html,/\.\.\.\(typeof window\.jtGetLeadAttribution === 'function' \? window\.jtGetLeadAttribution\(\) : \{\}\)/);
+  assert.doesNotMatch(html,/\.\.\.utm\b/);
+});
