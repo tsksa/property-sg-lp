@@ -13,19 +13,41 @@
   // The seller block's sold-price lookup is assets/block-estimate.js, three
   // module requests. Loading them with the page cost about 0.3s of LCP on a
   // throttled phone, so fetch them when the block is nearly in view or is first
-  // touched. Until then its form is a plain GET to /neighbour-prices/.
+  // touched. Keep its CSS in the page head so the button never moves on focus.
   var lookup = document.querySelector('.est-sell [data-jt-estimate]');
   if (lookup) {
-    var lookupLoaded = false;
+    var lookupModule;
     var loadLookup = function () {
-      if (lookupLoaded) return;
-      lookupLoaded = true;
-      var css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = '/assets/block-estimate.css';
-      document.head.appendChild(css);
-      import('/assets/block-estimate.js').catch(function () { lookupLoaded = false; });
+      if (!lookupModule) {
+        lookupModule = import('/assets/block-estimate.js').catch(function () { lookupModule = null; });
+      }
+      return lookupModule;
     };
+    // A paste + tap can beat the module download. Queue just one submission,
+    // then use the normal widget handler or the existing GET fallback.
+    var lookupForm = lookup.querySelector('.jte-form');
+    var pendingSearch = false;
+    lookupForm.addEventListener('submit', function (event) {
+      if (lookup.dataset.jteReady === 'true') return;
+      event.preventDefault();
+      if (pendingSearch) return;
+      pendingSearch = true;
+      var status = lookupForm.querySelector('.jte-status');
+      var button = lookupForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Loading the sales search…';
+      var finish = function () {
+        if (!pendingSearch) return;
+        pendingSearch = false;
+        clearTimeout(timer);
+        button.disabled = false;
+        status.textContent = '';
+        if (lookup.dataset.jteReady === 'true') lookupForm.requestSubmit();
+        else lookupForm.submit();
+      };
+      var timer = setTimeout(finish, 5000);
+      loadLookup().then(finish);
+    });
     lookup.addEventListener('focusin', loadLookup);
     lookup.addEventListener('pointerdown', loadLookup);
     if ('IntersectionObserver' in window) {

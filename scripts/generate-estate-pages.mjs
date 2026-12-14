@@ -229,6 +229,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': extraSchema }, nu
 </script>
 ` : ''}<script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${leadScripts ? `
+<link rel="stylesheet" href="/assets/block-estimate.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/estate-lead.js" defer></script>` : ''}
 <style>

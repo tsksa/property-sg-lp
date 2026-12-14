@@ -82,7 +82,6 @@ export function sellerBlockHtml(town, esc) {
   return `  <section class="est-sell" aria-labelledby="est-sell-h">
     <h2 id="est-sell-h">Selling your HDB flat in ${t}?</h2>
     <p>The ${t} median is a starting point, not your price. A flat is priced from the sales in its own block and street, then adjusted for floor, remaining lease and condition. Start with your block.</p>
-    <noscript><link rel="stylesheet" href="/assets/block-estimate.css"></noscript>
     <div class="jte" data-jt-estimate data-context="estate-page">
       <h3 class="jte-heading" id="est-sell-lookup-h">What did flats in your block sell for?</h3>
       <form class="jte-form" action="/neighbour-prices/" method="get" novalidate aria-labelledby="est-sell-lookup-h">
