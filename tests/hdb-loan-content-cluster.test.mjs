@@ -98,7 +98,7 @@ test('the HDB-vs-bank guide answers the bank-rate and mortgage queries it ranks 
 });
 
 // 30 Oct 2026 rewrite (JOE-470): the top query is "hdb bank loan interest
-// rate", so the page now quotes current rates. Only figures a bank publishes on
+// rate", so the page quotes dated rates. Only figures a bank publishes on
 // its own site may appear, each next to that bank's URL and a check date, and
 // the SORA level must carry its MAS value date. No aggregator or broker rates.
 test('the HDB-vs-bank guide quotes dated, primary-source rates and worked numbers', () => {
@@ -106,8 +106,10 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.match(title, /HDB Loan vs Bank Loan Interest Rate/);
   assert.match(html, /<h1 id="article-title">HDB loan vs bank loan in 2026: interest rates, cash and which costs less<\/h1>/);
-  assert.match(html, /<h2[^>]*>HDB bank loan interest rates today \(checked 30 Oct 2026\)<\/h2>/);
+  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 30 Oct 2026\)<\/h2>/);
 
+  assert.doesNotMatch(html, /bank loan interest rates today|now advertise|1.97% today|SORA is 1.27% now/i);
+  assert.match(html, /These examples use October 2026 rates/);
   const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 30 Oct 2026"[\s\S]*?<\/table>/)?.[0];
   assert.ok(rates, 'missing the dated rates table');
   assert.match(rates, /href="https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate"[^>]*>HDB housing loan<\/a><\/td><td>2\.60%/);
@@ -214,6 +216,6 @@ test('calculator and bank-loan guide state the MAS stress-test rate the same way
 
 test('the bank rates table has a stable anchor the calculator links to (JOE-470)', () => {
   const article = read('insights/hdb-loan-vs-bank-loan-singapore.html');
-  assert.match(article, /<h2 id="bank-loan-rates-today">HDB bank loan interest rates today/);
+  assert.match(article, /<h2 id="bank-loan-rates-today">HDB bank loan interest rates/);
   assert.match(read('calculator/index.html'), /href="\/insights\/hdb-loan-vs-bank-loan-singapore\.html#bank-loan-rates-today"/);
 });

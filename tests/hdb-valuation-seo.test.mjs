@@ -161,7 +161,12 @@ test('review date and descriptions stay aligned across the article, card and fee
 
 test('valuation fee intent: title, answer box, fee section and sources', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)[1].replace(/&amp;/g, '&');
+  assert.match(title, /HDB Property Valuation/);
   assert.match(title, /Fee/);
+  const snippet = html.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(snippet.length <= 155);
+  assert.match(snippet, /\$600,000 purchase.*\$12,000/);
+  assert.match(visible, /\$588,000, the \$12,000 gap is <a href="#a-worked-example">/);
   assert.ok(title.length <= 60, title);
   assert.ok((visible.match(/valuation fee/gi) || []).length >= 2);
   assert.match(visible, /<h2 id="hdb-valuation-fee">HDB valuation fee and who pays<\/h2>/);
