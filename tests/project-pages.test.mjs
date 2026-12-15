@@ -232,6 +232,9 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.developer, 'Sing Holdings / Sunway Developments');
   assert.equal(project.name, 'One Chuan Grove');
   assert.equal(project.unitCount, 1056);
+  assert.match(project.seoDescription, /plans to launch One Chuan Grove by Q1 2027/);
+  assert.match(project.seoDescription, /No official balance/);
+  assert.match(html, /class="project-hero-desc">[^<]*1,056 planned homes[^<]*exact launch date/);
   assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
   assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
   assert.doesNotMatch(html, /1,055|One One Chuan/);

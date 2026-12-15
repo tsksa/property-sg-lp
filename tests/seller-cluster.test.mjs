@@ -107,5 +107,16 @@ test('seller guide links to buying and rental help from the next-move step', () 
   const step = HUB.steps.find(step => step.title === 'Decide what happens next');
   const links = step.links.map(([href]) => href);
   for (const href of ['/buy/', '/rent/']) assert.ok(links.includes(href));
-  assert.match(HUB.steps[0].intro, /buyer or their appointed salesperson/);
+});
+
+test('the seller guide routes buyer valuation requests to HDB before the selling steps', () => {
+  const html = read(HUB.path);
+  const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  assert.match(HUB.title, /HDB Valuation Request/);
+  assert.match(answer, /buyer or their appointed salesperson/);
+  assert.match(answer, /next working day after the Option Date/);
+  assert.ok(answer.includes('$120 including GST'));
+  assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
+  assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
+  assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
 });

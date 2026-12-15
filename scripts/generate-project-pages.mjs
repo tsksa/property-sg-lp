@@ -147,6 +147,10 @@ function isPreLaunch(project) {
 }
 
 function description(project) {
+  if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
+    const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
+    return `${project.name} in Lorong Chuan has ${homes} planned homes. The developer has yet to announce the exact launch date or how many units will be available to book.`;
+  }
   return `${project.name} is a ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} at ${project.location}, ${project.district}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${project.developer}. Verified project facts and current market status from PropertySG.`;
 }
 

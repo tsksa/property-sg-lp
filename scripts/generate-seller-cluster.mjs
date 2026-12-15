@@ -269,13 +269,13 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  title: 'Selling an HDB Flat or Condo in Singapore | PropertySG',
+  title: 'HDB Valuation Request and Home Selling Guide | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
-  description: 'Selling an HDB flat or condo? Check recent sales, who pays the HDB valuation fee, how long a sale takes and what you keep after costs and CPF refunds.',
+  description: 'How to submit an HDB valuation request in My Flat Dashboard. Check the $120 fee and deadline, then estimate what you’ll keep from a flat or condo sale.',
   steps: [
     {
       title: 'Know what your home is worth',
-      intro: 'Who requests the HDB valuation? The buyer or their appointed salesperson submits the Request for Value after the seller grants the Option to Purchase. As a seller, you can estimate an asking range from recent sales before that step.',
+      intro: 'Compare sales in the same block or condo first. Look for a similar size, floor and remaining lease. Asking prices alone cannot tell you what buyers actually paid.',
       links: [
         ['/neighbour-prices/', 'Your block’s sold prices', 'Check recent HDB resale transactions by block and street or postal code.'],
         ['/hdb-prices/', 'HDB resale prices by town', 'Median price by flat type for all 26 towns, updated monthly.'],
@@ -489,9 +489,15 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">Seller’s guide</span></div>
 <header class="article-header">
-<h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Start with recent sales of similar homes. Then check when you can sell and how much cash you expect to keep. Plan your next move around those figures.</p>
+<h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Start with <a href="#step-1">recent sale prices</a> and work out what you’ll keep after costs. For an HDB sale, check who submits the valuation request and when.</p>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
+<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
+<strong id="request-heading">How to submit an HDB valuation request</strong>
+<p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
+<p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays $120 including GST.</p>
+<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a></p>
+</aside>
 ${steps}
 <h2 id="questions">Quick answers</h2>
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
