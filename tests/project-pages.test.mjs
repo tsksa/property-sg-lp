@@ -217,6 +217,14 @@ test('market figures obey freshness fallbacks and each page links three active a
   }
 });
 
+test('Hougang Central keeps the nearby One Chuan Grove comparison after the rename', () => {
+  const html = read('new-launches/hougang-central-residences.html');
+  const links = [...html.matchAll(/href="([^"]+)" class="project-related-card"/g)];
+  const chuan = links.find(link => link[1] === '/new-launches/chuan-grove.html');
+  assert.ok(chuan, 'Hougang Central should still link to the other D19 launch');
+  assert.match(html.slice(chuan.index, html.indexOf('</a>', chuan.index)), /One Chuan Grove/);
+});
+
 test('Chuan Grove answers balance-unit intent without inventing pre-launch inventory', () => {
   const project = DATA.projects.find(({ slug }) => slug === 'chuan-grove');
   const html = pageFor(project);

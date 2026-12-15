@@ -420,7 +420,8 @@ function alternativesFor(project) {
     .sort((left, right) => {
       const leftScore = Number(left.region === project.region) * 2 + Number(left.propertyType === project.propertyType);
       const rightScore = Number(right.region === project.region) * 2 + Number(right.propertyType === project.propertyType);
-      return rightScore - leftScore || left.name.localeCompare(right.name);
+      // Project names change at launch. Keep equally scored links stable across renames.
+      return rightScore - leftScore || left.slug.localeCompare(right.slug);
     })
     .slice(0, 3);
 }
