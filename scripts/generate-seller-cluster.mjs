@@ -206,7 +206,7 @@ export const ARTICLES = [
 <h2>Renting out a whole HDB flat</h2>
 <h3>Who may rent out</h3>
 <p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
-<h3>Approval and rental period</h3>
+<h3>When do you need HDB rental approval?</h3>
 <p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
 <h3>Who may be your tenant</h3>
 <p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
@@ -492,10 +492,10 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Start with <a href="#step-1">recent sale prices</a> and work out what you’ll keep after costs. For an HDB sale, check who submits the valuation request and when.</p>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
-<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
+<aside class="callout" id="hdb-valuation-request" style="scroll-margin-top:88px" aria-labelledby="request-heading">
 <strong id="request-heading">How to submit an HDB valuation request</strong>
 <p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
-<p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays $120 including GST.</p>
+<p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">HDB valuation fee</a> of $120 including GST.</p>
 <p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a></p>
 </aside>
 ${steps}

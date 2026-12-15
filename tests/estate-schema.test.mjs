@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, blockIndex, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -488,4 +488,31 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
   assert.match(html, /<div class="callouts">[\s\S]*?<\/div>\s*<p>[^<]*<a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">cheapest 4-room and 5-room towns explained<\/a>/);
   assert.ok(html.includes(faqHtml(faq, esc)), 'visible hub FAQ differs from the FAQPage JSON-LD');
   assert.match(html, /<h2>Selling\? Check what flats like yours transacted for<\/h2>[\s\S]*?href="\/valuation\.html"/);
+});
+
+test('buyer shortcuts match the same town sales and only link to published sections', () => {
+  const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands'];
+  for (const t of towns) {
+    const html = readTown(t.toLowerCase().replace(' ', '-'));
+    const types = [...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
+      .map(([,id,price]) => ({id, label: id, med: Number(price.replaceAll(',', ''))}));
+    const hasMaisonette = /<td>[^<]*maisonette/i.test(html);
+    const guide = buyerGuide({t, types, hasMaisonette, esc});
+    assert.ok(guide && html.includes(guide), t);
+    assert.ok(html.includes(BUYER_GUIDE_CSS));
+    assert.equal(html.split('id="for-sale"').length, 2);
+    assert.ok(html.indexOf(guide) < html.indexOf('class="est-sell"'));
+    assert.match(guide, /registered sales, not live listings/);
+    assert.match(guide, /data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer"/);
+    assert.ok(decodeURIComponent(guide).includes('HDB flat in ' + t));
+    assert.match(guide, /data-calculator="repayment"/);
+    assert.match(guide, /href="#5-room"/);
+    assert.equal(guide.includes('href="#maisonettes"'), hasMaisonette);
+    for (const [,id] of guide.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'));
+  }
+  const types = [{id: '4-room', label: '4-room', med: 505050}];
+  const sparse = buyerGuide({t: 'Woodlands', types, hasMaisonette: false, esc});
+  assert.match(sparse, /4-room · \$505,050/);
+  assert.doesNotMatch(sparse, /#5-room|#maisonettes/);
+  assert.equal(buyerGuide({t: 'Tampines', types, esc}), '');
 });

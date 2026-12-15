@@ -85,6 +85,18 @@
     if (name) setTimeout(function () { name.focus({ preventScroll: true }); }, 450);
   });
 
+  // Label existing WhatsApp links for the shared contact_click listener.
+  // Opening a draft is distinct from submitting the valuation form.
+  function tagContact(selector, location, type) {
+    var link = document.querySelector(selector);
+    if (!link || link.hasAttribute('data-cta-location')) return;
+    link.setAttribute('data-cta-location', location);
+    link.setAttribute('data-lead-type', type);
+  }
+  tagContact('.est-sell-wa[data-cta="whatsapp-estate-seller"]', 'estate_seller', 'valuation');
+  tagContact('#for-sale [data-cta="whatsapp-estate"]', 'estate_buyer_price', 'hdb_buyer');
+  tagContact('.cta [data-cta="whatsapp-estate"]', 'estate_valuation', 'valuation');
+
   var loadedAt = Date.now();
   var town = form.getAttribute('data-town') || '';
   // The shared consent-aware helper is deferred after this script.
@@ -110,6 +122,8 @@
     link.href = 'https://wa.me/6581881488';
     link.target = '_blank';
     link.rel = 'noopener';
+    link.setAttribute('data-cta-location', 'estate_form_recovery');
+    link.setAttribute('data-lead-type', 'valuation');
     link.textContent = 'WhatsApp Joe on +65 8188 1488';
     box.appendChild(link);
   }
@@ -133,6 +147,8 @@
     // success — so with no client-side gate at all, a real visitor whose autofill
     // fills name+phone in well under a second gets shown "Got it" while the lead is
     // dropped. tests/estate-lead-form.test.mjs pins this against the server floor.
+    form.elements.name.value = form.elements.name.value.trim();
+    form.elements.phone.value = form.elements.phone.value.trim();
     if (!form.checkValidity()) {
       form.reportValidity();
       return;

@@ -1841,10 +1841,15 @@ function coverageSection(coverage) {
 
 // Keep page/query observations separate from property totals. GA4 counts each
 // normalized landing path once, even when dozens of searches lead to it.
+function outsideSearchScope(row) {
+  return /personal loans?|\b99[ .]?co\b/i.test(row.query) ||
+    (normalizePagePath(row.page) === '/calculator' && /\bcommercial\b/i.test(row.query));
+}
+
 function intentAction(row) {
   const query = row.query.toLowerCase();
   const path = normalizePagePath(row.page) || '';
-  if (/personal loans?|\b99[ .]?co\b/.test(query)) return 'Skip unrelated or competitor searches';
+  if (outsideSearchScope(row)) return 'Skip unrelated or competitor searches';
   if (path.startsWith('/hdb-prices/') && /for sale|maisonette|\d[ -]?room/.test(query)) return 'Show sold prices and link to buyer help';
   if (/valuation|property value/.test(query)) return 'Answer the fee or value question and offer a comparable-sales review';
   if (path.startsWith('/new-launches/')) return 'Verify launch status and availability before updating the title';
@@ -1891,7 +1896,7 @@ export function growthDashboard(report) {
   }
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
   const focus = pages.filter(({normalizedPath}) =>
-    /^\/(?:industrial\/|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
+    /^\/(?:industrial\/|hdb-prices\/(?:jurong-west|woodlands|queenstown|yishun)\/?$|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
   if (focus.length) {
     lines.push('### Priority landing pages this period', '',
       '| Page | Sessions | WhatsApp taps | Seller and owner submissions | All submissions |',
@@ -1911,9 +1916,15 @@ export function growthDashboard(report) {
     .sort((a,b) => b.impressions - a.impressions || compareText(a.query, b.query));
   lines.push('### Non-branded searches to review', '',
     'At least 10 impressions per query and page, ordered by impressions. Positions are averages. Check low-volume observations over several weeks before making changes. A search can appear on several pages.', '');
+  const near = rows.filter(r => r.position > 10);
+  const relevant = near.filter(r => !outsideSearchScope(r));
+  if (near.length) {
+    const sum = field => relevant.reduce((total, r) => total + r[field], 0);
+    lines.push(`In scope for positions above 10 through 20 — ${relevant.length} of ${near.length} pairs · Impressions ${formatInteger(sum('impressions'))} · Clicks ${formatInteger(sum('clicks'))}. The table retains excluded searches for review.`, '');
+  }
   for (const [label, group] of [
     ['Top ten with zero clicks', rows.filter(r => r.position <= 10 && r.clicks === 0)],
-    ['Close to the top ten (above 10 through 20)', rows.filter(r => r.position > 10)],
+    ['Close to the top ten (above 10 through 20)', near],
   ]) {
     lines.push(`#### ${label} — ${group.length} ${group.length === 1 ? 'pair' : 'pairs'}`, '');
     if (!group.length) continue;
