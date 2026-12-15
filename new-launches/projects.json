@@ -341,6 +341,12 @@
       "category": "publisher-reporting",
       "url": "https://www.edgeprop.sg/property-news/ioi-properties-kicks-public-launch-w-residences-marina-view-100-units-3230-psf",
       "checkedAt": "2026-11-09"
+    },
+    "sing-holdings-one-chuan-grove": {
+      "name": "Sing Holdings — One Chuan Grove project details",
+      "category": "developer",
+      "url": "https://singholdings.com/projects/one-chuan-grove/",
+      "checkedAt": "2026-12-15"
     }
   },
   "projects": [
@@ -1097,26 +1103,27 @@
     },
     {
       "slug": "chuan-grove",
-      "name": "Chuan Grove",
+      "name": "One Chuan Grove",
       "location": "Chuan Grove",
       "district": "D19",
       "region": "OCR",
       "propertyType": "condominium",
       "tenure": "99-year",
       "developer": "Sing Holdings / Sunway Developments",
-      "unitCount": 1055,
-      "massing": "five blocks of up to 27 storeys",
+      "unitCount": 1056,
+      "massing": "one 24-storey block and four 27-storey blocks",
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chuan-grove.html",
-      "verifiedAt": "2026-09-16",
-      "seoTitle": "Chuan Grove Balance Units & Launch Date | PropertySG",
+      "verifiedAt": "2026-12-15",
+      "seoTitle": "One Chuan Grove Balance Units & Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-08-25",
+        "asOf": "2026-12-15",
         "sourceIds": [
+          "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
           "sing-holdings-chuan-grove-launch-2027"
         ],
@@ -1140,6 +1147,12 @@
             "detail": "No preview date, booking date, price list or balance-unit count has been published by the developer."
           },
           {
+            "date": "2026-12-15",
+            "status": "confirmed",
+            "label": "Project name and apartment count checked",
+            "detail": "Sing Holdings lists 1,056 apartments from 474 to 1,561 sq ft, plus seven shops and a childcare centre. The apartment total does not tell you how many units are available to book."
+          },
+          {
             "date": "2027-Q1",
             "status": "expected",
             "label": "Planned launch for sale",
@@ -1153,10 +1166,10 @@
           }
         ]
       },
-      "seoDescription": "Chuan Grove has no balance-unit count before launch, now expected by Q1 2027. Check the verified developer, 1,055-unit plan and availability updates.",
+      "seoDescription": "Check One Chuan Grove launch timing, apartment sizes and balance units. See what Sing Holdings has confirmed and ask Joe for the first unit release.",
       "availabilityStatus": {
         "state": "pre-launch",
-        "asOf": "2026-08-25",
+        "asOf": "2026-12-15",
         "sourceId": "sing-holdings-chuan-grove-launch-2027"
       },
       "priceFrom": {
@@ -1173,6 +1186,7 @@
       },
       "provenance": {
         "facts": [
+          "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
           "sing-holdings-chuan-grove-launch-2027"
         ],
@@ -1180,7 +1194,8 @@
           "sing-holdings-chuan-grove-launch-2027"
         ],
         "status": [
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "sing-holdings-one-chuan-grove"
         ],
         "dynamics": [
           "sing-holdings-chuan-grove-launch-2027"

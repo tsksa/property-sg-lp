@@ -217,16 +217,29 @@ test('market figures obey freshness fallbacks and each page links three active a
   }
 });
 
+test('Hougang Central keeps the nearby One Chuan Grove comparison after the rename', () => {
+  const html = read('new-launches/hougang-central-residences.html');
+  const links = [...html.matchAll(/href="([^"]+)" class="project-related-card"/g)];
+  const chuan = links.find(link => link[1] === '/new-launches/chuan-grove.html');
+  assert.ok(chuan, 'Hougang Central should still link to the other D19 launch');
+  assert.match(html.slice(chuan.index, html.indexOf('</a>', chuan.index)), /One Chuan Grove/);
+});
+
 test('Chuan Grove answers balance-unit intent without inventing pre-launch inventory', () => {
   const project = DATA.projects.find(({ slug }) => slug === 'chuan-grove');
   const html = pageFor(project);
 
   assert.equal(project.developer, 'Sing Holdings / Sunway Developments');
+  assert.equal(project.name, 'One Chuan Grove');
+  assert.equal(project.unitCount, 1056);
+  assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
+  assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
+  assert.doesNotMatch(html, /1,055|One One Chuan/);
   assert.equal(project.launchWindow, '2027-Q1');
   assert.equal(project.availabilityStatus.state, 'pre-launch');
   assert.ok(project.seoTitle.length <= 60);
   assert.ok(project.seoDescription.length <= 155);
-  assert.match(html, /<title>Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
+  assert.match(html, /<title>One Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
   // Dated launch timeline, every date sourced from SGX filings in projects.json.
   assert.match(html, /Chuan Grove launch date: what is confirmed, what is not\./);
   assert.match(html, /<time datetime="2025-07-17">17 Jul 2025<\/time>/);

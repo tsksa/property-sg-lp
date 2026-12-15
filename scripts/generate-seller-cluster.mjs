@@ -500,8 +500,8 @@ ${steps}
   <h3>Want this worked out for your home?</h3>
   <p>Joe will price your home from registered sales nearby and set out the steps, costs and timing for your case. Free, no obligation.</p>
   <div class="article-cta-actions">
-    <a href="/valuation.html">Get a free valuation →</a>
-    <a class="article-cta-secondary" href="${whatsapp('Hi Joe, I am thinking of selling my property.')}" target="_blank" rel="noopener">WhatsApp Joe</a>
+    <a href="/valuation.html" data-cta-location="seller_guide_end" data-lead-type="valuation">Get a free valuation →</a>
+    <a class="article-cta-secondary" href="${whatsapp('Hi Joe, I am thinking of selling my property.')}" target="_blank" rel="noopener" data-cta-location="seller_guide_end" data-lead-type="seller_consult">WhatsApp Joe</a>
   </div>
 </div>
 </section></article></main>

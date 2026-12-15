@@ -1839,6 +1839,94 @@ function coverageSection(coverage) {
   ];
 }
 
+// Keep page/query observations separate from property totals. GA4 counts each
+// normalized landing path once, even when dozens of searches lead to it.
+function intentAction(row) {
+  const query = row.query.toLowerCase();
+  const path = normalizePagePath(row.page) || '';
+  if (/personal loans?|\b99[ .]?co\b/.test(query)) return 'Skip unrelated or competitor searches';
+  if (path.startsWith('/hdb-prices/') && /for sale|maisonette|\d[ -]?room/.test(query)) return 'Show sold prices and link to buyer help';
+  if (/valuation|property value/.test(query)) return 'Answer the fee or value question and offer a comparable-sales review';
+  if (path.startsWith('/new-launches/')) return 'Verify launch status and availability before updating the title';
+  if (path.startsWith('/industrial/')) return 'Match owner and occupier questions to separate contact options';
+  if (/loan|mortgage|install?ment/.test(query)) return 'Check home-loan intent and show repayment examples';
+  if (path.startsWith('/sell/') || /sell|resale/.test(query)) return 'Explain the sale timeline and link to the next step';
+  return 'Compare the search wording with the title and first answer';
+}
+
+export function growthDashboard(report) {
+  const {current, prior} = report.totals.singapore;
+  const pages = report.ga4.landingPages || [];
+  const lines = [
+    '## Weekly search and enquiry dashboard', '',
+    'Google Search uses Singapore web totals. GA4 covers worldwide organic searches across reported landing pages. A dash means no data row or no valid denominator.', '',
+    '| Measure | Current | Prior | Change |',
+    '|---|---:|---:|---:|',
+  ];
+  function metric(label, now, before, percent = false) {
+    const show = value => value == null ? '—' : percent ? formatPercent(value, 2) : formatInteger(value);
+    let delta = '—';
+    if (now != null && before != null) {
+      delta = percent ? ((now - before) * 100).toFixed(2) + ' pp' : formatSignedInteger(now - before);
+    }
+    lines.push(`| ${label} | ${show(now)} | ${show(before)} | ${delta} |`);
+  }
+  metric('Google impressions', current.impressions, prior.impressions);
+  metric('Google clicks', current.clicks, prior.clicks);
+  metric('Google click-through rate', current.ctr, prior.ctr, true);
+  const measures = [
+    ['Organic landing sessions', 'hasSessionData', m => m.organicSessions],
+    ['Engaged sessions', 'hasSessionData', m => m.engagedSessions],
+    ['WhatsApp taps', 'hasContactData', m => m.contactIntent.whatsapp],
+    ['All contact taps including WhatsApp', 'hasContactData', m => m.contactIntent.total],
+    ['Seller and owner submissions', 'hasLeadData', m => m.sellerOwnerLeads],
+    ['All submissions including signups', 'hasLeadData', m => m.totalLeads],
+  ];
+  for (const [label, flag, get] of measures) {
+    const total = period => {
+      const rows = pages.map(p => p[period]).filter(m => m?.[flag]);
+      return rows.length ? rows.reduce((sum, m) => sum + get(m), 0) : null;
+    };
+    metric(label, total('current'), total('prior'));
+  }
+  lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
+  const focus = pages.filter(({normalizedPath}) =>
+    /^\/(?:industrial\/|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
+  if (focus.length) {
+    lines.push('### Priority landing pages this period', '',
+      '| Page | Sessions | WhatsApp taps | Seller and owner submissions | All submissions |',
+      '|---|---:|---:|---:|---:|');
+    for (const {normalizedPath, current: m} of focus) {
+      const values = [
+        m.hasSessionData ? formatInteger(m.organicSessions) : '—',
+        m.hasContactData ? formatInteger(m.contactIntent.whatsapp) : '—',
+        m.hasLeadData ? formatInteger(m.sellerOwnerLeads) : '—',
+        m.hasLeadData ? formatInteger(m.totalLeads) : '—',
+      ];
+      lines.push(`| ${escapeMarkdownCell(normalizedPath)} | ${values.join(' | ')} |`);
+    }
+    lines.push('');
+  }
+  const rows = (report.visibilityWatchlist || []).filter(r => r.impressions >= 10 && r.position > 0 && r.position <= 20)
+    .sort((a,b) => b.impressions - a.impressions || compareText(a.query, b.query));
+  lines.push('### Non-branded searches to review', '',
+    'At least 10 impressions per query and page, ordered by impressions. Positions are averages. Check low-volume observations over several weeks before making changes. A search can appear on several pages.', '');
+  for (const [label, group] of [
+    ['Top ten with zero clicks', rows.filter(r => r.position <= 10 && r.clicks === 0)],
+    ['Close to the top ten (above 10 through 20)', rows.filter(r => r.position > 10)],
+  ]) {
+    lines.push(`#### ${label} — ${group.length} ${group.length === 1 ? 'pair' : 'pairs'}`, '');
+    if (!group.length) continue;
+    lines.push('| Query | Landing page | Impressions | Clicks | CTR | Average position | Review |',
+      '|---|---|---:|---:|---:|---:|---|');
+    for (const r of group) {
+      lines.push(`| ${escapeMarkdownCell(r.query)} | ${escapeMarkdownCell(normalizePagePath(r.page) || r.page)} | ${formatInteger(r.impressions)} | ${formatInteger(r.clicks)} | ${formatPercent(r.clicks / r.impressions, 2)} | ${formatPosition(r.position)} | ${intentAction(r)} |`);
+    }
+    lines.push('');
+  }
+  return lines;
+}
+
 export function renderMarkdown(report) {
   const lines = [
     '# Weekly Search Console organic-growth report',
@@ -1876,6 +1964,7 @@ export function renderMarkdown(report) {
       report.totals.global.prior,
     ),
     '',
+    ...growthDashboard(report),
     ...coverageSection(report.coverage),
     '## Opportunity definitions',
     '',

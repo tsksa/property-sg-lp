@@ -802,4 +802,16 @@
     <priority>0.6</priority>
   </url>
   <!-- hdb-prices:end -->
+  <url>
+    <loc>https://joetay.com/industrial/tradehub-21/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://joetay.com/industrial/vertex/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

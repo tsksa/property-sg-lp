@@ -151,6 +151,7 @@
   // without grouping hundreds of paths by hand. Paths are matched in order.
   var pageTypes = [
     [/^\/zh\//, 'chinese'],
+    [/^\/industrial\//, 'industrial'],
     [/^\/hdb-prices\//, 'hdb_prices'],
     [/^\/condo-prices\//, 'condo_prices'],
     [/^\/new-launches\//, 'new_launches'],

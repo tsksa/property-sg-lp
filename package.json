@@ -59,7 +59,7 @@
     "test:estate-lead-form": "node --test tests/estate-lead-form.test.mjs",
     "test:seller-cluster": "node --test tests/seller-cluster.test.mjs",
     "test:guide-ctas": "node --test tests/guide-ctas.test.mjs",
-    "test:buy-rent-pages": "node --test tests/buy-rent-pages.test.mjs",
+    "test:buy-rent-pages": "node --test tests/buy-rent-pages.test.mjs tests/industrial-pages.test.mjs",
     "test:faq-hub": "node --test tests/faq-hub.test.mjs",
     "test:checklist-offer": "node --test tests/checklist-offer.test.mjs",
     "test:homepage-lead-timing": "node --test tests/homepage-lead-timing.test.mjs",
