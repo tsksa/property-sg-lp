@@ -222,10 +222,10 @@ ${page.body}
 <h2 id="questions">Common questions</h2>
 ${faqHtml}
 <p><em>${esc(page.reviewLine)}</em></p>
-<div class="callout"><strong>Important</strong><p>${DISCLAIMER}</p></div>
+<div class="callout"><strong>Important</strong><p>${page.disclaimer ? esc(page.disclaimer) : DISCLAIMER}</p></div>
 <div class="article-cta">
-  <h3>Want Joe to act for you?</h3>
-  <p>Tell Joe what you are looking for, where and your budget. He will reply on WhatsApp with what the search involves and how he works.</p>
+  <h3>${esc(page.contactTitle || 'Want Joe to act for you?')}</h3>
+  <p>${esc(page.contactIntro || 'Tell Joe what you are looking for, where and your budget. He will reply on WhatsApp with what the search involves and how he works.')}</p>
   <div class="article-cta-actions">
     <a href="${whatsapp(page.whatsappText)}" target="_blank" rel="noopener" data-cta-location="${page.ctaLocation}" data-lead-type="${page.leadType}">WhatsApp Joe →</a>
     <a class="article-cta-secondary" href="tel:+6581881488" data-cta-location="${page.ctaLocation}" data-lead-type="${page.leadType}">Call +65 8188 1488</a>

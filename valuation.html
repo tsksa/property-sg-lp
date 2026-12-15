@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Free Property Valuation Singapore | PropertySG</title>
-<meta name="description" content="Get a free, no-obligation property valuation from a CEA-registered Singapore advisor. Takes 2 minutes. Backed by real market data.">
+<title>Free HDB & Condo Valuation Singapore | PropertySG</title>
+<meta name="description" content="Get a free estimate for your HDB flat, condo, landed or commercial property. Joe Tay will compare recent sales and WhatsApp you a price range within 24 hours.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -14,14 +14,14 @@
 <link rel="alternate" hreflang="x-default" href="https://joetay.com/valuation.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
-<meta property="og:title" content="Free Property Valuation Singapore | PropertySG">
-<meta property="og:description" content="Free, no-obligation property valuation from a CEA-registered advisor. HDB, Condo, Landed, Commercial.">
+<meta property="og:title" content="Free HDB & Condo Valuation Singapore | PropertySG">
+<meta property="og:description" content="Get a free estimate for your HDB flat, condo, landed or commercial property. Joe Tay will compare recent sales and WhatsApp you a price range within 24 hours.">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:url" content="https://joetay.com/valuation.html">
 <meta property="og:locale" content="en_SG">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Property Valuation Singapore | PropertySG">
-<meta name="twitter:description" content="Free, no-obligation property valuation from a CEA-registered advisor. HDB, Condo, Landed, Commercial.">
+<meta name="twitter:title" content="Free HDB & Condo Valuation Singapore | PropertySG">
+<meta name="twitter:description" content="Get a free estimate for your HDB flat, condo, landed or commercial property. Joe Tay will compare recent sales and WhatsApp you a price range within 24 hours.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -375,7 +375,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="val-intro">
     <div class="val-eyebrow">Free · No obligation · 2 min</div>
     <h1>What's your property really worth?</h1>
-    <p class="val-lede">Answer 3 short sections (~2 min). I'll WhatsApp you a free valuation within 24 hours — backed by real transacted prices in your estate.</p>
+    <p class="val-lede">I’ll compare recent sales and WhatsApp you an estimated price range within 24 hours. Start with your property type and postal code. Your unit number is optional.</p>
     <details class="val-lookup">
       <summary>Prefer to check recent HDB sales first? (optional)</summary>
     <div class="val-estimate jte" data-jt-estimate data-context="valuation" id="valEstimate">
@@ -741,7 +741,7 @@ const params = new URLSearchParams(location.search);
   const el = document.querySelector(`[name="${key}"]`);
   if(!el) return;
   if(el.type === 'radio'){
-    const match = document.querySelector(`[name="${key}"][value="${val}"]`);
+    const match = [...document.querySelectorAll(`[name="${key}"]`)].find(input => input.value === val);
     if(match){ match.checked = true; match.dispatchEvent(new Event('change')); }
   } else {
     el.value = val;

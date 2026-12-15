@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   aggregateGa4Window,
+  growthDashboard,
   buildReport,
   readIndexablePages,
   summarizeCoverage,
@@ -1513,4 +1514,27 @@ test('coverage counts indexable pages with impressions and lists the silent ones
   assert.match(markdown, /## Coverage: indexable pages earning impressions/);
   assert.match(markdown, /\| Current \| 1 \| 4 \| 25\.0% \|/);
   assert.match(markdown, /### Silent this window \(3 of 4\)/);
+});
+
+test('dashboard separates taps from submissions, ranks every near-ten pair and handles missing data', () => {
+  const page = 'https://joetay.com/industrial/vertex/';
+  const row = {query: 'vertex', page, clicks: 0, impressions: 10, position: 20};
+  const rows = Array.from({length: 34}, (_, i) => ({...row, query: 'vertex ' + i}));
+  const report = {
+    totals: {singapore: {current: {clicks: 1, impressions: 100, ctr: .01}, prior: {clicks: 0, impressions: 0, ctr: null}}},
+    ga4: {landingPages: [{normalizedPath: '/industrial/vertex/', prior: {}, current: {
+      hasContactData: true, contactIntent: {whatsapp: 2, total: 3},
+      hasSessionData: true, organicSessions: 4, engagedSessions: 3,
+    }}]},
+    visibilityWatchlist: [...rows, {...row, query: 'personal loan | calculator', impressions: 80, position: 10.1},
+      {...row, position: 10}, {...row, position: 9, clicks: 1}, {...row, impressions: 9}, {...row, position: 20.01}],
+  };
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /Top ten with zero clicks — 1 pair/);
+  assert.match(dashboard, /through 20\) — 35 pairs/);
+  assert.match(dashboard, /personal loan &#124; calculator.*Skip unrelated/);
+  assert.ok(dashboard.indexOf('personal loan') < dashboard.indexOf('vertex 0'));
+  assert.ok(dashboard.includes('| WhatsApp taps | 2 | — | — |'));
+  assert.ok(dashboard.includes('| /industrial/vertex/ | 4 | 2 | — | — |'));
+  assert.ok(dashboard.includes('| Google click-through rate | 1.00% | — | — |'));
 });

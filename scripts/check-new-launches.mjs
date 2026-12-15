@@ -21,7 +21,7 @@ export const EXPECTED_2026_PROJECTS = [
   'Dunearn House',
   'Thomson Reserve',
   'Lucerne Grand',
-  'Chuan Grove',
+  'One Chuan Grove',
   'Amberwood at Holland',
   'The Serra Residences',
   'Dorset Gardens',

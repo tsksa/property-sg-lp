@@ -86,7 +86,7 @@
 - [Lentor Gardens Residences New Launch — D26](https://joetay.com/new-launches/lentor-gardens-residences.html)
 - [Thomson Reserve Balance Units & Unit Mix](https://joetay.com/new-launches/thomson-reserve.html)
 - [Lucerne Grand Balance Units & Launch](https://joetay.com/new-launches/lucerne-grand.html)
-- [Chuan Grove Balance Units & Launch Date](https://joetay.com/new-launches/chuan-grove.html)
+- [One Chuan Grove Balance Units & Launch Date](https://joetay.com/new-launches/chuan-grove.html)
 - [Amberwood at Holland New Launch — D10](https://joetay.com/new-launches/amberwood-at-holland.html)
 - [Dorset Gardens Launch Date & Units](https://joetay.com/new-launches/dorset-road.html)
 - [Wynwood Grand EC, Woodlands Drive 17: Launch](https://joetay.com/new-launches/woodlands-drive-17-ec.html)
@@ -132,13 +132,18 @@
 
 ## Tools
 
-- [Free Property Valuation Singapore](https://joetay.com/valuation.html)
+- [Free HDB & Condo Valuation Singapore](https://joetay.com/valuation.html)
 - [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
 - [Singapore Home Loan Calculator: HDB & Bank](https://joetay.com/calculator/)
 - [Stamp Duty Calculator Singapore 2026: BSD, ABSD](https://joetay.com/stamp-duty-calculator/)
 - [Selling an HDB Flat or Condo in Singapore](https://joetay.com/sell/guide/)
 - [Selling & Renting Out Property: FAQ](https://joetay.com/faq/)
 - [Singapore Property Glossary: HDB, CPF, OTP, MOP](https://joetay.com/glossary/)
+
+## Industrial property
+
+- [Tradehub 21 Sale & Rent Guide | Boon Lay Way](https://joetay.com/industrial/tradehub-21/)
+- [Vertex Sale & Rent Guide | 33 Ubi Avenue 3](https://joetay.com/industrial/vertex/)
 
 ## Services
 

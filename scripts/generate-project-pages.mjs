@@ -235,7 +235,7 @@ function availabilityFaqEntries(project) {
     ],
     [
       `How many homes are planned at ${project.name}?`,
-      `${project.name} is planned as approximately ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''}, subject to final approvals.`,
+      `${project.name} has ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''} on the developer’s plan. This total is separate from the number available for booking.`,
     ],
   ];
 }

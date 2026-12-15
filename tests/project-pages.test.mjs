@@ -222,11 +222,16 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   const html = pageFor(project);
 
   assert.equal(project.developer, 'Sing Holdings / Sunway Developments');
+  assert.equal(project.name, 'One Chuan Grove');
+  assert.equal(project.unitCount, 1056);
+  assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
+  assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
+  assert.doesNotMatch(html, /1,055|One One Chuan/);
   assert.equal(project.launchWindow, '2027-Q1');
   assert.equal(project.availabilityStatus.state, 'pre-launch');
   assert.ok(project.seoTitle.length <= 60);
   assert.ok(project.seoDescription.length <= 155);
-  assert.match(html, /<title>Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
+  assert.match(html, /<title>One Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
   // Dated launch timeline, every date sourced from SGX filings in projects.json.
   assert.match(html, /Chuan Grove launch date: what is confirmed, what is not\./);
   assert.match(html, /<time datetime="2025-07-17">17 Jul 2025<\/time>/);
