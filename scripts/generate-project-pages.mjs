@@ -756,7 +756,7 @@ ${project.factsReview ? `          <div class="project-factsheet-row"><div class
       </div>
       <div class="project-market-callout"><strong>${esc(marketCopy(project))}</strong><span>${esc(marketNote)}</span></div>
       <p class="project-factsheet-cta">Budgeting for ${esc(project.name)}? Work out the <a href="/stamp-duty-calculator/">BSD and ABSD stamp duty</a> on top of your purchase price before you commit.${isPreLaunch(project) ? ' Use your planned loan amount to <a href="/calculator/" data-calculator="repayment" data-entry-point="prelaunch" data-cta-location="launch_budget" data-lead-type="buyer_financing">estimate monthly home loan payments</a> while you wait for prices.' : ''}</p>
-      <p class="project-factsheet-note">${esc(verificationNote)}</p>
+${project.slug === 'river-modern' ? '      <p class="project-factsheet-cta"><strong>Which River Modern layout fits?</strong> Two-bedroom homes range from 538 to 689 sq ft. That 151 sq ft difference can change where you put a dining table or work desk. Match the tour to the exact floor plan, then compare your shortlist with <a href="/condo-prices/d09/#district-projects">resale projects in District 9</a> by total price, layout and move-in date.</p>\n' : ''}      <p class="project-factsheet-note">${esc(verificationNote)}</p>
 ${project.factsReview ? `      <p class="project-factsheet-note">${esc(project.factsReview.locationNote)}</p>\n` : ''}      ${sourceSection(project)}
     </div>
   </div>

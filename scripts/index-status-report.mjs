@@ -36,6 +36,7 @@ const DEFAULT_SPACING_MS = 150;
 // Groups follow the site's URL structure, so a template-wide crawl problem
 // (every town page, every district page) shows up as one line.
 const GROUPS = [
+  ['Industrial guides', /^\/industrial\/[^/]+\/$/],
   ['HDB town pages', /^\/hdb-prices\/[^/]+\/$/],
   ['HDB prices hub', /^\/hdb-prices\/$/],
   ['Condo district pages', /^\/condo-prices\/[^/]+\/$/],

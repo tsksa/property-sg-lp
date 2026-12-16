@@ -6,11 +6,43 @@ import { servicePage } from './generate-buy-rent-pages.mjs';
 import { whatsapp } from './generate-seller-cluster.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const comparisonCss = `
+.lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
+.lease-compare .lease-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin:18px 0}
+.lease-compare fieldset{border:0;padding:0;min-width:0;margin:0}
+.lease-compare legend{font-size:1.12rem;font-weight:700;padding:0}
+.lease-compare label{display:block;font-size:.94rem;line-height:1.4;font-weight:600;margin:10px 0 0}
+.lease-compare input{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:46px;border:1px solid #8296a5;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:1rem;margin-top:5px;padding:8px}
+.lease-compare button{border:0;min-height:48px;border-radius:10px;background:#07654f;color:white;font:inherit;font-weight:700;padding:10px 20px;cursor:pointer}
+.lease-compare :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.lease-compare button:focus-visible{outline-color:#159a80}
+.lease-compare [role=status]{white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}
+.lease-compare [role=status]:not(:empty){margin-top:18px;padding-top:12px;border-top:1px solid #8296a5}
+.lease-compare [role=status]::first-line{font-weight:700}`;
+
+const fields = id => `<fieldset>
+<legend>Unit ${id.toUpperCase()}</legend>
+<label>Floor area (sq ft)<input id="${id}-area" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+<label>Monthly rent and fees (S$)<input id="${id}-rent" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+<label>One-time fit-out (S$)<input id="${id}-works" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+</fieldset>`;
+
+const comparison = `<h2 id="compare">Compare two rental quotes</h2>
+<p>Use the same lease length and floor area basis for both units. Add recurring fees to the average monthly rent. Divide the one-time fit-out cost by the lease months and add that to get the monthly cost. Leave out refundable deposits. Enter 0 if no work is needed.</p>
+<div class="lease-compare" data-industrial-compare hidden>
+<label>Lease length (months)<input id="lease-months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
+<div class="lease-pair">${fields('a')}${fields('b')}</div>
+<button type="button">Compare costs</button>
+<div role="status" aria-atomic="true"></div>
+</div>
+<p>The comparison uses only the costs you enter. Your figures stay in this browser.</p>
+<script type="module" src="/assets/industrial-comparison.mjs"></script>`;
+
 const buildings = [
   {
     slug: 'tradehub-21', name: 'Tradehub 21',
-    title: 'Tradehub 21 Sale & Rent Guide | Boon Lay Way | PropertySG',
-    description: 'Compare Tradehub 21 units by block, loading access and usable space. Ask Joe Tay for a sale or rental estimate, or a shortlist on Boon Lay Way.',
+    title: 'Tradehub 21 for Sale & Rent | Boon Lay Way | PropertySG',
+    description: 'Compare Tradehub 21 units on Boon Lay Way by block, loading access and monthly cost. Calculate fit-out costs or ask Joe Tay for a sale or rental estimate.',
     lede: 'Tradehub 21 spans several blocks on Boon Lay Way. I’ve worked with owners and occupiers here for over ten years. My first question is which block and how goods get from the vehicle to the unit.',
     source: 'https://www.estate.sg/tradehub-21.html',
     ownerInfo: 'block, approximate size, floor and whether the space is tenanted',
@@ -27,16 +59,17 @@ const buildings = [
 <p>Visit at your usual delivery time. Time one trip from unloading to storage, then multiply the extra minutes by the number of trips each day. That tells you how much working time a cheaper unit could cost.</p>
 <p>Also considering the east? See the <a href="/industrial/vertex/">Vertex guide to ramp and lift access in Ubi</a>.</p>`,
     faqs: [
+      ['How do I compare sale and rental prices per square foot at Tradehub 21?', 'For a sale, divide the completed sale price by the floor area in square feet. For a rental, divide monthly rent by the same area and note any separate fees. Compare like-sized units in the same block and keep sale and monthly rental figures separate.'],
       ['Can I get a Tradehub 21 estimate without sending my full unit number?', 'Yes. Start with the block, approximate floor area, floor level and access details. Joe can explain which comparisons fit and what still needs checking.'],
       ['How do I compare two rental quotes at Tradehub 21?', 'Put both on the same monthly basis, including recurring charges. Divide each total by the floor area in square feet and compare the cost per square foot alongside the delivery route and usable layout.'],
     ],
   },
   {
     slug: 'vertex', name: 'Vertex',
-    title: 'Vertex Sale & Rent Guide | 33 Ubi Avenue 3 | PropertySG',
-    description: 'Compare ramp and lift access, fit-out costs and move-in dates at Vertex, 33 Ubi Avenue 3. Ask Joe Tay for a sale or rental estimate or a shortlist.',
+    title: 'Vertex Ubi for Sale & Rent | 33 Ubi Ave 3 | PropertySG',
+    description: 'Compare ramp and lift access at Vertex, 33 Ubi Avenue 3. Check which rental quote costs less after fit-out or ask Joe Tay for a sale or rental estimate.',
     lede: 'Vertex is an industrial development at 33 Ubi Avenue 3 in Singapore. Having closed a deal here, I recommend checking the route from the vehicle to the unit before comparing rents.',
-    source: 'https://www.estate.sg/about-vertex.html',
+    source: 'https://www.estate.sg/vertex.html',
     ownerInfo: 'approximate size, floor, access type and current lease end date if applicable',
     searchInfo: 'intended activity, equipment dimensions, budget and move-in date',
     content: `<h2>Vertex ramp access or a lift-served unit?</h2>
@@ -52,6 +85,7 @@ const buildings = [
 <p>Prepare a floor plan, photos of the access route and a list of fittings that will stay. If the unit is tenanted, separate the lease expiry date from the earliest possible handover. This helps a buyer decide whether the unit fits their move.</p>
 <p>Need more space in the west? Compare <a href="/industrial/tradehub-21/">adjoining units at Tradehub 21 on Boon Lay Way</a>.</p>`,
     faqs: [
+      ['Is an existing fit-out worth paying extra rent for at Vertex?', 'List the fittings you can reuse and get a quote for the work they save. Divide those savings by the lease months. If the monthly rent premium exceeds that amount, the fit-out alone will not cover the extra rent. Check removal costs at handover too.'],
       ['Do all Vertex units have the same loading access?', 'No. Confirm the route for the specific unit. Ask whether your vehicle can reach the floor or whether goods must travel by lift.'],
       ['What should I share for a Vertex sale or rental estimate?', 'Start with the floor, approximate size, access type and whether the unit is vacant or leased. Leave tenant names and private documents out of the first message.'],
     ],
@@ -64,19 +98,20 @@ export const industrialPages = buildings.map(b => {
   const contact = (intent, label, message) =>
     `<li><a href="${whatsapp('Hi Joe, ' + message)}" target="_blank" rel="noopener" data-cta-location="${key}_${intent}" data-lead-type="${intent === 'owner' ? 'seller_consult' : 'consultation'}">${label} →</a><span>${intent === 'owner' ? 'Share the ' + b.ownerInfo : 'Share your ' + b.searchInfo}.</span></li>`;
   return {
-    ...b, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
+    ...b, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
     headline: `${b.name} industrial units for sale or rent — a guide`,
     serviceType: 'Industrial property sales and leasing advice',
-    body: `<p>This guide covers how to compare units. Ask Joe to confirm current availability and prices.</p>
+    body: `<p>Have two quotes? <a href="#compare">Compare monthly costs after fit-out</a>. Ask Joe to confirm current availability and prices.</p>
 <ul class="sg-links">
 ${contact('owner', 'Ask for a price estimate on WhatsApp', 'I own a unit at ' + b.name + '. Can we compare recent sales or rents?')}
 ${contact('occupier', 'Request a shortlist on WhatsApp', 'I am looking to buy or rent at ' + b.name + '. Can you help me shortlist units?')}
 </ul>
 ${b.content}
+${comparison}
 <h2>Can my business operate here?</h2>
 <p>Check the specific unit’s <a href="https://eservice.ura.gov.sg/EnquiryOnApprovedUse/">approved use with URA</a> before committing. Describe your actual activities, equipment and storage needs. Check <a href="https://www.ura.gov.sg/guidelines/property-and-business-owners/business-owners/change-use-of-property-for-business/">URA’s change of use guidance</a> and confirm building rules with management.</p>
 <p>Building reference — <a href="${b.source}">${b.name} development profile</a>.</p>`,
-    reviewLine: 'Building information checked on 15 December 2026.',
+    reviewLine: 'Building information checked on 16 December 2026.',
     disclaimer: 'Any initial price range is indicative. Verify access, use, availability and terms for the exact unit before signing.',
     contactTitle: `Planning a move at ${b.name}?`,
     contactIntro: 'Tell Joe what you want to do and when. He can help you decide what to check at a viewing.',

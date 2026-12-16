@@ -60,6 +60,8 @@ test('groups URLs by site section', () => {
   assert.equal(groupFor('https://joetay.com/new-launches/'), 'New launches hub');
   assert.equal(groupFor('https://joetay.com/bto-calculator/'), 'Calculators');
   assert.equal(groupFor('https://joetay.com/sell/'), 'Other pages');
+  assert.equal(groupFor('https://joetay.com/industrial/tradehub-21/'), 'Industrial guides');
+  assert.equal(groupFor('https://joetay.com/industrial/vertex/'), 'Industrial guides');
 });
 
 test('buckets Google coverage states', () => {

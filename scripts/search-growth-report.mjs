@@ -1482,16 +1482,10 @@ export function readIndexablePages(sitemapXml) {
   return [...paths].sort(compareText);
 }
 
-/**
- * Coverage KPI (7 Sep 2026 audit): the share of indexable pages that earned
- * at least one impression in the window. Six of 108 at the time. It answers
- * "is Google showing the site at all" separately from position or clicks,
- * which is the question the P1 title, FAQ and internal-link work was meant
- * to move. Rows are the Singapore query/page rows already fetched for the
- * opportunity ranking, so the figure is bounded by Search Analytics'
- * top-rows behaviour like everything else in this report.
- */
-export function summarizeCoverage(currentRows, priorRows, indexablePages) {
+// Query rows can omit anonymised searches. Combine positive page evidence
+// from both exports without adding their impressions together. Keep query
+// and page metrics separate for ranking and CTR calculations.
+export function summarizeCoverage(currentRows, priorRows, indexablePages, currentPages = null, priorPages = null) {
   if (!Array.isArray(indexablePages)) return null;
   const indexable = new Set(indexablePages);
   const visible = (rows) => {
@@ -1503,16 +1497,21 @@ export function summarizeCoverage(currentRows, priorRows, indexablePages) {
     }
     return pages;
   };
-  const current = visible(currentRows);
-  const prior = visible(priorRows);
+  const queryCurrent = visible(currentRows);
+  const queryPrior = visible(priorRows);
+  const current = new Set([...queryCurrent, ...visible(currentPages ?? [])]);
+  const prior = new Set([...queryPrior, ...visible(priorPages ?? [])]);
   const share = (count) => (indexable.size > 0 ? count / indexable.size : null);
   return {
     indexablePages: indexable.size,
+    pageExportIncluded: currentPages !== null && priorPages !== null,
+    additionalCurrentPages: [...current].filter(page => !queryCurrent.has(page)).sort(compareText),
+    additionalPriorPages: [...prior].filter(page => !queryPrior.has(page)).sort(compareText),
     current: { pagesWithImpressions: current.size, share: share(current.size) },
     prior: { pagesWithImpressions: prior.size, share: share(prior.size) },
     newlyVisible: [...current].filter((page) => !prior.has(page)).sort(compareText),
     droppedOut: [...prior].filter((page) => !current.has(page)).sort(compareText),
-    silent: indexablePages.filter((page) => !current.has(page)).sort(compareText),
+    silent: [...indexable].filter((page) => !current.has(page)).sort(compareText),
   };
 }
 
@@ -1534,6 +1533,8 @@ export function buildReport({
   currentGa4ContactRows = [],
   priorGa4ContactRows = [],
   indexablePages = null,
+  currentPages = null,
+  priorPages = null,
 }) {
   const currentGa4 = aggregateGa4Window({
     sessionRows: currentGa4SessionRows,
@@ -1619,7 +1620,7 @@ export function buildReport({
     opportunities,
     visibilitySnapshot,
     visibilityWatchlist,
-    coverage: summarizeCoverage(currentRows, priorRows, indexablePages),
+    coverage: summarizeCoverage(currentRows, priorRows, indexablePages, currentPages, priorPages),
     emptyStateMessage:
       opportunities.length === 0 ?
         'No qualifying non-branded Singapore query/page opportunities were found for this window.'
@@ -1820,7 +1821,10 @@ function coverageSection(coverage) {
   return [
     '## Coverage: indexable pages earning impressions',
     '',
-    'Share of sitemap URLs with at least one Singapore impression in the window. This is the KPI for whether Google shows the site at all, independent of position or clicks.',
+    'Share of sitemap URLs with at least one reported Singapore impression. Google may omit rows. Check the separate URL Inspection report for indexing status.',
+    coverage.pageExportIncluded
+      ? `Page totals revealed ${coverage.additionalCurrentPages.length} additional URLs this period and ${coverage.additionalPriorPages.length} in the prior period beyond the query breakdown. Each URL counts once.`
+      : 'Only the query breakdown is available. Visibility may be understated.',
     '',
     '| Period | Pages with impressions | Indexable pages | Coverage |',
     '|---|---:|---:|---:|',
@@ -1833,9 +1837,9 @@ function coverageSection(coverage) {
     `### Dropped out (${formatInteger(coverage.droppedOut.length)})`,
     '',
     ...list(coverage.droppedOut),
-    `### Silent this window (${formatInteger(coverage.silent.length)} of ${formatInteger(coverage.indexablePages)})`,
+    `### No reported Singapore impressions (${formatInteger(coverage.silent.length)} of ${formatInteger(coverage.indexablePages)})`,
     '',
-    ...list(coverage.silent),
+    ...list(coverage.silent, coverage.silent.length),
   ];
 }
 
@@ -2281,6 +2285,10 @@ export async function main({
       country: 'sgp',
       fetchImpl,
     });
+  const pageQuery = (window) =>
+    querySearchAnalytics({
+      accessToken, siteUrl, window, dimensions: ['page'], country: 'sgp', fetchImpl,
+    });
   const singaporeTotalQuery = (window) =>
     querySearchAnalytics({
       accessToken,
@@ -2329,6 +2337,8 @@ export async function main({
   const [
     currentRows,
     priorRows,
+    currentPages,
+    priorPages,
     currentSingaporeTotalRows,
     priorSingaporeTotalRows,
     currentGlobalTotalRows,
@@ -2342,6 +2352,8 @@ export async function main({
   ] = await Promise.all([
     detailQuery(windows.current),
     detailQuery(windows.prior),
+    pageQuery(windows.current),
+    pageQuery(windows.prior),
     singaporeTotalQuery(windows.current),
     singaporeTotalQuery(windows.prior),
     globalTotalQuery(windows.current),
@@ -2361,6 +2373,8 @@ export async function main({
     generatedAt: now.toISOString(),
     currentRows,
     priorRows,
+    currentPages,
+    priorPages,
     currentSingaporeTotalRows,
     priorSingaporeTotalRows,
     currentGlobalTotalRows,
