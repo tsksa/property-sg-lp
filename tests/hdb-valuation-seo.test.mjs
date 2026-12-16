@@ -188,3 +188,14 @@ test('valuation introduction distinguishes estimates from the official value and
   assert.ok(intro.includes('href="#a-worked-example"'));
   assert.ok(visible.includes('id="a-worked-example"'));
 });
+
+test('the valuation guide ends with one HDB estimate and a separate WhatsApp route', () => {
+  const end = visible.split('<div data-jt-checklist></div>')[1].split('<footer')[0];
+  const actions = [...end.matchAll(/<a [^>]*href="([^"]+)"[^>]*data-cta-location="hdb_valuation_end"/g)];
+  assert.equal(actions.length, 2);
+  assert.equal(actions[0][1], '/valuation.html?propType=HDB');
+  const wa = new URL(actions[1][1]);
+  assert.equal(wa.origin + wa.pathname, 'https://wa.me/6581881488');
+  assert.match(wa.searchParams.get('text'), /recent sales in my block/);
+  assert.equal((end.match(/href="[^"]*valuation\.html/g) || []).length, 1);
+});

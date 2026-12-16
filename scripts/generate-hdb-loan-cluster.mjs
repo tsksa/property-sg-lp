@@ -274,10 +274,10 @@ const ARTICLES = [
   },
   {
     slug: 'hdb-loan-vs-bank-loan-singapore',
-    title: 'HDB Loan vs Bank Loan Interest Rates Singapore | PropertySG',
+    title: 'HDB Loan vs Bank Loan Interest Rates for Resale | PropertySG',
     modified: '2026-10-30',
     headline: 'HDB loan vs bank loan in 2026: interest rates, cash and which costs less',
-    description: 'Compare HDB and bank loan interest rates in Singapore. See how October 2026 rates affect monthly payments on a $450,000 loan over 25 years.',
+    description: 'Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using October 2026 rates. Check upfront cash, lock-ins and later rate changes.',
     category: 'Loan comparison',
     readTime: '14 min read',
     lede: 'What does a lower interest rate save you? On a $450,000 home loan over 25 years, the first monthly payment is about $2,042 at 2.6% or $1,860 at 1.78%. These examples use October 2026 rates. Compare your own bank quote, including the rate after the lock-in.',
@@ -298,11 +298,11 @@ const ARTICLES = [
 <p>The UOB example uses 3-month compounded SORA of <strong>${SORA_LATEST.value}</strong> for ${SORA_LATEST.valueDate}, published by <a href="${LOAN_SOURCES.sora}" rel="noopener">MAS</a> on ${SORA_LATEST.published}. The UOB figures will move as SORA moves. OCBC's <a href="${LOAN_SOURCES.ocbc}" rel="noopener">home loan page</a> lists 3-month SORA and two-year fixed packages for HDB flats without rates for them, so ask OCBC for a written offer.</p>
 
 <div class="article-cta">
-  <h3>What would your instalment be?</h3>
-  <p>Put your flat price, loan and rate into the calculator to see the monthly instalment. To compare an HDB loan with a bank offer on a flat you are looking at, WhatsApp Joe.</p>
+  <h3>Comparing a bank quote for a resale flat?</h3>
+  <p>Use the same loan amount and term for both options. Enter the bank’s starting rate, then try its rate after the lock-in. Compare both payments with the HDB loan payment.</p>
   <div class="article-cta-actions">
     <a href="/calculator/" data-calculator="repayment" data-entry-point="hdb_vs_bank_guide" data-cta-location="insights_hdb_vs_bank_mid" data-lead-type="hdb_buyer">Check your monthly instalment →</a>
-    <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20read%20your%20HDB%20loan%20vs%20bank%20loan%20guide%20and%20would%20like%20help%20choosing%20a%20loan." target="_blank" rel="noopener" data-cta-location="insights_hdb_vs_bank_mid" data-lead-type="hdb_buyer">WhatsApp Joe about your loan</a>
+    <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%E2%80%99m%20buying%20an%20HDB%20resale%20flat.%20Can%20we%20compare%20the%20monthly%20payments%20and%20upfront%20cash%20for%20an%20HDB%20loan%20and%20a%20bank%20loan%3F" target="_blank" rel="noopener" data-cta-location="insights_hdb_vs_bank_mid" data-lead-type="hdb_buyer">WhatsApp Joe about your loan</a>
   </div>
 </div>
 

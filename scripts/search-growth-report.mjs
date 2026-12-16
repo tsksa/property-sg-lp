@@ -1515,6 +1515,43 @@ export function summarizeCoverage(currentRows, priorRows, indexablePages, curren
   };
 }
 
+// Fixed paths from the 15 Nov–12 Dec 2026 Singapore review. Keep tracking
+// the same pages even when they disappear from the query-level results.
+const CLICK_PAGES = [
+  '/calculator/', '/insights/hdb-loan-vs-bank-loan-singapore.html',
+  '/insights/hdb-valuation-explained.html', '/sell/guide/',
+];
+const RECOVERY_PAGES = [
+  '/insights/hfe-letter-singapore-guide.html',
+  '/insights/how-long-to-sell-hdb-singapore-2026.html',
+  '/insights/hdb-resale-grants-singapore.html',
+  '/condo-prices/d14/', '/condo-prices/d15/', '/condo-prices/d16/', '/condo-prices/d17/',
+  '/new-launches/hougang-central-residences.html', '/new-launches/narra-residences.html',
+];
+
+function pageComparison(currentPages, priorPages) {
+  if (!currentPages || !priorPages) return null;
+  // Use exact production URLs. Search Console also reports fragment links
+  // separately and counting them again could overstate visibility.
+  const index = rows => new Map(rows.map(row => [row.page, row]));
+  const current = index(currentPages);
+  const prior = index(priorPages);
+  function metrics(row) {
+    if (!row) return null;
+    const { clicks, impressions, position } = row;
+    return { clicks, impressions, position, ctr: impressions ? clicks / impressions : null };
+  }
+  return [...CLICK_PAGES, ...RECOVERY_PAGES].map(page => {
+    const url = 'https://joetay.com' + page;
+    return {
+      page,
+      group: CLICK_PAGES.includes(page) ? 'Clicks' : 'Recovery',
+      current: metrics(current.get(url)),
+      prior: metrics(prior.get(url)),
+    };
+  });
+}
+
 export function buildReport({
   siteUrl,
   ga4PropertyId,
@@ -1620,6 +1657,7 @@ export function buildReport({
     opportunities,
     visibilitySnapshot,
     visibilityWatchlist,
+    pageComparison: pageComparison(currentPages, priorPages),
     coverage: summarizeCoverage(currentRows, priorRows, indexablePages, currentPages, priorPages),
     emptyStateMessage:
       opportunities.length === 0 ?
@@ -1899,7 +1937,21 @@ export function growthDashboard(report) {
     metric(label, total('current'), total('prior'));
   }
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
+  if (report.pageComparison) {
+    lines.push('### Singapore page rankings and clicks', '',
+      'Current / prior 28 days for the four pages with no clicks and the nine missing from the December audit. Exact page URLs only. A dash means unavailable, not zero.', '',
+      '| Group | Page | Impressions | Clicks | CTR | Average position |',
+      '|---|---|---:|---:|---:|---:|');
+    for (const {group, page, current, prior} of report.pageComparison) {
+      const pair = (key, format) => [current, prior]
+        .map(row => row?.[key] == null ? '—' : format(row[key])).join(' / ');
+      lines.push(`| ${group} | ${page} | ${pair('impressions', formatInteger)} | ${pair('clicks', formatInteger)} | ${pair('ctr', value => formatPercent(value, 2))} | ${pair('position', formatPosition)} |`);
+    }
+    lines.push('');
+  }
+  const monitored = new Set((report.pageComparison || []).map(row => normalizePagePath(row.page)));
   const focus = pages.filter(({normalizedPath}) =>
+    monitored.has(normalizedPath) ||
     /^\/(?:industrial\/|hdb-prices\/(?:jurong-west|woodlands|queenstown|yishun)\/?$|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
   if (focus.length) {
     lines.push('### Priority landing pages this period', '',
