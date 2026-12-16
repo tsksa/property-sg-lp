@@ -129,3 +129,38 @@ test('every condo district page has the seller block under the price card', asyn
   const generator = read('scripts/generate-condo-pages.mjs');
   assert.match(generator, /\$\{condoSellerBlockHtml\(\{ dn, area: areaName\.split\(','\)\[0\], hasProjects: projectList\.length > 0 \}\)\}\n  <h2>Median price by size/, 'the monthly refresh must keep emitting the block');
 });
+
+test('town contacts distinguish buyers from sellers and reject blank names before a POST', () => {
+  const listeners = {};
+  const contacts = new Map();
+  const link = () => ({
+    attributes: {},
+    setAttribute(k,v) { this.attributes[k] = v; },
+    hasAttribute(k) { return k in this.attributes; },
+  });
+  const form = {
+    elements: {name: {value: '   '}, phone: {value: ' 91234567 '}},
+    addEventListener(event, handler) { listeners[event] = handler; },
+    getAttribute() { return 'Woodlands'; },
+    querySelector(s) { return s === 'button[type="submit"]' ? {disabled: false} : null; },
+    checkValidity() { return !!this.elements.name.value; },
+    reportValidity() { this.reported = true; },
+  };
+  const document = {
+    getElementById(id) { return id === 'estateLeadForm' ? form : null; },
+    addEventListener() {},
+    querySelector(selector) {
+      if (!selector.includes('whatsapp-estate')) return null;
+      const node = link();
+      contacts.set(selector, node);
+      return node;
+    },
+  };
+  vm.runInNewContext(read('js/estate-lead.js'), {document, window: {}});
+  assert.deepEqual([...contacts.values()].map(({attributes: a}) => [a['data-cta-location'],a['data-lead-type']]).sort(), [
+    ['estate_buyer_price','hdb_buyer'], ['estate_seller','valuation'], ['estate_valuation','valuation'],
+  ]);
+  listeners.submit({preventDefault() {}});
+  assert.equal(form.reported, true);
+  assert.equal(form.elements.phone.value, '91234567');
+});

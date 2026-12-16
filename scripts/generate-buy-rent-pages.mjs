@@ -96,6 +96,8 @@ export const PAGES = [
   <li><strong>Pay stamp duty and complete.</strong> Buyer’s Stamp Duty, and any Additional Buyer’s Stamp Duty, is paid to IRAS; for a document signed in Singapore the deadline is 14 days after signing. Source: ${src('irasWhenToPay', 'IRAS, when to pay stamp duty')}. HDB says completion is about 8 weeks after it accepts the resale application. Source: ${src('hdbCompletion', 'HDB, resale completion')}.</li>
 </ol>
 
+<p><strong>Comparing asking prices?</strong> Check recent HDB sales in <a href="/hdb-prices/jurong-west/#for-sale">Jurong West for 5-room flats</a>, <a href="/hdb-prices/woodlands/#for-sale">Woodlands</a>, <a href="/hdb-prices/yishun/#for-sale">Yishun</a> or <a href="/hdb-prices/queenstown/#for-sale">Queenstown</a>. You can also <a href="/hdb-prices/">browse all towns</a> or <a href="/calculator/" data-calculator="repayment" data-entry-point="buy_resale" data-cta-location="buy_resale_loan" data-lead-type="hdb_buyer">estimate your monthly home loan payment</a>.</p>
+
 <h2 id="private">Buying a resale condo</h2>
 <p>A private purchase runs through lawyers rather than HDB. Price the unit from URA caveats for the same bedroom type in the project. Your bank lends against the lower of the price and its own valuation, so a price above that valuation is paid in cash. For a private sale the option fee, option period and exercise deposit are agreed between buyer and seller. A 1% option fee, a 14-day option and a further 4% on exercise are market conventions, not rules. The <a href="/insights/how-to-sell-condo-singapore.html">condo selling guide</a> follows the same transaction from the seller’s side.</p>
 

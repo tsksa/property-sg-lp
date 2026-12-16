@@ -230,6 +230,9 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
+.repayment-guides{display:flex;flex-wrap:wrap;gap:4px 24px}
+.repayment-guides a{display:flex;align-items:center;min-height:44px;max-width:100%}
+@media(max-width:600px){.repayment-guides a{width:100%}}
 
 /* Topbar */
 .calc-topbar{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:22px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
@@ -522,6 +525,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p class="decision-placeholder">Enter a loan amount, term and rate to see your monthly repayment here.</p>
     </div>
     </div>
+    <h3>What does a S$300,000 home loan cost per month?</h3>
+    <p>At a constant 2.6% a year, the monthly payment is about <strong>S$1,361 over 25 years</strong> or <strong>S$1,604 over 20 years</strong>. The shorter loan costs about S$243 more each month and saves interest overall. Try both terms using the rate in your own quote.</p>
+    <nav class="decision-help repayment-guides" aria-label="Home loan and resale guides">
+      <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today" data-cta-location="repayment_compare" data-lead-type="buyer_financing">Compare HDB and bank loan rates →</a>
+      <a href="/buy/#hdb-steps" data-cta-location="repayment_buy" data-lead-type="hdb_buyer">Check the resale buying steps →</a>
+    </nav>
     <h3>How this repayment estimate works</h3>
     <p>For a constant rate, the monthly instalment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the loan amount, r is the annual rate divided by 12 and n is the number of months. At 0% interest, divide P by n.</p>
     <p class="decision-help">This is an independent planning estimate. The schedule rounds monthly interest and payments to cents and adjusts the last payment to clear the balance. It assumes payments at month-end and an unchanged rate. It excludes fees, insurance, missed payments, early repayment and future rate changes. Your lender's rounding and payment dates may differ. This mode does not assess MSR, TDSR, CPF usage or loan approval.</p>

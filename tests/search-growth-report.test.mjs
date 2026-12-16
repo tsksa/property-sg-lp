@@ -1538,3 +1538,18 @@ test('dashboard separates taps from submissions, ranks every near-ten pair and h
   assert.ok(dashboard.includes('| /industrial/vertex/ | 4 | 2 | — | — |'));
   assert.ok(dashboard.includes('| Google click-through rate | 1.00% | — | — |'));
 });
+
+test('in-scope near-ten summary excludes unrelated searches without hiding the rows', () => {
+  const page = 'https://joetay.com/calculator/';
+  const row = {page, position: 11.2, impressions: 30, clicks: 1};
+  const total = {impressions: 150, clicks: 5, ctr: 5/150};
+  const report = {
+    totals: {singapore: {current: total, prior: total}},
+    ga4: {landingPages: [{normalizedPath: '/hdb-prices/woodlands', current: {hasContactData: true, contactIntent: {whatsapp: 1, total: 1}}, prior: {}}]},
+    visibilityWatchlist: ['personal loan', '99 co fees', '99.co commission', 'commercial bank loan calculator', 'home loan'].map(query => ({...row, query})),
+  };
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /1 of 5 pairs · Impressions 30 · Clicks 1/);
+  assert.match(dashboard, /commercial bank loan calculator.*Skip unrelated/);
+  assert.ok(dashboard.includes('| /hdb-prices/woodlands | — | 1 | — | — |'));
+});

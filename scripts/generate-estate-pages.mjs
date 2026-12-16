@@ -30,7 +30,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS } 
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeStats, flatTypeSections, flatModelBlock, blockIndex, buyerSection, rentalSection, townDescription,
+  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, rentalSection, townDescription,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET,
 } from './lib/estate-sections.mjs';
 
@@ -177,7 +177,7 @@ function fitTitle(preferred, short) {
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '' }) {
   const canonical = `${SITE}${pagePath}`;
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -264,7 +264,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl table.mini td.l,details.blk td:nth-child(4){white-space:normal}
 .tbl td.l,.tbl th.l{text-align:left}
 .tbl+.tbl{margin-top:12px}
-section[data-est] p{margin-bottom:10px}
+section[data-est] p{margin-bottom:10px}${buyerGuideCss}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -408,13 +408,15 @@ for (const town of towns) {
   // The detail sections share one byte budget so the page stays light: the
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
+  const models = qualifyingModels(cur.inWin);
   const detail = [
     flatTypeSections({ t, types, window12, esc }),
-    flatModelBlock({ t, inWin: cur.inWin, esc }),
+    flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const buyer = buyerSection({ t, esc });
-  const blockBudget = DETAIL_BUDGET - Buffer.byteLength(detail + rent + buyer);
+  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), esc });
+  const buyer = guide ? '' : buyerSection({ t, esc });
+  const blockBudget = DETAIL_BUDGET - Buffer.byteLength(detail + rent + buyer + guide);
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });
@@ -435,7 +437,7 @@ for (const town of towns) {
     series,
     mixNote: 'Weighted to the year’s mix of flat types and lease ages, so a run of newer flats selling does not show up as a price rise.',
   })}
-${sellerBlockHtml(t, esc)}
+${guide ? guide + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2>Median price by flat type (last 12 months)</h2>
   <div class="tbl"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
@@ -476,6 +478,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     leadScripts: true,
     leadCapture: leadCaptureHtml(t, esc),
+    buyerGuideCss: guide ? BUYER_GUIDE_CSS : '',
   }));
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,

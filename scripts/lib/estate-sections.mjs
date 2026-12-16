@@ -152,12 +152,15 @@ const SPECIAL_MODELS = [
 ];
 export const MIN_MODEL_SALES = 5;
 
-/** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
-export function flatModelBlock({ t, inWin, esc }) {
-  const rows = SPECIAL_MODELS.map(([model, label]) => {
+export function qualifyingModels(inWin) {
+  return SPECIAL_MODELS.map(([model, label]) => {
     const tx = inWin.filter((r) => r.flat_model === model);
     return { model, label, tx };
   }).filter((row) => row.tx.length >= MIN_MODEL_SALES);
+}
+
+/** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
+export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin) }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
   const hasJumbo = rows.some((row) => row.model === 'Adjoined flat');
@@ -228,6 +231,33 @@ ${streets.join('\n')}
   <p class="src"><a href="/neighbour-prices/">Look up every sale in your block</a></p>
   </section>`;
   return { html, blocks };
+}
+
+const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun']);
+
+export const BUYER_GUIDE_CSS = `
+section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
+#for-sale [role="group"] .est-sell-actions{margin-top:0}
+#for-sale>.est-sell-actions{margin:12px 0 28px}
+#for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}`;
+
+// Keep the shortcuts tied to sections that qualified in this month's data.
+export function buyerGuide({ t, types, hasMaisonette, esc }) {
+  if (!BUYER_TOWNS.has(t)) return '';
+  const links = types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id))
+    .map(s => `<a class="est-sell-alt" href="#${s.id}">${s.label} · ${money(s.med)}</a>`);
+  if (hasMaisonette) links.push('<a class="est-sell-alt" href="#maisonettes">Maisonettes</a>');
+  const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);
+  return `  <section data-est="buyer" id="for-sale">
+  <h2>Looking at HDB flats for sale in ${esc(t)}?</h2>
+  <p>These are registered sales, not live listings. Compare the asking price with recent sales of the same flat type, floor range and remaining lease.</p>
+  ${links.length ? `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong><div class="est-sell-actions">${links.join('')}</div></div>` : ''}
+  <div class="est-sell-actions">
+    <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
+    <a class="est-sell-alt" href="/calculator/" data-cta-location="estate_buyer_loan" data-calculator="repayment" data-entry-point="estate_buyer" data-lead-type="hdb_buyer">Estimate monthly home loan payments →</a>
+  </div>
+  </section>`;
 }
 
 /** "Looking at HDB flats for sale in <town>?": sold prices, not listings. */

@@ -669,7 +669,7 @@ function heroCtas(project) {
   if (isPreLaunch(project)) {
     const message = encodeURIComponent(`Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`);
     return `<div class="project-hero-ctas">
-  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for launch updates</a>
+  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary" data-cta-location="launch_hero" data-lead-type="project_enquiry">WhatsApp for launch updates</a>
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
 </div>`;
   }
@@ -755,7 +755,7 @@ ${project.factsReview ? `          <div class="project-factsheet-row"><div class
         </div>
       </div>
       <div class="project-market-callout"><strong>${esc(marketCopy(project))}</strong><span>${esc(marketNote)}</span></div>
-      <p class="project-factsheet-cta">Budgeting for ${esc(project.name)}? Work out the <a href="/stamp-duty-calculator/">BSD and ABSD stamp duty</a> on top of your purchase price before you commit.</p>
+      <p class="project-factsheet-cta">Budgeting for ${esc(project.name)}? Work out the <a href="/stamp-duty-calculator/">BSD and ABSD stamp duty</a> on top of your purchase price before you commit.${isPreLaunch(project) ? ' Use your planned loan amount to <a href="/calculator/" data-calculator="repayment" data-entry-point="prelaunch" data-cta-location="launch_budget" data-lead-type="buyer_financing">estimate monthly home loan payments</a> while you wait for prices.' : ''}</p>
       <p class="project-factsheet-note">${esc(verificationNote)}</p>
 ${project.factsReview ? `      <p class="project-factsheet-note">${esc(project.factsReview.locationNote)}</p>\n` : ''}      ${sourceSection(project)}
     </div>

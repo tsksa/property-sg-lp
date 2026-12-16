@@ -249,3 +249,18 @@ test('mortgage quote comparison describes the single-rate estimate', () => {
   assert.match(html, /How do I compare two mortgage quotes\?/);
   assert.match(html, /one rate at a time and does not issue a bank offer/);
 });
+
+test('home loan term example agrees with the repayment engine and points to both next steps', async () => {
+  const {repaymentEstimate} = await import('../assets/decision-calculations.mjs');
+  const html = read('calculator/index.html');
+  const monthly = years => repaymentEstimate({principal: 300000, annualRatePercent: 2.6, years}).paymentCents / 100;
+  for (const years of [20, 25]) {
+    assert.ok(html.includes('S$' + Math.round(monthly(years)).toLocaleString('en-SG') + ' over ' + years + ' years'));
+  }
+  assert.ok(html.includes('S$' + Math.round(monthly(20) - monthly(25)) + ' more each month'));
+  assert.match(html, /href="\/buy\/#hdb-steps"/);
+  assert.match(html, /\.repayment-guides a\{[^}]*min-height:44px/);
+  assert.match(html, /<nav class="decision-help repayment-guides"[^>]*>[\s\S]*?data-cta-location="repayment_buy"/);
+  assert.match(read('buy/index.html'), /id="hdb-steps"/);
+  assert.match(read('insights/hdb-valuation-explained.html'), /href="\/calculator\/#resaleCashPanel" data-calculator="resale_cash_readiness"/);
+});
