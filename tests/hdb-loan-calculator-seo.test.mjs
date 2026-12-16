@@ -20,7 +20,7 @@ test('calculator targets HDB loan calculator search intent', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
-  assert.equal(title, 'Home Loan Calculator Singapore – HDB &amp; Bank | PropertySG');
+  assert.equal(title, 'Home Loan Calculator Singapore – Repayments | PropertySG');
   assert.ok(title.replaceAll('&amp;', '&').length <= 60, `title is ${title.length} characters`);
   assert.ok(description.length <= 155, `description is ${description.length} characters`);
   assert.match(description, /free online home loan calculator/i);
@@ -138,7 +138,7 @@ test('glossary stamp duty entries link the stamp duty calculator by name', () =>
 
 test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => {
   const html = read('calculator/index.html');
-  const decoded = 'Home Loan Calculator Singapore – HDB & Bank | PropertySG';
+  const decoded = 'Home Loan Calculator Singapore – Repayments | PropertySG';
   for (const pattern of [
     /<meta property="og:title" content="([^"]+)">/,
     /<meta name="twitter:title" content="([^"]+)">/,

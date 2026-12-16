@@ -269,9 +269,9 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  title: 'HDB Valuation Request and Home Selling Guide | PropertySG',
+  title: 'HDB Valuation Request and Steps to Sell a Flat | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
-  description: 'How to submit an HDB valuation request in My Flat Dashboard. Check the $120 fee and deadline, then estimate what you’ll keep from a flat or condo sale.',
+  description: 'Submit an HDB valuation request in My Flat Dashboard. Selling a flat or condo? Check recent sales, plan your timeline and estimate your proceeds.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -295,7 +295,7 @@ export const HUB = {
       title: 'Plan the timeline',
       intro: 'HDB’s eight weeks starts only when it accepts the resale application. The whole sale takes longer.',
       links: [
-        ['/insights/how-long-to-sell-hdb-singapore-2026.html', 'How long it takes to sell an HDB flat', 'Each stage from listing to completion, with the deadlines HDB sets.'],
+        ['/insights/how-long-to-sell-hdb-singapore-2026.html', 'How long it takes to sell an HDB flat', 'Work back from your move date. Check how long each step takes, from listing to HDB completion.'],
       ],
     },
     {
@@ -503,11 +503,11 @@ ${steps}
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
 <div data-jt-checklist></div>
 <div class="article-cta">
-  <h3>Want this worked out for your home?</h3>
-  <p>Joe will price your home from registered sales nearby and set out the steps, costs and timing for your case. Free, no obligation.</p>
+  <h3>What could you keep after the sale?</h3>
+  <p>Start with a free price range based on nearby sales. If you’re planning your next move, ask Joe to walk through the costs and timing with you.</p>
   <div class="article-cta-actions">
-    <a href="/valuation.html" data-cta-location="seller_guide_end" data-lead-type="valuation">Get a free valuation →</a>
-    <a class="article-cta-secondary" href="${whatsapp('Hi Joe, I am thinking of selling my property.')}" target="_blank" rel="noopener" data-cta-location="seller_guide_end" data-lead-type="seller_consult">WhatsApp Joe</a>
+    <a href="/valuation.html" data-cta-location="seller_guide_end" data-lead-type="valuation">Get my selling price range →</a>
+    <a class="article-cta-secondary" href="${whatsapp('Hi Joe, I read your selling guide. Can we work out what I could keep after selling and when I could move?')}" target="_blank" rel="noopener" data-cta-location="seller_guide_end" data-lead-type="seller_consult">WhatsApp Joe about proceeds</a>
   </div>
 </div>
 </section></article></main>

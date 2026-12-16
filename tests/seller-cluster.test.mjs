@@ -120,3 +120,12 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
   assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
 });
+
+test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
+  const actions = [...hubPage().matchAll(/<a [^>]*href="([^"]+)"[^>]*data-cta-location="seller_guide_end"/g)];
+  assert.equal(actions.length, 2);
+  assert.equal(actions[0][1], '/valuation.html');
+  const message = new URL(actions[1][1]);
+  assert.equal(message.origin + message.pathname, 'https://wa.me/6581881488');
+  assert.match(message.searchParams.get('text'), /keep after selling/);
+});

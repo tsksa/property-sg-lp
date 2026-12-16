@@ -1575,3 +1575,24 @@ test('coverage combines both exports by URL without inventing drops or query cli
   assert.deepEqual(c.newlyVisible, []);
   assert.deepEqual(c.silent, ['/c','/d']);
 });
+
+test('weekly page comparison separates missing pages, zero clicks and fragment rows', () => {
+  const page = 'https://joetay.com/calculator/';
+  const hfe = 'https://joetay.com/insights/hfe-letter-singapore-guide.html';
+  const inputs = {
+    currentRows: [row({page, impressions: 900})], priorRows: [],
+    currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
+    currentGlobalTotalRows: [], priorGlobalTotalRows: [],
+  };
+  assert.equal(buildReport(inputs).pageComparison, null);
+  const report = buildReport({
+    ...inputs,
+    currentPages: [row({page, clicks: 0, position: 12.4}), row({page: page + '#example'})],
+    priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
+  });
+  assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 9);
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 13);
+  const dashboard = growthDashboard(report).join('\n');
+  assert.ok(dashboard.includes('| Clicks | /calculator/ | 100 / 100 | 0 / 2 | 0.00% / 2.00% | 12.4 / 15.0 |'));
+  assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
+});
