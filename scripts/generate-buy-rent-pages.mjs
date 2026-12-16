@@ -101,7 +101,10 @@ export const PAGES = [
 <h2 id="private">Buying a resale condo</h2>
 <p>A private purchase runs through lawyers rather than HDB. Price the unit from URA caveats for the same bedroom type in the project. Your bank lends against the lower of the price and its own valuation, so a price above that valuation is paid in cash. For a private sale the option fee, option period and exercise deposit are agreed between buyer and seller. A 1% option fee, a 14-day option and a further 4% on exercise are market conventions, not rules. The <a href="/insights/how-to-sell-condo-singapore.html">condo selling guide</a> follows the same transaction from the seller’s side.</p>
 
+<p>Comparing a resale condo with a new launch near Great World? Check <a href="/condo-prices/d09/#district-projects">District 9 resale transactions by project</a>, then use the <a href="/new-launches/river-modern.html">River Modern layouts and virtual tours</a> to see how much living space your budget buys. Compare units with the same bedroom count and check when you can move in.</p>
+
 <h2 id="guides">Guides for buyers</h2>
+<p>Buying space for a business? Check how the block affects your shortlist at <a href="/industrial/tradehub-21/">Tradehub 21</a> or compare ramp and lift access at <a href="/industrial/vertex/">Vertex in Ubi</a>.</p>
 <ul class="sg-links">
   <li><a href="/insights/hfe-letter-singapore-guide.html">HFE letter application</a><span>Documents, processing time and the nine-month validity.</span></li>
   <li><a href="/insights/hdb-loan-eligibility-singapore.html">HDB loan eligibility</a><span>Who qualifies for an HDB loan and how much it can be.</span></li>
@@ -167,6 +170,7 @@ export const PAGES = [
 <div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p></div>
 
 <h2 id="guides">Useful for tenants</h2>
+<p>Renting a workspace? Compare the monthly cost of two quotes, including fit-out, at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex in Ubi</a>.</p>
 <ul class="sg-links">
   <li><a href="/insights/singapore-rental-market-3q-2026.html">Rental market 3Q 2026</a><span>Median HDB rent for every town, by flat type.</span></li>
   <li><a href="/insights/renting-out-hdb-condo-singapore.html">The rules from the landlord’s side</a><span>Approval, minimum periods, occupancy caps, stamp duty and tax.</span></li>
@@ -209,7 +213,7 @@ export function servicePage(page) {
   ];
   return `${headHtml({
     title: page.title, description: page.description, url: page.url, ogType: 'website', ogTitle: page.headline,
-    schemas, stylesheet: '/insights/blog.css', extraCss: PAGE_CSS,
+    schemas, stylesheet: '/insights/blog.css', extraCss: PAGE_CSS + (page.extraCss || ''),
   })}
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

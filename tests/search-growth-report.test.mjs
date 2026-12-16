@@ -887,6 +887,12 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
     if (url.includes('webmasters/v3/sites')) {
       const request = JSON.parse(options.body);
       const isCurrent = request.startDate === '2026-06-27';
+      if (request.dimensions?.join(',') === 'page') {
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        return response({payload: request.startRow ? {} : {rows: [{
+          keys: ['https://joetay.com/industrial/vertex/'], clicks: 0, impressions: 4, ctr: 0, position: 15,
+        }]}});
+      }
       if (request.dimensions) {
         return response({
           payload:
@@ -950,6 +956,10 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   });
 
   assert.equal(report.generatedAt, '2026-07-27T02:15:00.000Z');
+  assert.ok(report.coverage.pageExportIncluded);
+  assert.ok(report.coverage.additionalCurrentPages.includes('/industrial/vertex'));
+  assert.ok(report.coverage.additionalPriorPages.includes('/industrial/vertex'));
+  assert.ok(!report.visibilityWatchlist.some(row => row.page.includes('/industrial/vertex')));
   assert.equal(report.ga4.propertyId, '123456789');
   assert.equal(report.opportunities[0].ga4.current.organicSessions, 120);
   assert.ok(
@@ -1513,7 +1523,7 @@ test('coverage counts indexable pages with impressions and lists the silent ones
   const markdown = renderMarkdown(report);
   assert.match(markdown, /## Coverage: indexable pages earning impressions/);
   assert.match(markdown, /\| Current \| 1 \| 4 \| 25\.0% \|/);
-  assert.match(markdown, /### Silent this window \(3 of 4\)/);
+  assert.match(markdown, /### No reported Singapore impressions \(3 of 4\)/);
 });
 
 test('dashboard separates taps from submissions, ranks every near-ten pair and handles missing data', () => {
@@ -1552,4 +1562,16 @@ test('in-scope near-ten summary excludes unrelated searches without hiding the r
   assert.match(dashboard, /1 of 5 pairs · Impressions 30 · Clicks 1/);
   assert.match(dashboard, /commercial bank loan calculator.*Skip unrelated/);
   assert.ok(dashboard.includes('| /hdb-prices/woodlands | — | 1 | — | — |'));
+});
+
+test('coverage combines both exports by URL without inventing drops or query clicks', () => {
+  const row = (page, impressions = 1) => ({page: 'https://joetay.com' + page, impressions});
+  const c = summarizeCoverage([row('/a/'),row('/a/#first')], [row('/b/'),row('/c/')],
+    ['/a','/b','/c','/d','/d'], [row('/b/'),row('/b/?src=x'),row('/d/',0),row('/other')], [row('/a/')]);
+  assert.equal(c.current.pagesWithImpressions, 2);
+  assert.deepEqual(c.additionalCurrentPages, ['/b']);
+  assert.deepEqual(c.additionalPriorPages, ['/a']);
+  assert.deepEqual(c.droppedOut, ['/c']);
+  assert.deepEqual(c.newlyVisible, []);
+  assert.deepEqual(c.silent, ['/c','/d']);
 });

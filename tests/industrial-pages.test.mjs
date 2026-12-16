@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { servicePage } from '../scripts/generate-buy-rent-pages.mjs';
+import { compareLease } from '../assets/industrial-comparison.mjs';
 import { industrialPages } from '../scripts/generate-industrial-pages.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -11,9 +12,12 @@ for (const page of industrialPages) {
     const html = read(page.pagePath.slice(1) + 'index.html');
     assert.equal(html, servicePage(page));
     assert.ok(html.includes(`rel="canonical" href="${page.url}"`));
-    for (const file of ['sitemap.xml', 'llms.txt', 'sell/index.html', 'about-joe/index.html']) {
+    for (const file of ['sitemap.xml', 'llms.txt', 'index.html', 'buy/index.html', 'rent/index.html', 'sell/index.html', 'about-joe/index.html']) {
       assert.ok(read(file).includes(page.pagePath), file);
     }
+    assert.ok(html.includes('id="compare"'));
+    assert.ok(html.includes('src="/assets/industrial-comparison.mjs"'));
+    assert.equal(html.match(/type="number"/g)?.length, 7);
     const actions = [...html.matchAll(/<a href="([^"]+)"[^>]*data-cta-location="\w+_(owner|occupier)"/g)];
     assert.deepEqual(actions.map(match => match[2]), ['owner', 'occupier']);
     for (const [, href, intent] of actions) {
@@ -31,4 +35,20 @@ test('HDB valuation answer offers a preselected form or direct contact before th
   assert.ok(html.includes('/valuation.html?propType=HDB'));
   assert.equal(html.match(/data-cta-location="hdb_valuation_answer"/g)?.length, 2);
   assert.ok(read('valuation.html').includes('name="propType" value="HDB"'));
+});
+test('quotes use the lease total for savings and the quoted monthly cost for PSF', () => {
+  const a = { area: 2000, rent: 4000, works: 18000 };
+  const b = { area: 2000, rent: 4350, works: 0 };
+  const result = compareLease(36, a, b);
+  assert.equal(result.first.psf, 2);
+  assert.equal(result.first.monthly, 4500);
+  assert.equal(result.second.monthly, 4350);
+  assert.equal(result.difference, 5400);
+  assert.equal(compareLease(36, b, a).difference, -5400);
+  assert.equal(compareLease(36, b, b).difference, 0);
+  assert.equal(compareLease(3, b, { ...b, works: 0.01 }).difference, -0.01);
+  for (const months of [NaN, 0, 0.5, 1201]) assert.equal(compareLease(months, a, b), null);
+  for (const invalid of [{ area: 0 }, { rent: NaN }, { works: -1 }, { rent: 0 }]) {
+    assert.equal(compareLease(36, a, { ...b, ...invalid }), null);
+  }
 });
