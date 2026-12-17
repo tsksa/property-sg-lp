@@ -1591,8 +1591,30 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
     priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
   });
   assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 9);
-  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 13);
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 16);
+  assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
+    ['/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html']);
   const dashboard = growthDashboard(report).join('\n');
   assert.ok(dashboard.includes('| Clicks | /calculator/ | 100 / 100 | 0 / 2 | 0.00% / 2.00% | 12.4 / 15.0 |'));
   assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
+});
+
+test('weekly follow-up keeps missing and sparse pairs separate from top-ten results', () => {
+  const page = 'https://joetay.com/calculator/';
+  const prior = query => row({page, query, position: 12, impressions: 10, clicks: 0});
+  const report = buildReport({
+    priorRows: ['mortgage quote', 'home loan', 'housing loan', 'personal loan', 'joe tay'].map(prior),
+    currentRows: [
+      row({page, query:'home loan', position:10, clicks:2}),
+      row({page, query:'mortgage quote', position:5, impressions:9}),
+      row({page:page + '#other', query:'housing loan', position:2}),
+    ],
+    currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
+    currentGlobalTotalRows: [], priorGlobalTotalRows: [],
+  });
+  assert.equal(report.nearTenFollowUp.length, 3);
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /1 now average in the top ten.*1 have fewer than 10 impressions and 1 have no matching row/);
+  assert.ok(dashboard.includes('| housing loan | /calculator | 12.0 | — | — | 0 | — |'));
+  assert.ok(dashboard.includes('| home loan | /calculator | 12.0 | 10.0 | 100 | 0 | 2 |'));
 });

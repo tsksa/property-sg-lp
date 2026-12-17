@@ -15,6 +15,16 @@
 .decision-summary dl{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0}
 .decision-summary dt{font-size:.9rem}
 .decision-summary dd{font-weight:700;text-align:right;margin:0;overflow-wrap:anywhere}
+#rateComparison{border-top:1px solid #8296a5;margin-top:16px;padding-top:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#rateComparison h3{font-size:1.05rem;margin:0}
+#rateComparison p{margin:6px 0 0}
+html.jt-theme-dark #repaymentOutput .repayment-result-actions{background:#07172f;border-color:#526888}
+html.jt-theme-dark #repaymentOutput .repayment-action-primary{background:#07654f;color:#fff}
+html.jt-theme-dark #repaymentOutput .repayment-action-secondary{background:#fff;color:#0b1e3f}
+html.jt-theme-dark #repaymentOutput .repayment-copy{background:#102447;color:#e8ecf3}
+html.jt-theme-dark #repaymentOutput .repayment-copy-status{color:#6ee7c1!important}
+html.jt-theme-dark #repaymentOutput :focus-visible{outline-color:#6ee7c1}
+html.jt-theme-dark #repaymentPanel .decision-placeholder{background:#07172f;color:#e8ecf3}
 .repayment-result-actions{margin-top:20px;padding:20px;background:#f7fbf9;border:1px solid #c7ddd4;border-radius:12px}
 .repayment-result-actions h3{margin:0 0 6px;font-size:1.08rem}
 .repayment-result-actions>p{margin:0;color:#46576b;font-size:.9rem}
@@ -40,7 +50,7 @@
 .decision-modes legend{font-weight:700;color:#0b1e3f;margin-bottom:12px}
 .decision-modes label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .decision-modes input{width:20px;height:20px;accent-color:#087a5b}
-#repaymentPanel{grid-column:1/-1}
+#repaymentPanel{grid-column:1/-1;scroll-margin-top:88px}
 /* Inputs on the left, the result on the right (JOE-398). The short repayment
    result sticks while the inputs scroll (the resale breakdown is taller than a
    laptop screen, so it scrolls normally); below 900px the two stack, inputs first.

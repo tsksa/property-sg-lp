@@ -133,6 +133,8 @@ html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04)
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}
 .lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
 .lease-compare .lease-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin:18px 0}
+#compare{scroll-margin-top:88px}
+.lease-compare .lease-review:not([hidden]){display:inline-block;min-height:44px;padding:12px 0;font-weight:700}
 .lease-compare fieldset{border:0;padding:0;min-width:0;margin:0}
 .lease-compare legend{font-size:1.12rem;font-weight:700;padding:0}
 .lease-compare label{display:block;font-size:.94rem;line-height:1.4;font-weight:600;margin:10px 0 0}
@@ -213,8 +215,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="article-body" aria-labelledby="article-title">
 <p>Have two quotes? <a href="#compare">Compare monthly costs after fit-out</a>. Ask Joe to confirm current availability and prices.</p>
 <ul class="sg-links">
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20a%20unit%20at%20Tradehub%2021.%20Can%20we%20compare%20recent%20sales%20or%20rents%3F" target="_blank" rel="noopener" data-cta-location="tradehub_21_owner" data-lead-type="seller_consult">Ask for a price estimate on WhatsApp →</a><span>Share the block, approximate size, floor and whether the space is tenanted.</span></li>
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20am%20looking%20to%20buy%20or%20rent%20at%20Tradehub%2021.%20Can%20you%20help%20me%20shortlist%20units%3F" target="_blank" rel="noopener" data-cta-location="tradehub_21_occupier" data-lead-type="consultation">Request a shortlist on WhatsApp →</a><span>Share your space requirements, vehicle height, delivery frequency and target move date.</span></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20a%20unit%20at%20Tradehub%2021.%20Can%20we%20compare%20recent%20sales%20or%20rents%3F%20I%20can%20share%20the%20block%2C%20approximate%20size%2C%20floor%20and%20whether%20the%20space%20is%20tenanted." target="_blank" rel="noopener" data-cta-location="tradehub_21_owner" data-lead-type="seller_consult">Ask for a price estimate on WhatsApp →</a><span>Share the block, approximate size, floor and whether the space is tenanted.</span></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20am%20looking%20to%20buy%20or%20rent%20at%20Tradehub%2021.%20Can%20you%20help%20me%20shortlist%20units%3F%20I%20can%20share%20my%20space%20requirements%2C%20vehicle%20height%2C%20delivery%20frequency%20and%20target%20move%20date." target="_blank" rel="noopener" data-cta-location="tradehub_21_occupier" data-lead-type="consultation">Request a shortlist on WhatsApp →</a><span>Share your space requirements, vehicle height, delivery frequency and target move date.</span></li>
 </ul>
 <h2>How should I price my Tradehub 21 unit?</h2>
 <p>Start with the same block. A nearby sale can look like a perfect match on paper until you walk the delivery route. For each comparison, make a note of the following.</p>
@@ -223,11 +225,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <li><strong>Space you can use.</strong> Mark columns and doors on a floor plan. Measure the narrowest turn on the route in. Check whether a pallet can clear it.</li>
 <li><strong>Price evidence.</strong> Compare completed sales separately from asking prices. For rentals, check which charges the quoted rent includes and when possession is available.</li>
 </ol>
+<h3>How much does the loading route matter?</h3>
+<p>Take two units with the same rent. If one route adds five minutes per delivery, eight deliveries a day add 40 minutes. Over 22 working days that comes to 14 hours and 40 minutes. Time the route with a loaded trolley and include the wait for the lift.</p>
 <h2>One large unit or two adjoining units?</h2>
 <p>Suppose you need 4,000 sq ft. Two adjoining 2,000 sq ft units may work if your packing and storage teams can operate separately. If you need one continuous production line, first confirm whether a connecting opening is allowed and feasible. Ask for written confirmation before relying on it.</p>
-<p>Visit at your usual delivery time. Time one trip from unloading to storage, then multiply the extra minutes by the number of trips each day. That tells you how much working time a cheaper unit could cost.</p>
 <p>Also considering the east? See the <a href="/industrial/vertex/">Vertex guide to ramp and lift access in Ubi</a>.</p>
-<h2 id="compare">Compare two rental quotes</h2>
+<h2 id="compare">Compare two Tradehub 21 rental quotes</h2>
 <p>Use the same lease length and floor area basis for both units. Add recurring fees to the average monthly rent. Divide the one-time fit-out cost by the lease months and add that to get the monthly cost. Leave out refundable deposits. Enter 0 if no work is needed.</p>
 <div class="lease-compare" data-industrial-compare hidden>
 <label>Lease length (months)<input id="lease-months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
@@ -244,6 +247,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </fieldset></div>
 <button type="button">Compare costs</button>
 <div role="status" aria-atomic="true"></div>
+<a hidden class="lease-review" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20compared%20two%20rental%20quotes%20at%20Tradehub%2021.%20Can%20we%20check%20the%20unloading%20route%20and%20the%20fees%20included%20in%20each%20quote%3F" target="_blank" rel="noopener" data-cta-location="tradehub_21_quote_review" data-lead-type="consultation">Ask Joe about loading access and fees on WhatsApp →</a>
 </div>
 <p>The comparison uses only the costs you enter. Your figures stay in this browser.</p>
 <script type="module" src="/assets/industrial-comparison.mjs"></script>

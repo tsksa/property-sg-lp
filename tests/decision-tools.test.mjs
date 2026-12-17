@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 import { repaymentEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
@@ -138,4 +139,43 @@ test('repayment results offer privacy-safe next actions', () => {
   assert.match(js, /calculator_result_action/);
   assert.match(js, /calculator_result_copied/);
   assert.doesNotMatch(js, /calculator_result_(?:generated|copied)'[^;]+(?:principal|annualRatePercent|years|paymentCents)/);
+});
+
+test('a second mortgage quote uses the same principal and term and stays out of the contact link', () => {
+  const js = fs.readFileSync(new URL('../assets/repayment-calculator.mjs', import.meta.url), 'utf8');
+  const element = () => ({addEventListener() {}, append() {}, replaceChildren() {}, removeAttribute() {},
+    setAttribute(key, value) { this[key] = value; }, focus() {}});
+  const fields = {};
+  const get = id => fields[id] ??= element();
+  const set = (id, value, valid = true) => Object.assign(get(id), {
+    value: String(value), valueAsNumber: Number(value), validity:{valid}, required:id !== 'comparisonRate',
+  });
+  const inputs = [set('repaymentPrincipal', 300000), set('repaymentYears', 25),
+    set('repaymentRate', 2.6), set('comparisonRate', '')];
+  get('repaymentForm').querySelectorAll = () => inputs;
+  const context = vm.createContext({repaymentEstimate, window:{}, document:{
+    getElementById:get, createElement:element, querySelector:() => ({value:'repayment'}),
+  }});
+  vm.runInContext(js.replace(/^import .*$/m, ''), context);
+  const originalLink = get('repaymentWhatsapp').href;
+  assert.ok(get('rateComparison').hidden);
+  function compare(rate, valid) {
+    set('comparisonRate', rate, valid);
+    return vm.runInContext('calculate()', context);
+  }
+  assert.ok(compare(0));
+  assert.equal(get('rateComparison').hidden, false);
+  assert.equal(get('comparisonPayment').textContent, 'S$1,000.00 per month (S$361.01 less)');
+  assert.equal(get('comparisonInterest').textContent, 'S$0.00 total interest (S$108,302.38 less)');
+  assert.ok(compare(2.6));
+  assert.match(get('comparisonPayment').textContent, /no change/);
+  assert.ok(compare(3.15));
+  assert.match(get('comparisonInterest').textContent, /more/);
+  assert.equal(get('repaymentWhatsapp').href, originalLink);
+  assert.equal(compare(101, false), false);
+  assert.ok(get('repaymentOutput').hidden);
+  assert.match(get('repaymentError').textContent, /second rate/);
+  assert.ok(compare(''));
+  assert.ok(get('rateComparison').hidden);
+  assert.equal(get('repaymentOutput').hidden, false);
 });

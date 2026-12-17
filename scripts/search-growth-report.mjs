@@ -1521,6 +1521,9 @@ const CLICK_PAGES = [
   '/calculator/', '/insights/hdb-loan-vs-bank-loan-singapore.html',
   '/insights/hdb-valuation-explained.html', '/sell/guide/',
 ];
+const LEAD_PAGES = [
+  '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html',
+];
 const RECOVERY_PAGES = [
   '/insights/hfe-letter-singapore-guide.html',
   '/insights/how-long-to-sell-hdb-singapore-2026.html',
@@ -1541,15 +1544,30 @@ function pageComparison(currentPages, priorPages) {
     const { clicks, impressions, position } = row;
     return { clicks, impressions, position, ctr: impressions ? clicks / impressions : null };
   }
-  return [...CLICK_PAGES, ...RECOVERY_PAGES].map(page => {
+  return [...CLICK_PAGES, ...RECOVERY_PAGES, ...LEAD_PAGES].map(page => {
     const url = 'https://joetay.com' + page;
     return {
       page,
-      group: CLICK_PAGES.includes(page) ? 'Clicks' : 'Recovery',
+      group: CLICK_PAGES.includes(page) ? 'Clicks' : LEAD_PAGES.includes(page) ? 'Enquiries' : 'Recovery',
       current: metrics(current.get(url)),
       prior: metrics(prior.get(url)),
     };
   });
+}
+
+// Follow the prior window's exact query and URL even if the row drops out
+// of the current watchlist. An absent row is not evidence of a ranking loss.
+function followNearTen(currentRows, priorRows) {
+  const current = indexRows(currentRows, 'current');
+  return selectVisibilityWatchlist(priorRows)
+    .filter(r => r.position > 10 && r.position <= 20 && r.impressions >= 10 && !outsideSearchScope(r))
+    .map(prior => {
+      const now = current.get(rowKey(prior));
+      return {
+        query: prior.query, page: prior.page, priorPosition: prior.position, priorClicks: prior.clicks,
+        position: now?.position ?? null, clicks: now?.clicks ?? null, impressions: now?.impressions ?? null,
+      };
+    });
 }
 
 export function buildReport({
@@ -1658,6 +1676,7 @@ export function buildReport({
     visibilitySnapshot,
     visibilityWatchlist,
     pageComparison: pageComparison(currentPages, priorPages),
+    nearTenFollowUp: followNearTen(currentRows, priorRows),
     coverage: summarizeCoverage(currentRows, priorRows, indexablePages, currentPages, priorPages),
     emptyStateMessage:
       opportunities.length === 0 ?
@@ -1939,13 +1958,28 @@ export function growthDashboard(report) {
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
   if (report.pageComparison) {
     lines.push('### Singapore page rankings and clicks', '',
-      'Current / prior 28 days for the four pages with no clicks and the nine missing from the December audit. Exact page URLs only. A dash means unavailable, not zero.', '',
+      'Current / prior 28 days for the four click targets, nine recovery pages and three seller and industrial guides. Exact page URLs only. A dash means no row.', '',
       '| Group | Page | Impressions | Clicks | CTR | Average position |',
       '|---|---|---:|---:|---:|---:|');
     for (const {group, page, current, prior} of report.pageComparison) {
       const pair = (key, format) => [current, prior]
         .map(row => row?.[key] == null ? '—' : format(row[key])).join(' / ');
       lines.push(`| ${group} | ${page} | ${pair('impressions', formatInteger)} | ${pair('clicks', formatInteger)} | ${pair('ctr', value => formatPercent(value, 2))} | ${pair('position', formatPosition)} |`);
+    }
+    lines.push('');
+  }
+  const followUp = report.nearTenFollowUp || [];
+  if (followUp.length) {
+    const missing = followUp.filter(r => r.impressions == null).length;
+    const sparse = followUp.filter(r => r.impressions != null && r.impressions < 10).length;
+    const topTen = followUp.filter(r => r.impressions >= 10 && r.position > 0 && r.position <= 10).length;
+    lines.push('### Did last period’s searches reach the top ten?', '',
+      `Of ${followUp.length} relevant query and page pairs previously averaging above 10 through 20 with at least 10 impressions, ${topTen} now average in the top ten with at least 10 impressions. Another ${sparse} have fewer than 10 impressions and ${missing} have no matching row. Compare exact URLs before attributing changes to an edit.`, '',
+      '| Query | Page | Prior position | Current position | Current impressions | Prior clicks | Current clicks |',
+      '|---|---|---:|---:|---:|---:|---:|');
+    const show = (value, format) => value == null ? '—' : format(value);
+    for (const r of followUp) {
+      lines.push(`| ${escapeMarkdownCell(r.query)} | ${escapeMarkdownCell(normalizePagePath(r.page) || r.page)} | ${formatPosition(r.priorPosition)} | ${show(r.position, formatPosition)} | ${show(r.impressions, formatInteger)} | ${formatInteger(r.priorClicks)} | ${show(r.clicks, formatInteger)} |`);
     }
     lines.push('');
   }

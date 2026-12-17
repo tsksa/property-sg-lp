@@ -5,6 +5,22 @@ const form = document.getElementById('repaymentForm');
 const output = document.getElementById('repaymentOutput');
 const error = document.getElementById('repaymentError');
 const fields = [...form.querySelectorAll('input')];
+const comparisonRate = document.getElementById('comparisonRate');
+const comparison = document.getElementById('rateComparison');
+
+function showComparison(principal, years, rate, first) {
+  comparison.hidden = comparisonRate.value === '';
+  if (comparison.hidden) return;
+  const otherRate = comparisonRate.valueAsNumber;
+  const second = repaymentEstimate({ principal, years, annualRatePercent: otherRate });
+  const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
+  document.getElementById('comparisonHeading').textContent = 'Second quote at ' + otherRate + '% vs ' + rate + '%';
+  document.getElementById('comparisonPayment').textContent =
+    money(second.paymentCents) + ' per month (' + difference(second.paymentCents - first.paymentCents) + ')';
+  document.getElementById('comparisonInterest').textContent =
+    money(second.interestCents) + ' total interest (' + difference(second.interestCents - first.interestCents) + ')';
+}
+
 const whatsapp = document.getElementById('repaymentWhatsapp');
 const booking = document.getElementById('repaymentBooking');
 const copyButton = document.getElementById('copyRepaymentSummary');
@@ -12,6 +28,7 @@ const copyStatus = document.getElementById('repaymentCopyStatus');
 let lastSummaryText = '';
 
 function resetResultActions() {
+  comparison.hidden = true;
   lastSummaryText = '';
   if (whatsapp) whatsapp.href = 'https://wa.me/6581881488';
   if (copyStatus) {
@@ -25,11 +42,15 @@ function resetResultActions() {
 // reports what is wrong and focuses the field.
 function calculate(trackResult = false, { quiet = false } = {}) {
   fields.forEach(field => field.removeAttribute('aria-invalid'));
-  const invalid = fields.find(field => !field.validity.valid || field.value.trim() === '' || !Number.isFinite(field.valueAsNumber));
+  const invalid = fields.find(field => !field.validity.valid ||
+    (field.required && field.value.trim() === '') ||
+    (field.value !== '' && !Number.isFinite(field.valueAsNumber)));
   if (invalid) {
     output.hidden = true;
     if (quiet) return false;
-    error.textContent = 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100%, and a whole-number term from 1 to 30 years.';
+    error.textContent = invalid === comparisonRate
+      ? 'Enter a second rate from 0% to 100% with up to two decimal places, or leave it blank.'
+      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100%, and a whole-number term from 1 to 30 years.';
     invalid.setAttribute('aria-invalid', 'true');
     invalid.focus();
     return false;
@@ -43,6 +64,7 @@ function calculate(trackResult = false, { quiet = false } = {}) {
   document.getElementById('repaymentInterest').textContent = money(result.interestCents);
   document.getElementById('repaymentTotal').textContent = money(result.totalPaidCents);
   document.getElementById('repaymentFinal').textContent = money(result.finalPaymentCents);
+  showComparison(principal, years, annualRatePercent, result);
   const body = document.getElementById('repaymentSchedule');
   body.replaceChildren(...result.schedule.map(year => {
     const row = document.createElement('tr');

@@ -156,3 +156,10 @@ test('enquiry forms require an explicit successful JSON response before confirmi
     }
   }
 });
+
+test('the MOP price check opens the HDB form or a separate seller conversation', () => {
+  const guide = fs.readFileSync(path.join(ROOT, 'insights/selling-hdb-after-mop-singapore.html'), 'utf8');
+  const pricing = guide.split('<h2 id="step-3-')[1].split('<h2 id="step-4-')[0];
+  assert.ok(pricing.includes('href="/valuation.html?propType=HDB" data-cta-location="mop_price_check"'));
+  assert.match(pricing, /https:\/\/wa.me\/6581881488\?text=[^"]+MOP[^"]+"[^>]+data-cta-location="mop_move_plan" data-lead-type="seller"/);
+});

@@ -454,7 +454,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <label><input type="radio" name="calculatorMode" value="affordability"> How much can I afford?</label>
   </fieldset>
   <section class="decision-tool" id="repaymentPanel" aria-labelledby="repaymentTitle">
-    <h2 id="repaymentTitle">Your loan details</h2>
+    <h2 id="repaymentTitle">Calculate your home loan or compare two mortgage quotes</h2>
     <p>Enter your loan amount, not the property price. No contact details needed.</p>
     <div class="decision-layout">
     <div class="decision-inputs">
@@ -475,6 +475,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <p class="decision-help" id="repaymentRateHelp">Use your quoted rate for a bank loan. The HDB preset is 2.6% for 1 October–31 December 2026; it is reviewed quarterly, not guaranteed for the whole term. <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/government-extends-4-per-cent-interest-rate-floor-on-special-medisave-and-retirement-account-monies-until-31-december-2027">CPF rate announcement</a>.</p>
           <button type="button" id="useHdbRate">Use HDB rate: 2.6%</button>
         </div>
+        <div class="decision-field">
+          <label for="comparisonRate">Second annual rate (%) <span>(optional)</span></label>
+          <input type="number" id="comparisonRate" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="comparisonHelp repaymentError">
+          <p class="decision-help" id="comparisonHelp">Use the same amount and term to compare two rates. Both stay constant in this example. Fees and future rate changes are excluded.</p>
+        </div>
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
       <button type="submit">Calculate repayment</button>
@@ -490,6 +495,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <dt>Total repaid, including principal</dt><dd id="repaymentTotal"></dd>
           <dt>Final payment, adjusted for rounding</dt><dd id="repaymentFinal"></dd>
         </dl>
+        <div id="rateComparison" hidden>
+          <h3 id="comparisonHeading"></h3>
+          <p id="comparisonPayment"></p>
+          <p id="comparisonInterest"></p>
+          <p class="decision-help">The schedule, WhatsApp message and copied summary use the first rate only.</p>
+        </div>
       </div>
       <details>
         <summary>View annual repayment schedule</summary>
@@ -515,7 +526,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
              data-lead-type="calculator_repayment">
             WhatsApp Joe about this estimate
           </a>
-          <a href="/#book" id="repaymentBooking" class="repayment-action repayment-action-secondary">Book a free 30-min call</a>
+          <a href="/#book" id="repaymentBooking" data-cta-location="repayment_booking" data-lead-type="buyer_financing" class="repayment-action repayment-action-secondary">Book a free 30-min call</a>
           <button type="button" id="copyRepaymentSummary" class="repayment-copy">Copy result summary</button>
         </div>
         <p id="repaymentCopyStatus" class="repayment-copy-status" role="status" aria-live="polite" hidden></p>
@@ -719,7 +730,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>For a BTO or resale purchase, use the <a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment guide</a> to separate the purchase price, loan and upfront funds. Keep <a href="/insights/property-agent-commission-singapore.html#buyer-agent-fees">any separately agreed buyer-agent fee</a> and moving-in costs outside the housing-loan estimate.</p>
     <h3>Using it as a home loan calculator for a bank loan</h3>
     <p><strong>Monthly repayment</strong> works for any home loan: enter the loan amount, the tenure (up to 30 years in this tool) and the rate your bank quoted, instead of the HDB preset, to see the instalment, total interest and balance over time.</p>
-    <p><strong>How do I compare two mortgage quotes?</strong> Keep the loan amount and tenure the same. Enter each quoted rate in turn and compare the monthly payment and total interest. For a rate that changes after a promotion, try the later rate too. The calculator uses one rate at a time and does not issue a bank offer.</p>
+    <p><strong>How do I compare two mortgage quotes?</strong> Enter the loan amount and term once, then enter both annual rates in the <a href="#repaymentPanel">home loan calculator</a>. Compare the monthly instalments and total interest. Each estimate assumes a constant rate for the full term. Check the fees, lock-in period and rate after any promotion in each offer. See <a href="https://www.moneysense.gov.sg/how-home-loans-work/">MoneySense on home loans</a>.</p>
     <p><strong>How much can I afford?</strong> with <strong>Bank loan</strong> selected assesses a bank loan on an HDB flat the way banks must: at the 4% MAS stress rate, within the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. For a condo or other private home, the 30% MSR does not apply, so treat this affordability result as conservative and ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
     <div class="calc-guide-block">
       <h3 id="worked-example-title">Worked example: a S$600,000 HDB flat</h3>
