@@ -884,13 +884,17 @@ const detectPostalAddress = debounce(async code=>{
 const waAlt = document.getElementById('valWaAlt');
 const waAltBase = waAlt ? waAlt.getAttribute('href') : '';
 postalEl.addEventListener('input', ()=>{
-  if(waAlt){
-    const code = postalEl.value.trim();
-    waAlt.setAttribute('href', /^\d{6}$/.test(code) ? waAltBase + code : waAltBase);
+  const code = postalEl.value.trim();
+  const valid = /^\d{6}$/.test(code);
+  if(valid && postalEl.hasAttribute('aria-invalid')){
+    form.querySelector('[data-error-for="postalCode"]').classList.remove('show');
+    postalEl.removeAttribute('aria-invalid');
+    postalEl.removeAttribute('aria-describedby');
   }
+  if(waAlt) waAlt.setAttribute('href', valid ? waAltBase + code : waAltBase);
   detectedAddress='';
   addrBox.style.display='none';
-  detectPostalAddress(postalEl.value.trim());
+  detectPostalAddress(code);
 });
 if(postalEl.value) detectPostalAddress(postalEl.value.trim());
 
