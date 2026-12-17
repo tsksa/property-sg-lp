@@ -38,6 +38,10 @@ html.jt-theme-dark :is(.calc-footer,.blog-footer,.nl-footer,.site-footer){backgr
    (JOE-474). Every other template already matches the footer text. */
 html.jt-theme-dark .jt-sf-col h2{color:inherit}
 html.jt-theme-dark .section-cream{background:#07172f}
+html.jt-theme-dark #repaymentOutput .decision-summary{background:#07172f;border-color:rgba(255,255,255,.18)}
+html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd){color:#f8fafc}
+html.jt-theme-dark .val-address-detected{background:#07172f;color:#e8ecf3}
+html.jt-theme-dark .val-address-error{background:#321c2e;color:#fecaca}
 html.jt-theme-dark .val-progress-bar{background:#263b5d}
 html.jt-theme-dark .val-chip{background:#102447;border-color:rgba(255,255,255,.18);color:#e8ecf3}
 html.jt-theme-dark .val-consent{background:#07172f;color:#c1cad8}

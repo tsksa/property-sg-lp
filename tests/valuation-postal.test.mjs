@@ -126,10 +126,41 @@ test('stale or inaccessible handoffs fall back to the ordinary blank form', () =
   assert.equal(blocked.store.size, 0);
 });
 
+test('correcting a postal code clears only its error before address lookup completes', () => {
+  const source = read('valuation.html').match(/postalEl\.addEventListener\('input',[\s\S]*?\n\}\);/)[0];
+  const attrs = new Map([['aria-invalid','true'], ['aria-describedby','err-postalCode']]);
+  const postalEl = Object.assign(new EventTarget(), {
+    hasAttribute: key => attrs.has(key), removeAttribute: key => attrs.delete(key),
+  });
+  const classes = new Set(['show']);
+  const form = {querySelector(selector) {
+    assert.equal(selector, '[data-error-for="postalCode"]');
+    return {classList:{remove: name => classes.delete(name)}};
+  }};
+  const waAlt = {setAttribute(key, value) { this[key] = value; }};
+  vm.runInNewContext(source, {
+    postalEl, form, waAlt, waAltBase:'message:', addrBox:{style:{}}, detectPostalAddress() {},
+  });
+  function edit(code) {
+    postalEl.value = code;
+    postalEl.dispatchEvent(new Event('input'));
+  }
+  for (const code of ['', '310', '31000x']) {
+    edit(code);
+    assert.ok(classes.has('show'));
+    assert.equal(attrs.get('aria-invalid'), 'true');
+    assert.equal(waAlt.href, 'message:');
+  }
+  edit('310001');
+  assert.ok(!classes.has('show'));
+  assert.equal(attrs.size, 0);
+  assert.equal(waAlt.href, 'message:310001');
+});
+
 test('a delayed OneMap response cannot replace or hide the address for an edited prefill', async () => {
   const source = read('valuation.html').match(/function debounce\([\s\S]*?\n(?=\/\/ ── Validation)/)?.[0];
   assert.ok(source, 'valuation page postal input handler');
-  const input = Object.assign(new EventTarget(), {value:'012345'});
+  const input = Object.assign(new EventTarget(), {value:'012345', hasAttribute:() => false});
   const address = {style:{}, appendChild() {}};
   const requests = new Map();
   let timer;
