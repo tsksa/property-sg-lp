@@ -17,10 +17,14 @@ const money = new Intl.NumberFormat('en-SG', { minimumFractionDigits: 2, maximum
 function setup(box) {
   const inputs = [...box.querySelectorAll('input')];
   const result = box.querySelector('[role="status"]');
+  const review = box.querySelector('.lease-review');
   const field = id => box.querySelector('#' + id).valueAsNumber;
   const quote = id => ({ area: field(id + '-area'), rent: field(id + '-rent'), works: field(id + '-works') });
   const summary = (name, cost) => `${name} costs S$${money.format(cost.psf)} per sq ft each month before fit-out, or S$${money.format(cost.monthly)} a month including fit-out.`;
-  box.addEventListener('input', () => { result.textContent = ''; });
+  box.addEventListener('input', () => {
+    result.textContent = '';
+    review.hidden = true;
+  });
   box.querySelector('button').addEventListener('click', () => {
     if (!inputs.every(input => input.reportValidity())) return;
     const months = field('lease-months');
@@ -29,6 +33,7 @@ function setup(box) {
       result.textContent = 'Check the lease length, area and costs for both units.';
       return;
     }
+    review.hidden = false;
     const { first, second, difference } = data;
     const verdict = difference === 0 ? 'Both units cost the same over the lease.'
       : `Unit ${difference < 0 ? 'A' : 'B'} costs S$${money.format(Math.abs(difference))} less over ${months} ${months === 1 ? 'month' : 'months'}.`;

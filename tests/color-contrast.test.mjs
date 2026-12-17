@@ -113,6 +113,11 @@ function cssColour(file, selector, property, backdrop) {
 }
 
 const cases = [
+  ...['.repayment-action-primary', '.repayment-action-secondary', '.repayment-copy'].map(control => {
+    const selector = 'html.jt-theme-dark #repaymentOutput ' + control;
+    return {name:'dark mortgage result ' + control, file:'assets/decision-tools.css',
+      foreground:[selector, 'color'], background:[selector, 'background']};
+  }),
   { name: 'Rent-out final form heading', file: 'rent-out/ads-landing.css', foreground: [".lp-final .lp-form-card h2", "color"], background: [".lp-final-form .lp-form-card", "background"] },
   { name: 'Rent-out form button', file: 'rent-out/ads-landing.css', foreground: [".lp-form-card .lp-cta", "color"], background: [".lp-form-card .lp-cta", "background"] },
   { name: 'Rent-out form button hover', file: 'rent-out/ads-landing.css', foreground: [".lp-form-card .lp-cta", "color"], background: [".lp-form-card .lp-cta:hover", "background"] },

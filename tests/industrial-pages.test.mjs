@@ -52,3 +52,17 @@ test('quotes use the lease total for savings and the quoted monthly cost for PSF
     assert.equal(compareLease(36, a, { ...b, ...invalid }), null);
   }
 });
+
+test('each quote review links to Joe without including private quote inputs', () => {
+  for (const page of industrialPages) {
+    const html = read(page.pagePath.slice(1) + 'index.html');
+    assert.ok(read('valuation.html').includes('href="' + page.pagePath + '"'));
+    const review = html.match(/<a hidden class="lease-review" href="([^"]+)"[^>]*data-cta-location="(\w+_quote_review)"/);
+    assert.ok(review);
+    const url = new URL(review[1]);
+    assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+    assert.ok(url.searchParams.get('text').includes(page.name));
+    assert.equal(review[2], page.slug.replaceAll('-', '_') + '_quote_review');
+  }
+  assert.doesNotMatch(read('assets/industrial-comparison.mjs'), /href|fetch\(|sendBeacon|localStorage/);
+});

@@ -244,10 +244,12 @@ test('guide-end CTA offers HDB financing help with tracked, figure-free WhatsApp
   assert.ok(guide.includes(cta), 'CTA should sit inside the calculator guide');
 });
 
-test('mortgage quote comparison describes the single-rate estimate', () => {
+test('mortgage quote comparison states the fixed-rate assumption and links from the guide', () => {
   const html = read('calculator/index.html');
   assert.match(html, /How do I compare two mortgage quotes\?/);
-  assert.match(html, /one rate at a time and does not issue a bank offer/);
+  assert.match(html, /Each estimate assumes a constant rate for the full term/);
+  assert.match(html, /id="comparisonRate"[^>]*min="0" max="100" step="0.01"/);
+  assert.match(read('insights/hdb-loan-vs-bank-loan-singapore.html'), /href="\/calculator\/#repaymentPanel"[^>]*>Compare two home loan rates/);
 });
 
 test('home loan term example agrees with the repayment engine and points to both next steps', async () => {
