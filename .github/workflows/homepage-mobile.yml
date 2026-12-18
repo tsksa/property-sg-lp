@@ -20,12 +20,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Audit the built homepage on loopback before publishing
         run: |
           node scripts/build-publish-dir.mjs _site
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          (cd "$RUNNER_TEMP/base" && node scripts/build-publish-dir.mjs _site)
           node -e "
             const flags = require('./.github/lighthouse-config.json').ci.collect.settings;
             flags.chromeFlags += ' --headless';
@@ -33,24 +36,49 @@ jobs:
             console.log(JSON.stringify(flags));
           " > "$RUNNER_TEMP/mobile.json"
           npx --yes lighthouse@12.6.1 --version
-          python3 -m http.server 8642 --bind 127.0.0.1 --directory _site &
-          server=$!
-          trap 'kill "$server"' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8642/ > /dev/null
+          # Compare the PR and its first parent on the same runner with fresh
+          # browser profiles. Compress text in the disposable publish copies.
+          cat > "$RUNNER_TEMP/serve.py" <<'PY'
+          import gzip, http.server, pathlib, sys
+          extensions = {'.html','.js','.mjs','.css','.svg','.json','.xml','.webmanifest'}
+          for path in pathlib.Path('.').rglob('*'):
+              if path.is_file() and path.suffix in extensions:
+                  path.write_bytes(gzip.compress(path.read_bytes()))
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def end_headers(self):
+                  if self.compressed and self.path.split('?')[0].endswith(('/', *extensions)):
+                      self.send_header('Content-Encoding', 'gzip')
+                  super().end_headers()
+              def send_response(self, code, message=None):
+                  self.compressed = code == 200
+                  super().send_response(code, message)
+          http.server.ThreadingHTTPServer(('127.0.0.1',int(sys.argv[1])), Handler).serve_forever()
+          PY
+          (cd "$RUNNER_TEMP/base/_site" && exec python3 "$RUNNER_TEMP/serve.py" 8641) &
+          base=$!
+          (cd _site && exec python3 "$RUNNER_TEMP/serve.py" 8642) &
+          preview=$!
+          trap 'kill "$base" "$preview"' EXIT
+          for port in 8641 8642; do
+            curl -fsS --retry 6 --retry-connrefused --compressed "http://127.0.0.1:$port/" > /dev/null
+          done
           for run in 1 2 3; do
-            npx --offline --yes lighthouse@12.6.1 http://127.0.0.1:8642/ --quiet \
-              --cli-flags-path "$RUNNER_TEMP/mobile.json" --output=json --output-path "$RUNNER_TEMP/report-$run.json"
+            for port in 8641 8642; do
+              npx --offline --yes lighthouse@12.6.1 "http://127.0.0.1:$port/" --quiet \
+                --cli-flags-path "$RUNNER_TEMP/mobile.json" --output=json --output-path "$RUNNER_TEMP/$port-$run.json"
+            done
           done
           node <<'NODE'
           const assert = require('node:assert/strict');
-          for (const run of [1,2,3]) {
-            const { audits, categories, runtimeError } = require(process.env.RUNNER_TEMP + '/report-' + run + '.json');
+          for (const port of [8641,8642]) for (const run of [1,2,3]) {
+            const { audits, categories, runtimeError } = require(process.env.RUNNER_TEMP + '/' + port + '-' + run + '.json');
             assert.ok(!runtimeError);
             const nodes = audits['dom-size'].numericValue;
             const audit = audits['render-blocking-insight'];
             const blocking = audit.scoreDisplayMode === 'notApplicable' ? [] : audit.details.items.map(item => item.url);
-            console.log({run, nodes, blocking, performance: categories.performance.score,
+            console.log({port, run, nodes, blocking, performance: categories.performance.score,
               accessibility: categories.accessibility.score, lcp: audits['largest-contentful-paint'].numericValue});
+            if (port === 8641) continue;
             assert.ok(nodes > 100 && nodes < 800, 'Keep the initial homepage below 800 elements');
             assert.deepEqual(blocking, []);
             assert.ok(categories.accessibility.score >= 0.9);

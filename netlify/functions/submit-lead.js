@@ -67,7 +67,7 @@ const { randomBytes } = require('node:crypto');
 // never qualify a customer. No free text, contact data or client-issued IDs.
 const sourceCodes = { search:'SE', ads:'AD', social:'SO', email:'EM', referral:'RF', campaign:'CA' };
 const groupCodes = {
-  tradehub:'TH', vertex:'VX', mop:'MP', mortgage:'MC', home:'HM', valuation:'VA',
+  chinese:'ZH', tradehub:'TH', vertex:'VX', mop:'MP', mortgage:'MC', home:'HM', valuation:'VA',
   industrial:'IN', hdb_prices:'HD', condo_prices:'CO', new_launches:'NL', guide:'GU',
   seller_guide_hub:'SG', lander:'LP', service_page:'SV', tool:'TL', reference:'RE', about:'AB',
 };

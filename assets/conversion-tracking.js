@@ -73,7 +73,8 @@
     try{
       var host = new URL(document.referrer).hostname;
       if(host === location.hostname || /^(www\.)?joetay\.com$/.test(host)) return '';
-      if(/(^|\.)(google\.com(\.sg)?|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) return 'search';
+      if(host === 'mail.google.com') return 'email';
+      if(/^(www\.)?(google\.com(\.sg)?|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) return 'search';
       if(/(^|\.)(facebook\.com|instagram\.com|linkedin\.com|tiktok\.com|t\.co)$/.test(host)) return 'social';
       return host ? 'referral' : '';
     }catch(e){return '';}

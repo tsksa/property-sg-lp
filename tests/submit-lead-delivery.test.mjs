@@ -387,7 +387,7 @@ test('a random reference links internal notifications, never a client response o
     sheet = alert = null;
     const response = await handler(leadEvent({ headers:{'x-nf-client-connection-ip':'203.0.113.'+(200+i)},
       body:{lead_type, email_address:'subscriber@example.org', email:'example'+i+'@example.org',entry_source:i===0 ? '__proto__':'search',
-        entry_group:i===0 ? ['mop']:'mop',enquiry_ref:'forged',property_type:'HDB'} }));
+        entry_group:i===0 ? ['mop']:i===1 ? 'chinese':'mop',enquiry_ref:'forged',property_type:'HDB'} }));
     assert.equal(response.statusCode,200);
     assert.ok(sheet);
     if (lead_type === 'newsletter_signup') {
@@ -396,7 +396,8 @@ test('a random reference links internal notifications, never a client response o
       assert.equal(alert,null);
       continue;
     }
-    assert.match(sheet.enquiry_ref,i===0 ? /^JT-\d{8}-UK-UK-[A-F0-9]{10}$/ : /^JT-\d{8}-SE-MP-[A-F0-9]{10}$/);
+    assert.match(sheet.enquiry_ref,/^JT-\d{8}-[A-Z]{2}-[A-Z]{2}-[A-F0-9]{10}$/);
+    assert.equal(sheet.enquiry_ref.slice(12,17),['UK-UK','SE-ZH','SE-MP'][i]);
     assert.ok((alert.get('ContentVariables') || alert.get('Body')).includes(sheet.enquiry_ref));
     assert.ok(!response.body.includes(sheet.enquiry_ref) && !logs.join(' ').includes(sheet.enquiry_ref));
     refs.add(sheet.enquiry_ref);

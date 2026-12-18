@@ -699,7 +699,12 @@ test('unknown, blocked or declined consent cannot pass attribution to alerts', (
     const h = harness({...options,search:'?utm_medium=cpc',referrer:'https://instagram.com/'});
     assert.deepEqual({...h.context.jtGetEnquiryContext()}, {});
   }
-  for (const [referrer,source] of [['https://google.com.invalid','referral'],['https://m.facebook.com','social'],['','unknown']]) {
+  const zh = harness({pathname:'/zh/sell-hdb/', referrer:'https://mail.google.com/mail/u/0/'});
+  assert.deepEqual({...zh.context.jtGetEnquiryContext()}, {entry_source:'email',entry_group:'chinese'});
+  for (const [referrer,source] of [
+    ['https://google.com.invalid','referral'],['https://docs.google.com','referral'],
+    ['https://m.facebook.com','social'],['','unknown']
+  ]) {
     const h = harness({referrer,pathname:'/insights/selling-hdb-after-mop-singapore.html'});
     assert.deepEqual({...h.context.jtGetEnquiryContext()},{entry_source:source,entry_group:'mop'});
   }
