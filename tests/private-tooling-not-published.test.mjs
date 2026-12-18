@@ -133,3 +133,22 @@ test('no site file links to or loads an internal path', () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+test('only the built homepage embeds the four original first-paint assets in order', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'home-paint-'));
+  try {
+    buildPublishDir(tmp,ROOT);
+    const html = fs.readFileSync(path.join(tmp,'index.html'),'utf8');
+    let last = 0;
+    for (const asset of ['block-estimate.css','site-theme.css','site-theme.js','mobile-header.css']) {
+      const start = html.indexOf('data-home-asset="' + asset + '">');
+      assert.ok(start > last && start < html.indexOf('</head>'), asset);
+      assert.ok(html.slice(start).includes(fs.readFileSync(path.join(ROOT,'assets',asset),'utf8')));
+      assert.ok(!html.includes('="/assets/' + asset + '"'));
+      last = start;
+    }
+    assert.match(html, /<template id="valFields">[\s\S]*?id="valPostalCode"[\s\S]*?<\/template>/);
+    assert.match(html, /if\(valFields.isConnected\) valFields.replaceWith\(valFields.content\);\s*valPopupForm.reset/);
+    assert.match(fs.readFileSync(path.join(tmp,'valuation.html'),'utf8'),/src="\/assets\/site-theme.js"/);
+  } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+});

@@ -1816,6 +1816,7 @@ footer:has(> .jt-sf) > span{display:block}
     <h3 id="valPopupTitle">Get your free valuation</h3>
     <p class="val-popup-sub" id="valPopupSub">I'll WhatsApp you a detailed valuation within 24 hours, backed by real transacted prices in your area.</p>
     <form class="val-popup-form" id="valPopupForm" novalidate>
+      <template id="valFields">
       <div id="valContactWrap" style="display:none">
         <div class="val-popup-row">
           <label>
@@ -1870,6 +1871,7 @@ footer:has(> .jt-sf) > span{display:block}
         <input type="email" name="email" id="valEmail" placeholder="you@example.com" autocomplete="email" autocapitalize="off" autocorrect="off" aria-describedby="valEmailHelp">
         <span id="valEmailHelp">Your email is used as a backup copy. Joe replies personally on WhatsApp.</span>
       </label>
+      </template>
       <div class="val-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
       <div class="val-popup-err" id="valPopupErr" role="alert"></div>
       <button type="submit">Get Free Valuation</button>
@@ -2086,14 +2088,17 @@ heroEstimate.addEventListener('jte:valuation',e=>{
 // ── Valuation Popup (from hero form "Get valuation") ──
 const valPopup=document.getElementById('valPopup');
 const valPopupForm=document.getElementById('valPopupForm');
-const valPostalInput=document.getElementById('valPostalCode');
-const valAddrBox=document.getElementById('valAddrDetected');
-const valHdbTypeWrap=document.getElementById('valHdbTypeWrap');
-const valYearBuiltWrap=document.getElementById('valYearBuiltWrap');
+// Keep the actual form, spam checks and submit listeners ready. Only its fields
+// are inert until requested. Moving the fragment preserves the listeners below.
+const valFields=document.getElementById('valFields');
+const valPostalInput=valFields.content.getElementById('valPostalCode');
+const valAddrBox=valFields.content.getElementById('valAddrDetected');
+const valHdbTypeWrap=valFields.content.getElementById('valHdbTypeWrap');
+const valYearBuiltWrap=valFields.content.getElementById('valYearBuiltWrap');
 let valDetectedAddress='';
 let valContext={fullName:'',mobile:'',propType:'',newsletter_opt_in:0};
 
-const valContactWrap=document.getElementById('valContactWrap');
+const valContactWrap=valFields.content.getElementById('valContactWrap');
 const valPopupErr=document.getElementById('valPopupErr');
 function showValErr(msg,field){
   valPopupErr.textContent=msg;
@@ -2118,6 +2123,7 @@ function isPlausiblePhone(p){
 }
 function openValPopup(fullName,mobile,propType,newsletter){
   valContext={fullName,mobile,propType,newsletter_opt_in:newsletter||0};
+  if(valFields.isConnected) valFields.replaceWith(valFields.content);
   valPopupForm.reset();
   valDetectedAddress='';
   valAddrBox.style.display='none';
@@ -2145,7 +2151,7 @@ function openValPopup(fullName,mobile,propType,newsletter){
   valPopup._returnFocusEl=document.activeElement;
   setTimeout(()=>{(haveContact?valPostalInput:valPopupForm.contact_name).focus()},120);
 }
-document.getElementById('valContactPropType').addEventListener('change',e=>updateValConditionals(e.target.value));
+valFields.content.getElementById('valContactPropType').addEventListener('change',e=>updateValConditionals(e.target.value));
 function closeValPopup(){
   valPopup.classList.remove('show');
   document.body.style.overflow='';

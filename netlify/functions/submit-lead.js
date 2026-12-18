@@ -61,6 +61,25 @@ function getCorsHeaders(origin) {
   };
 }
 
+const { randomBytes } = require('node:crypto');
+
+// Short codes for Joe's private tracker. Source hints are untrusted and can
+// never qualify a customer. No free text, contact data or client-issued IDs.
+const sourceCodes = { search:'SE', ads:'AD', social:'SO', email:'EM', referral:'RF', campaign:'CA' };
+const groupCodes = {
+  tradehub:'TH', vertex:'VX', mop:'MP', mortgage:'MC', home:'HM', valuation:'VA',
+  industrial:'IN', hdb_prices:'HD', condo_prices:'CO', new_launches:'NL', guide:'GU',
+  seller_guide_hub:'SG', lander:'LP', service_page:'SV', tool:'TL', reference:'RE', about:'AB',
+};
+function enquiryReference(lead) {
+  const day = new Date(Date.parse(lead.submitted_at) + 8 * 3600000).toISOString().slice(0,10).replaceAll('-', '');
+  const source = typeof lead.entry_source === 'string' && Object.hasOwn(sourceCodes, lead.entry_source) ? lead.entry_source : 'unknown';
+  const group = typeof lead.entry_group === 'string' && Object.hasOwn(groupCodes, lead.entry_group) ? lead.entry_group : 'unknown';
+  lead.entry_source = source;
+  lead.entry_group = group;
+  return ['JT', day, sourceCodes[source] || 'UK', groupCodes[group] || 'UK', randomBytes(5).toString('hex').toUpperCase()].join('-');
+}
+
 const OBSERVABILITY_MARKER = 'ENQUIRY_OUTCOME';
 const KNOWN_LEAD_TYPES = new Set([
   'consultation',
@@ -323,6 +342,12 @@ exports.handler = async (event) => {
   // The token is only for Google verification, never Sheets/email or CRM storage.
   // Remove it even when verification is unavailable or not configured.
   delete enriched.recaptcha_token;
+  delete enriched.enquiry_ref;
+  if (!isNewsletterOnly) enriched.enquiry_ref = enquiryReference(enriched);
+  else {
+    delete enriched.entry_source;
+    delete enriched.entry_group;
+  }
 
   const tasks = [];
 
@@ -348,6 +373,7 @@ exports.handler = async (event) => {
     process.env.TWILIO_WHATSAPP_FROM &&
     process.env.TWILIO_WHATSAPP_TO
   ) {
+    const pageWithRef = (enriched.landing_page || enriched.source_site || 'joetay.com') + ' · ' + enriched.enquiry_ref;
     const isNewLaunchLead = enriched.lead_type === 'new_launch_registration';
 
     const mobileAndEmail = [enriched.mobile_number, enriched.email || enriched.email_address]
@@ -377,7 +403,7 @@ exports.handler = async (event) => {
           '3': enriched.full_name || 'Unknown',
           '4': mobileAndEmail || 'Not provided',
           '5': enriched.interest || 'Not specified',
-          '6': enriched.landing_page || enriched.source_site || 'joetay.com',
+          '6': pageWithRef,
         });
         twilioBody = new URLSearchParams({
           From: process.env.TWILIO_WHATSAPP_FROM,
@@ -394,7 +420,7 @@ exports.handler = async (event) => {
           'Name: ' + (enriched.full_name || 'Unknown'),
           'Contact: ' + (mobileAndEmail || 'Not provided'),
           'Bedroom: ' + (enriched.interest || 'Not specified'),
-          'Page: ' + (enriched.landing_page || enriched.source_site || 'joetay.com'),
+          'Page: ' + pageWithRef,
         ];
         if (enriched.utm_source) lines.push('UTM: ' + [enriched.utm_source, enriched.utm_medium, enriched.utm_campaign].filter(Boolean).join(' / '));
 
@@ -428,6 +454,7 @@ exports.handler = async (event) => {
           // Templates can't include a dynamic ⚠️ prefix → fall through to plain text
           const lines = [
             reviewPrefix + '💰 VALUATION REQUEST',
+            enriched.enquiry_ref,
             '',
             'Name: ' + (enriched.full_name || 'Unknown'),
             'Contact: ' + (mobileAndEmail || 'Not provided'),
@@ -442,7 +469,7 @@ exports.handler = async (event) => {
           });
         } else {
           const contentVariables = JSON.stringify({
-            '1': (enriched.source_site || 'joetay.com') + ' · ' + (enriched.full_name || 'Unknown'),
+            '1': (enriched.source_site || 'joetay.com') + ' · ' + (enriched.full_name || 'Unknown') + ' · ' + enriched.enquiry_ref,
             '2': mobileAndEmail || 'Not provided',
             '3': propertyDetail,
             '4': locationOrIntent,
@@ -471,7 +498,7 @@ exports.handler = async (event) => {
             '4': propertyDetail,
             '5': locationOrIntent,
             '6': timeline,
-            '7': enriched.landing_page || enriched.source_site || 'joetay.com',
+            '7': pageWithRef,
           });
           twilioBody = new URLSearchParams({
             From: process.env.TWILIO_WHATSAPP_FROM,
@@ -489,7 +516,7 @@ exports.handler = async (event) => {
             'Property: ' + propertyDetail,
             'Address: ' + locationOrIntent,
             'Timeline: ' + timeline,
-            'Page: ' + (enriched.landing_page || enriched.source_site || 'joetay.com'),
+            'Page: ' + pageWithRef,
           ];
           twilioBody = new URLSearchParams({
             From: process.env.TWILIO_WHATSAPP_FROM,

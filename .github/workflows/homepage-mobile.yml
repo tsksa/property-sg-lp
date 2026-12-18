@@ -1,0 +1,58 @@
+name: Homepage mobile preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - scripts/build-publish-dir.mjs
+      - assets/block-estimate.css
+      - assets/site-theme.*
+      - assets/mobile-header.*
+      - .github/workflows/homepage-mobile.yml
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Audit the built homepage on loopback before publishing
+        run: |
+          node scripts/build-publish-dir.mjs _site
+          node -e "
+            const flags = require('./.github/lighthouse-config.json').ci.collect.settings;
+            flags.chromeFlags += ' --headless';
+            flags.saveAssets = false;
+            console.log(JSON.stringify(flags));
+          " > "$RUNNER_TEMP/mobile.json"
+          npx --yes lighthouse@12.6.1 --version
+          python3 -m http.server 8642 --bind 127.0.0.1 --directory _site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8642/ > /dev/null
+          for run in 1 2 3; do
+            npx --offline --yes lighthouse@12.6.1 http://127.0.0.1:8642/ --quiet \
+              --cli-flags-path "$RUNNER_TEMP/mobile.json" --output=json --output-path "$RUNNER_TEMP/report-$run.json"
+          done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          for (const run of [1,2,3]) {
+            const { audits, categories, runtimeError } = require(process.env.RUNNER_TEMP + '/report-' + run + '.json');
+            assert.ok(!runtimeError);
+            const nodes = audits['dom-size'].numericValue;
+            const audit = audits['render-blocking-insight'];
+            const blocking = audit.scoreDisplayMode === 'notApplicable' ? [] : audit.details.items.map(item => item.url);
+            console.log({run, nodes, blocking, performance: categories.performance.score,
+              accessibility: categories.accessibility.score, lcp: audits['largest-contentful-paint'].numericValue});
+            assert.ok(nodes > 100 && nodes < 800, 'Keep the initial homepage below 800 elements');
+            assert.deepEqual(blocking, []);
+            assert.ok(categories.accessibility.score >= 0.9);
+          }
+          NODE
