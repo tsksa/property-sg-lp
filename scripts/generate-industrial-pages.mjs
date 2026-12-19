@@ -61,6 +61,10 @@ const buildings = [
 </ol>
 <h3>How much does the loading route matter?</h3>
 <p>Take two units with the same rent. If one route adds five minutes per delivery, eight deliveries a day add 40 minutes. Over 22 working days that comes to 14 hours and 40 minutes. Time the route with a loaded trolley and include the wait for the lift.</p>
+<p><a href="/industrial/#delivery-cost">Calculate the monthly cost of extra unloading time</a> using your own delivery schedule.</p>
+<h2>Tradehub 21 or a warehouse on Toh Guan Road East?</h2>
+<p>If your drivers make several drops around Jurong East, start a trial run at the same customer stop for both buildings. Record the time to reach the gate, queue, unload and get back on the road. A shorter drive can still mean a longer round trip.</p>
+<p>For a different layout, <a href="https://www.capitaland-ascendasreit.com/en/our-portfolio/singapore/logistics/5-toh-guan-road-east.html">CapitaLand Ascendas REIT describes 5 Toh Guan Road East</a> as a ramp-up warehouse with dedicated loading bays. Check which bay you could use and whether the space can be divided to suit your needs. A whole warehouse floor makes a poor price comparison for a small Tradehub unit.</p>
 <h2>One large unit or two adjoining units?</h2>
 <p>Suppose you need 4,000 sq ft. Two adjoining 2,000 sq ft units may work if your packing and storage teams can operate separately. If you need one continuous production line, first confirm whether a connecting opening is allowed and feasible. Ask for written confirmation before relying on it.</p>
 <p>Also considering the east? See the <a href="/industrial/vertex/">Vertex guide to ramp and lift access in Ubi</a>.</p>`,
@@ -87,6 +91,10 @@ const buildings = [
 <li><strong>Lift access.</strong> Measure the clear door opening as well as the cabin. Ask about booking times, load limits and what happens when a lift is under maintenance.</li>
 <li><strong>Inside the unit.</strong> Check the power supply against your equipment, who owns the existing fittings and which items must be removed when the lease ends.</li>
 </ul>
+<h2>Comparing Vertex with Kaki Bukit and other Ubi units</h2>
+<p>Check the width of the goods lift door before you measure the cabin. At <a href="https://www.jtc.gov.sg/find-space/kb-1">KB-1 on Kaki Bukit Avenue 3</a>, JTC lists a 2.2 m door and a 2.6 m wide cabin. A rigid crate that must enter straight ahead with its 2.3 m side across the door would be too wide. Measure the same points at Vertex, including the trolley and protective wrapping.</p>
+<p>For workshop space, check the exact block. JTC lists both workshops and warehouses at <a href="https://www.jtc.gov.sg/find-space/kampong-ubi-industrial-estate">Kampong Ubi Industrial Estate</a> and identifies blocks 3016 to 3019 for warehouse use only. Confirm your activity before arranging a viewing.</p>
+<p>Expect queues at a shared bay? <a href="/industrial/#delivery-cost">Compare the cost of the extra time with the rent saved</a>.</p>
 <h2>When can a higher rent cost less?</h2>
 <p>Imagine two Vertex units on a 36-month lease. The cheaper one needs S$18,000 more work before you can move in. That adds S$500 a month over the lease. If the fitted unit costs S$350 more per month, it saves S$5,400 over three years, assuming all other costs are equal. These are example figures, not asking rents.</p>
 <h3>How long would you need to stay for the cheaper rent to pay off?</h3>
@@ -116,12 +124,13 @@ export const industrialPages = buildings.map(b => {
 ${contact('owner', 'Ask for a price estimate on WhatsApp', 'I own a unit at ' + b.name + '. Can we compare recent sales or rents? I can share the ' + b.ownerInfo + '.')}
 ${contact('occupier', 'Request a shortlist on WhatsApp', 'I am looking to buy or rent at ' + b.name + '. Can you help me shortlist units? I can share my ' + b.searchInfo + '.')}
 </ul>
+<p>Still deciding on a location? <a href="/industrial/">Compare industrial space in Jurong East and Ubi</a>.</p>
 ${b.content}
 ${comparison(b, key)}
 <h2>Can my business operate here?</h2>
 <p>Check the specific unit’s <a href="https://eservice.ura.gov.sg/EnquiryOnApprovedUse/">approved use with URA</a> before committing. Describe your actual activities, equipment and storage needs. Check <a href="https://www.ura.gov.sg/guidelines/property-and-business-owners/business-owners/change-use-of-property-for-business/">URA’s change of use guidance</a> and confirm building rules with management.</p>
 <p>Building reference — <a href="${b.source}">${b.name} development profile</a>.</p>`,
-    reviewLine: 'Building information checked on 16 December 2026.',
+    reviewLine: 'Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026.',
     disclaimer: 'Any initial price range is indicative. Verify access, use, availability and terms for the exact unit before signing.',
     contactTitle: `Planning a move at ${b.name}?`,
     contactIntro: 'Tell Joe what you want to do and when. He can help you decide what to check at a viewing.',
@@ -130,8 +139,70 @@ ${comparison(b, key)}
   };
 });
 
+export const industrialHub = {
+  pagePath: '/industrial/', url: 'https://joetay.com/industrial/', crumb: 'Industrial property',
+  title: 'Jurong East vs Ubi Industrial Space for Rent | PropertySG',
+  description: 'Compare Tradehub 21 and Vertex with nearby Toh Guan and Kaki Bukit options. Calculate delivery time costs or ask Joe Tay about industrial sales and rentals.',
+  headline: 'Industrial space in Jurong East or Ubi?',
+  lede: 'Start with the delivery your team makes most often. How long does it take to get from your customer to the unit door? Five extra minutes per trip can wipe out a saving on rent.',
+  serviceType: 'Industrial property sales and leasing advice',
+  extraCss: comparisonCss + `
+[data-delivery-cost]{margin-bottom:20px}
+[data-delivery-cost] button{margin-top:18px}`,
+  body: `<ul class="sg-links">
+<li><a href="/industrial/tradehub-21/">Tradehub 21 on Boon Lay Way →</a><span>Compare blocks, adjoining units and warehouse access near Toh Guan Road East.</span></li>
+<li><a href="/industrial/vertex/">Vertex at 33 Ubi Avenue 3 →</a><span>Check vehicle ramps, lift doors and workshop options around Ubi and Kaki Bukit.</span></li>
+</ul>
+<p><a href="#delivery-cost">Check the cost of extra delivery time</a> or <a href="#selling">prepare a unit for sale or lease</a>.</p>
+<h2>How to compare the two locations</h2>
+<p>Pick one regular delivery and one awkward load, such as your widest machine. Visit both sites at the hour your driver normally arrives. Record these three things at each stop.</p>
+<ol>
+<li><strong>Customer to gate.</strong> Time the same round trip from each unit. Include the return leg once. If your buyers are split between east and west, repeat this for each route and count how often you use it.</li>
+<li><strong>Gate to unit.</strong> Include registration, the queue for a bay and any second lift trip. Ask who else can book the bay at your busiest hour.</li>
+<li><strong>Space left to work.</strong> Mark the path for a loaded trolley on each floor plan. Can staff pack orders while goods come in? A larger unit can leave less room for racks if the route cuts through the middle.</li>
+</ol>
+<p>Confirm your activity against the unit’s <a href="https://eservice.ura.gov.sg/EnquiryOnApprovedUse/">approved use with URA</a> and check building rules before committing.</p>
+<h2 id="delivery-cost">How much is faster loading worth each month?</h2>
+<p>Multiply the extra minutes per round trip by trips per day and working days per month. Divide by 60, then multiply by the hourly cost of everyone delayed.</p>
+<p>For example, five extra minutes across eight trips a day for 22 days adds 14 hours and 40 minutes. At S$30 an hour, that time is worth S$440. If the faster unit costs S$350 more a month, the time saved exceeds the premium by S$90.</p>
+<form class="lease-compare" data-delivery-cost hidden aria-label="Monthly delivery cost comparison">
+<fieldset>
+<legend>Try your own figures</legend>
+<div class="lease-pair">
+<label>Extra minutes per round trip<input type="number" id="minutes" min="0" max="1440" step="0.1" inputmode="decimal" value="5" required></label>
+<label>Trips per working day<input type="number" id="trips" min="1" step="1" inputmode="numeric" value="8" required></label>
+<label>Working days per month<input type="number" id="days" min="1" max="31" step="1" inputmode="numeric" value="22" required></label>
+<label>Team cost per hour (S$)<input type="number" id="hourly" min="0" step="0.01" inputmode="decimal" value="30" required></label>
+</div>
+<label>Extra monthly rent for faster access (S$)<input type="number" id="premium" min="0" step="0.01" inputmode="decimal" value="350" required></label>
+</fieldset>
+<button type="submit">Compare time and rent</button>
+<div role="status" aria-atomic="true"></div>
+</form>
+<script type="module" src="/assets/industrial-delivery.mjs"></script>
+<p>Your numbers stay in this browser. Time saved may free up staff without cutting payroll. Check fuel, tolls and vehicle charges separately. To include fit-out in the rent difference, compare quotes for <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex</a>.</p>
+<h2 id="selling">Selling or leasing out an industrial unit?</h2>
+<p>Give buyers a way to check your asking price. Start with a completed deal in the same development and record the date, floor area, remaining tenure, floor level and access. Keep sale prices separate from monthly rents.</p>
+<p>If the closest sale had direct vehicle access and your unit uses a shared lift, show the difference with photos and a timed delivery. Look for a second sale with similar access before settling on a price. For a tenanted unit, have the lease expiry and earliest handover date ready.</p>
+<ul class="sg-links">
+<li><a href="${whatsapp('Hi Joe, I own an industrial unit. Can we compare recent sales or rents in my area?')}" target="_blank" rel="noopener" data-cta-location="industrial_owner" data-lead-type="seller_consult">Ask Joe for a price estimate →</a><span>On WhatsApp, start with the building, floor area and access. You can leave out the unit number.</span></li>
+<li><a href="${whatsapp('Hi Joe, I am looking to buy or rent industrial space. Can we compare Jurong East and Ubi?')}" target="_blank" rel="noopener" data-cta-location="industrial_occupier" data-lead-type="consultation">Request a shortlist from Joe →</a><span>On WhatsApp, share your business activity, preferred area, largest load and move date.</span></li>
+</ul>`,
+  faqs: [
+    ['Which industrial area is cheaper to rent, Jurong East or Ubi?', 'Compare current quotes for units that fit your activity and vehicle. Add recurring fees and spread fit-out costs over the same lease term. Then compare the difference with the cost of the extra trips your team would make.'],
+    ['Can I use a Kaki Bukit rental listing to price a Vertex unit?', 'It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.'],
+    ['What should I check before viewing a 4,000 sq ft unit near Jurong East?', 'Ask for a floor plan showing columns, doors and the loading point. If the space is split into two units, confirm whether your equipment can move between them and whether any opening you need is allowed.'],
+  ],
+  reviewLine: 'Guide reviewed on 19 December 2026.',
+  disclaimer: 'The figures illustrate a comparison. Confirm prices, availability, access and permitted activities for the specific unit.',
+  contactTitle: 'Have two units in mind?',
+  contactIntro: 'Tell Joe which buildings you are comparing and what needs to fit through the door.',
+  whatsappText: 'Hi Joe, can you help me compare two industrial units?',
+  ctaLocation: 'industrial_guide', leadType: 'consultation',
+};
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const page of industrialPages) {
+  for (const page of [industrialHub, ...industrialPages]) {
     const dir = path.join(root, page.pagePath);
     fs.mkdirSync(dir, {recursive: true});
     fs.writeFileSync(path.join(dir, 'index.html'), servicePage(page));

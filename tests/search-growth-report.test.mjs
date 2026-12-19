@@ -1591,9 +1591,9 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
     priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
   });
   assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 9);
-  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 16);
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 17);
   assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
-    ['/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html']);
+    ['/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html']);
   const dashboard = growthDashboard(report).join('\n');
   assert.ok(dashboard.includes('| Clicks | /calculator/ | 100 / 100 | 0 / 2 | 0.00% / 2.00% | 12.4 / 15.0 |'));
   assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
