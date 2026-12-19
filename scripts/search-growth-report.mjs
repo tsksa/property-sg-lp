@@ -1525,6 +1525,7 @@ const LEAD_PAGES = [
   '/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/industrial/transactions-rents/', '/industrial/commercial-yield/', '/insights/selling-hdb-after-mop-singapore.html',
 ];
 const RECOVERY_PAGES = [
+  '/buy/', '/new-launches/river-modern.html',
   '/insights/hfe-letter-singapore-guide.html',
   '/insights/how-long-to-sell-hdb-singapore-2026.html',
   '/insights/hdb-resale-grants-singapore.html',

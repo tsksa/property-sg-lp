@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const ROOT = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, ROOT), 'utf8');
@@ -133,24 +134,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-10-30');
+  assert.equal(article.dateModified, '2026-12-19');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-10-30">Updated Oct 30, 2026</time>'));
+  assert.ok(visible.includes('<time datetime="2026-12-19">Updated Dec 19, 2026</time>'));
   assert.match(visible, /Reviewed 30 Oct 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-10-30"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-19"'));
   const card = read('insights/index.html').split('<a href="hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-10-30T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-19T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-10-30T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-19T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -198,4 +199,54 @@ test('the valuation guide ends with one HDB estimate and a separate WhatsApp rou
   assert.equal(wa.origin + wa.pathname, 'https://wa.me/6581881488');
   assert.match(wa.searchParams.get('text'), /recent sales in my block/);
   assert.equal((end.match(/href="[^"]*valuation\.html/g) || []).length, 1);
+});
+
+test('COV calculator clears stale results and never suggests a negative cash payment', () => {
+  const fields = {};
+  for (const name of ['cov-price', 'cov-value']) {
+    const input = visible.match(new RegExp(`<input id="${name}"[^>]+>`))[0];
+    assert.doesNotMatch(input, / name=/);
+    fields[name] = {
+      value: input.match(/value="([^"]+)"/)[1],
+      setAttribute(key, value) { this[key] = value; },
+    };
+  }
+  let update;
+  fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { assert.equal(event, 'input'); update = fn; } };
+  const result = fields['cov-result'] = {};
+  vm.runInNewContext(read('assets/hdb-cov.js'), { document: { getElementById: id => fields[id] } });
+  assert.equal(fields['cov-tool'].hidden, false);
+  assert.match(result.textContent, /S\$12,000$/);
+  for (const price of ['588000', '580,000']) {
+    fields['cov-price'].value = price;
+    update();
+    assert.match(result.textContent, /S\$0$/);
+  }
+  for (const bad of ['', '60,00', '-2', '0', '1.20', '1e6', '9007199254740992']) {
+    fields['cov-price'].value = bad;
+    update();
+    assert.equal(fields['cov-price']['aria-invalid'], 'true');
+    assert.match(result.textContent, /^Enter a positive/);
+  }
+  fields['cov-price'].value = ' 598,000 ';
+  fields['cov-value'].value = '';
+  update();
+  assert.match(result.textContent, /HDB value/);
+  fields['cov-value'].value = '588000';
+  update();
+  assert.equal(fields['cov-value']['aria-invalid'], 'false');
+  assert.match(result.textContent, /S\$10,000$/);
+});
+
+test('resale buyers can move from financing and valuation to the offer example', () => {
+  assert.ok(read('calculator/index.html').includes('href="/buy/#offer-budget"'));
+  assert.ok(read('buy/index.html').includes('id="offer-budget"'));
+  for (const file of ['buy/index.html', 'sell/guide/index.html']) {
+    assert.ok(read(file).includes('href="/insights/hdb-valuation-explained.html#cov-calculator"'));
+  }
+  assert.ok(visible.includes('id="cov-calculator"'));
+  assert.ok(html.includes('src="/assets/hdb-cov.js"'));
+  for (const file of [ARTICLE, 'insights/hfe-letter-singapore-guide.html']) {
+    assert.ok(read(file).includes('href="/buy/#hdb-steps"'));
+  }
 });

@@ -203,3 +203,21 @@ test('main fails loudly when every inspection is denied', async () => {
     /URL Inspection failed for every URL \(access denied/,
   );
 });
+
+test('follow-up puts missing URLs before recoveries and separates inspection failures', () => {
+  const summary = summarizeInspections([
+    { url: 'https://joetay.com/industrial/commercial-yield/', verdict: 'PASS', coverageState: 'Indexed' },
+    { url: 'https://joetay.com/other/', verdict: 'PASS', coverageState: 'Indexed' },
+    { url: 'https://joetay.com/buy/', coverageState: 'URL is unknown to Google' },
+    { url: 'https://joetay.com/failed/', error: 'HTTP 500' },
+    { url: 'https://joetay.com/blocked/', robotsTxtState: 'DISALLOWED', coverageState: 'Blocked' },
+  ], '2026-12-19T00:00:00Z');
+  const section = renderIndexStatusMarkdown(summary).split('### Indexing follow-up')[1].split('### By page group')[0];
+  assert.match(section, /buy.*live sitemap/);
+  assert.match(section, /failed.*Inspection failed.*Coverage is unconfirmed/);
+  assert.match(section, /blocked.*robots\.txt/);
+  assert.match(section, /commercial-yield.*Track impressions/);
+  assert.ok(section.indexOf('/buy/') < section.indexOf('/industrial/'));
+  assert.ok(!section.includes('/other/'));
+  assert.ok(!summary.neverCrawled.includes('https://joetay.com/industrial/commercial-yield/'));
+});

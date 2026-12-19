@@ -166,7 +166,7 @@ export function summarizeInspections(results, generatedAt) {
     row[bucket] += 1;
   }
   const neverCrawled = results
-    .filter((result) => !result.error && !result.lastCrawlTime)
+    .filter((result) => !result.error && !result.lastCrawlTime && bucketFor(result) !== 'indexed')
     .map((result) => result.url)
     .sort();
   const canonicalMismatches = results
@@ -204,8 +204,30 @@ function pathOf(url) {
   }
 }
 
+function nextIndexCheck(row) {
+  if (row.error) return 'Retry the inspection. Coverage is unconfirmed.';
+  if (row.robotsTxtState === 'DISALLOWED' || row.indexingState?.startsWith('BLOCKED')) {
+    return 'Check robots.txt, robots meta and HTTP headers.';
+  }
+  if (row.googleCanonical && row.googleCanonical !== row.url) return 'Compare the selected canonical with this sitemap URL.';
+  switch (bucketFor(row)) {
+    case 'unknown': return 'Verify the live sitemap and links from indexed pages.';
+    case 'discovered': return 'Test the live URL and check crawl access.';
+    case 'crawled': return 'Review the rendered page for duplicate or missing content.';
+    case 'indexed': return 'Track impressions and clicks.';
+    default: return 'Review the coverage reason in URL Inspection.';
+  }
+}
+
 export function renderIndexStatusMarkdown(summary) {
   const { buckets } = summary;
+  // Keep recovered and newly published priority pages visible alongside unresolved URLs.
+  const priority = summary.results.filter(row => {
+    const path = pathOf(row.url);
+    return bucketFor(row) !== 'indexed' || path.startsWith('/industrial/') ||
+      path === '/buy/' || path === '/new-launches/river-modern.html' ||
+      (row.googleCanonical && row.googleCanonical !== row.url);
+  }).sort((a, b) => Number(bucketFor(a) === 'indexed') - Number(bucketFor(b) === 'indexed'));
   const lines = [
     '## Index status of every sitemap URL (URL Inspection API)',
     '',
@@ -215,6 +237,15 @@ export function renderIndexStatusMarkdown(summary) {
     '| ---: | ---: | ---: | ---: | ---: | ---: |',
     `| ${buckets.indexed} | ${buckets.crawled} | ${buckets.discovered} | ${buckets.unknown} | ${buckets.other} | ${buckets.error} |`,
     '',
+    ...(priority.length ? [
+      '### Indexing follow-up',
+      '',
+      '| URL | Coverage | Last crawl | Next check |',
+      '| --- | --- | --- | --- |',
+      ...priority.map(row =>
+        `| ${cell(pathOf(row.url))} | ${cell(row.error ? 'Inspection failed' : row.coverageState)} | ${row.lastCrawlTime?.slice(0, 10) || '—'} | ${nextIndexCheck(row)} |`),
+      '',
+    ] : []),
     '### By page group',
     '',
     '| Group | URLs | Indexed | Crawled, not indexed | Discovered | Unknown | Other | Errors |',
@@ -252,7 +283,7 @@ export function renderIndexStatusMarkdown(summary) {
       .sort((a, b) => a.url.localeCompare(b.url))
       .map(
         (row) =>
-          `| ${cell(pathOf(row.url))} | ${cell(row.error ? `Error: ${row.error}` : row.coverageState)} | ${cell(row.lastCrawlTime ? row.lastCrawlTime.slice(0, 10) : 'never')} | ${cell(row.crawledAs)} |`,
+          `| ${cell(pathOf(row.url))} | ${cell(row.error ? `Error: ${row.error}` : row.coverageState)} | ${cell(row.lastCrawlTime?.slice(0, 10))} | ${cell(row.crawledAs)} |`,
       ),
     '',
   );
