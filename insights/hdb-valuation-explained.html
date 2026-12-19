@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HDB Property Valuation Fee and COV Examples | PropertySG</title>
-<meta name="description" content="Who pays the $120 HDB valuation fee? See how a $600,000 purchase can leave a $12,000 cash gap and how to compare recent sales in your block.">
+<title>HDB Property Valuation Fee and COV Calculator | PropertySG</title>
+<meta name="description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,8 +15,8 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://joetay.com/zh/insights/hdb-valuation-explained.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
-<meta property="og:title" content="HDB Property Valuation Fee and COV Examples | PropertySG">
-<meta property="og:description" content="Who pays the $120 HDB valuation fee? See how a $600,000 purchase can leave a $12,000 cash gap and how to compare recent sales in your block.">
+<meta property="og:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
+<meta property="og:description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta property="og:url" content="https://joetay.com/insights/hdb-valuation-explained.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
@@ -24,13 +24,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HDB Property Valuation Fee and COV Examples | PropertySG">
-<meta name="twitter:description" content="Who pays the $120 HDB valuation fee? See how a $600,000 purchase can leave a $12,000 cash gap and how to compare recent sales in your block.">
+<meta name="twitter:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
+<meta name="twitter:description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
 <meta name="twitter:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-10-30">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Valuation">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -39,10 +39,10 @@
  "@context": "https://schema.org",
  "@type": "Article",
  "headline": "How HDB property valuation affects your cash payment",
- "description": "Who pays the $120 HDB valuation fee? See how a $600,000 purchase can leave a $12,000 cash gap and how to compare recent sales in your block.",
+ "description": "Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.",
  "image": "https://joetay.com/img/insights/hdb-valuation-explained.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-10-30",
+ "dateModified": "2026-12-19",
  "inLanguage": "en-SG",
  "author": {
   "@type": "Person",
@@ -153,6 +153,15 @@
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
+<style>
+#cov-calculator{scroll-margin-top:96px}
+.cov-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
+.cov-fields label{font-weight:600;min-width:0}
+.cov-fields input{box-sizing:border-box;display:block;width:100%;min-height:48px;font:inherit;font-size:1.1rem;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;margin-top:4px;padding:8px 12px}
+.cov-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#cov-result{display:block;margin-top:1rem;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<script src="/assets/hdb-cov.js" defer></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
 <script src="/assets/mobile-header.js" defer data-jt-mobile-header-assets></script>
 </head>
@@ -226,7 +235,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot">·</span>
     <time datetime="2026-04-21">Published Apr 21, 2026</time>
     <span class="dot" aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Updated Oct 30, 2026</time>
+    <time datetime="2026-12-19">Updated Dec 19, 2026</time>
   </div>
   <h1 id="article-title">How HDB property valuation affects your cash payment</h1>
   <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="/neighbour-prices/">Check recent sales in your block</a> for an estimate. Only HDB can confirm the official value.</p>
@@ -240,6 +249,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">
   <p class="article-toc-title" id="article-toc-title">On this page</p>
   <ol>
+    <li><a href="#cov-calculator">HDB cash over valuation (COV) calculator</a></li>
     <li><a href="#the-three-numbers">Valuation, asking price and offer price: what is the difference?</a></li>
     <li><a href="#why-valuation-comes-second">When does HDB valuation happen, before or after the OTP?</a></li>
     <li><a href="#hdb-valuation-fee">HDB valuation fee and who pays</a></li>
@@ -272,6 +282,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%27m%20considering%20selling%20my%20HDB%20flat.%20Can%20you%20help%20me%20compare%20recent%20sales%3F" target="_blank" rel="noopener" data-cta-location="hdb_valuation_answer" data-lead-type="valuation">Ask Joe on WhatsApp</a>
   </div>
 </aside>
+<h2 id="cov-calculator">HDB cash over valuation (COV) calculator</h2>
+<p>Subtract the HDB value from your agreed price. If the result is zero or less, you pay no COV. Any positive difference must be paid in cash. <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers" rel="noopener">CPF Board explains the cash payment</a>.</p>
+<div class="callout" id="cov-tool" hidden>
+  <p id="cov-help">Try the example below or enter your own amounts in whole Singapore dollars. If you’re still negotiating, try a lower valuation to see how much extra cash you might need.</p>
+  <div class="cov-fields">
+    <label for="cov-price">Agreed price (S$)
+      <input id="cov-price" type="text" inputmode="numeric" autocomplete="off" value="600,000" aria-describedby="cov-help">
+    </label>
+    <label for="cov-value">HDB value or estimate (S$)
+      <input id="cov-value" type="text" inputmode="numeric" autocomplete="off" value="588,000" aria-describedby="cov-help">
+    </label>
+  </div>
+  <output id="cov-result" for="cov-price cov-value" aria-live="polite" aria-atomic="true"></output>
+</div>
+<p>This checks the gap only. It cannot predict HDB’s valuation. Even with zero COV, you may need cash for the downpayment and fees. <a href="/buy/#hdb-steps">Check the steps before you exercise your option</a> or <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="cov_calculator">work out your remaining cash needs</a>.</p>
 <h2 id="the-three-numbers">Valuation, asking price and offer price: what is the difference?</h2>
 <h3>1. Valuation</h3>
 <p>HDB determines a value through the buyer’s Request for Value after an Option to Purchase (OTP) is granted. <strong>HDB decides whether a valuation is required.</strong> If needed, HDB appoints a valuer who arranges an inspection; a visit is not automatic. See the <a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">Request for Value conditions</a>.</p>

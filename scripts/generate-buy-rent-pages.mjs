@@ -63,7 +63,7 @@ export const PAGES = [
     crumb: 'Buying a home',
     title: 'Buy a Resale HDB Flat or Condo with Joe Tay | PropertySG',
     headline: 'Buying a resale HDB flat or condo, with an agent on your side',
-    description: 'How Joe Tay acts for resale buyers in Singapore: budget, pricing from registered sales, the Option to Purchase, HDB valuation and completion.',
+    description: 'Buying a resale HDB flat or condo in Singapore? Compare two offers, check the cash gap and follow the steps from your HFE letter to completion with Joe Tay.',
     lede: 'The agent who shows you a listed home normally works for the seller. If you want someone working for you, Joe can act as your buyer’s agent, from setting the budget to completion.',
     serviceType: 'Buyer’s agent for resale HDB flats and private homes',
     leadType: 'buyer',
@@ -95,6 +95,14 @@ export const PAGES = [
   <li><strong>Exercise and apply.</strong> You exercise the option by paying the Option Exercise Fee, which with the Option Fee cannot exceed $5,000. You and the seller then each submit your portion of the resale application, within the days agreed in the OTP and within 7 calendar days of each other. Source: ${src('hdbOtp', 'HDB, Option to Purchase')}.</li>
   <li><strong>Pay stamp duty and complete.</strong> Buyer’s Stamp Duty, and any Additional Buyer’s Stamp Duty, is paid to IRAS; for a document signed in Singapore the deadline is 14 days after signing. Source: ${src('irasWhenToPay', 'IRAS, when to pay stamp duty')}. HDB says completion is about 8 weeks after it accepts the resale application. Source: ${src('hdbCompletion', 'HDB, resale completion')}.</li>
 </ol>
+
+<h2 id="offer-budget">How much can I offer if I have S$10,000 for COV?</h2>
+<p>Suppose you have S$10,000 left for cash over valuation after setting aside your other costs. You’re looking at a flat listed at S$600,000. Try two possible HDB values before you make an offer.</p>
+<ul>
+  <li><strong>If the value is S$595,000,</strong> an offer of S$600,000 leaves S$5,000 to pay in cash above valuation. That fits your COV budget.</li>
+  <li><strong>If the value is S$588,000,</strong> the same offer leaves a S$12,000 gap. An offer of S$598,000 would use the full S$10,000 you set aside.</li>
+</ul>
+<p>These figures illustrate the risk of a lower valuation. Check your loan, CPF and other cash needs separately. <a href="/insights/hdb-valuation-explained.html#cov-calculator">Try your own price in the HDB cash over valuation calculator</a>.</p>
 
 <p><strong>Comparing asking prices?</strong> Check recent HDB sales in <a href="/hdb-prices/jurong-west/#for-sale">Jurong West for 5-room flats</a>, <a href="/hdb-prices/woodlands/#for-sale">Woodlands</a>, <a href="/hdb-prices/yishun/#for-sale">Yishun</a> or <a href="/hdb-prices/queenstown/#for-sale">Queenstown</a>. You can also <a href="/hdb-prices/">browse all towns</a> or <a href="/calculator/" data-calculator="repayment" data-entry-point="buy_resale" data-cta-location="buy_resale_loan" data-lead-type="hdb_buyer">estimate your monthly home loan payment</a>.</p>
 

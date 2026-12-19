@@ -90,6 +90,11 @@ test('calculator explains the instalment formula it actually uses', async () => 
   const { repaymentEstimate } = await import('../assets/decision-calculations.mjs');
   const { paymentCents } = repaymentEstimate({ principal: 300000, annualRatePercent: 2.6, years: 25 });
   const shown = `$${(paymentCents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 })}`;
+  const rounded = 'S$' + Math.round(paymentCents / 100).toLocaleString('en-SG');
+  for (const fragment of [html.match(/<meta name="description" content="([^"]+)"/)[1], html.split('<section class="calc-hero"')[1].split('</section>')[0]]) {
+    assert.ok(fragment.includes('S$300,000') && fragment.includes('2.6%') && fragment.includes('25 years'));
+    assert.ok(fragment.includes(`about ${rounded} a month`));
+  }
   assert.ok(html.includes(`a $300,000 loan works out to ${shown} a month`), `worked example should show ${shown}`);
 });
 

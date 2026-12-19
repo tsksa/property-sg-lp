@@ -271,7 +271,7 @@ export const HUB = {
   url: 'https://joetay.com/sell/guide/',
   title: 'HDB Valuation Request and Steps to Sell a Flat | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
-  description: 'Submit an HDB valuation request in My Flat Dashboard. Selling a flat or condo? Check recent sales, plan your timeline and estimate your proceeds.',
+  description: 'Submit your HDB valuation request in My Flat Dashboard by the next working day after the Option Date. See the $120 fee, documents and steps to sell.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -496,7 +496,7 @@ ${BYLINE}</header>
 <strong id="request-heading">How to submit an HDB valuation request</strong>
 <p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
 <p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">HDB valuation fee</a> of $120 including GST.</p>
-<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a></p>
+<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
 ${steps}
 <h2 id="questions">Quick answers</h2>

@@ -1590,8 +1590,11 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
     currentPages: [row({page, clicks: 0, position: 12.4}), row({page: page + '#example'})],
     priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
   });
-  assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 9);
-  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 19);
+  assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 11);
+  for (const page of ['/buy/', '/new-launches/river-modern.html']) {
+    assert.equal(report.pageComparison.find(item => item.page === page).group, 'Recovery');
+  }
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 21);
   assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
     ['/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/industrial/transactions-rents/', '/industrial/commercial-yield/', '/insights/selling-hdb-after-mop-singapore.html']);
   const dashboard = growthDashboard(report).join('\n');
