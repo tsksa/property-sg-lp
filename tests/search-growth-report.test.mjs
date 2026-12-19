@@ -1618,3 +1618,18 @@ test('weekly follow-up keeps missing and sparse pairs separate from top-ten resu
   assert.ok(dashboard.includes('| housing loan | /calculator | 12.0 | — | — | 0 | — |'));
   assert.ok(dashboard.includes('| home loan | /calculator | 12.0 | 10.0 | 100 | 0 | 2 |'));
 });
+
+test('industrial hub retains its action and landing metrics without page comparisons', () => {
+  const page = 'https://joetay.com/industrial/';
+  const dashboard = growthDashboard({
+    totals: {singapore: {current: {}, prior: {}}},
+    ga4: {landingPages: [page, 'https://joetay.com/industrialist/'].map(url => ({
+      normalizedPath: normalizePagePath(url), prior: {},
+      current: {hasContactData: true, contactIntent: {whatsapp: 2, total: 3}},
+    }))},
+    visibilityWatchlist: [{page, query: 'ubi industrial rent', clicks: 0, impressions: 20, position: 12}],
+  }).join('\n');
+  assert.match(dashboard, /ubi industrial rent.*Match owner and occupier/);
+  assert.ok(dashboard.includes('| /industrial | — | 2 | — | — |'));
+  assert.ok(!dashboard.includes('| /industrialist |'));
+});
