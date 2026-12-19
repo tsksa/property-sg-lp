@@ -1591,9 +1591,9 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
     priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
   });
   assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 9);
-  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 16);
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 17);
   assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
-    ['/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html']);
+    ['/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html']);
   const dashboard = growthDashboard(report).join('\n');
   assert.ok(dashboard.includes('| Clicks | /calculator/ | 100 / 100 | 0 / 2 | 0.00% / 2.00% | 12.4 / 15.0 |'));
   assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
@@ -1617,4 +1617,19 @@ test('weekly follow-up keeps missing and sparse pairs separate from top-ten resu
   assert.match(dashboard, /1 now average in the top ten.*1 have fewer than 10 impressions and 1 have no matching row/);
   assert.ok(dashboard.includes('| housing loan | /calculator | 12.0 | — | — | 0 | — |'));
   assert.ok(dashboard.includes('| home loan | /calculator | 12.0 | 10.0 | 100 | 0 | 2 |'));
+});
+
+test('industrial hub retains its action and landing metrics without page comparisons', () => {
+  const page = 'https://joetay.com/industrial/';
+  const dashboard = growthDashboard({
+    totals: {singapore: {current: {}, prior: {}}},
+    ga4: {landingPages: [page, 'https://joetay.com/industrialist/'].map(url => ({
+      normalizedPath: normalizePagePath(url), prior: {},
+      current: {hasContactData: true, contactIntent: {whatsapp: 2, total: 3}},
+    }))},
+    visibilityWatchlist: [{page, query: 'ubi industrial rent', clicks: 0, impressions: 20, position: 12}],
+  }).join('\n');
+  assert.match(dashboard, /ubi industrial rent.*Match owner and occupier/);
+  assert.ok(dashboard.includes('| /industrial | — | 2 | — | — |'));
+  assert.ok(!dashboard.includes('| /industrialist |'));
 });

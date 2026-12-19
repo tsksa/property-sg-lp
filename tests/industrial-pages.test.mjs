@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { compareLease } from '../assets/industrial-comparison.mjs';
-import { industrialPages } from '../scripts/generate-industrial-pages.mjs';
+import { deliveryCost } from '../assets/industrial-delivery.mjs';
+import { industrialHub, industrialPages } from '../scripts/generate-industrial-pages.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
@@ -65,4 +66,38 @@ test('each quote review links to Joe without including private quote inputs', ()
     assert.equal(review[2], page.slug.replaceAll('-', '_') + '_quote_review');
   }
   assert.doesNotMatch(read('assets/industrial-comparison.mjs'), /href|fetch\(|sendBeacon|localStorage/);
+});
+
+test('the area guide connects both building guides, pricing tools and tracked enquiries', () => {
+  const html = read('industrial/index.html');
+  assert.equal(html, servicePage(industrialHub));
+  assert.ok(html.includes(`rel="canonical" href="${industrialHub.url}"`));
+  for (const file of ['sitemap.xml', 'llms.txt']) assert.ok(read(file).includes(industrialHub.url + (file === 'llms.txt' ? ')' : '<')));
+  for (const file of ['index.html', ...industrialPages.map(page => page.pagePath.slice(1) + 'index.html')]) {
+    assert.ok(read(file).includes('href="/industrial/"'), file);
+  }
+  for (const page of industrialPages) {
+    assert.ok(html.includes(`href="${page.pagePath}"`));
+    assert.ok(html.includes(`href="${page.pagePath}#compare"`));
+  }
+  assert.match(html, /id="delivery-cost"/);
+  assert.match(html, /src="\/assets\/industrial-delivery.mjs"/);
+  const inputs = [...html.matchAll(/<input type="number" id="(\w+)"[^>]*value="([^"]+)"/g)];
+  const example = Object.fromEntries(inputs.map(([, key, value]) => [key, Number(value)]));
+  assert.deepEqual(deliveryCost(example), { hours: 44 / 3, timeValue: 440, balance: 90 });
+  assert.match(html, /data-cta-location="industrial_owner" data-lead-type="seller_consult"/);
+  assert.match(html, /data-cta-location="industrial_occupier" data-lead-type="consultation"/);
+  assert.doesNotMatch(read('assets/industrial-delivery.mjs'), /href|fetch\(|sendBeacon|localStorage/);
+});
+
+test('delivery comparison handles ties, extra rent, rounding and invalid inputs', () => {
+  const example = { minutes: 5, trips: 8, days: 22, hourly: 30, premium: 440 };
+  assert.equal(deliveryCost(example).balance, 0);
+  assert.equal(deliveryCost({ ...example, premium: 450.01 }).balance, -10.01);
+  assert.equal(deliveryCost({ ...example, minutes: 0 }).balance, -440);
+  assert.equal(deliveryCost({ ...example, minutes: 0.1, hourly: 10 }).timeValue, 2.93);
+  for (const invalid of [{ hourly: -1 }, { trips: 1.5 }, { trips: 0 }, { days: 32 }, { days: 0 },
+    { minutes: -1 }, { minutes: 1441 }, { premium: -1 }, { premium: NaN }, { hourly: 1e20 }]) {
+    assert.equal(deliveryCost({ ...example, ...invalid }), null);
+  }
 });
