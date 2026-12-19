@@ -1522,7 +1522,7 @@ const CLICK_PAGES = [
   '/insights/hdb-valuation-explained.html', '/sell/guide/',
 ];
 const LEAD_PAGES = [
-  '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html',
+  '/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html',
 ];
 const RECOVERY_PAGES = [
   '/insights/hfe-letter-singapore-guide.html',
@@ -1907,6 +1907,8 @@ function outsideSearchScope(row) {
     (normalizePagePath(row.page) === '/calculator' && /\bcommercial\b/i.test(row.query));
 }
 
+const isIndustrialPath = path => path === '/industrial' || path.startsWith('/industrial/');
+
 function intentAction(row) {
   const query = row.query.toLowerCase();
   const path = normalizePagePath(row.page) || '';
@@ -1914,7 +1916,7 @@ function intentAction(row) {
   if (path.startsWith('/hdb-prices/') && /for sale|maisonette|\d[ -]?room/.test(query)) return 'Show sold prices and link to buyer help';
   if (/valuation|property value/.test(query)) return 'Answer the fee or value question and offer a comparable-sales review';
   if (path.startsWith('/new-launches/')) return 'Verify launch status and availability before updating the title';
-  if (path.startsWith('/industrial/')) return 'Match owner and occupier questions to separate contact options';
+  if (isIndustrialPath(path)) return 'Match owner and occupier questions to separate contact options';
   if (/loan|mortgage|install?ment/.test(query)) return 'Check home-loan intent and show repayment examples';
   if (path.startsWith('/sell/') || /sell|resale/.test(query)) return 'Explain the sale timeline and link to the next step';
   return 'Compare the search wording with the title and first answer';
@@ -1958,7 +1960,7 @@ export function growthDashboard(report) {
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
   if (report.pageComparison) {
     lines.push('### Singapore page rankings and clicks', '',
-      'Current / prior 28 days for the four click targets, nine recovery pages and three seller and industrial guides. Exact page URLs only. A dash means no row.', '',
+      'Current / prior 28 days for the four click targets, nine recovery pages and four seller and industrial guides. Exact page URLs only. A dash means no row.', '',
       '| Group | Page | Impressions | Clicks | CTR | Average position |',
       '|---|---|---:|---:|---:|---:|');
     for (const {group, page, current, prior} of report.pageComparison) {
@@ -1985,8 +1987,8 @@ export function growthDashboard(report) {
   }
   const monitored = new Set((report.pageComparison || []).map(row => normalizePagePath(row.page)));
   const focus = pages.filter(({normalizedPath}) =>
-    monitored.has(normalizedPath) ||
-    /^\/(?:industrial\/|hdb-prices\/(?:jurong-west|woodlands|queenstown|yishun)\/?$|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
+    monitored.has(normalizedPath) || isIndustrialPath(normalizedPath) ||
+    /^\/(?:hdb-prices\/(?:jurong-west|woodlands|queenstown|yishun)\/?$|valuation\.html$|calculator\/?$|sell\/guide\/?$|insights\/hdb-valuation-explained\.html$|new-launches\/chuan-grove\.html$)/.test(normalizedPath));
   if (focus.length) {
     lines.push('### Priority landing pages this period', '',
       '| Page | Sessions | WhatsApp taps | Seller and owner submissions | All submissions |',
