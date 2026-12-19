@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -431,7 +431,25 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
   for (const town of [...townDirs()]) {
     const html = readTown(town);
     const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
-    assert.match(title, /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/);
+    const standard = /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/;
+    if (!standard.test(title)) {
+      const t = titleCase(town.replace('-', ' ').toUpperCase());
+      const types = [...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
+        .map(([,id,price]) => ({ id, med: Number(price.replaceAll(',', '')) }));
+      const model = html.match(/<td>Maisonette<\/td><td>\$([\d,]+)<\/td>/);
+      const models = model ? [{ model: 'Maisonette', tx: [{ resale_price: model[1].replaceAll(',', '') }] }] : [];
+      const [, month, year] = html.match(/Data to ([A-Z][a-z]{2}) (\d{4}) \(data\.gov\.sg\)/);
+      const mm = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1;
+      const copy = buyerSearchCopy({ t, models, types, latestFullMonth: year + '-' + String(mm).padStart(2, '0') });
+      assert.ok(copy, town);
+      assert.equal(title, copy.title);
+      assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+      if (copy.desc.length <= 158) {
+        assert.ok(html.includes(`<meta name="description" content="${copy.desc}">`));
+        assert.ok(html.includes(`<meta property="og:description" content="${copy.desc}">`));
+        assert.equal(ldNodes(html).find(n => n['@type'] === 'WebPage').description, copy.desc);
+      }
+    }
     assert.ok(title.length <= 60, `${town}: title is ${title.length} characters`);
     // price-links.mjs and patch-new-launches-block.mjs read the town from this H1.
     assert.match(html, /<h1>[^<]+ HDB resale prices<\/h1>/);
@@ -515,4 +533,30 @@ test('buyer shortcuts match the same town sales and only link to published secti
   assert.match(sparse, /4-room · \$505,050/);
   assert.doesNotMatch(sparse, /#5-room|#maisonettes/);
   assert.equal(buyerGuide({t: 'Tampines', types, esc}), '');
+});
+
+test('buyer snippets fall back without a reliable median and price checks match the section', () => {
+  const t = 'Yishun';
+  const types = [{id: '5-room', med: 700000}];
+  const latestFullMonth = '2026-11';
+  assert.equal(buyerSearchCopy({ t, types, latestFullMonth, models: [] }), null);
+  assert.equal(buyerSearchCopy({ t: 'Jurong West', types, latestFullMonth, models: [] }), null);
+  const models = [{model: 'Maisonette', tx: [500000, 700000, 690000, 950000, 980000].map(resale_price => ({resale_price}))}];
+  const copy = buyerSearchCopy({ t, types, latestFullMonth, models });
+  assert.match(copy.desc, /Maisonette \$700,000/);
+  assert.equal(priceCheck('Bedok', '5-room'), '');
+  for (const [town, ids] of [['Jurong West', ['3-room', '5-room']], ['Queenstown', ['4-room']], ['Yishun', ['5-room', 'maisonette']]]) {
+    const html = readTown(town.toLowerCase().replace(' ', '-'));
+    for (const id of ids) {
+      const section = html.split(`id="${id === 'maisonette' ? 'maisonettes' : id}">`)[1]?.split('</section>')[0];
+      if (!section || (id === 'maisonette' && !/<td>[^<]*maisonette/i.test(section))) continue;
+      const link = priceCheck(town, id);
+      assert.ok(link && section.includes(link), town + ' ' + id);
+      const url = new URL(link.match(/href="([^"]+)"/)[1]);
+      assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+      assert.ok(url.searchParams.get('text').includes(town));
+      assert.ok(url.searchParams.get('text').includes(id));
+      assert.match(link, /data-cta-location="estate_[a-z0-9_]+" data-lead-type="hdb_buyer"/);
+    }
+  }
 });

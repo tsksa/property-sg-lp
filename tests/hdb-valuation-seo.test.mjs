@@ -211,10 +211,14 @@ test('COV calculator clears stale results and never suggests a negative cash pay
       setAttribute(key, value) { this[key] = value; },
     };
   }
-  let update;
-  fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { assert.equal(event, 'input'); update = fn; } };
+  const listeners = {};
+  const tracked = [];
+  const window = { jtTrackCalculator: (...args) => tracked.push(args) };
+  fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { listeners[event] = fn; } };
   const result = fields['cov-result'] = {};
-  vm.runInNewContext(read('assets/hdb-cov.js'), { document: { getElementById: id => fields[id] } });
+  vm.runInNewContext(read('assets/hdb-cov.js'), { window, document: { getElementById: id => fields[id] } });
+  const update = listeners.input;
+  assert.deepEqual(tracked, [], 'initial illustration is not a calculator start');
   assert.equal(fields['cov-tool'].hidden, false);
   assert.match(result.textContent, /S\$12,000$/);
   for (const price of ['588000', '580,000']) {
@@ -225,6 +229,7 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   for (const bad of ['', '60,00', '-2', '0', '1.20', '1e6', '9007199254740992']) {
     fields['cov-price'].value = bad;
     update();
+    listeners.change();
     assert.equal(fields['cov-price']['aria-invalid'], 'true');
     assert.match(result.textContent, /^Enter a positive/);
   }
@@ -234,6 +239,10 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   assert.match(result.textContent, /HDB value/);
   fields['cov-value'].value = '588000';
   update();
+  assert.ok(tracked.length > 0);
+  for (const args of tracked) assert.deepEqual(args, ['hdb_cov', 'start']);
+  listeners.change();
+  assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
   assert.equal(fields['cov-value']['aria-invalid'], 'false');
   assert.match(result.textContent, /S\$10,000$/);
 });

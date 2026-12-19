@@ -159,6 +159,9 @@
 .cov-fields label{font-weight:600;min-width:0}
 .cov-fields input{box-sizing:border-box;display:block;width:100%;min-height:48px;font:inherit;font-size:1.1rem;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;margin-top:4px;padding:8px 12px}
 .cov-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#cov-tool .cov-ask{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;margin-top:12px;border-radius:8px;background:#065f46;color:white;font-weight:700;text-decoration:none}
+#cov-tool .cov-ask:hover{text-decoration:underline}
+#cov-tool .cov-ask:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
 #cov-result{display:block;margin-top:1rem;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 <script src="/assets/hdb-cov.js" defer></script>
@@ -295,8 +298,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </label>
   </div>
   <output id="cov-result" for="cov-price cov-value" aria-live="polite" aria-atomic="true"></output>
+  <a class="cov-ask" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20your%20HDB%20cash%20over%20valuation%20calculator.%20Could%20you%20help%20me%20compare%20a%20resale%20flat%20with%20recent%20sales%20before%20I%20make%20an%20offer%3F" target="_blank" rel="noopener" data-cta-location="cov_price_check" data-lead-type="hdb_buyer" data-contact-calculator="hdb_cov">WhatsApp Joe about my offer</a>
+  <p style="margin:8px 0 0">You can add a listing link in WhatsApp. Your calculator figures stay on this page.</p>
 </div>
-<p>This checks the gap only. It cannot predict HDB’s valuation. Even with zero COV, you may need cash for the downpayment and fees. <a href="/buy/#hdb-steps">Check the steps before you exercise your option</a> or <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="cov_calculator">work out your remaining cash needs</a>.</p>
+<p>This checks the gap only. It cannot predict HDB’s valuation. Even with zero COV, you may need cash for the downpayment and fees. <a href="/buy/#hdb-steps" data-cta-location="cov_buy_steps" data-lead-type="hdb_buyer">Check the steps before you exercise your option</a> or <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="cov_calculator" data-cta-location="cov_cash_check" data-lead-type="hdb_buyer">work out your remaining cash needs</a>.</p>
 <h2 id="the-three-numbers">Valuation, asking price and offer price: what is the difference?</h2>
 <h3>1. Valuation</h3>
 <p>HDB determines a value through the buyer’s Request for Value after an Option to Purchase (OTP) is granted. <strong>HDB decides whether a valuation is required.</strong> If needed, HDB appoints a valuer who arranges an inspection; a visit is not automatic. See the <a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">Request for Value conditions</a>.</p>

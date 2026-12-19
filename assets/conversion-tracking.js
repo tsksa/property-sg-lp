@@ -167,7 +167,7 @@
 
   var calculatorState = {};
   var activeCalculator = null;
-  var calculatorNames = ['affordability', 'bto', 'stamp-duty', 'renovation-loan', 'repayment', 'resale_cash_readiness'];
+  var calculatorNames = ['affordability', 'bto', 'stamp-duty', 'renovation-loan', 'repayment', 'resale_cash_readiness', 'hdb_cov'];
   // Per-page, consent-gated funnel. No amounts, form values or persistent IDs.
   window.jtTrackCalculator = function(calculator, action){
     if(!analyticsAllowed() || calculatorNames.indexOf(calculator) < 0 ||

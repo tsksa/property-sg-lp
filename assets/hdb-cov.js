@@ -26,7 +26,17 @@
     result.textContent = 'Cash over valuation (COV) S$' + gap.toLocaleString('en-SG');
   }
 
-  tool.addEventListener('input', update);
+  // The initial example is not a visitor calculation. Wait for a committed
+  // edit before recording a result, rather than counting a partial number.
+  tool.addEventListener('input', () => {
+    update();
+    window.jtTrackCalculator?.('hdb_cov', 'start');
+  });
+  tool.addEventListener('change', () => {
+    if (dollars(price) !== null && dollars(value) !== null) {
+      window.jtTrackCalculator?.('hdb_cov', 'result');
+    }
+  });
   update();
   tool.hidden = false;
 })();

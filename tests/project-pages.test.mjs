@@ -234,6 +234,12 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.unitCount, 1056);
   assert.match(project.seoDescription, /plans to launch One Chuan Grove by Q1 2027/);
   assert.match(project.seoDescription, /No official balance/);
+  assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
+  const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
+  assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
+  assert.match(decodeURIComponent(availability), /first official One Chuan Grove unit list and floor plans/);
+  assert.match(availability, /href="#projectForm" data-cta-location="launch_unit_form"/);
+  assert.ok(html.includes('id="projectForm"'));
   assert.match(html, /class="project-hero-desc">[^<]*1,056 planned homes[^<]*exact launch date/);
   assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
   assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));

@@ -1594,7 +1594,10 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
   for (const page of ['/buy/', '/new-launches/river-modern.html']) {
     assert.equal(report.pageComparison.find(item => item.page === page).group, 'Recovery');
   }
-  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 21);
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 25);
+  for (const page of ['/new-launches/chuan-grove.html', '/hdb-prices/jurong-west/', '/hdb-prices/queenstown/', '/hdb-prices/yishun/']) {
+    assert.equal(report.pageComparison.find(item => item.page === page).group, 'Clicks');
+  }
   assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
     ['/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/industrial/transactions-rents/', '/industrial/commercial-yield/', '/insights/selling-hdb-after-mop-singapore.html']);
   const dashboard = growthDashboard(report).join('\n');

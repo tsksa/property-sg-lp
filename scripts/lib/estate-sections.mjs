@@ -109,6 +109,60 @@ function leaseTable(tx) {
   </table></div>`;
 }
 
+// Match the landing page to the flat types buyers are comparing. Use only
+// published medians and fall back to the usual copy in sparse months.
+export function buyerSearchCopy({ t, types, latestFullMonth, models }) {
+  const byId = new Map(types.map(row => [row.id, row.med]));
+  const month = monthLabel(latestFullMonth);
+  const three = byId.get('3-room');
+  const four = byId.get('4-room');
+  const five = byId.get('5-room');
+  if (t === 'Jurong West' && three && four && five) {
+    return {
+      title: 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
+      desc: `Jurong West HDB medians for the 12 months to ${month} were 3-room ${money(three)}, 4-room ${money(four)} and 5-room ${money(five)}. Compare sales by block.`,
+    };
+  }
+  if (t === 'Queenstown' && four && three) {
+    return {
+      title: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+      desc: `Comparing Queenstown HDB flats? The 12-month medians to ${month} were 3-room ${money(three)} and 4-room ${money(four)}. Compare by block and lease.`,
+    };
+  }
+  const model = models.find(row => row.model === 'Maisonette');
+  if (t === 'Yishun' && five && model) {
+    const price = median(model.tx.map(priceOf));
+    return {
+      title: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
+      desc: `Yishun HDB resale medians for the 12 months to ${month} were 5-room ${money(five)} and Maisonette ${money(price)}. Check sales by block.`,
+    };
+  }
+  return null;
+}
+
+// Keep the draft limited to the public town and flat type. Buyers choose
+// whether to add their listing link in WhatsApp.
+export function priceCheck(t, id) {
+  const prompts = {
+    'Jurong West': {
+      '3-room': 'Check the remaining lease against other 3-room flats on the same street.',
+      '5-room': 'Compare the floor area and storey with other 5-room flats in the same block.',
+    },
+    Queenstown: { '4-room': 'Start with 4-room flats of a similar age before comparing prices across Queenstown.' },
+    Yishun: {
+      '5-room': 'Compare 5-room flats with a similar floor area and lease before making an offer.',
+      maisonette: 'For a maisonette, compare other two-level homes before using the wider Executive median.',
+    },
+  };
+  const hint = prompts[t]?.[id];
+  if (!hint) return '';
+  const home = id === 'maisonette' ? 'maisonette' : `${id} flat`;
+  const message = encodeURIComponent(`Hi Joe, I’m considering a ${home} in ${t}. Could you check the asking price against recent sales? I can share the listing link.`);
+  const location = 'estate_' + id.replace('-', '_');
+  return `
+  <p>${hint} <a class="est-sell-alt" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta-location="${location}" data-lead-type="hdb_buyer">Ask Joe about this ${home} on WhatsApp</a></p>`;
+}
+
 /**
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
@@ -130,7 +184,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3 }) {
     <tbody>
       ${latest}
     </tbody>
-  </table></div>
+  </table></div>${priceCheck(t, s.id)}
   </section>`;
   }).join('\n');
 }
@@ -176,7 +230,7 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin) }
     <tbody>
       ${rows.map((row) => `<tr><td>${row.label}</td><td>${money(median(row.tx.map(priceOf)))}</td><td>${Math.round(median(row.tx.map((r) => Number(r.floor_area_sqm))))} sqm</td><td>${row.tx.length}</td></tr>`).join('\n      ')}
     </tbody>
-  </table></div>
+  </table></div>${hasMaisonette ? priceCheck(t, 'maisonette') : ''}
   </section>`;
 }
 
