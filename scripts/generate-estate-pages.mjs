@@ -404,7 +404,7 @@ for (const town of towns) {
     .join('\n      ');
 
   const models = qualifyingModels(cur.inWin);
-  const buyerCopy = buyerSearchCopy({ t, types, models, latestFullMonth: generatedAt });
+  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt });
   const desc = buyerCopy && buyerCopy.desc.length <= 158
     ? buyerCopy.desc : townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
 

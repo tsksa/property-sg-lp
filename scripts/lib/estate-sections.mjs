@@ -109,32 +109,35 @@ function leaseTable(tx) {
   </table></div>`;
 }
 
+const shortPrice = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
+
 // Match the landing page to the flat types buyers are comparing. Use only
 // published medians and fall back to the usual copy in sparse months.
-export function buyerSearchCopy({ t, types, latestFullMonth, models }) {
+export function buyerSearchCopy({ t, types, latestFullMonth, models, n }) {
   const byId = new Map(types.map(row => [row.id, row.med]));
-  const month = monthLabel(latestFullMonth);
+  // The shared price links read this window and the compact 4-room figure.
+  const period = `(${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)})`;
   const three = byId.get('3-room');
   const four = byId.get('4-room');
   const five = byId.get('5-room');
   if (t === 'Jurong West' && three && four && five) {
     return {
       title: 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
-      desc: `Jurong West HDB medians for the 12 months to ${month} were 3-room ${money(three)}, 4-room ${money(four)} and 5-room ${money(five)}. Compare sales by block.`,
+      desc: `Jurong West HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare recent sales by block.`,
     };
   }
   if (t === 'Queenstown' && four && three) {
     return {
       title: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
-      desc: `Comparing Queenstown HDB flats? The 12-month medians to ${month} were 3-room ${money(three)} and 4-room ${money(four)}. Compare by block and lease.`,
+      desc: `Queenstown HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}. Compare prices by street and remaining lease.`,
     };
   }
   const model = models.find(row => row.model === 'Maisonette');
-  if (t === 'Yishun' && five && model) {
+  if (t === 'Yishun' && four && five && model) {
     const price = median(model.tx.map(priceOf));
     return {
       title: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
-      desc: `Yishun HDB resale medians for the 12 months to ${month} were 5-room ${money(five)} and Maisonette ${money(price)}. Check sales by block.`,
+      desc: `Yishun HDB medians ${period}. Maisonette ${shortPrice(price)}, 5-room ${shortPrice(five)}, 4-room ${shortPrice(four)}. Compare recent sales by block.`,
     };
   }
   return null;
@@ -370,7 +373,6 @@ export function rentalSection({ t, rents, rentMonths, types, esc }) {
  * Sep 2026). Sold prices by street and block." Always ≤ max and ends in '.'.
  */
 export function townDescription({ t, types, n, latestFullMonth, max = 158 }) {
-  const k = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
   const preferred = ['3 ROOM', '4 ROOM', '5 ROOM'];
   const picked = [
     ...types.filter((s) => preferred.includes(s.ft)),
@@ -379,7 +381,7 @@ export function townDescription({ t, types, n, latestFullMonth, max = 158 }) {
   const tail = ` (${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)}).`;
   const candidates = [];
   for (let count = picked.length; count >= 1; count -= 1) {
-    const lead = `${t} HDB resale prices: ${picked.slice(0, count).map((s) => `${s.label} ${k(s.med)}`).join(', ')} median${tail}`;
+    const lead = `${t} HDB resale prices: ${picked.slice(0, count).map((s) => `${s.label} ${shortPrice(s.med)}`).join(', ')} median${tail}`;
     // Seller wording first (AUDIT.md S1): these pages are read by owners
     // deciding whether to sell, and the block lookup is the next step.
     candidates.push(

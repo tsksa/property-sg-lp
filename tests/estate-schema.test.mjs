@@ -440,7 +440,8 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
       const models = model ? [{ model: 'Maisonette', tx: [{ resale_price: model[1].replaceAll(',', '') }] }] : [];
       const [, month, year] = html.match(/Data to ([A-Z][a-z]{2}) (\d{4}) \(data\.gov\.sg\)/);
       const mm = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1;
-      const copy = buyerSearchCopy({ t, models, types, latestFullMonth: year + '-' + String(mm).padStart(2, '0') });
+      const n = Number(html.match(/<meta name="description" content="[^"]*\(([\d,]+) sales,/)[1].replaceAll(',', ''));
+      const copy = buyerSearchCopy({ t, models, types, n, latestFullMonth: year + '-' + String(mm).padStart(2, '0') });
       assert.ok(copy, town);
       assert.equal(title, copy.title);
       assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
@@ -537,13 +538,13 @@ test('buyer shortcuts match the same town sales and only link to published secti
 
 test('buyer snippets fall back without a reliable median and price checks match the section', () => {
   const t = 'Yishun';
-  const types = [{id: '5-room', med: 700000}];
+  const types = [{id: '4-room', med: 500000}, {id: '5-room', med: 710000}];
   const latestFullMonth = '2026-11';
-  assert.equal(buyerSearchCopy({ t, types, latestFullMonth, models: [] }), null);
-  assert.equal(buyerSearchCopy({ t: 'Jurong West', types, latestFullMonth, models: [] }), null);
+  assert.equal(buyerSearchCopy({ t, types, latestFullMonth, n: 300, models: [] }), null);
+  assert.equal(buyerSearchCopy({ t: 'Jurong West', types, latestFullMonth, n: 300, models: [] }), null);
   const models = [{model: 'Maisonette', tx: [500000, 700000, 690000, 950000, 980000].map(resale_price => ({resale_price}))}];
-  const copy = buyerSearchCopy({ t, types, latestFullMonth, models });
-  assert.match(copy.desc, /Maisonette \$700,000/);
+  const copy = buyerSearchCopy({ t, types, latestFullMonth, n: 300, models });
+  assert.match(copy.desc, /Maisonette \$700k/);
   assert.equal(priceCheck('Bedok', '5-room'), '');
   for (const [town, ids] of [['Jurong West', ['3-room', '5-room']], ['Queenstown', ['4-room']], ['Yishun', ['5-room', 'maisonette']]]) {
     const html = readTown(town.toLowerCase().replace(' ', '-'));
