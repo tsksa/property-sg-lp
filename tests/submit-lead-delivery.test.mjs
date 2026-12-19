@@ -363,3 +363,44 @@ test('newsletter_signup does not POST AgentOS', async () => {
     }
   }
 });
+
+test('a random reference links internal notifications, never a client response or analytics log', async t => {
+  const keys = ['LEAD_WEBHOOK_URL','AGENTOS_LEAD_URL','RECAPTCHA_SECRET','TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TWILIO_WHATSAPP_FROM','TWILIO_WHATSAPP_TO','TWILIO_NEW_LAUNCH_CONTENT_SID','TWILIO_SELLER_LANDLORD_CONTENT_SID'];
+  const previous = keys.map(k => process.env[k]);
+  t.after(() => keys.forEach((k,i) => {
+    if (previous[i] === undefined) delete process.env[k];
+    else process.env[k] = previous[i];
+  }));
+  for (const k of keys) process.env[k] = 'test';
+  delete process.env.RECAPTCHA_SECRET;
+  delete process.env.AGENTOS_LEAD_URL;
+  const logs = [], refs = new Set();
+  let sheet, alert;
+  t.mock.method(console,'log',line => logs.push(line));
+  t.mock.method(console,'warn',() => {});
+  t.mock.method(global,'fetch',async (url,opts) => {
+    if (url === 'test') sheet = JSON.parse(opts.body);
+    else alert = new URLSearchParams(opts.body);
+    return {ok:true,status:200,text:async () => 'ok'};
+  });
+  for (const [i,lead_type] of ['valuation','seller_consult','new_launch_registration','newsletter_signup'].entries()) {
+    sheet = alert = null;
+    const response = await handler(leadEvent({ headers:{'x-nf-client-connection-ip':'203.0.113.'+(200+i)},
+      body:{lead_type, email_address:'subscriber@example.org', email:'example'+i+'@example.org',entry_source:i===0 ? '__proto__':'search',
+        entry_group:i===0 ? ['mop']:i===1 ? 'chinese':'mop',enquiry_ref:'forged',property_type:'HDB'} }));
+    assert.equal(response.statusCode,200);
+    assert.ok(sheet);
+    if (lead_type === 'newsletter_signup') {
+      assert.equal(sheet.enquiry_ref,undefined);
+      assert.equal(sheet.entry_source,undefined);
+      assert.equal(alert,null);
+      continue;
+    }
+    assert.match(sheet.enquiry_ref,/^JT-\d{8}-[A-Z]{2}-[A-Z]{2}-[A-F0-9]{10}$/);
+    assert.equal(sheet.enquiry_ref.slice(12,17),['UK-UK','SE-ZH','SE-MP'][i]);
+    assert.ok((alert.get('ContentVariables') || alert.get('Body')).includes(sheet.enquiry_ref));
+    assert.ok(!response.body.includes(sheet.enquiry_ref) && !logs.join(' ').includes(sheet.enquiry_ref));
+    refs.add(sheet.enquiry_ref);
+  }
+  assert.equal(refs.size,3);
+});

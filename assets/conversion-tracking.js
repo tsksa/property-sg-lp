@@ -45,26 +45,50 @@
   campaignKeys.forEach(function(key){currentCampaign[key] = params.get(key);});
   currentCampaign = safeCampaign(currentCampaign);
 
-  function savedAttribution(){
+  function savedAttribution(includeSource){
     try{
       var saved = JSON.parse(sessionStorage.getItem(attributionKey));
       if(saved && Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now() &&
         saved.expiresAt <= Date.now() + attributionLifetime){
-        return Object.assign({landing_page:safePath(saved.landing_page)}, safeCampaign(saved));
+        var entry = Object.assign({landing_page:safePath(saved.landing_page)}, safeCampaign(saved));
+        if(includeSource) entry.source = saved.source;
+        return entry;
       }
     }catch(e){}
     clearAttribution();
     return null;
   }
 
+  // Store a coarse source only after consent. A search referrer does not
+  // prove organic traffic. Do not retain ad IDs, domains or referring URLs.
+  function arrivalSource(){
+    var medium = (currentCampaign.utm_medium || '').toLowerCase();
+    if(params.get('gclid') || params.get('wbraid') || params.get('gbraid')) return 'ads';
+    if(/^(cpc|ppc|paid|paid_search|paid_social|display|cpm|paidsocial)$/.test(medium)) return 'ads';
+    if(medium === 'email') return 'email';
+    if(medium === 'organic') return 'search';
+    if(/^(social|social_media|organic_social)$/.test(medium)) return 'social';
+    if(Object.keys(currentCampaign).length) return 'campaign';
+    if(!document.referrer) return '';
+    try{
+      var host = new URL(document.referrer).hostname;
+      if(host === location.hostname || /^(www\.)?joetay\.com$/.test(host)) return '';
+      if(host === 'mail.google.com') return 'email';
+      if(/^(www\.)?(google\.com(\.sg)?|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) return 'search';
+      if(/(^|\.)(facebook\.com|instagram\.com|linkedin\.com|tiktok\.com|t\.co)$/.test(host)) return 'social';
+      return host ? 'referral' : '';
+    }catch(e){return '';}
+  }
+
   function captureAttribution(accepted){
     if(!accepted || declined()) return;
-    // A tagged arrival replaces the whole campaign, never mixing old/new UTMs.
+    // External arrivals and tagged visits start a new attribution window.
     // Untagged internal navigation preserves the original entry path.
-    if(!Object.keys(currentCampaign).length && savedAttribution()) return;
+    var source = arrivalSource();
+    if(!source && savedAttribution()) return;
     try{
       sessionStorage.setItem(attributionKey, JSON.stringify(Object.assign({
-        landing_page:safePath(location.pathname), expiresAt:Date.now() + attributionLifetime
+        source:source, landing_page:safePath(location.pathname), expiresAt:Date.now() + attributionLifetime
       }, currentCampaign)));
     }catch(e){}
   }
@@ -81,6 +105,20 @@
     }
     // No persistence before acceptance; current-page tags remain available.
     return Object.assign({landing_page:safePath(location.pathname)}, currentCampaign);
+  };
+
+  // Used only for the first-party form handoff, never added to analytics.
+  window.jtGetEnquiryContext = function(){
+    if(!analyticsAllowed()) return {};
+    var entry = savedAttribution(true);
+    if(!entry) return {};
+    var path = entry.landing_page;
+    var page = {
+      '/industrial/tradehub-21/':'tradehub', '/industrial/vertex/':'vertex',
+      '/insights/selling-hdb-after-mop-singapore.html':'mop',
+      '/calculator/':'mortgage'
+    }[path] || pageType(path);
+    return {entry_source:['ads','search','email','social','referral','campaign'].includes(entry.source) ? entry.source : 'unknown', entry_group:page};
   };
 
   document.addEventListener('click', function(e){

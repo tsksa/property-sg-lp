@@ -42,6 +42,26 @@ export function siteEntries(root = ROOT) {
     .sort();
 }
 
+// Keep the shared assets as the source of truth. On the homepage only,
+// embed the small first-paint dependencies at their original cascade positions.
+function inlineHomeAssets(target) {
+  const file = path.join(target, 'index.html');
+  let html = fs.readFileSync(file, 'utf8');
+  for (const name of ['block-estimate.css', 'site-theme.css', 'site-theme.js', 'mobile-header.css']) {
+    const js = name.endsWith('.js');
+    const tag = js ? 'script' : 'style';
+    const original = js ? '<script src="/assets/site-theme.js"></script>'
+      : `<link rel="stylesheet" href="/assets/${name}"${name === 'mobile-header.css' ? ' data-jt-mobile-header-assets' : ''}>`;
+    const content = fs.readFileSync(path.join(target, 'assets', name), 'utf8');
+    if (html.split(original).length !== 2 || /<\/(?:style|script)\b/i.test(content) ||
+        (!js && /@import|url\(\s*["']?(?!["']|data:|\/|https?:)/i.test(content))) {
+      throw new Error(`Check homepage embedding for ${name}`);
+    }
+    html = html.replace(original, () => `<${tag} data-home-asset="${name}">${content}</${tag}>`);
+  }
+  fs.writeFileSync(file, html);
+}
+
 export function buildPublishDir(out, root = ROOT) {
   const target = path.resolve(root, out);
   if (!path.relative(target, root).startsWith('..')) {
@@ -60,6 +80,7 @@ export function buildPublishDir(out, root = ROOT) {
   for (const name of entries) {
     fs.cpSync(path.join(root, name), path.join(target, name), { recursive: true });
   }
+  inlineHomeAssets(target);
   fs.writeFileSync(path.join(target, MARKER), '');
   return entries;
 }

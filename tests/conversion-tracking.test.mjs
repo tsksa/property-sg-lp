@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'ut
 const helper = read('assets/conversion-tracking.js');
 const key = 'jt_lead_attribution_v1';
 
-function harness({ consent = 'accepted', session = new Map(), search = '', pathname = '/', blocked = false, now = 1000000 } = {}) {
+function harness({ referrer = '', consent = 'accepted', session = new Map(), search = '', pathname = '/', blocked = false, now = 1000000 } = {}) {
   const local = new Map(consent ? [['pdpa_consent', consent]] : []);
   const events = [], pixels = [], clicks = [], messages = [];
   const storage = map => ({
@@ -16,13 +16,13 @@ function harness({ consent = 'accepted', session = new Map(), search = '', pathn
     removeItem(k) { if (blocked) throw Error('blocked'); map.delete(k); },
   });
   const context = vm.createContext({
-    URLSearchParams, Date: class extends Date {
+    URL, URLSearchParams, Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [now])); }
       static now() { return now; }
     },
     localStorage: storage(local), sessionStorage: storage(session),
-    location: { pathname, search, href: `https://joetay.com${pathname}${search}` },
-    document: { addEventListener(type, callback) { if (type === 'click') clicks.push(callback); } },
+    location: { origin:'https://joetay.com', hostname:'joetay.com', pathname, search, href: `https://joetay.com${pathname}${search}` },
+    document: { referrer, addEventListener(type, callback) { if (type === 'click') clicks.push(callback); } },
     gtag: (...args) => events.push(args), fbq: (...args) => pixels.push(args),
     addEventListener(type, callback) { if (type === 'message') messages.push(callback); },
   });
@@ -667,4 +667,45 @@ test('standalone valuation uses the same filtered entry attribution when submitt
   const html=read('valuation.html');
   assert.match(html,/\.\.\.\(typeof window\.jtGetLeadAttribution === 'function' \? window\.jtGetLeadAttribution\(\) : \{\}\)/);
   assert.doesNotMatch(html,/\.\.\.utm\b/);
+});
+
+test('consented handoff carries only coarse source and entry group across a visit', async () => {
+  const entry = harness({referrer:'https://www.google.com.sg/search?q=private', pathname:'/industrial/vertex/'});
+  assert.doesNotMatch(entry.session.get(key), /google|private/);
+  const {context, session} = harness({session:entry.session, pathname:'/valuation.html', referrer:'https://joetay.com/industrial/vertex/'});
+  assert.deepEqual({...context.jtGetEnquiryContext()}, {entry_source:'search',entry_group:'vertex'});
+  context.document.readyState = 'loading';
+  context.fetch = async (_, init) => JSON.parse(init.body);
+  vm.runInContext(read('js/recaptcha-helper.js'), context);
+  context.getRecaptchaToken = async () => 'test-token';
+  const post = (url, lead_type='valuation') => context.fetch(url,{method:'POST',body:JSON.stringify({lead_type})});
+  for (const url of ['/api/submit-lead','/.netlify/functions/submit-lead']) {
+    const body = await post(url);
+    assert.equal(body.entry_source,'search');
+    assert.equal(body.entry_group,'vertex');
+    assert.equal(body.recaptcha_token,'test-token');
+  }
+  assert.equal((await post('/api/submit-lead','newsletter_signup')).entry_group,undefined);
+  assert.equal((await post('https://example.test/api/submit-lead')).entry_group,undefined);
+  const ads = harness({session, pathname:'/calculator/', search:'?gclid=private'});
+  assert.deepEqual({...ads.context.jtGetEnquiryContext()}, {entry_source:'ads',entry_group:'mortgage'});
+  assert.doesNotMatch(session.get(key), /gclid|private/);
+  ads.click('cookieDecline');
+  assert.deepEqual({...ads.context.jtGetEnquiryContext()},{});
+});
+
+test('unknown, blocked or declined consent cannot pass attribution to alerts', () => {
+  for (const options of [{consent:null},{consent:'declined'},{blocked:true}]) {
+    const h = harness({...options,search:'?utm_medium=cpc',referrer:'https://instagram.com/'});
+    assert.deepEqual({...h.context.jtGetEnquiryContext()}, {});
+  }
+  const zh = harness({pathname:'/zh/sell-hdb/', referrer:'https://mail.google.com/mail/u/0/'});
+  assert.deepEqual({...zh.context.jtGetEnquiryContext()}, {entry_source:'email',entry_group:'chinese'});
+  for (const [referrer,source] of [
+    ['https://google.com.invalid','referral'],['https://docs.google.com','referral'],
+    ['https://m.facebook.com','social'],['','unknown']
+  ]) {
+    const h = harness({referrer,pathname:'/insights/selling-hdb-after-mop-singapore.html'});
+    assert.deepEqual({...h.context.jtGetEnquiryContext()},{entry_source:source,entry_group:'mop'});
+  }
 });
