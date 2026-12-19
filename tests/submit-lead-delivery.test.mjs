@@ -403,4 +403,22 @@ test('a random reference links internal notifications, never a client response o
     refs.add(sheet.enquiry_ref);
   }
   assert.equal(refs.size,3);
+
+  const unit = {property_type:'Industrial', intent:'Monthly rent', industrial_building:'Vertex',
+    floor_area_sqft:4000, postal_code:'012345', entry_source:'search', entry_group:'vertex'};
+  const submitted = await handler(leadEvent({body:unit}));
+  assert.equal(submitted.statusCode,200);
+  assert.equal(sheet.floor_area_sqft,4000);
+  assert.equal(sheet.intent,'Monthly rent');
+  assert.equal(sheet.industrial_building,'Vertex');
+  assert.match(sheet.enquiry_ref,/-SE-VX-/);
+  assert.equal(JSON.parse(alert.get('ContentVariables'))['3'],'Industrial Vertex 4000 sq ft · Monthly rent');
+  for (const change of [{intent:'random'}, {industrial_building:['Vertex']}, {floor_area_sqft:0},
+      {floor_area_sqft:1.2}, {floor_area_sqft:1e7}, {postal_code:'1234'}]) {
+    sheet = alert = null;
+    const invalid = await handler(leadEvent({body:{...unit,...change}}));
+    assert.equal(invalid.statusCode,400);
+    assert.equal(sheet,null);
+    assert.equal(alert,null);
+  }
 });

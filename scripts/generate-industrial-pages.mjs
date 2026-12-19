@@ -7,6 +7,8 @@ import { whatsapp } from './generate-seller-cluster.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const comparisonCss = `
+.article-body ul.industrial-actions li{padding:0}
+.article-body ul.industrial-actions a{display:block;margin:0;padding:14px 16px;min-height:46px}
 .lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
 .lease-compare .lease-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin:18px 0}
 #compare{scroll-margin-top:88px}
@@ -110,20 +112,33 @@ const buildings = [
   },
 ];
 
+function enquiryOptions(key, building) {
+  const query = building ? '&amp;building=' + encodeURIComponent(building) : '';
+  const unit = building ? 'a unit at ' + building : 'an industrial unit in Singapore';
+  const actions = [
+    ['seller', 'Sell my unit', 'seller_consult', 'I own ' + unit + ' and want to sell. Could we check recent sales?'],
+    ['landlord', 'Lease out my unit', 'landlord_consult', 'I own ' + unit + ' and want to lease it out. Could we compare monthly rents?'],
+    ['buyer', 'Buy a unit', 'buyer', 'I want to buy ' + unit + '. Can we shortlist options for my budget and business activity?'],
+    ['tenant', 'Rent a unit', 'tenant', 'I want to rent ' + unit + '. Can we check access, rent and move-in dates?'],
+  ];
+  return `<div class="callout"><strong>What could ${building ? 'my ' + building + ' unit' : 'my industrial unit'} sell or rent for?</strong>
+<p><a href="/valuation.html?propType=Industrial${query}#valForm" data-cta-location="${key}_estimate" data-lead-type="valuation">Request a sale price or monthly rent estimate →</a> Start with your postal code. Your unit number is optional.</p></div>
+<p>Prefer WhatsApp? Choose a goal to open a draft for Joe. You can edit it before sending.</p>
+<ul class="sg-links industrial-actions">
+${actions.map(([role,label,type,message]) => `<li><a href="${whatsapp('Hi Joe, ' + message)}" target="_blank" rel="noopener" data-cta-location="${key}_${role}" data-lead-type="${type}">${label} →</a></li>`).join('\n')}
+</ul>`;
+}
+
 export const industrialPages = buildings.map(b => {
   const pagePath = `/industrial/${b.slug}/`;
   const key = b.slug.replaceAll('-', '_');
-  const contact = (intent, label, message) =>
-    `<li><a href="${whatsapp('Hi Joe, ' + message)}" target="_blank" rel="noopener" data-cta-location="${key}_${intent}" data-lead-type="${intent === 'owner' ? 'seller_consult' : 'consultation'}">${label} →</a><span>${intent === 'owner' ? 'Share the ' + b.ownerInfo : 'Share your ' + b.searchInfo}.</span></li>`;
   return {
     ...b, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
     headline: `${b.name} industrial units for sale or rent — a guide`,
     serviceType: 'Industrial property sales and leasing advice',
     body: `<p>Have two quotes? <a href="#compare">Compare monthly costs after fit-out</a>. Ask Joe to confirm current availability and prices.</p>
-<ul class="sg-links">
-${contact('owner', 'Ask for a price estimate on WhatsApp', 'I own a unit at ' + b.name + '. Can we compare recent sales or rents? I can share the ' + b.ownerInfo + '.')}
-${contact('occupier', 'Request a shortlist on WhatsApp', 'I am looking to buy or rent at ' + b.name + '. Can you help me shortlist units? I can share my ' + b.searchInfo + '.')}
-</ul>
+${enquiryOptions(key, b.name)}
+<p>Owners can share the ${b.ownerInfo}. Looking for space? Include your ${b.searchInfo}.</p>
 <p>Still deciding on a location? <a href="/industrial/">Compare industrial space in Jurong East and Ubi</a>.</p>
 ${b.content}
 ${comparison(b, key)}
@@ -184,10 +199,7 @@ export const industrialHub = {
 <h2 id="selling">Selling or leasing out an industrial unit?</h2>
 <p>Give buyers a way to check your asking price. Start with a completed deal in the same development and record the date, floor area, remaining tenure, floor level and access. Keep sale prices separate from monthly rents.</p>
 <p>If the closest sale had direct vehicle access and your unit uses a shared lift, show the difference with photos and a timed delivery. Look for a second sale with similar access before settling on a price. For a tenanted unit, have the lease expiry and earliest handover date ready.</p>
-<ul class="sg-links">
-<li><a href="${whatsapp('Hi Joe, I own an industrial unit. Can we compare recent sales or rents in my area?')}" target="_blank" rel="noopener" data-cta-location="industrial_owner" data-lead-type="seller_consult">Ask Joe for a price estimate →</a><span>On WhatsApp, start with the building, floor area and access. You can leave out the unit number.</span></li>
-<li><a href="${whatsapp('Hi Joe, I am looking to buy or rent industrial space. Can we compare Jurong East and Ubi?')}" target="_blank" rel="noopener" data-cta-location="industrial_occupier" data-lead-type="consultation">Request a shortlist from Joe →</a><span>On WhatsApp, share your business activity, preferred area, largest load and move date.</span></li>
-</ul>`,
+${enquiryOptions('industrial')}`,
   faqs: [
     ['Which industrial area is cheaper to rent, Jurong East or Ubi?', 'Compare current quotes for units that fit your activity and vehicle. Add recurring fees and spread fit-out costs over the same lease term. Then compare the difference with the cost of the extra trips your team would make.'],
     ['Can I use a Kaki Bukit rental listing to price a Vertex unit?', 'It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.'],

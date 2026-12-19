@@ -19,14 +19,6 @@ for (const page of industrialPages) {
     assert.ok(html.includes('id="compare"'));
     assert.ok(html.includes('src="/assets/industrial-comparison.mjs"'));
     assert.equal(html.match(/type="number"/g)?.length, 7);
-    const actions = [...html.matchAll(/<a href="([^"]+)"[^>]*data-cta-location="\w+_(owner|occupier)"/g)];
-    assert.deepEqual(actions.map(match => match[2]), ['owner', 'occupier']);
-    for (const [, href, intent] of actions) {
-      const url = new URL(href);
-      assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
-      assert.ok(url.searchParams.get('text').includes(page.name));
-      assert.ok(url.searchParams.get('text').includes(intent === 'owner' ? 'own' : 'buy or rent'));
-    }
     assert.ok(html.includes('/assets/conversion-tracking.js'));
   });
 }
@@ -85,8 +77,6 @@ test('the area guide connects both building guides, pricing tools and tracked en
   const inputs = [...html.matchAll(/<input type="number" id="(\w+)"[^>]*value="([^"]+)"/g)];
   const example = Object.fromEntries(inputs.map(([, key, value]) => [key, Number(value)]));
   assert.deepEqual(deliveryCost(example), { hours: 44 / 3, timeValue: 440, balance: 90 });
-  assert.match(html, /data-cta-location="industrial_owner" data-lead-type="seller_consult"/);
-  assert.match(html, /data-cta-location="industrial_occupier" data-lead-type="consultation"/);
   assert.doesNotMatch(read('assets/industrial-delivery.mjs'), /href|fetch\(|sendBeacon|localStorage/);
 });
 
@@ -99,5 +89,28 @@ test('delivery comparison handles ties, extra rent, rounding and invalid inputs'
   for (const invalid of [{ hourly: -1 }, { trips: 1.5 }, { trips: 0 }, { days: 32 }, { days: 0 },
     { minutes: -1 }, { minutes: 1441 }, { premium: -1 }, { premium: NaN }, { hourly: 1e20 }]) {
     assert.equal(deliveryCost({ ...example, ...invalid }), null);
+  }
+});
+
+test('industrial pages split seller, landlord, buyer and tenant drafts and preselect the right form', () => {
+  for (const page of [industrialHub, ...industrialPages]) {
+    const html = read(page.pagePath.slice(1) + 'index.html');
+    const key = page.slug?.replaceAll('-', '_') || 'industrial';
+    const form = html.match(/href="([^"]+)" data-cta-location="\w+_estimate" data-lead-type="valuation"/);
+    const link = new URL(form[1].replaceAll('&amp;', '&'), page.url);
+    assert.equal(link.pathname + link.hash, '/valuation.html#valForm');
+    assert.equal(link.searchParams.get('propType'), 'Industrial');
+    assert.equal(link.searchParams.get('building'), page.name || null);
+    const actions = [...html.matchAll(/<a href="([^"]+)"[^>]*data-cta-location="(\w+)_(seller|landlord|buyer|tenant)" data-lead-type="([^"]+)"/g)];
+    assert.deepEqual(actions.map(a => a[3]), ['seller', 'landlord', 'buyer', 'tenant']);
+    assert.deepEqual(actions.map(a => a[4]), ['seller_consult', 'landlord_consult', 'buyer', 'tenant']);
+    for (const [,href,source,role] of actions) {
+      const url = new URL(href);
+      assert.equal(source,key);
+      assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+      const message = url.searchParams.get('text');
+      assert.ok(message.includes(page.name || 'industrial unit'));
+      assert.ok(message.includes({seller:'want to sell',landlord:'lease it out',buyer:'want to buy',tenant:'want to rent'}[role]));
+    }
   }
 });
