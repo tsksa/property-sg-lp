@@ -4,7 +4,8 @@ import test from 'node:test';
 import { servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { compareLease } from '../assets/industrial-comparison.mjs';
 import { deliveryCost } from '../assets/industrial-delivery.mjs';
-import { industrialHub, industrialPages } from '../scripts/generate-industrial-pages.mjs';
+import { rentalYield } from '../assets/commercial-yield.mjs';
+import { industrialHub, industrialPages, researchPages } from '../scripts/generate-industrial-pages.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
@@ -113,4 +114,37 @@ test('industrial pages split seller, landlord, buyer and tenant drafts and prese
       assert.ok(message.includes({seller:'want to sell',landlord:'lease it out',buyer:'want to buy',tenant:'want to rent'}[role]));
     }
   }
+});
+
+test('research guides link to each other and publish their visible answers and canonical URLs', () => {
+  for (const page of researchPages) {
+    const html = read(page.pagePath.slice(1) + 'index.html');
+    assert.equal(html, servicePage(page));
+    assert.ok(read('sitemap.xml').includes('<loc>' + page.url + '</loc>'));
+    assert.ok(read('llms.txt').includes(page.faqs[0][1]));
+    assert.ok(read('llms.txt').includes('](' + page.url + ')'));
+    assert.ok(html.includes('rel="canonical" href="' + page.url + '"'));
+    for (const other of [industrialHub,...researchPages].filter(p => p !== page)) {
+      assert.ok(other.body.includes('href="' + page.pagePath + '"'));
+    }
+  }
+  assert.match(researchPages[0].body, /REALIS/);
+  assert.match(researchPages[1].body, /pmiCommercialRentalStatsByStreet/);
+});
+
+test('yield example, fractional vacancy, full vacancy and invalid figures', () => {
+  const fields = [...researchPages[1].body.matchAll(/<input id="(\w+)" type="number"[^>]*value="([^"]+)"/g)];
+  const example = Object.fromEntries(fields.map(([,key,value]) => [key,Number(value)]));
+  const result = rentalYield(example);
+  assert.equal(result.income,36000);
+  assert.equal(result.gross.toFixed(2),'4.80');
+  assert.equal(result.adjusted.toFixed(2),'3.60');
+  assert.equal(rentalYield({...example,unpaid:2}).adjusted,3.2);
+  assert.equal(rentalYield({...example,unpaid:1.5}).income,34000);
+  assert.equal(rentalYield({...example,unpaid:12}).income,-8000);
+  assert.equal(rentalYield({...example,unpaid:0,expenses:0}).adjusted,result.gross);
+  for(const invalid of [{price:0},{unpaid:-1},{unpaid:12.5},{unpaid:0.1},{expenses:-5},{rent:Infinity},{rent:1e19}]) {
+    assert.equal(rentalYield({...example,...invalid}),null);
+  }
+  assert.doesNotMatch(read('assets/commercial-yield.mjs'), /href|fetch\(|sendBeacon|localStorage/);
 });

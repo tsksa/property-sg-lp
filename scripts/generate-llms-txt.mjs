@@ -36,6 +36,8 @@ const SECTIONS = [
 // Rules and process only: no market figures that date quickly, and nothing on
 // commission or fees for Joe's own service.
 const COMMON_QUESTIONS = [
+  ['industrial/transactions-rents/index.html', 'How do I calculate effective monthly industrial rent?'],
+  ['industrial/commercial-yield/index.html', 'How do I calculate rental yield after vacancy?'],
   ['insights/how-long-to-sell-hdb-singapore-2026.html', 'Does selling an HDB flat take only eight weeks?'],
   ['insights/how-to-sell-hdb-flat-singapore.html', 'When do I receive the money from selling my HDB flat?'],
   ['insights/hdb-valuation-explained.html', 'How much does an HDB valuation cost, and who pays?'],
@@ -104,7 +106,7 @@ if (missing.length) {
 const lines = [
   '# PropertySG — joetay.com',
   '',
-  '> Singapore residential property advisory run by Joe Tay, a CEA-registered salesperson',
+  '> Singapore residential and industrial property advisory run by Joe Tay, a CEA-registered salesperson',
   '> with ERA Realty Network. The site publishes data-backed HDB resale prices for all 26',
   '> HDB towns, verified new-launch project records, and buyer/seller guides. Price figures',
   '> derive from the official data.gov.sg HDB resale dataset under the Singapore Open Data',
@@ -130,8 +132,9 @@ const lines = [
   '> Each answer is quoted word for word from the linked guide; see the guide for the official sources.',
   '',
   ...COMMON_QUESTIONS.map(([rel, question]) => {
-    const title = titleFor(`${APEX}${rel}`);
-    return `- ${question} ${faqAnswer(rel, question)} ([${title}](${APEX}${rel}))`;
+    const canonical = rel.replace(/index\.html$/, '');
+    const title = titleFor(`${APEX}${canonical}`);
+    return `- ${question} ${faqAnswer(rel, question)} ([${title}](${APEX}${canonical}))`;
   }),
   '',
 ];

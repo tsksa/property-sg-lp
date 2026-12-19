@@ -140,6 +140,7 @@ export const industrialPages = buildings.map(b => {
 ${enquiryOptions(key, b.name)}
 <p>Owners can share the ${b.ownerInfo}. Looking for space? Include your ${b.searchInfo}.</p>
 <p>Still deciding on a location? <a href="/industrial/">Compare industrial space in Jurong East and Ubi</a>.</p>
+<p><a href="/industrial/transactions-rents/">How to check industrial sales and rents per square foot</a> · <a href="/industrial/commercial-yield/">Test rental yield after vacancy</a></p>
 ${b.content}
 ${comparison(b, key)}
 <h2>Can my business operate here?</h2>
@@ -169,6 +170,7 @@ export const industrialHub = {
 <li><a href="/industrial/vertex/">Vertex at 33 Ubi Avenue 3 →</a><span>Check vehicle ramps, lift doors and workshop options around Ubi and Kaki Bukit.</span></li>
 </ul>
 <p><a href="#delivery-cost">Check the cost of extra delivery time</a> or <a href="#selling">prepare a unit for sale or lease</a>.</p>
+<p>Checking prices? Read the <a href="/industrial/transactions-rents/">industrial transactions and rental guide</a> or <a href="/industrial/commercial-yield/">calculate yield after vacancy and expenses</a>.</p>
 <h2>How to compare the two locations</h2>
 <p>Pick one regular delivery and one awkward load, such as your widest machine. Visit both sites at the hour your driver normally arrives. Record these three things at each stop.</p>
 <ol>
@@ -213,8 +215,97 @@ ${enquiryOptions('industrial')}`,
   ctaLocation: 'industrial_guide', leadType: 'consultation',
 };
 
+export const researchPages = [
+  {
+    slug: 'transactions-rents', crumb: 'Industrial sales and rents',
+    title: 'Singapore Industrial Transactions & Rent PSF | PropertySG',
+    headline: 'How to compare industrial sales and rents in Singapore',
+    description: 'Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.',
+    lede: 'Divide the recorded sale price by the floor area to get the sale price per square foot. For rent, divide one month’s rent by the area. Keep the two numbers in separate columns.',
+    body: `<h2>Where can I check industrial transactions?</h2>
+<p>For industrial sales, start with <a href="https://eservice.ura.gov.sg/reis/">URA’s REALIS subscription service</a>. The <a href="https://ura.gov.sg/-/media/Corporate/Property/REALIS/User%20Guide/REALIS_eBrochure.pdf">REALIS guide</a> distinguishes sale records from the wider industrial statistics available through JTC. A market trend alone cannot price an individual unit.</p>
+<p>For rent, ask for recent signed terms for comparable units, with personal details removed. Label each figure as an asking rent or an agreed rent. A listing on <a href="https://www.jtc.gov.sg/find-space">JTC Find Space</a> can help you check competing premises. Record its quoted rate separately from agreed rents.</p>
+<h2>How to compare two units on the same basis</h2>
+<p>Start with the same block, similar remaining tenure and a similar floor area. Record the transaction month and whether a tenant is in place. Then compare how the buyer or tenant can use the space.</p>
+<div class="callout"><strong>Worked example for a 2,000 sq ft unit</strong>
+<p>These figures are invented for the calculation. A S$1,000,000 sale works out to S$500 per sq ft. A monthly rent of S$4,000 works out to S$2 per sq ft per month.</p>
+<p>Suppose the first two months of a 24-month lease are rent-free. The tenant pays S$88,000 over the full term. That averages S$3,666.67 a month, or about S$1.83 per sq ft per month, before separate charges.</p></div>
+<p>If the second offer includes a service charge, put that charge on the same basis for both offers. When the area is in square metres, multiply it by 10.764 to estimate square feet. Divide a rate per square metre by 10.764 to get a rate per square foot.</p>
+<h2>Tradehub 21 buyer brief — more than 4,000 sq ft</h2>
+<p>I worked with buyers looking for more than 4,000 sq ft at Tradehub 21. That was the search requirement. The first question I would ask another buyer with that brief is whether all the space has to be connected.</p>
+<p>For example, a 4,200 sq ft unit and two 2,100 sq ft units have the same total area. Sketch the travel path between packing, storage and dispatch. If goods must pass through a shared corridor, check whether that route works throughout your operating hours. Compare <a href="/industrial/tradehub-21/">Tradehub 21 blocks and loading routes</a> before using either layout as a pricing benchmark.</p>
+<h2>Vertex sale — an offer before a viewing</h2>
+<p>In one Vertex sale I handled, the buyer made an offer before seeing the unit. A viewing was arranged and the Option to Purchase was signed. I keep the offer and the signed paperwork separate when reviewing a deal.</p>
+<p>For another owner, I would first ask what the buyer had seen when making the offer. A floor plan can show the space inside. It cannot tell you how long the lift queue takes or whether the last turn works for a loaded trolley. See the <a href="/industrial/vertex/">Vertex viewing checklist</a>.</p>
+<h2>What would the rent mean for a buyer?</h2>
+<p>Use the <a href="/industrial/commercial-yield/">commercial rental yield calculator</a> to test a vacant month. For an owner estimate, <a href="/valuation.html?propType=Industrial#valForm" data-cta-location="industrial_sales_estimate" data-lead-type="valuation">request a sale price, monthly rent or both</a>.</p>`,
+    faqs: [
+      ['How do I calculate effective monthly industrial rent?', 'Multiply the monthly rent by the number of paid months and divide by the full lease months. For stepped rents, add the payments across the lease first. Include separate charges on the same basis for both units.'],
+      ['Can I use an advertised industrial price as evidence of a sale?', 'An advertised price tells you what an owner hopes to get. Look for recorded sales in the same building and check transaction dates, floor area, remaining tenure and access.'],
+      ['How do I compare monthly rents quoted in different units?', 'Divide the monthly rate per square metre by 10.764 to get the approximate monthly rate per square foot. Check whether both quotes include the same fees.'],
+    ],
+    contactTitle: 'Which sale or lease fits your unit?',
+    contactIntro: 'Share the building, approximate size and loading access. Leave out tenant details and confidential documents.',
+    whatsappText: 'Hi Joe, I would like to compare industrial transactions and rents for my unit.',
+  },
+  {
+    slug: 'commercial-yield', crumb: 'Commercial rental yield',
+    title: 'Commercial Rental Yield Calculator Singapore | PropertySG',
+    headline: 'Commercial rental yield after vacancy and expenses',
+    description: 'Test the rent, vacancy and annual owner expenses for an office, shop or industrial unit in Singapore. Compare gross yield with income after costs.',
+    lede: 'Monthly rent of S$4,000 on a S$1 million purchase gives 4.8% gross yield at full occupancy. One unpaid month and S$8,000 of owner costs bring the income yield down to 3.6% in this example.',
+    extraCss: comparisonCss + `
+[data-yield] button{margin-top:18px}
+[data-yield]{margin-bottom:20px}`,
+    body: `<h2 id="yield">What if a tenant takes longer to move in?</h2>
+<p>Use the headline rent for a full month. Count both vacancy and rent-free periods as unpaid months, without counting any month twice. Enter only expenses the owner bears, including maintenance, insurance, property tax and repairs. Leave out loan payments.</p>
+<form class="lease-compare" data-yield hidden aria-label="Commercial rental yield">
+<fieldset><legend>Try your own figures</legend>
+<div class="lease-pair">
+<label>Purchase price (S$)<input id="price" type="number" min="0.01" step="0.01" inputmode="decimal" value="1000000" required></label>
+<label>Monthly rent (S$)<input id="rent" type="number" min="0" step="0.01" inputmode="decimal" value="4000" required></label>
+<label>Unpaid months this year<input id="unpaid" type="number" min="0" max="12" step="0.5" inputmode="decimal" value="1" required></label>
+<label>Annual owner expenses (S$)<input id="expenses" type="number" min="0" step="0.01" inputmode="decimal" value="8000" required></label>
+</div></fieldset>
+<button type="submit">Calculate rental yield</button>
+<div role="status" aria-atomic="true"></div>
+</form>
+<script type="module" src="/assets/commercial-yield.mjs"></script>
+<p>Your figures stay in this browser. The sample inputs are illustrative. Both yields use purchase price alone as the denominator. They exclude acquisition costs, financing, income tax and changes in property value.</p>
+<h2>How to check the calculation</h2>
+<ol>
+<li><strong>Full occupancy.</strong> S$4,000 × 12 gives S$48,000. Divide by S$1 million and multiply by 100 to get 4.8%.</li>
+<li><strong>One unpaid month.</strong> Eleven paid months bring in S$44,000. After S$8,000 of expenses the owner has S$36,000, or 3.6% of the price.</li>
+<li><strong>One more month empty.</strong> The same expenses leave S$32,000. The yield falls to 3.2%. Check whether that gap would change your offer.</li>
+</ol>
+<h2>Which rent should I use?</h2>
+<p><strong>Office or shop.</strong> Check <a href="https://eservice.ura.gov.sg/property-market-information/pmiCommercialRentalStatsByStreet">URA’s office and retail rents by street</a>. URA publishes a median when a street has at least two buildings and three relevant contracts in the quarter. A missing figure may reflect too little data. Compare the floor, frontage and unit size before relying on a street figure.</p>
+<p><strong>Industrial unit.</strong> Check the lease, next rent change, expiry date and who covers repairs. Use the <a href="/industrial/transactions-rents/">industrial transaction and rent guide</a> to compare offers. For a vacant unit, test a slower move-in and a lower rent separately.</p>
+<p><strong>Buying with a tenant.</strong> Ask for the rent schedule and any incentives. A headline figure of S$4,000 with a free month yields less first-year income than S$3,800 paid for all 12 months. The second lease brings in S$1,600 more before expenses.</p>
+<p>For a wider discussion of ownership costs and price changes, see <a href="https://www.dbs.com.sg/personal/articles/nav/my-home/calculating-the-returns-on-your-property-investments">DBS on property investment returns</a>. Confirm the costs and terms for your own purchase.</p>`,
+    faqs: [
+      ['How do I calculate rental yield after vacancy?', 'Multiply monthly rent by the paid months in a year, subtract annual owner expenses, then divide by the purchase price and multiply by 100. This estimates the income yield before financing and income tax.'],
+      ['Why can rental yield be negative?', 'When owner expenses exceed rent collected, the property produces a loss for that period. A vacant unit can still incur maintenance charges and other costs.'],
+      ['Does the calculator include my loan payments?', 'No. It compares property income on the same basis across different financing arrangements. Review loan payments and cash needed for the purchase separately.'],
+    ],
+    contactTitle: 'Comparing two commercial units?',
+    contactIntro: 'Tell Joe the area and property type. Ask which rent and vacancy assumptions need checking.',
+    whatsappText: 'Hi Joe, I am comparing commercial properties. Can we review rent and vacancy assumptions?',
+  },
+].map(page => ({
+  ...page,
+  pagePath: '/industrial/' + page.slug + '/',
+  url: 'https://joetay.com/industrial/' + page.slug + '/',
+  serviceType: 'Commercial and industrial property comparisons',
+  body: page.body + `<p><a href="/industrial/">Compare Jurong East and Ubi industrial space</a>.</p>`,
+  ctaLocation: page.slug.replaceAll('-', '_') + '_guide',
+  leadType: 'consultation',
+  reviewLine: 'Reviewed on 19 December 2026.',
+  disclaimer: 'Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.',
+}));
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const page of [industrialHub, ...industrialPages]) {
+  for (const page of [industrialHub, ...industrialPages, ...researchPages]) {
     const dir = path.join(root, page.pagePath);
     fs.mkdirSync(dir, {recursive: true});
     fs.writeFileSync(path.join(dir, 'index.html'), servicePage(page));
