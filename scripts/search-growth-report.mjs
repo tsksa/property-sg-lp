@@ -1522,7 +1522,7 @@ const CLICK_PAGES = [
   '/insights/hdb-valuation-explained.html', '/sell/guide/',
 ];
 const LEAD_PAGES = [
-  '/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/insights/selling-hdb-after-mop-singapore.html',
+  '/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/industrial/transactions-rents/', '/industrial/commercial-yield/', '/insights/selling-hdb-after-mop-singapore.html',
 ];
 const RECOVERY_PAGES = [
   '/insights/hfe-letter-singapore-guide.html',
@@ -1960,7 +1960,7 @@ export function growthDashboard(report) {
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
   if (report.pageComparison) {
     lines.push('### Singapore page rankings and clicks', '',
-      'Current / prior 28 days for the four click targets, nine recovery pages and four seller and industrial guides. Exact page URLs only. A dash means no row.', '',
+      'Current / prior 28 days for the four click targets, nine recovery pages and six seller and industrial guides. Exact page URLs only. A dash means no row.', '',
       '| Group | Page | Impressions | Clicks | CTR | Average position |',
       '|---|---|---:|---:|---:|---:|');
     for (const {group, page, current, prior} of report.pageComparison) {

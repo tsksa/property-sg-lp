@@ -145,6 +145,10 @@ html.jt-theme-dark .val-prev:hover{color:#fff}
 .val-card{grid-area:card;background:#fff;border-radius:20px;padding:44px 40px;box-shadow:0 30px 80px -20px rgba(11,30,63,0.2),0 4px 12px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);width:100%;max-width:100%;min-width:0;scroll-margin-top:92px}
 @media(max-width:500px){.val-card{padding:32px 24px}}
 
+#valForm{scroll-margin-top:90px}
+#industrialDetails{border-left:3px solid var(--emerald);padding-left:16px;margin-bottom:22px}
+#industrialDetails[hidden]{display:none}
+html.jt-theme-dark #industrialDetails select{color:#f8fafc;background:#15253a}
 /* Progress */
 .val-progress{margin-bottom:32px}
 .val-progress-bar{height:4px;background:#eee;border-radius:100px;overflow:hidden;margin-bottom:10px}
@@ -417,8 +421,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
             <label class="val-chip"><input type="radio" name="propType" value="Condo / Apartment"><span>Condo / Apartment</span></label>
             <label class="val-chip"><input type="radio" name="propType" value="Landed"><span>Landed</span></label>
             <label class="val-chip"><input type="radio" name="propType" value="Commercial"><span>Commercial</span></label>
+            <label class="val-chip"><input type="radio" name="propType" value="Industrial"><span>Industrial</span></label>
           </div>
           <p class="val-error-msg" data-error-for="propType">Please select a property type.</p>
+        </div>
+        <div id="industrialDetails" hidden>
+          <div class="val-group">
+            <label class="val-group-label" for="industrialBuilding">Industrial property</label>
+            <select id="industrialBuilding" name="industrialBuilding">
+              <option value="Other">Use my postal code below</option>
+              <option value="Tradehub 21">Tradehub 21</option>
+              <option value="Vertex">Vertex, Ubi</option>
+            </select>
+          </div>
+          <div class="val-group">
+            <label class="val-group-label" for="industrialGoal">Which estimate do you need?</label>
+            <select id="industrialGoal" name="industrialGoal">
+              <option value="">Choose an estimate</option>
+              <option>Sale price</option>
+              <option>Monthly rent</option>
+              <option>Sale price and monthly rent</option>
+            </select>
+            <p class="val-error-msg" data-error-for="industrialGoal">Choose a sale price, monthly rent or both.</p>
+          </div>
+          <div class="val-group">
+            <label class="val-group-label" for="industrialSize">Approximate floor area in sq ft <span class="val-optional">(optional)</span></label>
+            <input type="number" id="industrialSize" name="industrialSize" min="1" max="9999999" step="1" inputmode="numeric" placeholder="e.g. 4000">
+            <p class="val-error-msg" data-error-for="industrialSize">Enter a whole number between 1 and 9,999,999 or leave it blank.</p>
+          </div>
         </div>
         <div class="val-row">
           <div class="val-group">
@@ -526,7 +556,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <li>Based on actual recent transactions in your block/estate</li>
       <li>Reply within 24 hours via WhatsApp</li>
       <li>Zero obligation, zero spam</li>
-      <li>Works for HDB, Condo, Landed &amp; Commercial</li>
+      <li>Covers HDB, condo, landed, commercial and industrial property</li>
     </ul>
     <p class="val-seller-guide">Selling an HDB flat? <a href="/sell-hdb/singapore/">See Joe's HDB selling service</a> for pricing, marketing and resale support.</p>
     <p class="val-seller-guide">Pricing an industrial unit? See how to compare sales in <a href="/industrial/tradehub-21/" data-cta-location="valuation_tradehub" data-lead-type="seller_consult">your Tradehub 21 block</a> or check <a href="/industrial/vertex/" data-cta-location="valuation_vertex" data-lead-type="seller_consult">ramp and lift access at Vertex in Ubi</a>.</p>
@@ -752,9 +782,26 @@ const params = new URLSearchParams(location.search);
 // ── Conditional field visibility (HDB flat type / Landed year built) ──
 const hdbTypeGroup = document.getElementById('hdbTypeGroup');
 const yearBuiltGroup = document.getElementById('yearBuiltGroup');
+const industrialDetails = document.getElementById('industrialDetails');
+const industrialGoal = document.getElementById('industrialGoal');
+const industrialBuilding = document.getElementById('industrialBuilding');
+const industrialSize = document.getElementById('industrialSize');
+const valuationIntro = document.querySelector('.val-lede');
+const defaultIntro = valuationIntro.textContent;
+const defaultTitle = document.getElementById('valStep1Title').textContent;
+if(params.get('propType') === 'Industrial'){
+  const building = params.get('building');
+  if(['Tradehub 21','Vertex'].includes(building)) industrialBuilding.value = building;
+}
 function updateConditionalFields(){
   const checked = document.querySelector('[name="propType"]:checked');
   const v = checked?.value;
+  const industrial = v === 'Industrial';
+  industrialDetails.hidden = !industrial;
+  industrialGoal.required = industrial;
+  for(const field of [industrialBuilding, industrialGoal, industrialSize]) field.disabled = !industrial;
+  document.getElementById('valStep1Title').textContent = industrial ? 'Request an industrial price or rent estimate' : defaultTitle;
+  valuationIntro.textContent = industrial ? 'Choose a sale price, monthly rent or both. Joe will review comparable units and reply on WhatsApp. You can leave out your unit number.' : defaultIntro;
   hdbTypeGroup.style.display = v === 'HDB' ? 'block' : 'none';
   yearBuiltGroup.style.display = v === 'Landed' ? 'block' : 'none';
 }
@@ -789,6 +836,12 @@ function updateReview(){
   const propType=form.propType.value || 'Not selected';
   const hdbType=propType==='HDB' ? form.querySelector('[name="hdbType"]:checked')?.value : '';
   document.getElementById('reviewProperty').textContent=hdbType ? `${propType} · ${hdbType}` : propType;
+  if(propType==='Industrial'){
+    document.getElementById('reviewProperty').textContent = [
+      industrialBuilding.value === 'Other' ? 'Industrial' : industrialBuilding.value,
+      industrialGoal.value, industrialSize.value && Number(industrialSize.value) + ' sq ft'
+    ].filter(Boolean).join(' · ');
+  }
   const postal=form.postalCode.value.trim();
   const unit=form.unitNumber.value.trim();
   document.getElementById('reviewLocation').textContent=[detectedAddress || postal,unit].filter(Boolean).join(' · ') || 'Not provided';
@@ -927,7 +980,7 @@ function showFieldError(form, field){
 function validateStep(index){
   const step=steps[index];
   clearErrors(step);
-  const fields = step.querySelectorAll('[required], input[type="email"]');
+  const fields = step.querySelectorAll('[required], input[type="email"], #industrialSize:enabled');
   for(const field of fields){
     if(field.type === 'radio'){
       const group = form.querySelectorAll(`[name="${field.name}"]`);
@@ -961,6 +1014,9 @@ function showSuccess(data){
   if(typeof window.jtTrackLeadFormStage==='function') window.jtTrackLeadFormStage(form,'success');
   steps.forEach(step=>step.classList.remove('active'));
   const successStep=document.querySelector('[data-step="success"]');
+  if(data?.property_type === 'Industrial'){
+    successStep.querySelector('p').textContent = 'Your industrial estimate request is in. Joe will follow up on WhatsApp about ' + data.intent.toLowerCase() + '.';
+  }
   successStep.classList.add('active');
   progress.hidden=true;
   // Focus the success heading so keyboard / SR users have an anchor
@@ -1008,6 +1064,11 @@ document.getElementById('valForm').addEventListener('submit', async e=>{
   if(propType === 'HDB'){
     const hdbType = document.querySelector('[name="hdbType"]:checked')?.value;
     if(hdbType) data.hdb_type = hdbType;
+  }
+  if(propType === 'Industrial'){
+    data.industrial_building = industrialBuilding.value;
+    data.intent = industrialGoal.value;
+    if(industrialSize.value) data.floor_area_sqft = Number(industrialSize.value);
   }
   if(propType === 'Landed'){
     const yb = document.getElementById('yearBuilt').value.trim();

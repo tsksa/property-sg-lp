@@ -431,8 +431,12 @@ exports.handler = async (event) => {
         });
       }
     } else {
+      const industrial = enriched.lead_type === 'valuation' && enriched.property_type === 'Industrial';
       const propertyDetail = [
         enriched.property_type,
+        industrial && enriched.industrial_building !== 'Other' && enriched.industrial_building,
+        industrial && enriched.floor_area_sqft && enriched.floor_area_sqft + ' sq ft',
+        industrial && '· ' + enriched.intent,
         enriched.hdb_type,
         enriched.year_built ? '(built ' + enriched.year_built + ')' : null,
       ].filter(Boolean).join(' ') || 'Not specified';
@@ -442,7 +446,7 @@ exports.handler = async (event) => {
       const locationOrIntent = addressParts
         || (enriched.intent ? 'Intent: ' + enriched.intent : 'Not specified');
 
-      const timeline = enriched.selling_timeline || enriched.intent || 'Not specified';
+      const timeline = enriched.selling_timeline || (!industrial && enriched.intent) || 'Not specified';
 
       const isValuationLead = enriched.lead_type === 'valuation';
 
@@ -675,6 +679,13 @@ function validateRequiredFields(payload, isNewsletterOnly) {
     return 'Missing field: full_name';
   }
 
+  if (payload.lead_type === 'valuation' && payload.property_type === 'Industrial') {
+    if (!['Tradehub 21', 'Vertex', 'Other'].includes(payload.industrial_building)) return 'Invalid industrial building';
+    if (!['Sale price', 'Monthly rent', 'Sale price and monthly rent'].includes(payload.intent)) return 'Invalid industrial estimate';
+    if (typeof payload.postal_code !== 'string' || !/^\d{6}$/.test(payload.postal_code)) return 'Invalid postal code';
+    const size = payload.floor_area_sqft;
+    if (size !== undefined && (!Number.isInteger(size) || size < 1 || size > 9999999)) return 'Invalid floor area';
+  }
   const consultationLeadTypes = new Set([
     'consultation',
     'final_cta_consultation',
