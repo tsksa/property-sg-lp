@@ -1518,6 +1518,7 @@ export function summarizeCoverage(currentRows, priorRows, indexablePages, curren
 // Fixed paths from the 15 Nov–12 Dec 2026 Singapore review. Keep tracking
 // the same pages even when they disappear from the query-level results.
 const CLICK_PAGES = [
+  '/new-launches/chuan-grove.html', '/hdb-prices/jurong-west/', '/hdb-prices/queenstown/', '/hdb-prices/yishun/',
   '/calculator/', '/insights/hdb-loan-vs-bank-loan-singapore.html',
   '/insights/hdb-valuation-explained.html', '/sell/guide/',
 ];
@@ -1961,7 +1962,7 @@ export function growthDashboard(report) {
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
   if (report.pageComparison) {
     lines.push('### Singapore page rankings and clicks', '',
-      'Current / prior 28 days for the four click targets, nine recovery pages and six seller and industrial guides. Exact page URLs only. A dash means no row.', '',
+      'Current / prior 28 days for click targets, recovery pages and enquiry guides. Exact page URLs only. A dash means no row.', '',
       '| Group | Page | Impressions | Clicks | CTR | Average position |',
       '|---|---|---:|---:|---:|---:|');
     for (const {group, page, current, prior} of report.pageComparison) {

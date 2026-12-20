@@ -109,6 +109,63 @@ function leaseTable(tx) {
   </table></div>`;
 }
 
+const shortPrice = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
+
+// Match the landing page to the flat types buyers are comparing. Use only
+// published medians and fall back to the usual copy in sparse months.
+export function buyerSearchCopy({ t, types, latestFullMonth, models, n }) {
+  const byId = new Map(types.map(row => [row.id, row.med]));
+  // The shared price links read this window and the compact 4-room figure.
+  const period = `(${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)})`;
+  const three = byId.get('3-room');
+  const four = byId.get('4-room');
+  const five = byId.get('5-room');
+  if (t === 'Jurong West' && three && four && five) {
+    return {
+      title: 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
+      desc: `Jurong West HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare recent sales by block.`,
+    };
+  }
+  if (t === 'Queenstown' && four && three) {
+    return {
+      title: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+      desc: `Queenstown HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}. Compare prices by street and remaining lease.`,
+    };
+  }
+  const model = models.find(row => row.model === 'Maisonette');
+  if (t === 'Yishun' && four && five && model) {
+    const price = median(model.tx.map(priceOf));
+    return {
+      title: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
+      desc: `Yishun HDB medians ${period}. Maisonette ${shortPrice(price)}, 5-room ${shortPrice(five)}, 4-room ${shortPrice(four)}. Compare recent sales by block.`,
+    };
+  }
+  return null;
+}
+
+// Keep the draft limited to the public town and flat type. Buyers choose
+// whether to add their listing link in WhatsApp.
+export function priceCheck(t, id) {
+  const prompts = {
+    'Jurong West': {
+      '3-room': 'Check the remaining lease against other 3-room flats on the same street.',
+      '5-room': 'Compare the floor area and storey with other 5-room flats in the same block.',
+    },
+    Queenstown: { '4-room': 'Start with 4-room flats of a similar age before comparing prices across Queenstown.' },
+    Yishun: {
+      '5-room': 'Compare 5-room flats with a similar floor area and lease before making an offer.',
+      maisonette: 'For a maisonette, compare other two-level homes before using the wider Executive median.',
+    },
+  };
+  const hint = prompts[t]?.[id];
+  if (!hint) return '';
+  const home = id === 'maisonette' ? 'maisonette' : `${id} flat`;
+  const message = encodeURIComponent(`Hi Joe, I’m considering a ${home} in ${t}. Could you check the asking price against recent sales? I can share the listing link.`);
+  const location = 'estate_' + id.replace('-', '_');
+  return `
+  <p>${hint} <a class="est-sell-alt" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta-location="${location}" data-lead-type="hdb_buyer">Ask Joe about this ${home} on WhatsApp</a></p>`;
+}
+
 /**
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
@@ -130,7 +187,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3 }) {
     <tbody>
       ${latest}
     </tbody>
-  </table></div>
+  </table></div>${priceCheck(t, s.id)}
   </section>`;
   }).join('\n');
 }
@@ -176,7 +233,7 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin) }
     <tbody>
       ${rows.map((row) => `<tr><td>${row.label}</td><td>${money(median(row.tx.map(priceOf)))}</td><td>${Math.round(median(row.tx.map((r) => Number(r.floor_area_sqm))))} sqm</td><td>${row.tx.length}</td></tr>`).join('\n      ')}
     </tbody>
-  </table></div>
+  </table></div>${hasMaisonette ? priceCheck(t, 'maisonette') : ''}
   </section>`;
 }
 
@@ -316,7 +373,6 @@ export function rentalSection({ t, rents, rentMonths, types, esc }) {
  * Sep 2026). Sold prices by street and block." Always ≤ max and ends in '.'.
  */
 export function townDescription({ t, types, n, latestFullMonth, max = 158 }) {
-  const k = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
   const preferred = ['3 ROOM', '4 ROOM', '5 ROOM'];
   const picked = [
     ...types.filter((s) => preferred.includes(s.ft)),
@@ -325,7 +381,7 @@ export function townDescription({ t, types, n, latestFullMonth, max = 158 }) {
   const tail = ` (${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)}).`;
   const candidates = [];
   for (let count = picked.length; count >= 1; count -= 1) {
-    const lead = `${t} HDB resale prices: ${picked.slice(0, count).map((s) => `${s.label} ${k(s.med)}`).join(', ')} median${tail}`;
+    const lead = `${t} HDB resale prices: ${picked.slice(0, count).map((s) => `${s.label} ${shortPrice(s.med)}`).join(', ')} median${tail}`;
     // Seller wording first (AUDIT.md S1): these pages are read by owners
     // deciding whether to sell, and the block lookup is the next step.
     candidates.push(

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -427,11 +427,51 @@ test('descriptions lead with flat-type medians, end in a full stop and fit 160 c
   }
 });
 
+// Tables round to whole dollars. Snippets round the raw median independently
+// to $1k or $10k, so compare the displayed values at their actual precision.
+function checkSnippetPrices(desc, medians) {
+  const prices = [...desc.matchAll(/(\d-room|Maisonette) \$([\d.]+)([km])/g)];
+  assert.ok(prices.length > 0, desc);
+  for (const [, label, amount, suffix] of prices) {
+    const dollars = Number(amount) * (suffix === 'k' ? 1000 : 1000000);
+    const halfStep = suffix === 'k' ? 500 : 5000;
+    assert.ok(Math.abs(medians.get(label) - dollars) <= halfStep, label + ' in ' + desc);
+  }
+}
+
+test('snippet prices allow independent rounding at a half-dollar boundary', () => {
+  const types = [{ id: '3-room', med: 388499.5 }, { id: '4-room', med: 994999.5 }];
+  const copy = buyerSearchCopy({ t: 'Queenstown', types, models: [], n: 100, latestFullMonth: '2026-11' });
+  assert.match(copy.desc, /3-room \$388k, 4-room \$995k/);
+  const table = new Map(types.map(({id, med}) => [id, Math.round(med)]));
+  checkSnippetPrices(copy.desc, table);
+  assert.throws(() => checkSnippetPrices(copy.desc.replace('$388k', '$387k'), table));
+});
+
 test('titles carry the flat-type wording; no title or H1 says "for sale"', () => {
   for (const town of [...townDirs()]) {
     const html = readTown(town);
     const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
-    assert.match(title, /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/);
+    const standard = /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/;
+    if (!standard.test(title)) {
+      const titles = {
+        'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
+        queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+        yishun: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
+      };
+      assert.equal(title, titles[town]);
+      const medians = new Map([...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
+        .map(([,id,price]) => [id, Number(price.replaceAll(',', ''))]));
+      const model = html.match(/<td>Maisonette<\/td><td>\$([\d,]+)<\/td>/);
+      if (model) medians.set('Maisonette', Number(model[1].replaceAll(',', '')));
+      const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+      const month = html.match(/Data to ([A-Z][a-z]{2} \d{4}) \(data\.gov\.sg\)/)[1];
+      assert.ok(desc.includes(`12 months to ${month}`));
+      checkSnippetPrices(desc, medians);
+      assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+      assert.ok(html.includes(`<meta property="og:description" content="${desc}">`));
+      assert.equal(ldNodes(html).find(n => n['@type'] === 'WebPage').description, desc);
+    }
     assert.ok(title.length <= 60, `${town}: title is ${title.length} characters`);
     // price-links.mjs and patch-new-launches-block.mjs read the town from this H1.
     assert.match(html, /<h1>[^<]+ HDB resale prices<\/h1>/);
@@ -515,4 +555,30 @@ test('buyer shortcuts match the same town sales and only link to published secti
   assert.match(sparse, /4-room · \$505,050/);
   assert.doesNotMatch(sparse, /#5-room|#maisonettes/);
   assert.equal(buyerGuide({t: 'Tampines', types, esc}), '');
+});
+
+test('buyer snippets fall back without a reliable median and price checks match the section', () => {
+  const t = 'Yishun';
+  const types = [{id: '4-room', med: 500000}, {id: '5-room', med: 710000}];
+  const latestFullMonth = '2026-11';
+  assert.equal(buyerSearchCopy({ t, types, latestFullMonth, n: 300, models: [] }), null);
+  assert.equal(buyerSearchCopy({ t: 'Jurong West', types, latestFullMonth, n: 300, models: [] }), null);
+  const models = [{model: 'Maisonette', tx: [500000, 700000, 690000, 950000, 980000].map(resale_price => ({resale_price}))}];
+  const copy = buyerSearchCopy({ t, types, latestFullMonth, n: 300, models });
+  assert.match(copy.desc, /Maisonette \$700k/);
+  assert.equal(priceCheck('Bedok', '5-room'), '');
+  for (const [town, ids] of [['Jurong West', ['3-room', '5-room']], ['Queenstown', ['4-room']], ['Yishun', ['5-room', 'maisonette']]]) {
+    const html = readTown(town.toLowerCase().replace(' ', '-'));
+    for (const id of ids) {
+      const section = html.split(`id="${id === 'maisonette' ? 'maisonettes' : id}">`)[1]?.split('</section>')[0];
+      if (!section || (id === 'maisonette' && !/<td>[^<]*maisonette/i.test(section))) continue;
+      const link = priceCheck(town, id);
+      assert.ok(link && section.includes(link), town + ' ' + id);
+      const url = new URL(link.match(/href="([^"]+)"/)[1]);
+      assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+      assert.ok(url.searchParams.get('text').includes(town));
+      assert.ok(url.searchParams.get('text').includes(id));
+      assert.match(link, /data-cta-location="estate_[a-z0-9_]+" data-lead-type="hdb_buyer"/);
+    }
+  }
 });

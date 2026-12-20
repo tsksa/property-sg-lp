@@ -792,7 +792,9 @@ function availabilitySection(project) {
     <div class="project-availability-grid">
 ${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.</p>
+    <p class="project-availability-note">${project.slug === 'chuan-grove'
+      ? `The ${project.unitCount.toLocaleString('en-SG')} homes are the project total. The first release may be smaller. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
+      : 'A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.'}</p>
   </div>
 </section>`;
 }

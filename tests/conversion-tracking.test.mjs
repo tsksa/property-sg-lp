@@ -709,3 +709,28 @@ test('unknown, blocked or declined consent cannot pass attribution to alerts', (
     assert.deepEqual({...h.context.jtGetEnquiryContext()},{entry_source:source,entry_group:'mop'});
   }
 });
+
+test('COV contacts identify the calculator without sending amounts or counting taps as leads', () => {
+  const page = read('insights/hdb-valuation-explained.html');
+  const tag = page.match(/<a [^>]*data-cta-location="cov_price_check"[^>]*>/)[0];
+  const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+  const url = new URL(attrs.href);
+  assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+  assert.doesNotMatch(url.searchParams.get('text'), /\d/);
+  assert.equal(attrs['data-contact-calculator'], 'hdb_cov');
+  assert.equal(attrs['data-lead-type'], 'hdb_buyer');
+  for (const consent of ['accepted', 'declined']) {
+    const h = harness({ consent, pathname: '/insights/hdb-valuation-explained.html' });
+    for (const stage of ['start', 'start', 'result', 'result']) h.context.jtTrackCalculator('hdb_cov', stage);
+    h.contact(attrs.href, attrs);
+    assert.deepEqual(h.events.map(e => e[1]), consent === 'accepted'
+      ? ['calculator_started', 'calculator_result_generated', 'contact_click'] : []);
+    if (consent === 'accepted') {
+      const payload = h.events.at(-1)[2];
+      assert.equal(payload.calculator, 'hdb_cov');
+      assert.equal(payload.cta_location, 'cov_price_check');
+      assert.equal(payload.link_url, 'https://wa.me/6581881488');
+      assert.equal(payload.contact_method, 'whatsapp');
+    }
+  }
+});
