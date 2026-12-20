@@ -427,29 +427,50 @@ test('descriptions lead with flat-type medians, end in a full stop and fit 160 c
   }
 });
 
+// Tables round to whole dollars. Snippets round the raw median independently
+// to $1k or $10k, so compare the displayed values at their actual precision.
+function checkSnippetPrices(desc, medians) {
+  const prices = [...desc.matchAll(/(\d-room|Maisonette) \$([\d.]+)([km])/g)];
+  assert.ok(prices.length > 0, desc);
+  for (const [, label, amount, suffix] of prices) {
+    const dollars = Number(amount) * (suffix === 'k' ? 1000 : 1000000);
+    const halfStep = suffix === 'k' ? 500 : 5000;
+    assert.ok(Math.abs(medians.get(label) - dollars) <= halfStep, label + ' in ' + desc);
+  }
+}
+
+test('snippet prices allow independent rounding at a half-dollar boundary', () => {
+  const types = [{ id: '3-room', med: 388499.5 }, { id: '4-room', med: 994999.5 }];
+  const copy = buyerSearchCopy({ t: 'Queenstown', types, models: [], n: 100, latestFullMonth: '2026-11' });
+  assert.match(copy.desc, /3-room \$388k, 4-room \$995k/);
+  const table = new Map(types.map(({id, med}) => [id, Math.round(med)]));
+  checkSnippetPrices(copy.desc, table);
+  assert.throws(() => checkSnippetPrices(copy.desc.replace('$388k', '$387k'), table));
+});
+
 test('titles carry the flat-type wording; no title or H1 says "for sale"', () => {
   for (const town of [...townDirs()]) {
     const html = readTown(town);
     const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
     const standard = /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/;
     if (!standard.test(title)) {
-      const t = titleCase(town.replace('-', ' ').toUpperCase());
-      const types = [...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
-        .map(([,id,price]) => ({ id, med: Number(price.replaceAll(',', '')) }));
+      const titles = {
+        'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
+        queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+        yishun: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
+      };
+      assert.equal(title, titles[town]);
+      const medians = new Map([...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
+        .map(([,id,price]) => [id, Number(price.replaceAll(',', ''))]));
       const model = html.match(/<td>Maisonette<\/td><td>\$([\d,]+)<\/td>/);
-      const models = model ? [{ model: 'Maisonette', tx: [{ resale_price: model[1].replaceAll(',', '') }] }] : [];
-      const [, month, year] = html.match(/Data to ([A-Z][a-z]{2}) (\d{4}) \(data\.gov\.sg\)/);
-      const mm = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3 + 1;
-      const n = Number(html.match(/<meta name="description" content="[^"]*\(([\d,]+) sales,/)[1].replaceAll(',', ''));
-      const copy = buyerSearchCopy({ t, models, types, n, latestFullMonth: year + '-' + String(mm).padStart(2, '0') });
-      assert.ok(copy, town);
-      assert.equal(title, copy.title);
+      if (model) medians.set('Maisonette', Number(model[1].replaceAll(',', '')));
+      const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+      const month = html.match(/Data to ([A-Z][a-z]{2} \d{4}) \(data\.gov\.sg\)/)[1];
+      assert.ok(desc.includes(`12 months to ${month}`));
+      checkSnippetPrices(desc, medians);
       assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
-      if (copy.desc.length <= 158) {
-        assert.ok(html.includes(`<meta name="description" content="${copy.desc}">`));
-        assert.ok(html.includes(`<meta property="og:description" content="${copy.desc}">`));
-        assert.equal(ldNodes(html).find(n => n['@type'] === 'WebPage').description, copy.desc);
-      }
+      assert.ok(html.includes(`<meta property="og:description" content="${desc}">`));
+      assert.equal(ldNodes(html).find(n => n['@type'] === 'WebPage').description, desc);
     }
     assert.ok(title.length <= 60, `${town}: title is ${title.length} characters`);
     // price-links.mjs and patch-new-launches-block.mjs read the town from this H1.
