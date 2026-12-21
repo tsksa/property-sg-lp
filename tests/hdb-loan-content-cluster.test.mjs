@@ -221,8 +221,8 @@ test('the bank rates table has a stable anchor the calculator links to (JOE-470)
 });
 
 test('the calculator and loan guide quote the same HDB rate quarter from the matching CPF release', () => {
-  const quarter = /2\.6% (?:a year|per year|concessionary rate) (?:for|from) (\d{1,2} [A-Z][a-z]+ to \d{1,2} [A-Z][a-z]+ \d{4})/g;
-  const periods = (html) => new Set([...html.matchAll(quarter)].map((m) => m[1]));
+  const quarter = /2\.6%[^<.]{0,40}?(?:for|from) (\d{1,2} [A-Z][a-z]+(?: \d{4})?(?: to |–)\d{1,2} [A-Z][a-z]+ \d{4})/g;
+  const periods = (html) => new Set([...html.matchAll(quarter)].map((m) => m[1].replace('–', ' to ')));
   const article = periods(read('insights/hdb-loan-vs-bank-loan-singapore.html'));
   const calculator = periods(read('calculator/index.html'));
   assert.equal(article.size, 1, `loan guide quotes several HDB rate periods: ${[...article]}`);
