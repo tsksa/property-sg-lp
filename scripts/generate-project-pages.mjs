@@ -996,8 +996,11 @@ export function titleFor(project) {
   if (project.seoTitle) return project.seoTitle;
   const name = project.name.replace(/\s+[-–—]\s+Singapore$/, '');
   const forms = DEFAULT_TITLE_FORMS[project.status] ?? [];
-  const fitting = forms.find((form) => `${name} ${form}${TITLE_SUFFIX}`.length <= TITLE_BUDGET);
-  if (fitting) return `${name} ${fitting}${TITLE_SUFFIX}`;
+  // When even the shortest form overflows, keep it: it is still shorter than the
+  // "New Launch" form and never calls a sold-out project a new launch. The
+  // title-budget test then flags the page so it gets its own seoTitle.
+  const form = forms.find((candidate) => `${name} ${candidate}${TITLE_SUFFIX}`.length <= TITLE_BUDGET) ?? forms.at(-1);
+  if (form) return `${name} ${form}${TITLE_SUFFIX}`;
   return `${name} New Launch — ${project.district}${TITLE_SUFFIX}`;
 }
 

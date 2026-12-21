@@ -689,7 +689,9 @@ test('default launch titles fall back to shorter forms, and seoTitle always wins
   const base = { district: 'D01', status: 'selling' };
   assert.equal(titleFor({ ...base, name: 'Vela Bay' }), 'Vela Bay Unit Types, Sizes & Availability | PropertySG');
   assert.equal(titleFor({ ...base, name: 'W Residences Marina View - Singapore' }), 'W Residences Marina View Units & Availability | PropertySG');
-  assert.equal(titleFor({ ...base, name: 'A Very Long Development Name Residences' }), 'A Very Long Development Name Residences New Launch — D01 | PropertySG');
+  // A name too long for any form keeps the shortest status form, never "New Launch".
+  assert.equal(titleFor({ ...base, name: 'A Very Long Development Name Residences' }), 'A Very Long Development Name Residences Units & Availability | PropertySG');
+  assert.equal(titleFor({ ...base, status: 'sold-out', name: 'A Very Long Development Name Residences Two' }), 'A Very Long Development Name Residences Two Sold Out | PropertySG');
   assert.equal(titleFor({ ...base, status: 'sold-out', name: 'Tengah Garden Residences' }), 'Tengah Garden Residences Sold Out | PropertySG');
   assert.equal(titleFor({ ...base, status: 'upcoming', name: 'Somewhere' }), 'Somewhere New Launch — D01 | PropertySG');
   assert.equal(titleFor({ ...base, name: 'Vela Bay', seoTitle: 'Custom | PropertySG' }), 'Custom | PropertySG');
