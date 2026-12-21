@@ -117,6 +117,45 @@ test('preflight and human validation exits emit explicit outcome codes', async (
   }
 });
 
+test('an email typo gets a fixable 400 instead of a silent spam drop', async () => {
+  const originalFetch = global.fetch;
+  const originalWebhook = process.env.LEAD_WEBHOOK_URL;
+  const originalLog = console.log;
+  const originalWarn = console.warn;
+  const logs = [];
+  const fetches = [];
+  process.env.LEAD_WEBHOOK_URL = 'https://hooks.example.test/lead';
+  global.fetch = async (url) => { fetches.push(String(url)); return new Response('{}', { status: 200 }); };
+  console.log = (...args) => logs.push(args.join(' '));
+  console.warn = () => {};
+
+  try {
+    const response = await handler({
+      httpMethod: 'POST',
+      headers: {},
+      body: JSON.stringify({
+        lead_type: 'seller_consult',
+        full_name: 'Tan Ah Kow',
+        mobile_number: '91234567',
+        email: 'tan@gmail',
+      }),
+    });
+
+    assert.equal(response.statusCode, 400);
+    assert.deepEqual(JSON.parse(response.body), { ok: false, error: 'Please check your email address' });
+    assert.deepEqual(fetches, [], 'nothing is delivered or logged as spam');
+    const outcome = logs.filter((line) => line.startsWith('ENQUIRY_OUTCOME ')).map(parseOutcome).at(-1);
+    assert.equal(outcome.outcome, 'validation_rejected');
+    assert.equal(outcome.reason, 'invalid_email');
+  } finally {
+    global.fetch = originalFetch;
+    if (originalWebhook === undefined) delete process.env.LEAD_WEBHOOK_URL;
+    else process.env.LEAD_WEBHOOK_URL = originalWebhook;
+    console.log = originalLog;
+    console.warn = originalWarn;
+  }
+});
+
 test('cross-site browser submission is silently dropped before delivery', async () => {
   const originalFetch = global.fetch;
   const originalWebhook = process.env.LEAD_WEBHOOK_URL;

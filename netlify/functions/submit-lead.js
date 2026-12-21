@@ -4,6 +4,7 @@
 //   1b. Time-on-form (submits in < 3s when timestamp present) → silent 200
 //   2. Required fields → 400 with "Missing field: …"
 //   2b. Phone format (SG strict, or +CC international) → 400 with "Please enter a valid phone number"
+//   2c. Email format (e.g. "tan@gmail" with no ".com") → 400 with "Please check your email address"
 //   3. Suspicious email (disposable provider / gmail dot abuse / digit cluster /
 //      consonant cluster / vowel-less local) → silent 200
 //   4. Rate-limit: 3/IP/hour, 3/email/day (Netlify Blobs persistent store) → silent 200
@@ -246,8 +247,26 @@ exports.handler = async (event) => {
     };
   }
 
-  // ─── Gate 3: Suspicious-email heuristics ───────────────────────────
+  // ─── Gate 2c: Email format ─────────────────────────────────────────
+  // A malformed address is almost always a human typo ("tan@gmail" — which
+  // the browser's type="email" check accepts), not a bot signal. Answer with
+  // a real 400 the visitor can fix, like Gate 2b, instead of a silent drop
+  // that shows "success" for a lead Joe never receives.
   const emailValue = (payload.email || payload.email_address || '').trim().toLowerCase();
+  if (emailValue && !isValidEmailFormat(emailValue)) {
+    logEnquiryOutcome('validation_rejected', {
+      leadType: payload.lead_type,
+      reason: 'invalid_email',
+      statusCode: 400,
+    });
+    return {
+      statusCode: 400,
+      headers: corsHeaders,
+      body: JSON.stringify({ ok: false, error: 'Please check your email address' }),
+    };
+  }
+
+  // ─── Gate 3: Suspicious-email heuristics ───────────────────────────
   const emailReason = checkSuspiciousEmail(emailValue);
   if (emailReason) {
     await logSpam(event, payload, emailReason, ip);
@@ -715,12 +734,20 @@ const DISPOSABLE_DOMAINS = new Set([
   'getairmail.com', 'mintemail.com', 'dispostable.com',
 ]);
 
+// Keep in sync with EMAIL_FORMAT in assets/conversion-tracking.js, which
+// catches the same typo on the form before it is sent.
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+exports.isValidEmailFormat = isValidEmailFormat;
+
 function checkSuspiciousEmail(email) {
   if (!email) return null;
   email = email.toLowerCase().trim();
 
-  // Strict format check
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Format is checked earlier (Gate 2c); kept here so this helper stays safe
+  // to call on its own.
+  if (!isValidEmailFormat(email)) {
     return 'email_invalid_format';
   }
 

@@ -62,6 +62,7 @@ Browser form
          ├─ Gate 1b: Time-on-form < 3s (silent 200)
          ├─ Gate 2: Required fields (400)
          ├─ Gate 2b: Singapore phone format (400)
+         ├─ Gate 2c: Email format, e.g. "tan@gmail" (400)
          ├─ Gate 3: Disposable / suspicious email (silent 200)
          ├─ Gate 4: Rate limit 3/IP/hr, 1/email/day (silent 200)
          ├─ Gate 5: reCAPTCHA v3 score (silent 200 if <0.5)

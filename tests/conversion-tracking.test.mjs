@@ -734,3 +734,22 @@ test('COV contacts identify the calculator without sending amounts or counting t
     }
   }
 });
+
+test('email fields reject a missing domain ending that the browser would accept', () => {
+  const h = harness();
+  const field = (value) => {
+    const f = { type: 'email', value, message: null, setCustomValidity(m) { this.message = m; } };
+    h.context.jtCheckEmailFormat(f);
+    return f.message;
+  };
+
+  for (const typo of ['tan@gmail', 'tan@gmail.', 'tan @gmail.com']) {
+    assert.match(field(typo), /full email address/, typo);
+  }
+  for (const ok of ['tan@gmail.com', ' mary2003@yahoo.com.sg ', '']) {
+    assert.equal(field(ok), '', ok);
+  }
+
+  const phone = { type: 'tel', value: '9123', setCustomValidity() { throw Error('should not touch non-email fields'); } };
+  h.context.jtCheckEmailFormat(phone);
+});
