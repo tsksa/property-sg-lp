@@ -434,9 +434,9 @@
   };
 
   // Browsers accept "tan@gmail" (no ".com") as a valid type="email" value,
-  // but submit-lead rejects it. Mark that typo invalid on every email field so
+  // but the lead endpoint rejects it. Mark that typo invalid on every email field so
   // checkValidity(), jtValidateLeadForm and native form validation all catch
-  // it before sending. Keep in sync with isValidEmailFormat in submit-lead.js.
+  // it before sending. Keep in sync with isValidEmailFormat in the lead function.
   var EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function emailFormatMessage(){
