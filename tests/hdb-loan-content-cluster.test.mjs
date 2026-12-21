@@ -192,8 +192,8 @@ test('the insights hub links every live condo district page', () => {
 
 test('loan comparison gives a dated rate answer and qualifies its cash example', () => {
   const html = read('insights/hdb-loan-vs-bank-loan-singapore.html');
-  assert.match(html, /1 October to 31 December 2026/);
-  assert.doesNotMatch(html, /Jul–Sep 2026|1 July to 30 September 2026/);
+  assert.match(html, /1 January to 31 March 2027/);
+  assert.doesNotMatch(html, /Jul–Sep 2026|1 July to 30 September 2026|1 October to 31 December 2026/);
   assert.match(html, /both a \$600,000 purchase price and a \$600,000 valuation/);
   assert.match(html, /5% of the lower of purchase price and valuation/);
   assert.match(html, /role="region" aria-label="Scrollable HDB and bank loan comparison" tabindex="0"/);
@@ -218,4 +218,16 @@ test('the bank rates table has a stable anchor the calculator links to (JOE-470)
   const article = read('insights/hdb-loan-vs-bank-loan-singapore.html');
   assert.match(article, /<h2 id="bank-loan-rates-today">HDB bank loan interest rates/);
   assert.match(read('calculator/index.html'), /href="\/insights\/hdb-loan-vs-bank-loan-singapore\.html#bank-loan-rates-today"/);
+});
+
+test('the calculator and loan guide quote the same HDB rate quarter from the matching CPF release', () => {
+  const quarter = /2\.6%[^<.]{0,40}?(?:for|from) (\d{1,2} [A-Z][a-z]+(?: \d{4})?(?: to |–)\d{1,2} [A-Z][a-z]+ \d{4})/g;
+  const periods = (html) => new Set([...html.matchAll(quarter)].map((m) => m[1].replace('–', ' to ')));
+  const article = periods(read('insights/hdb-loan-vs-bank-loan-singapore.html'));
+  const calculator = periods(read('calculator/index.html'));
+  assert.equal(article.size, 1, `loan guide quotes several HDB rate periods: ${[...article]}`);
+  assert.deepEqual([...calculator], [...article], 'calculator and loan guide disagree on the HDB rate period');
+  const calc = read('calculator/index.html');
+  assert.doesNotMatch(calc, /government-extends-4-per-cent-interest-rate-floor/, 'calculator still cites the superseded CPF release');
+  assert.match(calc, /cpf-interest-rates-from-1-january-to-31-march-2027/);
 });
