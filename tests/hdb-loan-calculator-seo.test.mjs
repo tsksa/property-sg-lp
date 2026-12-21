@@ -110,7 +110,7 @@ test('calculator cites current primary HDB guidance and its review date', () => 
   assert.match(html, /Sources checked 30 October 2026/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/buying-a-flat\/flat-grant-and-loan-eligibility\/housing-loan\/housing-loan-from-hdb/);
-  assert.match(html, /current HDB concessionary interest rate is 2\.6% per year for 1 October to 31 December 2026/);
+  assert.match(html, /current HDB concessionary interest rate is 2\.6% per year for 1 January to 31 March 2027/);
   assert.match(html, /published maximum loan-to-value limit is 75%/);
   assert.match(html, /not a loan offer/);
   assert.match(html, /Is this calculator the same as an HFE letter\?/i);
