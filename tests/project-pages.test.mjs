@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection } from '../scripts/generate-project-pages.mjs';
+import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection, titleFor } from '../scripts/generate-project-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'new-launches', 'projects.json'), 'utf8'));
@@ -652,4 +652,45 @@ test('buyer comparisons link both ways and distinguish project size from availab
     pairs.add([project.slug, other.slug].sort().join('/'));
   }
   assert.equal(pairs.size, 10);
+});
+
+// Default titles (no seoTitle) name what the page answers, not just "New Launch".
+// See titleFor in the generator: the weekly search report of 21 Dec 2026 showed no
+// impressions for the selling pages that carried the old "<name> New Launch — D17".
+test('default launch titles follow the page status and stay inside the title budget', () => {
+  const defaults = DATA.projects.filter((project) => !project.seoTitle);
+  assert.ok(defaults.some((project) => project.status === 'selling'));
+  assert.ok(defaults.some((project) => project.status === 'sold-out'));
+  for (const project of defaults) {
+    const title = titleFor(project);
+    assert.ok(title.length <= 60, `${project.slug}: ${title.length} chars: "${title}"`);
+    assert.ok(title.endsWith(' | PropertySG'), `${project.slug}: "${title}"`);
+    if (project.status === 'selling') {
+      assert.match(title, /(Unit Types|Units).* & Availability \| PropertySG$/, project.slug);
+      // The title promises the unit table and the availability answer, so both must be on the page.
+      const html = pageFor(project);
+      assert.match(html, /unit types, sizes and prices\./, project.slug);
+      assert.match(html, new RegExp(`Is ${project.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} still available\\?`), project.slug);
+    }
+    if (project.status === 'sold-out') {
+      assert.match(title, /Sold Out/, project.slug);
+      assert.match(pageFor(project), /Three active alternatives\./, project.slug);
+    }
+    if (project.status === 'selling' || project.status === 'sold-out') {
+      assert.doesNotMatch(title, /New Launch —/, project.slug);
+      assert.doesNotMatch(title, /\$|\d{3,}/, `${project.slug}: no prices or counts in a title`);
+    }
+    const html = pageFor(project);
+    assert.ok(html.includes(`<title>${title.replaceAll('&', '&amp;')}</title>`), `${project.slug}: page title is stale`);
+  }
+});
+
+test('default launch titles fall back to shorter forms, and seoTitle always wins', () => {
+  const base = { district: 'D01', status: 'selling' };
+  assert.equal(titleFor({ ...base, name: 'Vela Bay' }), 'Vela Bay Unit Types, Sizes & Availability | PropertySG');
+  assert.equal(titleFor({ ...base, name: 'W Residences Marina View - Singapore' }), 'W Residences Marina View Units & Availability | PropertySG');
+  assert.equal(titleFor({ ...base, name: 'A Very Long Development Name Residences' }), 'A Very Long Development Name Residences New Launch — D01 | PropertySG');
+  assert.equal(titleFor({ ...base, status: 'sold-out', name: 'Tengah Garden Residences' }), 'Tengah Garden Residences Sold Out | PropertySG');
+  assert.equal(titleFor({ ...base, status: 'upcoming', name: 'Somewhere' }), 'Somewhere New Launch — D01 | PropertySG');
+  assert.equal(titleFor({ ...base, name: 'Vela Bay', seoTitle: 'Custom | PropertySG' }), 'Custom | PropertySG');
 });

@@ -978,10 +978,27 @@ function formCard(project) {
 // Titles are budgeted at 60 characters. The old "| Verified D01 New Launch |" form
 // pushed four project pages past that, and the marketing name of W Residences
 // carries a " - Singapore" suffix that only wastes title width.
-function titleFor(project) {
+//
+// A project without its own seoTitle used to get "<name> New Launch — D17". In the
+// weekly search report of 21 Dec 2026 none of the 11 selling pages with that title
+// earned an impression, while every launch page that did had a title naming what
+// the page answers. The default now follows the page: a selling page leads with its
+// unit table, a sold-out page with its alternatives. Longer forms are tried first
+// and the first that fits the budget wins. No prices or unit counts go in a title.
+const TITLE_BUDGET = 60;
+const TITLE_SUFFIX = ' | PropertySG';
+const DEFAULT_TITLE_FORMS = {
+  selling: ['Unit Types, Sizes & Availability', 'Unit Types & Availability', 'Units & Availability'],
+  'sold-out': ['Sold Out: Active Alternatives', 'Sold Out & Alternatives', 'Sold Out'],
+};
+
+export function titleFor(project) {
   if (project.seoTitle) return project.seoTitle;
   const name = project.name.replace(/\s+[-–—]\s+Singapore$/, '');
-  return `${name} New Launch — ${project.district} | PropertySG`;
+  const forms = DEFAULT_TITLE_FORMS[project.status] ?? [];
+  const fitting = forms.find((form) => `${name} ${form}${TITLE_SUFFIX}`.length <= TITLE_BUDGET);
+  if (fitting) return `${name} ${fitting}${TITLE_SUFFIX}`;
+  return `${name} New Launch — ${project.district}${TITLE_SUFFIX}`;
 }
 
 function heroImage(project) {
