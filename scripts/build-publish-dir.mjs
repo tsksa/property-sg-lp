@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -62,6 +63,30 @@ function inlineHomeAssets(target) {
   fs.writeFileSync(file, html);
 }
 
+// Ship the shared scripts without their comments. conversion-tracking.js alone
+// carries over 2KB of them, which fails the Lighthouse unminified-javascript gate
+// on every page. Only whole-line // comments go, and a
+// script that no longer parses stops the build. Scripts with template literals
+// are left alone, since a line inside one could start with //.
+export function stripLineComments(source, name = 'script') {
+  if (source.includes('`')) return source;
+  const out = source.replace(/^[ \t]*\/\/.*(?:\r?\n|$)/gm, '');
+  try { new vm.Script(out, { filename: name }); } catch (error) {
+    throw new Error(`Comment removal broke ${name}: ${error.message}`);
+  }
+  return out;
+}
+
+function stripAssetComments(target) {
+  for (const dir of ['assets', 'js']) {
+    for (const name of fs.readdirSync(path.join(target, dir))) {
+      if (!name.endsWith('.js')) continue;
+      const file = path.join(target, dir, name);
+      fs.writeFileSync(file, stripLineComments(fs.readFileSync(file, 'utf8'), name));
+    }
+  }
+}
+
 export function buildPublishDir(out, root = ROOT) {
   const target = path.resolve(root, out);
   if (!path.relative(target, root).startsWith('..')) {
@@ -80,6 +105,7 @@ export function buildPublishDir(out, root = ROOT) {
   for (const name of entries) {
     fs.cpSync(path.join(root, name), path.join(target, name), { recursive: true });
   }
+  stripAssetComments(target);
   inlineHomeAssets(target);
   fs.writeFileSync(path.join(target, MARKER), '');
   return entries;

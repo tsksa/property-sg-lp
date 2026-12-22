@@ -119,6 +119,13 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
   assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
   assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
+  // HDB, Request for Value page (last updated 28 Apr 2026), checked 22 Dec 2026.
+  const details = html.split('id="valuation-request-details"')[1].split('id="questions"')[0];
+  assert.match(details, /typically ready within 10 working days/);
+  assert.match(details, /3 months from the day it appears in My Flat Dashboard/);
+  assert.match(details, /paying entirely in cash.*does not need to submit/);
+  assert.match(details, /21 calendar days/);
+  assert.ok(answer.includes('href="#valuation-request-details"'));
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
