@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -386,7 +386,8 @@ test('the detail sections stay within their byte budget on every town page', () 
     const added = [...html.matchAll(/<section data-est="\w+"[\s\S]*?<\/section>/g)]
       .reduce((sum, m) => sum + Buffer.byteLength(m[0]), 0);
     assert.ok(added > 0, `${town}: no detail sections`);
-    assert.ok(added <= DETAIL_BUDGET, `${town}: detail sections are ${added} bytes, budget ${DETAIL_BUDGET}`);
+    const budget = DETAIL_BUDGET + (html.includes('data-cta-location="estate_buyer_price"') ? BUYER_GUIDE_ALLOWANCE : 0);
+    assert.ok(added <= budget, `${town}: detail sections are ${added} bytes, budget ${budget}`);
     // About 25KB over the pre-JOE-469 pages (36–39KB) at most, plus 2KB for the
     // seller block and FAQ footer link added in November 2026, which sit
     // outside the detail sections. The block list fills its budget, so the
@@ -531,12 +532,14 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
 });
 
 test('buyer shortcuts match the same town sales and only link to published sections', () => {
-  const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands'];
+  const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands', 'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang',
+    'Jurong East', 'Sembawang', 'Sengkang', 'Serangoon'];
   for (const t of towns) {
     const html = readTown(t.toLowerCase().replace(' ', '-'));
     const types = [...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
       .map(([,id,price]) => ({id, label: id, med: Number(price.replaceAll(',', ''))}));
-    const hasMaisonette = /<td>[^<]*maisonette/i.test(html);
+    // The "Executive (incl. maisonette)" row label is not a maisonette section.
+    const hasMaisonette = /<td>(?![^<]*incl\.)[^<]*maisonette/i.test(html);
     const guide = buyerGuide({t, types, hasMaisonette, esc});
     assert.ok(guide && html.includes(guide), t);
     assert.ok(html.includes(BUYER_GUIDE_CSS));
@@ -546,6 +549,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
     assert.match(guide, /data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer"/);
     assert.ok(decodeURIComponent(guide).includes('HDB flat in ' + t));
     assert.match(guide, /data-calculator="repayment"/);
+    assert.match(guide, /href="\/buy\/"/);
     assert.match(guide, /href="#5-room"/);
     assert.equal(guide.includes('href="#maisonettes"'), hasMaisonette);
     for (const [,id] of guide.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'));
