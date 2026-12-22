@@ -11,7 +11,7 @@ Browser ──► Netlify CDN ── 72 static HTML pages (no page build; publis
    │
    └─POST /api/submit-lead ──► netlify/functions/submit-lead.js
                                   ├─ gates: honeypot → time-on-form → required fields
-                                  │         → phone format (SG strict / +CC intl)
+                                  │         → phone format (SG strict / +CC intl) → email format
                                   │         → email heuristics → rate limit (Netlify Blobs)
                                   │         → reCAPTCHA v3 (fail-open w/ review flag)
                                   ├─ Google Apps Script webhook → Sheets + email

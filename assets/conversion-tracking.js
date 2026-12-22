@@ -433,6 +433,35 @@
     return false;
   };
 
+  // Browsers accept "tan@gmail" (no ".com") as a valid type="email" value,
+  // but the lead endpoint rejects it. Mark that typo invalid on every email field so
+  // checkValidity(), jtValidateLeadForm and native form validation all catch
+  // it before sending. Keep in sync with isValidEmailFormat in the lead function.
+  var EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function emailFormatMessage(){
+    var root = document.documentElement;
+    var lang = String((root && root.getAttribute && root.getAttribute('lang')) || '').toLowerCase();
+    return lang.indexOf('zh') === 0
+      ? '请输入完整的电子邮件地址，例如 name@gmail.com。'
+      : 'Please enter your full email address, e.g. name@gmail.com.';
+  }
+
+  function checkEmailFormat(field){
+    if(!field || field.type !== 'email' || typeof field.setCustomValidity !== 'function') return;
+    var value = String(field.value || '').trim();
+    field.setCustomValidity(value && !EMAIL_FORMAT.test(value) ? emailFormatMessage() : '');
+  }
+  window.jtCheckEmailFormat = checkEmailFormat;
+
+  ['input', 'change', 'focusout'].forEach(function(type){
+    document.addEventListener(type, function(event){ checkEmailFormat(event.target); }, true);
+  });
+  document.addEventListener('submit', function(event){
+    var fields = event.target && event.target.querySelectorAll ? event.target.querySelectorAll('input[type="email"]') : [];
+    for(var i = 0; i < fields.length; i++) checkEmailFormat(fields[i]);
+  }, true);
+
   window.jtWaitForSpamFloor = function(form, startedAt, floorMs, retry){
     floorMs = Number(floorMs) || 3000;
     var remaining = floorMs - (Date.now() - startedAt);
