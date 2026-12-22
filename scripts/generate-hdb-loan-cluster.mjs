@@ -492,6 +492,7 @@ const EXISTING_GUIDES = [
   ['how-to-sell-hdb-flat-singapore', 'How to sell an HDB flat: steps, fees and proceeds'],
   ['property-agent-commission-singapore', 'Property agent commission in Singapore'],
   ['selling-hdb-after-mop-singapore', 'Selling an HDB flat after MOP'],  ['seller-stamp-duty-singapore', 'Seller’s Stamp Duty in Singapore'],
+  ['hdb-resale-price-changes-by-town-2026', 'HDB price changes by town in 2026'],
   ['how-to-sell-condo-singapore', 'How to sell a condo in Singapore'],
   ['renting-out-hdb-condo-singapore', 'Renting out an HDB flat or condo'],
 ];

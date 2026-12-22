@@ -37,6 +37,16 @@ export const WHATSAPP = 'https://wa.me/6581881488';
 
 /** @type {Record<string, GuideCta>} */
 export const GUIDE_CTAS = {
+  'hdb-resale-price-changes-by-town-2026': {
+    heading: 'What does this mean for your flat?',
+    text: 'Send Joe your block and flat type. He will compare it with recent sales of similar flats on your street, not just the town median.',
+    wa: 'Hi Joe, I read your price changes by town. My flat is a [flat type] at Block [number], [town]. What have similar flats sold for?',
+    waLabel: 'WhatsApp Joe about your block',
+    href: '/neighbour-prices/',
+    label: 'Check your block’s sold prices →',
+    location: 'price_changes',
+    leadType: 'seller',
+  },
   'how-to-sell-hdb-flat-singapore': {
     heading: 'Planning to sell your flat?',
     text: 'Send Joe your block, flat type and when your MOP ends or ended. He will go through what recent sales in your block support and the order of the HDB steps for your case.',
