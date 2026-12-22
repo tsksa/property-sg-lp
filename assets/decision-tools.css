@@ -80,4 +80,6 @@ html.jt-theme-dark .repayment-result-actions p a{color:#6ee7c1}
 html.jt-theme-dark main a.repayment-action-primary,html.jt-theme-dark main a.repayment-action-primary:hover{color:#fff}
 html.jt-theme-dark main a.repayment-action-secondary{background:#fff;color:#0b1e3f}
 html.jt-theme-dark .decision-tool .repayment-copy{color:#6ee7c1;border-color:rgba(110,231,193,.5)}
+html.jt-theme-dark .decision-tool .repayment-copy:hover{background:#102447;color:#6ee7c1}
+html.jt-theme-dark .repayment-copy-status{color:#6ee7c1!important}
 html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd):first-of-type{color:#f8fafc}

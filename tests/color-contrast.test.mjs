@@ -830,3 +830,11 @@ test('shared dark-mode rules cover guide menus, related links, town cards and fo
     assert.ok(ratio(colour(part), background) >= MINIMUM_AA_RATIO, `${part} on ${background}`);
   }
 });
+
+test('the dark copy button keeps its contrast on hover and after copying', () => {
+  const file = 'assets/decision-tools.css';
+  assert.equal(declaration(file, 'html.jt-theme-dark .decision-tool .repayment-copy:hover', 'background'), '#102447');
+  assert.equal(declaration(file, 'html.jt-theme-dark .decision-tool .repayment-copy:hover', 'color'), '#6ee7c1');
+  // The light rule carries !important, so the dark one must too.
+  assert.equal(declaration(file, 'html.jt-theme-dark .repayment-copy-status', 'color'), '#6ee7c1!important');
+});
