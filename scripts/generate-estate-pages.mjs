@@ -30,7 +30,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS } 
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET,
 } from './lib/estate-sections.mjs';
 
@@ -418,7 +418,7 @@ for (const town of towns) {
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
-  const blockBudget = DETAIL_BUDGET - Buffer.byteLength(detail + rent + buyer + guide);
+  const blockBudget = DETAIL_BUDGET + (guide ? BUYER_GUIDE_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + buyer + guide);
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });

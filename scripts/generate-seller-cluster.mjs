@@ -496,9 +496,29 @@ ${BYLINE}</header>
 <strong id="request-heading">How to submit an HDB valuation request</strong>
 <p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
 <p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">HDB valuation fee</a> of $120 including GST.</p>
-<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
+<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a></p>
 </aside>
 ${steps}
+<h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
+<p>HDB calls this the Request for Value. It sets the value used for the buyer’s CPF usage and housing loan. Sellers don’t apply for one before listing.</p>
+<div role="region" aria-label="HDB valuation request facts" tabindex="0" style="overflow-x:auto">
+<table aria-label="HDB valuation request: who applies, fee, deadline and validity">
+  <tr><th>Question</th><th>HDB’s answer</th></tr>
+  <tr><td>Who submits it?</td><td>The buyer, or the buyer’s salesperson</td></tr>
+  <tr><td>When is it due?</td><td>By the next working day after the Option Date</td></tr>
+  <tr><td>What does it cost?</td><td>$120 including GST, paid to HDB</td></tr>
+  <tr><td>What do you upload?</td><td>A scan of page 1 of the Option to Purchase</td></tr>
+  <tr><td>How long does it take?</td><td>The outcome is typically ready within 10 working days, and HDB emails the buyer</td></tr>
+  <tr><td>How long is it valid?</td><td>3 months from the day it appears in My Flat Dashboard</td></tr>
+</table>
+</div>
+<h3>Do all buyers need an HDB valuation?</h3>
+<p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
+<h3>Does a valuer visit the flat?</h3>
+<p>Sometimes. If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. As the seller, answer that call promptly: the buyer must wait for the outcome before exercising the option, and the Option Period is only 21 calendar days, weekends and public holidays included.</p>
+<h3>What if the 3 months run out?</h3>
+<p>Both sides must submit their parts of the resale application within the 3 months. If they don’t, the buyer has to submit a new Request for Value for the same sale.</p>
+<p>Checked 22 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a> (last updated 28 April 2026).</p>
 <h2 id="questions">Quick answers</h2>
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
 <div data-jt-checklist></div>

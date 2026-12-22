@@ -136,7 +136,7 @@ export function nearbyTownsBlock(slug, townMeta) {
   const nearby = (NEARBY_TOWNS[slug] || []).filter((s) => s !== slug && townMeta.has(s)).slice(0, 6);
   if (!nearby.length) return '';
   const cards = nearby
-    .map((s) => `    <a class="town-card" href="/hdb-prices/${s}/"><span class="t">${townMeta.get(s)}</span></a>`)
+    .map((s) => `    <a class="town-card" href="/hdb-prices/${s}/"><span class="t">${townMeta.get(s)} HDB resale prices</span></a>`)
     .join('\n');
   return `  <h2>Nearby towns</h2>\n  <div class="town-grid">\n${cards}\n  </div>`;
 }

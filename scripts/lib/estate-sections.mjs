@@ -26,6 +26,9 @@ const storeys = (s) => s.toLowerCase().replace(/\b0(\d)/g, '$1'); // "07 TO 09" 
 // per-type FAQ answers this keeps each page within about 25KB of its size
 // before JOE-469; the generator thins the block index to fit.
 export const DETAIL_BUDGET = 19 * 1024;
+// The buyer shortcuts are larger than the short buyer note they replace. The
+// extra is allowed on top, so adding them never drops blocks from the index.
+export const BUYER_GUIDE_ALLOWANCE = 768;
 
 export const FLAT_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE', 'MULTI-GENERATION'];
 // A flat type gets its own section, FAQ and hub cell only with this many sales.
@@ -290,7 +293,10 @@ ${streets.join('\n')}
   return { html, blocks };
 }
 
-const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun']);
+// The second row was added 22 Dec 2026: Search Console (21 Nov–18 Dec) showed
+// "<town> hdb for sale" and "N-room resale flat <town>" at positions 20–30.
+const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun',
+  'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang', 'Jurong East', 'Sembawang', 'Sengkang', 'Serangoon']);
 
 export const BUYER_GUIDE_CSS = `
 section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
@@ -313,6 +319,7 @@ export function buyerGuide({ t, types, hasMaisonette, esc }) {
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
     <a class="est-sell-alt" href="/calculator/" data-cta-location="estate_buyer_loan" data-calculator="repayment" data-entry-point="estate_buyer" data-lead-type="hdb_buyer">Estimate monthly home loan payments →</a>
+    <a class="est-sell-alt" href="/buy/" data-cta-location="estate_buyer_steps" data-lead-type="hdb_buyer">See the steps to buy a resale flat →</a>
   </div>
   </section>`;
 }

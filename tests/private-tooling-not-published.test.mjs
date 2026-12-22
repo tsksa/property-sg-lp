@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir } from '../scripts/build-publish-dir.mjs';
+import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, stripLineComments } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -151,4 +151,19 @@ test('only the built homepage embeds the four original first-paint assets in ord
     assert.match(html, /if\(valFields.isConnected\) valFields.replaceWith\(valFields.content\);\s*valPopupForm.reset/);
     assert.match(fs.readFileSync(path.join(tmp,'valuation.html'),'utf8'),/src="\/assets\/site-theme.js"/);
   } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+});
+
+test('published scripts lose whole-line comments and nothing else', () => {
+  assert.equal(stripLineComments("// note\nvar a = 'https://x.sg'; // kept\n  // gone\nvar b = 1;\n"),
+    "var a = 'https://x.sg'; // kept\nvar b = 1;\n");
+  const template = 'var a = `\n// text\n`;\n';
+  assert.equal(stripLineComments(template), template, 'template literals are left alone');
+  assert.throws(() => stripLineComments('var = ;', 'bad.js'), /Comment removal broke bad\.js/);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'strip-js-'));
+  try {
+    buildPublishDir(tmp, ROOT);
+    const built = fs.readFileSync(path.join(tmp, 'assets/conversion-tracking.js'), 'utf8');
+    assert.doesNotMatch(built, /^\s*\/\//m);
+    assert.ok(built.length < fs.readFileSync(path.join(ROOT, 'assets/conversion-tracking.js'), 'utf8').length - 2048);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
