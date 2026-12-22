@@ -336,7 +336,7 @@ test('Keppel Bay Plot 6 answers launch and project-status intent from current pr
   const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
 
   assert.equal(project.unitCount, 84);
-  assert.equal(project.launchWindow, '2026-Q4');
+  assert.equal(project.launchWindow, null, 'Keppel has announced no date; 2H 2026 guidance has lapsed');
   assert.equal(project.searchIntent.state, 'pre-launch');
   assert.ok(project.seoTitle.length <= 60);
   assert.ok(project.seoDescription.length <= 155);
@@ -344,9 +344,10 @@ test('Keppel Bay Plot 6 answers launch and project-status intent from current pr
   assert.match(html, /Keppel Bay Plot 6 launch, units and project status/);
   assert.match(html, /latest annual-report property schedule proposes 84 units/);
   assert.match(html, /older PropNex launch pipeline lists 86/);
-  assert.match(html, /targets Q4 2026/);
+  assert.match(html, /intended to launch in the second half of 2026/);
+  assert.doesNotMatch(html, /Provisional launch window|Expected Q4 2026/);
   assert.match(html, /No verified developer price list, floor plan, showflat date or booking date/);
-  assert.match(html, /Oceania at Keppel Bay should be treated as an unconfirmed marketing name/);
+  assert.match(html, /The Island Residence and Oceania at Keppel Bay[\s\S]*unconfirmed marketing names/);
   assert.match(html, /WhatsApp for launch updates/);
   assert.ok(faq, 'missing Keppel Bay FAQPage schema');
   assert.equal(faq.mainEntity.length, 5);
@@ -695,4 +696,20 @@ test('default launch titles fall back to shorter forms, and seoTitle always wins
   assert.equal(titleFor({ ...base, status: 'sold-out', name: 'Tengah Garden Residences' }), 'Tengah Garden Residences Sold Out | PropertySG');
   assert.equal(titleFor({ ...base, status: 'upcoming', name: 'Somewhere' }), 'Somewhere New Launch — D01 | PropertySG');
   assert.equal(titleFor({ ...base, name: 'Vela Bay', seoTitle: 'Custom | PropertySG' }), 'Custom | PropertySG');
+});
+
+test('launch pages carry the December 2026 developer guidance', () => {
+  const bySlug = (slug) => DATA.projects.find((p) => p.slug === slug);
+  const wynwood = bySlug('woodlands-drive-17-ec');
+  assert.deepEqual([wynwood.previewDate, wynwood.bookingDate], ['2026-12-11', '2027-01-16']);
+  const html = pageFor(wynwood);
+  assert.match(html, /\$1\.478 million/);
+  assert.match(html, /cdl\.com\.sg\/newsroom\/cdl-to-launch-wynwood-grand/);
+  assert.doesNotMatch(html, /No verified price is published|no preview or booking date has been announced/);
+  assert.equal(bySlug('chencharu-close').name, 'Chencharu Central Residences');
+  assert.equal(bySlug('upper-thomson-road').unitCount, 596);
+  // No upcoming project may still point at a quarter that has ended.
+  for (const p of DATA.projects.filter((x) => x.status === 'upcoming')) {
+    assert.ok(!p.launchWindow || p.launchWindow >= '2027', `${p.slug}: ${p.launchWindow}`);
+  }
 });

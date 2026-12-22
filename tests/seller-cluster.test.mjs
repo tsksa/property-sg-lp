@@ -68,6 +68,18 @@ test('the renting guide states the lease duty example correctly', () => {
   assert.ok(Object.values(SOURCES).every((href) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(href)));
 });
 
+// HDB pages read 23 Dec 2026: application process (24 Jul 2026), bedrooms
+// eligibility (23 Jan 2026) and conditions after buying an EC.
+test('the renting guide covers approval fees, bedrooms and ECs', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  assert.match(guide, /administrative fee is \$18 for each application/);
+  assert.match(guide, /\$9 for each bedroom/);
+  assert.match(guide, /<td>3-room<\/td><td>1<\/td><td>6<\/td>/);
+  assert.match(guide, /<td>4-room and bigger<\/td><td>2<\/td><td>8, reverting to 6/);
+  assert.match(guide, /10 years where the land tender closed on or after 8 May 2026/);
+  assert.match(guide, /register the rental with HDB within 7 days/);
+});
+
 test('the index, feeds, sitemap and FAQ hub discover every new guide', () => {
   const surfaces = {
     'insights/index.html': read('insights/index.html'),
