@@ -391,18 +391,20 @@ function relatedGuides(currentSlug) {
     <li><a href="/sell/guide/">The seller’s guide: every selling guide in order</a></li>
     <li><a href="/faq/">Selling and renting out: common questions</a></li>
 ${others.map((article) => `    <li><a href="${article.slug}.html">${esc(article.headline)}</a></li>`).join('\n')}
-${FEED_ITEMS.filter(([slug]) => !own.includes(slug)).map(([slug, title]) => `    <li><a href="${slug}.html">${esc(title)}</a></li>`).join('\n')}
+${FEED_ITEMS.filter(([slug]) => slug !== currentSlug && !own.includes(slug)).map(([slug, title]) => `    <li><a href="${slug}.html">${esc(title)}</a></li>`).join('\n')}
   </ul></aside>`;
 }
 
 export function articlePage(article) {
   const url = `https://joetay.com/insights/${article.slug}.html`;
+  // Reused by generate-price-changes.mjs, which sets its own date and notice.
+  const publishedOn = article.published || published;
   const faqHtml = article.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3>\n<p>${esc(answer)}</p>`).join('\n');
   const schemas = [
     {
       '@context': 'https://schema.org', '@type': 'Article', headline: article.headline,
       description: article.description, image: 'https://joetay.com/joetay-social-preview.jpg',
-      datePublished: published, dateModified: article.modified || published, inLanguage: 'en-SG',
+      datePublished: publishedOn, dateModified: article.modified || publishedOn, inLanguage: 'en-SG',
       author: AUTHOR, publisher: PUBLISHER, mainEntityOfPage: url,
     },
     {
@@ -417,23 +419,24 @@ export function articlePage(article) {
         '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
       })),
     },
+    ...(article.extraSchemas || []),
   ];
   if (!guideEndCtaHtml(article.slug)) throw new Error(`${article.slug}: add its end-of-guide prompt to scripts/lib/guide-cta.mjs`);
   return `${headHtml({
     title: article.title, description: article.description, url, ogType: 'article', ogTitle: article.headline,
     extraMeta: `<meta property="article:author" content="Joe Tay">
-<meta property="article:published_time" content="${published}">
-<meta property="article:modified_time" content="${article.modified || published}">
+<meta property="article:published_time" content="${publishedOn}">
+<meta property="article:modified_time" content="${article.modified || publishedOn}">
 <meta property="article:section" content="${esc(article.category)}">
 `,
-    schemas, stylesheet: 'blog.css',
+    schemas, stylesheet: 'blog.css', extraCss: article.extraCss || '',
   })}
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 ${siteHeaderHtml({ pagePath: `/insights/${article.slug}.html` })}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">${esc(article.headline)}</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">${esc(article.category)}</span><span class="dot" aria-hidden="true">·</span><span>${article.readTime}</span><span class="dot" aria-hidden="true">·</span><time datetime="${article.modified || published}">${article.modified ? `Updated ${visibleDate(article.modified)}` : visibleDate(published)}</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">${esc(article.category)}</span><span class="dot" aria-hidden="true">·</span><span>${article.readTime}</span><span class="dot" aria-hidden="true">·</span><time datetime="${article.modified || publishedOn}">${article.modified ? `Updated ${visibleDate(article.modified)}` : visibleDate(publishedOn)}</time></div>
 <h1 id="article-title">${esc(article.headline)}</h1><p class="article-lede">${esc(article.lede)}</p>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
@@ -441,7 +444,7 @@ ${article.body}
 ${relatedGuides(article.slug)}
 <h2>Frequently asked questions</h2>
 ${faqHtml}
-<div class="callout"><strong>Important</strong><p>${DISCLAIMER}</p></div>
+<div class="callout"><strong>Important</strong><p>${article.disclaimer || DISCLAIMER}</p></div>
 ${guideEndCtaHtml(article.slug)}
 </section></article></main>
 ${FOOTER}
