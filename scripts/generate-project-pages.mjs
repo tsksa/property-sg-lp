@@ -732,12 +732,12 @@ function factsheetSection(project) {
     ? 'Status and core facts are verified as dated above. This project is sold out; any later resale or subsale listing must be checked independently.'
     : isPreLaunch(project)
       ? datesConfirmed(project)
-        ? 'The dates and starting prices come from the developer’s announcement. Check the full price list and unit list before booking.'
+        ? 'The launch dates come from the developer’s announcement. Check the full price list and unit list before booking.'
         : 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
     : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
   const marketNote = isPreLaunch(project)
     ? datesConfirmed(project)
-      ? `Booking starts on ${formatDate(project.bookingDate || project.previewDate)}. See the developer’s announced dates and starting prices below.`
+      ? `${project.bookingDate ? `Booking starts on ${formatDate(project.bookingDate)}.` : `The preview starts on ${formatDate(project.previewDate)}. No booking date has been announced.`} Announced details are in the launch timeline below.`
       : 'No price or sales inventory is shown before a verified developer release.'
     : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
   return `<section class="project-factsheet reveal" aria-labelledby="verified-facts-${esc(project.slug)}">
