@@ -102,6 +102,9 @@ img{max-width:100%;height:auto}
 .lp-final-lede{color:rgba(255,255,255,0.82);font-size:1.02rem;margin-bottom:36px;max-width:540px;margin-left:auto;margin-right:auto;line-height:1.55}
 .lp-final-form{max-width:440px;margin:0 auto;text-align:left}
 .lp-final-form .lp-form-card{background:#fff;color:var(--navy)}
+.lp-final .lp-form-card h2{color:var(--navy);font-size:1.3rem;margin-bottom:4px}
+/* Text links on white: --emerald is 2.54:1, this is 5.5:1. */
+:is(.lp-note,.lp-section p) a:not([class]){color:#047857;text-decoration:underline}
 
 /* ── Footer ── */
 .lp-footer{background:#fff;padding:32px 24px;text-align:center;font-size:0.8rem;color:#888;line-height:1.6}

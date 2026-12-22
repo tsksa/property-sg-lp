@@ -46,3 +46,13 @@ test('every insight article carries a TOC whose links resolve to its own H2 ids'
     assert.equal(injectToc(html), html, `${file}: TOC is stale — run npm run apply:article-toc`);
   }
 });
+
+test('typographic entities in a heading reach the menu as characters, not as escaped code', () => {
+  const page = `<section class="article-body" aria-labelledby="article-title">
+${['One flat&rsquo;s value', 'Two &ldquo;quoted&rdquo; words', 'Three &mdash; dash', 'Four', 'Five', 'Six', 'Seven', 'Eight'].map((h) => `<h2>${h}</h2><p>${'word '.repeat(200)}</p>`).join('\n')}
+</section>`;
+  const out = injectToc(page);
+  assert.match(out, />One flat’s value<\/a>/);
+  assert.match(out, />Two “quoted” words<\/a>/);
+  assert.doesNotMatch(out, /&amp;(?:rsquo|ldquo|rdquo|mdash);/);
+});

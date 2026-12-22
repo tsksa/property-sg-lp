@@ -81,3 +81,36 @@ html.jt-theme-dark main a.button-secondary{color:#fff}
   #heroCard #cookieBanner,:is(.val-card,.np-card) #jtConsentBanner{position:static;transform:none;width:100%;margin:18px 0 0;text-align:left;box-sizing:border-box}
   #heroCard #cookieBanner button,:is(.val-card,.np-card) #jtConsentBanner button{min-height:44px;white-space:normal}
 }
+
+/* Dark-mode readability (JOE-492). An in-browser audit of every template on
+   22 Dec 2026 found components that kept a light surface under light text, or
+   navy and grey text on a dark one. Each rule here restores WCAG AA. */
+html.jt-theme-dark :is(.article-toc,.related-posts a,.nearby a){background:#0b1e3f;border-color:rgba(255,255,255,.14)}
+html.jt-theme-dark main :is(.article-toc,.related-posts,.nearby) a{color:#6ee7c1}
+html.jt-theme-dark .related-posts a:hover,html.jt-theme-dark .nearby a:hover{background:#07172f}
+html.jt-theme-dark main :is(.article-toc-title,.more summary,.town-card .t){color:#f8fafc}
+html.jt-theme-dark :is(.article-byline,.article-byline div,.article-meta-top,.article-meta-top time,.fresh,.decision-placeholder){color:#c1cad8}
+html.jt-theme-dark main .article-byline strong a{color:#6ee7c1}
+html.jt-theme-dark :is(.blog-hero,.calc-hero) .eyebrow,html.jt-theme-dark .jt-hi-eyebrow{color:#6ee7c1}
+html.jt-theme-dark .calc-hero a:not([class]){color:#6ee7c1}
+html.jt-theme-dark :is(.blog-footer,.calc-footer) :is(a,.creds,.creds a){color:#c1cad8}
+html.jt-theme-dark :is(.g-footer,.g-footer .creds,.g-footer a){color:#c1cad8}
+html.jt-theme-dark .g-footer{background:#07172f;border-color:rgba(255,255,255,.08)}
+html.jt-theme-dark .g-hero p,html.jt-theme-dark :is(.g-breadcrumb,.g-breadcrumb a,.g-term dt .g-full){color:#c1cad8}
+html.jt-theme-dark .g-toc-inner h2{color:#c1cad8}
+html.jt-theme-dark main .calc-count label{background:#07172f;border-color:rgba(255,255,255,.24);color:#e8ecf3}
+html.jt-theme-dark main .calc-count input:checked+label{background:#0b3b3a;border-color:#6ee7c1;color:#fff}
+html.jt-theme-dark main .insights-whatsapp-cta{color:#fff}
+
+/* The soft WhatsApp call-out keeps its pale green panel in both themes. */
+html main .cta-block.cta-soft a{background:#087a3c!important;color:#fff!important}
+
+/* Glossary and neighbour-price links used the bright brand green on white
+   (2.54:1). Text links take the darker accessible green in light mode. */
+html:not(.jt-theme-dark) :is(.g-hero .eyebrow,.g-term dd a,.np-eyebrow,.np-hint a,.np-source a,main:has(.np-card) p>a:not([class])){color:#047857}
+html:not(.jt-theme-dark) :is(.g-breadcrumb,.g-toc h2,.np-source,.g-footer,.g-footer .creds){color:#5f6775}
+html main .g-term dt .g-abbr,html .g-cta a,html main .g-cta a{background:#047857;color:#fff}
+html.jt-theme-dark .proof blockquote{color:#f8fafc}
+html.jt-theme-dark .proof cite{color:#c1cad8}
+html.jt-theme-dark .article small,html.jt-theme-dark .jt-zh-nav-inner a{color:#6ee7c1}
+html.jt-theme-dark main :is(caption,.timeline-faq summary){color:#e8ecf3}

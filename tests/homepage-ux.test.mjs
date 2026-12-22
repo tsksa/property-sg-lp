@@ -243,3 +243,13 @@ test('the final consultation form asks for the same three fields as the hero for
   for (const ok of ['91234567', '+65 9123 4567', '9123-4567', '+60 12 345 6789', '+44 7700 900123']) assert.ok(pattern.test(ok), `${ok} should pass`);
   for (const bad of ['1234567', '51234567', '+65 1234 5678', 'abc']) assert.ok(!pattern.test(bad), `${bad} should fail`);
 });
+
+test('the footer newsletter button and site links stay readable and tappable', () => {
+  const html = read('index.html');
+  // White on the bright emerald measured 2.54:1 in dark mode; use the dark label the header CTA uses.
+  assert.match(html, /body\.dark-mode \.footer-newsletter-form button\{background:var\(--emerald\);color:#04231a\}/);
+  assert.match(html, /body\.dark-mode \.footer-newsletter-form button:hover\{background:#0ea371;color:#04231a\}/);
+  // On touch, each standalone footer site link is padded to a 44px row.
+  const mobile = html.slice(html.indexOf('@media(max-width:720px){\n  footer{'));
+  assert.match(mobile, /\.footer-sitelinks a\{display:inline-block;padding:11px 0\}/);
+});
