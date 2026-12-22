@@ -24,6 +24,9 @@ export function slugifyHeading(text) {
     .replace(/-+$/g, '');
 }
 
+// Without these, esc() below turned "flat&rsquo;s" into visible "flat&rsquo;s".
+const TYPOGRAPHIC = { rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', mdash: '—', ndash: '–', middot: '·', hellip: '…' };
+
 function decode(html) {
   return html
     .replace(/<[^>]+>/g, '')
@@ -31,6 +34,7 @@ function decode(html) {
     .replace(/&#39;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&(rsquo|lsquo|rdquo|ldquo|mdash|ndash|middot|hellip);/g, (_, name) => TYPOGRAPHIC[name])
     .replace(/\s+/g, ' ')
     .trim();
 }
