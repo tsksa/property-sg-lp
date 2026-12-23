@@ -114,15 +114,15 @@ test('the contact bar cannot intercept a loan choice when the previous field blu
   };
   vm.runInNewContext(js, {window, document});
   assert.equal(bar.hidden, false);
-  for (const type of ['pointerup', 'pointercancel', 'blur']) {
+  for (const type of ['mouseup', 'pointercancel', 'dragend', 'blur']) {
     handlers.focusin({target: {matches: () => true}});
     assert.equal(bar.hidden, true);
-    handlers.pointerdown({isPrimary: true, pointerId: 1});
+    // Touch can synthesize this mouse sequence after the original pointerup.
+    handlers.mousedown({button: 0});
     handlers.focusout();
-    handlers.pointerup({type: 'pointerup', pointerId: 2});
-    assert.equal(frames.length, 0);
+    handlers.focusin({target: {matches: () => false}});
     assert.equal(bar.hidden, true);
-    handlers[type]({type, pointerId: type === 'blur' ? undefined : 1});
+    handlers[type]();
     assert.equal(bar.hidden, true);
     frames.shift()();
     assert.equal(bar.hidden, false);

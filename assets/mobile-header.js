@@ -166,9 +166,9 @@
 
     let scrolled = false;
     let fieldFocused = false;
-    let fieldPointer = null;
+    let fieldTap = false;
     const update = () => {
-      const on = phoneQuery.matches && scrolled && !fieldFocused && fieldPointer === null;
+      const on = phoneQuery.matches && scrolled && !fieldFocused && !fieldTap;
       bar.hidden = !on;
       document.body.classList.toggle('jt-bb-on', on);
     };
@@ -179,18 +179,20 @@
       update();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    // Tapping a label can blur a number field before the tap ends. Keep the
-    // bar out of the way until the label has received the whole gesture.
-    window.addEventListener('pointerdown', (event) => {
-      if (phoneQuery.matches && fieldFocused && event.isPrimary) fieldPointer = event.pointerId;
+    // A tap on a label can blur an input between mousedown and mouseup.
+    // Touch browsers also send this pair, sometimes *after* pointerup.
+    // Showing the bar mid-click would take the release away from the label.
+    window.addEventListener('mousedown', (event) => {
+      fieldTap = phoneQuery.matches && fieldFocused && event.button === 0;
     }, true);
-    const finishTap = (event) => {
-      if (fieldPointer === null || (event.type !== 'blur' && event.pointerId !== fieldPointer)) return;
-      fieldPointer = null;
+    const finishTap = () => {
+      if (!fieldTap) return;
+      fieldTap = false;
       window.requestAnimationFrame(update);
     };
-    window.addEventListener('pointerup', finishTap, true);
+    window.addEventListener('mouseup', finishTap, true);
     window.addEventListener('pointercancel', finishTap, true);
+    window.addEventListener('dragend', finishTap, true);
     window.addEventListener('blur', finishTap);
     document.addEventListener('focusin', (event) => {
       fieldFocused = Boolean(event.target.matches && event.target.matches(TEXT_FIELD));
