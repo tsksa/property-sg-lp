@@ -100,6 +100,33 @@
 .faq-sources li{margin:0}
 html.jt-theme-dark .faq-question svg{color:#6ee7c1}
 @media(max-width:560px){.faq-topics{columns:1}}</style>
+<script data-jt-answer-link>
+(function () {
+  const fragment = window.location.hash;
+  if (!fragment || !document.fonts || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      if (window.location.hash !== fragment) return;
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      if (!heading) return;
+      const top = heading.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>

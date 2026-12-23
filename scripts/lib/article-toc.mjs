@@ -10,6 +10,37 @@
 
 export const TOC_MARKER = 'data-jt-article-toc';
 
+// On long pages Firefox can land on a fragment before a late font changes
+// the line breaks above it. Run in the head to observe input from first paint.
+// Allow small offsets and use the heading's own CSS clearance for the header.
+export const ANSWER_LINK_SCRIPT = `<script data-jt-answer-link>
+(function () {
+  const fragment = window.location.hash;
+  if (!fragment || !document.fonts || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      if (window.location.hash !== fragment) return;
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      if (!heading) return;
+      const top = heading.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>`;
+
 const BODY_OPEN = /<section class="article-body" aria-labelledby="article-title">\n?/;
 const BODY_CLOSE = '</section>';
 const H2 = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g;
