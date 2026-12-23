@@ -12,6 +12,7 @@
   form.addEventListener('submit', function(event){
     event.preventDefault();
     var submit = form.querySelector('button[type="submit"]');
+    if(!submit || submit.disabled) return;
     var honeypot = form.querySelector('[name="company_website"]');
     if(honeypot && honeypot.value) return;
     if(typeof window.jtValidateLeadForm === 'function' && !window.jtValidateLeadForm(form, [
@@ -33,7 +34,9 @@
       else form.dispatchEvent(new Event('submit', {cancelable:true}));
     })) return;
     if(typeof window.jtWaitForSpamFloor !== 'function' && Date.now() - loadedAt < 3000){
+      submit.disabled = true;
       setTimeout(function(){
+        submit.disabled = false;
         if(typeof form.requestSubmit === 'function') form.requestSubmit();
         else form.dispatchEvent(new Event('submit', {cancelable:true}));
       },3000-(Date.now()-loadedAt));
@@ -77,10 +80,18 @@
       });
     }).then(function(response){
       if(!response.ok) throw new Error('Lead request failed');
+      return response.json();
+    }).then(function(result){
+      if(!result || result.ok !== true) throw new Error('Lead request not confirmed');
       form.innerHTML = '<div class="pf-success" role="status" aria-live="polite"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">Enquiry received.</h3><p>Joe will follow up with the latest verified information for ' + project.replace(/[&<>"']/g, '') + '.</p></div>';
       var successHeading = form.querySelector('h3');
       if(successHeading) successHeading.focus();
-      if(window.gtag) window.gtag('event', 'generate_lead', {project: project});
+      // An unavailable analytics vendor must never prompt a second submission.
+      try{
+        if(typeof window.gtag === 'function') window.gtag('event', 'generate_lead', {
+          project: project, method: 'website_form', lead_type: payload.lead_type
+        });
+      }catch(e){}
     }).catch(function(){
       submit.disabled = false;
       submit.textContent = 'Send enquiry →';

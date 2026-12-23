@@ -694,6 +694,55 @@ test('consented handoff carries only coarse source and entry group across a visi
   assert.deepEqual({...ads.context.jtGetEnquiryContext()},{});
 });
 
+test('assistant source survives an internal step only with consent and leaves no chat URL', () => {
+  const path = '/insights/hdb-valuation-explained.html';
+  for (const host of ['chatgpt.com','chat.openai.com','gemini.google.com','www.perplexity.ai',
+    'perplexity.ai','copilot.microsoft.com','claude.ai','chat.deepseek.com','grok.com']) {
+    const entry = harness({pathname:path,referrer:`https://${host}/c/private-thread?q=details`});
+    assert.deepEqual(entry.attribution(),{landing_page:path});
+    const saved = JSON.parse(entry.session.get(key));
+    assert.deepEqual(saved,{source:'ai_assistant',landing_page:path,expiresAt:1000000 + 30 * 60 * 1000});
+    const next = harness({session:entry.session,pathname:'/valuation.html',referrer:'https://joetay.com' + path});
+    assert.deepEqual({...next.context.jtGetEnquiryContext()},{entry_source:'ai_assistant',entry_group:'guide'});
+    next.contact('https://wa.me/6581881488');
+    assert.doesNotMatch(JSON.stringify([next.events,next.pixels]),/ai_assistant|entry_source|private-thread/);
+    next.click('jtConsentDecline');
+    assert.equal(next.session.has(key),false);
+    assert.deepEqual({...next.context.jtGetEnquiryContext()},{});
+  }
+  const search = '?utm_source=chatgpt.com';
+  for (const options of [{consent:null},{consent:'declined'},{blocked:true}]) {
+    const h = harness({...options,search});
+    assert.equal(h.session.has(key),false);
+    assert.deepEqual({...h.context.jtGetEnquiryContext()},{});
+  }
+  const h = harness({search});
+  assert.equal(h.context.jtGetEnquiryContext().entry_source,'ai_assistant');
+  const expired = harness({session:h.session,now:1000000 + 30 * 60 * 1000});
+  assert.equal(expired.context.jtGetEnquiryContext().entry_source,'unknown');
+});
+
+test('assistant attribution distinguishes search, explicit campaigns, ad clicks and lookalike domains', () => {
+  for (const [referrer,expected] of [
+    ['https://www.google.com/','search'], ['https://www.bing.com/','search'],
+    ['https://docs.google.com/','referral'], ['https://openai.com/','referral'],
+    ['https://chatgpt.com.invalid/','referral'], ['https://mychatgpt.com/','referral'],
+    ['https://perplexity.ai@invalid.test/','referral'], ['http://claude.ai/','referral']
+  ]) {
+    assert.equal(harness({referrer}).context.jtGetEnquiryContext().entry_source,expected,referrer);
+  }
+  for (const [extra,expected] of [
+    ['&utm_medium=referral','ai_assistant'], ['&utm_medium=email','email'],
+    ['&utm_medium=cpc','ads'], ['&utm_medium=social','social'], ['&utm_medium=organic','search'],
+    ['&utm_campaign=custom','campaign'], ['&utm_medium=other','campaign'],
+    ['&msclkid=private','ads'], ['&gclid=private','ads']
+  ]) {
+    const h = harness({search:'?utm_source=ChatGPT.com' + extra,referrer:'https://chatgpt.com/'});
+    assert.equal(h.context.jtGetEnquiryContext().entry_source,expected,extra);
+    assert.doesNotMatch(h.session.get(key), /private|msclkid|gclid/);
+  }
+});
+
 test('unknown, blocked or declined consent cannot pass attribution to alerts', () => {
   for (const options of [{consent:null},{consent:'declined'},{blocked:true}]) {
     const h = harness({...options,search:'?utm_medium=cpc',referrer:'https://instagram.com/'});

@@ -66,7 +66,7 @@ const { randomBytes } = require('node:crypto');
 
 // Short codes for Joe's private tracker. Source hints are untrusted and can
 // never qualify a customer. No free text, contact data or client-issued IDs.
-const sourceCodes = { search:'SE', ads:'AD', social:'SO', email:'EM', referral:'RF', campaign:'CA' };
+const sourceCodes = { search:'SE', ai_assistant:'AI', ads:'AD', social:'SO', email:'EM', referral:'RF', campaign:'CA' };
 const groupCodes = {
   chinese:'ZH', tradehub:'TH', vertex:'VX', mop:'MP', mortgage:'MC', home:'HM', valuation:'VA',
   industrial:'IN', hdb_prices:'HD', condo_prices:'CO', new_launches:'NL', guide:'GU',

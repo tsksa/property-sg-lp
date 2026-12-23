@@ -404,6 +404,15 @@ test('a random reference links internal notifications, never a client response o
   }
   assert.equal(refs.size,3);
 
+  const assistant = await handler(leadEvent({headers:{'x-nf-client-connection-ip':'203.0.113.204'},
+    body:{lead_type:'new_launch_registration',email:'example4@example.org',project:'One Chuan Grove',
+      entry_source:'ai_assistant',entry_group:'new_launches'}}));
+  assert.equal(assistant.statusCode,200);
+  assert.equal(sheet.entry_source,'ai_assistant');
+  assert.match(sheet.enquiry_ref,/^JT-\d{8}-AI-NL-[A-F0-9]{10}$/);
+  assert.ok((alert.get('ContentVariables') || alert.get('Body')).includes(sheet.enquiry_ref));
+  assert.doesNotMatch(assistant.body + logs.join(' '),/ai_assistant|JT-\d{8}-AI-NL-/);
+
   const unit = {property_type:'Industrial', intent:'Monthly rent', industrial_building:'Vertex',
     floor_area_sqft:4000, postal_code:'012345', entry_source:'search', entry_group:'vertex'};
   const submitted = await handler(leadEvent({body:unit}));

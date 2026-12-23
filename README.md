@@ -244,6 +244,14 @@ click IDs; campaign labels must never contain personal information. This focused
 change does not redesign the site's pre-choice consent
 policy or retrofit campaign persistence into every other lead form.
 
+In private enquiry references, the source code after the date is a hint about
+how a consenting visitor arrived. `AI` covers recognised assistant referrers and
+the ChatGPT source tag. `SE` includes ordinary search referrals where we cannot
+distinguish an AI answer from other results. Missing referrers and declined
+consent can leave the source unknown. Count contact clicks separately from
+form submissions and check the private enquiry record before counting a
+qualified lead. A source code cannot verify a citation or a search ranking.
+
 ### Run and interpret it
 
 Open **Actions → Weekly Search Console growth report → Run workflow** for a
