@@ -200,7 +200,7 @@ test('the homepage keeps proof near the top and drops the sections that repeated
 });
 
 test('homepage and sell-page FAQ structured data match their visible questions and answers', () => {
-  for (const [rel, count] of [['index.html', 10], ['sell/index.html', 6]]) {
+  for (const [rel, count] of [['index.html', 7], ['sell/index.html', 6]]) {
     const html = read(rel);
     const faq = schemasOf(html).find((s) => s['@type'] === 'FAQPage');
     assert.ok(faq, `${rel}: FAQPage missing`);
@@ -232,8 +232,10 @@ test('homepage valuation and rental answers are readable in HTML and link to the
     assert.ok(item && textOf(item).includes(entry.acceptedAnswer.text), entry.name);
   }
 
+  const transcript = html.match(/<details id="next-move-transcript">[\s\S]*?<\/details>/)[0];
+  assert.ok(transcript.includes('<p id="block-sales-example">'));
   for (const [question, links] of [
-    [/estimate my HDB flat/, ['/neighbour-prices/', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
+    [/estimate my HDB flat/, ['#block-sales-example', '/neighbour-prices/', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
     [/Request for Value/, ['/sell/guide/#valuation-request-details', '/insights/hdb-valuation-explained.html#cov-calculator']],
     [/asking rent/, ['/insights/renting-out-hdb-condo-singapore.html']],
   ]) {
