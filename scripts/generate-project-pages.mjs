@@ -450,14 +450,20 @@ function projectFaqJson(project) {
 function projectFaqSection(project) {
   if (hasSpecialFaq(project)) return '';
   const checked = formatDate(project.verifiedAt);
+  const comparison = twoBedroomComparison(project);
+  const note = comparison
+    ? `Sales status was checked ${esc(checked)}. Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list. Confirm current availability and prices with Joe.`
+    : project.factsReview
+      ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}; sales status is dated ${esc(checked)}. Confirm current pricing and availability with Joe.`
+      : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`;
   return `<section class="project-availability project-faq reveal" aria-labelledby="faq-${esc(project.slug)}">
   <div class="project-availability-inner">
-    <div class="project-eyebrow">Quick answers · ${project.factsReview ? 'sales status ' : ''}checked ${esc(checked)}</div>
+    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison ? 'sales status ' : ''}checked ${esc(checked)}</div>
     <h2 id="faq-${esc(project.slug)}">${esc(project.name)}: the questions buyers ask first.</h2>
     <div class="project-availability-grid">
 ${projectFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">${project.factsReview ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}; sales status is dated ${esc(checked)}. Confirm current pricing and availability with Joe.` : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`}</p>
+    <p class="project-availability-note">${note}</p>
   </div>
 </section>`;
 }

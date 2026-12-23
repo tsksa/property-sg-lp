@@ -41,6 +41,10 @@ test('two-bedroom comparisons come from the displayed mix, including sold homes'
     assert.ok(html.includes('id="two-bedroom-' + slug + '" tabindex="-1"'));
     assert.ok(html.includes('<strong>' + comparison.sizes + '</strong>'));
     assert.ok(html.includes('<p>' + comparison.answer + '</p>'));
+    const layoutDate = html.match(/Layouts as of ([^.]+)\./)[1];
+    assert.ok(html.includes('Layouts come from ERA’s ' + layoutDate + ' list.'));
+    assert.match(html, /Quick answers · sales status checked/);
+    assert.doesNotMatch(html, /Every answer above comes from/);
     assert.ok(html.includes(encodeURIComponent(comparison.message)));
     assert.match(html, /data-cta-location="launch_layout_comparison" data-lead-type="project_enquiry"/);
     assert.equal(twoBedroomComparison({ ...project, status: 'sold-out' }), null);
