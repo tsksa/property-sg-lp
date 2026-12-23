@@ -2,11 +2,79 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { injectToc, slugifyHeading } from '../scripts/lib/article-toc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INSIGHTS = path.join(ROOT, 'insights');
+
+// Exercise the published code. The initial fragment can be positioned before
+// the web fonts have changed line wrapping near the top of a long article.
+function linkVisit({ y = 25, type = 'navigate', hash = '#hdb-rental-quota', target = true } = {}) {
+  const files = ['faq/index.html', 'insights/renting-out-hdb-condo-singapore.html'];
+  const scripts = files.map(file => {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const matches = [...html.matchAll(/<script data-jt-answer-link>([\s\S]*?)<\/script>/g)];
+    assert.equal(matches.length, 1, file);
+    return matches[0][1];
+  });
+  assert.equal(scripts[0], scripts[1]);
+  const window = new EventTarget();
+  window.location = { hash };
+  const calls = [];
+  const heading = {
+    getBoundingClientRect: () => ({ top: y }),
+    scrollIntoView: options => calls.push([options.block, options.behavior]),
+  };
+  const fonts = Promise.withResolvers();
+  const frames = [];
+  runInNewContext(scripts[0], {
+    window, AbortController,
+    document: {
+      fonts: { ready: fonts.promise },
+      querySelector: selector => {
+        assert.equal(selector, '.article-body h2:target, .article-body h3:target');
+        return target ? heading : null;
+      },
+    },
+    performance: { getEntriesByType: () => [{ type }] },
+    getComputedStyle: () => ({ scrollMarginTop: '96px' }),
+    requestAnimationFrame: fn => frames.push(fn),
+  });
+  const fire = name => window.dispatchEvent(new Event(name));
+  async function settle() {
+    fire('load');
+    assert.equal(calls.length, 0);
+    fonts.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    for (const frame of frames) frame();
+    return calls;
+  }
+  return { fire, settle };
+}
+
+test('direct links correct a displaced answer once after fonts settle', async () => {
+  for (const y of [-78, 27, 208, 355]) {
+    assert.deepEqual(await linkVisit({ y }).settle(), [['start', 'instant']]);
+  }
+  for (const y of [89, 96, 120]) assert.deepEqual(await linkVisit({ y }).settle(), []);
+});
+
+test('answer links leave scrolling, history and other fragments alone', async () => {
+  for (const options of [{ type: 'back_forward' }, { type: 'reload' }, { hash: '' }, { target: false }]) {
+    assert.deepEqual(await linkVisit(options).settle(), []);
+  }
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange', 'pagehide']) {
+    const visit = linkVisit();
+    visit.fire(event);
+    assert.deepEqual(await visit.settle(), [], event);
+  }
+  const late = linkVisit();
+  const pending = late.settle();
+  late.fire('wheel');
+  assert.deepEqual(await pending, []);
+});
 
 const wrap = (body) => `<html><section class="article-body" aria-labelledby="article-title">\n${body}</section><footer><h2>Find your number</h2></footer></html>`;
 

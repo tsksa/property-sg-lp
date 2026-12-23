@@ -23,6 +23,7 @@ import { siteFooterHtml } from './lib/site-footer.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
+import { ANSWER_LINK_SCRIPT } from './lib/article-toc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'faq', 'index.html');
@@ -248,6 +249,7 @@ ${fontLinksHtml()}
 .faq-sources li{margin:0}
 html.jt-theme-dark .faq-question svg{color:#6ee7c1}
 @media(max-width:560px){.faq-topics{columns:1}}</style>
+${ANSWER_LINK_SCRIPT}
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${SITE_THEME_ASSETS_HTML}
 ${mobileHeaderAssetsHtml()}

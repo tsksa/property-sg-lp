@@ -25,7 +25,7 @@ import { siteFooterHtml } from './lib/site-footer.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
-import { injectToc } from './lib/article-toc.mjs';
+import { ANSWER_LINK_SCRIPT, injectToc } from './lib/article-toc.mjs';
 import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 
@@ -200,6 +200,7 @@ export const ARTICLES = [
   },
   {
     slug: 'renting-out-hdb-condo-singapore',
+    stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
     modified: '2026-12-24',
     citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
@@ -483,7 +484,7 @@ export function articlePage(article) {
 <meta property="article:published_time" content="${publishedOn}">
 <meta property="article:modified_time" content="${article.modified || publishedOn}">
 <meta property="article:section" content="${esc(article.category)}">
-`,
+${article.stabilizeAnswerLinks ? ANSWER_LINK_SCRIPT + '\n' : ''}`,
     schemas, stylesheet: 'blog.css', extraCss: article.extraCss || '',
   })}
 <body>
