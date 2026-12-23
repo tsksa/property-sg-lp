@@ -161,7 +161,7 @@ export const ARTICLES = [
 <p>A buyer who needs a loan can borrow only against the lower of the price and the bank’s valuation. A price well above what the banks will support narrows your buyers to those with spare cash.</p>
 
 <h2>Step 3: decide how you will sell</h2>
-<p>You may sell on your own or appoint an agent. CEA publishes <a href="${SOURCES.ceaPrivate}" rel="noopener">checklists and standard contract templates</a> for owners who transact on their own, and says to consider an agent if you are unfamiliar with the process. Commission is not fixed in Singapore; it is agreed between you and the agent. <a href="/insights/property-agent-commission-singapore.html">Property agent commission</a> explains what to compare.</p>
+<p>You may sell on your own or appoint an agent. CEA publishes <a href="${SOURCES.ceaPrivate}" rel="noopener">checklists and standard contract templates</a> for owners who transact on their own, and says to consider an agent if you are unfamiliar with the process. Commission is not fixed in Singapore; it is agreed between you and the agent. <a href="/insights/property-agent-commission-singapore.html">Property agent commission</a> explains what to compare, and <a href="/sell/">how Joe sells a condo</a> sets out what he handles.</p>
 
 <h2>Step 4: grant the Option to Purchase</h2>
 <p>When you accept an offer, you grant the buyer an Option to Purchase (OTP) in return for an option fee. The buyer then has the option period to exercise it by signing and paying the balance of the deposit.</p>

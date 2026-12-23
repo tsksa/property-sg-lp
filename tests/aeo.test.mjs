@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { audit, auditPage } from '../scripts/aeo-audit.mjs';
 import { contentChanged, keyFile, payload } from '../scripts/indexnow.mjs';
+import { audit as seoAudit } from '../scripts/seo-audit.mjs';
 import { siteEntries } from '../scripts/build-publish-dir.mjs';
 
 const pages = audit();
@@ -40,4 +41,10 @@ test('IndexNow announces content changes only, with a published key', () => {
   assert.equal(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').trim(), key);
   assert.ok(siteEntries().includes(name), 'key file must be deployed');
   assert.equal(payload(['https://joetay.com/'], key).keyLocation, `https://joetay.com/${name}`);
+});
+
+test('SEO basics hold on every page, and each service page is linked from related content', () => {
+  const seo = seoAudit();
+  const never = ['duplicate-title', 'duplicate-description', 'broken-internal-link', 'hreflang-not-returned', 'field-without-label', 'few-inbound-links', 'mostly-same-text-as-sibling', 'image-without-size', 'no-viewport'];
+  for (const p of seo) assert.deepEqual(p.findings.filter((f) => never.includes(f)), [], p.url);
 });
