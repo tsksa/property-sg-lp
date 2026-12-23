@@ -147,6 +147,8 @@ function isPreLaunch(project) {
 }
 
 function description(project) {
+  const comparison = twoBedroomComparison(project);
+  if (comparison) return `${project.name} has ${nf.format(project.unitCount)} homes at ${project.location} in ${project.district}. ${comparison.sizes}`;
   if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
     const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
     return `Sing Holdings aims to launch ${project.name} by ${launchWindowLabel(project.launchWindow)}. The ${homes} planned homes in Lorong Chuan are the project total. The developer has yet to confirm preview dates, booking dates or the first release size.`;
@@ -163,6 +165,8 @@ const META_DESCRIPTION_MAX = 158;
 
 function metaDescription(project) {
   if (project.seoDescription) return project.seoDescription;
+  const comparison = twoBedroomComparison(project);
+  if (comparison) return comparison.meta;
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
   const lead = `${project.name}: ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} in ${project.district}, ${project.location}.`;
   // Each candidate is tried in order; the first that fits the remaining budget wins.
@@ -337,7 +341,59 @@ function hasSpecialFaq(project) {
   return Boolean(availabilityFaqJson(project) || layoutFaqJson(project) || searchIntentFaqJson(project));
 }
 
+// Compare like-for-like two-bedroom types. The presence of a layout says
+// nothing about availability. Drop the comparison if a later snapshot no
+// longer supports the pair or its relationship to the full residential mix.
+export function twoBedroomComparison(project, rows = eraFor(project)?.unitTypes) {
+  const vela = project.slug === 'vela-bay';
+  if ((!vela && project.slug !== 'hudson-place-residences') || project.status !== 'selling' || !rows?.length) return null;
+  const [smallType, largeType] = vela
+    ? ['2 BEDROOM', '2 BEDROOM PREMIUM']
+    : ['2 BEDROOM PREMIUM', '2 BEDROOM PREMIUM + STUDY'];
+  const pair = rows.filter(row => /^2 BEDROOM\b/i.test(row.type));
+  const small = pair.find(row => row.type === smallType);
+  const large = pair.find(row => row.type === largeType);
+  if (pair.length !== 2 || !small || !large || small.minArea !== small.maxArea) return null;
+  if (![small.minArea, large.minArea, large.maxArea, ...rows.map(row => row.units)]
+    .every(n => Number.isInteger(n) && n > 0)) return null;
+  if (large.minArea <= small.maxArea || large.maxArea < large.minArea
+    || rows.reduce((sum, row) => sum + row.units, 0) !== project.unitCount) return null;
+
+  const range = (min, max) => min === max ? nf.format(min) : `${nf.format(min)}–${nf.format(max)}`;
+  const from = nf.format(small.minArea);
+  const to = range(large.minArea, large.maxArea);
+  const extra = range(large.minArea - small.minArea, large.maxArea - small.minArea);
+  const total = nf.format(small.units + large.units);
+  const sizes = vela
+    ? `The two-bedroom is ${from} sq ft. The Premium is ${to} sq ft, an extra ${extra} sq ft.`
+    : `The two-bedroom Premium is ${from} sq ft. Premium + Study is ${to} sq ft, an extra ${extra} sq ft across the whole home.`;
+  return {
+    sizes,
+    meta: vela
+      ? `Compare Vela Bay’s ${from} sq ft two-bedroom and ${to} sq ft Premium homes at Bayshore. Tour the Premium show flat and check current availability.`
+      : `Compare Hudson Place Residences at Media Circle. See ${from} sq ft two-bedroom Premium and ${to} sq ft Premium + Study layouts and check availability.`,
+    question: `How many two-bedroom homes are there at ${project.name}?`,
+    answer: `ERA’s ${formatDate(eraSnapshot.fetchedAt)} layout list includes ${total} two-bedroom homes at ${project.name}. Of these, ${nf.format(small.units)} are ${from} sq ft and ${nf.format(large.units)} are ${to} sq ft. These totals include homes already sold.`,
+    guide: vela
+      ? 'In the Premium tour, look at the route from the second bedroom to the bathroom. Check it against the smaller floor plan before deciding what the extra space is worth to you.'
+      : 'The difference in total area does not tell you the dimensions of the study. Compare the floor plans with your desk width and chair clearance in mind. Check whether you can close the study off during calls.',
+    message: `Hi Joe, could you compare the ${from} and ${to} sq ft two-bedroom layouts at ${project.name}? Please send the floor plans and dated quotes for any available units on similar floors.`,
+  };
+}
+
+function layoutComparisonHtml(project) {
+  const comparison = twoBedroomComparison(project);
+  if (!comparison) return '';
+  const tour = project.slug === 'vela-bay' ? ' <a href="#virtual-tours">View the show flats</a>.' : '';
+  return `\n    <aside class="project-layout-comparison" aria-labelledby="two-bedroom-${esc(project.slug)}">
+      <h3 id="two-bedroom-${esc(project.slug)}" tabindex="-1">Comparing two-bedroom layouts</h3>
+      <p class="project-unitmix-note"><strong>${esc(comparison.sizes)}</strong> ${esc(comparison.guide)}${tour}</p>
+      <p class="project-unitmix-note"><a href="https://wa.me/6581881488?text=${encodeURIComponent(comparison.message)}" target="_blank" rel="noopener" data-cta-location="launch_layout_comparison" data-lead-type="project_enquiry">Ask Joe for both floor plans and dated quotes</a></p>
+    </aside>`;
+}
+
 export function projectFaqEntries(project) {
+  const comparison = twoBedroomComparison(project);
   const name = project.name;
   const checked = formatDate(project.verifiedAt);
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
@@ -374,6 +430,7 @@ export function projectFaqEntries(project) {
     [`How many units does ${name} have?`, `${name} has ${units} units. It is ${/^[aeiou]/i.test(PROPERTY_TYPES[project.propertyType]) ? 'an' : 'a'} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
     [`Is ${name} still available?`, status],
     [`What is the price of ${name}?`, price],
+    ...(comparison ? [[comparison.question, comparison.answer]] : []),
   ];
 }
 
@@ -611,7 +668,7 @@ function unitMixSection(project) {
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types, sizes and prices.</h2>
-    <p class="project-unitmix-note">Layouts as of ${esc(formatDate(eraSnapshot.fetchedAt))}.${countsMatch ? ' The counts include homes already sold.' : ''}${note}</p>
+    <p class="project-unitmix-note">Layouts as of ${esc(formatDate(eraSnapshot.fetchedAt))}.${countsMatch ? ' The counts include homes already sold.' : ''}${note}</p>${layoutComparisonHtml(project)}
     <div class="project-live-summary" data-live-summary hidden>
       <div class="project-live-stat"><span data-live-total="soldPercent">—</span><small>sold</small></div>
       <div class="project-live-stat"><span data-live-total="available">—</span><small>units left</small></div>
@@ -724,7 +781,8 @@ function heroCtas(project) {
   }
   const message = encodeURIComponent(`Hi Joe, please send me the latest price list and floor plans for ${project.name}.`);
   return `<div class="project-hero-ctas">
-  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for price list &amp; floor plans</a>
+  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for price list &amp; floor plans</a>${twoBedroomComparison(project) ? `
+  <a href="#two-bedroom-${esc(project.slug)}" class="project-hero-cta ghost">Compare two-bedroom layouts</a>` : ''}
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
 </div>`;
 }
@@ -1182,6 +1240,7 @@ export function applyDesignPilot(html, project) {
   const message = encodeURIComponent(`Hi Joe, please confirm current availability, prices and floor plans for ${project.name}.`);
   const top = project.factsReview?.expectedTop || (expectedTop(project) ? formatDate(expectedTop(project)).replace(/^\d+\s/, '') : 'To be confirmed');
   const checked = project.factsReview?.checkedAt || project.verifiedAt;
+  const comparison = twoBedroomComparison(project);
   const heroHtml = `<section class="project-hero project-pilot-hero"${mainAttrs} aria-labelledby="page-hero-title">
   <div class="project-pilot-heading">
     <p class="project-pilot-eyebrow">New launch · ${esc(PROPERTY_TYPES[project.propertyType])}</p>
@@ -1194,11 +1253,12 @@ export function applyDesignPilot(html, project) {
   </figure>
   <div class="project-pilot-intro">
     <p class="project-pilot-headline">${esc(pilot.headline).replace('. ', '.<br>')}</p>
-    <p class="project-pilot-summary">${esc(pilot.summary)}</p>
+    <p class="project-pilot-summary">${esc(comparison?.sizes || pilot.summary)}</p>
   </div>
   <div class="project-pilot-actions">
     <a class="project-pilot-primary" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta="project-pilot-availability">WhatsApp for availability</a>
-    <a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>
+    <a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>${comparison ? `
+    <a class="project-pilot-facts-link" href="#two-bedroom-${esc(project.slug)}">Compare two-bedroom layouts</a>` : ''}
   </div>
 </section>
 <section class="project-pilot-facts" aria-label="Project key facts">

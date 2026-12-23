@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection, titleFor } from '../scripts/generate-project-pages.mjs';
+import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection, titleFor, twoBedroomComparison } from '../scripts/generate-project-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'new-launches', 'projects.json'), 'utf8'));
@@ -20,6 +20,62 @@ const REFRESHED_SLUGS = [
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const pageFor = (project) => read(new URL(project.canonicalUrl).pathname.slice(1));
 const stripTags = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('two-bedroom comparisons come from the displayed mix, including sold homes', () => {
+  const { projects } = JSON.parse(read('new-launches/era-snapshot.json'));
+  for (const [slug, size, larger, extra, total] of [
+    ['vela-bay', 592, '678–689', '86–97', 197],
+    ['hudson-place-residences', 646, '689', '43', 183],
+  ]) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const rows = projects[slug].unitTypes;
+    const html = pageFor(project);
+    const comparison = twoBedroomComparison(project, [...rows].reverse());
+    assert.ok(comparison.sizes.includes('extra ' + extra + ' sq ft'));
+    assert.ok(comparison.answer.includes(total + ' two-bedroom homes'));
+    assert.ok(comparison.answer.includes('include homes already sold'));
+    assert.ok(comparison.meta.includes(size + ' sq ft') && comparison.meta.includes(larger + ' sq ft'));
+    assert.ok(comparison.meta.length <= 155);
+    assert.ok(html.includes('name="description" content="' + comparison.meta + '"'));
+    assert.ok(html.includes('href="#two-bedroom-' + slug + '"'));
+    assert.ok(html.includes('id="two-bedroom-' + slug + '" tabindex="-1"'));
+    assert.ok(html.includes('<strong>' + comparison.sizes + '</strong>'));
+    assert.ok(html.includes('<p>' + comparison.answer + '</p>'));
+    assert.ok(html.includes(encodeURIComponent(comparison.message)));
+    assert.match(html, /data-cta-location="launch_layout_comparison" data-lead-type="project_enquiry"/);
+    assert.equal(twoBedroomComparison({ ...project, status: 'sold-out' }), null);
+    assert.equal(twoBedroomComparison({ ...project, unitCount: project.unitCount + 1 }), null);
+    assert.equal(twoBedroomComparison(project, []), null);
+    for (const patch of [{ minArea: null }, { minArea: 0 }, { maxArea: 12 }, { units: -1 }, { type: 'UNKNOWN' }]) {
+      const invalid = rows.map(row => row.type === '2 BEDROOM PREMIUM' ? { ...row, ...patch } : row);
+      assert.equal(twoBedroomComparison(project, invalid), null);
+    }
+  }
+});
+
+// Match the public Matterport titles, checked 23 Dec 2026. The order of
+// embeds is different on each page and one tour per project shows no flat.
+test('virtual tour cards and accessible names match their actual Matterport walkthroughs', () => {
+  const expected = {
+    'vela-bay': { CeLmHxF5JES: '5-bedroom with private lift', MCaoaTnkgRG: '3-bedroom Premium', PYbosM4aDMF: '2-bedroom Premium', oGg26wKxdaL: 'Sales gallery' },
+    'river-modern': { DaMGCMZ5n1x: '4-bedroom', KFnqrMLiv2h: 'Scale model', sGrXhuvdtsr: '2-bedroom', zfvTQSCpJxU: '3-bedroom' },
+  };
+  for (const [slug, tours] of Object.entries(expected)) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const html = pageFor(project);
+    const cards = html.split('<div class="project-tour-card" role="listitem">').slice(1);
+    assert.equal(cards.length, 4);
+    assert.doesNotMatch(html, /every unit type|all 4 show unit types|Show Unit Tour \d/);
+    for (const [id, title] of Object.entries(tours)) {
+      const url = 'https://my.matterport.com/show/?m=' + id;
+      const card = cards.find(block => block.includes('src="' + url + '"'));
+      assert.ok(card?.includes('title="' + project.name + ' — ' + title), id);
+      assert.ok(card.includes('class="project-tour-card-title">' + title + '</div>'), id);
+      assert.ok(card.includes('href="' + url + '"'), id);
+      assert.ok(card.includes('aria-label="Fullscreen tour of ' + project.name + ' — ' + title), id);
+    }
+  }
+});
 
 test('only Vela Bay and Pinery opt into the design pilot', () => {
   for (const project of DATA.projects) {
