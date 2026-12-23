@@ -304,7 +304,7 @@ ${crumbsNav(breadcrumbName, esc)}
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>${h1}</h1>
   <p class="lede">${lede}</p>
-  <p class="src">${srcLine}</p>
+  <p class="src">${srcLine} Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
     <h2>What would <em>your</em> flat fetch?</h2>

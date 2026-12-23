@@ -233,7 +233,7 @@ ${siteHeaderHtml({ pagePath })}
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>${h1}</h1>
   <p class="lede">${lede}</p>
-  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: URA private residential caveats (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated.</p>
+  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
     <h2>Thinking of selling — or hunting in this district?</h2>

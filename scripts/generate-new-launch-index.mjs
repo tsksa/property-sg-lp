@@ -259,6 +259,8 @@ function itemListJson(projects, pageUrl, pageName) {
     name: pageName,
     url: pageUrl,
     inLanguage: 'en-SG',
+    dateModified: projects.map((project) => project.verifiedAt).sort().at(-1),
+    publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: projects.length,

@@ -487,7 +487,7 @@ def a4():
   <li>Check HDB's <a href="https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/" rel="noopener">non-citizen quota for your block</a> before choosing tenants.</li>
   <li>If you are weighing renting against selling, get a <a href="/valuation.html">valuation</a> and read <a href="selling-hdb-after-mop-singapore.html">selling after MOP</a>.</li>
 </ol>
-<p><a href="/rent-out/">List your flat for rent with me</a> or <a href="/#book">book a call</a> to compare renting with selling on your own flat. <a href="property-agent-commission-singapore.html">The commission guide</a> covers what a rental agent's fee should include.</p>
+<p><a href="/rent-out/">List your flat for rent with me</a> or <a href="/#book">book a call</a> to compare renting with selling on your own flat. <a href="property-agent-commission-singapore.html">The commission guide</a> covers what a rental agent's fee should include. Looking for a home to rent instead? See <a href="/rent/">how a tenant’s agent helps</a>.</p>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
 <p>Reviewed 31 Oct 2026. Official figures are from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026) and URA's <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a> (23 October 2026). Town medians are from HDB's <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">median rent by town and flat type</a>. Islandwide medians are my own analysis of HDB's <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" rel="noopener">renting out of flats</a> records, which count 8,808 approvals in the quarter against HDB's headline 9,381. Yields combine those rents with HDB's <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale prices</a>; all data.gov.sg data is under the Singapore Open Data Licence and was downloaded 31 October 2026. MOP supply is from HDB's 28 July 2026 release, and rental rules are from <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility" rel="noopener">HDB's eligibility page</a>.</p>
@@ -678,6 +678,11 @@ def existing_titles():
 
 EXISTING = existing_titles()
 
+def updated_html(a, pub):
+    """The visible update date must match dateModified in the page's schema."""
+    mod = a.get('modified', pub)
+    return '' if mod == pub else f'<span class="dot" aria-hidden="true">·</span><span>Updated <time datetime="{mod}">{human_date(mod)}</time></span>'
+
 def page(a):
     url = f"https://joetay.com/insights/{a['slug']}.html"
     pub = a.get('published', PUB)
@@ -740,7 +745,7 @@ def page(a):
 {TOPBAR}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">{esc(a['crumb'])}</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">{esc(a['cat'])}</span><span class="dot" aria-hidden="true">·</span><span>{a['mins']} min read</span><span class="dot" aria-hidden="true">·</span><time datetime="{pub}">{PUB_H if pub == PUB else human_date(pub)}</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">{esc(a['cat'])}</span><span class="dot" aria-hidden="true">·</span><span>{a['mins']} min read</span><span class="dot" aria-hidden="true">·</span><time datetime="{pub}">{PUB_H if pub == PUB else human_date(pub)}</time>{updated_html(a, pub)}</div>
 <h1 id="article-title">{esc(a['headline'])}</h1><p class="article-lede">{esc(a['lede'])}</p>
 {BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
