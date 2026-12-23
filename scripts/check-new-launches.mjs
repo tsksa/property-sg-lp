@@ -26,7 +26,7 @@ export const EXPECTED_2026_PROJECTS = [
   'The Serra Residences',
   'Dorset Gardens',
   'Wynwood Grand',
-  'Chencharu Close',
+  'Chencharu Central Residences',
   'Sembawang Road EC',
   'Upper Thomson Road',
   'Solano Grand',

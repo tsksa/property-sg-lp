@@ -354,7 +354,7 @@ export function projectFaqEntries(project) {
       ? `${name} is in ${project.district}, ${region} of Singapore. ${project.factsReview.locationNote}`
       : `${name} is at ${project.location} in ${project.district}, ${region} of Singapore.`],
     [`Who is the developer of ${name}?`, `${name} is developed by ${project.developer}.`],
-    [`How many units does ${name} have?`, `${name} has ${units} units. It is a ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
+    [`How many units does ${name} have?`, `${name} has ${units} units. It is ${/^[aeiou]/i.test(PROPERTY_TYPES[project.propertyType]) ? 'an' : 'a'} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
     [`Is ${name} still available?`, status],
     [`What is the price of ${name}?`, price],
   ];
@@ -558,7 +558,7 @@ function unitMixSection(project) {
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types and prices.</h2>
-    <p class="project-unitmix-note">The developer has not released the unit mix or price list yet. Prices appear here automatically once ERA publishes them after launch — or ask Joe to send them the day they are out.</p>
+    <p class="project-unitmix-note">${datesConfirmed(project) ? 'The full unit list and price list are not on this page yet. Any starting prices the developer has announced are listed further down.' : 'The developer has not released the unit mix or price list yet.'} Prices appear here automatically once ERA publishes them after launch — or ask Joe to send them the day they are out.</p>
   </div>
 </section>`;
   }
@@ -731,10 +731,14 @@ function factsheetSection(project) {
   const verificationNote = project.status === 'sold-out'
     ? 'Status and core facts are verified as dated above. This project is sold out; any later resale or subsale listing must be checked independently.'
     : isPreLaunch(project)
-      ? 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
+      ? datesConfirmed(project)
+        ? 'The launch dates come from the developer’s announcement. Check the full price list and unit list before booking.'
+        : 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
     : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
   const marketNote = isPreLaunch(project)
-    ? 'No price or sales inventory is shown before a verified developer release.'
+    ? datesConfirmed(project)
+      ? `${project.bookingDate ? `Booking starts on ${formatDate(project.bookingDate)}.` : `The preview starts on ${formatDate(project.previewDate)}. No booking date has been announced.`} Announced details are in the launch timeline below.`
+      : 'No price or sales inventory is shown before a verified developer release.'
     : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
   return `<section class="project-factsheet reveal" aria-labelledby="verified-facts-${esc(project.slug)}">
   <div class="project-factsheet-inner">
@@ -921,7 +925,7 @@ const comparisonPairs = [
   ['amberwood-at-holland', 'hudson-place-residences', 'What if you work around Media Circle?', 'Compare the door-to-door trip from Holland Link with a home on Media Circle. Check evening and weekend transport separately from the morning commute.'],
   ['dunearn-house', 'lucerne-grand', 'What does the same budget buy at Lakeside Drive and Dunearn Road?', 'Set one total price limit, then check which layouts fit your beds and dining table. A lower price per square foot can still mean a larger total bill.'],
   ['senja-close-ec', 'woodlands-drive-17-ec', 'Should you shortlist an EC at Senja Close or Woodlands Drive 17?', 'Check the journey to family support from both sites. For each project, ask for the expected key collection window before planning a sale.'],
-  ['chencharu-close', 'sembawang-road-ec', 'Are both District 27 projects the same type of home?', 'Sembawang Road is an executive condominium and Chencharu Close is a private condo. Check your EC eligibility before comparing floor plans.'],
+  ['chencharu-close', 'sembawang-road-ec', 'Are both District 27 projects the same type of home?', 'Sembawang Road is an executive condominium and Chencharu Central Residences is a private condo. Check your EC eligibility before comparing floor plans.'],
   ['thomson-reserve', 'tengah-garden-residences', 'How do you compare two large developments?', 'Use the site plans for Bright Hill Drive and Tengah Garden Avenue to trace the route from a specific block to the exit. Treat the sold-out Tengah layout as a reference only.'],
 ];
 
