@@ -91,7 +91,7 @@ test('Vela Bay links checked evidence and distinguishes the site from its develo
     'https://propertyportal.era.com.sg/new-launches/detail/52114373',
   ]) assert.ok(sources.includes(`href="${url}"`), `missing source ${url}`);
   assert.match(html, /Facts and source links checked 5 Oct 2026/);
-  assert.match(html, /As of 16 Sept 2026, Vela Bay is selling/);
+  assert.match(html, /Sales at Vela Bay had opened by 16 Sept 2026/);
   assert.match(html, /Developer address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
   assert.match(html, /"streetAddress": "1 & 3 Bayshore Walk"/);
   assert.match(html, /Bayshore Road is the site location used in the launch guide/);
@@ -188,7 +188,7 @@ test('market figures obey freshness fallbacks and each page links three active a
     const project = DATA.projects.find((candidate) => candidate.slug === slug);
     const html = pageFor(project);
     const hasFreshDynamic = [project.priceFrom, project.averagePsf, project.soldPercent].some((field) => field.value != null && field.asOf);
-    if (!hasFreshDynamic && project.status === 'selling') assert.match(html, /Selling now—check availability\./);
+    if (!hasFreshDynamic && project.status === 'selling') assert.match(html, /Sales have opened\. Check current availability\./);
     if (
       !hasFreshDynamic &&
       project.status === 'upcoming' &&
@@ -616,6 +616,48 @@ test('every launch page links its district and nearby town resale-price pages', 
   }
 });
 
+test('residential tables exclude shops and withhold layout counts that disagree with the developer', () => {
+  const { projects } = JSON.parse(read('new-launches/era-snapshot.json'));
+  for (const project of DATA.projects.filter(p => p.status === 'selling' && projects[p.slug]?.unitTypes.length)) {
+    const section = pageFor(project).match(/<section class="project-unitmix[\s\S]*?<\/section>/)[0];
+    assert.ok(section.includes('data-home-count="' + project.unitCount + '"'), project.slug);
+    assert.doesNotMatch(section, /data-unit-type="Shop[s]?"/i);
+    assert.doesNotMatch(pageFor(project), /\bthe the\b/i);
+    assert.match(section, /Current prices and remaining units are unconfirmed here/);
+    assert.match(section, /data-cta-location="launch_unit_mix" data-lead-type="project_enquiry"/);
+    assert.match(section, /eservice\.ura\.gov\.sg\/property-market-information\/pmiResidentialDeveloperSalesPrice/);
+    const counts = [...section.matchAll(/<tr data-unit-type="[^"]+"><th[^>]*>[^<]+<\/th><td>[^<]+<\/td><td>([\d,]+)<\/td>/g)]
+      .map(m => Number(m[1].replaceAll(',', '')));
+    const homes = projects[project.slug].unitTypes.filter(r => !/^shops?$/i.test(r.type));
+    if (homes.every(r => r.units > 0) && homes.reduce((sum, r) => sum + r.units, 0) === project.unitCount) {
+      assert.deepEqual(counts, homes.map(r => r.units), project.slug);
+      assert.match(section, /Total homes/);
+    } else {
+      assert.equal(counts.length, 0);
+      assert.doesNotMatch(section, /Total homes/);
+      assert.match(section, /layout counts in this snapshot differ/);
+    }
+  }
+});
+
+test('project totals and both catalogues separate residential and commercial units', () => {
+  for (const [slug, homes, note] of [
+    ['narra-residences', 540, /four shops separately/],
+    ['lentor-gardens-residences', 499, /three commercial units separately/],
+    ['w-residences-marina-view', 683, /IOI Properties/],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    assert.equal(project.unitCount, homes);
+    assert.match(pageFor(project), note);
+    for (const file of ['zh/new-launches/index.html', 'insights/new-condo-launches-2026-2027-calendar.html']) {
+      const row = read(file).split('href="/new-launches/' + slug + '.html">').find(s => s.startsWith(project.name.split(' - ')[0]));
+      assert.ok(row && row.split('</tr>')[0].includes('<td>' + homes + '</td>'), file + ' ' + slug);
+    }
+    const card = read('new-launches/index.html').split('data-catalog-item').find(s => s.includes('href="/new-launches/' + slug + '.html"'));
+    assert.ok(card?.includes('<dt>Units</dt><dd>' + homes + '</dd>'), slug);
+  }
+});
+
 test('live-price FAQs describe the table and its fallback without claiming no prices are published', () => {
   for (const slug of ['pinery-residences', 'vela-bay']) {
     const project = DATA.projects.find((candidate) => candidate.slug === slug);
@@ -624,8 +666,8 @@ test('live-price FAQs describe the table and its fallback without claiming no pr
     const availability = faqs.find(([question]) => question.startsWith('Is '))[1];
     assert.match(price, /unit-mix table/);
     assert.match(price, /only unit types with confirmed availability/);
-    assert.match(price, /If a price or availability cannot be confirmed/);
-    assert.match(availability, /Dated live availability loads/);
+    assert.match(price, /Ask for a dated quote/);
+    assert.match(availability, /A missing availability figure means the count is unconfirmed/);
     assert.doesNotMatch(price, /No verified price is published/);
     const html = pageFor(project);
     assert.match(html, /<small>available units from<\/small>/);

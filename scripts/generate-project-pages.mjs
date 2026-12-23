@@ -137,7 +137,7 @@ function marketCopy(project) {
   // Upcoming launches with a confirmed date or window should say so up front;
   // "Ask for latest price" answered a question nobody could yet ask.
   if (project.status === 'upcoming' && (project.previewDate || project.bookingDate || project.launchWindow)) return launchCopy(project);
-  if (project.status === 'selling') return 'Selling now—check availability.';
+  if (project.status === 'selling') return 'Sales have opened. Check current availability.';
   if (project.status === 'sold-out') return 'Sold out—ask for current alternatives.';
   return 'Ask for latest price';
 }
@@ -336,14 +336,14 @@ export function projectFaqEntries(project) {
       : `As of ${checked}, ${name} has not launched for sale. ${timing}. Preview and booking dates appear here only once the developer confirms them.`;
   } else {
     status = hasLiveTable
-      ? `As of ${checked}, ${name} is selling. Dated live availability loads in the unit-mix table when ERA's figures pass checks. If it cannot be confirmed, ask Joe for the current unit list.`
+      ? `Sales at ${name} had opened by ${checked}. The project has ${units} homes in total. To check what is left, ask Joe for the latest list by unit number, floor and asking price. A missing availability figure means the count is unconfirmed.`
       : `As of ${checked}, ${name} is selling. Balance-unit counts change week to week and are not published here unless verified, so ask Joe for the current unit list.`;
   }
   let price;
   if (project.status === 'sold-out') {
     price = `${name} is sold out, so there is no current developer pricing to show. Joe can compare alternatives that are selling nearby.`;
   } else if (hasLiveTable) {
-    price = `Indicative prices for ${name} load in the unit-mix table. The starting-price summary uses only unit types with confirmed availability. If a price or availability cannot be confirmed, ask Joe for the current price list; these figures are not a developer offer.`;
+    price = `Check ${/^the /i.test(name) ? '' : 'the '}${name} unit-mix table for sizes. When verified prices are available, the starting price covers only unit types with confirmed availability. Ask for a dated quote for the specific floor and stack before comparing prices.`;
   } else if (isFresh(project.priceFrom)) {
     price = `The verified entry price for ${name} is from ${formatMoney(project.priceFrom.value)} as of ${formatDate(project.priceFrom.asOf)}. Prices change with each developer release, so ask Joe for current pricing before comparing.`;
   } else {
@@ -562,17 +562,34 @@ function unitMixSection(project) {
   </div>
 </section>`;
   }
-  const rows = era.unitTypes.map((row) => {
+  // Residential supply and remaining inventory are different measures.
+  // A shop can appear in ERA's list, and a layout breakdown can disagree
+  // with the developer. Keep the sizes but omit unreconciled counts.
+  const homes = era.unitTypes.filter(row => !/^shops?$/i.test(row.type));
+  const total = homes.reduce((sum, row) => sum + row.units, 0);
+  const countsMatch = homes.every(row => Number.isInteger(row.units) && row.units > 0) && total === project.unitCount;
+  const sourceLink = (key, label) => `<a href="${esc(sourcesById.get(key).url)}" rel="noopener">${label}</a>`;
+  let note = '';
+  if (!countsMatch) {
+    const publisher = project.slug === 'w-residences-marina-view'
+      ? ' published by ' + sourceLink('ioi-marina-view-homes', 'IOI Properties') : '';
+    note = ` The layout counts in this snapshot differ from the project total of ${nf.format(project.unitCount)} homes${publisher}, so the counts are omitted.`;
+  } else if (project.slug === 'narra-residences') {
+    note = ' ' + sourceLink('heeton-narra-residences', 'Heeton’s annual report (PDF)') + ' lists four shops separately from these homes.';
+  } else if (project.slug === 'lentor-gardens-residences') {
+    note = ' ' + sourceLink('business-times-lentor-gardens', 'Kingsford’s launch figures') + ' list three commercial units separately from these homes.';
+  }
+  const rows = homes.map((row) => {
     const size = row.minArea && row.maxArea && row.minArea !== row.maxArea
       ? `${nf.format(row.minArea)}–${nf.format(row.maxArea)}`
       : row.minArea ? nf.format(row.minArea) : '—';
-    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td><td>${row.units ? nf.format(row.units) : '—'}</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>`;
+    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td>${countsMatch ? `<td>${nf.format(row.units)}</td>` : ''}<td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>`;
   }).join('\n');
-  const totalUnits = era.unitTypes.reduce((sum, row) => sum + (row.units || 0), 0);
-  return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}" data-project-live data-slug="${esc(project.slug)}">
+  return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}" data-project-live data-slug="${esc(project.slug)}" data-home-count="${project.unitCount}">
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types, sizes and prices.</h2>
+    <p class="project-unitmix-note">Layouts as of ${esc(formatDate(eraSnapshot.fetchedAt))}.${countsMatch ? ' The counts include homes already sold.' : ''}${note}</p>
     <div class="project-live-summary" data-live-summary hidden>
       <div class="project-live-stat"><span data-live-total="soldPercent">—</span><small>sold</small></div>
       <div class="project-live-stat"><span data-live-total="available">—</span><small>units left</small></div>
@@ -582,14 +599,15 @@ function unitMixSection(project) {
     </div>
     <div class="project-unitmix-table-wrap" tabindex="0" role="region" aria-label="${esc(project.name)} unit mix table">
       <table class="project-unitmix-table">
-        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th><th scope="col">Units</th><th scope="col">From</th><th scope="col">PSF</th><th scope="col">Available</th></tr></thead>
+        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th>${countsMatch ? '<th scope="col">Homes</th>' : ''}<th scope="col" data-live>From</th><th scope="col" data-live>PSF</th><th scope="col" data-live>Available</th></tr></thead>
         <tbody>
 ${rows}
         </tbody>
-        <tfoot><tr><th scope="row">Total</th><td></td><td>${totalUnits ? nf.format(totalUnits) : '—'}</td><td colspan="3"></td></tr></tfoot>
+${countsMatch ? `        <tfoot><tr><th scope="row">Total homes</th><td></td><td>${nf.format(total)}</td><td colspan="3"></td></tr></tfoot>` : ''}
       </table>
     </div>
-    <p class="project-unitmix-note" data-live-status>Unit types and sizes as listed on ${esc(formatDate(eraSnapshot.fetchedAt))}. Live prices and availability load from <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA's project listing</a>; if they do not appear, <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener">ask Joe for today's price list</a>.</p>
+    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA’s ${esc(project.name)} listing</a> or <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
+    <p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>. Check the reporting month before comparing those figures with an offer today.</p>
     <p class="project-unitmix-disclaimer">Indicative starting prices per unit type, not an offer. Prices, availability and the unit list change daily and are confirmed only by the developer's official price list and booking.</p>
   </div>
 </section>`;
@@ -739,7 +757,9 @@ function factsheetSection(project) {
     ? datesConfirmed(project)
       ? `${project.bookingDate ? `Booking starts on ${formatDate(project.bookingDate)}.` : `The preview starts on ${formatDate(project.previewDate)}. No booking date has been announced.`} Announced details are in the launch timeline below.`
       : 'No price or sales inventory is shown before a verified developer release.'
-    : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
+    : project.status === 'selling' && eraFor(project)?.unitTypes?.length
+      ? 'Ask for the latest developer price list and confirm the unit number before booking.'
+      : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
   return `<section class="project-factsheet reveal" aria-labelledby="verified-facts-${esc(project.slug)}">
   <div class="project-factsheet-inner">
     <div class="project-factsheet-head"><div class="project-factsheet-head-left"><div class="project-eyebrow">Dataset-backed facts</div><h2 id="verified-facts-${esc(project.slug)}" class="project-section-title">${esc(project.name)} at a glance.</h2></div></div>
@@ -858,7 +878,7 @@ export function takeSection(project) {
   const copy = content[project.slug];
   if (!copy) {
     const statusCopy = project.status !== 'upcoming'
-      ? 'Current developer evidence confirms that sales inventory remains. Exact units and prices can change, so confirm them directly before making a decision.'
+      ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
       : datesConfirmed(project)
         ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
         : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
@@ -883,7 +903,9 @@ export function takeSection(project) {
     : 'Before choosing, compare three things: the live unit list, the total entry quantum and the most credible active alternatives. I would only shortlist the project when those checks support the buyer’s own timeline and exit plan—not because a launch headline creates urgency.';
   const marketContext = preLaunch
     ? `The current verified launch line is: ${market}. This is a timing statement, not a price or availability claim; final stacks, floors and layouts have not been released.`
-    : `The current verified market line is: ${market} Those figures are a dated snapshot, not a promise of today’s unit availability, and the exact stack, floor and layout still determine whether the price is sensible.`;
+    : project.status === 'selling' && ![project.priceFrom, project.averagePsf, project.soldPercent].some(isFresh)
+      ? `Sales had opened by ${formatDate(project.verifiedAt)}. Ask for a dated price list and check the specific stack, floor and layout. The original home count includes units that may already have sold.`
+      : `The current verified market line is: ${market} Those figures are a dated snapshot, not a promise of today’s unit availability, and the exact stack, floor and layout still determine whether the price is sensible.`;
   return `<section class="project-take reveal" aria-labelledby="joe-take-${esc(project.slug)}" data-approval="approved" data-approved-at="2026-08-02">
   <div class="project-take-inner">
     <div class="project-take-quote" aria-hidden="true">&ldquo;</div>
@@ -1288,7 +1310,6 @@ export function refreshExistingPage(html, project) {
   if (project.slug === 'dunearn-house') {
     html = html.replaceAll('D10', 'D11').replaceAll('Freehold', '99-year leasehold').replaceAll('freehold', '99-year leasehold');
   }
-  if (project.slug === 'narra-residences') html = html.replaceAll('544', '540');
   if (project.slug === 'vela-bay') {
     html = html
       .replace(/<p class="pf-micro">[\s\S]*?<\/p>/, '<p class="pf-micro">Free · No obligation · Typically within 1 hour during 9am–9pm.</p>')

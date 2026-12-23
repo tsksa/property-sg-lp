@@ -574,7 +574,7 @@ def a5():
 <div class="callout"><strong>Hougang Central Residences launch date</strong><p>UOL guides the launch for the second half of 2027, so it is expected by the fourth quarter of 2027. No preview or booking date has been announced. The <a href="/new-launches/hougang-central-residences.html">Hougang Central Residences page</a> tracks every verified step towards launch, and you can register there for the first official release.</p></div>
 
 <h2 id="already-launched-selling-and-sold-out">Already launched: selling and sold out</h2>
-<p>These projects have launched, most of them in 2026. Two are sold out. Project pages show live units left and prices where the public listing data adds up.</p>
+<p>These projects have launched, most of them in 2026. Two are sold out. The counts below cover homes, including those already sold. Lentor Gardens has 499 homes and three separate commercial units. Check a current developer price list for available stacks and prices.</p>
 <div class="table-scroll" style="overflow-x:auto">
 <table aria-label="New condo and EC projects already launched, selling or sold out">
   {head}

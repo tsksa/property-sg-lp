@@ -685,9 +685,15 @@ body.nl-modal-open{overflow:hidden}
 /* The summary cards and price columns only mean something once live figures load;
    before that (unlaunched, or ERA unreachable) they would read as a row of dashes. */
 .project-live-summary[hidden]{display:none}
-.project-unitmix:not(.is-live) .project-unitmix-table td[data-live],
-.project-unitmix:not(.is-live) .project-unitmix-table thead th:nth-child(n+4),
+.project-unitmix:not(.is-live) .project-unitmix-table [data-live],
 .project-unitmix:not(.is-live) .project-unitmix-table tfoot td[colspan]{display:none}
+.project-unitmix:not(.is-live) .project-unitmix-table{min-width:0}
+.project-unitmix:not(.is-live) .project-unitmix-table tbody th{white-space:normal;overflow-wrap:anywhere}
+.project-unitmix h2[id]{scroll-margin-top:96px}
+@media(max-width:480px){
+  .project-unitmix:not(.is-live) .project-unitmix-table :is(th,td){padding:10px 6px;font-size:.8rem;letter-spacing:normal}
+  .project-unitmix:not(.is-live) .project-unitmix-table thead th{font-size:.72rem}
+}
 
 /* ── Photo gallery (JOE-388): reuses .project-gallery-* grid styles above ── */
 .project-gallery-note{margin:14px 0 0;font-size:.8rem;color:#555;line-height:1.55}
