@@ -82,7 +82,7 @@ def a1():
         rows.append(f"    <tr><th scope=\"row\">{town_link(town)}</th>{cell('3 ROOM')}{cell('4 ROOM')}{cell('5 ROOM')}<td>{rec['all']['m1']}</td><td>{rec['all']['n']}</td></tr>")
     town_table = '\n'.join(rows)
     body = f'''
-<div class="callout"><strong>The short version</strong><p>HDB recorded <strong>7,645 resale transactions</strong> in 3Q 2026, up 19.5% from the previous quarter. Its Resale Price Index fell 0.1%. In the public records, the median 4-room price was <strong>$628,000</strong>. <a href="#3q-2026-resale-prices-by-town">Find a town</a> or <a href="#resale-budgets-by-town">compare budgets and remaining leases</a>.</p></div>
+<div class="callout"><strong>The short version</strong><p>HDB recorded 7,645 resale transactions in 3Q 2026, up 19.5% from the previous quarter. Its Resale Price Index fell 0.1%. <a href="#3q-2026-resale-prices-by-town">Find a town</a> or <a href="#resale-budgets-by-town">compare budgets and remaining leases</a>.</p></div>
 
 <h2 id="what-hdb-reported-for-3q-2026">What HDB reported for 3Q 2026</h2>
 <p>HDB published its final third-quarter figures on 23 October 2026. Its flash estimate on 1 October had pointed to a 0.2% fall; the final figure was a little better.</p>
@@ -134,15 +134,15 @@ def a1():
 </div>
 <p>The lowest 4-room medians in these records were in {town_link('JURONG WEST')} ($538,000), {town_link('JURONG EAST')} ($540,944) and {town_link('WOODLANDS')} ($545,000). The highest were in {town_link('QUEENSTOWN')} ($1,065,000) and {town_link('TOA PAYOH')} ($1,023,500), both above $1 million, then {town_link('BUKIT MERAH')} ($934,000). {town_link('TAMPINES')} had the most resale deals of any town, 651. <a href="cheapest-4-room-5-room-hdb-resale-flats.html">The cheapest 4-room and 5-room towns guide</a> ranks every town over six months and separates cheap flats from short leases.</p>
 
-<h2 id="resale-budgets-by-town">What could you buy in Jurong West or Queenstown in 3Q 2026?</h2>
-<p>In Jurong West, 53 of 78 3-room flats sold for $400,000 or less. Five of those 53 had at least 60 years left on the lease. In Queenstown, all 55 of the 3-room flats that sold for $500,000 or less had under 60 years left.</p>
-<table aria-label="Jurong West and Queenstown resale flats within budget in July to September 2026">
-  <thead><tr><th scope="col">Town and flat type</th><th scope="col">Budget</th><th scope="col">At or below budget</th><th scope="col">Of those, at least 60 years left</th></tr></thead>
+<h2 id="resale-budgets-by-town">What could you buy in Jurong West or Queenstown?</h2>
+<p>From July to September 2026, 53 of 78 Jurong West 3-room flats sold for $400,000 or less. Five of those 53 had at least 60 years left on the lease. In Queenstown, all 55 of the 3-room flats that sold for $500,000 or less had under 60 years left.</p>
+<table class="resale-compare" aria-label="Jurong West and Queenstown resale flats within budget in July to September 2026">
+  <thead><tr><th scope="col">Flat and budget</th><th scope="col">Within budget</th><th scope="col">Of those, 60+ years left</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#3-room">Jurong West 3-room</a></th><td>$400,000</td><td>53 of 78</td><td>5 of 53</td></tr>
-    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#5-room">Jurong West 5-room</a></th><td>$600,000</td><td>37 of 113</td><td>33 of 37</td></tr>
-    <tr><th scope="row"><a href="/hdb-prices/queenstown/#3-room">Queenstown 3-room</a></th><td>$500,000</td><td>55 of 105</td><td>0 of 55</td></tr>
-    <tr><th scope="row"><a href="/hdb-prices/queenstown/#4-room">Queenstown 4-room</a></th><td>$1,000,000</td><td>33 of 95</td><td>26 of 33</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#3-room">Jurong West 3-room</a><br>$400,000</th><td>53 of 78</td><td>5 of 53</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#5-room">Jurong West 5-room</a><br>$600,000</th><td>37 of 113</td><td>33 of 37</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/queenstown/#3-room">Queenstown 3-room</a><br>$500,000</th><td>55 of 105</td><td>0 of 55</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/queenstown/#4-room">Queenstown 4-room</a><br>$1,000,000</th><td>33 of 95</td><td>26 of 33</td></tr>
   </tbody>
 </table>
 <p>These are registered prices and remaining leases at the time of sale. The 60-year cutoff is an example for comparing the flats. Select a town and flat type to compare the same budget over 12 months, or <a href="/buy/#resale-listings">check a current asking price against recent sales</a>.</p>
@@ -165,12 +165,15 @@ def a1():
 <p>596 flats sold for $1 million or more between July and September, a record, up from 490 in the second quarter and 480 a year earlier. The count comes from the transaction records. Most were 4-room (241) and 5-room (202) flats, plus 146 executive flats, and 23 of the 26 towns had at least one. Toa Payoh (93), Queenstown (86) and Bukit Merah (56) led. The highest price was $1,720,000 for a 5-room flat on the 19th to 21st floors of Block 1C Cantonment Road, sold in September.</p>
 
 <h2 id="october-early-read">What did HDB flats sell for in October and November 2026?</h2>
-<p>The median 4-room resale price was <strong>$625,000 in November</strong>, down from $629,444 in October. The 5-room median moved from $760,000 to $750,000. October and November were the first two complete months after the quarter when the records were checked on 23 December.</p>
-<table aria-label="HDB resale prices and counts from public records in October and November 2026">
-  <thead><tr><th scope="col">Month</th><th scope="col">All sales</th><th scope="col">3-room median</th><th scope="col">4-room median</th><th scope="col">5-room median</th><th scope="col">$1m or more</th></tr></thead>
+<p>The median 4-room resale price was <strong>$625,000 in November</strong>, down from $629,444 in October. The 5-room median moved from $760,000 to $750,000. The 23 December download covered two complete months after the quarter.</p>
+<table class="resale-compare" aria-label="HDB resale prices and counts from public records in October and November 2026">
+  <thead><tr><th scope="col">Measure</th><th scope="col">Oct 2026</th><th scope="col">Nov 2026</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Oct 2026</th><td>2,167</td><td>$430,000</td><td>$629,444</td><td>$760,000</td><td>238</td></tr>
-    <tr><th scope="row">Nov 2026</th><td>2,105</td><td>$440,000</td><td>$625,000</td><td>$750,000</td><td>203</td></tr>
+    <tr><th scope="row">All sales</th><td>2,167</td><td>2,105</td></tr>
+    <tr><th scope="row">3-room median</th><td>$430,000</td><td>$440,000</td></tr>
+    <tr><th scope="row">4-room median</th><td>$629,444</td><td>$625,000</td></tr>
+    <tr><th scope="row">5-room median</th><td>$760,000</td><td>$750,000</td></tr>
+    <tr><th scope="row">Sales at $1m or more</th><td>238</td><td>203</td></tr>
   </tbody>
 </table>
 <p>For a longer comparison, see <a href="/hdb-prices/#resale-budgets">sales by budget and lease</a> or <a href="/hdb-prices/#near-mrt">resale prices near MRT stations</a>.</p>

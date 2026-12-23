@@ -47,17 +47,17 @@ test('3Q public records reconcile across towns, flat types and remaining leases'
 test('3Q examples count flats with enough lease within the stated price limit', () => {
   const html = read(Q3);
   const budgets = readTable(html, 3);
-  assert.match(budgets.heads[3], /at least 60 years/);
+  assert.match(budgets.heads[2], /60\+ years left/);
   assert.deepEqual(budgets.rows, [
-    ['Jurong West 3-room', '$400,000', '53 of 78', '5 of 53'],
-    ['Jurong West 5-room', '$600,000', '37 of 113', '33 of 37'],
-    ['Queenstown 3-room', '$500,000', '55 of 105', '0 of 55'],
-    ['Queenstown 4-room', '$1,000,000', '33 of 95', '26 of 33'],
+    ['Jurong West 3-room $400,000', '53 of 78', '5 of 53'],
+    ['Jurong West 5-room $600,000', '37 of 113', '33 of 37'],
+    ['Queenstown 3-room $500,000', '55 of 105', '0 of 55'],
+    ['Queenstown 4-room $1,000,000', '33 of 95', '26 of 33'],
   ]);
   for (const [label] of budgets.rows) {
-    const [, town, type] = label.match(/^(.+) (\d-room)$/);
+    const [, town, type] = label.match(/^(.+) (\d-room) \$/);
     const path = `/hdb-prices/${town.toLowerCase().replaceAll(' ', '-')}/`;
-    assert.ok(html.includes(`href="${path}#${type}">${label}</a>`));
+    assert.ok(html.includes(`href="${path}#${type}">${town} ${type}</a>`));
     const target = fs.readFileSync(new URL(`..${path}index.html`, import.meta.url), 'utf8');
     assert.ok(target.includes(`id="${type}"`));
   }
@@ -66,9 +66,14 @@ test('3Q examples count flats with enough lease within the stated price limit', 
 test('the October link still works and the monthly table stops at November', () => {
   const html = read(Q3);
   assert.ok(html.includes('id="october-early-read"'));
-  assert.deepEqual(readTable(html, 5).rows, [
-    ['Oct 2026', '2,167', '$430,000', '$629,444', '$760,000', '238'],
-    ['Nov 2026', '2,105', '$440,000', '$625,000', '$750,000', '203'],
+  const monthly = readTable(html, 5);
+  assert.deepEqual(monthly.heads, ['Measure', 'Oct 2026', 'Nov 2026']);
+  assert.deepEqual(monthly.rows, [
+    ['All sales', '2,167', '2,105'],
+    ['3-room median', '$430,000', '$440,000'],
+    ['4-room median', '$629,444', '$625,000'],
+    ['5-room median', '$760,000', '$750,000'],
+    ['Sales at $1m or more', '238', '203'],
   ]);
 });
 
