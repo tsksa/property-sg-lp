@@ -75,6 +75,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .article-meta-top .dot{color:#ccc}
 .article h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:600;color:var(--navy);letter-spacing:-0.8px;line-height:1.15;margin-bottom:20px}
 .article-lede{font-size:1.16rem;color:#333;line-height:1.55;margin-bottom:28px;font-family:'Fraunces',Georgia,serif;font-weight:400}
+.article-lede a{text-decoration:underline;text-underline-offset:.15em}
 .article-byline{display:flex;align-items:center;gap:12px;font-size:0.88rem;color:#666}
 .article-byline img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .article-byline strong{color:var(--navy);font-weight:600}

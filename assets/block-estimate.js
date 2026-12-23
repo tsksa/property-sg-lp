@@ -13,7 +13,7 @@
 // ever parsed as HTML.
 
 import {
-  normalisePostal, flatTypesByVolume, summarise, validSalesRecords, netProceeds, basisLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
@@ -86,37 +86,92 @@ function salesTable(records, label, hintId) {
       el('table', { class: 'jte-table' }, el('caption', { class: 'jte-sr', text: label }), el('thead', {}, head), el('tbody', {}, rows))));
 }
 
-function proceedsPanel(defaultPrice, idPrefix) {
-  const field = (id, label, value, help, attrs = {}) => el('div', { class: 'jte-field' },
-    el('label', { for: `${idPrefix}-${id}`, text: label }),
-    el('input', { id: `${idPrefix}-${id}`, class: 'jte-input', type: 'number', inputmode: 'numeric', min: '0', step: attrs.step || '1000', value: String(value), 'aria-describedby': help ? `${idPrefix}-${id}-help` : null }),
-    help ? el('p', { class: 'jte-help', id: `${idPrefix}-${id}-help`, text: help }) : null);
-  const out = el('output', { class: 'jte-proceeds-out', for: ['price', 'loan', 'cpf', 'rate'].map((k) => `${idPrefix}-${k}`).join(' ') });
+function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
+  const id = key => `${idPrefix}-${key}`;
+  const fields = {};
+  const field = (key, label, value, help) => {
+    const input = el('input', { id: id(key), class: 'jte-input', type: 'text',
+      inputmode: key === 'rate' ? 'decimal' : 'numeric', autocomplete: 'off',
+      value: value.toLocaleString('en-SG'), 'aria-describedby': id(key + '-help') });
+    fields[key] = input;
+    return el('div', { class: 'jte-field' },
+      el('label', { for: input.id, text: label }), input,
+      el('p', { class: 'jte-help', id: id(key + '-help'), text: help }));
+  };
+  const flat = example ? el('select', { class: 'jte-input', id: id('type') },
+    el('option', { value: '4 ROOM', text: '3-room or larger' }),
+    el('option', { value: '2 ROOM', text: '1- or 2-room' })) : null;
+  const gst = el('input', { type: 'checkbox', checked: true, id: id('gst') });
+  const out = el('output', { class: 'jte-proceeds-out', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const breakdown = el('p', { class: 'jte-help' });
-  const panel = el('div', { class: 'jte-proceeds', role: 'group', 'aria-label': 'What you would walk away with' },
-    el('h4', { text: 'What would I walk away with?' }),
+  const note = el('p', { class: 'jte-help', id: id('note') });
+  const panel = el('div', { class: 'jte-proceeds', role: 'group', 'aria-label': 'Estimated HDB sale proceeds' },
+    !example && el('h4', { text: 'What would I walk away with?' }),
     el('div', { class: 'jte-fields' },
-      field('price', 'Sale price', defaultPrice, 'Starts at the middle of the range above.'),
-      field('loan', 'Outstanding home loan', 0, 'HDB or bank loan still owed.'),
-      field('cpf', 'CPF refund', 0, 'CPF used for the flat plus accrued interest. Your CPF statement shows it.'),
-      field('rate', 'Agent commission %', PROCEEDS_DEFAULTS.commissionRate, 'Plus 9% GST.', { step: '0.1' })),
-    el('p', { class: 'jte-proceeds-label', text: 'Estimated cash to your bank' }), out, breakdown,
-    el('p', { class: 'jte-help' }, 'Includes about $2,500 legal fees and the $80 HDB fee. Rough figures only: see ',
-      el('a', { href: '/insights/selling-hdb-after-mop-singapore.html', text: 'how net proceeds work' }), '.'));
-  const inputs = ['price', 'loan', 'cpf', 'rate'].map((k) => panel.querySelector(`#${idPrefix}-${k}`));
+      field('price', 'Sale price (S$)', defaultPrice, 'Include the full deposit in this price.'),
+      field('loan', 'Loan to repay (S$)', example ? 150000 : 0, 'Use the amount due at completion.'),
+      field('cpf', 'CPF refund (S$)', example ? 200000 : 0, 'Include accrued interest for all owners.'),
+      field('rate', 'Agent commission (%)', PROCEEDS_DEFAULTS.commissionRate, 'Use the agreed rate before GST. Enter 0 if none.'),
+      field('legal', 'Legal fees (S$)', PROCEEDS_DEFAULTS.legalFees, 'Replace the example with your quote.'),
+      field('deposit', 'Deposit received (S$)', example ? 5000 : 0, 'Option and exercise fees, up to $5,000.'),
+      flat && el('div', { class: 'jte-field' }, el('label', { for: flat.id, text: 'HDB flat type' }), flat)),
+    el('label', { class: 'jte-gst', for: gst.id }, gst, 'Add 9% GST to the commission'),
+    el('p', { class: 'jte-proceeds-label', id: id('label'), text: 'Estimated net cash including deposit' }),
+    out, note, breakdown,
+    el('p', { class: 'jte-help' }, 'Budget only. Excludes levies, loan penalties, subsidy recovery and other outstanding charges. ',
+      el('a', { href: example ? '#worked-sale-proceeds' : '/insights/selling-hdb-after-mop-singapore.html#worked-sale-proceeds',
+        text: 'See the worked example and CPF rules' }), '.'));
+  const inputs = [...Object.values(fields), gst, ...(flat ? [flat] : [])];
+  out.setAttribute('for', inputs.map(input => input.id).join(' '));
+  out.setAttribute('aria-labelledby', id('label'));
+  out.setAttribute('aria-describedby', note.id);
   const update = () => {
-    const [salePrice, outstandingLoan, cpfRefund, commissionRate] = inputs.map((i) => Number(i.value) || 0);
+    const amounts = {};
+    for (const [key, input] of Object.entries(fields)) {
+      const n = proceedsInput(input.value, key === 'rate');
+      amounts[key] = n;
+      const bad = !Number.isFinite(n) || (key === 'price' && !n) ||
+        (key === 'deposit' && (n > 5000 || n > amounts.price));
+      input.setAttribute('aria-invalid', String(bad));
+    }
+    const { price, loan, cpf, rate, legal, deposit } = amounts;
     try {
-      const r = netProceeds({ salePrice, outstandingLoan, cpfRefund, commissionRate });
-      out.textContent = money(r.cash);
-      out.classList.toggle('is-negative', r.cash < 0);
-      breakdown.textContent = `Commission with GST ${money(r.commission)} · total deductions ${money(r.deductions)}.${r.cash < 0 ? ' The sale would not cover the loan and CPF refund; talk to Joe before listing.' : ''}`;
+      const r = saleBudget({ salePrice: price, outstandingLoan: loan, cpfRefund: cpf, commissionRate: rate,
+        gstRate: gst.checked ? PROCEEDS_DEFAULTS.gstRate : 0, legalFees: legal, deposit, flatType: flat?.value || flatType });
+      out.classList.toggle('is-negative', !!r.review || r.cash < 0);
+      breakdown.textContent = `Commission${gst.checked ? ' with GST' : ''} ${money(r.commission)} · legal fees ${money(legal)} · HDB application fee ${money(r.hdbFee)}.`;
+      if (r.review === 'loan') {
+        out.textContent = 'Check the loan balance';
+        note.textContent = 'The sale price is below the loan repayment. Confirm the amount needed with your lender before relying on an estimate.';
+      } else if (r.review === 'cpf') {
+        out.textContent = 'Check the CPF refund';
+        note.textContent = 'The full CPF refund exceeds what is left after the loan. The refund depends on market value. Check with CPF and HDB before spending the deposit. Selling costs still apply.';
+      } else if (r.cash < 0) {
+        out.textContent = `${money(-r.cash)} short of selling costs`;
+        note.textContent = 'The sale covers the loan and CPF refund, but leaves too little for all the fees. The deposit is already part of the price.';
+      } else {
+        out.textContent = money(r.cash);
+        note.textContent = !deposit
+          ? 'This includes the full sale price less the amounts above. Enter any deposit already received to see what remains.'
+          : r.balance < 0
+          ? `The deposit already received exceeds this net amount by ${money(-r.balance)}. Allow for bills still to pay.`
+          : `After the ${money(deposit)} already received, ${money(r.balance)} remains in the budget. Your actual bank credit depends on when you pay the fees.`;
+      }
     } catch {
-      out.textContent = '—';
-      breakdown.textContent = 'Enter amounts of zero or more, and a commission rate of 10% or less.';
+      out.classList.remove('is-negative');
+      out.textContent = 'Check your figures';
+      note.textContent = 'Enter whole dollars and a positive price. Use 0 for no deduction. Commission must be 0–10% and the deposit cannot exceed $5,000 or the price.';
+      breakdown.textContent = '';
     }
   };
-  inputs.forEach((i) => i.addEventListener('input', update));
+  inputs.forEach(input => input.addEventListener('input', update));
+  for (const [key, input] of Object.entries(fields)) {
+    if (key === 'rate') continue;
+    input.addEventListener('blur', () => {
+      const n = proceedsInput(input.value);
+      if (Number.isFinite(n)) input.value = n.toLocaleString('en-SG');
+    });
+  }
   update();
   return panel;
 }
@@ -175,7 +230,7 @@ function renderResult(root, state) {
       const open = proceedsBtn.getAttribute('aria-expanded') !== 'true';
       proceedsBtn.setAttribute('aria-expanded', String(open));
       if (open && !panel) {
-        panel = proceedsPanel(s.range ? s.range.median : Number(s.latest?.resale_price) || 0, idPrefix);
+        panel = proceedsPanel(s.range ? s.range.median : Number(s.latest?.resale_price) || 0, idPrefix, flatType);
         panel.id = `${idPrefix}-panel`;
         proceedsBtn.after(panel);
         track('estimate_cta', { cta: 'proceeds', flat_type: flatType });
@@ -315,3 +370,7 @@ function mount(root) {
 }
 
 document.querySelectorAll('[data-jt-estimate]').forEach(mount);
+
+document.querySelectorAll('[data-jt-sale-budget]').forEach(root => {
+  root.append(proceedsPanel(600000, root.id, null, true));
+});

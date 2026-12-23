@@ -62,11 +62,17 @@ html.jt-theme-dark .jte-type[aria-pressed="true"]{background:#f8fafc;color:#0b1e
 .jte-proceeds{flex-basis:100%;display:flex;flex-direction:column;gap:10px;background:var(--jte-soft);border-radius:12px;padding:14px}
 .jte-proceeds[hidden]{display:none}
 .jte-proceeds h4{margin:0;font-size:.95rem;color:var(--jte-ink)}
+.jte-proceeds .jte-help{margin:0}
+.jte-gst{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.87rem;color:var(--jte-ink);cursor:pointer}
+.jte-gst input{flex:none;width:20px;height:20px;accent-color:var(--jte-accent)}
+.jte-gst input:focus-visible{outline:2px solid var(--jte-accent);outline-offset:2px}
+.jte-proceeds select.jte-input{padding-inline:8px}
+.jte-proceeds [aria-invalid="true"]{outline:1px solid var(--jte-error)}
 .jte-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
 .jte-field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .jte-field label{font-size:.78rem;font-weight:700;color:var(--jte-ink)}
 .jte-field .jte-input{min-height:44px;flex:none;width:100%}
-.jte-proceeds-label{margin:4px 0 0;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--jte-muted)}
+.jte-proceeds .jte-proceeds-label{margin:4px 0 0;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--jte-muted)}
 .jte-proceeds-out{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;color:var(--jte-ink);font-variant-numeric:tabular-nums}
 .jte-proceeds-out.is-negative{color:var(--jte-error)}
 .jte-foot{margin:0;font-size:.82rem;color:var(--jte-muted)}

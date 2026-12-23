@@ -294,6 +294,65 @@ test('net proceeds use the site guide defaults and reject bad input', () => {
   assert.throws(() => netProceeds({ salePrice: 1, commissionRate: 50 }), RangeError);
 });
 
+test('the HDB seller application fee follows the selected flat and editable selling costs', () => {
+  const sale = { salePrice: 350000, commissionRate: 0.7, deposit: 5000, legalFees: 0 };
+  const larger = core.saleBudget({ ...sale, flatType: '3 ROOM' });
+  assert.equal(larger.commission, 2671, 'round $2,670.50 up to the nearest dollar');
+  assert.equal(larger.hdbFee, 80);
+  assert.equal(larger.cash, 350000 - 2671 - 80);
+  for (const flatType of ['1 ROOM', '2 ROOM', '2-room']) {
+    const smaller = core.saleBudget({ ...sale, flatType });
+    assert.equal(smaller.hdbFee, 40);
+    assert.equal(smaller.cash, larger.cash + 40);
+    assert.equal(smaller.balance, smaller.cash - sale.deposit);
+  }
+  assert.equal(core.saleBudget({ ...sale, flatType: 'EXECUTIVE', gstRate: 0 }).commission, 2450);
+  assert.equal(core.saleBudget({ ...sale, flatType: '4 ROOM', commissionRate: 0 }).cash, 349920);
+  for (const deposit of [-1, 5001, 1.1, NaN]) assert.throws(() => core.saleBudget({ ...sale, deposit }), RangeError);
+  assert.throws(() => core.saleBudget({ salePrice: 0 }), RangeError);
+  assert.throws(() => core.saleBudget({ salePrice: 100, deposit: 101 }), RangeError);
+});
+
+test('an HDB loan or CPF shortfall suppresses the simple cash figure, a selling cost gap does not', () => {
+  const sale = { salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000, flatType: '4 ROOM' };
+  for (const [outstandingLoan, reason] of [[600001, 'loan'], [400001, 'cpf']]) {
+    const r = core.saleBudget({ ...sale, outstandingLoan });
+    assert.equal(r.review, reason);
+    assert.equal(r.cash, null);
+    assert.equal(r.balance, null);
+  }
+  const fees = core.saleBudget({ ...sale, outstandingLoan: 400000 });
+  assert.equal(fees.review, null);
+  assert.equal(fees.cash, -15660);
+  const alreadyPaid = core.saleBudget({ ...sale, outstandingLoan: 380000 });
+  assert.equal(alreadyPaid.cash, 4340);
+  assert.equal(alreadyPaid.balance, -660);
+});
+
+test('sale proceeds inputs distinguish zero from omissions, negatives and bad digit groups', () => {
+  for (const text of ['600000', ' 600,000 ']) assert.equal(core.proceedsInput(text), 600000);
+  assert.equal(core.proceedsInput('0'), 0);
+  for (const text of ['', ' ', '1e5', '1,00,000', '1.5', '-10', '9'.repeat(17), '1a']) {
+    assert.ok(Number.isNaN(core.proceedsInput(text)), text);
+  }
+  for (const text of ['.5', '0', '1.1255', '10']) assert.equal(core.proceedsInput(text, true), Number(text));
+  for (const text of ['-1', '0.12345', '10.01', '', '3%']) assert.ok(Number.isNaN(core.proceedsInput(text, true)));
+});
+
+test('the calculator has a crawlable explanation, no-script example and a separate price enquiry', () => {
+  const html = read('insights/selling-hdb-after-mop-singapore.html');
+  assert.match(html, /<h3 id="hdb-sale-proceeds-calculator">HDB sale proceeds calculator<\/h3>/);
+  assert.match(html, /<div id="mop-budget" class="jte" data-jt-sale-budget><\/div>/);
+  assert.match(html, /<script type="module" src="\/assets\/block-estimate\.js"><\/script>/);
+  assert.match(html, /<noscript><p>Use the calculation below/);
+  assert.match(html, /href="\/valuation\.html\?propType=HDB" data-cta-location="mop_proceeds"/);
+  const widget = read('assets/block-estimate.js').split('function proceedsPanel(')[1].split('function renderResult(')[0];
+  assert.match(widget, /saleBudget\(/);
+  assert.doesNotMatch(widget, /\b(?:fetch|track|gtag|localStorage|sessionStorage|sendBeacon)\b/);
+  assert.match(read('assets/block-estimate.js'), /proceedsPanel\(s\.range[\s\S]*?, idPrefix, flatType\);/);
+  assert.match(read('insights/blog.css'), /\.article-lede a\{text-decoration:underline/);
+});
+
 test('the MOP guide example reconciles with production proceeds calculations without double-counting the deposit', () => {
   const guide = read('insights/selling-hdb-after-mop-singapore.html');
   const table = guide.match(/<table id="mop-proceeds-example"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1];
@@ -311,6 +370,10 @@ test('the MOP guide example reconciles with production proceeds calculations wit
   assert.equal(result.commission, amounts['Commission including GST']);
   assert.equal(result.cash, amounts['Total net cash from the sale']);
   assert.equal(result.cash - amounts['Deposit already received'], amounts['Cash still to receive after these costs']);
+  const example = core.saleBudget({ salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000, flatType: '4 ROOM' });
+  assert.equal(example.cash, result.cash);
+  assert.equal(example.balance, amounts['Cash still to receive after these costs']);
+  assert.match(guide, /\$15,660 in fees leave <strong>\$234,340 in net cash/);
   assert.equal(amounts['Legal-fee budget'], PROCEEDS_DEFAULTS.legalFees);
   assert.equal(amounts["Seller's HDB application fee"], PROCEEDS_DEFAULTS.hdbFee);
   assert.match(guide, /2% commission plus 9% GST/);
