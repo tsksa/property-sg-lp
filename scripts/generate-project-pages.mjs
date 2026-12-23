@@ -836,7 +836,7 @@ function availabilitySection(project) {
   return `<section class="project-availability reveal" aria-labelledby="availability-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch and unit status · checked ${esc(formatDate(project.availabilityStatus.asOf))}</div>
-    <h2 id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
+    <h2 tabindex="-1" id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
     <div class="project-availability-grid">
 ${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
@@ -876,7 +876,7 @@ function launchTimelineSection(project) {
   return `\n<section class="project-availability project-timeline reveal" aria-labelledby="timeline-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch date and timeline · checked ${esc(formatDate(timeline.asOf))}</div>
-    <h2 id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
+    <h2${project.availabilityStatus?.state === 'pre-launch' ? ' tabindex="-1"' : ''} id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
     <ol class="project-timeline-list">
 ${steps}
     </ol>

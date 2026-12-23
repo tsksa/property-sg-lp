@@ -244,6 +244,8 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.match(hero, /class="project-hero-desc">[^<]*by Q1 2027[^<]*1,056 planned homes[^<]*yet to confirm preview dates, booking dates or the first release size/);
   assert.match(hero, /href="#availability-chuan-grove"/);
   assert.match(hero, /href="#timeline-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="availability-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="timeline-chuan-grove"/);
   assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
   assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
   assert.doesNotMatch(html, /1,055|One One Chuan/);
