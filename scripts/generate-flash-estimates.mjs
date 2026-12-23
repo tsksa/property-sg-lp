@@ -13,7 +13,7 @@
 // On release day:
 //   1. Fill q4 in the JSON from the two releases, with their links.
 //   2. Run this script, read the page aloud against both releases.
-//   3. Register the page: _redirects, insights/index.html, both feeds, article-covers.json,
+//   3. Move the contact prompt below into lib/guide-cta.mjs, then register the page: _redirects, insights/index.html, both feeds, article-covers.json,
 //      the related lists in generate-hdb-loan-cluster.mjs and generate-hdb-grants-cluster.mjs.
 //   4. Run the cover, TOC, furniture, llms.txt and sitemap steps in scripts/market-articles/README.md, then npm run check.
 //   5. Show Joe the preview before merging.
@@ -24,9 +24,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articlePage } from './generate-seller-cluster.mjs';
 import { injectToc } from './lib/article-toc.mjs';
+import { GUIDE_CTAS } from './lib/guide-cta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SLUG = 'hdb-private-home-prices-q4-2026-flash-estimates';
+// Held here because every entry in guide-cta.mjs must have a page. Move it there on release day.
+GUIDE_CTAS[SLUG] ??= {
+  heading: 'What do these figures mean for your home?',
+  text: 'Send Joe your block or project and unit size. He will compare it with recent sales of similar homes, not the island-wide index.',
+  wa: 'Hi Joe, I read your Q4 2026 price update. My home is a [flat type or unit size] at [block or project]. What have similar homes sold for?',
+  waLabel: 'WhatsApp Joe about your home',
+  href: '/valuation.html',
+  label: 'Get a free valuation →',
+  location: 'q4_2026_flash',
+  leadType: 'valuation',
+};
 const FILE = path.join(ROOT, 'insights', `${SLUG}.html`);
 export const load = (file = path.join(ROOT, 'scripts/content/flash-estimates-2026-q4.json')) => JSON.parse(fs.readFileSync(file, 'utf8'));
 

@@ -37,16 +37,6 @@ export const WHATSAPP = 'https://wa.me/6581881488';
 
 /** @type {Record<string, GuideCta>} */
 export const GUIDE_CTAS = {
-  'hdb-private-home-prices-q4-2026-flash-estimates': {
-    heading: 'What do these figures mean for your home?',
-    text: 'Send Joe your block or project and unit size. He will compare it with recent sales of similar homes, not the island-wide index.',
-    wa: 'Hi Joe, I read your Q4 2026 price update. My home is a [flat type or unit size] at [block or project]. What have similar homes sold for?',
-    waLabel: 'WhatsApp Joe about your home',
-    href: '/valuation.html',
-    label: 'Get a free valuation →',
-    location: 'q4_2026_flash',
-    leadType: 'valuation',
-  },
   'hdb-resale-price-changes-by-town-2026': {
     heading: 'What does this mean for your flat?',
     text: 'Send Joe your block and flat type. He will compare it with recent sales of similar flats on your street, not just the town median.',
