@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { audit, auditPage } from '../scripts/aeo-audit.mjs';
-import { contentChanged, keyFile, payload } from '../scripts/indexnow.mjs';
+import { contentChanged, keyFile, payload, removedUrls } from '../scripts/indexnow.mjs';
 import { audit as seoAudit } from '../scripts/seo-audit.mjs';
 import { siteEntries } from '../scripts/build-publish-dir.mjs';
 
@@ -37,6 +37,8 @@ test('IndexNow announces content changes only, with a published key', () => {
   assert.equal(contentChanged(page('a', 'x'), page('b', 'x')), false);
   assert.equal(contentChanged(page('a', 'x'), page('a', 'y')), true);
   assert.equal(contentChanged(null, page('a', 'x')), true);
+  const map = (...paths) => paths.map((p) => `<url><loc>https://joetay.com/${p}</loc></url>`).join('');
+  assert.deepEqual(removedUrls(map('a/', 'b/'), map('b/', 'c/')), ['https://joetay.com/a/']);
   const name = keyFile(); const key = name.replace('.txt', '');
   assert.equal(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').trim(), key);
   assert.ok(siteEntries().includes(name), 'key file must be deployed');

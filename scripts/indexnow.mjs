@@ -29,14 +29,22 @@ export function payload(urls, key) {
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 const at = (sha, file) => { try { return git('show', `${sha}:${file}`); } catch { return null; } };
 
+// A page that left the sitemap is announced too, so Bing learns it is gone.
+export const removedUrls = (beforeXml, afterXml) => {
+  const now = new Set(sitemapPages(afterXml).map((p) => p.url));
+  return sitemapPages(beforeXml).map((p) => p.url).filter((url) => !now.has(url));
+};
+
 export function changedUrls(before, after) {
+  const afterXml = at(after, 'sitemap.xml') ?? '';
   const touched = new Set(git('diff', '--name-only', before, after).split('\n').filter(Boolean));
-  return sitemapPages().map((p) => p.url).filter((url) => {
+  const changed = sitemapPages(afterXml).map((p) => p.url).filter((url) => {
     const file = fileFor(url);
     if (!touched.has(file)) return false;
     const now = at(after, file);
     return now != null && contentChanged(at(before, file), now);
   });
+  return [...changed, ...removedUrls(at(before, 'sitemap.xml') ?? '', afterXml)];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

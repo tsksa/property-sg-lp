@@ -9,9 +9,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: indexnow
-  cancel-in-progress: false
+# No concurrency group: each run covers only its own push, and GitHub would drop
+# a queued run together with the pages it should announce.
 
 jobs:
   notify:

@@ -21,8 +21,8 @@ export const plain = (html) => html
 const norm = (s) => plain(s).replace(/['‘’"“”]/g, '').replace(/\s+/g, ' ').toLowerCase();
 const words = (s) => (s.match(/[\p{Script=Han}]|[\p{L}\p{N}$%.,’'-]+/gu) || []).length;
 
-export function sitemapPages() {
-  return [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, block]) => ({
+export function sitemapPages(xml = read('sitemap.xml')) {
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, block]) => ({
     url: block.match(/<loc>([^<]+)/)[1].trim(), lastmod: block.match(/<lastmod>([^<]+)/)?.[1],
   }));
 }
