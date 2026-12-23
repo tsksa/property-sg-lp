@@ -169,6 +169,33 @@ export function priceCheck(t, id) {
   <p>${hint} <a class="est-sell-alt" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta-location="${location}" data-lead-type="hdb_buyer">Ask Joe about this ${home} on WhatsApp</a></p>`;
 }
 
+// Round example budgets, not asking prices or affordability limits. Count
+// from the same rolling window and flat type as the median just above.
+const BUYER_BUDGETS = {
+  'Jurong West': { '3-room': 400000, '5-room': 600000 },
+  Queenstown: { '3-room': 500000, '4-room': 1000000 },
+};
+
+export function budgetExample(t, { id, tx }, latestFullMonth, esc) {
+  const budget = BUYER_BUDGETS[t]?.[id];
+  if (!budget || tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const matches = tx.filter(r => priceOf(r) <= budget);
+  if (matches.length < MIN_TYPE_SALES) return '';
+  const leases = matches.map(remainingYears);
+  const short = leases.filter(y => y !== null && y < 60).length;
+  const leaseNote = leases.includes(null) ? '' : short === matches.length
+    ? ' All had under 60 years left on the lease at sale.'
+    : ` Of those, ${matches.length - short} had at least 60 years left on the lease at sale.`;
+  const streets = new Map();
+  for (const { street_name } of matches) {
+    if (street_name) streets.set(street_name, (streets.get(street_name) || 0) + 1);
+  }
+  const [street, count] = [...streets].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))[0] || [];
+  const streetNote = count >= MIN_TYPE_SALES ? ` ${esc(titleCase(street))} accounted for ${count} of the ${matches.length}.` : '';
+  return `
+  <p><strong>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${leaseNote}${streetNote} <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>`;
+}
+
 /**
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
@@ -183,7 +210,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3 }) {
       .join('\n      ');
     return `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${budgetExample(t, s, window12[0], esc)}
   <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
@@ -314,7 +341,7 @@ export function buyerGuide({ t, types, hasMaisonette, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${esc(t)}?</h2>
-  <p>These are registered sales, not live listings. Compare the asking price with recent sales of the same flat type, floor range and remaining lease.</p>
+  <p>These are registered sales, not live listings. Compare the asking price with recent sales of the same flat type, floor range and remaining lease.${BUYER_BUDGETS[t] ? ' <a class="est-sell-alt" href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat" rel="noopener">Find current listings through HDB</a>.' : ''}</p>
   ${links.length ? `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong><div class="est-sell-actions">${links.join('')}</div></div>` : ''}
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
