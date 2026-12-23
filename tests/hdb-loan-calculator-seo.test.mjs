@@ -50,7 +50,7 @@ test('visible HDB FAQs exactly mirror FAQ structured data', () => {
   const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
 
   assert.ok(faq, 'missing FAQPage structured data');
-  assert.equal(faq.mainEntity.length, 15);
+  assert.equal(faq.mainEntity.length, 16);
   for (const entry of faq.mainEntity) {
     assert.ok(visible.includes(entry.name), `FAQ question is not visible: ${entry.name}`);
     assert.ok(visible.includes(entry.acceptedAnswer.text), `FAQ answer is not visible: ${entry.name}`);
@@ -107,7 +107,9 @@ test('calculator body links the HDB loan vs bank loan comparison with descriptiv
 test('calculator cites current primary HDB guidance and its review date', () => {
   const html = read('calculator/index.html');
 
-  assert.match(html, /Sources checked 30 October 2026/);
+  assert.match(html, /Sources checked 23 December 2026/);
+  assert.match(html, /https:\/\/isomer-user-content\.by\.gov\.sg\/103\/89fb7353-9b58-41f1-a52d-1d8805774c0c\/MND-NDR-one-pager_final\.pdf/);
+  assert.doesNotMatch(html, /mnd\.gov\.sg\/docs\/default-source\/mnd-documents\/ndr2024/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/buying-a-flat\/flat-grant-and-loan-eligibility\/housing-loan\/housing-loan-from-hdb/);
   assert.match(html, /HDB concessionary interest rate is 2\.6% per year for both 1 October to 31 December 2026 and 1 January to 31 March 2027/);
@@ -213,8 +215,8 @@ test('worked example affordability results match the affordability script (JOE-4
 test('rules box cites MAS, CPF and HDB primary sources and no unsourced bank rate (JOE-470)', () => {
   const html = read('calculator/index.html');
   assert.match(html, /id="loan-rules"/);
-  assert.match(html, /href="#loan-rules">Rules checked 30 October 2026<\/a>/);
-  assert.match(html, /Rules this calculator uses, checked 30 October 2026/);
+  assert.match(html, /href="#loan-rules">Rules checked 23 December 2026<\/a>/);
+  assert.match(html, /Rules this calculator uses, checked 23 December 2026/);
   for (const url of [
     'https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits',
     'https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules',
