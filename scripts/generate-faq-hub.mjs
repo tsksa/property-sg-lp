@@ -34,7 +34,7 @@ export const FAQ_HEADLINE = 'Selling and renting out property in Singapore: comm
 export const FAQ_DESCRIPTION = 'Who pays the HDB valuation fee? When can you sell after MOP? Check Singapore rules on CPF refunds, agent commission, stamp duty and renting out your home.';
 
 // Record an actual link review, never the build date.
-const linksChecked = '2026-12-23';
+const linksChecked = '2026-12-24';
 
 // Topic order follows a sale: can I sell, how, how long, at what price, what it
 // costs. `skip` drops a question that another topic already answers.
@@ -120,6 +120,7 @@ export const FAQ_TOPICS = [
     id: 'renting-out',
     references: [
       ['HDB rental rules', 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations'],
+      ['HDB rental quota checker', 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/'],
       ['URA rules for private rentals', 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property'],
     ],
     title: 'Renting out your home',
