@@ -247,10 +247,10 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#home-loan-rate-change,#joint-loan-age,#loan-rules{scroll-margin-top:96px}
-#rateChange{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#rateChange summary{font-weight:700;cursor:pointer;min-height:44px;padding:8px 0}
-#rateChange [aria-live] p{margin:10px 0}
+#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules{scroll-margin-top:96px}
+#rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#rateChange summary,#feeComparison summary{font-weight:700;cursor:pointer;min-height:44px;padding:8px 0}
+#rateChange [aria-live] p,#feeComparison [aria-live] p{margin:10px 0}
 .repayment-guides{display:flex;flex-wrap:wrap;gap:4px 24px}
 .repayment-guides a{display:flex;align-items:center;min-height:44px;max-width:100%}
 @media(max-width:600px){.repayment-guides a{width:100%}}
@@ -505,7 +505,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div class="decision-field">
           <label for="comparisonRate">Second annual rate (%) <span>(optional)</span></label>
           <input type="number" id="comparisonRate" min="0" max="100" step="0.0001" inputmode="decimal" aria-describedby="comparisonHelp repaymentError">
-          <p class="decision-help" id="comparisonHelp">Enter a different rate to compare two quotes. For a loan of at least two years, you can also test a change from the first rate to the second.</p>
+          <p class="decision-help" id="comparisonHelp">Enter a second rate to compare interest savings with fees. For a loan of at least two years, you can also test a change from the first rate to the second.</p>
         </div>
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
@@ -539,6 +539,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <p><strong id="rateChangePayment"></strong></p>
           <p id="rateChangeInterest"></p>
         </div>
+      </details>
+      <details id="feeComparison" hidden>
+        <summary>Will the interest savings cover my fees?</summary>
+        <p class="decision-help" id="feeComparisonHelp">Compare two separate quotes from the start of the loan. Pick a period when both rates stay constant. If you are refinancing, use the balance and years left.</p>
+        <label for="compareYears">Period to compare</label>
+        <select id="compareYears" aria-describedby="feeComparisonHelp"></select>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="periodInterest"></p>
+          <p><strong id="feeThreshold"></strong></p>
+        </div>
+        <p class="decision-help">Check the difference in fees, including any penalties or subsidies you must repay. This comparison excludes fees and later rate changes. <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">See an example with fees included</a>.</p>
       </details>
       <details>
         <summary>View annual repayment schedule</summary>
@@ -583,6 +594,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h3 id="home-loan-rate-change" tabindex="-1">What happens to my home loan repayment when the fixed rate ends?</h3>
     <p>Use the balance you still owe and the time left on the loan. For example, a S$300,000 loan over 25 years at 2% costs S$1,271.56 a month. After two years the balance is S$281,123.26. If the rate rises to 3.5% for the remaining 23 years, the payment becomes S$1,484.36 a month, an increase of S$212.80.</p>
     <p class="decision-help">These rates are hypothetical. To try your own figures, enter the initial and later rates under <a href="#repaymentPanel">Monthly repayment</a>. Open “What if my rate changes during the loan?” and choose how long the first rate lasts. Check the reset date, fees and pricing formula on your bank’s <a href="https://www.moneysense.gov.sg/how-home-loans-work/">property loan fact sheet</a>.</p>
+    <h3 id="refinancing-savings" tabindex="-1">How much could I save by refinancing my home loan?</h3>
+    <p>Compare interest over the same period, then subtract the extra fees. On a hypothetical S$300,000 balance with 20 years left, 2.25% saves S$1,456.65 in interest over the first two years compared with 2.5%. With S$1,700 in extra fees, switching would cost S$243.35 more. See the <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">HDB refinancing cost comparison</a>.</p>
     <h3>How this repayment estimate works</h3>
     <p>For a constant rate, the monthly instalment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the loan amount, r is the annual rate divided by 12 and n is the number of months. At 0% interest, divide P by n.</p>
     <p class="decision-help">This is an independent planning estimate. The schedule rounds monthly interest and payments to cents and adjusts the last payment to clear the balance. The schedule assumes payments at month-end and an unchanged rate. The separate rate change example recalculates the instalment once, after a whole number of years. It excludes fees, insurance, missed payments, early repayment and future rate changes. Your lender's rounding and payment dates may differ. This mode does not assess MSR, TDSR, CPF usage or loan approval.</p>
