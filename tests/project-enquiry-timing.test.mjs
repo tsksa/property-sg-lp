@@ -22,9 +22,10 @@ const waitHelper = tracking.slice(helperStart, helperEnd);
 
 function harness(slug, { sharedHelper = true } = {}) {
   const html = read(`new-launches/${slug}.html`);
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  const sharedForm = html.includes('project-page-form.js');
+  const script = sharedForm ? read('new-launches/project-page-form.js') : [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map((match) => match[1]).find((value) => value.includes('async function handleSubmit('));
-  assert.ok(script, `${slug}: actual inline enquiry handler not found`);
+  assert.ok(script, `${slug}: actual enquiry handler not found`);
 
   const startedAt = Date.parse('2026-10-22T09:00:00Z');
   let now = startedAt;
@@ -72,6 +73,17 @@ function harness(slug, { sharedHelper = true } = {}) {
     appendChild(node) { nodes.push(node); },
     addEventListener(type, listener) { listeners.set(type, listener); },
   };
+  if (sharedForm) {
+    const tag = html.match(/<form id="projectForm"[^>]*>/)[0];
+    const attributes = Object.fromEntries([...tag.matchAll(/(data-[\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+    Object.assign(form, {
+      elements: fields,
+      hasAttribute: (key) => Object.hasOwn(attributes, key),
+      getAttribute: (key) => attributes[key] || null,
+      checkValidity: () => valid,
+      requestSubmit: () => listeners.get('submit')({ target: form, preventDefault() {} }),
+    });
+  }
   const context = vm.createContext({
     Date: ClockDate,
     URLSearchParams,
@@ -158,6 +170,48 @@ function harness(slug, { sharedHelper = true } = {}) {
     },
   };
 }
+
+test('shared project form counts one classified registration after confirmation, even on a fast double submit', async () => {
+  for (const sharedHelper of [true, false]) {
+    const h = harness('chuan-grove', { sharedHelper });
+    h.fireSubmit();
+    h.fireSubmit();
+    assert.equal(h.timerCount, 1);
+    await h.advanceTo(serverFloor);
+    h.fireSubmit();
+    await h.advanceTo(serverFloor + 1);
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.calls[0].payload.time_on_form_ms, serverFloor);
+    assert.equal(h.analytics.length, 0);
+    await h.respond(0);
+    assert.equal(h.focused, 1);
+    assert.equal(h.recoveries.length, 0);
+    assert.equal(h.analytics.length, 1);
+    const [vendor, action, name, params] = h.analytics[0];
+    assert.deepEqual([vendor, action, name], ['google', 'event', 'generate_lead']);
+    assert.deepEqual({...params}, {project:'One Chuan Grove', method:'website_form', lead_type:'new_launch_registration'});
+  }
+});
+
+test('shared project form keeps inputs and allows a retry on any unconfirmed response', async () => {
+  for (const failure of ['network','http','malformed','ok-false','missing-ok','truthy-ok']) {
+    const h = harness('chuan-grove');
+    await h.advanceTo(serverFloor);
+    h.fireSubmit();
+    await h.advanceTo(serverFloor + 1);
+    await h.respond(0, failure);
+    assert.equal(h.analytics.length, 0, failure);
+    assert.equal(h.recoveries.length, 1, failure);
+    assert.equal(h.submit.disabled, false);
+    assert.equal(h.form.innerHTML, '');
+    assert.equal(h.form.phone.value.trim(), '91234567');
+    h.fireSubmit();
+    await h.advanceTo(serverFloor + 2);
+    await h.respond(1);
+    assert.equal(h.analytics.length, 1);
+    assert.match(h.form.innerHTML, /Enquiry received/);
+  }
+});
 
 for (const [slug, name, successCopy] of projects) {
   for (const sharedHelper of [true, false]) {

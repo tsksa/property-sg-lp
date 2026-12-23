@@ -6,6 +6,13 @@
   var attributionKey = 'jt_lead_attribution_v1';
   var attributionLifetime = 30 * 60 * 1000;
   var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  // Match exact assistant hosts. A Google or Bing search alone cannot tell
+  // us whether a visitor saw an AI answer or a conventional result.
+  var assistantHosts = [
+    'chatgpt.com', 'www.chatgpt.com', 'chat.openai.com', 'gemini.google.com',
+    'perplexity.ai', 'www.perplexity.ai', 'copilot.microsoft.com', 'claude.ai',
+    'chat.deepseek.com', 'grok.com', 'www.grok.com'
+  ];
 
   function consentChoice(){
     if(typeof window.jtGetAnalyticsConsent === 'function') return window.jtGetAnalyticsConsent();
@@ -63,17 +70,22 @@
   // prove organic traffic. Do not retain ad IDs, domains or referring URLs.
   function arrivalSource(){
     var medium = (currentCampaign.utm_medium || '').toLowerCase();
-    if(params.get('gclid') || params.get('wbraid') || params.get('gbraid')) return 'ads';
+    if(params.get('gclid') || params.get('wbraid') || params.get('gbraid') || params.get('msclkid')) return 'ads';
     if(/^(cpc|ppc|paid|paid_search|paid_social|display|cpm|paidsocial)$/.test(medium)) return 'ads';
     if(medium === 'email') return 'email';
     if(medium === 'organic') return 'search';
     if(/^(social|social_media|organic_social)$/.test(medium)) return 'social';
+    if((currentCampaign.utm_source || '').toLowerCase() === 'chatgpt.com' &&
+      (!params.has('utm_medium') || medium === 'referral') &&
+      !['utm_campaign','utm_term','utm_content'].some(function(key){return params.has(key);})) return 'ai_assistant';
     if(Object.keys(currentCampaign).length) return 'campaign';
     if(!document.referrer) return '';
     try{
-      var host = new URL(document.referrer).hostname;
+      var referrer = new URL(document.referrer);
+      var host = referrer.hostname;
       if(host === location.hostname || /^(www\.)?joetay\.com$/.test(host)) return '';
       if(host === 'mail.google.com') return 'email';
+      if(referrer.protocol === 'https:' && assistantHosts.includes(host)) return 'ai_assistant';
       if(/^(www\.)?(google\.com(\.sg)?|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) return 'search';
       if(/(^|\.)(facebook\.com|instagram\.com|linkedin\.com|tiktok\.com|t\.co)$/.test(host)) return 'social';
       return host ? 'referral' : '';
@@ -118,7 +130,7 @@
       '/insights/selling-hdb-after-mop-singapore.html':'mop',
       '/calculator/':'mortgage'
     }[path] || pageType(path);
-    return {entry_source:['ads','search','email','social','referral','campaign'].includes(entry.source) ? entry.source : 'unknown', entry_group:page};
+    return {entry_source:['ads','search','ai_assistant','email','social','referral','campaign'].includes(entry.source) ? entry.source : 'unknown', entry_group:page};
   };
 
   document.addEventListener('click', function(e){
