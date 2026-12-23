@@ -10,7 +10,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -83,6 +83,34 @@ test('the rent page agrees with the landlord guide and its lease duty example ad
   assert.ok(rent.includes('0.4% × $81,600 = $326'));
   assert.equal(24 * 3400, 81_600);
   assert.equal(Math.floor(0.004 * 81_600), 326);
+});
+
+test('tenants can check HDB eligibility, the family exception and the correct quota month', () => {
+  const rent = read('rent/index.html');
+  const hdb = rent.split('<h2 id="hdb">')[1].split('<h2')[0];
+  assert.ok(hdb.includes('href="https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/"'));
+  assert.ok(hdb.includes(`href="${SOURCES.hdbTenantEligibility}"`));
+  assert.match(hdb, /at least one Singaporean/);
+  assert.match(hdb, /unrelated tenants? (?:are|is) Singaporean or Malaysian/);
+  assert.match(hdb, /month you apply/);
+  assert.match(hdb, /construction, manufacturing, marine and process/);
+  assert.match(hdb, /6 months.{1,30}application/);
+  assert.match(rent, /href="\/insights\/renting-out-hdb-condo-singapore.html#hdb-rental-quota"/);
+});
+
+test('rental sources in structured data are also available to readers', () => {
+  for (const [file, type] of [
+    ['rent/index.html', 'WebPage'],
+    ['insights/renting-out-hdb-condo-singapore.html', 'Article'],
+    ['faq/index.html', 'WebPage'],
+  ]) {
+    const html = read(file);
+    const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
+      .map((m) => JSON.parse(m[1])).find((node) => node['@type'] === type);
+    assert.ok(page.citation.includes(SOURCES.hdbQuota), file);
+    assert.ok(page.dateModified && html.includes(`href="${SOURCES.hdbQuota}"`), file);
+    for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), `${file} missing ${url}`);
+  }
 });
 
 test('visible FAQs mirror the FAQPage schema', () => {
