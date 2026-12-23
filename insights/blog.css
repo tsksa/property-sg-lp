@@ -92,6 +92,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 @media(max-width:680px){.article-toc{padding:16px 18px 12px}.article-toc ol{columns:1}}
 .article-body{font-size:1.02rem;line-height:1.72;color:#2a2a2a}
 .article-body h2{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;font-weight:600;color:var(--navy);letter-spacing:-0.3px;margin:48px 0 16px;line-height:1.2}
+.article-body h2[id]{scroll-margin-top:96px}
 .article-body h3{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:600;color:var(--navy);margin:36px 0 12px;letter-spacing:-0.2px}
 .article-body p{margin-bottom:22px}
 .article-body ul,.article-body ol{margin:0 0 22px 24px}

@@ -307,9 +307,9 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  title: 'HDB Valuation Request and Steps to Sell a Flat | PropertySG',
+  title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
-  description: 'Submit your HDB valuation request in My Flat Dashboard by the next working day after the Option Date. See the $120 fee, documents and steps to sell.',
+  description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -521,6 +521,7 @@ ${step.links.map(([href, label, note]) => `  <li><a href="${href}">${esc(label)}
 .article-body ul.sg-links span{display:block;font-size:.93rem;line-height:1.5;color:#4a5872}
 @media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
 .article-body h2[id]{scroll-margin-top:84px}
+.article-body #request-heading{font-size:1.3rem;line-height:1.35;margin:0 0 10px}
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}`,
   })}
@@ -534,10 +535,11 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 <aside class="callout" id="hdb-valuation-request" style="scroll-margin-top:88px" aria-labelledby="request-heading">
-<strong id="request-heading">How to submit an HDB valuation request</strong>
-<p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
-<p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">HDB valuation fee</a> of $120 including GST.</p>
-<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a></p>
+<h2 id="request-heading">How to submit an HDB valuation request</h2>
+<p>Buying a resale flat with CPF savings or a housing loan? Once the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value by the <b>next working day after the Option Date</b>.</p>
+<p>If you’re the buyer, open My Flat Dashboard in the HDB Flat Portal. Confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>.</p>
+<p>If your Option Date is Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a> for this deadline. The 21 calendar days to exercise the OTP run from the Option Date, including weekends and public holidays.</p>
+<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
 ${steps}
 <h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
@@ -556,10 +558,12 @@ ${steps}
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
 <h3>Does a valuer visit the flat?</h3>
-<p>Sometimes. If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. As the seller, answer that call promptly: the buyer must wait for the outcome before exercising the option, and the Option Period is only 21 calendar days, weekends and public holidays included.</p>
+<p>If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. Respond promptly. The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
+<h3>What do I do when the result is ready?</h3>
+<p><a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">Check the value in My Flat Dashboard</a> and compare it with the price on the OTP. If the price is higher, <a href="/insights/hdb-valuation-explained.html#a-worked-example">work out the cash difference</a> before deciding whether to exercise. Follow the <a href="/buy/#hdb-steps">resale buyer’s steps through completion</a>.</p>
 <h3>What if the 3 months run out?</h3>
 <p>Both sides must submit their parts of the resale application within the 3 months. If they don’t, the buyer has to submit a new Request for Value for the same sale.</p>
-<p>Checked 22 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a> (last updated 28 April 2026).</p>
+<p>Checked 23 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a>.</p>
 <h2 id="questions">Quick answers</h2>
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
 <div data-jt-checklist></div>
