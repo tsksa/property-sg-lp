@@ -138,6 +138,10 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.match(details, /paying entirely in cash.*does not need to submit/);
   assert.match(details, /21 calendar days/);
   assert.ok(answer.includes('href="#valuation-request-details"'));
+  assert.match(answer, /<h2 id="request-heading">How to submit an HDB valuation request/);
+  assert.match(answer, /Friday and Monday is a working day, submit by Monday/);
+  assert.ok(details.includes('href="/insights/hdb-valuation-explained.html#hdb-valuation-result"'));
+  assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {

@@ -30,7 +30,7 @@
 <meta name="twitter:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-23">
 <meta property="article:section" content="Valuation">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -42,10 +42,11 @@
  "description": "Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.",
  "image": "https://joetay.com/img/insights/hdb-valuation-explained.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-12-19",
+ "dateModified": "2026-12-23",
  "inLanguage": "en-SG",
  "author": {
   "@type": "Person",
+  "@id": "https://joetay.com/about-joe/#joe-tay",
   "name": "Joe Tay",
   "url": "https://joetay.com/about-joe/",
   "hasCredential": {
@@ -87,6 +88,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can I check my HDB valuation result and how long does it take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date."
       }
     },
     {
@@ -154,7 +163,7 @@
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <style>
-#cov-calculator{scroll-margin-top:96px}
+@media(max-width:400px){.article-body :is(th,td){padding:9px 5px;font-size:.82rem;letter-spacing:normal;text-transform:none}}
 .cov-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
 .cov-fields label{font-weight:600;min-width:0}
 .cov-fields input{box-sizing:border-box;display:block;width:100%;min-height:48px;font:inherit;font-size:1.1rem;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;margin-top:4px;padding:8px 12px}
@@ -238,7 +247,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot">·</span>
     <time datetime="2026-04-21">Published Apr 21, 2026</time>
     <span class="dot" aria-hidden="true">·</span>
-    <time datetime="2026-12-19">Updated Dec 19, 2026</time>
+    <time datetime="2026-12-23">Updated Dec 23, 2026</time>
   </div>
   <h1 id="article-title">How HDB property valuation affects your cash payment</h1>
   <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="/neighbour-prices/">Check recent sales in your block</a> for an estimate. Only HDB can confirm the official value.</p>
@@ -256,6 +265,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <li><a href="#the-three-numbers">Valuation, asking price and offer price: what is the difference?</a></li>
     <li><a href="#why-valuation-comes-second">When does HDB valuation happen, before or after the OTP?</a></li>
     <li><a href="#hdb-valuation-fee">HDB valuation fee and who pays</a></li>
+    <li><a href="#hdb-valuation-result">Where do I find my HDB valuation result?</a></li>
     <li><a href="#how-an-indicative-valuation-gets-built">How do agents estimate an HDB flat’s value before it is listed?</a></li>
     <li><a href="#check-the-transaction-data-yourself-before-you-accept-a-pric">Check the transaction data yourself before you accept a price</a></li>
     <li><a href="#a-worked-example">Worked examples: agreed price, valuation and COV</a></li>
@@ -270,8 +280,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <strong>HDB valuation fee: the short answer</strong>
 <ul style="margin-top:8px;margin-bottom:0">
   <li>The HDB valuation fee is <b>$120 including GST</b> for each Request for Value. The buyer pays it, and it is non-refundable.</li>
-  <li>The buyer holding the Option to Purchase or their appointed salesperson must submit the request by the next working day after the Option Date.</li>
-  <li>If the agreed price is above the value, the difference is cash over valuation (COV), paid in cash.</li>
+  <li>Using CPF or a housing loan? <a href="/sell/guide/#hdb-valuation-request">Submit the request</a> by the next working day after the Option Date. An all-cash buyer using neither CPF nor a loan can skip it.</li>
+  <li>The <a href="#hdb-valuation-result">result in My Flat Dashboard</a> usually takes up to 10 working days. Use the <a href="#cov-calculator">COV calculator</a> to check any cash gap.</li>
 </ul>
 <p style="margin:10px 0 0">Source: <a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">HDB Request for Value terms</a>. Selling for the first time? Read the <a href="/insights/how-to-sell-hdb-flat-singapore.html">step-by-step guide to selling your HDB flat</a>.</p>
 </div>
@@ -379,6 +389,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </ul>
 <p>Because the valuation fee is tied to a granted OTP, there is no HDB valuation for a seller to buy before listing. Price from registered sales instead, as set out below, and see <a href="/insights/how-to-sell-hdb-flat-singapore.html#valuation-cov">where valuation sits in the selling process</a>.</p>
 
+<h2 id="hdb-valuation-result">Where do I find my HDB valuation result?</h2>
+<p>Sign in to the HDB Flat Portal and open <strong>My Flat Dashboard</strong>. HDB emails the buyer when the Request for Value outcome is ready, <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">typically within 10 working days of submission</a>.</p>
+<h3>Is the outcome the same as a valuation report?</h3>
+<p>The outcome gives you the value to use for your purchase. HDB decides whether a valuer needs to inspect the flat. If there is a valuation report, <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">clause 4.12 of HDB’s resale terms</a> says HDB retains the rights to it.</p>
+<h3>Which deadline matters after the result arrives?</h3>
+<ul>
+  <li><strong>Exercising the OTP.</strong> Wait for the outcome and <a href="#cov-calculator">check the cash difference</a> before you exercise. The 21 calendar days run from the Option Date, including weekends and public holidays. The email does not restart the clock.</li>
+  <li><strong>Submitting the resale application.</strong> The three months start when the outcome becomes available. Both sides must submit their portions and supporting documents in time. See the <a href="/buy/#hdb-steps">steps from offer to completion</a>.</li>
+</ul>
 <h2 id="how-an-indicative-valuation-gets-built">How do agents estimate an HDB flat&rsquo;s value before it is listed?</h2>
 <p>Start with registered HDB resale transactions. Automated estimates are secondary checks; private-property data serves a different market.</p>
 <h3>1. HDB resale transaction data</h3>
@@ -396,12 +415,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="check-the-transaction-data-yourself-before-you-accept-a-pric">Check the transaction data yourself before you accept a price</h2>
 <p>Check the registered transactions behind an agent’s proposed range. These tools show transaction evidence and broader market context:</p>
 <ul>
-  <li><a href="/neighbour-prices/">Your block&rsquo;s sold prices</a> &mdash; every registered resale in your own block and street, with flat type, storey range, floor area and price. This is the evidence an indicative valuation should be built from.</li>
+  <li><a href="/neighbour-prices/">Your block&rsquo;s sold prices</a> &mdash; recent registered sales in your block and street, with flat type, storey range, floor area and price. This is the evidence an indicative valuation should be built from.</li>
   <li><a href="/hdb-prices/">HDB resale prices by town</a> &mdash; the 12-month median, median $psf and transaction count for all 26 towns, so you can see whether your estate is moving before you set an asking price.</li>
   <li><a href="/condo-prices/">Condo resale prices by district</a> &mdash; the same treatment from URA caveats, if the flat is funding a private purchase. Budget the next step with the <a href="/calculator/">affordability calculator</a>.</li>
 </ul>
 <h3>Can an HDB valuation calculator tell me what to offer?</h3>
-<p>An online estimate can help you choose a starting range. For example, if two similar flats sold for $590,000 and $610,000, a $630,000 asking price is $20,000 above the higher sale. Check the remaining lease, floor and condition before deciding whether to offer more. That $20,000 difference is separate from cash over valuation, which depends on HDB’s value and the agreed price.</p>
+<p>Start with comparable sales. At <a href="/neighbour-prices/#block-example">Block 640 Ang Mo Kio Avenue 6</a>, six 4-room flats sold for a median of $560,000 in the 12 months to November 2026. Suppose you agree to pay $580,000. That’s $20,000 above the median. If HDB determines a value of $570,000, your COV is $10,000. The official value determines the cash gap.</p>
 <p>Already have both figures? <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="valuation_guide" data-cta-location="valuation_cash" data-lead-type="hdb_buyer">Calculate the cash you need for a resale flat</a>. If you are selling, <a href="/sell/guide/#hdb-valuation-request">see who requests the valuation and when</a>.</p>
 
 <h2 id="a-worked-example">Worked examples: agreed price, valuation and COV</h2>
@@ -454,6 +473,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>The buyer’s Request for Value follows the OTP. Buyers using CPF or a housing loan must submit it by the next working day after the Option Date, unless their financial institution advises otherwise. HDB decides whether a valuation is required.</p>
 <h3>How much does an HDB valuation cost, and who pays?</h3>
 <p>The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period.</p>
+<h3>Where can I check my HDB valuation result and how long does it take?</h3>
+<p>HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date.</p>
 <h3>Can a seller get an official HDB valuation before listing?</h3>
 <p>Not through HDB’s resale Request for Value process: the buyer needs a granted OTP. Before listing, use comparable HDB resale transactions to discuss an indicative price range with an agent.</p>
 <h3>What is Cash Over Valuation (COV)?</h3>
@@ -461,7 +482,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>Why is my flat's valuation lower than recent sales nearby?</h3>
 <p>Nearby transactions may differ in flat size, remaining lease, storey, condition and location. An asking price is also different from a registered sale price. Compare similar completed sales rather than assuming the highest nearby price applies to your flat.</p>
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 30 Oct 2026. The financing examples above are illustrative; confirm the rules and your own eligibility before committing to a purchase.</p>
+<p>Reviewed 23 Dec 2026 against HDB’s submission steps, fee and waiting time. The financing examples are illustrative. Confirm your eligibility before committing to a purchase.</p>
 <ul>
   <li><a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">HDB Request for Value conditions</a> — submission, fee and HDB’s decision on whether a valuation is required.</li>
   <li><a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">HDB resale terms, section 4</a> — value tied to the OTP and its validity period.</li>

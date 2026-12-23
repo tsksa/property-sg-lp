@@ -3,6 +3,12 @@
 .jt-mh-logo-name{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.15rem;letter-spacing:-.5px}
 .jt-mh-logo-brand{font-family:'DM Sans',Arial,sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.88)}
 
+/* Keep every link reachable when the menu script cannot run. */
+@media(max-width:1024px) and (scripting:none){
+  .jt-sh .jt-sh-nav{overflow-x:auto;gap:16px;padding:4px}
+  .jt-sh .jt-sh-nav>a{flex:none;display:inline-flex;align-items:center;min-height:44px}
+}
+
 @media(max-width:1024px){
   body.jt-mobile-nav-open{overflow:hidden}
   body.jt-mobile-nav-open .jt-cb.show,

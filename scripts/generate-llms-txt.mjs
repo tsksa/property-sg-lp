@@ -41,6 +41,7 @@ const COMMON_QUESTIONS = [
   ['insights/how-long-to-sell-hdb-singapore-2026.html', 'Does selling an HDB flat take only eight weeks?'],
   ['insights/how-to-sell-hdb-flat-singapore.html', 'When do I receive the money from selling my HDB flat?'],
   ['insights/hdb-valuation-explained.html', 'How much does an HDB valuation cost, and who pays?'],
+  ['insights/hdb-valuation-explained.html', 'Where can I check my HDB valuation result and how long does it take?'],
   ['insights/selling-hdb-after-mop-singapore.html', 'When does the 5-year MOP start?'],
   ['insights/seller-stamp-duty-singapore.html', 'How much is Seller’s Stamp Duty in Singapore?'],
   ['insights/how-to-sell-condo-singapore.html', 'Do I need to meet an MOP before selling a private condo?'],
@@ -114,7 +115,7 @@ const lines = [
   '',
   '## Contact',
   '',
-  `- [Free property valuation](${APEX}valuation.html): postal-code lookup and a same-day indicative valuation.`,
+  `- [Free property valuation](${APEX}valuation.html): Joe Tay compares recent sales and sends an indicative price range by WhatsApp within 24 hours.`,
   '- WhatsApp: https://wa.me/6581881488',
   '',
   // Only registration facts a reader can verify; no sales counts, ratings or

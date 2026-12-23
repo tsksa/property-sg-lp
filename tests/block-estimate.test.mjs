@@ -37,6 +37,31 @@ test('median, quantile and month arithmetic', () => {
   assert.equal(monthsBetween('bad', NOW), Infinity);
 });
 
+// data.gov.sg d_8b84c4ee58e3cfc0ece0d773c8ca6abc, block 640 ANG MO KIO AVE 6,
+// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 23 Dec 2026.
+test('the public block example reconciles to the six sales and the live summary method', () => {
+  const page = read('neighbour-prices/index.html');
+  const example = page.split('id="block-example"')[1].split('</section>')[0];
+  const rows = [...example.matchAll(/<tr><td>(\w+) 2026<\/td><td>([\d–]+)<\/td><td>(\d+) m²<\/td><td class="price">\$([\d,]+)<\/td><\/tr>/g)]
+    .map(([, month, storeys, area, amount]) => [month, storeys, +area, Number(amount.replaceAll(',', ''))]);
+  assert.deepEqual(rows, [
+    ['Oct', '10–12', 91, 560000], ['Jun', '04–06', 91, 528000],
+    ['May', '13–15', 91, 560000], ['May', '01–03', 91, 500000],
+    ['Apr', '04–06', 91, 568000], ['Mar', '10–12', 92, 568000],
+  ]);
+  const sales = rows.map(([m,,, price]) => sale('2026-' + ({ Oct: '10', Jun: '06', May: '05', Apr: '04', Mar: '03' })[m], price));
+  const { range } = summarise({ blockRecords: sales, streetRecords: [], flatType: '4 ROOM', now: new Date('2026-11-30T08:00:00Z') });
+  const prices = rows.map(row => row[3]);
+  const money = n => '$' + n.toLocaleString('en-SG');
+  assert.ok(example.includes(money(Math.min(...prices)) + ' to ' + money(Math.max(...prices))));
+  assert.ok(example.includes('median was <strong>' + money(range.median)));
+  assert.ok(example.includes(money(rows[4][3] - rows[1][3]) + ' more'));
+  assert.ok(example.includes('href="/buy/#offer-budget"'));
+  assert.ok(example.includes('href="/valuation.html?propType=HDB"'));
+  assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
+  assert.ok(page.indexOf('id="block-example"') > page.indexOf('id="npWa"'));
+});
+
 test('flat types are offered most-traded first', () => {
   assert.deepEqual(flatTypesByVolume([sale('2026-01', 1, '3 ROOM'), sale('2026-01', 1), sale('2026-02', 1)]), ['4 ROOM', '3 ROOM']);
 });

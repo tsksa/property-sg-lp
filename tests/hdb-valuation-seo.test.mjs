@@ -18,7 +18,7 @@ test('Chinese valuation guidance and FAQ preserve the corrected financing rules'
   const zhSchemas = [...zh.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map(match => JSON.parse(match[1]));
   const section = zh.split('<h2 id="faq">')[1].split('<h2 id="sources">')[0];
   const pairs = [...section.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(([, question, answer]) => ({ question, answer: text(answer) }));
-  assert.equal(pairs.length, 5);
+  assert.equal(pairs.length, 6);
   assert.deepEqual(zhSchemas.find(schema => schema['@type'] === 'FAQPage').mainEntity.map(item => ({ question: item.name, answer: item.acceptedAnswer.text })), pairs);
   assert.match(zh, /建屋局会决定是否需要进行估价/);
   assert.match(zh, /并非每宗申请都会有估价师到访/);
@@ -54,8 +54,8 @@ test('Chinese article keeps publication history, locale links and current metada
   const description = zh.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.description, description);
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-10-05');
-  assert.match(zh, /2026 年 10 月 5 日更新/);
+  assert.equal(article.dateModified, '2026-12-23');
+  assert.match(zh, /2026 年 12 月 23 日更新/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(zh.includes(`="${key}" content="${description}"`));
   const languageLinks = [...zh.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
   assert.deepEqual(languageLinks.map(match => match[1]).sort(), ['en-SG', 'x-default', 'zh-Hans']);
@@ -113,7 +113,7 @@ test('FAQ schema exactly matches the visible questions and answers', () => {
   const section = visible.split('<h2 id="frequently-asked-questions">')[1].split('<h2 id="sources-and-review-date">')[0];
   const pairs = [...section.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)]
     .map(([, question, answer]) => ({ question: text(question), answer: text(answer) }));
-  assert.equal(pairs.length, 5);
+  assert.equal(pairs.length, 6);
   assert.deepEqual(faqs[0].mainEntity.map(item => ({ question: item.name, answer: item.acceptedAnswer.text })), pairs);
   const cov = pairs.find(item => item.question === 'What is Cash Over Valuation (COV)?').answer;
   assert.match(cov, /without CPF or a housing loan/);
@@ -134,24 +134,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-19');
+  assert.equal(article.dateModified, '2026-12-23');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-19">Updated Dec 19, 2026</time>'));
-  assert.match(visible, /Reviewed 30 Oct 2026/);
+  assert.ok(visible.includes('<time datetime="2026-12-23">Updated Dec 23, 2026</time>'));
+  assert.match(visible, /Reviewed 23 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-19"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-23"'));
   const card = read('insights/index.html').split('<a href="hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-19T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-23T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-19T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-23T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -188,6 +188,41 @@ test('valuation introduction distinguishes estimates from the official value and
   assert.ok(intro.includes('href="/neighbour-prices/"'));
   assert.ok(intro.includes('href="#a-worked-example"'));
   assert.ok(visible.includes('id="a-worked-example"'));
+});
+
+test('buyers can locate their result and distinguish the three deadlines in both languages', () => {
+  const zh = read('zh/insights/hdb-valuation-explained.html');
+  for (const page of [html, zh]) {
+    const result = page.split('<h2 id="hdb-valuation-result">')[1].split('<h2 ')[0];
+    assert.ok(page.includes('href="#hdb-valuation-result"'));
+    assert.ok(page.includes('"@id": "https://joetay.com/about-joe/#joe-tay"'));
+    assert.match(result, /My Flat Dashboard/);
+    assert.match(result, /10 (working days|个工作日)/);
+    assert.match(result, /21 (calendar days|天)/);
+    assert.match(result, /three months|三个月/);
+    assert.match(result, /4\.12/);
+    assert.match(result, /www\.hdb\.gov\.sg\/buying-a-flat\/.*\/request-for-value"/);
+    assert.ok(page.includes('href="/neighbour-prices/#block-example"'));
+  }
+  const answer = schemas.find(s => s['@type'] === 'FAQPage').mainEntity.find(q => q.name.includes('valuation result'));
+  for (const file of ['faq/index.html', 'llms.txt']) {
+    assert.ok(read(file).includes(answer.acceptedAnswer.text));
+  }
+  assert.ok(visible.includes('href="/sell/guide/#hdb-valuation-request"'));
+  assert.match(visible, /\$580,000.*\$20,000 above the median.*\$570,000.*COV is \$10,000/);
+});
+
+test('the indicative valuation offer matches the service described on the page', () => {
+  const page = read('valuation.html');
+  const schema = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema.description, page.match(/<meta name="description" content="([^"]+)"/)[1]);
+  assert.equal(schema.mainEntity.offers.price, '0');
+  assert.equal(schema.mainEntity.provider['@id'], 'https://joetay.com/#agent');
+  assert.match(schema.mainEntity.serviceType, /Indicative/);
+  assert.ok(page.includes('href="/neighbour-prices/#block-example"'));
+  assert.ok(page.includes('href="/about-joe/"'));
+  assert.match(page, /<p class="val-lede">Joe Tay.*within 24 hours/);
+  assert.match(read('llms.txt'), /Free property valuation.*within 24 hours/);
 });
 
 test('the valuation guide ends with one HDB estimate and a separate WhatsApp route', () => {

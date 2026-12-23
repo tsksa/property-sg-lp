@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HDB Resale Prices by Block and Street | PropertySG</title>
-<meta name="description" content="Check HDB resale prices by block and street or postal code. See registered sale prices, floor areas and dates from data.gov.sg. Free, no sign-up.">
+<meta name="description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/neighbour-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Resale Prices by Block and Street">
-<meta property="og:description" content="Search by block and street or postal code. See HDB sale prices, floor areas and transaction dates.">
+<meta property="og:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta property="og:url" content="https://joetay.com/neighbour-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB Resale Prices by Block and Street">
-<meta name="twitter:description" content="Actual HDB resale prices in your block — official data, updated monthly.">
+<meta name="twitter:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -38,7 +38,8 @@
   "price": "0",
   "priceCurrency": "SGD"
  },
- "description": "Free lookup of actual HDB resale transactions in your block and street, using official HDB data from data.gov.sg.",
+ "description": "Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.",
+ "isBasedOn": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
  "provider": {
   "@type": "RealEstateAgent",
   "name": "PropertySG",
@@ -154,6 +155,13 @@ td.psf{color:#666}
 .np-how{margin-top:52px;max-width:640px}
 .np-how h2{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:12px}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
+.np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
+#block-example{scroll-margin-top:100px}
+#block-example table{min-width:0;font-variant-numeric:tabular-nums}
+#block-example th{color:#4b5568;letter-spacing:normal;text-transform:none;font-size:.84rem}
+#block-example :is(th,td){padding:9px clamp(4px,1.6vw,16px)}
+html.jt-theme-dark #block-example :is(th,caption){color:#e8ecf3}
+@media(max-width:400px){#block-example :is(th,td){font-size:.78rem}}
 
 footer{background:var(--navy);color:rgba(255,255,255,0.75);padding:28px 24px;text-align:center;font-size:0.8rem;line-height:1.7}
 footer a{color:rgba(255,255,255,0.85)}
@@ -226,14 +234,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1">
   <span class="np-eyebrow">Free · Official HDB data · No sign-up</span>
-  <h1>What did your neighbour's flat sell for?</h1>
-  <p class="np-lede">Search by block and street or postal code to see HDB resale transactions — real prices, real dates, straight from HDB's official records.</p>
-  <p class="np-source">Source: <strong>HDB Resale Flat Prices</strong> via data.gov.sg · updated monthly · or browse <a href="/hdb-prices/">town-level medians &amp; trends</a></p>
+  <h1>Check HDB resale prices by block or postal code</h1>
+  <p class="np-lede">What did your neighbours sell for? Enter your block and street or six-digit postal code. Compare registered sales by flat type, size, storey and month.</p>
+  <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
   <div class="np-card">
     <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off">
       <div class="np-row">
         <label for="npBlock">Block number<input id="npBlock" type="text" maxlength="6" required placeholder="640"></label>
-        <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Rowell Road"></label>
+        <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Ang Mo Kio Avenue 6"></label>
         <button type="submit" id="npManualGo">Find HDB sales</button>
       </div>
       <p class="np-hint">Use the street name only. Leave out your unit number.</p>
@@ -241,7 +249,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <form id="npForm" novalidate>
       <label for="npPostal">Or enter your postal code</label>
       <div class="np-row">
-        <input id="npPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 560123" autocomplete="postal-code" required>
+        <input id="npPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 560640" autocomplete="postal-code" required>
         <button type="submit" id="npGo">Show sold prices</button>
       </div>
       <p class="np-hint">Works for HDB blocks. Condo and landed? <a href="/valuation.html">Request a free valuation instead →</a></p>
@@ -270,6 +278,28 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <a class="np-val" href="/valuation.html#valForm" referrerpolicy="origin">Get a written valuation</a>
       </div>
     </div>
+  </section>
+  <section class="np-how" id="block-example" aria-labelledby="example-heading">
+    <h2 id="example-heading">How much did 4-room flats sell for at Block 640, Ang Mo Kio Avenue 6?</h2>
+    <p>Six 4-room flats at this block sold for <strong>$500,000 to $568,000</strong> in the 12 months to November 2026. The median was <strong>$560,000</strong>. Here’s how to read the sales behind that figure.</p>
+    <div class="np-table-wrap" role="region" aria-label="Six registered sales at Block 640" tabindex="0">
+      <table>
+        <caption>4-room sales at 560640, Dec 2025 to Nov 2026</caption>
+        <thead><tr><th scope="col">Registered</th><th scope="col">Storeys</th><th scope="col">Area</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Oct 2026</td><td>10–12</td><td>91 m²</td><td class="price">$560,000</td></tr>
+          <tr><td>Jun 2026</td><td>04–06</td><td>91 m²</td><td class="price">$528,000</td></tr>
+          <tr><td>May 2026</td><td>13–15</td><td>91 m²</td><td class="price">$560,000</td></tr>
+          <tr><td>May 2026</td><td>01–03</td><td>91 m²</td><td class="price">$500,000</td></tr>
+          <tr><td>Apr 2026</td><td>04–06</td><td>91 m²</td><td class="price">$568,000</td></tr>
+          <tr><td>Mar 2026</td><td>10–12</td><td>92 m²</td><td class="price">$568,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The April and June flats both measured 91 m² and were on storeys 4–6. One sold for <strong>$40,000 more</strong>. The records don’t show either flat’s facing or condition. Check those details before using either sale to set your price.</p>
+    <p>For your own block, compare the same flat type first. The tool checks 12 months of block sales, then 24. If it still finds fewer than three, it checks the street over the same two periods. It shows a median only when at least three sales qualify. Check the period and location beside each result.</p>
+    <p>These are past sales. For a purchase, see <a href="/buy/#offer-budget">how to compare two offers</a>. For a sale, <a href="/valuation.html?propType=HDB">ask Joe for an indicative price range</a>. Only HDB can determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">official resale value</a>.</p>
+    <p>Source data from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>, checked 23 Dec 2026. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
   </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
@@ -380,7 +410,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
 </style>
   <section class="np-how">
     <h2>Where does this data come from?</h2>
-    <p>Every HDB resale transaction is registered with the Housing &amp; Development Board and published as open data. This tool queries that official dataset live — nothing is estimated, scraped, or modelled. If a sale shows here, it happened.</p>
+    <p>The lookup reads HDB’s public records of resale flats registered from January 2017 onwards. It loads up to 200 sales for a block and 600 for the street, newest first. Older sales can fall outside these limits.</p>
     <p>Contains information from the <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>.</p>
   </section>
 </main>
