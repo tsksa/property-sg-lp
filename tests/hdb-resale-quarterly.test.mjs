@@ -22,6 +22,7 @@ test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', ()
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${Q3}.html`);
   assert.equal(article.datePublished, '2026-10-31');
   assert.equal(article.dateModified, '2026-12-23');
+  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 23, 2026</time>`));
 });
 
 // The open registration file is revised over time. Keep the 23 Dec download
