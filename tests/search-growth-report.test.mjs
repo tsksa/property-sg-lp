@@ -28,6 +28,7 @@ import {
   parseGa4PropertyId,
   parseServiceAccount,
   publicErrorMessage,
+  queryAiVisibility,
   queryGa4Report,
   querySearchAnalytics,
   renderMarkdown,
@@ -854,6 +855,26 @@ test('builds matching JSON and Markdown report structures from sanitized fixture
   assert.equal(await readFile(paths.jsonPath, 'utf8'), json);
 });
 
+test('AI reporting distinguishes no rows, scope failures and an overall response without disclosing errors', async () => {
+  const options = {
+    accessToken: 'private-token', siteUrl: 'sc-domain:example.test',
+    window: { startDate: '2026-06-27', endDate: '2026-07-24' },
+  };
+  const ai = { keys: ['https://example.test/'], impressions: 10, clicks: 1, ctr: 0.1 };
+  assert.throws(() => buildSearchAnalyticsRequest({ ...options, scope: 'generativeAi' }), /does not provide queries/);
+  assert.throws(() => normalizeResponseRows({ rows: [ai] }, ['page']), /required position/);
+  assert.throws(() => normalizeResponseRows({ rows: [{ ...ai, ctr: 2 }] }, ['page'], 'generativeAi'), /out-of-range/);
+  assert.deepEqual(await queryAiVisibility({ ...options, fetchImpl: async () => response() }),
+    { status: 'no-rows', total: null, pages: [] });
+  for (const fetchImpl of [
+    async () => response({ ok: false, status: 403, payload: { message: 'private-token' } }),
+    async () => response({ payload: { rows: [{ ...ai, position: 1 }] } }),
+  ]) {
+    assert.deepEqual(await queryAiVisibility({ ...options, fetchImpl }),
+      { status: 'unavailable', total: null, pages: [] });
+  }
+});
+
 test('main produces aggregate Search Console and GA4 artifacts from injected fixtures', async () => {
   const outputDirectory = await mkdtemp(
     path.join(os.tmpdir(), 'search-growth-main-success-'),
@@ -887,6 +908,32 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
     if (url.includes('webmasters/v3/sites')) {
       const request = JSON.parse(options.body);
       const isCurrent = request.startDate === '2026-06-27';
+      if (request.scope === 'generativeAi') {
+        assert.equal(request.type, 'web');
+        assert.equal(request.dataState, 'final');
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        if (request.startRow || !isCurrent) return response();
+        if (!request.dimensions) {
+          return response({ payload: { rows: [{ clicks: 1, impressions: 10, ctr: 0.1 }] } });
+        }
+        assert.deepEqual(request.dimensions, ['page']);
+        return response({ payload: { rows: [
+          { keys: ['https://example.test/buy/'], clicks: 0, impressions: 6, ctr: 0 },
+          { keys: ['https://example.test/sell/'], clicks: 1, impressions: 8, ctr: 0.125 },
+        ] } });
+      }
+      if (request.dimensions?.join(',') === 'query') {
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        if (request.startRow) return response();
+        return response({ payload: { rows: isCurrent ? [
+          { keys: ['home loan'], impressions: 10, clicks: 1, ctr: 0.1, position: 10 },
+          { keys: ['home valuation'], impressions: 50, clicks: 0, ctr: 0, position: 10.03 },
+          { keys: ['hdb valuation fee'], impressions: 9, clicks: 0, ctr: 0, position: 1 },
+          { keys: ['joe tay'], impressions: 150, clicks: 3, ctr: 0.02, position: 1 },
+        ] : [
+          { keys: ['home loan'], impressions: 15, clicks: 0, ctr: 0, position: 14 },
+        ] } });
+      }
       if (request.dimensions?.join(',') === 'page') {
         assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
         return response({payload: request.startRow ? {} : {rows: [{
@@ -956,6 +1003,14 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   });
 
   assert.equal(report.generatedAt, '2026-07-27T02:15:00.000Z');
+  assert.equal(new Set(report.prioritySearches.map(item => item.query)).size, 10);
+  assert.ok(report.prioritySearches.every(item => !isBrandedQuery(item.query)));
+  assert.equal(report.prioritySearches.find(item => item.query === 'home valuation').prior, null);
+  assert.deepEqual(report.generativeAi.current.total, { clicks: 1, impressions: 10, ctr: 0.1 });
+  assert.equal(report.generativeAi.current.pages[0].page, 'https://example.test/sell/');
+  assert.equal(report.generativeAi.prior.status, 'no-rows');
+  assert.equal(report.generativeAi.prior.total, null);
+  assert.ok(report.generativeAi.current.pages.every(r => !('position' in r) && !('query' in r)));
   assert.ok(report.coverage.pageExportIncluded);
   assert.ok(report.coverage.additionalCurrentPages.includes('/industrial/vertex'));
   assert.ok(report.coverage.additionalPriorPages.includes('/industrial/vertex'));
@@ -973,6 +1028,12 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   const json = await readFile(paths.jsonPath, 'utf8');
   assert.deepEqual(JSON.parse(json), report);
   assert.match(markdown, /GA4 organic lead quality/);
+  assert.match(markdown, /Top ten with at least 10 impressions: 1 of 10 now, 0 previously/);
+  assert.ok(markdown.includes('| home loan | 10.0 | 14.0 | 10 | 15 | 1 | 0 |'));
+  assert.ok(markdown.includes('| home valuation | >10 | — | 50 | — | 0 | — |'));
+  assert.ok(markdown.includes('| current | 10 | 1 | 10.00% | Reported |'));
+  assert.ok(markdown.includes('| prior | — | — | — | No rows returned |'));
+  assert.ok(markdown.includes('| https://example.test/sell/ | 8 | 1 | 12.50% |'));
   for (const sensitiveValue of [
     'fixture-access-token',
     'fixture@example.test',

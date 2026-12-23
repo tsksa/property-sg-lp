@@ -134,7 +134,8 @@ function requireFiniteNumber(value, field) {
   return value;
 }
 
-export function normalizeResponseRows(response, dimensions = []) {
+export function normalizeResponseRows(response, dimensions = [], scope = 'overall') {
+  const ai = scope === 'generativeAi';
   if (response?.rows == null) return [];
   if (!Array.isArray(response.rows)) {
     throw new ReportError(
@@ -150,7 +151,13 @@ export function normalizeResponseRows(response, dimensions = []) {
       );
     }
 
-    for (const metric of ['clicks', 'impressions', 'ctr', 'position']) {
+    // Google omits position for AI features. A ranked response here could
+    // mean the API ignored the scope and returned overall web performance.
+    if (ai && row.position != null) {
+      throw new ReportError('Unexpected position in Search Console generative AI data.');
+    }
+    const metrics = ai ? ['clicks', 'impressions', 'ctr'] : ['clicks', 'impressions', 'ctr', 'position'];
+    for (const metric of metrics) {
       if (row[metric] == null) {
         throw new ReportError(
           `Search Console returned a row without the required ${metric} metric. Retry the workflow; no report was produced.`,
@@ -161,13 +168,13 @@ export function normalizeResponseRows(response, dimensions = []) {
     const clicks = requireFiniteNumber(row.clicks, 'clicks');
     const impressions = requireFiniteNumber(row.impressions, 'impressions');
     const rawCtr = requireFiniteNumber(row.ctr, 'CTR');
-    const rawPosition = requireFiniteNumber(row.position, 'position');
+    const rawPosition = ai ? null : requireFiniteNumber(row.position, 'position');
     if (
       clicks < 0 ||
       impressions < 0 ||
       rawCtr < 0 ||
       rawCtr > 1 ||
-      rawPosition < 0
+      (rawPosition != null && rawPosition < 0)
     ) {
       throw new ReportError(
         'Search Console returned an out-of-range metric. Retry the workflow; no report was produced.',
@@ -194,6 +201,7 @@ export function normalizeResponseRows(response, dimensions = []) {
 export function buildSearchAnalyticsRequest({
   window,
   dimensions = ['query', 'page'],
+  scope = 'overall',
   country = 'sgp',
   rowLimit = MAX_ROW_LIMIT,
   startRow = 0,
@@ -207,6 +215,12 @@ export function buildSearchAnalyticsRequest({
     startRow,
   };
 
+  if (scope === 'generativeAi') {
+    if (dimensions.includes('query')) {
+      throw new ReportError('Search Console does not provide queries for generative AI features.');
+    }
+    request.scope = scope;
+  }
   if (dimensions.length > 0) request.dimensions = dimensions;
   if (country) {
     request.dimensionFilterGroups = [
@@ -289,6 +303,7 @@ export async function querySearchAnalytics({
   siteUrl,
   window,
   dimensions = ['query', 'page'],
+  scope = 'overall',
   country = 'sgp',
   rowLimit = MAX_ROW_LIMIT,
   fetchImpl = globalThis.fetch,
@@ -302,6 +317,7 @@ export async function querySearchAnalytics({
     const body = buildSearchAnalyticsRequest({
       window,
       dimensions,
+      scope,
       country,
       rowLimit,
       startRow,
@@ -339,7 +355,7 @@ export async function querySearchAnalytics({
       );
     }
 
-    const pageRows = normalizeResponseRows(payload, dimensions);
+    const pageRows = normalizeResponseRows(payload, dimensions, scope);
     rows.push(...pageRows);
 
     if (dimensions.length === 0 || pageRows.length === 0) break;
@@ -347,6 +363,28 @@ export async function querySearchAnalytics({
   }
 
   return rows;
+}
+
+// These are a subset of Singapore web results. Use Google's property total
+// separately because one result can cite multiple pages from this site.
+export async function queryAiVisibility(options) {
+  const request = { ...options, country: 'sgp', scope: 'generativeAi' };
+  try {
+    const [totals, pages] = await Promise.all([
+      querySearchAnalytics({ ...request, dimensions: [], rowLimit: 1 }),
+      querySearchAnalytics({ ...request, dimensions: ['page'] }),
+    ]);
+    return {
+      status: totals.length || pages.length ? 'reported' : 'no-rows',
+      total: totals.length ? summarizeRows(totals) : null,
+      pages: pages.map(({ page, impressions, clicks, ctr }) => ({ page, impressions, clicks, ctr }))
+        .sort((a, b) => b.impressions - a.impressions || compareText(a.page, b.page)),
+    };
+  } catch (error) {
+    // A scope-specific outage must not erase the core web and GA4 reports.
+    if (!(error instanceof ReportError)) throw error;
+    return { status: 'unavailable', total: null, pages: [] };
+  }
 }
 
 export function parseGa4PropertyId(value) {
@@ -1515,6 +1553,28 @@ export function summarizeCoverage(currentRows, priorRows, indexablePages, curren
   };
 }
 
+// Keep the same enquiry-related searches from 21 Nov–18 Dec 2026 even
+// when the winning URL changes or a query drops out of the export.
+const PRIORITY_QUERIES = [
+  'home loan', 'chuan grove balance units', 'chuan grove launch date',
+  'property valuation', 'home valuation', 'hdb valuation request',
+  'hdb valuation fee', 'hdb valuation calculator',
+  '5 room hdb for sale in jurong west', 'queenstown hdb for sale',
+];
+
+function prioritySearches(currentQueries, priorQueries) {
+  if (!currentQueries || !priorQueries) return null;
+  // Only the query dimension gives Google's property-wide average. Choosing
+  // the best page or adding page impressions would give misleading results.
+  const index = rows => new Map(rows.map(({ query, impressions, clicks, position }) =>
+    [query, { impressions, clicks, position }]));
+  const current = index(currentQueries);
+  const prior = index(priorQueries);
+  return PRIORITY_QUERIES.map(query => ({
+    query, current: current.get(query) ?? null, prior: prior.get(query) ?? null,
+  }));
+}
+
 // Fixed paths from the 15 Nov–12 Dec 2026 Singapore review. Keep tracking
 // the same pages even when they disappear from the query-level results.
 const CLICK_PAGES = [
@@ -1592,6 +1652,9 @@ export function buildReport({
   indexablePages = null,
   currentPages = null,
   priorPages = null,
+  currentQueries = null,
+  priorQueries = null,
+  generativeAi = null,
 }) {
   const currentGa4 = aggregateGa4Window({
     sessionRows: currentGa4SessionRows,
@@ -1677,6 +1740,8 @@ export function buildReport({
     opportunities,
     visibilitySnapshot,
     visibilityWatchlist,
+    prioritySearches: prioritySearches(currentQueries, priorQueries),
+    generativeAi,
     pageComparison: pageComparison(currentPages, priorPages),
     nearTenFollowUp: followNearTen(currentRows, priorRows),
     coverage: summarizeCoverage(currentRows, priorRows, indexablePages, currentPages, priorPages),
@@ -1701,7 +1766,9 @@ function formatPercent(value, digits = 1) {
 }
 
 function formatPosition(value) {
-  return value == null || !Number.isFinite(value) ? '—' : value.toFixed(1);
+  if (value == null || !Number.isFinite(value)) return '—';
+  // An average of 10.03 is outside the top ten even if it rounds to 10.0.
+  return value > 10 && value.toFixed(1) === '10.0' ? '>10' : value.toFixed(1);
 }
 
 function escapeMarkdownCell(value) {
@@ -1924,6 +1991,42 @@ function intentAction(row) {
   return 'Compare the search wording with the title and first answer';
 }
 
+function searchVisibilitySection({ prioritySearches, generativeAi }) {
+  const lines = [];
+  if (prioritySearches) {
+    const inTen = row => row?.impressions >= 10 && row.position > 0 && row.position <= 10;
+    const count = period => prioritySearches.filter(row => inTen(row[period])).length;
+    const show = (row, key) => row ? formatInteger(row[key]) : '—';
+    lines.push('### Priority Singapore searches', '',
+      `Top ten with at least 10 impressions: ${count('current')} of ${prioritySearches.length} now, ${count('prior')} previously. These are 28-day property averages across all URLs. A dash means Google returned no row.`, '',
+      '| Search | Current position | Prior position | Current impressions | Prior impressions | Current clicks | Prior clicks |',
+      '|---|---:|---:|---:|---:|---:|---:|');
+    for (const { query, current, prior } of prioritySearches) {
+      lines.push(`| ${escapeMarkdownCell(query)} | ${formatPosition(current?.position)} | ${formatPosition(prior?.position)} | ${show(current, 'impressions')} | ${show(prior, 'impressions')} | ${show(current, 'clicks')} | ${show(prior, 'clicks')} |`);
+    }
+    lines.push('');
+  }
+  if (generativeAi) {
+    lines.push('### Google AI Overviews and AI Mode in Singapore', '',
+      'Google includes these results in web totals. It reports no AI query or position. Several pages can appear together, so use the property totals for comparisons.', '',
+      '| Period | Property impressions | Clicks | CTR | Result |', '|---|---:|---:|---:|---|');
+    const labels = { reported: 'Reported', 'no-rows': 'No rows returned', unavailable: 'Data unavailable' };
+    for (const period of ['current', 'prior']) {
+      const { total, status } = generativeAi[period];
+      lines.push(`| ${period} | ${total ? formatInteger(total.impressions) : '—'} | ${total ? formatInteger(total.clicks) : '—'} | ${formatPercent(total?.ctr, 2)} | ${labels[status]} |`);
+    }
+    lines.push('');
+    if (generativeAi.current.pages.length) {
+      lines.push('| Top pages this period | AI impressions | Clicks | CTR |', '|---|---:|---:|---:|');
+      for (const { page, clicks, impressions, ctr } of generativeAi.current.pages.slice(0, 10)) {
+        lines.push(`| ${escapeMarkdownCell(page)} | ${formatInteger(impressions)} | ${formatInteger(clicks)} | ${formatPercent(ctr, 2)} |`);
+      }
+      lines.push('');
+    }
+  }
+  return lines;
+}
+
 export function growthDashboard(report) {
   const {current, prior} = report.totals.singapore;
   const pages = report.ga4.landingPages || [];
@@ -1960,6 +2063,7 @@ export function growthDashboard(report) {
     metric(label, total('current'), total('prior'));
   }
   lines.push('', 'WhatsApp taps only show intent. Confirm genuine conversations, qualified enquiries and appointments separately with the team. Keep client details out of this report.', '');
+  lines.push(...searchVisibilitySection(report));
   if (report.pageComparison) {
     lines.push('### Singapore page rankings and clicks', '',
       'Current / prior 28 days for click targets, recovery pages and enquiry guides. Exact page URLs only. A dash means no row.', '',
@@ -2090,7 +2194,7 @@ export function renderMarkdown(report) {
       '|---|---|---:|---:|---:|',
       ...report.visibilitySnapshot.map(
         (row) =>
-          `| ${escapeMarkdownCell(row.query || '—')} | ${escapeMarkdownCell(row.page || '—')} | ${formatInteger(row.impressions)} | ${formatInteger(row.clicks)} | ${row.position == null ? '—' : row.position.toFixed(1)} |`,
+        `| ${escapeMarkdownCell(row.query || '—')} | ${escapeMarkdownCell(row.page || '—')} | ${formatInteger(row.impressions)} | ${formatInteger(row.clicks)} | ${formatPosition(row.position)} |`,
       ),
       '',
     );
@@ -2379,6 +2483,10 @@ export async function main({
     querySearchAnalytics({
       accessToken, siteUrl, window, dimensions: ['page'], country: 'sgp', fetchImpl,
     });
+  const propertyQueries = (window) =>
+    querySearchAnalytics({
+      accessToken, siteUrl, window, dimensions: ['query'], country: 'sgp', fetchImpl,
+    });
   const singaporeTotalQuery = (window) =>
     querySearchAnalytics({
       accessToken,
@@ -2429,6 +2537,8 @@ export async function main({
     priorRows,
     currentPages,
     priorPages,
+    currentQueries,
+    priorQueries,
     currentSingaporeTotalRows,
     priorSingaporeTotalRows,
     currentGlobalTotalRows,
@@ -2444,6 +2554,8 @@ export async function main({
     detailQuery(windows.prior),
     pageQuery(windows.current),
     pageQuery(windows.prior),
+    propertyQueries(windows.current),
+    propertyQueries(windows.prior),
     singaporeTotalQuery(windows.current),
     singaporeTotalQuery(windows.prior),
     globalTotalQuery(windows.current),
@@ -2456,6 +2568,8 @@ export async function main({
     ga4ContactQuery(windows.prior),
   ]);
 
+  const aiQuery = (window) => queryAiVisibility({ accessToken, siteUrl, window, fetchImpl });
+  const [currentAi, priorAi] = await Promise.all([aiQuery(windows.current), aiQuery(windows.prior)]);
   const report = buildReport({
     siteUrl,
     ga4PropertyId,
@@ -2465,6 +2579,9 @@ export async function main({
     priorRows,
     currentPages,
     priorPages,
+    currentQueries,
+    priorQueries,
+    generativeAi: { current: currentAi, prior: priorAi },
     currentSingaporeTotalRows,
     priorSingaporeTotalRows,
     currentGlobalTotalRows,

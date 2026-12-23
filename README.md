@@ -135,6 +135,21 @@ Monday at **10:15 Asia/Singapore** and can also be started manually. It reads
 finalized Google web-search data for two adjacent 28-day windows, ending three
 days before the run date.
 
+**Priority Singapore searches** tracks ten non-branded searches selected from
+21 November to 18 December 2026 for buyer and seller enquiries. It uses Google's
+query-only export across the whole property. A query counts when it has at
+least 10 impressions and an unrounded average position from 1 to 10. Read
+clicks alongside position, especially below 50 impressions. A missing row
+does not establish that a query lost its ranking.
+
+**Google AI Overviews and AI Mode** uses Search Console's
+[`generativeAi` scope](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms)
+for Singapore web search. These results already contribute to overall web
+totals. The report fetches property totals separately from page rows, which
+can overlap. Google supplies no AI queries or positions. An unavailable AI
+export and an export with no rows are shown separately. Neither measures
+citations in ChatGPT or other assistants.
+
 The report ranks up to ten non-branded Singapore query/page opportunities:
 
 1. clicks down at least 20% from a prior baseline of 5 clicks and 50 impressions;
