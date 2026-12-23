@@ -1,4 +1,4 @@
-import { repaymentEstimate } from './decision-calculations.mjs';
+import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
 
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
@@ -7,18 +7,47 @@ const error = document.getElementById('repaymentError');
 const fields = [...form.querySelectorAll('input')];
 const comparisonRate = document.getElementById('comparisonRate');
 const comparison = document.getElementById('rateComparison');
+const rateChange = document.getElementById('rateChange');
+const firstPeriod = document.getElementById('changeAfterYears');
+const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
+
+function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
+  if (years < 2 || annualRatePercent === nextRatePercent || principal === 0) return;
+  if (firstPeriod.options.length !== years - 1) {
+    const selected = Number(firstPeriod.value) || 2;
+    firstPeriod.replaceChildren(...Array.from({ length: years - 1 }, (_, i) => {
+      const option = document.createElement('option');
+      option.value = String(i + 1);
+      option.textContent = i === 0 ? '1 year' : (i + 1) + ' years';
+      return option;
+    }));
+    firstPeriod.value = String(Math.min(selected, years - 1));
+  }
+  const afterYears = Number(firstPeriod.value);
+  const result = rateChangeEstimate({ principal, years, annualRatePercent, nextRatePercent, afterYears });
+  const term = result.remainingYears === 1 ? '1 year' : result.remainingYears + ' years';
+  document.getElementById('rateChangeBalance').textContent =
+    'After ' + afterYears * 12 + ' payments at ' + annualRatePercent + '%, the balance is ' + money(result.balanceCents) + '.';
+  document.getElementById('rateChangePayment').textContent =
+    'At ' + nextRatePercent + '% for the remaining ' + term + ', the monthly payment is ' +
+    money(result.paymentCents) + ' (' + difference(result.changeCents) + ').';
+  document.getElementById('rateChangeInterest').textContent =
+    'Total interest across both periods is ' + money(result.totalInterestCents) + '.';
+  rateChange.hidden = false;
+}
 
 function showComparison(principal, years, rate, first) {
+  rateChange.hidden = true;
   comparison.hidden = comparisonRate.value === '';
   if (comparison.hidden) return;
   const otherRate = comparisonRate.valueAsNumber;
   const second = repaymentEstimate({ principal, years, annualRatePercent: otherRate });
-  const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
   document.getElementById('comparisonHeading').textContent = 'Second quote at ' + otherRate + '% vs ' + rate + '%';
   document.getElementById('comparisonPayment').textContent =
     money(second.paymentCents) + ' per month (' + difference(second.paymentCents - first.paymentCents) + ')';
   document.getElementById('comparisonInterest').textContent =
     money(second.interestCents) + ' total interest (' + difference(second.interestCents - first.interestCents) + ')';
+  showRateChange(principal, years, rate, otherRate);
 }
 
 const whatsapp = document.getElementById('repaymentWhatsapp');
@@ -29,6 +58,7 @@ let lastSummaryText = '';
 
 function resetResultActions() {
   comparison.hidden = true;
+  rateChange.hidden = true;
   lastSummaryText = '';
   if (whatsapp) whatsapp.href = 'https://wa.me/6581881488';
   if (copyStatus) {
@@ -49,8 +79,8 @@ function calculate(trackResult = false, { quiet = false } = {}) {
     output.hidden = true;
     if (quiet) return false;
     error.textContent = invalid === comparisonRate
-      ? 'Enter a second rate from 0% to 100% with up to two decimal places, or leave it blank.'
-      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100%, and a whole-number term from 1 to 30 years.';
+      ? 'Enter a second rate from 0% to 100% with up to four decimal places, or leave it blank.'
+      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100% with up to four decimal places, and a whole-number term from 1 to 30 years.';
     invalid.setAttribute('aria-invalid', 'true');
     invalid.focus();
     return false;
@@ -117,6 +147,7 @@ function liveUpdate() {
 }
 
 form.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
+firstPeriod.addEventListener('change', () => calculate(false, { quiet: true }));
 form.addEventListener('input', () => {
   window.jtTrackCalculator?.('repayment', 'start');
   error.textContent = '';
@@ -160,6 +191,14 @@ function changeMode() {
   for (const id of ['affordabilityForm', 'affordabilityResults', 'affordabilityDisclaimer']) document.getElementById(id).hidden = repayment;
 }
 modes.addEventListener('change', changeMode);
+// Reveal the target before native fragment navigation scrolls to it.
+for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"]')) {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    document.querySelector('[name="calculatorMode"][value="repayment"]').checked = true;
+    changeMode();
+  });
+}
 modes.hidden = false;
 changeMode();
 calculate();
