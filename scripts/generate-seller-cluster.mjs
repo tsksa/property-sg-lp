@@ -325,7 +325,7 @@ export const HUB = {
       title: 'Check that you can sell, and what it triggers',
       intro: 'An HDB flat must meet its Minimum Occupation Period. Any home sold soon after purchase may attract Seller’s Stamp Duty.',
       links: [
-        ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'How MOP is counted, the CPF refund and the paperwork in order.'],
+        ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'Check when you can sell and estimate your cash with the HDB sale proceeds calculator.'],
         ['/insights/seller-stamp-duty-singapore.html', 'Seller’s Stamp Duty: rates and rules', 'The holding period and rates for homes bought before and after 4 July 2025.'],
       ],
     },
