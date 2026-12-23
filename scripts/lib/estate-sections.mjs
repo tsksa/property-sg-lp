@@ -172,9 +172,68 @@ export function priceCheck(t, id) {
 // Round example budgets, not asking prices or affordability limits. Count
 // from the same rolling window and flat type as the median just above.
 const BUYER_BUDGETS = {
+  'Bukit Batok': { '2-room': 350000, '3-room': 400000 },
+  'Jurong East': { '3-room': 400000 },
   'Jurong West': { '3-room': 400000, '5-room': 600000 },
   Queenstown: { '3-room': 500000, '4-room': 1000000 },
+  Sembawang: { '4-room': 550000, '5-room': 600000 },
+  Sengkang: { '3-room': 500000, '4-room': 550000 },
+  Woodlands: { '3-room': 400000 },
+  Yishun: { '2-room': 350000, '3-room': 400000 },
 };
+
+// Use every transaction in the national denominator, including towns too
+// small to show separately. Only link to published flat-type sections.
+export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc }) {
+  const scenarios = [['3 ROOM', 400000], ['2 ROOM', 350000], ['4 ROOM', 550000], ['5 ROOM', 600000]];
+  const count = n => n.toLocaleString('en-SG');
+  const panels = [];
+  for (const [ft, budget] of scenarios) {
+    const sales = inWin.filter(r => r.flat_type === ft);
+    if (sales.some(r => !r.town || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) continue;
+    const matches = sales.filter(r => priceOf(r) <= budget);
+    if (matches.some(r => remainingYears(r) === null)) continue;
+    const totals = new Map();
+    let withLease = 0;
+    for (const r of matches) {
+      const town = titleCase(r.town);
+      const row = totals.get(town) || { n: 0, long: 0 };
+      row.n++;
+      if (remainingYears(r) >= 60) { row.long++; withLease++; }
+      totals.set(town, row);
+    }
+    const ranked = indexRows.filter(row => row.types[ft] && totals.get(row.town)?.n >= MIN_TYPE_SALES)
+      .map(({ town, s, types }) => ({ town, s, total: types[ft].n, ...totals.get(town) }))
+      .sort((a, b) => b.n - a.n || a.town.localeCompare(b.town));
+    if (ranked.length < 2) continue;
+    const towns = ranked.filter((row, i) => i < 6 || row.n === ranked[5].n);
+    const first = towns[0];
+    const longer = towns.reduce((a, b) => b.long > a.long ? b : a);
+    const comparison = first.long === 0 && longer.long >= MIN_TYPE_SALES
+      ? `
+    <p>All ${count(first.n)} ${typeLabel(ft)} flats sold for ${money(budget)} or less in ${esc(first.town)} had under 60 years left on the lease. In ${esc(longer.town)}, ${count(longer.long)} of ${count(longer.n)} in that price range had at least 60 years left.</p>` : '';
+    const label = `${typeLabel(ft)} flats at ${money(budget)} or less`;
+    const rows = towns.map(row => `      <tr><td class="l"><a href="/hdb-prices/${row.s}/#${typeId(ft)}">${esc(row.town)}</a></td><td>${count(row.n)} of ${count(row.total)}</td><td>${count(row.long)}</td></tr>`);
+    panels.push(`    <details class="blk"${panels.length ? '' : ' open'}>
+    <summary>${label}</summary>
+    <p>In the 12 months to ${monthLabel(latestFullMonth)}, <strong>${count(matches.length)} of ${count(sales.length)}</strong> ${typeLabel(ft)} flats in Singapore sold for ${money(budget)} or less. Of those, <strong>${count(withLease)}</strong> had at least 60 years left on the lease at sale.</p>
+    <div class="tbl"><table class="mini" aria-label="${label}">
+      <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
+      <tbody>
+${rows.join('\n')}
+      </tbody>
+    </table></div>${comparison}
+    </details>`);
+  }
+  if (!panels.length) return '';
+  return `  <section id="resale-budgets">
+    <h2>Which towns had the most HDB resale flats within budget?</h2>
+    <p>The last column shows how many flats within each budget had at least 60 years left on the lease at sale.</p>
+${panels.join('\n')}
+    <p>We ranked towns by the number of <a href="https://data.gov.sg/datasets/${DATASET}/view">registered HDB sales</a> within each budget. The tables show the top six, including ties. Towns need at least ${MIN_TYPE_SALES} qualifying sales to appear.</p>
+    <p><a href="/buy/#resale-listings">Check current listings and compare leases</a> before making an offer.</p>
+  </section>`;
+}
 
 export function budgetExample(t, { id, tx }, latestFullMonth, esc) {
   const budget = BUYER_BUDGETS[t]?.[id];
@@ -335,7 +394,8 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 // Keep the shortcuts tied to sections that qualified in this month's data.
 export function buyerGuide({ t, types, hasMaisonette, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
-  const links = types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id))
+  const showTwo = ['Bukit Batok', 'Yishun', 'Woodlands'].includes(t);
+  const links = types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id) || (showTwo && s.id === '2-room'))
     .map(s => `<a class="est-sell-alt" href="#${s.id}">${s.label} · ${money(s.med)}</a>`);
   if (hasMaisonette) links.push('<a class="est-sell-alt" href="#maisonettes">Maisonettes</a>');
   const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);

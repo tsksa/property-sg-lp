@@ -31,7 +31,7 @@ import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
-  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET,
+  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, budgetTables,
 } from './lib/estate-sections.mjs';
 
 const DATASET = 'd_8b84c4ee58e3cfc0ece0d773c8ca6abc';
@@ -526,8 +526,9 @@ ${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.leng
 // The hub FAQ leaves the cheapest 4-room and 5-room towns to this article
 // (HUB_CHEAPEST_SKIP in estate-schema.mjs); link it beside the call-outs.
 const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
+const budgets = budgetTables({ inWin: allInWin, indexRows, latestFullMonth, DATASET, esc });
 const hubTable = `  <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to ${monthLabel(generatedAt)}. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than ${MIN_TYPE_SALES} sales of that flat type. Select a column heading to sort.</p>
+  <p class="src">12-month medians to ${monthLabel(generatedAt)}. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than ${MIN_TYPE_SALES} sales of that flat type. Select a column heading to sort.${budgets ? ' <a href="#resale-budgets">Compare towns by budget and remaining lease</a>.' : ''}</p>
   <div class="tbl hub-tbl"><table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th>${HUB_TYPES.map((ft) => `<th scope="col">${typeLabel(ft)}</th>`).join('')}<th scope="col">Sales</th></tr></thead>
     <tbody>
@@ -574,16 +575,25 @@ const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt
 fs.writeFileSync(path.join(OUT, 'index.html'), pageShell({
   path: '/hdb-prices/',
   titleTag: `HDB Resale Prices ${dataYear} by Town &amp; Flat Type | PropertySG`,
-  desc: `HDB resale prices for all ${indexRows.length} towns by flat type: 12-month medians for 2-room to Executive flats, $psf and like-for-like change, from data.gov.sg.`,
+  desc: `Compare HDB resale prices across ${indexRows.length} towns by flat type${budgets ? ', budget and remaining lease' : ''}. See 12-month medians and sales to ${monthLabel(generatedAt)} from data.gov.sg.`,
   h1: `HDB resale prices ${dataYear}: every town, every flat type`,
   lede: 'Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.',
   srcLine: `${freshness} · HDB Resale Flat Prices dataset · figures cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
   body: `${hubTable}
+${budgets}
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>
   <div class="cta">\n    <h2>Can your budget reach your target town?</h2>\n    <p>Use your household income, cash and CPF to estimate your HDB loan, maximum property budget and monthly repayment.</p>\n    <div class="btns"><a class="primary" href="/calculator/">Use the HDB loan calculator →</a></div>\n  </div>\n${faqHtml(hubSchema[1], esc)}`,
   breadcrumbName: null,
   extraSchema: hubSchema,
+  buyerGuideCss: budgets ? `
+#resale-budgets{scroll-margin-top:88px}
+#resale-budgets p{margin:10px 0 14px}
+#resale-budgets table.mini :is(th,td){padding:9px 6px}
+#resale-budgets table.mini th{letter-spacing:.4px}
+#resale-budgets table.mini td.l{overflow-wrap:anywhere}
+#resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}` : '',
 }));
 
 // ── Sitemap upkeep (managed block) ──
