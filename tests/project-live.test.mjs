@@ -27,7 +27,7 @@ function setup(fetchImpl) {
   const summary = node(); summary.hidden = true;
   const status = node("Live prices load here; ask Joe for today's price list.");
   const bar = node(); const section = node();
-  section.getAttribute = () => 'pinery-residences';
+  section.getAttribute = key => ({ 'data-slug': 'pinery-residences', 'data-home-count': '588' })[key];
   section.querySelectorAll = () => [...rows.values()];
   section.querySelector = (selector) => {
     const total = selector.match(/data-live-total="([^"]+)"/);
@@ -71,6 +71,17 @@ test('delayed live prices leave static fallback intact, then show only available
   assert.equal(ui.rows.get('Available').cells.price.textContent, '$2.842m');
   assert.match(ui.status.textContent, /22 Oct 2026/);
   assert.equal(ui.requests.length, 1);
+});
+
+test('an agency count that includes other units cannot replace the residential figures', async () => {
+  const data = liveData();
+  data.totals.units += 4;
+  const ui = setup(async () => response(data));
+  await settle();
+  assert.equal(ui.summary.hidden, true);
+  assert.equal(ui.rows.get('Available').cells.price.textContent, '—');
+  assert.equal(ui.section.classList.values.has('is-live'), false);
+  assert.match(ui.status.textContent, /ask Joe/);
 });
 
 test('unknown row availability never displays its launch price as purchasable stock', async () => {
