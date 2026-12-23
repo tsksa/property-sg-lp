@@ -622,6 +622,7 @@ test('residential tables exclude shops and withhold layout counts that disagree 
     const section = pageFor(project).match(/<section class="project-unitmix[\s\S]*?<\/section>/)[0];
     assert.ok(section.includes('data-home-count="' + project.unitCount + '"'), project.slug);
     assert.doesNotMatch(section, /data-unit-type="Shop[s]?"/i);
+    assert.doesNotMatch(pageFor(project), /\bthe the\b/i);
     assert.match(section, /Current prices and remaining units are unconfirmed here/);
     assert.match(section, /data-cta-location="launch_unit_mix" data-lead-type="project_enquiry"/);
     assert.match(section, /eservice\.ura\.gov\.sg\/property-market-information\/pmiResidentialDeveloperSalesPrice/);
