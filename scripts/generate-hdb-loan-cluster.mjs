@@ -393,15 +393,16 @@ const ARTICLES = [
 <h2 id="hdb-refinancing-costs">How do I compare refinancing costs for a bank loan on an HDB flat?</h2>
 <p>Ask your bank for a repricing quote and another bank for a refinancing quote. <strong>Compare interest plus fees over the same period</strong> for both offers and your existing loan. Use the same outstanding balance and remaining term. Part of each instalment pays down the loan, so a lower monthly payment alone can give the wrong answer.</p>
 <p>Suppose you owe $300,000 with 20 years left. Your current lock-in has ended. These hypothetical rates stay fixed for two years, and you pay the fees separately.</p>
-<div role="region" aria-label="Compare two years of interest and fees" tabindex="0" style="overflow-x:auto">
+<p><strong>Repricing costs $243.35 less over two years.</strong> Switching banks saves $1,456.65 in interest compared with repricing, but costs $1,700 more in fees. The result can change after month 24.</p>
+<p>On a phone, scroll across the table to see how interest and fees add up.</p>
+<div class="table-scroll" role="region" aria-label="Compare two years of interest and fees" tabindex="0" style="overflow-x:auto">
 <table aria-label="Illustrative costs over 24 months on a $300,000 bank loan" style="min-width:510px">
-  <tr><th scope="col">Option</th><th scope="col">Interest over 2 years</th><th scope="col">Fees</th><th scope="col">Total cost</th></tr>
-  <tr><th scope="row">Keep 3%</th><td>$17,357.79</td><td>$0</td><td>$17,357.79</td></tr>
-  <tr><th scope="row">Reprice at 2.5%</th><td>$14,436.73</td><td>$500</td><td>$14,936.73</td></tr>
-  <tr><th scope="row">Refinance at 2.25%</th><td>$12,980.08</td><td>$2,200</td><td>$15,180.08</td></tr>
+  <tr><th scope="col">Option</th><th scope="col">2-year cost</th><th scope="col">Interest</th><th scope="col">Fees</th></tr>
+  <tr><th scope="row">Keep 3%</th><td>$17,357.79</td><td>$17,357.79</td><td>$0</td></tr>
+  <tr><th scope="row">Reprice at 2.5%</th><td>$14,936.73</td><td>$14,436.73</td><td>$500</td></tr>
+  <tr><th scope="row">Refinance at 2.25%</th><td>$15,180.08</td><td>$12,980.08</td><td>$2,200</td></tr>
 </table>
 </div>
-<p><strong>Repricing costs $243.35 less over two years.</strong> Switching banks saves $1,456.65 in interest compared with repricing, but costs $1,700 more in fees. The result can change after month 24.</p>
 <p>To check your quotes in the <a href="/calculator/#repaymentPanel">home loan calculator</a>, enter the balance, remaining years and both rates. Open “Will the interest savings cover my fees?” and choose the period before either rate changes. We round each month’s interest and payment to cents.</p>
 <p>Use each bank’s repayment schedule if the rates change sooner. <a href="https://www.moneysense.gov.sg/how-home-loans-work/" rel="noopener">MoneySense</a> and <a href="${SOURCES.compare}" rel="noopener">CPF Board</a> explain which charges to check. Ask about repricing, legal and valuation fees, early repayment penalties and any subsidies you must repay.</p>
 

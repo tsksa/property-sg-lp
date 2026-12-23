@@ -114,7 +114,7 @@ test('the refinancing example compares interest and fees for the same 24 months 
   for (const [rate, interest, fees] of [[3, 1735779, 0], [2.5, 1443673, 500], [2.25, 1298008, 2200]]) {
     const loan = repaymentEstimate({ principal: 300000, years: 20, annualRatePercent: rate });
     assert.equal(loan.paymentCents * 24 + loan.schedule[1].balanceCents - loan.principalCents, interest);
-    assert.ok(section.includes(`${rate}%</th><td>${money(interest)}</td><td>$${fees.toLocaleString('en-SG')}</td><td>${money(interest + fees * 100)}</td>`));
+    assert.ok(section.includes(`${rate}%</th><td>${money(interest + fees * 100)}</td><td>${money(interest)}</td><td>$${fees.toLocaleString('en-SG')}</td>`));
   }
   const saving = 1443673 - 1298008;
   for (const value of [money(saving), '$1,700', money((2200 - 500) * 100 - saving)]) {
