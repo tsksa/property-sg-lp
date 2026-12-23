@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Home Loan Calculator Singapore – Repayments | PropertySG</title>
-<meta name="description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments. S$300,000 at 2.6% for 25 years costs about S$1,361 a month.">
+<meta name="description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Home Loan Calculator Singapore – Repayments | PropertySG">
-<meta property="og:description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments. S$300,000 at 2.6% for 25 years costs about S$1,361 a month.">
+<meta property="og:description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta property="og:url" content="https://joetay.com/calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Home Loan Calculator Singapore – Repayments | PropertySG">
-<meta name="twitter:description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments. S$300,000 at 2.6% for 25 years costs about S$1,361 a month.">
+<meta name="twitter:description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -37,8 +37,8 @@
   "@type": "WebPage",
   "name": "Home Loan Calculator Singapore – Repayments | PropertySG",
   "url": "https://joetay.com/calculator/",
-  "description": "Free online home loan calculator for HDB and bank loans. Compare monthly repayments. S$300,000 at 2.6% for 25 years costs about S$1,361 a month.",
-  "dateModified": "2026-10-30",
+  "description": "Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
+  "dateModified": "2026-12-23",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -75,6 +75,7 @@
   "Maximum loan amount (HDB or bank)",
   "Monthly repayment with MSR check",
   "Loan repayment, total interest and annual balance schedule",
+  "Compare two home loan quotes or estimate one rate change on the outstanding balance",
   "MSR and TDSR check at the 4% MAS assessment rate",
   "CPF + cash downpayment split"
  ],
@@ -117,7 +118,7 @@
       "name": "What HDB loan interest rate does the calculator use?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The current HDB concessionary interest rate is 2.6% per year for 1 January to 31 March 2027. It is pegged at 0.1 percentage point above the CPF Ordinary Account interest rate and reviewed quarterly."
+        "text": "The HDB concessionary interest rate is 2.6% per year for both 1 October to 31 December 2026 and 1 January to 31 March 2027. It is pegged at 0.1 percentage point above the CPF Ordinary Account interest rate and reviewed quarterly."
       }
     },
     {
@@ -197,7 +198,15 @@
       "name": "What interest rate should I enter for a bank loan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Enter the rate in your bank's quote or in-principle approval. Bank packages set one rate for the first years and a thereafter rate after that, so run the calculator again at the later rate to see the instalment you could face. Package rates change often and differ by bank. The HDB loan vs bank loan guide lists HDB bank loan interest rate examples from the banks' own websites, with the date they were checked."
+        "text": "Enter the rate in your bank's quote or in-principle approval. For a package with an introductory period, enter the initial annual rate first and the later rate second. The rate change example uses the remaining balance and term. If the later rate floats, test more than one possible rate. The HDB loan vs bank loan guide lists HDB bank loan interest rate examples from the banks' own websites, with the date they were checked."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to my home loan repayment when the fixed rate ends?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the balance you still owe and the time left on the loan. For example, a S$300,000 loan over 25 years at 2% costs S$1,271.56 a month. After two years the balance is S$281,123.26. If the rate rises to 3.5% for the remaining 23 years, the payment becomes S$1,484.36 a month, an increase of S$212.80."
       }
     },
     {
@@ -230,6 +239,10 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
+#home-loan-rate-change{scroll-margin-top:96px}
+#rateChange{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#rateChange summary{font-weight:700;cursor:pointer;min-height:44px;padding:8px 0}
+#rateChange [aria-live] p{margin:10px 0}
 .repayment-guides{display:flex;flex-wrap:wrap;gap:4px 24px}
 .repayment-guides a{display:flex;align-items:center;min-height:44px;max-width:100%}
 @media(max-width:600px){.repayment-guides a{width:100%}}
@@ -444,7 +457,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="calc-hero-inner">
     <div class="eyebrow">HDB Loan Calculator Singapore</div>
     <h1 id="page-hero-title">Home loan calculator for HDB and bank loans</h1>
-    <p>A S$300,000 loan at a constant 2.6% over 25 years costs about S$1,361 a month. Compare two rates below without signing up. For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 30 October 2026</a>.</p>
+    <p>A S$300,000 loan at a constant 2.6% over 25 years costs about S$1,361 a month. Compare two quotes or <a href="#home-loan-rate-change">see what happens when a fixed rate ends</a>. For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 30 October 2026</a>.</p>
     <details class="calc-other-tools">
       <summary>Buying a resale flat?</summary>
   <p class="decision-help"><a href="#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="calculator_choices" style="display:inline-block;min-height:44px;padding:10px 0;text-decoration:underline">Check resale cash needed</a> — use your confirmed loan, usable CPF and cost reserves.</p>
@@ -457,7 +470,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <label><input type="radio" name="calculatorMode" value="repayment" checked> Monthly repayment</label>
     <label><input type="radio" name="calculatorMode" value="affordability"> How much can I afford?</label>
   </fieldset>
-  <section class="decision-tool" id="repaymentPanel" aria-labelledby="repaymentTitle">
+  <section class="decision-tool" id="repaymentPanel" aria-labelledby="repaymentTitle" tabindex="-1">
     <h2 id="repaymentTitle">Calculate your home loan or compare two mortgage quotes</h2>
     <p>Enter your loan amount, not the property price. No contact details needed.</p>
     <div class="decision-layout">
@@ -475,14 +488,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <div class="decision-field">
           <label for="repaymentRate">Annual interest rate (%)</label>
-          <input type="number" id="repaymentRate" min="0" max="100" step="0.01" value="2.6" inputmode="decimal" required aria-describedby="repaymentRateHelp repaymentError">
-          <p class="decision-help" id="repaymentRateHelp">Use your quoted rate for a bank loan. The HDB preset is 2.6% for 1 January–31 March 2027; it is reviewed quarterly, not guaranteed for the whole term. <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027">CPF rate announcement</a>.</p>
+          <input type="number" id="repaymentRate" min="0" max="100" step="0.0001" value="2.6" inputmode="decimal" required aria-describedby="repaymentRateHelp repaymentError">
+          <p class="decision-help" id="repaymentRateHelp">Use your quoted rate for a bank loan. The HDB preset is 2.6% for October–December 2026 and January–March 2027. HDB reviews it quarterly, so it is not guaranteed for the whole term. <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027">CPF rate announcement</a>.</p>
           <button type="button" id="useHdbRate">Use HDB rate: 2.6%</button>
         </div>
         <div class="decision-field">
           <label for="comparisonRate">Second annual rate (%) <span>(optional)</span></label>
-          <input type="number" id="comparisonRate" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="comparisonHelp repaymentError">
-          <p class="decision-help" id="comparisonHelp">Use the same amount and term to compare two rates. Both stay constant in this example. Fees and future rate changes are excluded.</p>
+          <input type="number" id="comparisonRate" min="0" max="100" step="0.0001" inputmode="decimal" aria-describedby="comparisonHelp repaymentError">
+          <p class="decision-help" id="comparisonHelp">Enter a different rate to compare two quotes. For a loan of at least two years, you can also test a change from the first rate to the second.</p>
         </div>
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
@@ -506,6 +519,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <p class="decision-help">The schedule, WhatsApp message and copied summary use the first rate only.</p>
         </div>
       </div>
+      <details id="rateChange" hidden>
+        <summary>What if my rate changes during the loan?</summary>
+        <p class="decision-help" id="rateChangeHelp">This separate example switches from the first rate to the second once. It keeps the original payoff date and excludes fees and extra payments.</p>
+        <label for="changeAfterYears">Time at the first rate</label>
+        <select id="changeAfterYears" aria-describedby="rateChangeHelp"></select>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="rateChangeBalance"></p>
+          <p><strong id="rateChangePayment"></strong></p>
+          <p id="rateChangeInterest"></p>
+        </div>
+      </details>
       <details>
         <summary>View annual repayment schedule</summary>
         <div class="decision-table-wrap" role="region" aria-label="Annual repayment schedule" tabindex="0">
@@ -546,12 +570,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today" data-cta-location="repayment_compare" data-lead-type="buyer_financing">Compare HDB and bank loan rates →</a>
       <a href="/buy/#hdb-steps" data-cta-location="repayment_buy" data-lead-type="hdb_buyer">Check the resale buying steps →</a>
     </nav>
+    <h3 id="home-loan-rate-change" tabindex="-1">What happens to my home loan repayment when the fixed rate ends?</h3>
+    <p>Use the balance you still owe and the time left on the loan. For example, a S$300,000 loan over 25 years at 2% costs S$1,271.56 a month. After two years the balance is S$281,123.26. If the rate rises to 3.5% for the remaining 23 years, the payment becomes S$1,484.36 a month, an increase of S$212.80.</p>
+    <p class="decision-help">These rates are hypothetical. To try your own figures, enter the initial and later rates under <a href="#repaymentPanel">Monthly repayment</a>. Open “What if my rate changes during the loan?” and choose how long the first rate lasts. Check the reset date, fees and pricing formula on your bank’s <a href="https://www.moneysense.gov.sg/how-home-loans-work/">property loan fact sheet</a>.</p>
     <h3>How this repayment estimate works</h3>
     <p>For a constant rate, the monthly instalment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the loan amount, r is the annual rate divided by 12 and n is the number of months. At 0% interest, divide P by n.</p>
-    <p class="decision-help">This is an independent planning estimate. The schedule rounds monthly interest and payments to cents and adjusts the last payment to clear the balance. It assumes payments at month-end and an unchanged rate. It excludes fees, insurance, missed payments, early repayment and future rate changes. Your lender's rounding and payment dates may differ. This mode does not assess MSR, TDSR, CPF usage or loan approval.</p>
-    <h3>Worked examples, not loan offers</h3>
-    <p>A hypothetical S$300,000 loan over 25 years at a constant 2.6% has a regular monthly repayment of about S$1,361. A S$120,000 loan over 10 years at 0% has a monthly repayment of S$1,000 and no interest.</p>
-    <p class="decision-help">Rate checked 21 December 2026: the <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027" target="_blank" rel="noopener">CPF Board release of 15 December 2026</a> keeps the HDB rate at 2.6% for 1 January to 31 March 2027. HDB explains how it charges monthly interest on its <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate" target="_blank" rel="noopener">interest rate page</a>.</p>
+    <p class="decision-help">This is an independent planning estimate. The schedule rounds monthly interest and payments to cents and adjusts the last payment to clear the balance. The schedule assumes payments at month-end and an unchanged rate. The separate rate change example recalculates the instalment once, after a whole number of years. It excludes fees, insurance, missed payments, early repayment and future rate changes. Your lender's rounding and payment dates may differ. This mode does not assess MSR, TDSR, CPF usage or loan approval.</p>
+    <h3>How much is the payment at 0% interest?</h3>
+    <p>A hypothetical S$120,000 loan over 10 years at 0% has a monthly repayment of S$1,000 and no interest.</p>
+    <p class="decision-help">The <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027" target="_blank" rel="noopener">CPF Board release of 15 December 2026</a> keeps the HDB rate at 2.6% for 1 January to 31 March 2027. HDB confirms the same rate for October to December 2026 and explains monthly interest on its <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate" target="_blank" rel="noopener">interest rate page</a>.</p>
   </section>
   <div class="calc-form" id="affordabilityForm" hidden>
     <h2>Your numbers</h2>
@@ -783,7 +810,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </details>
       <details>
         <summary>What HDB loan interest rate does the calculator use?</summary>
-        <p>The current HDB concessionary interest rate is 2.6% per year for 1 January to 31 March 2027. It is pegged at 0.1 percentage point above the CPF Ordinary Account interest rate and reviewed quarterly.</p>
+        <p>The HDB concessionary interest rate is 2.6% per year for both 1 October to 31 December 2026 and 1 January to 31 March 2027. It is pegged at 0.1 percentage point above the CPF Ordinary Account interest rate and reviewed quarterly.</p>
       </details>
       <details>
         <summary>How is the HDB monthly instalment (installment) calculated?</summary>
@@ -823,7 +850,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </details>
       <details>
         <summary>What interest rate should I enter for a bank loan?</summary>
-        <p>Enter the rate in your bank's quote or in-principle approval. Bank packages set one rate for the first years and a thereafter rate after that, so run the calculator again at the later rate to see the instalment you could face. Package rates change often and differ by bank. The HDB loan vs bank loan guide lists <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today">HDB bank loan interest rate examples</a> from the banks' own websites, with the date they were checked.</p>
+        <p>Enter the rate in your bank's quote or in-principle approval. For a package with an introductory period, enter the initial annual rate first and the later rate second. The rate change example uses the remaining balance and term. If the later rate floats, test more than one possible rate. The HDB loan vs bank loan guide lists <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today">HDB bank loan interest rate examples</a> from the banks' own websites, with the date they were checked.</p>
       </details>
       <details>
         <summary>Why does the affordability check use 3% or 4% instead of 2.6%?</summary>
