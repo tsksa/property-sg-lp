@@ -625,6 +625,61 @@ test('budget examples count the exact threshold, compare lease years and handle 
   assert.equal(budgetExample('Tampines', {id: '5-room', tx}, '2026-11', esc), '');
 });
 
+test('a buyer can compare two flat sizes at one price cap, including the exact price and lease cutoffs', () => {
+  const rows = (flat_type, area, long) => Array.from({ length: 10 }, (_, i) => sale({
+    flat_type, resale_price: '400000', floor_area_sqm: String(i < 5 ? area : area + 1),
+    remaining_lease: i < long ? '60 years 00 months' : '59 years 11 months',
+  }));
+  const two = rows('2 ROOM', 46, 9);
+  const three = rows('3 ROOM', 67, 2);
+  const render = (smaller, larger) => {
+    const types = typeStats([...smaller, ...larger]);
+    return budgetExample('Yishun', types.find(row => row.id === '3-room'), '2026-11', esc, types);
+  };
+  const above = row => ({ ...row, resale_price: '400001', floor_area_sqm: '200' });
+  const html = render([...two, above(two[0])], [...three, above(three[0])]);
+  assert.match(html, /10 of 11 in the 12 months to Nov 2026/);
+  assert.ok(html.includes('2-room or 3-room for up to $400,000?'));
+  assert.ok(html.includes('For <a href="#2-room">2-room flats</a>, the median floor area was 46.5\u00a0sqm and 9 of 10 had at least 60 years left on the lease.'));
+  assert.ok(html.includes('For 3-room flats, the median was 67.5\u00a0sqm and 2 of 10 had at least 60 years left.'));
+  assert.equal(html.split('years left').length, 3);
+  assert.match(render(rows('2 ROOM', 48, 10), three), /all 10 had at least 60 years left/);
+  assert.ok(html.includes('href="/buy/#resale-listings"'));
+  for (const extra of [{ resale_price: '0' }, { remaining_lease: '' }, { floor_area_sqm: '' }, { floor_area_sqm: 'bad' }]) {
+    const sparse = render([{ ...two[0], ...extra }, ...two.slice(1)], three);
+    assert.doesNotMatch(sparse, /2-room or 3-room/);
+    assert.match(sparse, /Of those, 2 had at least 60 years left/);
+  }
+  assert.doesNotMatch(render(two.slice(1), three), /2-room or 3-room/);
+  assert.doesNotMatch(render([above(two[0]), ...two.slice(1)], three), /2-room or 3-room/);
+  assert.doesNotMatch(render(two, [{ ...three[0], remaining_lease: '' }, ...three.slice(1)]), /2-room or 3-room|years left/);
+  assert.doesNotMatch(render(two, [{ ...three[0], floor_area_sqm: '-1' }, ...three.slice(1)]), /2-room or 3-room/);
+});
+
+test('town comparisons use one published budget and link to the other flat type on the same page', () => {
+  let compared = 0;
+  for (const town of townDirs()) {
+    const html = readTown(town);
+    const pairs = [...html.matchAll(/<strong>(\d-room) or (\d-room) for up to (\$[\d,]+)\?<\/strong>/g)];
+    assert.ok(pairs.length <= 1, town);
+    for (const [, small, large, cap] of pairs) {
+      assert.ok(html.includes(`<section data-est="type" id="${small}">`));
+      const section = html.split(`<section data-est="type" id="${large}">`)[1].split('</section>')[0];
+      assert.ok(section.includes(`sold for ${cap} or less?</strong>`));
+      assert.ok(section.includes(`<a href="#${small}">${small} flats</a>`));
+      assert.ok(section.includes(`For ${large} flats, the median was`));
+      const shares = [...section.matchAll(/(all|\d+ of) (\d+) had at least 60 years left/g)];
+      assert.equal(shares.length, 2, town);
+      for (const [,long,count] of shares) {
+        assert.ok(Number(count) >= MIN_TYPE_SALES);
+        assert.ok(long === 'all' || parseInt(long, 10) <= Number(count));
+      }
+      compared++;
+    }
+  }
+  assert.ok(compared > 0);
+});
+
 test('hub budgets count all sales nationally but link only to sufficiently sampled towns and types', () => {
   const batch = (town, n, remaining_lease) => Array.from({ length: n }, () => sale({
     town, flat_type: '3 ROOM', resale_price: '400000', remaining_lease,
