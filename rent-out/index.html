@@ -39,13 +39,14 @@
   "name": "Singapore Property Rental / Tenant Placement Advisory",
   "provider": {
     "@type": "Person",
+    "@id": "https://joetay.com/about-joe/#joe-tay",
     "name": "Joe Tay",
     "jobTitle": "Division Director",
     "worksFor": {"@type": "RealEstateAgent", "name": "ERA Realty Network Pte Ltd", "identifier": "L3002382K"},
     "hasCredential": {"@type": "EducationalOccupationalCredential", "identifier": "R009618D", "name": "CEA Registration"},
     "telephone": "+65-8188-1488",
     "email": "joe@joetay.com",
-    "url": "https://joetay.com/"
+    "url": "https://joetay.com/about-joe/"
   },
   "serviceType": "Real Estate Rental Placement",
   "areaServed": {"@type": "Country", "name": "Singapore"},
@@ -98,7 +99,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </a>
   </div>
 </header>
-<section class="lp-hero" id="main" tabindex="-1" aria-labelledby="sect-get-a-free-consult-3399">
+<main id="main" tabindex="-1">
+<section class="lp-hero" aria-labelledby="sect-get-a-free-consult-3399">
   <div class="lp-hero-inner">
     <div class="lp-hero-content">
       <div class="lp-tag">Singapore property · landlord</div>
@@ -305,10 +307,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <a onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'rent-out-lander-float'});" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%27d%20like%20a%20free%20landlord%20consultation." target="_blank" rel="noopener" class="lp-wa-float" aria-label="WhatsApp Joe">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
 </a>
+</main>
 <footer class="lp-footer">
   <div class="lp-footer-inner">
     <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a></p>
-    <p class="creds">CEA Reg. No. R009618D · <a href="mailto:joe@joetay.com">joe@joetay.com</a> · +65 8188 1488</p>
+    <p class="creds"><a href="/about-joe/#verify-agent">CEA Reg. No. R009618D</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a> · <a href="tel:+6581881488">+65 8188 1488</a></p>
   </div>
 </footer>
 <script>
@@ -407,20 +410,7 @@ async function handleSubmit(form){
   b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 })();
 </script>
-<script id="rent-enquiry-controls">
-(function(){
-  if(!('IntersectionObserver' in window)) return;
-  var visibleCards=new Set();
-  var observer=new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting) visibleCards.add(entry.target);
-      else visibleCards.delete(entry.target);
-    });
-    document.body.classList.toggle('lp-enquiry-visible',visibleCards.size>0);
-  });
-  document.querySelectorAll('.lp-form-card').forEach(function(card){observer.observe(card);});
-})();
-</script>
+<script src="/assets/landing-enquiry-controls.js" defer></script>
 <div class="jt-cb" data-jt-consent-banner id="jtConsentBanner" role="region" aria-labelledby="jtConsentBannerHeading">
   <p><strong id="jtConsentBannerHeading">Your cookie choice</strong> — Accept optional cookies for Google analytics and Google/Meta advertising, including personalization. No thanks keeps optional tracking off. Browsing is not consent. <a href="/privacy-policy.html">Privacy Policy &amp; withdrawal</a>.</p>
   <div class="jt-cb-actions">

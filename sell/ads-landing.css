@@ -148,11 +148,17 @@ img{max-width:100%;height:auto}
 }
 
 /* Back-to-top — same pattern as PR #95/#96/#97 */
-.back-to-top{position:fixed;bottom:24px;right:24px;z-index:199;width:44px;height:44px;border-radius:50%;background:rgba(11,30,63,0.86);color:#fff;border:none;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,visibility .2s,transform .2s,background .2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.back-to-top{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom, 0px));right:calc(29px + env(safe-area-inset-right, 0px));z-index:199;width:44px;height:44px;border-radius:50%;background:rgba(11,30,63,0.86);color:#fff;border:none;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,visibility .2s,transform .2s,background .2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 .back-to-top:hover{background:rgba(11,30,63,1)}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
-@media(max-width:640px){.back-to-top{bottom:80px;right:18px}}
+@media(max-width:640px){.back-to-top{bottom:calc(84px + env(safe-area-inset-bottom, 0px));right:calc(20px + env(safe-area-inset-right, 0px))}}
+
+/* Keep floating controls clear of enquiry fields and privacy links on phones and smaller screens. */
+@media(max-width:1200px){
+  .lp-enquiry-visible .lp-wa-float,.lp-enquiry-visible .back-to-top{visibility:hidden;pointer-events:none}
+}
+@media(max-width:960px){.lp-footer-inner{padding-right:calc(64px + env(safe-area-inset-right, 0px));text-align:left}}
 
 /* iOS zooms the viewport when a focused field is under 16px, shifting the layout
    mid-entry. These are the paid-ad landing pages, so the cost is real traffic. */
@@ -185,6 +191,7 @@ img{max-width:100%;height:auto}
 .lp-footer{color:#666}
 .lp-footer .creds{color:#666}
 .lp-footer a{text-decoration:underline}
+.lp-footer .creds a{white-space:nowrap}
 .lp-section-lede a,.lp-objection a,.lp-faq-item a{text-decoration:underline}
 /* Same button colour as sell-hdb/singapore: white on --emerald is 2.5:1. */
 .lp-form-card .lp-cta{background:#047857;color:#fff}
