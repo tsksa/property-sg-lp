@@ -116,13 +116,19 @@ const shortPrice = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.
 
 // Match the landing page to the flat types buyers are comparing. Use only
 // published medians and fall back to the usual copy in sparse months.
-export function buyerSearchCopy({ t, types, latestFullMonth, models, n }) {
+export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations }) {
   const byId = new Map(types.map(row => [row.id, row.med]));
   // The shared price links read this window and the compact 4-room figure.
   const period = `(${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)})`;
   const three = byId.get('3-room');
   const four = byId.get('4-room');
   const five = byId.get('5-room');
+  if (t === 'Sembawang' && four && five && nearStations) {
+    return {
+      title: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
+      desc: `Sembawang HDB medians ${period}. 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare prices near Sembawang and Canberra MRT.`,
+    };
+  }
   if (t === 'Jurong West' && three && four && five) {
     return {
       title: 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
@@ -259,7 +265,7 @@ export function budgetExample(t, { id, tx }, latestFullMonth, esc) {
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
-export function flatTypeSections({ t, types, window12, esc, recent = 3 }) {
+export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {} }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
   return types.map((s) => {
     const latest = [...s.tx]
@@ -276,7 +282,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3 }) {
     <tbody>
       ${latest}
     </tbody>
-  </table></div>${priceCheck(t, s.id)}
+  </table></div>${notes[s.id] || ''}${priceCheck(t, s.id)}
   </section>`;
   }).join('\n');
 }
@@ -392,12 +398,13 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}`;
 
 // Keep the shortcuts tied to sections that qualified in this month's data.
-export function buyerGuide({ t, types, hasMaisonette, esc }) {
+export function buyerGuide({ t, types, hasMaisonette, nearStations, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
   const showTwo = ['Bukit Batok', 'Yishun', 'Woodlands'].includes(t);
   const links = types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id) || (showTwo && s.id === '2-room'))
     .map(s => `<a class="est-sell-alt" href="#${s.id}">${s.label} · ${money(s.med)}</a>`);
   if (hasMaisonette) links.push('<a class="est-sell-alt" href="#maisonettes">Maisonettes</a>');
+  if (nearStations) links.push('<a class="est-sell-alt" href="#sembawang-mrt">4-room near MRT</a>');
   const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${esc(t)}?</h2>
