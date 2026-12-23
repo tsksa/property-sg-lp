@@ -20,6 +20,7 @@ test('Chinese valuation guidance and FAQ preserve the corrected financing rules'
   const pairs = [...section.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(([, question, answer]) => ({ question, answer: text(answer) }));
   assert.equal(pairs.length, 6);
   assert.deepEqual(zhSchemas.find(schema => schema['@type'] === 'FAQPage').mainEntity.map(item => ({ question: item.name, answer: item.acceptedAnswer.text })), pairs);
+  assert.match(zh, /除非贷款金融机构另有指示，使用公积金或房屋贷款的买家最迟须在购买选择权（OTP）日期后的下一个工作日提交估价申请/);
   assert.match(zh, /建屋局会决定是否需要进行估价/);
   assert.match(zh, /并非每宗申请都会有估价师到访/);
   assert.match(zh, /议定成交价与估价两者中的较低者/);
