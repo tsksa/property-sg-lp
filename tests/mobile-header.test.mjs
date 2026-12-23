@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { mobileHeaderAssetsHtml, MOBILE_HEADER_MARKER } from '../scripts/lib/mobile-header.mjs';
@@ -91,4 +92,42 @@ test('the bottom bar is phone-only, tappable, and lifts the consent banner clear
   assert.match(css, /\.jt-bb a\{[^}]*min-height:48px/);
   assert.match(css, /body\.jt-bb-on \.jt-cb,body\.jt-bb-on \.back-to-top\{bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)\}/);
   assert.match(css, /body\.jt-bb-on\{padding-bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)\}/);
+});
+
+test('the contact bar cannot intercept a loan choice when the previous field blurs mid-tap', () => {
+  const handlers = {};
+  const listen = (type, handler) => { handlers[type] = handler; };
+  const frames = [];
+  let bar;
+  const window = {
+    location: {pathname: '/calculator/'}, scrollY: 320,
+    matchMedia: () => ({matches: true, addEventListener() {}}),
+    addEventListener: listen, removeEventListener() {},
+    requestAnimationFrame: fn => frames.push(fn),
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector.includes('a.jt-sh-cta') ? {href: 'https://wa.me/'} : null,
+    createElement: () => ({setAttribute() {}, append() {}}),
+    body: {append(el) { bar = el; }, classList: {toggle() {}}},
+    addEventListener: listen,
+  };
+  vm.runInNewContext(js, {window, document});
+  assert.equal(bar.hidden, false);
+  for (const type of ['pointerup', 'pointercancel', 'blur']) {
+    handlers.focusin({target: {matches: () => true}});
+    assert.equal(bar.hidden, true);
+    handlers.pointerdown({isPrimary: true, pointerId: 1});
+    handlers.focusout();
+    handlers.pointerup({type: 'pointerup', pointerId: 2});
+    assert.equal(frames.length, 0);
+    assert.equal(bar.hidden, true);
+    handlers[type]({type, pointerId: type === 'blur' ? undefined : 1});
+    assert.equal(bar.hidden, true);
+    frames.shift()();
+    assert.equal(bar.hidden, false);
+  }
+  handlers.focusin({target: {matches: () => true}});
+  handlers.focusout(); // keyboard navigation has no pointer to wait for
+  assert.equal(bar.hidden, false);
 });

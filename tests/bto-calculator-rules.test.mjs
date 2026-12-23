@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 // The BTO calculator deliberately mirrors /calculator/'s tested loan rules
@@ -24,7 +25,9 @@ const amortisedLoan = (monthlyPayment, annualRate, years) => {
 
 test('tenure is capped at the 25-year HDB ceiling and by age 65', () => {
   assert.match(html, /const tenure = Math\.min\(25, ageCapTenure\)/);
-  assert.match(html, /const ageCapTenure = Math\.max\(5, 65 - age\)/);
+  assert.match(html, /const ageCapTenure = Math\.floor\(65 - age\)/);
+  assert.doesNotMatch(html, /oldest applicant/i);
+  assert.match(html, /href="\/calculator\/#joint-loan-age"/);
   assert.doesNotMatch(html, /Math\.min\(30,/, 'the private 30-year ceiling has crept in');
 });
 
@@ -36,6 +39,7 @@ test('HDB eligibility uses the 3% floor while the displayed payment stays at 2.6
 
 test('shared loan rules are byte-identical with the resale calculator (drift guard)', () => {
   for (const rule of [
+    /const ageCapTenure = Math\.floor\(65 - age\)/,
     /const annualRate = loanType === 'HDB' \? Math\.max\(0\.03, 0\.026\) : 0\.040/,
     /const marketRate = loanType === 'HDB' \? 0\.026 : annualRate;/,
     /const msrMax = income \* 0\.30/,
@@ -60,6 +64,52 @@ test('budget maths: downpayment-bound and loan-bound regimes both correct', () =
   // savings-rich: the loan binds instead, and the buyer over-downpays legally
   const richPrice = Math.min(maxLoan + 400000, 400000 / 0.25);
   assert.ok(Math.abs(richPrice - (maxLoan + 400000)) < 1e-6);
+});
+
+function btoEstimate(loanType, overrides = {}) {
+  const values = { income: 7000, savings: 100000, flatType: 2000, age: 30, ...overrides };
+  const fields = new Map(Object.entries(values).map(([id, value]) => [id, {value: String(value)}]));
+  const get = id => {
+    if (!fields.has(id)) fields.set(id, {});
+    return fields.get(id);
+  };
+  const document = {getElementById: get, querySelector: () => ({value: loanType})};
+  const code = html.slice(html.indexOf('const EHG_FAMILY_TIERS'), html.indexOf('let recalcTimer'));
+  const run = vm.runInNewContext(code + '\n() => { recalc(); return resultSummary; }', {document});
+  run();
+  return {get, run};
+}
+
+test('standard timeline counts the option fee once and reconciles signing, keys and loan', () => {
+  for (const [type, signing, keys] of [['HDB', 38000, 60000], ['Bank', 78000, 20000]]) {
+    const {get} = btoEstimate(type);
+    assert.equal(get('maxBudget').textContent, '$400,000');
+    assert.equal(get('loanAmount').textContent, '$300,000');
+    const amounts = id => [...get(id).textContent.matchAll(/\$([\d,]+)/g)].map(m => Number(m[1].replaceAll(',', '')));
+    assert.deepEqual(amounts('tlOption'), [2000]);
+    assert.deepEqual(amounts('tlSigning'), type === 'HDB' ? [signing] : [signing, 20000]);
+    assert.deepEqual(amounts('tlKeys'), [keys, 300000]);
+    assert.equal(2000 + signing + keys + 300000, 400000);
+  }
+  const {get} = btoEstimate('HDB', {income: 4000, savings: 140000});
+  assert.equal(get('maxBudget').textContent, '$393,052');
+  assert.match(get('tlSigning').textContent, /\$37,305/);
+  assert.match(get('tlKeys').textContent, /\$100,695.*\$253,052/);
+});
+
+test('ages above 60 shorten the term and clearing the age removes stale budget and contact details', () => {
+  const {get, run} = btoEstimate('Bank', {age: 61});
+  assert.match(get('loanDetail').textContent, /4-year tenure/);
+  for (const age of ['65', '20', '']) {
+    get('age').value = age;
+    assert.equal(run(), '');
+    assert.equal(get('maxBudget').textContent, '—');
+    assert.equal(get('tlKeys').textContent, '—');
+    assert.equal(get('ehgRow').hidden, true);
+    assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /budget|tenure|\$/);
+  }
+  get('age').value = '43.34';
+  assert.match(run(), /Bank, 21 years/);
 });
 
 test('option fees match the published HDB schedule', () => {
@@ -154,7 +204,7 @@ test('worked budget examples match the calculator maths, row for row', () => {
     const savings = Number(savingsText.replace(/[$,]/g, ''));
     const grant = ehgText.startsWith('None') ? 0 : ehg(income);
     if (grant) assert.equal(ehgText, money(grant));
-    const tenure = Math.min(25, Math.max(5, 65 - 30));
+    const tenure = Math.min(25, Math.floor(65 - 30));
     const maxLoan = amortisedLoan(income * 0.30, 0.03, tenure);
     const funds = savings + grant;
     const maxPrice = Math.min(maxLoan + funds, funds / 0.25);

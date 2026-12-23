@@ -166,8 +166,9 @@
 
     let scrolled = false;
     let fieldFocused = false;
+    let fieldPointer = null;
     const update = () => {
-      const on = phoneQuery.matches && scrolled && !fieldFocused;
+      const on = phoneQuery.matches && scrolled && !fieldFocused && fieldPointer === null;
       bar.hidden = !on;
       document.body.classList.toggle('jt-bb-on', on);
     };
@@ -178,6 +179,19 @@
       update();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    // Tapping a label can blur a number field before the tap ends. Keep the
+    // bar out of the way until the label has received the whole gesture.
+    window.addEventListener('pointerdown', (event) => {
+      if (phoneQuery.matches && fieldFocused && event.isPrimary) fieldPointer = event.pointerId;
+    }, true);
+    const finishTap = (event) => {
+      if (fieldPointer === null || (event.type !== 'blur' && event.pointerId !== fieldPointer)) return;
+      fieldPointer = null;
+      window.requestAnimationFrame(update);
+    };
+    window.addEventListener('pointerup', finishTap, true);
+    window.addEventListener('pointercancel', finishTap, true);
+    window.addEventListener('blur', finishTap);
     document.addEventListener('focusin', (event) => {
       fieldFocused = Boolean(event.target.matches && event.target.matches(TEXT_FIELD));
       update();
