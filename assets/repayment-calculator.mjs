@@ -9,21 +9,27 @@ const comparisonRate = document.getElementById('comparisonRate');
 const comparison = document.getElementById('rateComparison');
 const rateChange = document.getElementById('rateChange');
 const firstPeriod = document.getElementById('changeAfterYears');
+const feeComparison = document.getElementById('feeComparison');
+const compareYears = document.getElementById('compareYears');
 const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
 
-function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
-  if (years < 2 || annualRatePercent === nextRatePercent || principal === 0) return;
-  if (firstPeriod.options.length !== years - 1) {
-    const selected = Number(firstPeriod.value) || 2;
-    firstPeriod.replaceChildren(...Array.from({ length: years - 1 }, (_, i) => {
+function periodYears(select, maximum) {
+  if (select.options.length !== maximum) {
+    const selected = Number(select.value) || 2;
+    select.replaceChildren(...Array.from({ length: maximum }, (_, i) => {
       const option = document.createElement('option');
       option.value = String(i + 1);
       option.textContent = i === 0 ? '1 year' : (i + 1) + ' years';
       return option;
     }));
-    firstPeriod.value = String(Math.min(selected, years - 1));
+    select.value = String(Math.min(selected, maximum));
   }
-  const afterYears = Number(firstPeriod.value);
+  return Number(select.value);
+}
+
+function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
+  if (years < 2 || annualRatePercent === nextRatePercent || principal === 0) return;
+  const afterYears = periodYears(firstPeriod, years - 1);
   const result = rateChangeEstimate({ principal, years, annualRatePercent, nextRatePercent, afterYears });
   const term = result.remainingYears === 1 ? '1 year' : result.remainingYears + ' years';
   document.getElementById('rateChangeBalance').textContent =
@@ -36,8 +42,25 @@ function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
   rateChange.hidden = false;
 }
 
+function showFeeComparison(first, second, rate, otherRate) {
+  if (first.principalCents === 0) return;
+  const years = periodYears(compareYears, first.schedule.length);
+  // Compare interest alone. Different instalments also pay down different amounts of principal.
+  const interest = loan => loan.schedule.slice(0, years).reduce((sum, row) => sum + row.interestCents, 0);
+  const a = interest(first);
+  const b = interest(second);
+  document.getElementById('periodInterest').textContent =
+    'Interest for the first ' + years * 12 + ' months is ' + money(a) + ' at ' + rate + '% and ' + money(b) + ' at ' + otherRate + '%.';
+  document.getElementById('feeThreshold').textContent = a === b
+    ? 'Interest is the same. Compare the fees for each quote.'
+    : 'The ' + (a < b ? rate : otherRate) + '% quote saves ' + money(Math.abs(a - b)) +
+      ' in interest. If its extra fees exceed those savings, it costs more over this period.';
+  feeComparison.hidden = false;
+}
+
 function showComparison(principal, years, rate, first) {
   rateChange.hidden = true;
+  feeComparison.hidden = true;
   comparison.hidden = comparisonRate.value === '';
   if (comparison.hidden) return;
   const otherRate = comparisonRate.valueAsNumber;
@@ -48,6 +71,7 @@ function showComparison(principal, years, rate, first) {
   document.getElementById('comparisonInterest').textContent =
     money(second.interestCents) + ' total interest (' + difference(second.interestCents - first.interestCents) + ')';
   showRateChange(principal, years, rate, otherRate);
+  showFeeComparison(first, second, rate, otherRate);
 }
 
 const whatsapp = document.getElementById('repaymentWhatsapp');
@@ -59,6 +83,7 @@ let lastSummaryText = '';
 function resetResultActions() {
   comparison.hidden = true;
   rateChange.hidden = true;
+  feeComparison.hidden = true;
   lastSummaryText = '';
   if (whatsapp) whatsapp.href = 'https://wa.me/6581881488';
   if (copyStatus) {
@@ -148,6 +173,7 @@ function liveUpdate() {
 
 form.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
 firstPeriod.addEventListener('change', () => calculate(false, { quiet: true }));
+compareYears.addEventListener('change', () => calculate(false, { quiet: true }));
 form.addEventListener('input', () => {
   window.jtTrackCalculator?.('repayment', 'start');
   error.textContent = '';

@@ -276,11 +276,11 @@ const ARTICLES = [
   {
     slug: 'hdb-loan-vs-bank-loan-singapore',
     title: 'HDB Loan vs Bank Loan Interest Rates for Resale | PropertySG',
-    modified: '2026-12-22',
+    modified: '2026-12-23',
     headline: 'HDB loan vs bank loan in 2026: interest rates, cash and which costs less',
     description: 'Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.',
     category: 'Loan comparison',
-    readTime: '14 min read',
+    readTime: '15 min read',
     lede: 'What does a lower interest rate save you? On a $450,000 home loan over 25 years, the first monthly payment is about $2,042 at 2.6% or $1,860 at 1.78%. These examples use December 2026 rates. Compare your own bank quote, including the rate after the lock-in.',
     body: `
 <div class="callout"><strong>Quick answer</strong><p>HDB's loan rate is 2.6% a year from 1 January to 31 March 2027, set at 0.1 percentage point above the CPF Ordinary Account rate. Bank packages for HDB flats, as published on the banks' own websites on ${BANK_RATES_CHECKED.label}, started lower. DBS advertised 1.78% for the first three years, and UOB advertised 3-month compounded SORA + 0.70%, about 2.20% using the SORA of ${SORA_LATEST.value} (${SORA_LATEST.valueDate}). On a $450,000 loan over 25 years, that is $90 to $182 a month less than HDB in the first years. The gap on SORA loans is closing: 3-month SORA rose from 1.27% in late October to 1.50% on 21 December.</p><p>The trade-off: a bank loan needs at least 5% of the price in cash, is tested at 4% instead of HDB's 3% so it can approve a smaller loan, usually comes with a lock-in, and you can never move that flat back to an HDB loan.</p></div>
@@ -388,7 +388,22 @@ const ARTICLES = [
 
 <h2>Can you switch? HDB to bank yes, bank to HDB never</h2>
 <p>You can refinance an HDB loan to a bank at any time, subject to the bank's approval. You cannot go the other way: once a flat's loan is with a bank, <a href="${SOURCES.compare}" rel="noopener">CPF Board</a> and <a href="${LOAN_SOURCES.hdbFi}" rel="noopener">HDB</a> say it cannot be refinanced to an HDB loan. After a bank's lock-in ends, you can reprice with the same bank or refinance to another bank.</p>
-<p>That makes the choice lopsided. Starting with HDB keeps both doors open: if bank rates stay well below 2.6%, you can refinance later. Starting with a bank closes the HDB door for that flat. Leaving a bank during its lock-in costs a penalty, which CPF Board says could be around 1.5% of the outstanding loan, or about $6,750 on $450,000.</p>
+<p>Check your lock-in end date before switching. CPF Board gives an example of an early repayment penalty of around 1.5% of the outstanding loan. That would be $6,750 on $450,000. Your contract sets the actual charge.</p>
+
+<h2 id="hdb-refinancing-costs">How do I compare refinancing costs for a bank loan on an HDB flat?</h2>
+<p>Ask your bank for a repricing quote and another bank for a refinancing quote. <strong>Compare interest plus fees over the same period</strong> for both offers and your existing loan. Use the same outstanding balance and remaining term. Part of each instalment pays down the loan, so a lower monthly payment alone can give the wrong answer.</p>
+<p>Suppose you owe $300,000 with 20 years left. Your current lock-in has ended. These hypothetical rates stay fixed for two years, and you pay the fees separately.</p>
+<div role="region" aria-label="Compare two years of interest and fees" tabindex="0" style="overflow-x:auto">
+<table aria-label="Illustrative costs over 24 months on a $300,000 bank loan" style="min-width:510px">
+  <tr><th scope="col">Option</th><th scope="col">Interest over 2 years</th><th scope="col">Fees</th><th scope="col">Total cost</th></tr>
+  <tr><th scope="row">Keep 3%</th><td>$17,357.79</td><td>$0</td><td>$17,357.79</td></tr>
+  <tr><th scope="row">Reprice at 2.5%</th><td>$14,436.73</td><td>$500</td><td>$14,936.73</td></tr>
+  <tr><th scope="row">Refinance at 2.25%</th><td>$12,980.08</td><td>$2,200</td><td>$15,180.08</td></tr>
+</table>
+</div>
+<p><strong>Repricing costs $243.35 less over two years.</strong> Switching banks saves $1,456.65 in interest compared with repricing, but costs $1,700 more in fees. The result can change after month 24.</p>
+<p>To check your quotes in the <a href="/calculator/#repaymentPanel">home loan calculator</a>, enter the balance, remaining years and both rates. Open “Will the interest savings cover my fees?” and choose the period before either rate changes. We round each month’s interest and payment to cents.</p>
+<p>Use each bank’s repayment schedule if the rates change sooner. <a href="https://www.moneysense.gov.sg/how-home-loans-work/" rel="noopener">MoneySense</a> and <a href="${SOURCES.compare}" rel="noopener">CPF Board</a> explain which charges to check. Ask about repricing, legal and valuation fees, early repayment penalties and any subsidies you must repay.</p>
 
 <h2>When an HDB loan may fit better</h2>
 <ul>
@@ -460,7 +475,7 @@ const ARTICLES = [
   <li>MAS: <a href="${LOAN_SOURCES.masLtv}" rel="noopener">loan tenure and LTV limits</a>, <a href="${LOAN_SOURCES.masMsr}" rel="noopener">MSR and TDSR rules</a>, <a href="${LOAN_SOURCES.masTdsr}" rel="noopener">calculating TDSR</a>, the <a href="${LOAN_SOURCES.mas2022}" rel="noopener">29 September 2022 media release</a> and <a href="${LOAN_SOURCES.sora}" rel="noopener">domestic interest rates (SORA)</a>.</li>
   <li>Banks' own pages: <a href="${LOAN_SOURCES.dbs}" rel="noopener">DBS HDB Loan</a>, <a href="${LOAN_SOURCES.uob}" rel="noopener">UOB HDB Home Loan</a> and <a href="${LOAN_SOURCES.ocbc}" rel="noopener">OCBC home loans</a>.</li>
 </ul>
-<p>Instalments and interest figures are our own calculations from those rates. Bank packages change often; only a Letter of Offer confirms your rate.</p>`,
+<p>We calculated the instalments and interest using the rates shown in each example. The refinancing rates and fees are hypothetical. Bank packages change often. Only a Letter of Offer confirms your rate.</p>`,
     faqs: [
       ['What is the current HDB housing loan interest rate?', 'HDB publishes a 2.6% concessionary rate for 1 January to 31 March 2027. The rate is pegged 0.1 percentage point above the prevailing CPF Ordinary Account rate and can be reviewed quarterly.'],
       ['Is a bank loan cheaper than an HDB loan now?', 'At the rates banks published on 22 December 2026, yes for the first years. DBS advertised 1.78% for years one to three on a package pegged below the CPF OA rate, and UOB advertised 3-month compounded SORA plus 0.70%, about 2.20% at the 21 December 2026 SORA of 1.4982%, against 2.6% for HDB. The UOB rate after year three, SORA plus 1.00%, is about 2.50%, so a further rise of about 0.10 point in SORA would put it above HDB. A bank loan needs at least 5% cash, is tested at 4% instead of 3%, usually has a lock-in, and cannot be switched back to an HDB loan.'],
@@ -468,6 +483,7 @@ const ARTICLES = [
       ['What is the stress test rate for an HDB bank loan?', 'Banks must work out your instalment at the higher of 4% or the thereafter rate of your package, under MAS rules in place since 30 September 2022. HDB uses the higher of 3% or its own loan rate. On a $450,000 loan over 25 years, that means about $7,918 of monthly income for a bank loan against about $7,114 for an HDB loan under the 30% MSR.'],
       ['What is the maximum bank loan tenure for an HDB flat?', 'MAS allows up to 30 years. But for an HDB flat, a tenure over 25 years, or a loan that runs past age 65, cuts the bank loan limit from 75% to 55% and raises the minimum cash downpayment from 5% to 10%. An HDB loan is capped at 25 years.'],
       ['Can I switch from a bank loan back to an HDB loan?', 'No. CPF Board states that a flat already financed with a bank loan cannot switch back to an HDB housing loan for that property.'],
+      ['Where can I compare the cost of refinancing my HDB bank loan?', 'Start with the repayment schedules and fee quotes from your current bank and the new bank. In the home loan calculator, enter both rates against the same balance and remaining term. Compare the interest saved before either rate changes with the extra fees you would pay to switch.'],
       ['How much cash is required for an HDB flat with a bank loan?', 'For a resale flat at 75% LTV, at least 5% of the lower of price and valuation must be cash. The remaining 20% can be cash or CPF OA, subject to the applicable rules. Cash-over-valuation and any funding shortfall require additional cash.'],
       ['Does the 30% MSR apply to a bank loan for an HDB flat?', 'Yes. The Mortgage Servicing Ratio applies to housing loans for HDB flats and executive condominiums whether the lender is HDB or a bank, and a bank loan must also pass the 55% Total Debt Servicing Ratio at the stress-test rate.'],
     ],

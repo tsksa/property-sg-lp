@@ -178,8 +178,11 @@ test('a second mortgage quote uses the same principal and term and stays out of 
     set('repaymentRate', 2.6), set('comparisonRate', '')];
   get('repaymentForm').querySelectorAll = () => inputs;
   const firstPeriod = get('changeAfterYears');
-  firstPeriod.options = [];
-  firstPeriod.replaceChildren = (...options) => { firstPeriod.options = options; };
+  const compareYears = get('compareYears');
+  for (const select of [firstPeriod, compareYears]) {
+    select.options = [];
+    select.replaceChildren = (...options) => { select.options = options; };
+  }
   const repaymentMode = { value: 'repayment', checked: true };
   const jump = { addEventListener(name, listener) { this[name] = listener; } };
   const context = vm.createContext({repaymentEstimate, rateChangeEstimate, window:{}, document:{
@@ -191,6 +194,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const originalLink = get('repaymentWhatsapp').href;
   assert.ok(get('rateComparison').hidden);
   assert.ok(get('rateChange').hidden);
+  assert.ok(get('feeComparison').hidden);
   function compare(rate, valid) {
     set('comparisonRate', rate, valid);
     return vm.runInContext('calculate()', context);
@@ -202,13 +206,22 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(firstPeriod.options.length, 24);
   assert.equal(firstPeriod.value, '2');
   assert.equal(get('rateChange').hidden, false);
+  assert.equal(get('feeComparison').hidden, false);
+  assert.equal(compareYears.options.length, 25);
+  assert.equal(compareYears.value, '2');
+  assert.match(get('periodInterest').textContent, /24 months.*15,167\.99 at 2\.6%.*0\.00 at 0%/);
+  assert.match(get('feeThreshold').textContent, /0% quote saves S\$15,167\.99/);
   assert.ok(compare(2.6));
   assert.ok(get('rateChange').hidden);
+  assert.match(get('feeThreshold').textContent, /Interest is the same/);
   assert.match(get('comparisonPayment').textContent, /no change/);
   assert.ok(compare(3.15));
   assert.match(get('comparisonInterest').textContent, /more/);
   firstPeriod.value = '4';
+  compareYears.value = '3';
   assert.ok(compare(3.15));
+  assert.match(get('periodInterest').textContent, /36 months.*22,405\.21 at 2\.6%.*27,227\.64 at 3\.15%/);
+  assert.match(get('feeThreshold').textContent, /2\.6% quote saves S\$4,822\.43/);
   assert.match(get('rateChangeBalance').textContent, /48 payments at 2\.6%/);
   assert.match(get('rateChangePayment').textContent, /3\.15% for the remaining 21 years/);
   assert.doesNotMatch(vm.runInContext('lastSummaryText', context), /3\.15%/);
@@ -219,15 +232,22 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.ok(compare(''));
   assert.ok(get('rateComparison').hidden);
   assert.ok(get('rateChange').hidden);
+  assert.ok(get('feeComparison').hidden);
   assert.equal(get('repaymentOutput').hidden, false);
   set('repaymentYears', 2);
   assert.ok(compare(3));
   assert.equal(firstPeriod.value, '1');
+  assert.equal(compareYears.value, '2');
   assert.match(get('rateChangePayment').textContent, /remaining 1 year,/);
   set('repaymentYears', 1);
   assert.ok(compare(3));
   assert.ok(get('rateChange').hidden);
   assert.equal(get('rateComparison').hidden, false);
+  assert.equal(compareYears.value, '1');
+  assert.match(get('periodInterest').textContent, /12 months/);
+  set('repaymentPrincipal', 0);
+  assert.ok(compare(3));
+  assert.ok(get('feeComparison').hidden);
   repaymentMode.checked = false;
   vm.runInContext('changeMode()', context);
   assert.ok(get('repaymentPanel').hidden);

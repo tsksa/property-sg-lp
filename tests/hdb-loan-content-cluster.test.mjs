@@ -94,7 +94,33 @@ test('the HDB-vs-bank guide answers the bank-rate and mortgage queries it ranks 
   assert.match(html, /<h2[^>]*>Bank loan for an HDB flat: what the bank will ask for<\/h2>/);
   assert.match(html, /<h3>Does the 30% MSR apply to a bank loan for an HDB flat\?<\/h3>/);
   assert.match(html, /<h3>What is the bank loan interest rate for an HDB flat\?<\/h3>/);
-  assert.match(html, /"dateModified": "2026-12-22"/);
+  assert.match(html, /"dateModified": "2026-12-23"/);
+});
+
+test('the refinancing example compares interest and fees for the same 24 months on both pages', async () => {
+  const { repaymentEstimate } = await import('../assets/decision-calculations.mjs');
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const calculator = read('calculator/index.html');
+  const section = guide.split('<h2 id="hdb-refinancing-costs">')[1].split('<h2')[0];
+  assert.match(section, /hypothetical rates/);
+  assert.match(section, /\$300,000 with 20 years left/);
+  assert.match(section, /href="https:\/\/www\.moneysense\.gov\.sg\/how-home-loans-work\/"/);
+  assert.match(section, /href="\/calculator\/#repaymentPanel"/);
+  assert.ok(guide.includes('href="#hdb-refinancing-costs"'));
+  assert.ok(calculator.includes('href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs"'));
+  assert.match(calculator, /<select id="compareYears" aria-describedby="feeComparisonHelp">/);
+  assert.ok(section.includes(calculator.match(/<details id="feeComparison" hidden>\s*<summary>(.*?)<\/summary>/)[1]));
+  const money = cents => '$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 });
+  for (const [rate, interest, fees] of [[3, 1735779, 0], [2.5, 1443673, 500], [2.25, 1298008, 2200]]) {
+    const loan = repaymentEstimate({ principal: 300000, years: 20, annualRatePercent: rate });
+    assert.equal(loan.paymentCents * 24 + loan.schedule[1].balanceCents - loan.principalCents, interest);
+    assert.ok(section.includes(`${rate}%</th><td>${money(interest)}</td><td>$${fees.toLocaleString('en-SG')}</td><td>${money(interest + fees * 100)}</td>`));
+  }
+  const saving = 1443673 - 1298008;
+  for (const value of [money(saving), '$1,700', money((2200 - 500) * 100 - saving)]) {
+    assert.ok(section.includes(value));
+    assert.ok(calculator.includes('S' + value));
+  }
 });
 
 // 30 Oct 2026 rewrite (JOE-470): the top query is "hdb bank loan interest
