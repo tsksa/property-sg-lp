@@ -21,6 +21,43 @@ const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const pageFor = (project) => read(new URL(project.canonicalUrl).pathname.slice(1));
 const stripTags = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
 
+test('dated developer sales stay separate from asking prices and availability', () => {
+  const rows = [
+    ['vela-bay', 11, '2,868', /592 sq ft homes are quoted \$100 psf apart, their prices differ by \$59,200/],
+    ['hudson-place-residences', 11, '2,614', /646 sq ft Premium and a 689 sq ft Premium \+ Study.*6\.7%/],
+    ['lentor-gardens-residences', 17, '2,387', /936 sq ft Compact \+ Study differ by 64 sq ft/],
+    ['thomson-reserve', 126, '2,845', /1,029 sales at a median of \$2,865 psf/],
+    ['lucerne-grand', 36, '2,431', /393 homes sold at a median of \$2,496 psf.*\$65 psf lower/],
+  ];
+  for (const [slug, units, median, note] of rows) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const html = pageFor(project);
+    const sales = html.split(`aria-labelledby="sales-${slug}">`)[1]?.split('</aside>')[0];
+    const fact = `In November 2026, the median price across ${units} developer sales at ${project.name} was $${median} per sq ft.`;
+    assert.ok(sales?.includes(fact), slug);
+    assert.match(sales, note);
+    assert.ok(sales.includes(DATA.sources['propnex-nov-2026-developer-sales'].url));
+    assert.equal(sales.includes(DATA.sources['propnex-oct-2026-developer-sales'].url), ['lucerne-grand', 'thomson-reserve'].includes(slug));
+    assert.match(sales, /pmiResidentialDeveloperSalesPrice.*Options to Purchase/);
+    assert.doesNotMatch(sales, /data-live|units left|available from/);
+    assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+    assert.doesNotMatch(html, /"@type": "Offer"|"priceCurrency"|Every answer above comes from/);
+    for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
+    if (slug === 'thomson-reserve') {
+      assert.ok(html.includes(`That left ${project.unitCount - 1029 - units} of 1,268 homes outside the sales count at the end of November.`));
+      assert.doesNotMatch(html, /about 125 units remained/);
+    } else {
+      const entry = projectFaqEntries(project).find(([question]) => question.startsWith('What is the price'));
+      assert.ok(entry[1].startsWith(fact));
+      assert.ok(html.includes(`href="#sales-${slug}"`));
+    }
+    for (const status of ['sold-out', 'upcoming']) {
+      assert.ok(!JSON.stringify(projectFaqEntries({ ...project, status })).includes(fact));
+    }
+  }
+  assert.match(read('new-launches/pinery-residences.html'), /For past sales, search for Pinery Residences/);
+});
+
 test('two-bedroom comparisons come from the displayed mix, including sold homes', () => {
   const { projects } = JSON.parse(read('new-launches/era-snapshot.json'));
   for (const [slug, size, larger, extra, total] of [

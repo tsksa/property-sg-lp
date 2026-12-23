@@ -21,6 +21,27 @@ test('the verified new-launch dataset passes its contract', () => {
   assert.deepEqual(validate(clone()), []);
 });
 
+test('historical developer sales require a completed month, a source and plausible counts', () => {
+  const data = clone();
+  const project = data.projects.find(({ slug }) => slug === 'lucerne-grand');
+  const sales = project.developerSales;
+  const source = data.sources[sales.sourceId];
+  for (const reportMonth of ['2026-14', '2026-11-05', source.checkedAt.slice(0, 7), '2090-01']) {
+    assert.ok(validate({ ...data, sources: { ...data.sources, [sales.sourceId]: { ...source, reportMonth } } })
+      .some(error => error.includes('lucerne-grand.developerSales.sourceId')), reportMonth);
+  }
+  for (const [field, value] of [
+    ['sourceId', 'missing'], ['contextSourceId', sales.sourceId], ['contextSourceId', 'missing'],
+    ['units', 0], ['units', project.unitCount + 1], ['units', 1.5], ['medianPsf', -1],
+    ['medianPsf', '2431'], ['note', ' '],
+  ]) {
+    project.developerSales = { ...sales, [field]: value };
+    assert.ok(validate(data).some(error => error.includes('lucerne-grand.developerSales.' + field)), field);
+  }
+  project.developerSales = null;
+  assert.ok(validate(data).some(error => error.includes('lucerne-grand.developerSales.sourceId')));
+});
+
 test('project fact reviews require dated sources, an address and completion wording', () => {
   const data = clone();
   const review = data.projects.find(({ slug }) => slug === 'vela-bay').factsReview;

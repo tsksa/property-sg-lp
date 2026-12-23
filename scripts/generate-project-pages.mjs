@@ -392,6 +392,30 @@ function layoutComparisonHtml(project) {
     </aside>`;
 }
 
+// URA groups sales by the month in which options were issued. Never use a
+// historical median as an offer, a layout price or a live inventory count.
+function developerSales(project) {
+  const sales = project.developerSales;
+  if (project.status !== 'selling' || !sales) return null;
+  const source = sourcesById.get(sales.sourceId);
+  const month = launchWindowLabel(source.reportMonth);
+  const summary = `In ${month}, the median price across ${nf.format(sales.units)} developer sales at ${project.name} was ${formatMoney(sales.medianPsf)} per sq ft.`;
+  return { source, month, summary, context: sourcesById.get(sales.contextSourceId), note: sales.note };
+}
+
+function pastSalesHtml(project) {
+  const sales = developerSales(project);
+  const ura = '<a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>';
+  if (!sales) return `<p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in ${ura}. Check the reporting month before comparing those figures with an offer today.</p>`;
+  const reportLink = (source) => `<a href="${esc(source.url)}" rel="noopener">${esc(launchWindowLabel(source.reportMonth))}</a>`;
+  const reports = [sales.context, sales.source].filter(Boolean).map(reportLink).join(' and ');
+  return `<aside class="project-layout-comparison" aria-labelledby="sales-${esc(project.slug)}">
+      <h3 id="sales-${esc(project.slug)}" tabindex="-1">What did buyers pay at ${esc(project.name)} in ${esc(sales.month)}?</h3>
+      <p class="project-unitmix-note"><strong>${esc(sales.summary)}</strong> ${esc(sales.note)}</p>
+      <p class="project-unitmix-note">PropNex reported these figures for ${reports}. ${ura} figures are based on the Options to Purchase issued each month. Ask for a current quote for the exact unit.</p>
+    </aside>`;
+}
+
 export function projectFaqEntries(project) {
   const comparison = twoBedroomComparison(project);
   const name = project.name;
@@ -416,7 +440,10 @@ export function projectFaqEntries(project) {
   if (project.status === 'sold-out') {
     price = `${name} is sold out, so there is no current developer pricing to show. Joe can compare alternatives that are selling nearby.`;
   } else if (hasLiveTable) {
-    price = `Check ${/^the /i.test(name) ? '' : 'the '}${name} unit-mix table for sizes. When verified prices are available, the starting price covers only unit types with confirmed availability. Ask for a dated quote for the specific floor and stack before comparing prices.`;
+    const sales = developerSales(project);
+    const intro = sales ? `${sales.summary} Check the unit-mix table for sizes.`
+      : `Check ${/^the /i.test(name) ? '' : 'the '}${name} unit-mix table for sizes.`;
+    price = `${intro} When verified prices are available, the starting price covers only unit types with confirmed availability. Ask for a dated quote for the specific floor and stack before comparing prices.`;
   } else if (isFresh(project.priceFrom)) {
     price = `The verified entry price for ${name} is from ${formatMoney(project.priceFrom.value)} as of ${formatDate(project.priceFrom.asOf)}. Prices change with each developer release, so ask Joe for current pricing before comparing.`;
   } else {
@@ -451,19 +478,21 @@ function projectFaqSection(project) {
   if (hasSpecialFaq(project)) return '';
   const checked = formatDate(project.verifiedAt);
   const comparison = twoBedroomComparison(project);
-  const note = comparison
-    ? `Sales status was checked ${esc(checked)}. Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list. Confirm current availability and prices with Joe.`
+  const sales = developerSales(project);
+  const layouts = comparison ? ` Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list.` : '';
+  const note = comparison || sales
+    ? `Sales status was checked ${esc(checked)}.${layouts} Confirm current availability and prices with Joe.`
     : project.factsReview
       ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}; sales status is dated ${esc(checked)}. Confirm current pricing and availability with Joe.`
       : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`;
   return `<section class="project-availability project-faq reveal" aria-labelledby="faq-${esc(project.slug)}">
   <div class="project-availability-inner">
-    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison ? 'sales status ' : ''}checked ${esc(checked)}</div>
+    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison || sales ? 'sales status ' : ''}checked ${esc(checked)}</div>
     <h2 id="faq-${esc(project.slug)}">${esc(project.name)}: the questions buyers ask first.</h2>
     <div class="project-availability-grid">
 ${projectFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">${note}</p>
+    <p class="project-availability-note">${note}${sales ? ` <a href="#sales-${esc(project.slug)}">See the ${esc(sales.month)} sales report</a>.` : ''}</p>
   </div>
 </section>`;
 }
@@ -692,7 +721,7 @@ ${countsMatch ? `        <tfoot><tr><th scope="row">Total homes</th><td></td><td
       </table>
     </div>
     <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA’s ${esc(project.name)} listing</a> or <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
-    <p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>. Check the reporting month before comparing those figures with an offer today.</p>
+    ${pastSalesHtml(project)}
     <p class="project-unitmix-disclaimer">Indicative starting prices per unit type, not an offer. Prices, availability and the unit list change daily and are confirmed only by the developer's official price list and booking.</p>
   </div>
 </section>`;

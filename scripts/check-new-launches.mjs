@@ -321,6 +321,28 @@ export function validateNewLaunchData(
       }
     }
 
+    // These are historical sales, separate from the expiring asking prices below.
+    if (project.developerSales !== undefined) {
+      const sales = project.developerSales;
+      const key = `${label}.developerSales`;
+      const report = sources?.[sales?.sourceId];
+      const context = sources?.[sales?.contextSourceId];
+      const dated = (source) => isIsoDate(`${source?.reportMonth}-01`) &&
+        isIsoDate(source.checkedAt) && source.reportMonth < source.checkedAt.slice(0, 7);
+      if (!dated(report)) fail(`${key}.sourceId must reference a report checked after its month ended`);
+      if (sales?.contextSourceId !== undefined &&
+        (!dated(context) || !(context.reportMonth < report?.reportMonth))) {
+        fail(`${key}.contextSourceId must reference an earlier monthly report`);
+      }
+      if (!Number.isInteger(sales?.units) || sales.units < 1 || sales.units > project.unitCount) {
+        fail(`${key}.units must be a positive number of homes within the project total`);
+      }
+      if (!Number.isInteger(sales?.medianPsf) || sales.medianPsf < 1) {
+        fail(`${key}.medianPsf must be a positive whole-dollar median`);
+      }
+      if (typeof sales?.note !== 'string' || !sales.note.trim()) fail(`${key}.note is required`);
+    }
+
     const provenance = project.provenance;
     if (
       !provenance ||
