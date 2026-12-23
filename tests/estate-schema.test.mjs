@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -529,6 +529,38 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
   assert.match(html, /<div class="callouts">[\s\S]*?<\/div>\s*<p>[^<]*<a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">cheapest 4-room and 5-room towns explained<\/a>/);
   assert.ok(html.includes(faqHtml(faq, esc)), 'visible hub FAQ differs from the FAQPage JSON-LD');
   assert.match(html, /<h2>Selling\? Check what flats like yours transacted for<\/h2>[\s\S]*?href="\/valuation\.html"/);
+});
+
+test('budget examples count the exact threshold, compare lease years and handle missing evidence', () => {
+  const row = { resale_price: '600000', remaining_lease: '60 years 00 months', street_name: 'A & B' };
+  const sample = Array.from({ length: 10 }, (_, i) => ({ ...row, remaining_lease: i ? '59 years 11 months' : row.remaining_lease }));
+  const tx = [...sample, { ...row, resale_price: '600001' }];
+  const render = rows => budgetExample('Jurong West', {id: '5-room', tx: rows}, '2026-11', esc);
+  const result = render(tx);
+  assert.match(result, /\$600,000 or less\?<\/strong> 10 of 11 in the 12 months to Nov 2026/);
+  assert.match(result, /1 had at least 60 years/);
+  assert.match(result, /A &amp; B accounted for 10 of the 10/);
+  assert.match(result, /href="\/buy\/#resale-listings"/);
+  assert.match(render(sample.map(r => ({...r, remaining_lease: '59 years'}))), /All had under 60 years/);
+  assert.doesNotMatch(render([...sample, { ...row, street_name: null, remaining_lease: '' }]), /years left/);
+  assert.doesNotMatch(render(sample.map((r, i) => ({...r, street_name: i ? 'A' : 'B'}))), /accounted for/);
+  assert.equal(render(tx.slice(1)), '');
+  assert.equal(render([...sample, { ...row, resale_price: '' }]), '');
+  assert.equal(budgetExample('Jurong West', {id: '4-room', tx}, '2026-11', esc), '');
+  assert.equal(budgetExample('Tampines', {id: '5-room', tx}, '2026-11', esc), '');
+});
+
+test('the price checks link buyers to official listings and use the sale period of the flat type', () => {
+  for (const town of ['jurong-west', 'queenstown']) {
+    const html = readTown(town);
+    assert.match(html, /www\.hdb\.gov\.sg\/buying-a-flat\/resale-flats\/finding-a-resale-flat/);
+    const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+    for (const [, section] of html.matchAll(/<section data-est="type"[^>]*>([\s\S]*?)<\/section>/g)) {
+      if (!section.includes('/buy/#resale-listings')) continue;
+      const total = section.match(/sqm, ([\d,]+) sales/)[1].replaceAll(',', '');
+      assert.ok(section.includes(' of ' + total + ' in the 12 months to ' + month));
+    }
+  }
 });
 
 test('buyer shortcuts match the same town sales and only link to published sections', () => {

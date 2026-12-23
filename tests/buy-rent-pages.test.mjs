@@ -60,6 +60,17 @@ test('the HDB figures match HDB’s pages and the selling guide that already cit
   }
 });
 
+test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
+  const section = read('buy/index.html').split('<h2 id="resale-listings">')[1].split('<h2 id="offer-budget">')[0];
+  for (const url of [SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/#5-room', '/hdb-prices/queenstown/#4-room']) {
+    assert.ok(section.includes('href="' + url + '"'));
+  }
+  assert.match(section, /youngest buyer is 30.*age 90.*age 100.*age 95/);
+  const [, link] = section.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer"/);
+  assert.equal(new URL(link).origin, 'https://wa.me');
+  assert.match(new URL(link).searchParams.get('text'), /compare two HDB resale listings/);
+});
+
 test('the rent page agrees with the landlord guide and its lease duty example adds up', () => {
   const rent = read('rent/index.html');
   const landlord = read('insights/renting-out-hdb-condo-singapore.html');

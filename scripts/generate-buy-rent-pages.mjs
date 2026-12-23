@@ -33,6 +33,9 @@ export const SOURCES = {
   hdbHfe: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter',
   hdbOtp: 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/option-to-purchase',
   hdbRfv: 'https://www.hdb.gov.sg/e-resale/valuation-request',
+  hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
+  cpfLease: 'https://www.cpf.gov.sg/service/article/how-much-cpf-savings-can-i-use-to-buy-a-property-if-its-lease-does-not-cover-the-youngest-buyer-to-age-95',
+  cpfUsage: 'https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage',
   hdbCompletion: 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-completion',
   irasWhenToPay: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty',
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
@@ -96,6 +99,15 @@ export const PAGES = [
   <li><strong>Pay stamp duty and complete.</strong> Buyer’s Stamp Duty, and any Additional Buyer’s Stamp Duty, is paid to IRAS; for a document signed in Singapore the deadline is 14 days after signing. Source: ${src('irasWhenToPay', 'IRAS, when to pay stamp duty')}. HDB says completion is about 8 weeks after it accepts the resale application. Source: ${src('hdbCompletion', 'HDB, resale completion')}.</li>
 </ol>
 
+<h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
+<p>Use the HDB Flat Portal’s ${src('hdbListings', 'Resale Flat Listing service')} to filter by town, flat type, asking price and remaining lease. With a valid HFE letter you can contact sellers or their agents through the portal to arrange viewings.</p>
+<ol>
+  <li><strong>Check which sales fit your budget.</strong> For a 5-room flat at S$600,000 or less, see <a href="/hdb-prices/jurong-west/#5-room">recent Jurong West sales</a>. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
+  <li><strong>Compare the block.</strong> Enter the postal code in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
+  <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
+</ol>
+<p>Choosing between two flats? <a href="${whatsapp('Hi Joe, can you compare two HDB resale listings against nearby sales? I can share the links.')}" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer">Ask Joe to compare the asking prices</a>. Share the listing links, your budget and when you’d like to move.</p>
+
 <h2 id="offer-budget">How much can I offer if I have S$10,000 for COV?</h2>
 <p>Suppose you have S$10,000 left for cash over valuation after setting aside your other costs. You’re looking at a flat listed at S$600,000. Try two possible HDB values before you make an offer.</p>
 <ul>
@@ -120,19 +132,20 @@ export const PAGES = [
   <li><a href="/insights/hdb-resale-grants-singapore.html">HDB resale grants</a><span>Which CPF housing grants a resale buyer can combine.</span></li>
   <li><a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment</a><span>How cash, CPF and grants fit together.</span></li>
   <li><a href="/insights/hdb-valuation-explained.html">HDB valuation and COV</a><span>When HDB values a flat and what cash over valuation means for you.</span></li>
-  <li><a href="/neighbour-prices/">Sold prices by block</a><span>Every registered HDB resale in a block and street, by postal code.</span></li>
+  <li><a href="/neighbour-prices/">Sold prices by block</a><span>Recent registered HDB sales by block and street or postal code.</span></li>
   <li><a href="/condo-prices/">Condo prices by district</a><span>Resale prices per square foot from URA caveats.</span></li>
   <li><a href="/calculator/">Affordability calculator</a><span>The loan, CPF and cash a purchase price needs.</span></li>
   <li><a href="/stamp-duty-calculator/">Stamp duty calculator</a><span>Buyer’s Stamp Duty and ABSD on your purchase.</span></li>
 </ul>
 <p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,
     faqs: [
+      ['How do I check an HDB asking price before making an offer?', 'Compare registered sales of the same flat type in the block or street. Check the floor area, storey range, remaining lease and registration month. The asking price can differ from the value HDB determines after the seller grants the Option to Purchase.'],
       ['Do I need my own agent to buy a resale flat?', 'No. You may buy without one. The agent advertising a flat represents the seller, so appoint your own agent only if you want someone negotiating for you, and agree the fee in writing first.'],
       ['Who pays a buyer’s agent?', 'The buyer who appoints them. CEA says an agent cannot collect commission from more than one party in the same transaction, and there are no fixed commission rates.'],
       ['When do I need an HFE letter?', 'Before you obtain an Option to Purchase from an HDB flat seller, and again when you submit the resale application. It is valid for 9 months from the date of issue.'],
       ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
     ],
-    reviewLine: `Reviewed ${reviewed} against HDB’s Option to Purchase (page last updated 7 September 2026), HFE letter (28 October 2026), Request for Value terms and resale completion pages, CEA’s buying or selling with a property agent and IRAS’s when to pay stamp duty (2 November 2026).`,
+    reviewLine: `Reviewed ${reviewed} against HDB’s Option to Purchase (page last updated 7 September 2026), HFE letter (28 October 2026), Request for Value terms and resale completion pages, CEA’s buying or selling with a property agent and IRAS’s when to pay stamp duty (2 November 2026). Checked the listing service and CPF lease guidance on 23 Dec 2026.`,
   },
   {
     path: 'rent/index.html',
