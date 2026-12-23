@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG</title>
-<meta name="description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See 12-month medians and sales to Nov 2026 from data.gov.sg.">
+<meta name="description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG">
-<meta property="og:description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See 12-month medians and sales to Nov 2026 from data.gov.sg.">
+<meta property="og:description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,7 +29,7 @@
  "@type": "WebPage",
  "name": "HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG",
  "url": "https://joetay.com/hdb-prices/",
- "description": "Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See 12-month medians and sales to Nov 2026 from data.gov.sg.",
+ "description": "Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.",
  "inLanguage": "en-SG",
  "dateModified": "2026-12-23",
  "isPartOf": {
@@ -265,6 +265,12 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl td.l,.tbl th.l{text-align:left}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+#near-mrt,#near-mrt h3{scroll-margin-top:88px}
+#near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
+#near-mrt p{margin:10px 0 14px}
+#near-mrt table.mini :is(th,td){padding:9px 6px}
+#near-mrt table.mini th{letter-spacing:.3px}
+@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}
 #resale-budgets{scroll-margin-top:88px}
 #resale-budgets p{margin:10px 0 14px}
 #resale-budgets table.mini :is(th,td){padding:9px 6px}
@@ -367,7 +373,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.</p>
   <p class="src">Data to Nov 2026 (data.gov.sg) · HDB Resale Flat Prices dataset · figures cover the 12 months Dec 2025 to Nov 2026.</p>
   <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to Nov 2026. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than 10 sales of that flat type. Select a column heading to sort. <a href="#resale-budgets">Compare towns by budget and remaining lease</a>.</p>
+  <p class="src">12-month medians to Nov 2026. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than 10 sales of that flat type. Select a column heading to sort. <a href="#resale-budgets">Compare towns by budget and remaining lease</a>. <a href="#near-mrt">Compare prices near MRT stations</a>.</p>
   <div class="tbl hub-tbl"><table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th><th scope="col">2-room</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">5-room</th><th scope="col">Executive</th><th scope="col">Sales</th></tr></thead>
     <tbody>
@@ -506,6 +512,59 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </details>
     <p>We ranked towns by the number of <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered HDB sales</a> within each budget. The tables show the top six, including ties. Towns need at least 10 qualifying sales to appear.</p>
     <p><a href="/buy/#resale-listings">Check current listings and compare leases</a> before making an offer.</p>
+  </section>
+  <section id="near-mrt">
+    <h2>How much did HDB flats near MRT stations sell for?</h2>
+    <p>Compare the median resale price and remaining lease for flats within 500 m of an MRT exit in a straight line. The walk can be longer. Flat size, age and storey can also affect the price.</p>
+    <p><a href="#mrt-jurong-west">Jurong West</a> · <a href="#mrt-queenstown">Queenstown</a> · <a href="#mrt-sembawang">Sembawang</a> · <a href="#mrt-woodlands">Woodlands</a></p>
+    <h3 id="mrt-jurong-west">Jurong West · 5-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-jurong-west">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Pioneer</td><td>$633,000</td><td>91</td><td>74 yrs</td></tr>
+        <tr><td class="l">Lakeside</td><td>$669,000</td><td>16</td><td>70 yrs</td></tr>
+        <tr><td class="l">Boon Lay</td><td>$670,000</td><td>51</td><td>73 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/jurong-west/#5-room">See 5-room sales across Jurong West</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-queenstown">Queenstown · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-queenstown">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Buona Vista</td><td>$750,000</td><td>16</td><td>59.5 yrs</td></tr>
+        <tr><td class="l">Holland Village</td><td>$939,000</td><td>23</td><td>70 yrs</td></tr>
+        <tr><td class="l">Commonwealth</td><td>$1,009,334</td><td>38</td><td>81 yrs</td></tr>
+        <tr><td class="l">Queenstown</td><td>$1,044,000</td><td>100</td><td>89 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/queenstown/#4-room">See 4-room sales across Queenstown</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-sembawang">Sembawang · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-sembawang">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Sembawang</td><td>$545,000</td><td>90</td><td>73 yrs</td></tr>
+        <tr><td class="l">Canberra</td><td>$710,000</td><td>79</td><td>91 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/sembawang/#4-room">See 4-room sales across Sembawang</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-woodlands">Woodlands · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-woodlands">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Marsiling</td><td>$545,000</td><td>73</td><td>66 yrs</td></tr>
+        <tr><td class="l">Admiralty</td><td>$560,000</td><td>157</td><td>70 yrs</td></tr>
+        <tr><td class="l">Woodlands</td><td>$587,000</td><td>106</td><td>69 yrs</td></tr>
+        <tr><td class="l">Woodlands South</td><td>$588,000</td><td>66</td><td>73 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/woodlands/#4-room">See 4-room sales across Woodlands</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-method">How we matched flats to stations</h3>
+    <p>We matched <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered HDB sales</a> by town, street and block. We counted a block only when all its address points shared a postcode and had their nearest exit at the same MRT station within 500 m. We show stations with at least 10 sales across three or more blocks for the selected flat type. Lease left is the median number of whole years remaining at registration.</p>
+    <p class="src">Location data accessed 2026-12-23 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
   </section>
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>

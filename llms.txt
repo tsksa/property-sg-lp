@@ -61,7 +61,7 @@
 - [Pasir Ris HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/pasir-ris/)
 - [Punggol HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/punggol/)
 - [Queenstown HDB Resale Prices by Block and Type](https://joetay.com/hdb-prices/queenstown/)
-- [Sembawang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sembawang/)
+- [Sembawang HDB Resale Prices by Type and MRT](https://joetay.com/hdb-prices/sembawang/)
 - [Sengkang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sengkang/)
 - [Serangoon HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/serangoon/)
 - [Tampines HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/tampines/)

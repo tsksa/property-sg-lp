@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
+import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
 import {
   DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
@@ -458,6 +459,7 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
       const titles = {
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+        sembawang: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
         yishun: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
       };
       assert.equal(title, titles[town]);
@@ -529,6 +531,79 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
   assert.match(html, /<div class="callouts">[\s\S]*?<\/div>\s*<p>[^<]*<a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">cheapest 4-room and 5-room towns explained<\/a>/);
   assert.ok(html.includes(faqHtml(faq, esc)), 'visible hub FAQ differs from the FAQPage JSON-LD');
   assert.match(html, /<h2>Selling\? Check what flats like yours transacted for<\/h2>[\s\S]*?href="\/valuation\.html"/);
+});
+
+test('station medians match town, street, block and flat type, including repeated sales in a block', () => {
+  const town = 'Sembawang';
+  const groups = [
+    { town, station:'Sembawang', street:'A ST', blocks:['1','2','3'] },
+    { town, station:'Canberra', street:'B ST', blocks:['1','2','3'] },
+    { town:'Woodlands', station:'Woodlands', street:'A ST', blocks:['1'] },
+  ];
+  const sales = (street, price, n = 10, blocks = 3) => Array.from({length:n}, (_, i) => ({
+    street_name: street, block: String(1 + (i % blocks)), resale_price: String(price + i * 1000),
+    remaining_lease: (61 + i) + ' years 11 months', floor_area_sqm: '93',
+  }));
+  const a = sales('A ST', 500000), b = sales('B ST', 700000);
+  const compare = (tx, map = groups) => mrtComparison(town, [
+    { id:'5-room', tx:sales('A ST', 900000, 20) }, { id:'4-room', tx },
+  ], map);
+  const input = [...a, ...b, ...sales('OTHER', 250000), {...a[0], block:'1B'}];
+  const comparison = compare(input);
+  assert.deepEqual(comparison.rows, [
+    { station:'Sembawang', n:10, price:504500, lease:65.5, area:93 },
+    { station:'Canberra', n:10, price:704500, lease:65.5, area:93 },
+  ]);
+  assert.deepEqual(compare(input.reverse()), comparison);
+  assert.throws(() => compare(input, [...groups, groups[0]]), /Two MRT assignments/);
+  assert.equal(compare([...a, ...b.slice(1)]), null);
+  assert.equal(compare([...a, ...sales('B ST', 700000, 50, 2)]), null);
+  assert.equal(compare([...a, ...b.slice(1), {...b[0], resale_price:'0'}]), null);
+  const note = mrtNote(comparison, '2026-06');
+  assert.match(note, /12 months to Jun 2026/);
+  assert.match(note, /\$504,500[\s\S]*\$704,500/);
+  assert.match(note, /93 sqm/);
+  const partial = compare([...a, ...b.slice(1), {...b[0], remaining_lease:'', floor_area_sqm:''}]);
+  assert.doesNotMatch(mrtNote(partial, '2026-06'), /93 sqm|median remaining lease/);
+  assert.equal(mrtNote(null, '2026-06'), '');
+  assert.equal(mrtTables({comparisons:[]}), '');
+  assert.equal(buyerSearchCopy({t:town,types:[{id:'4-room',med:500000},{id:'5-room',med:630000}],
+    latestFullMonth:'2026-06',models:[],n:200,nearStations:false}), null);
+});
+
+test('MRT comparisons link both ways, retain source and period, and omit thin samples', () => {
+  const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/hdb-mrt-blocks.json'), 'utf8'));
+  const seen = new Set();
+  for (const group of map.groups) {
+    assert.match(group.station, /^[A-Za-z ]+$/);
+    assert.ok(group.blocks.length);
+    for (const block of group.blocks) {
+      const key = [group.town, group.street, block].join('|');
+      assert.ok(!seen.has(key), key);
+      seen.add(key);
+    }
+  }
+  const hub = readHub();
+  const month = hub.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+  const section = hub.match(/<section id="near-mrt">([\s\S]*?)<\/section>/)[1];
+  assert.ok(hub.includes('href="#near-mrt"'));
+  assert.ok(section.includes(map.accessed));
+  assert.match(section, /straight line/);
+  assert.match(section, /Singapore Land Authority/);
+  assert.match(section, /data\.gov\.sg\/open-data-licence/);
+  assert.match(section, /onemap\.gov\.sg\/legal\/opendatalicence\.html/);
+  for (const slug of ['sembawang','jurong-west','queenstown','woodlands']) {
+    const town = readTown(slug);
+    const id = slug === 'jurong-west' ? '5-room' : '4-room';
+    const group = section.split(`<h3 id="mrt-${slug}">`)[1].split('<h3')[0];
+    assert.ok(group.includes(`/hdb-prices/${slug}/#${id}`));
+    assert.ok(group.includes('12 months to ' + month));
+    const sales = [...group.matchAll(/<td>\$[\d,]+<\/td><td>(\d+)<\/td>/g)];
+    assert.ok(sales.length >= 2 && sales.every(([, n]) => Number(n) >= MIN_TYPE_SALES));
+    const detail = town.split(`<section data-est="type" id="${id}">`)[1].split('</section>')[0];
+    assert.ok(detail.includes(`/hdb-prices/#mrt-${slug}`));
+  }
+  assert.match(readTown('sembawang'), /href="#sembawang-mrt"[\s\S]*id="sembawang-mrt"/);
 });
 
 test('budget examples count the exact threshold, compare lease years and handle missing evidence', () => {
@@ -627,7 +702,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
       .map(([,id,price]) => ({id, label: id, med: Number(price.replaceAll(',', ''))}));
     // The "Executive (incl. maisonette)" row label is not a maisonette section.
     const hasMaisonette = /<td>(?![^<]*incl\.)[^<]*maisonette/i.test(html);
-    const guide = buyerGuide({t, types, hasMaisonette, esc});
+    const guide = buyerGuide({t, types, hasMaisonette, nearStations: html.includes('id="sembawang-mrt"'), esc});
     assert.ok(guide && html.includes(guide), t);
     assert.ok(html.includes(BUYER_GUIDE_CSS));
     assert.equal(html.split('id="for-sale"').length, 2);
