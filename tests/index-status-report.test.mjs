@@ -11,6 +11,7 @@ import {
   inspectUrl,
   main,
   normalizeInspection,
+  readSitemapStatus,
   readSitemapUrls,
   renderIndexStatusMarkdown,
   summarizeInspections,
@@ -149,12 +150,66 @@ test('summary lists never-crawled URLs, groups and canonical disagreements', () 
   assert.match(markdown, /\| \/sell\/ \| Error: HTTP 500 \|/);
 });
 
+test('sitemap download uses the exact property, keeps missing counts distinct and ignores deprecated indexed fields', async () => {
+  const requests = [];
+  const result = await readSitemapStatus({
+    siteUrl: 'https://joetay.com/',
+    accessToken: 'test',
+    fetchImpl: async (url, options) => {
+      requests.push([url, options.method, options.headers.authorization, options.body]);
+      return jsonResponse(200, {
+        path: 'https://joetay.com/sitemap.xml',
+        isPending: true,
+        lastSubmitted: '2026-12-20T12:15:00+08:00',
+        errors: '0',
+        contents: [{type: 'image', submitted: 600}, {type: 'web', submitted: '139', indexed: '0'}],
+      });
+    },
+  });
+  assert.deepEqual(requests, [[
+    'https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fjoetay.com%2F/sitemaps/https%3A%2F%2Fjoetay.com%2Fsitemap.xml',
+    'GET', 'Bearer test', undefined,
+  ]]);
+  assert.deepEqual(result, {
+    path: 'https://joetay.com/sitemap.xml', status: 'reported', lastDownloaded: null,
+    lastSubmitted: '2026-12-20T04:15:00.000Z', isPending: true, webUrls: 139, warnings: null, errors: 0,
+  });
+  const summary = summarizeInspections([{url: 'https://joetay.com/', verdict: 'PASS'}], '2026-12-21');
+  assert.match(renderIndexStatusMarkdown({...summary, sitemap: result}), /\| — \| 2026-12-20T04:15:00\.000Z \| Yes \| 139 \| — \| 0 \|/);
+  assert.equal(summary.buckets.indexed, 1);
+});
+
+test('sitemap access and parsing errors leave inspection counts intact without logging response details', async () => {
+  const summary = summarizeInspections([{url: 'https://joetay.com/', verdict: 'PASS'}], '2026-12-23');
+  for (const [fetchImpl, status] of [
+    [async () => jsonResponse(404, {message: 'private'}), 'not-found'],
+    [async () => jsonResponse(403, {message: 'private'}), 'unavailable'],
+    [async () => jsonResponse(200, {path: 'https://joetay.com/private'}), 'unavailable'],
+    [async () => new Response('private'), 'unavailable'],
+    [async () => { throw new Error('private'); }, 'unavailable'],
+  ]) {
+    const sitemap = await readSitemapStatus({siteUrl: 'sc-domain:joetay.com', accessToken: 'private', fetchImpl});
+    assert.equal(sitemap.status, status);
+    const markdown = renderIndexStatusMarkdown({...summary, sitemap});
+    assert.match(markdown, /\| 1 \| 0 \| 0 \| 0 \| 0 \| 0 \|/);
+    assert.doesNotMatch(markdown + JSON.stringify(sitemap), /private/);
+  }
+});
+
 test('main inspects every sitemap URL and writes Markdown and JSON', async () => {
   const outputDirectory = path.join(await mkdtemp(path.join(os.tmpdir(), 'index-status-')), 'out');
   const inspected = [];
+  const sitemapReads = [];
   const fetchImpl = async (url, options) => {
     if (String(url).includes('oauth2.googleapis.com')) {
       return jsonResponse(200, { access_token: 'token' });
+    }
+    if (options.method === 'GET') {
+      sitemapReads.push(url);
+      return jsonResponse(200, {
+        path: 'https://joetay.com/sitemap.xml', lastDownloaded: '2026-10-09T01:00:00Z',
+        isPending: false, warnings: '2', errors: 0, contents: [{ type: 'web', submitted: 3 }],
+      });
     }
     const body = JSON.parse(options.body);
     assert.equal(body.siteUrl, 'sc-domain:joetay.com');
@@ -178,10 +233,13 @@ test('main inspects every sitemap URL and writes Markdown and JSON', async () =>
     log: () => {},
   });
   assert.equal(inspected.length, 3);
+  assert.deepEqual(sitemapReads, ['https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Ajoetay.com/sitemaps/https%3A%2F%2Fjoetay.com%2Fsitemap.xml']);
   assert.deepEqual(summary.results.map((row) => row.url), readSitemapUrls(SITEMAP), 'results keep sitemap order');
   assert.equal(summary.buckets.discovered, 1);
   assert.match(await readFile(markdownPath, 'utf8'), /Never crawled \(1\)/);
   assert.equal(JSON.parse(await readFile(jsonPath, 'utf8')).totalUrls, 3);
+  assert.deepEqual(JSON.parse(await readFile(jsonPath, 'utf8')).sitemap, summary.sitemap);
+  assert.match(await readFile(markdownPath, 'utf8'), /\| 2026-10-09T01:00:00\.000Z \| — \| No \| 3 \| 2 \| 0 \|/);
 });
 
 test('main fails loudly when every inspection is denied', async () => {
