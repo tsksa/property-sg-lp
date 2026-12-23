@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { audit, auditPage } from '../scripts/aeo-audit.mjs';
+import { contentChanged, keyFile, payload } from '../scripts/indexnow.mjs';
+import { siteEntries } from '../scripts/build-publish-dir.mjs';
+
+const pages = audit();
+
+test('every sitemap page is quotable: indexable, valid schema, one h1, questions shown on the page', () => {
+  assert.ok(pages.length > 130);
+  assert.deepEqual(pages.filter((p) => p.errors.length).map((p) => [p.url, p.errors]), []);
+  assert.deepEqual(pages.filter((p) => p.gaps.includes('faq-schema-answer-differs')).map((p) => p.url), []);
+});
+
+test('launch and price pages say when they were checked and who stands behind them', () => {
+  const data = pages.filter((p) => /\/(new-launches\/[^/]+\.html|(?:hdb|condo)-prices\/.+)$/.test(p.url) && !p.url.endsWith('sold-out.html'));
+  assert.ok(data.length > 70);
+  for (const p of data) for (const gap of ['no-dateModified', 'schema-not-linked-to-joe']) assert.ok(!p.gaps.includes(gap), `${p.url}: ${gap}`);
+  for (const p of data.filter((x) => x.url.includes('-prices/'))) assert.ok(!p.gaps.includes('no-official-source-link'), p.url);
+});
+
+test('the audit notices a page assistants cannot use', () => {
+  const bad = auditPage('https://joetay.com/x/', '<html><head><meta name="robots" content="noindex"></head><body><main><p>Hi</p></main></body></html>');
+  assert.ok(bad.errors.includes('robots-blocks-quoting') && bad.errors.includes('h1-count-0') && bad.errors.includes('canonical-mismatch'));
+});
+
+test('robots.txt blocks no crawler from the public pages', () => {
+  const robots = fs.readFileSync(new URL('../robots.txt', import.meta.url), 'utf8');
+  assert.deepEqual([...robots.matchAll(/^User-agent:\s*(.+)$/gim)].map((m) => m[1].trim()), ['*']);
+  assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
+});
+
+test('IndexNow announces content changes only, with a published key', () => {
+  const page = (nav, text) => `<title>T</title><body><header class="jt-sh">${nav}</header><main>${text}</main></body>`;
+  assert.equal(contentChanged(page('a', 'x'), page('b', 'x')), false);
+  assert.equal(contentChanged(page('a', 'x'), page('a', 'y')), true);
+  assert.equal(contentChanged(null, page('a', 'x')), true);
+  const name = keyFile(); const key = name.replace('.txt', '');
+  assert.equal(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').trim(), key);
+  assert.ok(siteEntries().includes(name), 'key file must be deployed');
+  assert.equal(payload(['https://joetay.com/'], key).keyLocation, `https://joetay.com/${name}`);
+});

@@ -1,10 +1,10 @@
 # PropertySG — joetay.com
 
 > Singapore residential and industrial property advisory run by Joe Tay, a CEA-registered salesperson
-> with ERA Realty Network. The site publishes data-backed HDB resale prices for all 26
-> HDB towns, verified new-launch project records, and buyer/seller guides. Price figures
-> derive from the official data.gov.sg HDB resale dataset under the Singapore Open Data
-> Licence; each project record carries the date it was last verified.
+> with ERA Realty Network. The site publishes HDB resale prices for all 26 HDB towns, condo
+> resale prices by postal district, new-launch project records, and buyer/seller guides. HDB
+> figures are calculated from the data.gov.sg resale dataset (Singapore Open Data Licence) and
+> condo figures from URA caveats. Each project record carries the date it was last verified.
 
 ## Contact
 
@@ -68,6 +68,36 @@
 - [Toa Payoh HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/toa-payoh/)
 - [Woodlands HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/woodlands/)
 - [Yishun 5-Room HDB and Maisonette Prices](https://joetay.com/hdb-prices/yishun/)
+
+## Condo resale prices by district
+
+- [Singapore Condo Resale Prices by District](https://joetay.com/condo-prices/)
+- [District 1 Condo Resale Prices — Raffles Place](https://joetay.com/condo-prices/d01/)
+- [District 2 Condo Resale Prices — Tanjong Pagar](https://joetay.com/condo-prices/d02/)
+- [District 3 Condo Resale Prices — Queenstown](https://joetay.com/condo-prices/d03/)
+- [District 4 Condo Resale Prices — Harbourfront](https://joetay.com/condo-prices/d04/)
+- [District 5 Condo Resale Prices — Buona Vista](https://joetay.com/condo-prices/d05/)
+- [District 7 Condo Resale Prices — Bugis](https://joetay.com/condo-prices/d07/)
+- [District 8 Condo Resale Prices — Little India](https://joetay.com/condo-prices/d08/)
+- [District 9 Condo Resale Prices — Orchard](https://joetay.com/condo-prices/d09/)
+- [District 10 Condo Resale Prices — Bukit Timah](https://joetay.com/condo-prices/d10/)
+- [District 11 Condo Resale Prices — Newton](https://joetay.com/condo-prices/d11/)
+- [District 12 Condo Resale Prices — Balestier](https://joetay.com/condo-prices/d12/)
+- [District 13 Condo Resale Prices — Macpherson](https://joetay.com/condo-prices/d13/)
+- [District 14 Condo Resale Prices — Geylang](https://joetay.com/condo-prices/d14/)
+- [District 15 Condo Resale Prices — East Coast](https://joetay.com/condo-prices/d15/)
+- [District 16 Condo Resale Prices — Bedok](https://joetay.com/condo-prices/d16/)
+- [District 17 Condo Resale Prices — Changi](https://joetay.com/condo-prices/d17/)
+- [District 18 Condo Resale Prices — Tampines](https://joetay.com/condo-prices/d18/)
+- [District 19 Condo Resale Prices — Serangoon](https://joetay.com/condo-prices/d19/)
+- [District 20 Condo Resale Prices — Bishan](https://joetay.com/condo-prices/d20/)
+- [D21 Condo Resale Prices — Upper Bukit Timah](https://joetay.com/condo-prices/d21/)
+- [District 22 Condo Resale Prices — Jurong](https://joetay.com/condo-prices/d22/)
+- [District 23 Condo Resale Prices — Bukit Batok](https://joetay.com/condo-prices/d23/)
+- [District 25 Condo Resale Prices — Kranji](https://joetay.com/condo-prices/d25/)
+- [District 26 Condo Resale Prices — Upper Thomson](https://joetay.com/condo-prices/d26/)
+- [District 27 Condo Resale Prices — Yishun](https://joetay.com/condo-prices/d27/)
+- [District 28 Condo Resale Prices — Seletar](https://joetay.com/condo-prices/d28/)
 
 ## New launch projects
 
@@ -136,6 +166,8 @@
 
 ## Tools
 
+- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
+- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
 - [Free Property Valuation Singapore: HDB & Condo](https://joetay.com/valuation.html)
 - [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
 - [Home Loan Calculator Singapore – Repayments](https://joetay.com/calculator/)
@@ -172,32 +204,3 @@
 ## Other pages
 
 - [PropertySG | Joe Tay, ERA Property Agent Singapore](https://joetay.com/)
-- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
-- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
-- [Singapore Condo Resale Prices by District](https://joetay.com/condo-prices/)
-- [District 1 Condo Resale Prices — Raffles Place](https://joetay.com/condo-prices/d01/)
-- [District 2 Condo Resale Prices — Tanjong Pagar](https://joetay.com/condo-prices/d02/)
-- [District 3 Condo Resale Prices — Queenstown](https://joetay.com/condo-prices/d03/)
-- [District 4 Condo Resale Prices — Harbourfront](https://joetay.com/condo-prices/d04/)
-- [District 5 Condo Resale Prices — Buona Vista](https://joetay.com/condo-prices/d05/)
-- [District 7 Condo Resale Prices — Bugis](https://joetay.com/condo-prices/d07/)
-- [District 8 Condo Resale Prices — Little India](https://joetay.com/condo-prices/d08/)
-- [District 9 Condo Resale Prices — Orchard](https://joetay.com/condo-prices/d09/)
-- [District 10 Condo Resale Prices — Bukit Timah](https://joetay.com/condo-prices/d10/)
-- [District 11 Condo Resale Prices — Newton](https://joetay.com/condo-prices/d11/)
-- [District 12 Condo Resale Prices — Balestier](https://joetay.com/condo-prices/d12/)
-- [District 13 Condo Resale Prices — Macpherson](https://joetay.com/condo-prices/d13/)
-- [District 14 Condo Resale Prices — Geylang](https://joetay.com/condo-prices/d14/)
-- [District 15 Condo Resale Prices — East Coast](https://joetay.com/condo-prices/d15/)
-- [District 16 Condo Resale Prices — Bedok](https://joetay.com/condo-prices/d16/)
-- [District 17 Condo Resale Prices — Changi](https://joetay.com/condo-prices/d17/)
-- [District 18 Condo Resale Prices — Tampines](https://joetay.com/condo-prices/d18/)
-- [District 19 Condo Resale Prices — Serangoon](https://joetay.com/condo-prices/d19/)
-- [District 20 Condo Resale Prices — Bishan](https://joetay.com/condo-prices/d20/)
-- [D21 Condo Resale Prices — Upper Bukit Timah](https://joetay.com/condo-prices/d21/)
-- [District 22 Condo Resale Prices — Jurong](https://joetay.com/condo-prices/d22/)
-- [District 23 Condo Resale Prices — Bukit Batok](https://joetay.com/condo-prices/d23/)
-- [District 25 Condo Resale Prices — Kranji](https://joetay.com/condo-prices/d25/)
-- [District 26 Condo Resale Prices — Upper Thomson](https://joetay.com/condo-prices/d26/)
-- [District 27 Condo Resale Prices — Yishun](https://joetay.com/condo-prices/d27/)
-- [District 28 Condo Resale Prices — Seletar](https://joetay.com/condo-prices/d28/)

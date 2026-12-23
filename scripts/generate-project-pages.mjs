@@ -218,6 +218,21 @@ function projectJson(project) {
   };
 }
 
+// Says when the page's facts were last checked and who stands behind them.
+function webPageJson(project) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${project.canonicalUrl}#webpage`,
+    url: project.canonicalUrl,
+    name: project.name,
+    inLanguage: 'en-SG',
+    dateModified: [project.verifiedAt, project.factsReview?.checkedAt].filter(Boolean).sort().at(-1),
+    author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/' },
+    publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
+  };
+}
+
 function breadcrumbJson(project) {
   return {
     '@context': 'https://schema.org',
@@ -1198,6 +1213,7 @@ function head(project) {
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>
 <script type="application/ld+json">${jsonForHtml(breadcrumbJson(project))}</script>
+<script type="application/ld+json">${jsonForHtml(webPageJson(project))}</script>
 ${availabilityFaq ? `<script type="application/ld+json">${jsonForHtml(availabilityFaq)}</script>` : ''}
 ${layoutFaq ? `<script type="application/ld+json">${jsonForHtml(layoutFaq)}</script>` : ''}
 ${searchIntentFaq ? `<script type="application/ld+json">${jsonForHtml(searchIntentFaq)}</script>` : ''}
@@ -1234,7 +1250,7 @@ ${projectFaqSection(project)}
 ${takeSection(project)}
 ${relatedSection(project)}
 ${contactSection(project)}
-<section class="project-disclaimer"><div class="project-disclaimer-inner"><p>Project information is source-backed and verified as dated above, but remains subject to developer and authority confirmation.${content[project.slug] ? ' “Joe’s Take” was approved by Joe Tay on 2 Aug 2026 and is general commentary, not financial or legal advice.' : ''}</p></div></section>
+<section class="project-disclaimer"><div class="project-disclaimer-inner"><p>Project information is source-backed and verified as dated above, but remains subject to developer and authority confirmation.${content[project.slug] ? ` “Joe’s Take” was ${content[project.slug].takeUpdated ? `last updated on ${formatDate(content[project.slug].takeUpdated)}` : 'approved by Joe Tay on 2 Aug 2026'} and is general commentary, not financial or legal advice.` : ''}</p></div></section>
 </main>
 <footer class="nl-footer">\n${siteFooterHtml()}<div class="nl-footer-inner"><p>&copy; 2026 PropertySG · Joe Tay · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · <a href="/privacy-policy.html">Privacy Policy</a></p><p class="creds">CEA Reg. No. R009618D · joe@joetay.com · +65 8188 1488</p></div></footer>
 <script src="/assets/conversion-tracking.js" defer></script>
@@ -1324,8 +1340,9 @@ function replaceSection(html, className, replacement = '') {
   return html.replace(pattern, replacement ? `${replacement}\n` : '');
 }
 
-function replaceProjectJsonLd(html, project) {
+function replaceProjectJsonLd(source, project) {
   let replaced = false;
+  const html = source.replace(/<script type="application\/ld\+json">[^<]*"@type":\s*"WebPage"[^<]*<\/script>\n/g, '');
   return html.replace(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
     (script, rawJson) => {
@@ -1334,7 +1351,7 @@ function replaceProjectJsonLd(html, project) {
         const parsed = JSON.parse(rawJson);
         if (parsed['@type'] === 'Residence') {
           replaced = true;
-          return `<script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>`;
+          return `<script type="application/ld+json">${jsonForHtml(webPageJson(project))}</script>\n<script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>`;
         }
       } catch {}
       return script;
