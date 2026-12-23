@@ -77,6 +77,14 @@ test('virtual tour cards and accessible names match their actual Matterport walk
   }
 });
 
+test('mobile jump links can scroll clear of the fixed enquiry bar and phone inset', () => {
+  const css = read('new-launches/new-launches.css');
+  const bar = css.indexOf('.nl-mobile-cta{display:flex}');
+  assert.ok(bar >= 0);
+  const rule = css.slice(bar, css.indexOf('\n}', bar));
+  assert.match(rule, /html\{scroll-padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+});
+
 test('only Vela Bay and Pinery opt into the design pilot', () => {
   for (const project of DATA.projects) {
     const html = pageFor(project);
