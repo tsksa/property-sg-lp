@@ -98,12 +98,15 @@ test('the contact bar cannot intercept a loan choice when the previous field blu
   const handlers = {};
   const listen = (type, handler) => { handlers[type] = handler; };
   const frames = [];
+  const timers = new Set();
   let bar;
   const window = {
     location: {pathname: '/calculator/'}, scrollY: 320,
     matchMedia: () => ({matches: true, addEventListener() {}}),
     addEventListener: listen, removeEventListener() {},
     requestAnimationFrame: fn => frames.push(fn),
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout: fn => timers.delete(fn),
   };
   const document = {
     querySelectorAll: () => [],
@@ -114,15 +117,26 @@ test('the contact bar cannot intercept a loan choice when the previous field blu
   };
   vm.runInNewContext(js, {window, document});
   assert.equal(bar.hidden, false);
-  for (const type of ['mouseup', 'pointercancel', 'dragend', 'blur']) {
+  const primary = {isPrimary: true, pointerId: 1, button: 0};
+  for (const type of ['click', 'pointercancel', 'dragend', 'blur', 'timeout']) {
     handlers.focusin({target: {matches: () => true}});
     assert.equal(bar.hidden, true);
-    // Touch can synthesize this mouse sequence after the original pointerup.
-    handlers.mousedown({button: 0});
+    handlers.pointerdown(primary);
+    if (type === 'click') handlers.pointerup(primary); // touch can blur after pointerup
     handlers.focusout();
+    handlers.pointerdown({isPrimary: false, pointerId: 2, button: 0});
+    handlers.pointercancel({pointerId: 2});
     handlers.focusin({target: {matches: () => false}});
     assert.equal(bar.hidden, true);
-    handlers[type]();
+    assert.equal(frames.length, 0);
+    if (type === 'timeout') {
+      handlers.pointerup(primary);
+      assert.equal(timers.size, 1);
+      [...timers][0]();
+    } else {
+      handlers[type](primary);
+    }
+    assert.equal(timers.size, 0);
     assert.equal(bar.hidden, true);
     frames.shift()();
     assert.equal(bar.hidden, false);

@@ -166,7 +166,7 @@
 
     let scrolled = false;
     let fieldFocused = false;
-    let fieldTap = false;
+    let fieldTap = null;
     const update = () => {
       const on = phoneQuery.matches && scrolled && !fieldFocused && !fieldTap;
       bar.hidden = !on;
@@ -179,19 +179,29 @@
       update();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    // A tap on a label can blur an input between mousedown and mouseup.
-    // Touch browsers also send this pair, sometimes *after* pointerup.
-    // Showing the bar mid-click would take the release away from the label.
-    window.addEventListener('mousedown', (event) => {
-      fieldTap = phoneQuery.matches && fieldFocused && event.button === 0;
-    }, true);
+    // A tap on a label can blur a field before or after pointerup. Hold
+    // the bar back until the browser has chosen the target for the click.
     const finishTap = () => {
       if (!fieldTap) return;
-      fieldTap = false;
+      window.clearTimeout(fieldTap.timer);
+      fieldTap = null;
       window.requestAnimationFrame(update);
     };
-    window.addEventListener('mouseup', finishTap, true);
-    window.addEventListener('pointercancel', finishTap, true);
+    window.addEventListener('pointerdown', (event) => {
+      if (!phoneQuery.matches || !event.isPrimary || event.button !== 0) return;
+      if (!fieldFocused && !fieldTap) return;
+      if (fieldTap) window.clearTimeout(fieldTap.timer);
+      fieldTap = {id: event.pointerId, timer: null};
+    }, true);
+    window.addEventListener('pointerup', (event) => {
+      if (!fieldTap || fieldTap.id !== event.pointerId) return;
+      // A release on a disabled control may never dispatch a click.
+      fieldTap.timer = window.setTimeout(finishTap, 500);
+    }, true);
+    window.addEventListener('click', finishTap, true);
+    window.addEventListener('pointercancel', (event) => {
+      if (fieldTap && fieldTap.id === event.pointerId) finishTap();
+    }, true);
     window.addEventListener('dragend', finishTap, true);
     window.addEventListener('blur', finishTap);
     document.addEventListener('focusin', (event) => {
