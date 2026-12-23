@@ -150,6 +150,14 @@ can overlap. Google supplies no AI queries or positions. An unavailable AI
 export and an export with no rows are shown separately. Neither measures
 citations in ChatGPT or other assistants.
 
+The index status report also reads Google's
+[sitemap record](https://developers.google.com/webmaster-tools/v1/sitemaps/get)
+for `https://joetay.com/sitemap.xml`. Compare the last download time with the
+release time to check whether Google has fetched the file since publication.
+Use the separate URL inspections to check indexing. The report still shows
+those inspections if the sitemap record is unavailable. It never submits a
+sitemap or requests a crawl.
+
 The report ranks up to ten non-branded Singapore query/page opportunities:
 
 1. clicks down at least 20% from a prior baseline of 5 clicks and 50 impressions;
