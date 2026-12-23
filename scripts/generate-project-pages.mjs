@@ -129,7 +129,7 @@ function marketCopy(project) {
     return `${facts.join(' · ')} · as of ${formatDate(asOf)}`;
   }
   if (isPreLaunch(project)) {
-    return `${launchCopy(project)} · no balance units yet`;
+    return `${launchCopy(project)} · balance count unconfirmed`;
   }
   if (project.layoutStatus?.state === 'not-confirmed') {
     return `${launchCopy(project)} · floor plans not released`;
@@ -149,7 +149,7 @@ function isPreLaunch(project) {
 function description(project) {
   if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
     const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
-    return `${project.name} in Lorong Chuan has ${homes} planned homes. The developer has yet to announce the exact launch date or how many units will be available to book.`;
+    return `Sing Holdings aims to launch ${project.name} by ${launchWindowLabel(project.launchWindow)}. The ${homes} planned homes in Lorong Chuan are the project total. The developer has yet to confirm preview dates, booking dates or the first release size.`;
   }
   return `${project.name} is a ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} at ${project.location}, ${project.district}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${project.developer}. Verified project facts and current market status from PropertySG.`;
 }
@@ -227,7 +227,24 @@ function breadcrumbJson(project) {
 }
 
 function availabilityFaqEntries(project) {
-  const launch = project.launchWindow.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1');
+  const launch = launchWindowLabel(project.launchWindow);
+  if (project.slug === 'chuan-grove') {
+    const homes = nf.format(project.unitCount);
+    return [
+      [
+        `When is the ${project.name} launch date?`,
+        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+      ],
+      [
+        `How many balance units are left at ${project.name}?`,
+        `No official balance-unit count has been published as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} homes include all planned apartments. Ask for the first release list by bedroom type, stack and floor to see what you can book.`,
+      ],
+      [
+        'Are the 930 homes mentioned by URA part of One Chuan Grove?',
+        `No. URA’s October 2026 announcement refers to a separate Reserve List site nearby. One Chuan Grove covers the two parcels awarded in 2025 and has ${homes} apartments across ${project.massing}.`,
+      ],
+    ];
+  }
   return [
     [
       `Are ${project.name} balance units available?`,
@@ -554,11 +571,16 @@ function unitMixSection(project) {
   if (project.status === 'sold-out') return '';
   if (!era?.unitTypes?.length) {
     if (!era) return '';
+    const summary = project.slug === 'chuan-grove' && isPreLaunch(project)
+      ? `<a href="${esc(sourcesById.get('sing-holdings-one-chuan-grove').url)}" rel="noopener">Sing Holdings</a> lists apartments from 474 to 1,561 sq ft. The size range alone does not tell you which layouts will go on sale first.`
+      : datesConfirmed(project)
+        ? 'Any announced starting prices appear in the launch timeline below. A starting price may apply to only one layout or floor.'
+        : 'The unit mix and price list are unconfirmed here.';
     return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}">
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types and prices.</h2>
-    <p class="project-unitmix-note">${datesConfirmed(project) ? 'The full unit list and price list are not on this page yet. Any starting prices the developer has announced are listed further down.' : 'The developer has not released the unit mix or price list yet.'} Prices appear here automatically once ERA publishes them after launch — or ask Joe to send them the day they are out.</p>
+    <p class="project-unitmix-note">${summary} <a href="#projectForm">Ask Joe for the developer’s unit list and prices</a> when available.</p>
   </div>
 </section>`;
   }
@@ -686,7 +708,9 @@ function heroCtas(project) {
   }
   if (isPreLaunch(project)) {
     const message = encodeURIComponent(`Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`);
-    return `<div class="project-hero-ctas">
+    const jumpLinks = project.availabilityStatus?.state === 'pre-launch' && project.launchTimeline?.steps?.length
+      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#availability-${esc(project.slug)}">Balance units</a><a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
+    return `${jumpLinks}<div class="project-hero-ctas">
   <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary" data-cta-location="launch_hero" data-lead-type="project_enquiry">WhatsApp for launch updates</a>
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
 </div>`;
@@ -812,7 +836,7 @@ function availabilitySection(project) {
   return `<section class="project-availability reveal" aria-labelledby="availability-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch and unit status · checked ${esc(formatDate(project.availabilityStatus.asOf))}</div>
-    <h2 id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
+    <h2 tabindex="-1" id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
     <div class="project-availability-grid">
 ${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
@@ -843,7 +867,8 @@ function launchTimelineSection(project) {
     .map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.name)}</a>`)
     .join(' · ');
   const steps = timeline.steps.map((step) => {
-    const when = step.date
+    // HTML time accepts calendar dates, but has no calendar-quarter format.
+    const when = step.date && !/^\d{4}-Q[1-4]$/.test(step.date)
       ? `<time datetime="${esc(step.date)}">${esc(formatTimelineDate(step.date))}</time>`
       : `<span class="project-timeline-tbc">${esc(formatTimelineDate(step.date))}</span>`;
     return `      <li class="project-timeline-step is-${esc(step.status)}">${when}<div><h3>${esc(step.label)}</h3><p>${esc(step.detail)}</p></div></li>`;
@@ -851,7 +876,7 @@ function launchTimelineSection(project) {
   return `\n<section class="project-availability project-timeline reveal" aria-labelledby="timeline-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch date and timeline · checked ${esc(formatDate(timeline.asOf))}</div>
-    <h2 id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
+    <h2${project.availabilityStatus?.state === 'pre-launch' ? ' tabindex="-1"' : ''} id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
     <ol class="project-timeline-list">
 ${steps}
     </ol>

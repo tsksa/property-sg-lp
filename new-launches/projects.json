@@ -106,13 +106,13 @@
       "name": "Sing Holdings — award of second Chuan Grove land parcel",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Chuan%20Grove.ashx?App=Announcement&FileID=858721",
-      "checkedAt": "2026-08-25"
+      "checkedAt": "2026-12-23"
     },
     "sing-holdings-chuan-grove-launch-2027": {
       "name": "Sing Holdings — FY2025 annual report query responses",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Response%20to%20Queries%20on%20FY2025%20Annual%20Report.ashx?App=Announcement&FileID=884373",
-      "checkedAt": "2026-08-25"
+      "checkedAt": "2026-12-23"
     },
     "99co-2026-guide": {
       "name": "99.co Full List of New Condo Launches in 2026",
@@ -364,7 +364,7 @@
       "name": "Sing Holdings — One Chuan Grove project details",
       "category": "developer",
       "url": "https://singholdings.com/projects/one-chuan-grove/",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-23"
     },
     "cdl-wynwood-grand-launch-release": {
       "name": "City Developments newsroom: CDL to launch Wynwood Grand – Woodlands' first executive condominium in a decade (9 December 2026)",
@@ -406,6 +406,18 @@
       "name": "Keppel media and analysts briefing transcript (18 May 2026)",
       "category": "corporate-filing",
       "url": "https://www.keppel.com/file/trscr-keppel-transcript-of-the-qa-session-18-may-2026.pdf",
+      "checkedAt": "2026-12-23"
+    },
+    "edgeprop-one-chuan-grove-launch": {
+      "name": "EdgeProp — February launch estimate, 27 Oct 2026",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/gls-plots-chuan-grove-and-former-raffles-town-club-site-released-can-yield-930-and-250-residential",
+      "checkedAt": "2026-12-23"
+    },
+    "ura-chuan-grove-reserve-site": {
+      "name": "URA — separate Chuan Grove Reserve List site",
+      "category": "government",
+      "url": "https://www.ura.gov.sg/news/media/pr26-75/",
       "checkedAt": "2026-12-23"
     }
   },
@@ -1182,14 +1194,16 @@
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chuan-grove.html",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-23",
       "seoTitle": "One Chuan Grove Balance Units & Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-15",
+        "asOf": "2026-12-23",
         "sourceIds": [
           "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "edgeprop-one-chuan-grove-launch",
+          "ura-chuan-grove-reserve-site"
         ],
         "steps": [
           {
@@ -1202,38 +1216,38 @@
             "date": "2025-09-10",
             "status": "confirmed",
             "label": "Second land parcel awarded",
-            "detail": "URA awarded the adjoining parcel to the same joint venture. Chuan Grove Pte. Ltd. is the approved developer for both, and the two parcels cost S$1,327,510,000 in total, about S$1,355 per square foot of gross floor area."
+            "detail": "URA awarded the adjoining parcel to the same joint venture. The two parcels cost S$1,327,510,000 in total, about S$1,355 per square foot of gross floor area."
           },
           {
-            "date": "2026-08-25",
+            "date": "2026-10-27",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "No preview date, booking date, price list or balance-unit count has been published by the developer."
+            "label": "URA released a separate site nearby",
+            "detail": "The estimate of about 930 homes relates to a Reserve List site at Chuan Grove. It does not change the apartment count at One Chuan Grove."
           },
           {
-            "date": "2026-12-15",
+            "date": "2026-12-23",
             "status": "confirmed",
-            "label": "Project name and apartment count checked",
-            "detail": "Sing Holdings lists 1,056 apartments from 474 to 1,561 sq ft, plus seven shops and a childcare centre. The apartment total does not tell you how many units are available to book."
+            "label": "Developer’s project details checked",
+            "detail": "Sing Holdings lists 1,056 apartments from 474 to 1,561 sq ft in five blocks. Seven shops and a childcare centre are separate from the apartment count."
           },
           {
             "date": "2027-Q1",
             "status": "expected",
             "label": "Planned launch for sale",
-            "detail": "Sing Holdings told shareholders it plans to launch Chuan Grove for sale by the first quarter of 2027. An exact launch date has not been announced."
+            "detail": "Sing Holdings told shareholders it aims to launch by the first quarter of 2027. EdgeProp reported a February 2027 estimate on 27 October. The developer has yet to confirm the exact dates."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Preview, booking and completion dates",
-            "detail": "Not announced. This timeline is updated when the developer publishes them, and Joe can confirm the first official release by WhatsApp."
+            "label": "Showflat preview and booking dates",
+            "detail": "The preview lets you visit the showflat. Booking is when you can select a released unit. Check the developer’s invitation for the date and time of each."
           }
         ]
       },
-      "seoDescription": "Sing Holdings plans to launch One Chuan Grove by Q1 2027. No official balance count yet. See the 1,056 planned homes, unit sizes and launch timeline.",
+      "seoDescription": "Sing Holdings targets Q1 2027 for One Chuan Grove. February is an estimate. Check booking dates, balance units and sizes for the 1,056 planned homes.",
       "availabilityStatus": {
         "state": "pre-launch",
-        "asOf": "2026-12-15",
+        "asOf": "2026-12-23",
         "sourceId": "sing-holdings-chuan-grove-launch-2027"
       },
       "priceFrom": {
@@ -1255,7 +1269,8 @@
           "sing-holdings-chuan-grove-launch-2027"
         ],
         "timing": [
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "edgeprop-one-chuan-grove-launch"
         ],
         "status": [
           "sing-holdings-chuan-grove-launch-2027",

@@ -232,15 +232,20 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.developer, 'Sing Holdings / Sunway Developments');
   assert.equal(project.name, 'One Chuan Grove');
   assert.equal(project.unitCount, 1056);
-  assert.match(project.seoDescription, /plans to launch One Chuan Grove by Q1 2027/);
-  assert.match(project.seoDescription, /No official balance/);
+  assert.match(project.seoDescription, /Sing Holdings targets Q1 2027 for One Chuan Grove/);
+  assert.match(project.seoDescription, /balance units/);
   assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
   const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
   assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
   assert.match(decodeURIComponent(availability), /first official One Chuan Grove unit list and floor plans/);
   assert.match(availability, /href="#projectForm" data-cta-location="launch_unit_form"/);
   assert.ok(html.includes('id="projectForm"'));
-  assert.match(html, /class="project-hero-desc">[^<]*1,056 planned homes[^<]*exact launch date/);
+  const hero = html.split('id="page-hero-title"')[1].split('</section>')[0];
+  assert.match(hero, /class="project-hero-desc">[^<]*by Q1 2027[^<]*1,056 planned homes[^<]*yet to confirm preview dates, booking dates or the first release size/);
+  assert.match(hero, /href="#availability-chuan-grove"/);
+  assert.match(hero, /href="#timeline-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="availability-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="timeline-chuan-grove"/);
   assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
   assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
   assert.doesNotMatch(html, /1,055|One One Chuan/);
@@ -249,20 +254,45 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.ok(project.seoTitle.length <= 60);
   assert.ok(project.seoDescription.length <= 155);
   assert.match(html, /<title>One Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
-  // Dated launch timeline, every date sourced from SGX filings in projects.json.
+  // Developer guidance, press estimates and the separate URA plot stay distinct.
+  assert.equal(project.previewDate, null);
+  assert.equal(project.bookingDate, null);
+  assert.match(availability, /EdgeProp reported February 2027 as an estimate/);
+  assert.match(availability, /930 homes.*separate Reserve List site/);
+  for (const id of ['edgeprop-one-chuan-grove-launch', 'ura-chuan-grove-reserve-site', 'sing-holdings-chuan-grove-launch-2027']) {
+    assert.ok(html.includes(DATA.sources[id].url.replaceAll('&', '&amp;')));
+  }
   assert.match(html, /Chuan Grove launch date: what is confirmed, what is not\./);
   assert.match(html, /<time datetime="2025-07-17">17 Jul 2025<\/time>/);
   assert.match(html, /<time datetime="2025-09-10">10 Sept 2025<\/time>/);
-  assert.match(html, /<time datetime="2027-Q1">Q1 2027<\/time>/);
+  assert.match(html, /<span class="project-timeline-tbc">Q1 2027<\/span>/);
   assert.match(html, /class="project-timeline-step is-pending"/);
   assert.doesNotMatch(html, /is-expected"><time datetime="20\d\d-\d\d-\d\d"/, 'an expected step must not carry an exact date');
   assert.match(html, /Chuan Grove balance units and availability/);
   assert.match(html, /No official balance-unit count has been published/);
-  assert.match(html, /plans to launch by Q1 2027/);
-  assert.match(html, /Expected launch by Q1 2027 · no balance units yet/);
-  assert.match(html, /"@type": "FAQPage"/);
+  assert.match(availability, /plans to launch One Chuan Grove by Q1 2027/);
+  assert.match(html, /Expected launch by Q1 2027 · balance count unconfirmed/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, raw]) => JSON.parse(raw)).find(item => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 3);
+  for (const entry of faq.mainEntity) {
+    assert.ok(availability.includes(entry.name));
+    assert.ok(availability.includes(entry.acceptedAnswer.text));
+  }
   assert.match(html, /WhatsApp for launch updates/);
   assert.doesNotMatch(html, /Sing Holdings \/ MCC Singapore|Expected Q3 2026/);
+});
+
+test('project pages distinguish quarters from exact dates and avoid unsupported pre-launch price promises', () => {
+  for (const project of DATA.projects) {
+    const html = pageFor(project);
+    assert.doesNotMatch(html, /datetime="\d{4}-Q[1-4]"/, project.slug);
+    if (project.status !== 'upcoming') continue;
+    assert.doesNotMatch(html, /Prices appear here automatically|no balance units yet/i, project.slug);
+    if (html.includes('Ask Joe for the developer’s unit list and prices')) {
+      assert.ok(html.includes('id="projectForm"'), project.slug);
+    }
+  }
 });
 
 // JOE-482: launched 31 Oct 2026. The developers' launch release lists the

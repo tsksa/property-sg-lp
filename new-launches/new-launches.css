@@ -151,6 +151,9 @@ body[data-catalog-page="sold-out"] .nl-grid{grid-template-columns:minmax(0,380px
 .project-hero-price{display:inline-flex;align-items:center;gap:10px;font-size:0.95rem;color:rgba(255,255,255,0.92);margin-bottom:22px;padding:10px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:100px;font-weight:500;backdrop-filter:blur(6px)}
 .project-hero-price strong{font-family:'Fraunces',Georgia,serif;font-weight:700;color:#e2c88f;font-size:1.02rem}
 .project-hero-price .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.4)}
+.project-launch-links{display:flex;flex-wrap:wrap;gap:4px 22px;margin:-8px 0 18px}
+.project-launch-links a{color:#fff;font-size:.92rem;line-height:1.5;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+.project-availability h2[id]{scroll-margin-top:96px}
 
 /* ── Developer / credibility strip (all detail pages) ── */
 .project-dev-strip{background:#fff;padding:44px 24px;border-bottom:1px solid var(--line)}
