@@ -653,6 +653,11 @@ def existing_titles():
 
 EXISTING = existing_titles()
 
+def updated_html(a, pub):
+    """The visible update date must match dateModified in the page's schema."""
+    mod = a.get('modified', pub)
+    return '' if mod == pub else f'<span class="dot" aria-hidden="true">·</span><span>Updated <time datetime="{mod}">{human_date(mod)}</time></span>'
+
 def page(a):
     url = f"https://joetay.com/insights/{a['slug']}.html"
     pub = a.get('published', PUB)
@@ -715,7 +720,7 @@ def page(a):
 {TOPBAR}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">{esc(a['crumb'])}</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">{esc(a['cat'])}</span><span class="dot" aria-hidden="true">·</span><span>{a['mins']} min read</span><span class="dot" aria-hidden="true">·</span><time datetime="{pub}">{PUB_H if pub == PUB else human_date(pub)}</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">{esc(a['cat'])}</span><span class="dot" aria-hidden="true">·</span><span>{a['mins']} min read</span><span class="dot" aria-hidden="true">·</span><time datetime="{pub}">{PUB_H if pub == PUB else human_date(pub)}</time>{updated_html(a, pub)}</div>
 <h1 id="article-title">{esc(a['headline'])}</h1><p class="article-lede">{esc(a['lede'])}</p>
 {BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">

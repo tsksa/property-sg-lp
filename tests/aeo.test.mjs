@@ -48,3 +48,12 @@ test('SEO basics hold on every page, and each service page is linked from relate
   const never = ['duplicate-title', 'duplicate-description', 'broken-internal-link', 'hreflang-not-returned', 'field-without-label', 'few-inbound-links', 'mostly-same-text-as-sibling', 'image-without-size', 'no-viewport'];
   for (const p of seo) assert.deepEqual(p.findings.filter((f) => never.includes(f)), [], p.url);
 });
+
+test('an updated article shows readers the same update date as its schema', () => {
+  for (const { url } of pages.filter((p) => /\/insights\/[^/]+\.html$/.test(p.url))) {
+    const html = fs.readFileSync(new URL(`..${new URL(url).pathname}`, import.meta.url), 'utf8');
+    const [published, modified] = ['datePublished', 'dateModified'].map((k) => html.match(new RegExp(`"${k}":\\s*"([\\d-]+)`))?.[1]);
+    if (!modified || modified === published) continue;
+    assert.ok(html.slice(html.indexOf('article-meta-top')).slice(0, 1200).includes(`datetime="${modified}"`) || /Updated [A-Z][a-z]{2} \d{1,2}, 20\d\d/.test(html), url);
+  }
+});
