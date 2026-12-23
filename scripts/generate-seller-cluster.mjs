@@ -209,7 +209,7 @@ export const ARTICLES = [
     readTime: '8 min read',
     lede: 'HDB flats and private homes are let under different rules. HDB decides who may rent out a flat and to whom; URA sets the minimum stay and occupancy cap for private homes.',
     body: `
-<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat, you must be a Singapore Citizen owner, meet the Minimum Occupation Period and get HDB’s approval. Prime and Plus flats cannot be rented out in full. Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the month you apply.</p>
+<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat, you must be a Singapore Citizen owner, meet the Minimum Occupation Period and get HDB’s approval. Prime and Plus flats cannot be rented out in full. Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the month the owner applies to HDB.</p>
 <p>The minimum stay is <strong>6 months</strong> per HDB tenant and <strong>3 consecutive months</strong> per occupant in a private home. In both cases, the lease is stamped and net rent is taxable.</p></div>
 
 <h2 id="renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</h2>
@@ -242,7 +242,7 @@ export const ARTICLES = [
 
 <h2 id="hdb-rental-quota">How do I check the HDB rental quota for my block?</h2>
 <p>Open <a href="${SOURCES.hdbQuota}" rel="noopener">HDB’s non-citizen quota checker for flat rentals</a>. Choose Flat Owner or Tenant, enter the postal code or the block number and street, then select the option that describes everyone who will rent the flat.</p>
-<p><strong>Check in the month you apply.</strong> HDB updates the figures on the first day of each month. If you check in December and submit the application in January, check again in January. The owner still needs HDB’s approval before anyone moves in.</p>
+<p><strong>Check in the month the owner applies to HDB.</strong> HDB updates the figures on the first day of each month. If you check in December and the owner submits the application in January, check again in January. The owner still needs HDB’s approval before anyone moves in.</p>
 <h3>Does the quota apply to my tenants?</h3>
 <p>HDB limits the share of flats rented to non-Malaysian non-citizens, including Singapore permanent residents. The limits are 8% at the neighbourhood level and 11% at the block level.</p>
 <ul>
@@ -313,7 +313,7 @@ export const ARTICLES = [
       ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. You may rent out bedrooms during the MOP if you register the rental with HDB within 7 days.'],
       ['What is the minimum rental period in Singapore?', 'For an HDB flat, each tenant must rent for at least 6 months per application. For a private home, URA requires every occupant to stay at least three consecutive months. Short-term letting is not allowed in either.'],
       ['How many tenants can I have?', 'In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.'],
-      ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month you apply if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],
+      ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],
       ['Is rental income taxable in Singapore?', 'Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.'],
     ],
   },

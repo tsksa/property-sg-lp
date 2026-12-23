@@ -92,7 +92,8 @@ test('tenants can check HDB eligibility, the family exception and the correct qu
   assert.ok(hdb.includes(`href="${SOURCES.hdbTenantEligibility}"`));
   assert.match(hdb, /at least one Singaporean/);
   assert.match(hdb, /unrelated tenants? (?:are|is) Singaporean or Malaysian/);
-  assert.match(hdb, /month you apply/);
+  assert.match(hdb, /month the owner applies to HDB/);
+  assert.doesNotMatch(hdb, /month you apply/i);
   assert.match(hdb, /construction, manufacturing, marine and process/);
   assert.match(hdb, /6 months.{1,30}application/);
   assert.match(rent, /href="\/insights\/renting-out-hdb-condo-singapore.html#hdb-rental-quota"/);
@@ -107,6 +108,7 @@ test('rental sources in structured data are also available to readers', () => {
     const html = read(file);
     const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
       .map((m) => JSON.parse(m[1])).find((node) => node['@type'] === type);
+    assert.match(html, /month the owner applies to HDB/, file);
     assert.ok(page.citation.includes(SOURCES.hdbQuota), file);
     assert.ok(page.dateModified && html.includes(`href="${SOURCES.hdbQuota}"`), file);
     for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), `${file} missing ${url}`);
