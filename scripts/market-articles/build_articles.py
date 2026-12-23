@@ -82,7 +82,7 @@ def a1():
         rows.append(f"    <tr><th scope=\"row\">{town_link(town)}</th>{cell('3 ROOM')}{cell('4 ROOM')}{cell('5 ROOM')}<td>{rec['all']['m1']}</td><td>{rec['all']['n']}</td></tr>")
     town_table = '\n'.join(rows)
     body = f'''
-<div class="callout"><strong>The short version</strong><p>HDB's Resale Price Index slipped <strong>0.1%</strong> in the third quarter of 2026, its third small fall in a row, while resale sales jumped <strong>19.5%</strong> to 7,645 flats. More flats changed hands at almost the same prices: a 4-room flat's median price was <strong>$628,000</strong>, level with a year earlier. A record number of flats sold for $1 million or more, and the gap between young and old leases kept widening.</p></div>
+<div class="callout"><strong>The short version</strong><p>HDB recorded <strong>7,645 resale transactions</strong> in 3Q 2026, up 19.5% from the previous quarter. Its Resale Price Index fell 0.1%. In the public records, the median 4-room price was <strong>$628,000</strong>. <a href="#3q-2026-resale-prices-by-town">Find a town</a> or <a href="#resale-budgets-by-town">compare budgets and remaining leases</a>.</p></div>
 
 <h2 id="what-hdb-reported-for-3q-2026">What HDB reported for 3Q 2026</h2>
 <p>HDB published its final third-quarter figures on 23 October 2026. Its flash estimate on 1 October had pointed to a 0.2% fall; the final figure was a little better.</p>
@@ -95,7 +95,7 @@ def a1():
     <tr><th scope="row">Index in 1Q and 2Q 2026</th><td>203.4, 202.8</td><td>−0.1% and −0.3%</td></tr>
   </tbody>
 </table>
-<p>The jump in sales came in the quarter HDB removed the 15-month wait-out for private property owners, on 28 July. HDB says it has not seen a significant increase in the prices or number of resale flats bought by private owners since then, so the extra sales came mostly from ordinary buyers and sellers. URA's private home price index rose 1.4% in the same quarter, so the gap between HDB and private prices widened again.</p>
+<p>On 28 July, HDB removed the 15-month wait for eligible private property owners buying a non-subsidised resale flat without an HDB loan. In its October release, HDB reported no significant increase in the prices or number of flats these buyers purchased.</p>
 <p>This is the 3Q 2026 edition. <a href="hdb-resale-prices-2q-2026-by-town.html">The 2Q 2026 edition</a> has the April to June figures.</p>
 
 <div class="article-cta">
@@ -108,57 +108,79 @@ def a1():
 </div>
 
 <h2 id="median-prices-by-flat-type">Median prices by flat type</h2>
-<p>HDB's index is adjusted for flat age, size and location, so it doesn't give a dollar figure for any flat. For dollar figures I used HDB's own transaction records on data.gov.sg: 7,406 resale deals registered from July to September 2026. That total is slightly below HDB's 7,645 because the two sources count deals differently.</p>
+<p>The index tracks price changes across the market. For the dollar amounts below, this guide uses <strong>7,402 public sale records</strong> registered from July to September 2026, downloaded on <time datetime="2026-12-23">23 December 2026</time>. The public dataset excludes some transactions, including sales of part shares and sales between relatives. Use HDB’s 7,645 for the overall volume.</p>
 <table aria-label="Median HDB resale price by flat type, 3Q 2026">
   <thead><tr><th scope="col">Flat type</th><th scope="col">Deals</th><th scope="col">Median 3Q 2026</th><th scope="col">2Q 2026</th><th scope="col">3Q 2025</th><th scope="col">Year on year</th></tr></thead>
   <tbody>
-    <tr><th scope="row">2-room</th><td>207</td><td>$370,000</td><td>$378,000</td><td>$375,000</td><td>−1.3%</td></tr>
-    <tr><th scope="row">3-room</th><td>1,579</td><td>$435,000</td><td>$440,000</td><td>$450,000</td><td>−3.3%</td></tr>
-    <tr><th scope="row">4-room</th><td>3,266</td><td>$628,000</td><td>$630,000</td><td>$630,000</td><td>−0.3%</td></tr>
-    <tr><th scope="row">5-room</th><td>1,818</td><td>$741,888</td><td>$738,000</td><td>$740,000</td><td>+0.3%</td></tr>
+    <tr><th scope="row">2-room</th><td>206</td><td>$370,000</td><td>$378,000</td><td>$375,000</td><td>−1.3%</td></tr>
+    <tr><th scope="row">3-room</th><td>1,578</td><td>$435,000</td><td>$440,000</td><td>$450,000</td><td>−3.3%</td></tr>
+    <tr><th scope="row">4-room</th><td>3,265</td><td>$628,000</td><td>$630,000</td><td>$630,000</td><td>−0.3%</td></tr>
+    <tr><th scope="row">5-room</th><td>1,817</td><td>$741,888</td><td>$738,000</td><td>$740,000</td><td>+0.3%</td></tr>
     <tr><th scope="row">Executive</th><td>531</td><td>$920,000</td><td>$920,000</td><td>$900,888</td><td>+2.1%</td></tr>
   </tbody>
 </table>
-<p>Larger flats held their value and 3-room flats slipped, the same split as last quarter but a little wider. The median price per square foot was $582 for a 3-room flat, $609 for a 4-room and $578 for a 5-room.</p>
+<p>The five rows cover 7,397 sales. One 1-room flat and four multi-generation flats make up the remaining five. The median price per square foot was $582 for 3-room flats, $609 for 4-room flats and $578 for 5-room flats.</p>
 
 <h2 id="3q-2026-resale-prices-by-town">3Q 2026 resale prices by town</h2>
-<p>Each figure is the median price, with the number of deals in brackets. A dash means fewer than ten deals, too few for a median to mean much. Each town name links to its price page, which covers the last 12 months by flat type and street.</p>
+<p>This table and the cover chart use the public records. The number in brackets is the sales count. A dash means fewer than ten sales. Select a town for a 12-month comparison by street and flat type.</p>
+<p><strong>Why can the median differ from HDB’s figure?</strong> For a 3-room flat in Queenstown, <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/20261023-3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply/Annex-C.pdf" rel="noopener">HDB’s official 3Q table (Annex C, PDF)</a> reports $491,500. The median of the 105 sales in the public dataset is $450,000. HDB excludes terrace and converted flats, rounds to the nearest $100 and omits medians for groups with fewer than 20 sales. Removing the one terrace flat in those 105 sales still leaves a median of $450,000. Rounding and that exclusion alone cannot explain the gap.</p>
 <div class="table-scroll" style="overflow-x:auto">
-<table aria-label="Median HDB resale price by town and flat type, July to September 2026">
+<table aria-label="Median resale prices calculated from public HDB records by town and flat type, July to September 2026">
   <thead><tr><th scope="col">Town</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">5-room</th><th scope="col">$1m+ deals</th><th scope="col">All deals</th></tr></thead>
   <tbody>
 {town_table}
   </tbody>
 </table>
 </div>
-<p>The cheapest towns for a 4-room flat were {town_link('JURONG WEST')} ($538,000), {town_link('JURONG EAST')} ($540,944) and {town_link('WOODLANDS')} ($545,000). The most expensive were {town_link('QUEENSTOWN')} ($1,065,000) and {town_link('TOA PAYOH')} ($1,023,500), both above $1 million, then {town_link('BUKIT MERAH')} ($934,000). {town_link('TAMPINES')} had the most resale deals of any town, 651. <a href="cheapest-4-room-5-room-hdb-resale-flats.html">The cheapest 4-room and 5-room towns guide</a> ranks every town over six months and separates cheap flats from short leases.</p>
+<p>The lowest 4-room medians in these records were in {town_link('JURONG WEST')} ($538,000), {town_link('JURONG EAST')} ($540,944) and {town_link('WOODLANDS')} ($545,000). The highest were in {town_link('QUEENSTOWN')} ($1,065,000) and {town_link('TOA PAYOH')} ($1,023,500), both above $1 million, then {town_link('BUKIT MERAH')} ($934,000). {town_link('TAMPINES')} had the most resale deals of any town, 651. <a href="cheapest-4-room-5-room-hdb-resale-flats.html">The cheapest 4-room and 5-room towns guide</a> ranks every town over six months and separates cheap flats from short leases.</p>
+
+<h2 id="resale-budgets-by-town">What could you buy in Jurong West or Queenstown in 3Q 2026?</h2>
+<p>In Jurong West, 53 of 78 3-room flats sold for $400,000 or less. Five of those 53 had at least 60 years left on the lease. In Queenstown, all 55 of the 3-room flats that sold for $500,000 or less had under 60 years left.</p>
+<table aria-label="Jurong West and Queenstown resale flats within budget in July to September 2026">
+  <thead><tr><th scope="col">Town and flat type</th><th scope="col">Budget</th><th scope="col">At or below budget</th><th scope="col">Of those, at least 60 years left</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#3-room">Jurong West 3-room</a></th><td>$400,000</td><td>53 of 78</td><td>5 of 53</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/jurong-west/#5-room">Jurong West 5-room</a></th><td>$600,000</td><td>37 of 113</td><td>33 of 37</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/queenstown/#3-room">Queenstown 3-room</a></th><td>$500,000</td><td>55 of 105</td><td>0 of 55</td></tr>
+    <tr><th scope="row"><a href="/hdb-prices/queenstown/#4-room">Queenstown 4-room</a></th><td>$1,000,000</td><td>33 of 95</td><td>26 of 33</td></tr>
+  </tbody>
+</table>
+<p>These are registered prices and remaining leases at the time of sale. The 60-year cutoff is an example for comparing the flats. Select a town and flat type to compare the same budget over 12 months, or <a href="/buy/#resale-listings">check a current asking price against recent sales</a>.</p>
 
 <h2 id="why-some-town-medians-moved">Why some town medians moved</h2>
-<p>The Central Area's 4-room median fell 38% on a year earlier, to $830,000. That is not a crash. In 3Q 2025 the typical 4-room flat sold there had 84 years of lease left; in 3Q 2026 it had 58. With only 23 deals in each quarter, a few newer flats selling or not selling moves the median a long way.</p>
-<p>Choa Chu Kang's 3-room median fell 13% for the same reason: the typical flat sold had 62 years left, against 90 a year earlier. Toa Payoh shows the reverse. Its 4-room median rose 3.8% to $1,023,500 because more newer flats sold: those with 90 years or more left rose from 40% of deals to 61%. Queenstown's 7.8% rise in 4-room prices came with little change in the leases sold (a median of 89 years left against 86), so it is closer to a real increase, though it rests on 95 deals.</p>
-<p>To see the real direction, compare flats with similar leases across the island. For 4-room flats:</p>
+<p>The Central Area’s 4-room median fell 38% from a year earlier to $830,000. The median remaining lease fell from 84 years to 58. With just 23 sales each quarter, a handful of newer flats can change the result substantially.</p>
+<p>In Toa Payoh, the 4-room median rose 3.8% to $1,023,500. Flats with at least 90 years left made up 61% of sales, up from 40% a year earlier. In Queenstown the median rose 7.8%, while the median remaining lease grew from 86 to 89 years. Neither change tells you how much an individual flat gained.</p>
+<p>Here is how 4-room flats with similar remaining leases compared across Singapore.</p>
 <table aria-label="4-room median resale price by remaining lease, 3Q 2026 against 3Q 2025">
   <thead><tr><th scope="col">Remaining lease</th><th scope="col">Deals, 3Q 2026</th><th scope="col">Median 3Q 2026</th><th scope="col">Median 3Q 2025</th><th scope="col">Change</th></tr></thead>
   <tbody>
     <tr><th scope="row">Under 60 years</th><td>682</td><td>$545,000</td><td>$560,000</td><td>−2.7%</td></tr>
-    <tr><th scope="row">60 to 80 years</th><td>1,178</td><td>$580,000</td><td>$582,828</td><td>−0.5%</td></tr>
-    <tr><th scope="row">80 to 95 years</th><td>1,406</td><td>$708,888</td><td>$702,000</td><td>+1.0%</td></tr>
+    <tr><th scope="row">60 to under 80 years</th><td>1,177</td><td>$580,000</td><td>$582,828</td><td>−0.5%</td></tr>
+    <tr><th scope="row">80 to under 95 years</th><td>1,406</td><td>$708,888</td><td>$702,000</td><td>+1.0%</td></tr>
   </tbody>
 </table>
-<p>Newer flats gained a little, older flats slipped, and the shortest leases slipped most, by more than last quarter. That split matters more to a seller than any town median. If your flat has less than 60 years left, price it against recent sales in your own block and street, not the town median. <a href="hdb-valuation-explained.html">How HDB valuation works</a> explains why.</p>
+<p>For a flat with less than 60 years left, start with <a href="/neighbour-prices/">sales in the same block or street</a> and check how much lease remained. A town median may include far newer flats. See <a href="hdb-valuation-explained.html#hdb-valuation-result">how to check the HDB valuation result</a> before working out a cash shortfall.</p>
 
 <h2 id="million-dollar-flats">Million-dollar flats</h2>
-<p>596 flats sold for $1 million or more between July and September, a record, up from 490 in the second quarter and 480 a year earlier. The count comes from the transaction records. Most were 4-room (241) and 5-room (202) flats, plus 146 executive flats, and 23 of the 26 towns had at least one. Toa Payoh (93), Queenstown (86) and Bukit Merah (56) led. The highest price was $1,720,000 for a 5-room flat on the 19th to 21st floors of Block 1C Cantonment Road, sold in September. A record number of million-dollar sales while the index slipped is consistent: more newer, central flats reached their MOP and sold, and they sold high.</p>
+<p>596 flats sold for $1 million or more between July and September, a record, up from 490 in the second quarter and 480 a year earlier. The count comes from the transaction records. Most were 4-room (241) and 5-room (202) flats, plus 146 executive flats, and 23 of the 26 towns had at least one. Toa Payoh (93), Queenstown (86) and Bukit Merah (56) led. The highest price was $1,720,000 for a 5-room flat on the 19th to 21st floors of Block 1C Cantonment Road, sold in September.</p>
 
-<h2 id="october-early-read">October: an early read</h2>
-<p>Transaction records published by 31 October show 2,176 deals registered in October. The 4-room median was $628,844 and the 5-room median $760,000, and 238 flats sold for $1 million or more. That is one month, and not yet a complete one, so treat it as a direction, not a result. HDB's flash estimate for the fourth quarter is due at the start of January.</p>
+<h2 id="october-early-read">What did HDB flats sell for in October and November 2026?</h2>
+<p>The median 4-room resale price was <strong>$625,000 in November</strong>, down from $629,444 in October. The 5-room median moved from $760,000 to $750,000. October and November were the first two complete months after the quarter when the records were checked on 23 December.</p>
+<table aria-label="HDB resale prices and counts from public records in October and November 2026">
+  <thead><tr><th scope="col">Month</th><th scope="col">All sales</th><th scope="col">3-room median</th><th scope="col">4-room median</th><th scope="col">5-room median</th><th scope="col">$1m or more</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Oct 2026</th><td>2,167</td><td>$430,000</td><td>$629,444</td><td>$760,000</td><td>238</td></tr>
+    <tr><th scope="row">Nov 2026</th><td>2,105</td><td>$440,000</td><td>$625,000</td><td>$750,000</td><td>203</td></tr>
+  </tbody>
+</table>
+<p>For a longer comparison, see <a href="/hdb-prices/#resale-budgets">sales by budget and lease</a> or <a href="/hdb-prices/#near-mrt">resale prices near MRT stations</a>.</p>
 
 <h2 id="what-it-means-if-you-are-selling-or-buying">What it means if you are selling or buying</h2>
 <ul>
-  <li><strong>More sales, steady prices.</strong> Sales rose by a fifth while prices barely moved, so buyers and sellers both turned up in numbers. HDB says 13,500 flats reach their MOP in 2026, then 15,000 in 2027 and 19,500 in 2028, against 8,000 in 2025. Buyers keep getting more choice. Sellers of ordinary flats in the same estates face more competition.</li>
-  <li><strong>Private owners are back, quietly.</strong> Since 28 July, private property owners can buy a resale flat of any size without waiting 15 months, without grants or an HDB loan, and must sell their private property within six months. HDB has not seen them push prices up so far. <a href="15-month-wait-out-removed-private-owners-hdb.html">The wait-out guide</a> covers who qualifies.</li>
-  <li><strong>New BTO flats in November.</strong> HDB's November 2026 exercise offers about 7,960 flats in Bedok, Geylang, Sembawang, Tengah, Toa Payoh and Yishun, plus Community Care Apartments in Toa Payoh. First-timers who can wait for a new flat may hold off on buying resale in those towns.</li>
-  <li><strong>Lease matters more than town.</strong> The lease table above shows the gap between young and old leases widening for a second quarter. Older-lease sellers should price realistically from the start instead of cutting later. <a href="how-long-to-sell-hdb-singapore-2026.html">How long it takes to sell</a> sets out what an overpriced listing costs in time.</li>
+  <li><strong>More supply.</strong> HDB estimates that 13,500 BTO flats reach their minimum occupation period in 2026, up from 8,000 in 2025. A flat reaching that date only adds to buyers’ choices if the owner decides to sell.</li>
+  <li><strong>Moving from private housing.</strong> The July change applies to certain resale purchases. Check <a href="15-month-wait-out-removed-private-owners-hdb.html">which rules apply if you need a grant or HDB loan</a> before you offer.</li>
+  <li><strong>New flats.</strong> HDB <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/hdb-launches-7964-flats-across-seven-projects-in-nov-2026-bto-sales-exercise" rel="noopener">launched 7,964 flats in November</a>. If you applied, compare the project’s completion date with the date you need to move.</li>
+  <li><strong>Selling an older flat.</strong> Compare recent sales of similar flats before setting an asking price. <a href="how-long-to-sell-hdb-singapore-2026.html">How long it takes to sell</a> explains how pricing affects the sale timeline.</li>
 </ul>
 
 <h2 id="your-next-steps">Your next steps</h2>
@@ -179,21 +201,21 @@ def a1():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 31 Oct 2026. Official figures come from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026), the <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/20261001-Flash-Estimate-of-3rd-Quarter-2026-Resale-Price-Index-and-Upcoming-Flat-Supply" rel="noopener">flash estimate</a> (1 October 2026), HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/removal-of-the-15-month-wait-out-period-for-private-residential-property-owners" rel="noopener">wait-out announcement</a> (28 July 2026) for MOP supply, and URA's <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a>. Medians, lease splits, million-dollar counts and the October read are my own analysis of HDB's <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale flat prices dataset</a> on data.gov.sg (Singapore Open Data Licence), downloaded 31 October 2026, grouped by registration month.</p>
+<p>First published 31 October 2026. Updated the sales tables on 23 December 2026. Official figures come from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026), the <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/20261001-Flash-Estimate-of-3rd-Quarter-2026-Resale-Price-Index-and-Upcoming-Flat-Supply" rel="noopener">flash estimate</a> (1 October 2026) and HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/removal-of-the-15-month-wait-out-period-for-private-residential-property-owners" rel="noopener">wait-out announcement</a> (28 July 2026) for MOP supply. The town table, lease comparisons, budget counts and monthly medians use HDB’s <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale flat prices dataset</a> on data.gov.sg (Singapore Open Data Licence), downloaded 23 December 2026, grouped by registration month.</p>
 '''
     faqs = [
         ('Did HDB resale prices fall in 3Q 2026?', 'Barely. HDB’s Resale Price Index fell 0.1% in the third quarter of 2026 to 202.5, its third small quarterly fall in a row. Resale transactions rose 19.5% on the quarter to 7,645, so more flats sold at almost the same prices.'),
-        ('What is the median price of a 4-room HDB resale flat in 3Q 2026?', 'The median 4-room resale price was $628,000 in July to September 2026, based on 3,266 transactions in HDB’s data.gov.sg records. That is 0.3% below a year earlier. Town medians ranged from $538,000 in Jurong West to $1,065,000 in Queenstown.'),
-        ('Which town has the cheapest 4-room resale flats?', 'Jurong West had the lowest 4-room median in 3Q 2026 at $538,000, followed by Jurong East at $540,944 and Woodlands at $545,000. Some cheap medians reflect short remaining leases, so compare flats with similar lease left.'),
-        ('How many HDB flats sold for over $1 million in 3Q 2026?', '596 flats sold for $1 million or more between July and September 2026 in HDB’s transaction records, a record, up from 490 in the second quarter. Toa Payoh, Queenstown and Bukit Merah had the most.'),
+        ('What is the median price of a 4-room HDB resale flat in 3Q 2026?', 'The median 4-room resale price was $628,000 in July to September 2026, based on 3,265 transactions in HDB’s data.gov.sg records. That is 0.3% below a year earlier. Town medians ranged from $538,000 in Jurong West to $1,065,000 in Queenstown.'),
+        ('Which towns had the lowest 4-room resale prices in 3Q 2026?', 'In the public sale records, Jurong West had the lowest 4-room median in 3Q 2026 at $538,000, followed by Jurong East at $540,944 and Woodlands at $545,000. Compare flats with similar remaining leases before making an offer.'),
+        ('How many HDB flats sold for $1 million or more in 3Q 2026?', '596 flats sold for $1 million or more between July and September 2026 in HDB’s transaction records, a record, up from 490 in the second quarter. Toa Payoh, Queenstown and Bukit Merah had the most.'),
     ]
     return dict(slug='hdb-resale-prices-3q-2026-by-town', title='HDB Resale Prices 3Q 2026 by Town', cat='Market data', mins=8,
-                published='2026-10-31',
+                published='2026-10-31', modified='2026-12-23',
                 headline='HDB resale prices in 3Q 2026 by town: more flats sold, prices barely moved',
                 crumb='HDB resale prices 3Q 2026',
-                desc='HDB resale prices dipped 0.1% in 3Q 2026 as sales rose 19.5%. Median 3-, 4- and 5-room prices for all 26 towns, record $1m flats and the lease effect.',
-                og_desc='The Resale Price Index fell 0.1% in 3Q 2026 while sales rose 19.5%. Median prices by town and flat type from 7,406 transactions, and the lease effect behind the biggest moves.',
-                lede='HDB resale sales jumped by a fifth in the third quarter while prices barely moved. Here are the official figures, median prices for every town and flat type, a record count of million-dollar flats, and why the biggest town moves came from which flats sold, not from values changing.',
+                desc='Compare HDB resale prices by town in 3Q 2026. See how many flats sold within budget in Jurong West and Queenstown, plus October and November medians.',
+                og_desc='The Resale Price Index fell 0.1% in 3Q 2026 while sales rose 19.5%. Median prices by town and flat type from 7,402 public sale records, and the lease effect behind the biggest moves.',
+                lede='From July to September 2026, the median resale price was $435,000 for a 3-room flat, $628,000 for a 4-room flat and $741,888 for a 5-room flat. Check your town’s sales and see how much lease buyers got for their money.',
                 card='The Resale Price Index slipped 0.1% as sales rose 19.5%. Median 3-, 4- and 5-room prices for every town, record million-dollar flats, and why some town medians mislead.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general market information, not a valuation or financial advice. Medians describe transactions that happened, not what a particular flat will fetch. Get a valuation for your own flat before setting a price.',

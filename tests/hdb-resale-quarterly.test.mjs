@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { readTable } from '../scripts/lib/article-covers.mjs';
 
 // The quarterly HDB resale guide gets a new page each quarter (JOE-473). The
 // official figures are typed into scripts/market-articles/build_articles.py by
@@ -20,6 +21,55 @@ test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', ()
     .map((m) => JSON.parse(m[1])).find((s) => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${Q3}.html`);
   assert.equal(article.datePublished, '2026-10-31');
+  assert.equal(article.dateModified, '2026-12-23');
+});
+
+// The open registration file is revised over time. Keep the 23 Dec download
+// separate from the official sales volume and the medians published in Annex C.
+test('3Q public records reconcile across towns, flat types and remaining leases', () => {
+  const html = read(Q3);
+  const sum = (rows, column) => rows.reduce((n, row) => n + Number(row[column].replaceAll(',', '')), 0);
+  const types = readTable(html, 1).rows;
+  const towns = readTable(html, 2).rows;
+  const leases = readTable(html, 4).rows;
+  assert.equal(towns.length, 26);
+  assert.equal(sum(towns, 5), 7402);
+  assert.equal(sum(towns, 4), 596);
+  assert.equal(sum(types, 1) + 5, 7402); // one 1-room and four multi-generation sales
+  assert.equal(sum(leases, 1), 3265);
+  assert.deepEqual(types.find(([type]) => type === '4-room').slice(1, 3), ['3,265', '$628,000']);
+  assert.equal(towns.find(([town]) => town === 'Queenstown')[1], '$450,000 (105)');
+  assert.match(html, /Annex-C\.pdf"[^>]*>[^<]+<\/a> reports \$491,500/);
+  assert.ok(html.includes('7,402 public sale records'));
+  assert.doesNotMatch(html, /7,406|3,266|2,176|628,844/);
+});
+
+test('3Q examples count flats with enough lease within the stated price limit', () => {
+  const html = read(Q3);
+  const budgets = readTable(html, 3);
+  assert.match(budgets.heads[3], /at least 60 years/);
+  assert.deepEqual(budgets.rows, [
+    ['Jurong West 3-room', '$400,000', '53 of 78', '5 of 53'],
+    ['Jurong West 5-room', '$600,000', '37 of 113', '33 of 37'],
+    ['Queenstown 3-room', '$500,000', '55 of 105', '0 of 55'],
+    ['Queenstown 4-room', '$1,000,000', '33 of 95', '26 of 33'],
+  ]);
+  for (const [label] of budgets.rows) {
+    const [, town, type] = label.match(/^(.+) (\d-room)$/);
+    const path = `/hdb-prices/${town.toLowerCase().replaceAll(' ', '-')}/`;
+    assert.ok(html.includes(`href="${path}#${type}">${label}</a>`));
+    const target = fs.readFileSync(new URL(`..${path}index.html`, import.meta.url), 'utf8');
+    assert.ok(target.includes(`id="${type}"`));
+  }
+});
+
+test('the October link still works and the monthly table stops at November', () => {
+  const html = read(Q3);
+  assert.ok(html.includes('id="october-early-read"'));
+  assert.deepEqual(readTable(html, 5).rows, [
+    ['Oct 2026', '2,167', '$430,000', '$629,444', '$760,000', '238'],
+    ['Nov 2026', '2,105', '$440,000', '$625,000', '$750,000', '203'],
+  ]);
 });
 
 test('the 2Q and 3Q 2026 editions link to each other', () => {
