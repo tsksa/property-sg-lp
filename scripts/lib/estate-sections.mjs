@@ -241,11 +241,45 @@ ${panels.join('\n')}
   </section>`;
 }
 
-export function budgetExample(t, { id, tx }, latestFullMonth, esc) {
+function salesWithinBudget(tx, budget) {
+  if (tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return [];
+  return tx.filter(r => priceOf(r) <= budget);
+}
+
+// At the town's highest example budget, compare the next smaller flat type
+// at that same price cap. Its own example may use a different budget.
+function sizeComparison({ t, id, budget, matches, types }) {
+  if (budget !== Math.max(...Object.values(BUYER_BUDGETS[t]))) return null;
+  const smaller = { '3-room': '2-room', '4-room': '3-room', '5-room': '4-room' }[id];
+  const other = types.find(s => s.id === smaller);
+  if (!other?.tx) return null;
+  const alternatives = salesWithinBudget(other.tx, budget);
+  if (alternatives.length < MIN_TYPE_SALES) return null;
+
+  function describe(rows) {
+    const areas = rows.map(r => Number(r.floor_area_sqm));
+    const years = rows.map(remainingYears);
+    if (years.some(y => y === null || y < 0) || areas.some(a => !Number.isFinite(a) || a <= 0)) return null;
+    const long = years.filter(y => y >= 60).length;
+    const count = long === rows.length ? `all ${long}` : `${long} of ${rows.length}`;
+    return { area: Math.round(median(areas) * 10) / 10, count };
+  }
+  const small = describe(alternatives);
+  const large = describe(matches);
+  if (!small || !large) return null;
+  return [
+    `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`,
+    `For <a href="#${smaller}">${smaller} flats</a>, the median floor area was ${small.area}\u00a0sqm and ${small.count} had at least 60 years left on the lease.`,
+    `For ${id} flats, the median was ${large.area}\u00a0sqm and ${large.count} had at least 60 years left.`,
+  ];
+}
+
+export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
   const budget = BUYER_BUDGETS[t]?.[id];
-  if (!budget || tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
-  const matches = tx.filter(r => priceOf(r) <= budget);
+  if (!budget) return '';
+  const matches = salesWithinBudget(tx, budget);
   if (matches.length < MIN_TYPE_SALES) return '';
+  const comparison = sizeComparison({ t, id, budget, matches, types });
   const leases = matches.map(remainingYears);
   const short = leases.filter(y => y !== null && y < 60).length;
   const leaseNote = leases.includes(null) ? '' : short === matches.length
@@ -257,8 +291,12 @@ export function budgetExample(t, { id, tx }, latestFullMonth, esc) {
   }
   const [street, count] = [...streets].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))[0] || [];
   const streetNote = count >= MIN_TYPE_SALES ? ` ${esc(titleCase(street))} accounted for ${count} of the ${matches.length}.` : '';
+  const paragraphs = [
+    `<strong>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${comparison ? '' : leaseNote}${streetNote}`,
+  ];
+  if (comparison) paragraphs.push(...comparison);
   return `
-  <p><strong>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${leaseNote}${streetNote} <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>`;
+  <p>${paragraphs.join('</p>\n  <p>')} <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>`;
 }
 
 /**
@@ -275,7 +313,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .join('\n      ');
     return `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${budgetExample(t, s, window12[0], esc)}
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${budgetExample(t, s, window12[0], esc, types)}
   <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
