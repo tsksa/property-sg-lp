@@ -118,7 +118,7 @@ export function condoSellerBlockHtml({ dn, area, hasProjects }) {
     : 'Start with the most recent transactions below.';
   return `  <section class="est-sell" aria-labelledby="est-sell-h">
     <h2 id="est-sell-h">Selling your condo in District ${dn}?</h2>
-    <p>The District ${dn} median mixes every project, unit size and tenure in the district, so it is a starting point, not your price. A condo is priced from recent sales in its own project, then adjusted for size, floor, facing and remaining lease. ${start}</p>
+    <p>The District ${dn} median mixes every project, unit size and tenure in the district, so it is a starting point, not your price. A condo is priced from recent sales in its own project, then adjusted for size, floor, facing and remaining lease. ${start} See <a href="/sell/">how Joe sells condos</a>.</p>
     <div class="est-sell-actions">
       <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-condo-seller" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'condo-seller-block',district:'District ${dn}'});">WhatsApp Joe about your District ${dn} condo</a>
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
