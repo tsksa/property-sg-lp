@@ -105,9 +105,10 @@ html.jt-theme-dark main .insights-whatsapp-cta{color:#fff}
 /* The soft WhatsApp call-out keeps its pale green panel in both themes. */
 html main .cta-block.cta-soft a{background:#087a3c!important;color:#fff!important}
 
-/* Glossary and neighbour-price links used the bright brand green on white
-   (2.54:1). Text links take the darker accessible green in light mode. */
-html:not(.jt-theme-dark) :is(.g-hero .eyebrow,.g-term dd a,.np-eyebrow,.np-hint a,.np-source a,main:has(.np-card) p>a:not([class])){color:#047857}
+/* Only darken links on pale surfaces. The dark consent banner moves
+   inside the sold-prices form on phones and keeps its own link colour. */
+html:not(.jt-theme-dark) :is(.g-hero .eyebrow,.g-term dd a,.np-eyebrow,.np-hint a,.np-source a,.np-how a,.np-error a,main:has(.np-card) .jt-pl-hubs a){color:#047857}
+.np-card :is(.np-hint,.np-error) a{text-decoration:underline;text-underline-offset:3px}
 html:not(.jt-theme-dark) :is(.g-breadcrumb,.g-toc h2,.np-source,.g-footer,.g-footer .creds){color:#5f6775}
 html main .g-term dt .g-abbr,html .g-cta a,html main .g-cta a{background:#047857;color:#fff}
 html.jt-theme-dark .proof blockquote{color:#f8fafc}

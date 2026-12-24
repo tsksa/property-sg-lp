@@ -794,6 +794,24 @@ for (const contrastCase of cases) {
   });
 }
 
+test('the dark cookie banner keeps its own link colour inside the sold-prices form', () => {
+  const file = 'neighbour-prices/index.html';
+  const theme = 'assets/site-theme.css';
+  const css = source(theme);
+  const rule = css.split('\n').find(line => line.includes('.np-hint a') && line.includes('color:#047857'));
+  assert.ok(rule && rule.includes('.np-how a') && rule.includes('.np-error a'));
+  assert.doesNotMatch(rule, /main:has\(\.np-card\)\s+p\s*>/);
+  const background = cssColour(file, '.jt-cb', 'background', '#fff');
+  const privacy = cssColour(file, '.jt-cb a', 'color');
+  assert.ok(contrastRatio(privacy, background) >= MINIMUM_AA_RATIO);
+  assert.equal(declaration(file, '.jt-cb a', 'text-decoration'), 'underline');
+  assert.equal(declaration(theme, '.np-card :is(.np-hint,.np-error) a', 'text-decoration'), 'underline');
+  const lookupLink = resolveColor(theme, '#047857');
+  for (const surface of ['.np-card', '.np-error']) {
+    assert.ok(contrastRatio(lookupLink, cssColour(file, surface, 'background')) >= MINIMUM_AA_RATIO);
+  }
+});
+
 // JOE-492: the 22 Dec 2026 browser audit found these on live pages. Static
 // checks on the rules, since nothing else in the suite renders dark mode.
 test('the seller lander form heading is not white on its white card', () => {
