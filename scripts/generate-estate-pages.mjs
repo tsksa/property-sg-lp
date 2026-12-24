@@ -179,7 +179,7 @@ function fitTitle(preferred, short) {
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '' }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '', schemaIndent = 1 }) {
   const canonical = `${SITE}${pagePath}`;
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -224,10 +224,10 @@ ${JSON.stringify({
       ...(breadcrumbName ? [{ '@type': 'ListItem', position: 3, name: breadcrumbName, item: canonical }] : []),
     ],
   },
-}, null, 1)}
+}, null, schemaIndent)}
 </script>
 ${extraSchema ? `<script type="application/ld+json">
-${JSON.stringify({ '@context': 'https://schema.org', '@graph': extraSchema }, null, 1)}
+${JSON.stringify({ '@context': 'https://schema.org', '@graph': extraSchema }, null, schemaIndent)}
 </script>
 ` : ''}<script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${leadScripts ? `
@@ -424,7 +424,9 @@ for (const town of towns) {
     flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, esc });
+  const priceTable = buyerPriceTable({ t, types, window12 });
+  const compareFourSizes = t === 'Bukit Batok' && Boolean(priceTable);
+  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
   const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) + (guide ? BUYER_GUIDE_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + buyer + guide);
   let blocks = { html: '', blocks: 0 };
@@ -435,7 +437,6 @@ for (const town of towns) {
   const profile = leaseProfile(cur.inWin);
 
   const series = rollingPsfSeries(window12, recs, { ...likeForLike, level: cur.psf });
-  const priceTable = buyerPriceTable({ t, types, window12 });
   const body = `${valueCardHtml({
     heading: priceTable ? `${t} median for all flat types` : `Typical HDB resale price in ${t}`,
     prices: cur.inWin.map((r) => Number(r.resale_price)).filter(Number.isFinite),
@@ -483,6 +484,8 @@ ${faqHtml(extraSchema[1], esc)}`;
     desc: esc(desc),
     h1: `${t} HDB resale prices`,
     priceTable,
+    // Keep the four-row comparison within the page budget without dropping block sales.
+    schemaIndent: compareFourSizes ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
     srcLine: priceTable
       ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last 3 months are part of that total.`
@@ -492,7 +495,12 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     leadScripts: true,
     leadCapture: leadCaptureHtml(t, esc),
-    buyerGuideCss: guide ? BUYER_GUIDE_CSS + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '') : '',
+    buyerGuideCss: guide ? BUYER_GUIDE_CSS
+      + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
+      + (compareFourSizes ? `
+#medians{scroll-margin-top:72px}
+#medians~a.est-sell-alt{text-decoration:underline}
+@media(max-height:620px){main{padding-top:12px}}` : '') : '',
   }));
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
