@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { PAGES, SOURCES, servicePage } from '../scripts/generate-buy-rent-pages.mjs';
@@ -57,6 +58,95 @@ test('the HDB figures match HDB’s pages and the selling guide that already cit
   }
   for (const fact of ['Between $1 and $1,000', 'not more than $5,000', '21 calendar days', '$120']) {
     assert.ok(sellGuide.includes(fact), `selling guide no longer says "${fact}"; recheck the buy page`);
+  }
+});
+
+test('the buyer guide distinguishes each deadline and links to the HDB buyer instructions', () => {
+  const html = read('buy/index.html');
+  const steps = html.split('<h2 id="hdb-steps">')[1].split('<h2 id="resale-listings">')[0];
+  assert.match(steps, /next working day after the Option Date.*Request for Value.*page 1/);
+  assert.match(steps, /wait for the .*result in My Flat Dashboard.*valid Letter of Offer/);
+  assert.match(steps, /All buyers sign the Acceptance on page 8.*Deliver the signed OTP.*Option Exercise Fee/);
+  assert.match(steps, /Clause 12.*within 7 calendar days/);
+  assert.match(steps, /about 8 weeks after HDB accepts the application/);
+  assert.doesNotMatch(steps, /14 days after signing/);
+  assert.match(html, /href="#hdb-option-calculator"/);
+  assert.match(steps, /6 May expires at 4pm on 27 May.*S\$800.*S\$4,200/);
+  assert.match(steps, /id="hdb-option-tool" hidden/);
+  assert.match(steps, /src="\/assets\/hdb-option\.js" defer/);
+  const [, contact] = steps.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer"/);
+  assert.equal(new URL(contact).origin, 'https://wa.me');
+  assert.match(new URL(contact).searchParams.get('text'), /timing of my sale and HDB resale purchase/);
+  assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
+  const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
+  assert.equal(page.dateModified, '2026-12-24');
+  for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
+    assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
+    assert.ok(page.citation.includes(SOURCES[source]), source);
+  }
+  for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), url);
+});
+
+function optionTool() {
+  const input = () => ({
+    value: '', validity: {}, type: 'date', valueAsNumber: NaN,
+    addEventListener(name, fn) { this[name] = fn; },
+    setAttribute(name, value) { this[name] = value; },
+  });
+  const fields = {
+    'hdb-option-tool': { hidden: true }, 'otp-date': input(), 'otp-fee': input(),
+    'otp-expiry': {}, 'otp-maximum': {},
+  };
+  vm.runInNewContext(read('assets/hdb-option.js'), { document: { getElementById: id => fields[id] } });
+  assert.equal(fields['hdb-option-tool'].hidden, false);
+  return fields;
+}
+
+test('the option deadline counts 21 calendar days across weekends, leap days and year ends', () => {
+  const fields = optionTool();
+  const input = fields['otp-date'];
+  const result = fields['otp-expiry'];
+  for (const [date, end] of [
+    ['2026-05-06', '27 May 2026'], ['2026-12-24', '14 January 2027'],
+    ['2028-02-08', '29 February 2028'], ['2027-02-08', '1 March 2027'],
+  ]) {
+    input.value = date;
+    input.valueAsNumber = Date.parse(`${date}T00:00:00Z`);
+    input.input();
+    assert.equal(result.textContent, `Exercise by 4pm on ${end} (Singapore time).`);
+    assert.equal(input['aria-invalid'], 'false');
+  }
+  input.value = '';
+  input.valueAsNumber = NaN;
+  input.validity.badInput = true;
+  input.input();
+  assert.equal(input['aria-invalid'], 'true');
+  assert.doesNotMatch(result.textContent, /4pm/);
+  input.validity.badInput = false;
+  input.input();
+  assert.equal(input['aria-invalid'], 'false');
+  assert.match(result.textContent, /Select a date/);
+});
+
+test('option fee caps do not become quotes or persist when the input is invalid', () => {
+  const fields = optionTool();
+  const input = fields['otp-fee'];
+  const result = fields['otp-maximum'];
+  for (const [fee, limit] of [
+    ['800', '4,200'], ['1', '4,999'], ['1000', '4,000'], [' 1,000.00 ', '4,000'],
+    ['850.01', '4,149.99'], ['1.10', '4,998.90'],
+  ]) {
+    input.value = fee;
+    input.input();
+    assert.equal(result.textContent, `Maximum exercise fee S$${limit}.`);
+    assert.equal(input['aria-invalid'], 'false');
+  }
+  for (const bad of ['0', '-1', '0.99', '1000.01', '1.001', '1,00', '1e3', 'S$800', '']) {
+    input.value = bad;
+    input.input();
+    assert.equal(input['aria-invalid'], String(Boolean(bad)));
+    assert.match(result.textContent, /^Enter an amount/);
   }
 });
 
