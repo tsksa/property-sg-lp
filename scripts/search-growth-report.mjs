@@ -182,6 +182,7 @@ export function normalizeResponseRows(response, dimensions = [], scope = 'overal
     }
 
     return {
+      ...(dimensions.includes('date') ? { date: keys[dimensions.indexOf('date')] } : {}),
       query:
         dimensions.includes('query') ?
           String(keys[dimensions.indexOf('query')] ?? '').trim()
@@ -359,10 +360,59 @@ export async function querySearchAnalytics({
     rows.push(...pageRows);
 
     if (dimensions.length === 0 || pageRows.length === 0) break;
+    // A date-only result has at most one row per day across the property.
+    if (dimensions.length === 1 && dimensions[0] === 'date' && pageRows.length < rowLimit) break;
     startRow += rowLimit;
   }
 
   return rows;
+}
+
+// Google omits dates with no data. Check date availability across the whole
+// property so a quiet Singapore query cannot make a reporting day disappear.
+export async function queryDateCoverage({ windows, ...options }) {
+  function dates({ startDate, endDate }) {
+    const days = [];
+    for (let day = startDate; day <= endDate; day = addUtcDays(day, 1)) days.push(day);
+    return days;
+  }
+  const current = dates(windows.current);
+  const prior = dates(windows.prior);
+  const expected = new Set([...prior, ...current]);
+  const reported = new Set();
+  try {
+    const rows = await querySearchAnalytics({
+      ...options,
+      window: { startDate: windows.prior.startDate, endDate: windows.current.endDate },
+      dimensions: ['date'],
+      country: null,
+      scope: 'overall',
+    });
+    for (const { date } of rows) {
+      if (!expected.has(date) || reported.has(date)) {
+        throw new ReportError('Unexpected Search Console date rows.');
+      }
+      reported.add(date);
+    }
+  } catch (error) {
+    if (!(error instanceof ReportError)) throw error;
+    return { status: 'unavailable', current: null, prior: null };
+  }
+
+  function summarize(days) {
+    const present = days.filter(day => reported.has(day));
+    return {
+      expectedDays: days.length,
+      reportedDays: present.length,
+      latestDate: present.at(-1) ?? null,
+      missingDates: days.filter(day => !reported.has(day)),
+    };
+  }
+  return {
+    status: reported.size ? 'reported' : 'no-rows',
+    current: summarize(current),
+    prior: summarize(prior),
+  };
 }
 
 // These are a subset of Singapore web results. Use Google's property total
@@ -1654,6 +1704,7 @@ export function buildReport({
   priorPages = null,
   currentQueries = null,
   priorQueries = null,
+  dateCoverage = null,
   generativeAi = null,
 }) {
   const currentGa4 = aggregateGa4Window({
@@ -1696,6 +1747,7 @@ export function buildReport({
     searchType: 'web',
     opportunityCountry: 'SGP',
     windows,
+    dateCoverage,
     totals: {
       singapore: {
         current: summarizeRows(currentSingaporeTotalRows),
@@ -1991,6 +2043,27 @@ function intentAction(row) {
   return 'Compare the search wording with the title and first answer';
 }
 
+function describeDateCoverage(coverage) {
+  if (!coverage) return [];
+  if (coverage.status === 'unavailable') {
+    return ['**Search Console date check unavailable.** Check the reporting dates before comparing rankings.', ''];
+  }
+  if (coverage.status === 'no-rows') {
+    return ['**Search Console returned no final web rows by date.** Neither period could be verified.', ''];
+  }
+  const { current, prior } = coverage;
+  const show = period => `${period.reportedDays} of ${period.expectedDays} dates`;
+  const lines = [
+    `Google returned final web data for ${show(current)} in the current period and ${show(prior)} in the prior period. This check covers the whole property across all countries, using Pacific Time.`,
+  ];
+  const missing = [...prior.missingDates, ...current.missingDates];
+  if (missing.length) {
+    const list = missing.length <= 5 ? missing.join(', ') : `${missing.length} dates (listed in the JSON report)`;
+    lines.push('', `**Check before comparing rankings.** Google returned no rows for ${list}. A missing date can reflect reporting lag or no activity. The requested windows stay fixed.`);
+  }
+  return [...lines, ''];
+}
+
 function searchVisibilitySection({ prioritySearches, generativeAi }) {
   const lines = [];
   if (prioritySearches) {
@@ -1998,7 +2071,7 @@ function searchVisibilitySection({ prioritySearches, generativeAi }) {
     const count = period => prioritySearches.filter(row => inTen(row[period])).length;
     const show = (row, key) => row ? formatInteger(row[key]) : '—';
     lines.push('### Priority Singapore searches', '',
-      `Top ten with at least 10 impressions: ${count('current')} of ${prioritySearches.length} now, ${count('prior')} previously. These are 28-day property averages across all URLs. A dash means Google returned no row.`, '',
+      `Top ten with at least 10 impressions: ${count('current')} of ${prioritySearches.length} now, ${count('prior')} previously. Positions average the site's highest result per impression on the dates Google reported. A dash means Google returned no row.`, '',
       '| Search | Current position | Prior position | Current impressions | Prior impressions | Current clicks | Prior clicks |',
       '|---|---:|---:|---:|---:|---:|---:|');
     for (const { query, current, prior } of prioritySearches) {
@@ -2153,6 +2226,7 @@ export function renderMarkdown(report) {
     `| Current | ${report.windows.current.startDate} | ${report.windows.current.endDate} |`,
     `| Prior | ${report.windows.prior.startDate} | ${report.windows.prior.endDate} |`,
     '',
+    ...describeDateCoverage(report.dateCoverage),
     '## Traffic summaries',
     '',
     '| Segment | Current clicks | Prior clicks | Current impressions | Prior impressions | Current CTR | Prior CTR |',
@@ -2470,6 +2544,8 @@ export async function main({
     fetchImpl,
   });
 
+  const dateCoverage = await queryDateCoverage({ accessToken, siteUrl, windows, fetchImpl });
+
   const detailQuery = (window) =>
     querySearchAnalytics({
       accessToken,
@@ -2581,6 +2657,7 @@ export async function main({
     priorPages,
     currentQueries,
     priorQueries,
+    dateCoverage,
     generativeAi: { current: currentAi, prior: priorAi },
     currentSingaporeTotalRows,
     priorSingaporeTotalRows,
