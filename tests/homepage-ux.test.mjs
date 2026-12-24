@@ -16,6 +16,19 @@ test('the homepage loads the hidden alert card without blocking the first render
   assert.ok(html.indexOf('<script src="/assets/block-alert.js"') < html.indexOf('<script type="module" src="/assets/block-estimate.js"'));
 });
 
+test('the homepage loads the below-the-fold motion styles without blocking the first render (S9)', () => {
+  const html = read('index.html');
+  const scriptEnabled = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+  assert.match(scriptEnabled, /<link rel="stylesheet" href="\/assets\/home-motion\.css" media="print" onload="this\.media='all'">/);
+  assert.doesNotMatch(scriptEnabled, /<link rel="stylesheet" href="\/assets\/home-motion\.css">/);
+  assert.match(html, /<noscript><link rel="stylesheet" href="\/assets\/home-motion\.css"><\/noscript>/);
+  // The hero's walkthrough link renders before the deferred sheet arrives, so its rule lives inline.
+  const inlineCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  assert.match(inlineCss, /\.jte \.hero-walkthrough-link\{[^}]*min-height:44px/);
+  assert.doesNotMatch(read('assets/home-motion.css'), /hero-walkthrough-link/);
+  assert.ok(html.indexOf('data-home-motion') > html.indexOf('id="main"'), 'motion section stays below the hero');
+});
+
 test('switching to the consultation form hides the sold-price widget despite its flex layout', () => {
   const html = read('index.html');
   assert.match(html, /#heroEstimate\[hidden\]\{display:none\}/);
@@ -55,29 +68,28 @@ test('advisor portrait offers a mobile density step with the original JPEG fallb
   assert.match(picture, /loading="lazy" decoding="async" width="800" height="1000"/);
 });
 
-test('the newest review leads the band and matches its structured data', () => {
+test('the newest review leads the band and links to its source', () => {
   const html = read('index.html');
-  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
-  const business = schemas.find(schema => Array.isArray(schema.review));
 
-  // The first card in the band is the first review in the markup, quoted exactly.
-  const firstCard = html.match(/<div class="testi-card[^"]*" role="listitem" id="([^"]+)">([\s\S]*?)<\/blockquote>/);
+  // Review data used to be mirrored in JSON-LD; that markup was removed
+  // (AUDIT.md A2), so the cards themselves are checked.
+  const firstCard = html.match(/<div class="testi-card[^"]*" role="listitem" id="([^"]+)">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/);
   assert.ok(firstCard, 'the leading review card needs an id so it can be linked and checked');
-  const quote = firstCard[2].match(/<blockquote>"([\s\S]*?)"$/)?.[1];
+  const quote = firstCard[2].match(/<blockquote>"([\s\S]*?)"<\/blockquote>/)?.[1];
+  assert.ok(quote && quote.length > 20, 'the leading review card must quote the review');
   assert.match(firstCard[2], /aria-label="5 out of 5 stars"/);
-  assert.equal(business.review[0].reviewBody, quote);
-  assert.equal(business.review[0].reviewRating.ratingValue, '5');
-  assert.equal(business.review[0].url, 'https://www.propertyguru.com.sg/agent/joe-tay-80979');
-  assert.equal(firstCard[1], `review-${business.review[0].author.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+  assert.match(firstCard[2], /href="https:\/\/www\.propertyguru\.com\.sg\/agent\/joe-tay-80979"/);
+  const author = firstCard[2].match(/class="testi-author">([^<]+)</)?.[1].trim();
+  assert.equal(firstCard[1], `review-${author.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
 
-  // Newest first, by the dates the reviews carry.
-  const dated = business.review.map(r => r.datePublished).filter(Boolean);
-  assert.deepEqual(dated, [...dated].sort().reverse(), 'reviews must run newest first');
+  // Newest first, by the dates the cards show.
+  const dated = [...html.matchAll(/class="testi-role">[^<]*?(\d{1,2} [A-Z][a-z]{2} \d{4})/g)].map(m => Date.parse(m[1]));
+  assert.ok(dated.length >= 2, 'expected dated review cards');
+  assert.deepEqual(dated, [...dated].sort((x, y) => y - x), 'reviews must run newest first');
 
   // The leading card is the featured one, and it is the only one.
   assert.equal((html.match(/testi-card testi-featured/g) || []).length, 1);
   assert.match(firstCard[2], /class="testi-flag">Latest review</);
-  assert.equal(Number(business.aggregateRating.reviewCount), business.review.length);
   assert.match(html, /Joe confirmed the display name Ms Lai/);
   assert.match(html, /\.testi-card\{transform:none!important\}/);
 });
@@ -213,4 +225,31 @@ test('the Calendly calendar loads only after the visitor asks for it', () => {
   assert.doesNotMatch(homepage, /calObs|IntersectionObserver\(entries=>\{\s*if\(entries\.some\(en=>en\.isIntersecting\)\)\{loadCalendlyScript/, 'no scroll-triggered Calendly load');
   assert.match(homepage, /getElementById\('calendlyShow'\)\?\.addEventListener\('click'[\s\S]{0,400}loadCalendlyScript\(\)/);
   assert.doesNotMatch(homepage, /<script[^>]+src="https:\/\/assets\.calendly\.com/, 'Calendly script must not be in the page source');
+});
+
+test('the final consultation form asks for the same three fields as the hero form', () => {
+  const homepage = read('index.html');
+  const fields = (id) => {
+    const form = homepage.match(new RegExp(`<form[^>]*id="${id}"[\\s\\S]*?</form>`))[0];
+    return [...form.matchAll(/<(?:input|select)\b[^>]*\bname="([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((name) => !['company_website', 'newsletter_opt_in'].includes(name));
+  };
+  assert.deepEqual(fields('heroForm'), ['name', 'phone', 'propType']);
+  assert.deepEqual(fields('finalForm'), fields('heroForm'));
+  // Overseas owners can still enquire: the phone field takes a +country code.
+  const phone = homepage.match(/<input id="final-phone"[^>]*>/)[0];
+  const pattern = new RegExp(`^(?:${phone.match(/pattern="([^"]+)"/)[1]})$`, 'v');
+  for (const ok of ['91234567', '+65 9123 4567', '9123-4567', '+60 12 345 6789', '+44 7700 900123']) assert.ok(pattern.test(ok), `${ok} should pass`);
+  for (const bad of ['1234567', '51234567', '+65 1234 5678', 'abc']) assert.ok(!pattern.test(bad), `${bad} should fail`);
+});
+
+test('the footer newsletter button and site links stay readable and tappable', () => {
+  const html = read('index.html');
+  // White on the bright emerald measured 2.54:1 in dark mode; use the dark label the header CTA uses.
+  assert.match(html, /body\.dark-mode \.footer-newsletter-form button\{background:var\(--emerald\);color:#04231a\}/);
+  assert.match(html, /body\.dark-mode \.footer-newsletter-form button:hover\{background:#0ea371;color:#04231a\}/);
+  // On touch, each standalone footer site link is padded to a 44px row.
+  const mobile = html.slice(html.indexOf('@media(max-width:720px){\n  footer{'));
+  assert.match(mobile, /\.footer-sitelinks a\{display:inline-block;padding:11px 0\}/);
 });

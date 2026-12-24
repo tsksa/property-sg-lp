@@ -76,7 +76,9 @@ test('Q3 2026 URA guide uses final figures with consistent cover, sources and up
   // A newer article can move the feed timestamp on; it must never fall behind this entry.
   const feedUpdated = xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1];
   assert.ok(Date.parse(feedUpdated) >= Date.parse(item.date_modified), feedUpdated);
-  for (const file of ['index.html', 'insights/index.html']) {
+  // The homepage shows only the six newest guides (patch-homepage-insights.mjs),
+  // so an article leaves it as newer ones publish; the insights index keeps it.
+  for (const file of ['insights/index.html']) {
     assert.ok(fs.readFileSync(path.join(ROOT, file), 'utf8').includes(item.summary), file);
   }
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
@@ -101,7 +103,9 @@ test('upgrader guide preserves funding and tax caveats and discoverability', () 
   for (const host of ['www.hdb.gov.sg', 'www.iras.gov.sg', 'www.cpf.gov.sg']) {
     assert.ok(html.includes('https://' + host + '/'));
   }
-  for (const file of ['index.html', 'insights/index.html', 'insights/feed.xml', 'insights/feed.json', 'sitemap.xml']) {
+  // The homepage shows only the six newest guides (patch-homepage-insights.mjs),
+  // so an article leaves it as newer ones publish; the insights index keeps it.
+  for (const file of ['insights/index.html', 'insights/feed.xml', 'insights/feed.json', 'sitemap.xml']) {
     assert.ok(fs.readFileSync(path.join(ROOT, file), 'utf8').includes(slug), file);
   }
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
@@ -171,11 +175,11 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${slug}.html`);
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-10-23');
+  assert.equal(article.dateModified, '2026-12-23');
   assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
   assert.match(html, /<meta name="robots" content="index,follow/);
-  assert.match(html, /<time datetime="2026-10-23">Updated Oct 23, 2026<\/time>/);
-  assert.match(html, /<meta property="article:modified_time" content="2026-10-23">/);
+  assert.match(html, /<time datetime="2026-12-23">Updated Dec 23, 2026<\/time>/);
+  assert.match(html, /<meta property="article:modified_time" content="2026-12-23">/);
   const faq = schemas.find(s => s['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 5);
   for (const entry of faq.mainEntity) {
@@ -189,7 +193,7 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   for (const host of ['www.hdb.gov.sg', 'www.cpf.gov.sg', 'www.iras.gov.sg']) assert.ok(html.includes(`https://${host}/`));
   const feed = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.json'), 'utf8')).items.find(i => i.id === article.mainEntityOfPage);
   assert.equal(feed.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(feed.date_modified, '2026-10-23T00:00:00+08:00');
+  assert.equal(feed.date_modified, '2026-12-23T00:00:00+08:00');
   const entry = [...fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.xml'), 'utf8').matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(m => m[1].includes(article.mainEntityOfPage))[1];
   assert.ok(entry.includes(`<updated>${feed.date_modified}</updated>`));
   assert.ok(entry.includes(feed.summary));

@@ -129,7 +129,7 @@ function marketCopy(project) {
     return `${facts.join(' · ')} · as of ${formatDate(asOf)}`;
   }
   if (isPreLaunch(project)) {
-    return `${launchCopy(project)} · no balance units yet`;
+    return `${launchCopy(project)} · balance count unconfirmed`;
   }
   if (project.layoutStatus?.state === 'not-confirmed') {
     return `${launchCopy(project)} · floor plans not released`;
@@ -137,7 +137,7 @@ function marketCopy(project) {
   // Upcoming launches with a confirmed date or window should say so up front;
   // "Ask for latest price" answered a question nobody could yet ask.
   if (project.status === 'upcoming' && (project.previewDate || project.bookingDate || project.launchWindow)) return launchCopy(project);
-  if (project.status === 'selling') return 'Selling now—check availability.';
+  if (project.status === 'selling') return 'Sales have opened. Check current availability.';
   if (project.status === 'sold-out') return 'Sold out—ask for current alternatives.';
   return 'Ask for latest price';
 }
@@ -147,6 +147,12 @@ function isPreLaunch(project) {
 }
 
 function description(project) {
+  const comparison = twoBedroomComparison(project);
+  if (comparison) return `${project.name} has ${nf.format(project.unitCount)} homes at ${project.location} in ${project.district}. ${comparison.sizes}`;
+  if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
+    const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
+    return `Sing Holdings aims to launch ${project.name} by ${launchWindowLabel(project.launchWindow)}. The ${homes} planned homes in Lorong Chuan are the project total. The developer has yet to confirm preview dates, booking dates or the first release size.`;
+  }
   return `${project.name} is a ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} at ${project.location}, ${project.district}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${project.developer}. Verified project facts and current market status from PropertySG.`;
 }
 
@@ -159,6 +165,8 @@ const META_DESCRIPTION_MAX = 158;
 
 function metaDescription(project) {
   if (project.seoDescription) return project.seoDescription;
+  const comparison = twoBedroomComparison(project);
+  if (comparison) return comparison.meta;
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
   const lead = `${project.name}: ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} in ${project.district}, ${project.location}.`;
   // Each candidate is tried in order; the first that fits the remaining budget wins.
@@ -210,6 +218,24 @@ function projectJson(project) {
   };
 }
 
+// Says when the page's facts were last checked and who stands behind them.
+function webPageJson(project) {
+  const citation = (project.factsReview?.sources || []).map(({ sourceId }) => sourcesById.get(sourceId).url);
+  if (project.completion) citation.push(sourcesById.get(project.completion.sourceId).url);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${project.canonicalUrl}#webpage`,
+    url: project.canonicalUrl,
+    name: project.name,
+    inLanguage: 'en-SG',
+    dateModified: [project.verifiedAt, project.factsReview?.checkedAt, project.completion?.asOf].filter(Boolean).sort().at(-1),
+    ...(citation.length ? { citation: [...new Set(citation)] } : {}),
+    author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/' },
+    publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
+  };
+}
+
 function breadcrumbJson(project) {
   return {
     '@context': 'https://schema.org',
@@ -223,7 +249,24 @@ function breadcrumbJson(project) {
 }
 
 function availabilityFaqEntries(project) {
-  const launch = project.launchWindow.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1');
+  const launch = launchWindowLabel(project.launchWindow);
+  if (project.slug === 'chuan-grove') {
+    const homes = nf.format(project.unitCount);
+    return [
+      [
+        `When is the ${project.name} launch date?`,
+        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+      ],
+      [
+        `How many balance units are left at ${project.name}?`,
+        `No official balance-unit count has been published as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} homes include all planned apartments. Ask for the first release list by bedroom type, stack and floor to see what you can book.`,
+      ],
+      [
+        'Are the 930 homes mentioned by URA part of One Chuan Grove?',
+        `No. URA’s October 2026 announcement refers to a separate Reserve List site nearby. One Chuan Grove covers the two parcels awarded in 2025 and has ${homes} apartments across ${project.massing}.`,
+      ],
+    ];
+  }
   return [
     [
       `Are ${project.name} balance units available?`,
@@ -235,7 +278,7 @@ function availabilityFaqEntries(project) {
     ],
     [
       `How many homes are planned at ${project.name}?`,
-      `${project.name} is planned as approximately ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''}, subject to final approvals.`,
+      `${project.name} has ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''} on the developer’s plan. This total is separate from the number available for booking.`,
     ],
   ];
 }
@@ -316,7 +359,102 @@ function hasSpecialFaq(project) {
   return Boolean(availabilityFaqJson(project) || layoutFaqJson(project) || searchIntentFaqJson(project));
 }
 
+// Compare like-for-like two-bedroom types. The presence of a layout says
+// nothing about availability. Drop the comparison if a later snapshot no
+// longer supports the pair or its relationship to the full residential mix.
+export function twoBedroomComparison(project, rows = eraFor(project)?.unitTypes) {
+  const vela = project.slug === 'vela-bay';
+  if ((!vela && project.slug !== 'hudson-place-residences') || project.status !== 'selling' || !rows?.length) return null;
+  const [smallType, largeType] = vela
+    ? ['2 BEDROOM', '2 BEDROOM PREMIUM']
+    : ['2 BEDROOM PREMIUM', '2 BEDROOM PREMIUM + STUDY'];
+  const pair = rows.filter(row => /^2 BEDROOM\b/i.test(row.type));
+  const small = pair.find(row => row.type === smallType);
+  const large = pair.find(row => row.type === largeType);
+  if (pair.length !== 2 || !small || !large || small.minArea !== small.maxArea) return null;
+  if (![small.minArea, large.minArea, large.maxArea, ...rows.map(row => row.units)]
+    .every(n => Number.isInteger(n) && n > 0)) return null;
+  if (large.minArea <= small.maxArea || large.maxArea < large.minArea
+    || rows.reduce((sum, row) => sum + row.units, 0) !== project.unitCount) return null;
+
+  const range = (min, max) => min === max ? nf.format(min) : `${nf.format(min)}–${nf.format(max)}`;
+  const from = nf.format(small.minArea);
+  const to = range(large.minArea, large.maxArea);
+  const extra = range(large.minArea - small.minArea, large.maxArea - small.minArea);
+  const total = nf.format(small.units + large.units);
+  const sizes = vela
+    ? `The two-bedroom is ${from} sq ft. The Premium is ${to} sq ft, an extra ${extra} sq ft.`
+    : `The two-bedroom Premium is ${from} sq ft. Premium + Study is ${to} sq ft, an extra ${extra} sq ft across the whole home.`;
+  return {
+    sizes,
+    meta: vela
+      ? `Compare Vela Bay’s ${from} sq ft two-bedroom and ${to} sq ft Premium homes at Bayshore. Tour the Premium show flat and check current availability.`
+      : `Compare Hudson Place Residences at Media Circle. See ${from} sq ft two-bedroom Premium and ${to} sq ft Premium + Study layouts and check availability.`,
+    question: `How many two-bedroom homes are there at ${project.name}?`,
+    answer: `ERA’s ${formatDate(eraSnapshot.fetchedAt)} layout list includes ${total} two-bedroom homes at ${project.name}. Of these, ${nf.format(small.units)} are ${from} sq ft and ${nf.format(large.units)} are ${to} sq ft. These totals include homes already sold.`,
+    guide: vela
+      ? 'In the Premium tour, look at the route from the second bedroom to the bathroom. Check it against the smaller floor plan before deciding what the extra space is worth to you.'
+      : 'The difference in total area does not tell you the dimensions of the study. Compare the floor plans with your desk width and chair clearance in mind. Check whether you can close the study off during calls.',
+    message: `Hi Joe, could you compare the ${from} and ${to} sq ft two-bedroom layouts at ${project.name}? Please send the floor plans and dated quotes for any available units on similar floors.`,
+  };
+}
+
+function layoutComparisonHtml(project) {
+  const comparison = twoBedroomComparison(project);
+  if (!comparison) return '';
+  const tour = project.slug === 'vela-bay' ? ' <a href="#virtual-tours">View the show flats</a>.' : '';
+  return `\n    <aside class="project-layout-comparison" aria-labelledby="two-bedroom-${esc(project.slug)}">
+      <h3 id="two-bedroom-${esc(project.slug)}" tabindex="-1">Comparing two-bedroom layouts</h3>
+      <p class="project-unitmix-note"><strong>${esc(comparison.sizes)}</strong> ${esc(comparison.guide)}${tour}</p>
+      <p class="project-unitmix-note"><a href="https://wa.me/6581881488?text=${encodeURIComponent(comparison.message)}" target="_blank" rel="noopener" data-cta-location="launch_layout_comparison" data-lead-type="project_enquiry">Ask Joe for both floor plans and dated quotes</a></p>
+    </aside>`;
+}
+
+// URA groups sales by the month in which options were issued. Never use a
+// historical median as an offer, a layout price or a live inventory count.
+function developerSales(project) {
+  const sales = project.developerSales;
+  if (project.status !== 'selling' || !sales) return null;
+  const source = sourcesById.get(sales.sourceId);
+  const month = launchWindowLabel(source.reportMonth);
+  const summary = `In ${month}, the median price across ${nf.format(sales.units)} developer sales at ${project.name} was ${formatMoney(sales.medianPsf)} per sq ft.`;
+  return { source, month, summary, context: sourcesById.get(sales.contextSourceId), note: sales.note };
+}
+
+// A launch weekend average covers the homes sold at the opening, whereas
+// the monthly series above reports a median. Prefer the monthly update when available.
+function launchWeekend(project) {
+  const sales = project.launchWeekend;
+  if (!sales || project.status !== 'selling' || project.developerSales) return null;
+  const source = sourcesById.get(sales.sourceId);
+  const summary = `On ${formatDate(source.publishedAt)}, ${source.name} reported that ${nf.format(sales.units)} of ${nf.format(project.unitCount)} homes at ${project.name} sold over the launch weekend at an average of S${formatMoney(sales.averagePsf)} per sq ft.`;
+  return { source, summary, note: sales.note };
+}
+
+function pastSalesHtml(project) {
+  const sales = developerSales(project);
+  const launch = launchWeekend(project);
+  const ura = '<a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>';
+  if (launch) return `<aside class="project-layout-comparison" aria-labelledby="sales-${esc(project.slug)}">
+      <h3 id="sales-${esc(project.slug)}" tabindex="-1">What was the launch price at ${esc(project.name)}?</h3>
+      <p class="project-unitmix-note"><strong>${esc(launch.summary)}</strong></p>
+      <p class="project-unitmix-note">${esc(launch.note)}</p>
+      <p class="project-unitmix-note">See the <a href="${esc(launch.source.url)}" rel="noopener">developer’s launch report</a> and ${ura}. <a href="#projectForm" data-lead="interest">Ask Joe for a dated quote and floor plan</a>.</p>
+    </aside>`;
+  if (!sales) return `<p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in ${ura}. Check the reporting month before comparing those figures with an offer today.</p>`;
+  const reportLink = (source) => `<a href="${esc(source.url)}" rel="noopener">${esc(launchWindowLabel(source.reportMonth))}</a>`;
+  const reports = [sales.context, sales.source].filter(Boolean).map(reportLink).join(' and ');
+  return `<aside class="project-layout-comparison" aria-labelledby="sales-${esc(project.slug)}">
+      <h3 id="sales-${esc(project.slug)}" tabindex="-1">What did buyers pay at ${esc(project.name)} in ${esc(sales.month)}?</h3>
+      <p class="project-unitmix-note"><strong>${esc(sales.summary)}</strong> ${esc(sales.note)}</p>
+      <p class="project-unitmix-note">PropNex reported these figures for ${reports}. ${ura} figures are based on the Options to Purchase issued each month. Ask for a current quote for the exact unit.</p>
+    </aside>`;
+}
+
 export function projectFaqEntries(project) {
+  const comparison = twoBedroomComparison(project);
+  const launch = launchWeekend(project);
+  const review = project.factsReview;
   const name = project.name;
   const checked = formatDate(project.verifiedAt);
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
@@ -332,14 +470,19 @@ export function projectFaqEntries(project) {
       : `As of ${checked}, ${name} has not launched for sale. ${timing}. Preview and booking dates appear here only once the developer confirms them.`;
   } else {
     status = hasLiveTable
-      ? `As of ${checked}, ${name} is selling. Dated live availability loads in the unit-mix table when ERA's figures pass checks. If it cannot be confirmed, ask Joe for the current unit list.`
+      ? `Sales at ${name} had opened by ${checked}. The project has ${units} homes in total. To check what is left, ask Joe for the latest list by unit number, floor and asking price. A missing availability figure means the count is unconfirmed.`
       : `As of ${checked}, ${name} is selling. Balance-unit counts change week to week and are not published here unless verified, so ask Joe for the current unit list.`;
   }
   let price;
   if (project.status === 'sold-out') {
     price = `${name} is sold out, so there is no current developer pricing to show. Joe can compare alternatives that are selling nearby.`;
+  } else if (launch) {
+    price = `${launch.summary} For today’s price, ask Joe for a dated quote with the unit number, floor, size and total asking price.`;
   } else if (hasLiveTable) {
-    price = `Indicative prices for ${name} load in the unit-mix table. The starting-price summary uses only unit types with confirmed availability. If a price or availability cannot be confirmed, ask Joe for the current price list; these figures are not a developer offer.`;
+    const sales = developerSales(project);
+    const intro = sales ? `${sales.summary} Check the unit-mix table for sizes.`
+      : `Check ${/^the /i.test(name) ? '' : 'the '}${name} unit-mix table for sizes.`;
+    price = `${intro} When verified prices are available, the starting price covers only unit types with confirmed availability. Ask for a dated quote for the specific floor and stack before comparing prices.`;
   } else if (isFresh(project.priceFrom)) {
     price = `The verified entry price for ${name} is from ${formatMoney(project.priceFrom.value)} as of ${formatDate(project.priceFrom.asOf)}. Prices change with each developer release, so ask Joe for current pricing before comparing.`;
   } else {
@@ -350,9 +493,14 @@ export function projectFaqEntries(project) {
       ? `${name} is in ${project.district}, ${region} of Singapore. ${project.factsReview.locationNote}`
       : `${name} is at ${project.location} in ${project.district}, ${region} of Singapore.`],
     [`Who is the developer of ${name}?`, `${name} is developed by ${project.developer}.`],
-    [`How many units does ${name} have?`, `${name} has ${units} units. It is a ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
+    [`How many units does ${name} have?`, `${name} has ${units} units. It is ${/^[aeiou]/i.test(PROPERTY_TYPES[project.propertyType]) ? 'an' : 'a'} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
     [`Is ${name} still available?`, status],
     [`What is the price of ${name}?`, price],
+    ...(review?.expectedVacantPossession ? [[
+      `When is the expected handover at ${name}?`,
+      `The developer expects vacant possession on ${formatDate(review.expectedVacantPossession)}. ERA lists the expected Temporary Occupation Permit (TOP) in ${review.expectedTop}. Confirm the key collection date with the developer before arranging a move.`,
+    ]] : []),
+    ...(comparison ? [[comparison.question, comparison.answer]] : []),
   ];
 }
 
@@ -372,14 +520,23 @@ function projectFaqJson(project) {
 function projectFaqSection(project) {
   if (hasSpecialFaq(project)) return '';
   const checked = formatDate(project.verifiedAt);
+  const comparison = twoBedroomComparison(project);
+  const sales = developerSales(project);
+  const report = eraFor(project)?.unitTypes?.length && (sales || launchWeekend(project));
+  const layouts = comparison ? ` Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list.` : '';
+  const note = comparison || sales
+    ? `Sales status was checked ${esc(checked)}.${layouts} Confirm current availability and prices with Joe.`
+    : project.factsReview
+      ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}. Sales status was checked ${esc(checked)}. Confirm current pricing and availability with Joe.`
+      : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`;
   return `<section class="project-availability project-faq reveal" aria-labelledby="faq-${esc(project.slug)}">
   <div class="project-availability-inner">
-    <div class="project-eyebrow">Quick answers · ${project.factsReview ? 'sales status ' : ''}checked ${esc(checked)}</div>
+    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison || sales ? 'sales status ' : ''}checked ${esc(checked)}</div>
     <h2 id="faq-${esc(project.slug)}">${esc(project.name)}: the questions buyers ask first.</h2>
     <div class="project-availability-grid">
 ${projectFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">${project.factsReview ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}; sales status is dated ${esc(checked)}. Confirm current pricing and availability with Joe.` : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`}</p>
+    <p class="project-availability-note">${note}${report ? ` <a href="#sales-${esc(project.slug)}">See the ${sales ? esc(sales.month) : 'launch weekend'} sales report</a>.` : ''}</p>
   </div>
 </section>`;
 }
@@ -420,7 +577,8 @@ function alternativesFor(project) {
     .sort((left, right) => {
       const leftScore = Number(left.region === project.region) * 2 + Number(left.propertyType === project.propertyType);
       const rightScore = Number(right.region === project.region) * 2 + Number(right.propertyType === project.propertyType);
-      return rightScore - leftScore || left.name.localeCompare(right.name);
+      // Project names change at launch. Keep equally scored links stable across renames.
+      return rightScore - leftScore || left.slug.localeCompare(right.slug);
     })
     .slice(0, 3);
 }
@@ -556,25 +714,47 @@ function unitMixSection(project) {
   if (project.status === 'sold-out') return '';
   if (!era?.unitTypes?.length) {
     if (!era) return '';
+    const summary = project.slug === 'chuan-grove' && isPreLaunch(project)
+      ? `<a href="${esc(sourcesById.get('sing-holdings-one-chuan-grove').url)}" rel="noopener">Sing Holdings</a> lists apartments from 474 to 1,561 sq ft. The size range alone does not tell you which layouts will go on sale first.`
+      : datesConfirmed(project)
+        ? 'Any announced starting prices appear in the launch timeline below. A starting price may apply to only one layout or floor.'
+        : 'The unit mix and price list are unconfirmed here.';
     return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}">
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types and prices.</h2>
-    <p class="project-unitmix-note">The developer has not released the unit mix or price list yet. Prices appear here automatically once ERA publishes them after launch — or ask Joe to send them the day they are out.</p>
+    <p class="project-unitmix-note">${summary} <a href="#projectForm">Ask Joe for the developer’s unit list and prices</a> when available.</p>
   </div>
 </section>`;
   }
-  const rows = era.unitTypes.map((row) => {
+  // Residential supply and remaining inventory are different measures.
+  // A shop can appear in ERA's list, and a layout breakdown can disagree
+  // with the developer. Keep the sizes but omit unreconciled counts.
+  const homes = era.unitTypes.filter(row => !/^shops?$/i.test(row.type));
+  const total = homes.reduce((sum, row) => sum + row.units, 0);
+  const countsMatch = homes.every(row => Number.isInteger(row.units) && row.units > 0) && total === project.unitCount;
+  const sourceLink = (key, label) => `<a href="${esc(sourcesById.get(key).url)}" rel="noopener">${label}</a>`;
+  let note = '';
+  if (!countsMatch) {
+    const publisher = project.slug === 'w-residences-marina-view'
+      ? ' published by ' + sourceLink('ioi-marina-view-homes', 'IOI Properties') : '';
+    note = ` The layout counts in this snapshot differ from the project total of ${nf.format(project.unitCount)} homes${publisher}, so the counts are omitted.`;
+  } else if (project.slug === 'narra-residences') {
+    note = ' ' + sourceLink('heeton-narra-residences', 'Heeton’s annual report (PDF)') + ' lists four shops separately from these homes.';
+  } else if (project.slug === 'lentor-gardens-residences') {
+    note = ' ' + sourceLink('business-times-lentor-gardens', 'Kingsford’s launch figures') + ' list three commercial units separately from these homes.';
+  }
+  const rows = homes.map((row) => {
     const size = row.minArea && row.maxArea && row.minArea !== row.maxArea
       ? `${nf.format(row.minArea)}–${nf.format(row.maxArea)}`
       : row.minArea ? nf.format(row.minArea) : '—';
-    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td><td>${row.units ? nf.format(row.units) : '—'}</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>`;
+    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td>${countsMatch ? `<td>${nf.format(row.units)}</td>` : ''}<td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>`;
   }).join('\n');
-  const totalUnits = era.unitTypes.reduce((sum, row) => sum + (row.units || 0), 0);
-  return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}" data-project-live data-slug="${esc(project.slug)}">
+  return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}" data-project-live data-slug="${esc(project.slug)}" data-home-count="${project.unitCount}">
   <div class="project-unitmix-inner">
     <div class="project-eyebrow">Unit mix and prices</div>
     <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types, sizes and prices.</h2>
+    <p class="project-unitmix-note">Layouts as of ${esc(formatDate(eraSnapshot.fetchedAt))}.${countsMatch ? ' The counts include homes already sold.' : ''}${note}</p>${layoutComparisonHtml(project)}
     <div class="project-live-summary" data-live-summary hidden>
       <div class="project-live-stat"><span data-live-total="soldPercent">—</span><small>sold</small></div>
       <div class="project-live-stat"><span data-live-total="available">—</span><small>units left</small></div>
@@ -584,14 +764,15 @@ function unitMixSection(project) {
     </div>
     <div class="project-unitmix-table-wrap" tabindex="0" role="region" aria-label="${esc(project.name)} unit mix table">
       <table class="project-unitmix-table">
-        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th><th scope="col">Units</th><th scope="col">From</th><th scope="col">PSF</th><th scope="col">Available</th></tr></thead>
+        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th>${countsMatch ? '<th scope="col">Homes</th>' : ''}<th scope="col" data-live>From</th><th scope="col" data-live>PSF</th><th scope="col" data-live>Available</th></tr></thead>
         <tbody>
 ${rows}
         </tbody>
-        <tfoot><tr><th scope="row">Total</th><td></td><td>${totalUnits ? nf.format(totalUnits) : '—'}</td><td colspan="3"></td></tr></tfoot>
+${countsMatch ? `        <tfoot><tr><th scope="row">Total homes</th><td></td><td>${nf.format(total)}</td><td colspan="3"></td></tr></tfoot>` : ''}
       </table>
     </div>
-    <p class="project-unitmix-note" data-live-status>Unit types and sizes as listed on ${esc(formatDate(eraSnapshot.fetchedAt))}. Live prices and availability load from <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA's project listing</a>; if they do not appear, <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener">ask Joe for today's price list</a>.</p>
+    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA’s ${esc(project.name)} listing</a> or <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
+    ${pastSalesHtml(project)}
     <p class="project-unitmix-disclaimer">Indicative starting prices per unit type, not an offer. Prices, availability and the unit list change daily and are confirmed only by the developer's official price list and booking.</p>
   </div>
 </section>`;
@@ -636,7 +817,7 @@ ${stations.map((station) => `      <li><strong>${esc(station.name)} ${esc(statio
 function sourceSection(project) {
   if (project.factsReview) {
     const review = project.factsReview;
-    return `<p class="project-factsheet-note"><strong>Facts and source links checked ${esc(formatDate(review.checkedAt))}.</strong> Sales status was last checked ${esc(formatDate(project.verifiedAt))}; confirm today’s pricing and availability with Joe.</p>
+    return `<p class="project-factsheet-note"><strong>Facts and source links checked ${esc(formatDate(review.checkedAt))}.</strong> Sales status was last checked ${esc(formatDate(project.verifiedAt))}. Confirm today’s pricing and availability with Joe.</p>
 <div class="project-source-list" aria-label="Verification source categories">
 ${review.sources.map(({ sourceId, note }) => {
   const source = sourcesById.get(sourceId);
@@ -676,8 +857,10 @@ function heroCtas(project) {
   }
   if (isPreLaunch(project)) {
     const message = encodeURIComponent(`Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`);
-    return `<div class="project-hero-ctas">
-  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for launch updates</a>
+    const jumpLinks = project.availabilityStatus?.state === 'pre-launch' && project.launchTimeline?.steps?.length
+      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#availability-${esc(project.slug)}">Balance units</a><a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
+    return `${jumpLinks}<div class="project-hero-ctas">
+  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary" data-cta-location="launch_hero" data-lead-type="project_enquiry">WhatsApp for launch updates</a>
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
 </div>`;
   }
@@ -690,7 +873,8 @@ function heroCtas(project) {
   }
   const message = encodeURIComponent(`Hi Joe, please send me the latest price list and floor plans for ${project.name}.`);
   return `<div class="project-hero-ctas">
-  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for price list &amp; floor plans</a>
+  <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary">WhatsApp for price list &amp; floor plans</a>${twoBedroomComparison(project) ? `
+  <a href="#two-bedroom-${esc(project.slug)}" class="project-hero-cta ghost">Compare two-bedroom layouts</a>` : ''}
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
 </div>`;
 }
@@ -739,11 +923,17 @@ function factsheetSection(project) {
   const verificationNote = project.status === 'sold-out'
     ? 'Status and core facts are verified as dated above. This project is sold out; any later resale or subsale listing must be checked independently.'
     : isPreLaunch(project)
-      ? 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
+      ? datesConfirmed(project)
+        ? 'The launch dates come from the developer’s announcement. Check the full price list and unit list before booking.'
+        : 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
     : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
   const marketNote = isPreLaunch(project)
-    ? 'No price or sales inventory is shown before a verified developer release.'
-    : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
+    ? datesConfirmed(project)
+      ? `${project.bookingDate ? `Booking starts on ${formatDate(project.bookingDate)}.` : `The preview starts on ${formatDate(project.previewDate)}. No booking date has been announced.`} Announced details are in the launch timeline below.`
+      : 'No price or sales inventory is shown before a verified developer release.'
+    : project.status === 'selling' && eraFor(project)?.unitTypes?.length
+      ? 'Ask for the latest developer price list and confirm the unit number before booking.'
+      : `Dynamic figures are shown only when verified within ${data.dynamicFreshnessDays} days of the ${formatDate(data.inventoryAsOf)} inventory.`;
   return `<section class="project-factsheet reveal" aria-labelledby="verified-facts-${esc(project.slug)}">
   <div class="project-factsheet-inner">
     <div class="project-factsheet-head"><div class="project-factsheet-head-left"><div class="project-eyebrow">Dataset-backed facts</div><h2 id="verified-facts-${esc(project.slug)}" class="project-section-title">${esc(project.name)} at a glance.</h2></div></div>
@@ -752,7 +942,7 @@ function factsheetSection(project) {
         <div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Project</div><div class="project-factsheet-val">${esc(project.name)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Location</div><div class="project-factsheet-val">${esc(project.location)}</div></div>
-${project.factsReview ? `          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer address</div><div class="project-factsheet-val">${esc(project.factsReview.address)}</div></div>\n` : ''}          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer</div><div class="project-factsheet-val">${esc(project.developer)}</div></div>
+${project.factsReview ? `          <div class="project-factsheet-row"><div class="project-factsheet-key">Project address</div><div class="project-factsheet-val">${esc(project.factsReview.address)}</div></div>\n` : ''}          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer</div><div class="project-factsheet-val">${esc(project.developer)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Type</div><div class="project-factsheet-val">${esc(PROPERTY_TYPES[project.propertyType])}</div></div>
         </div>
         <div>
@@ -763,8 +953,8 @@ ${project.factsReview ? `          <div class="project-factsheet-row"><div class
         </div>
       </div>
       <div class="project-market-callout"><strong>${esc(marketCopy(project))}</strong><span>${esc(marketNote)}</span></div>
-      <p class="project-factsheet-cta">Budgeting for ${esc(project.name)}? Work out the <a href="/stamp-duty-calculator/">BSD and ABSD stamp duty</a> on top of your purchase price before you commit.</p>
-      <p class="project-factsheet-note">${esc(verificationNote)}</p>
+      <p class="project-factsheet-cta">Budgeting for ${esc(project.name)}? Work out the <a href="/stamp-duty-calculator/">BSD and ABSD stamp duty</a> on top of your purchase price before you commit.${isPreLaunch(project) ? ' Use your planned loan amount to <a href="/calculator/" data-calculator="repayment" data-entry-point="prelaunch" data-cta-location="launch_budget" data-lead-type="buyer_financing">estimate monthly home loan payments</a> while you wait for prices.' : ''}</p>
+${project.slug === 'river-modern' ? '      <p class="project-factsheet-cta"><strong>Which River Modern layout fits?</strong> Two-bedroom homes range from 538 to 689 sq ft. That 151 sq ft difference can change where you put a dining table or work desk. Match the tour to the exact floor plan, then compare your shortlist with <a href="/condo-prices/d09/#district-projects">resale projects in District 9</a> by total price, layout and move-in date.</p>\n' : ''}      <p class="project-factsheet-note">${esc(verificationNote)}</p>
 ${project.factsReview ? `      <p class="project-factsheet-note">${esc(project.factsReview.locationNote)}</p>\n` : ''}      ${sourceSection(project)}
     </div>
   </div>
@@ -796,11 +986,13 @@ function availabilitySection(project) {
   return `<section class="project-availability reveal" aria-labelledby="availability-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch and unit status · checked ${esc(formatDate(project.availabilityStatus.asOf))}</div>
-    <h2 id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
+    <h2 tabindex="-1" id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
     <div class="project-availability-grid">
 ${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.</p>
+    <p class="project-availability-note">${project.slug === 'chuan-grove'
+      ? `The ${project.unitCount.toLocaleString('en-SG')} homes are the project total. The first release may be smaller. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
+      : 'A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.'}</p>
   </div>
 </section>`;
 }
@@ -825,7 +1017,8 @@ function launchTimelineSection(project) {
     .map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.name)}</a>`)
     .join(' · ');
   const steps = timeline.steps.map((step) => {
-    const when = step.date
+    // HTML time accepts calendar dates, but has no calendar-quarter format.
+    const when = step.date && !/^\d{4}-Q[1-4]$/.test(step.date)
       ? `<time datetime="${esc(step.date)}">${esc(formatTimelineDate(step.date))}</time>`
       : `<span class="project-timeline-tbc">${esc(formatTimelineDate(step.date))}</span>`;
     return `      <li class="project-timeline-step is-${esc(step.status)}">${when}<div><h3>${esc(step.label)}</h3><p>${esc(step.detail)}</p></div></li>`;
@@ -833,7 +1026,7 @@ function launchTimelineSection(project) {
   return `\n<section class="project-availability project-timeline reveal" aria-labelledby="timeline-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch date and timeline · checked ${esc(formatDate(timeline.asOf))}</div>
-    <h2 id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
+    <h2${project.availabilityStatus?.state === 'pre-launch' ? ' tabindex="-1"' : ''} id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
     <ol class="project-timeline-list">
 ${steps}
     </ol>
@@ -860,7 +1053,7 @@ export function takeSection(project) {
   const copy = content[project.slug];
   if (!copy) {
     const statusCopy = project.status !== 'upcoming'
-      ? 'Current developer evidence confirms that sales inventory remains. Exact units and prices can change, so confirm them directly before making a decision.'
+      ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
       : datesConfirmed(project)
         ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
         : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
@@ -885,7 +1078,9 @@ export function takeSection(project) {
     : 'Before choosing, compare three things: the live unit list, the total entry quantum and the most credible active alternatives. I would only shortlist the project when those checks support the buyer’s own timeline and exit plan—not because a launch headline creates urgency.';
   const marketContext = preLaunch
     ? `The current verified launch line is: ${market}. This is a timing statement, not a price or availability claim; final stacks, floors and layouts have not been released.`
-    : `The current verified market line is: ${market} Those figures are a dated snapshot, not a promise of today’s unit availability, and the exact stack, floor and layout still determine whether the price is sensible.`;
+    : project.status === 'selling' && ![project.priceFrom, project.averagePsf, project.soldPercent].some(isFresh)
+      ? `Sales had opened by ${formatDate(project.verifiedAt)}. Ask for a dated price list and check the specific stack, floor and layout. The original home count includes units that may already have sold.`
+      : `The current verified market line is: ${market} Those figures are a dated snapshot, not a promise of today’s unit availability, and the exact stack, floor and layout still determine whether the price is sensible.`;
   return `<section class="project-take reveal" aria-labelledby="joe-take-${esc(project.slug)}" data-approval="approved" data-approved-at="2026-08-02">
   <div class="project-take-inner">
     <div class="project-take-quote" aria-hidden="true">&ldquo;</div>
@@ -916,6 +1111,31 @@ function nearbyPricesHtml(project) {
   return links.length ? `\n    <p class="project-related-prices">Resale prices nearby: ${links.join(' · ')}</p>` : '';
 }
 
+// Buyer questions are separate from the three active alternatives. A sold-out
+// development can illustrate a layout or location without implying availability.
+const comparisonPairs = [
+  ['rivelle-tampines', 'coastal-cabana', 'How do the two eastern EC locations compare?', 'Use the sold-out Rivelle as a location reference. Try the same school or work trip from Tampines Street 95 and Jalan Loyang Besar at your usual departure time. Include the walk and any bus transfer.'],
+  ['vela-bay', 'pinery-residences', 'Would Bayshore Road or Tampines Street 94 suit your weekday routine?', 'Map the trip from each entrance to your usual grocery shop and onward to work. Check the return trip with shopping bags as well.'],
+  ['zyon-grand', 'river-modern', 'Which walk works better for you near the river?', 'Trace the actual crossings from Kim Seng Road and River Valley Green to the places you visit. A straight line on a map can hide a detour to a bridge.'],
+  ['newport-residences', 'w-residences-marina-view', 'How do you compare homes on Anson Road and Marina View?', 'Ask for the same bedroom count and floor band at both. Compare usable living space and monthly maintenance estimates alongside the purchase price.'],
+  ['narra-residences', 'faber-residence', 'Which west-side location fits your commute?', 'Time the first leg from Dairy Farm Walk and Faber Walk separately. Include the wait for a feeder bus if your route depends on one.'],
+  ['amberwood-at-holland', 'hudson-place-residences', 'What if you work around Media Circle?', 'Compare the door-to-door trip from Holland Link with a home on Media Circle. Check evening and weekend transport separately from the morning commute.'],
+  ['dunearn-house', 'lucerne-grand', 'What does the same budget buy at Lakeside Drive and Dunearn Road?', 'Set one total price limit, then check which layouts fit your beds and dining table. A lower price per square foot can still mean a larger total bill.'],
+  ['senja-close-ec', 'woodlands-drive-17-ec', 'Should you shortlist an EC at Senja Close or Woodlands Drive 17?', 'Check the journey to family support from both sites. For each project, ask for the expected key collection window before planning a sale.'],
+  ['chencharu-close', 'sembawang-road-ec', 'Are both District 27 projects the same type of home?', 'Sembawang Road is an executive condominium and Chencharu Central Residences is a private condo. Check your EC eligibility before comparing floor plans.'],
+  ['thomson-reserve', 'tengah-garden-residences', 'How do you compare two large developments?', 'Use the site plans for Bright Hill Drive and Tengah Garden Avenue to trace the route from a specific block to the exit. Treat the sold-out Tengah layout as a reference only.'],
+];
+
+function comparisonHtml(project) {
+  const pair = comparisonPairs.find(([a, b]) => a === project.slug || b === project.slug);
+  if (!pair) return '';
+  const [a, b, question, answer] = pair;
+  const other = data.projects.find(({ slug }) => slug === (project.slug === a ? b : a));
+  if (!other) throw new Error(`Missing comparison for ${project.slug}`);
+  const link = `<a href="${esc(new URL(other.canonicalUrl).pathname)}">${esc(other.name)}</a>`;
+  return `\n    <p class="project-related-prices" data-project-comparison><strong>${esc(question)}</strong> ${esc(answer)} Compare ${esc(project.name)} (${project.unitCount.toLocaleString('en-SG')} homes) with ${link} (${other.unitCount.toLocaleString('en-SG')} homes).</p>`;
+}
+
 function relatedSection(project) {
   const alternatives = alternativesFor(project);
   const comparisons = content[project.slug]?.comparisons;
@@ -924,7 +1144,7 @@ function relatedSection(project) {
     <div class="project-related-head"><div><div class="project-eyebrow">Compare before deciding</div><h2 id="alternatives-${esc(project.slug)}">${esc(comparisons?.heading || 'Three active alternatives.')}</h2>${comparisons ? `<p>${esc(comparisons.intro)}</p>` : ''}</div></div>
     <div class="project-related-grid">
 ${alternatives.map((alternative) => `      <a href="${esc(new URL(alternative.canonicalUrl).pathname)}" class="project-related-card"><div class="project-related-card-body"><div class="project-related-card-meta">${esc(alternative.district)} · ${esc(alternative.region)} · ${esc(STATUSES[alternative.status])}${comparisons ? ` as of ${esc(formatDate(alternative.verifiedAt))}` : ''}</div><div class="project-related-card-title">${esc(alternative.name)}</div>${comparisons ? `<p class="project-related-reason">${esc(comparisons.items.find(({ slug }) => slug === alternative.slug).reason)}</p>` : ''}<div class="project-related-card-cta">Compare</div></div></a>`).join('\n')}
-    </div>${nearbyPricesHtml(project)}
+    </div>${comparisonHtml(project)}${nearbyPricesHtml(project)}
   </div>
 </section>`;
 }
@@ -951,7 +1171,7 @@ function formCard(project) {
     <div class="pf-row"><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Bedroom preference</option><option>1 BR</option><option>2 BR</option><option>3 BR</option><option>4 BR +</option><option>Just exploring</option></select></div>
     <div class="pf-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
     <button type="submit">${button}</button>
-    <p class="pf-micro">CEA R009618D · ERA District Director · No obligation</p>
+    <p class="pf-micro">CEA R009618D · ERA Division Director · No obligation</p>
   </form>
 </div>`;
 }
@@ -959,10 +1179,30 @@ function formCard(project) {
 // Titles are budgeted at 60 characters. The old "| Verified D01 New Launch |" form
 // pushed four project pages past that, and the marketing name of W Residences
 // carries a " - Singapore" suffix that only wastes title width.
-function titleFor(project) {
+//
+// A project without its own seoTitle used to get "<name> New Launch — D17". In the
+// weekly search report of 21 Dec 2026 none of the 11 selling pages with that title
+// earned an impression, while every launch page that did had a title naming what
+// the page answers. The default now follows the page: a selling page leads with its
+// unit table, a sold-out page with its alternatives. Longer forms are tried first
+// and the first that fits the budget wins. No prices or unit counts go in a title.
+const TITLE_BUDGET = 60;
+const TITLE_SUFFIX = ' | PropertySG';
+const DEFAULT_TITLE_FORMS = {
+  selling: ['Unit Types, Sizes & Availability', 'Unit Types & Availability', 'Units & Availability'],
+  'sold-out': ['Sold Out: Active Alternatives', 'Sold Out & Alternatives', 'Sold Out'],
+};
+
+export function titleFor(project) {
   if (project.seoTitle) return project.seoTitle;
   const name = project.name.replace(/\s+[-–—]\s+Singapore$/, '');
-  return `${name} New Launch — ${project.district} | PropertySG`;
+  const forms = DEFAULT_TITLE_FORMS[project.status] ?? [];
+  // When even the shortest form overflows, keep it: it is still shorter than the
+  // "New Launch" form and never calls a sold-out project a new launch. The
+  // title-budget test then flags the page so it gets its own seoTitle.
+  const form = forms.find((candidate) => `${name} ${candidate}${TITLE_SUFFIX}`.length <= TITLE_BUDGET) ?? forms.at(-1);
+  if (form) return `${name} ${form}${TITLE_SUFFIX}`;
+  return `${name} New Launch — ${project.district}${TITLE_SUFFIX}`;
 }
 
 function heroImage(project) {
@@ -1015,6 +1255,7 @@ function head(project) {
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>
 <script type="application/ld+json">${jsonForHtml(breadcrumbJson(project))}</script>
+<script type="application/ld+json">${jsonForHtml(webPageJson(project))}</script>
 ${availabilityFaq ? `<script type="application/ld+json">${jsonForHtml(availabilityFaq)}</script>` : ''}
 ${layoutFaq ? `<script type="application/ld+json">${jsonForHtml(layoutFaq)}</script>` : ''}
 ${searchIntentFaq ? `<script type="application/ld+json">${jsonForHtml(searchIntentFaq)}</script>` : ''}
@@ -1051,7 +1292,7 @@ ${projectFaqSection(project)}
 ${takeSection(project)}
 ${relatedSection(project)}
 ${contactSection(project)}
-<section class="project-disclaimer"><div class="project-disclaimer-inner"><p>Project information is source-backed and verified as dated above, but remains subject to developer and authority confirmation.${content[project.slug] ? ' “Joe’s Take” was approved by Joe Tay on 2 Aug 2026 and is general commentary, not financial or legal advice.' : ''}</p></div></section>
+<section class="project-disclaimer"><div class="project-disclaimer-inner"><p>Project information is source-backed and verified as dated above, but remains subject to developer and authority confirmation.${content[project.slug] ? ` “Joe’s Take” was ${content[project.slug].takeUpdated ? `last updated on ${formatDate(content[project.slug].takeUpdated)}` : 'approved by Joe Tay on 2 Aug 2026'} and is general commentary, not financial or legal advice.` : ''}</p></div></section>
 </main>
 <footer class="nl-footer">\n${siteFooterHtml()}<div class="nl-footer-inner"><p>&copy; 2026 PropertySG · Joe Tay · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · <a href="/privacy-policy.html">Privacy Policy</a></p><p class="creds">CEA Reg. No. R009618D · joe@joetay.com · +65 8188 1488</p></div></footer>
 <script src="/assets/conversion-tracking.js" defer></script>
@@ -1092,6 +1333,7 @@ export function applyDesignPilot(html, project) {
   const message = encodeURIComponent(`Hi Joe, please confirm current availability, prices and floor plans for ${project.name}.`);
   const top = expectedTop(project);
   const checked = project.factsReview?.checkedAt || project.verifiedAt;
+  const comparison = twoBedroomComparison(project);
   const heroHtml = `<section class="project-hero project-pilot-hero"${mainAttrs} aria-labelledby="page-hero-title">
   <div class="project-pilot-heading">
     <p class="project-pilot-eyebrow">New launch · ${esc(PROPERTY_TYPES[project.propertyType])}</p>
@@ -1104,11 +1346,12 @@ export function applyDesignPilot(html, project) {
   </figure>
   <div class="project-pilot-intro">
     <p class="project-pilot-headline">${esc(pilot.headline).replace('. ', '.<br>')}</p>
-    <p class="project-pilot-summary">${esc(pilot.summary)}</p>
+    <p class="project-pilot-summary">${esc(comparison?.sizes || pilot.summary)}</p>
   </div>
   <div class="project-pilot-actions">
     <a class="project-pilot-primary" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta="project-pilot-availability">WhatsApp for availability</a>
-    <a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>
+    <a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>${comparison ? `
+    <a class="project-pilot-facts-link" href="#two-bedroom-${esc(project.slug)}">Compare two-bedroom layouts</a>` : ''}
   </div>
 </section>
 <section class="project-pilot-facts" aria-label="Project key facts">
@@ -1119,7 +1362,7 @@ export function applyDesignPilot(html, project) {
   <div class="project-pilot-brief-inner">
     <p class="project-pilot-eyebrow">Joe’s buyer brief</p>
     <h2 id="buyer-brief-${esc(project.slug)}">Is ${esc(project.name)} right for you?</h2>
-    <p class="project-pilot-byline">Joe Tay · ERA District Director · CEA R009618D</p>
+    <p class="project-pilot-byline">Joe Tay · ERA Division Director · CEA R009618D</p>
     <div class="project-pilot-brief-grid"><div><h3>Who it suits</h3><p>${esc(pilot.fit)}</p></div><div><h3>The trade-off</h3><p>${esc(pilot.tradeoff)}</p></div><div><h3>Before you decide</h3><p>${esc(pilot.beforeDeciding)}</p></div></div>
     <nav class="project-pilot-links" aria-label="Continue exploring ${esc(project.name)}"><a href="#joe-take-${esc(project.slug)}">Read Joe’s full take</a><a href="#alternatives-${esc(project.slug)}">Compare alternatives</a><a href="#projectForm">Use the enquiry form</a></nav>
   </div>
@@ -1139,8 +1382,9 @@ function replaceSection(html, className, replacement = '') {
   return html.replace(pattern, replacement ? `${replacement}\n` : '');
 }
 
-function replaceProjectJsonLd(html, project) {
+function replaceProjectJsonLd(source, project) {
   let replaced = false;
+  const html = source.replace(/<script type="application\/ld\+json">[^<]*"@type":\s*"WebPage"[^<]*<\/script>\n/g, '');
   return html.replace(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
     (script, rawJson) => {
@@ -1149,7 +1393,7 @@ function replaceProjectJsonLd(html, project) {
         const parsed = JSON.parse(rawJson);
         if (parsed['@type'] === 'Residence') {
           replaced = true;
-          return `<script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>`;
+          return `<script type="application/ld+json">${jsonForHtml(webPageJson(project))}</script>\n<script type="application/ld+json">${jsonForHtml(projectJson(project))}</script>`;
         }
       } catch {}
       return script;
@@ -1242,10 +1486,6 @@ export function refreshExistingPage(html, project) {
     .replaceAll('Developer-produced virtual tour materials for Dunearn House are released to registered VIP preview guests. Register below — I\'ll share the walkthrough link, full e-brochure, and unit availability in the same WhatsApp reply.', 'Ask Joe which developer-produced virtual tour materials are currently available for Dunearn House, together with the latest floor plans and unit availability.')
     .replace(/(class="nl-mobile-cta"[\s\S]*?<a class="primary" href="#projectForm">[\s\S]*?<\/svg>)\s*VVIP Preview/, '$1\n    Enquire')
     .replace(/(class="nl-mobile-cta"[\s\S]*?<a class="secondary"[\s\S]*?<\/svg>)\s*E-Brochure/, '$1\n    WhatsApp');
-  if (project.slug === 'dunearn-house') {
-    html = html.replaceAll('D10', 'D11').replaceAll('Freehold', '99-year leasehold').replaceAll('freehold', '99-year leasehold');
-  }
-  if (project.slug === 'narra-residences') html = html.replaceAll('544', '540');
   if (project.slug === 'vela-bay') {
     html = html
       .replace(/<p class="pf-micro">[\s\S]*?<\/p>/, '<p class="pf-micro">Free · No obligation · Typically within 1 hour during 9am–9pm.</p>')

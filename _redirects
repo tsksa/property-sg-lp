@@ -38,6 +38,7 @@
 # BEGIN canonical HTML aliases (generated)
 /about-joe.html /about-joe/ 301!
 /bto-calculator.html /bto-calculator/ 301!
+/buy.html /buy/ 301!
 /calculator.html /calculator/ 301!
 /condo-prices.html /condo-prices/ 301!
 /condo-prices/d01.html /condo-prices/d01/ 301!
@@ -66,6 +67,7 @@
 /condo-prices/d26.html /condo-prices/d26/ 301!
 /condo-prices/d27.html /condo-prices/d27/ 301!
 /condo-prices/d28.html /condo-prices/d28/ 301!
+/faq.html /faq/ 301!
 /glossary.html /glossary/ 301!
 /hdb-prices.html /hdb-prices/ 301!
 /hdb-prices/ang-mo-kio.html /hdb-prices/ang-mo-kio/ 301!
@@ -95,6 +97,11 @@
 /hdb-prices/woodlands.html /hdb-prices/woodlands/ 301!
 /hdb-prices/yishun.html /hdb-prices/yishun/ 301!
 /index / 301!
+/industrial.html /industrial/ 301!
+/industrial/commercial-yield.html /industrial/commercial-yield/ 301!
+/industrial/tradehub-21.html /industrial/tradehub-21/ 301!
+/industrial/transactions-rents.html /industrial/transactions-rents/ 301!
+/industrial/vertex.html /industrial/vertex/ 301!
 /insights.html /insights/ 301!
 /insights/15-month-wait-out-removed-private-owners-hdb /insights/15-month-wait-out-removed-private-owners-hdb.html 301!
 /insights/cheapest-4-room-5-room-hdb-resale-flats /insights/cheapest-4-room-5-room-hdb-resale-flats.html 301!
@@ -105,17 +112,21 @@
 /insights/hdb-loan-eligibility-singapore /insights/hdb-loan-eligibility-singapore.html 301!
 /insights/hdb-loan-vs-bank-loan-singapore /insights/hdb-loan-vs-bank-loan-singapore.html 301!
 /insights/hdb-resale-grants-singapore /insights/hdb-resale-grants-singapore.html 301!
+/insights/hdb-resale-price-changes-by-town-2026 /insights/hdb-resale-price-changes-by-town-2026.html 301!
 /insights/hdb-resale-prices-2q-2026-by-town /insights/hdb-resale-prices-2q-2026-by-town.html 301!
 /insights/hdb-resale-prices-3q-2026-by-town /insights/hdb-resale-prices-3q-2026-by-town.html 301!
 /insights/hdb-valuation-explained /insights/hdb-valuation-explained.html 301!
 /insights/hfe-letter-singapore-guide /insights/hfe-letter-singapore-guide.html 301!
 /insights/how-long-to-sell-hdb-singapore-2026 /insights/how-long-to-sell-hdb-singapore-2026.html 301!
+/insights/how-to-sell-condo-singapore /insights/how-to-sell-condo-singapore.html 301!
 /insights/how-to-sell-hdb-flat-singapore /insights/how-to-sell-hdb-flat-singapore.html 301!
 /insights/msr-vs-tdsr-singapore /insights/msr-vs-tdsr-singapore.html 301!
 /insights/new-condo-launches-2026-2027-calendar /insights/new-condo-launches-2026-2027-calendar.html 301!
 /insights/property-agent-commission-singapore /insights/property-agent-commission-singapore.html 301!
 /insights/q3-2026-ura-private-home-prices /insights/q3-2026-ura-private-home-prices.html 301!
+/insights/renting-out-hdb-condo-singapore /insights/renting-out-hdb-condo-singapore.html 301!
 /insights/sell-hdb-first-or-buy-condo-first /insights/sell-hdb-first-or-buy-condo-first.html 301!
+/insights/seller-stamp-duty-singapore /insights/seller-stamp-duty-singapore.html 301!
 /insights/selling-hdb-after-mop-singapore /insights/selling-hdb-after-mop-singapore.html 301!
 /insights/singapore-mega-launches-2027 /insights/singapore-mega-launches-2027.html 301!
 /insights/singapore-rental-market-2q-2026 /insights/singapore-rental-market-2q-2026.html 301!
@@ -153,8 +164,10 @@
 /new-launches/zyon-grand /new-launches/zyon-grand.html 301!
 /renovation-loan-calculator.html /renovation-loan-calculator/ 301!
 /rent-out.html /rent-out/ 301!
+/rent.html /rent/ 301!
 /sell-hdb/singapore.html /sell-hdb/singapore/ 301!
 /sell.html /sell/ 301!
+/sell/guide.html /sell/guide/ 301!
 /stamp-duty-calculator.html /stamp-duty-calculator/ 301!
 /valuation /valuation.html 301!
 /zh/about-joe.html /zh/about-joe/ 301!

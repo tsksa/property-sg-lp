@@ -12,6 +12,7 @@ import { policySources } from './content/hdb-policy-august-2026.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { injectToc } from './lib/article-toc.mjs';
 import { injectCover, loadCover } from './lib/article-covers.mjs';
+import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'insights');
@@ -31,7 +32,7 @@ function visibleDate(iso) {
 
 const SOURCES = {
   ehgFamily: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/enhanced-cpf-housing-grant',
-  resaleFamily: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/cpf-housing-grant',
+  resaleFamily: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/cpf-housing-grants',
   resaleSingles: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/singles/cpf-housing-grant',
   phgFamily: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/proximity-housing-grant',
   hfe: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter',
@@ -142,6 +143,17 @@ const ARTICLES = [
     readTime: '9 min read',
     lede: 'CPF Ordinary Account savings can cover several housing costs, but the flat lease, valuation, loan type and retirement safeguards determine how much is usable.',
     body: `
+<aside class="key-facts" aria-labelledby="key-facts-title">
+<p class="key-facts-title" id="key-facts-title">Key facts</p>
+<ul>
+  <li>For a resale flat with an HDB loan, CPF OA use is initially limited to the lower of the purchase price and the valuation. Any cash over valuation must be paid in cash.</li>
+  <li>Resale option and exercise fees are paid in cash, and together they cannot exceed $5,000.</li>
+  <li>With an HDB loan, each buyer can keep up to $20,000 in OA; the rest of the available OA savings goes to the purchase before the loan is granted.</li>
+  <li>CPF use is pro-rated if the remaining lease cannot cover the youngest owner to age 95. A flat with 20 years or less left generally cannot be funded with CPF.</li>
+  <li>When you sell, the CPF used, including housing grants, plus accrued interest goes back to your CPF account, subject to the refund rules and the sale proceeds available.</li>
+</ul>
+</aside>
+
 <h2>What CPF OA can pay for</h2>
 <ul>
   <li>Eligible portions of the purchase price and downpayment.</li>
@@ -298,7 +310,10 @@ const EDITORIAL_GUIDES = [
   ['how-long-to-sell-hdb-singapore-2026', 'How long it takes to sell an HDB flat'],
   ['how-to-sell-hdb-flat-singapore', 'How to sell an HDB flat: steps, fees and proceeds'],
   ['property-agent-commission-singapore', 'Property agent commission in Singapore'],
-  ['selling-hdb-after-mop-singapore', 'Selling an HDB flat after MOP'],
+  ['selling-hdb-after-mop-singapore', 'Selling an HDB flat after MOP'],  ['seller-stamp-duty-singapore', 'Seller’s Stamp Duty in Singapore'],
+  ['hdb-resale-price-changes-by-town-2026', 'HDB price changes by town in 2026'],
+  ['how-to-sell-condo-singapore', 'How to sell a condo in Singapore'],
+  ['renting-out-hdb-condo-singapore', 'Renting out an HDB flat or condo'],
 ];
 
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -386,17 +401,17 @@ ${siteHeaderHtml({ pagePath: `/insights/${article.slug}.html` })}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">${esc(article.headline)}</span></div>
 <header class="article-header"><div class="article-meta-top"><span class="cat">${esc(article.category)}</span><span class="dot" aria-hidden="true">·</span><span>${article.readTime}</span><span class="dot" aria-hidden="true">·</span><time datetime="${article.modified || published}">${article.modified ? `Updated ${visibleDate(article.modified)}` : visibleDate(published)}</time></div>
 <h1 id="article-title">${esc(article.headline)}</h1><p class="article-lede">${esc(article.lede)}</p>
-<div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · District Director, ERA Realty Network · CEA R009618D</div></div></header>
+<div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
 ${article.body}
 ${relatedGuides(article.slug)}
 <h2>Frequently asked questions</h2>
 ${faqHtml}
 <div class="callout"><strong>Important</strong><p>This guide is general education, not a grant decision or personal financial advice. HDB and CPF Board apply the prevailing rules to the household and property details in the HFE and purchase applications.</p></div>
-</section></article></main>
+${guideEndCtaHtml(article.slug) ? `${guideEndCtaHtml(article.slug)}\n` : ''}</section></article></main>
 <footer class="blog-footer">
 ${siteFooterHtml()}
-<div class="blog-footer-inner"><p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p><p class="creds">Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p></div>
+<div class="blog-footer-inner"><p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p><p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p></div>
 </footer>
 <script src="/assets/conversion-tracking.js" defer></script>
 ${consentBannerHtml()}

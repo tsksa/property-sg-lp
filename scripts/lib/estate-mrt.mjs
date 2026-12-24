@@ -1,0 +1,101 @@
+// The refresh joins the same twelve months of HDB sales used on each town page
+// to a dated map. Only scripts/build-hdb-mrt-blocks.py needs coordinates.
+import { monthLabel, quantile } from './value-card.mjs';
+import { MIN_TYPE_SALES, remainingYears } from './estate-sections.mjs';
+
+const comparisonTypes = new Map([
+  ['Sembawang', '4-room'], ['Jurong West', '5-room'],
+  ['Queenstown', '4-room'], ['Woodlands', '4-room'],
+]);
+const median = values => quantile(values, 0.5);
+const money = price => '$' + Math.round(price).toLocaleString('en-SG');
+const blockKey = (street, number) => `${street}|${number}`;
+
+export function mrtComparison(town, types, groups) {
+  const id = comparisonTypes.get(town);
+  if (!id) return null;
+  const type = types.find(t => t.id === id);
+  if (!type) return null;
+  const index = new Map();
+  for (const group of groups) {
+    if (group.town !== town) continue;
+    for (const block of group.blocks) {
+      const key = blockKey(group.street, block);
+      if (index.has(key)) throw new Error(`Two MRT assignments for ${town} ${key}`);
+      index.set(key, group.station);
+    }
+  }
+
+  const stations = new Map();
+  for (const sale of type.tx) {
+    const key = blockKey(sale.street_name, sale.block);
+    const station = index.get(key);
+    const price = Number(sale.resale_price);
+    if (!station || !Number.isFinite(price) || price <= 0) continue;
+    if (!stations.has(station)) stations.set(station, { blocks: new Set(), sales: [] });
+    stations.get(station).blocks.add(key);
+    stations.get(station).sales.push(sale);
+  }
+  const rows = [];
+  for (const [station, { blocks, sales }] of stations) {
+    if (sales.length < MIN_TYPE_SALES || blocks.size < 3) continue;
+    const years = sales.map(remainingYears);
+    const areas = sales.map(r => Number(r.floor_area_sqm));
+    rows.push({
+      station, n: sales.length,
+      price: median(sales.map(r => Number(r.resale_price))),
+      lease: years.every(y => y !== null && y >= 0) ? median(years) : null,
+      area: areas.every(a => Number.isFinite(a) && a > 0) ? median(areas) : null,
+    });
+  }
+  if (rows.length < 2) return null;
+  rows.sort((a, b) => a.price - b.price || a.station.localeCompare(b.station));
+  const slug = town.toLowerCase().replaceAll(' ', '-');
+  return { town, id, slug, anchor: 'mrt-' + slug, rows };
+}
+
+export function mrtNote(comparison, latestFullMonth) {
+  if (!comparison) return '';
+  const { town, id, anchor, rows } = comparison;
+  const link = `/hdb-prices/#${anchor}`;
+  const find = name => rows.find(r => r.station === name);
+  const a = find('Sembawang'), b = find('Canberra');
+  if (town === 'Sembawang' && a && b) {
+    const size = a.area && a.area === b.area ? ` Both groups had a median floor area of ${a.area} sqm.` : '';
+    const leases = a.lease != null && b.lease != null
+      ? ` The median remaining lease was ${a.lease} years near Sembawang and ${b.lease} near Canberra.` : '';
+    return `
+  <h3 id="sembawang-mrt">How much is a 4-room resale flat near Sembawang MRT?</h3>
+  <p>In the 12 months to ${monthLabel(latestFullMonth)}, ${a.n} four-room flats within 500 m of a Sembawang MRT exit sold for a median <strong>${money(a.price)}</strong>. Near Canberra MRT, the median was <strong>${money(b.price)}</strong> across ${b.n} sales.${size}${leases}</p>
+  <p>We measured straight-line distances from the block to an exit. Walk the route from the flat before making an offer. <a href="${link}">Compare stations and see how we matched HDB, SLA and LTA data</a>.</p>`;
+  }
+  const pioneer = find('Pioneer'), boonLay = find('Boon Lay');
+  if (town === 'Jurong West' && pioneer && boonLay) {
+    return `
+  <p><strong>What did 5-room flats near Pioneer and Boon Lay MRT sell for?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, the median was ${money(pioneer.price)} near Pioneer (${pioneer.n} sales) and ${money(boonLay.price)} near Boon Lay (${boonLay.n} sales). We used 500 m in a straight line from an exit. <a href="${link}">Compare remaining leases and check the HDB, SLA and LTA data</a>.</p>`;
+  }
+  return `
+  <p><a href="${link}">Compare ${id} resale prices and leases near MRT stations in ${town}</a>.</p>`;
+}
+
+export function mrtTables({ comparisons, latestFullMonth, accessed, DATASET, esc }) {
+  if (!comparisons.length) return '';
+  const tables = comparisons.map(({ town, id, slug, anchor, rows }) => `
+    <h3 id="${anchor}">${esc(town)} · ${id} flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to ${monthLabel(latestFullMonth)}</p>
+    <div class="tbl"><table class="mini" aria-labelledby="${anchor}">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+${rows.map(r => `        <tr><td class="l">${esc(r.station)}</td><td>${money(r.price)}</td><td>${r.n}</td><td>${r.lease == null ? '–' : r.lease + ' yrs'}</td></tr>`).join('\n')}
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/${slug}/#${id}">See ${id} sales across ${esc(town)}</a> · <a href="#mrt-method">How we measured distance</a></p>`);
+  return `  <section id="near-mrt">
+    <h2>How much did HDB flats near MRT stations sell for?</h2>
+    <p>Compare the median resale price and remaining lease for flats within 500 m of an MRT exit in a straight line. The walk can be longer. Flat size, age and storey can also affect the price.</p>
+    <p>${comparisons.map(c => `<a href="#${c.anchor}">${esc(c.town)}</a>`).join(' · ')}</p>${tables.join('')}
+    <h3 id="mrt-method">How we matched flats to stations</h3>
+    <p>We matched <a href="https://data.gov.sg/datasets/${DATASET}/view">registered HDB sales</a> by town, street and block. We counted a block only when all its address points shared a postcode and had their nearest exit at the same MRT station within 500 m. We show stations with at least ${MIN_TYPE_SALES} sales across three or more blocks for the selected flat type. Lease left is the median number of whole years remaining at registration.</p>
+    <p class="src">Location data accessed ${esc(accessed)} from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+  </section>`;
+}

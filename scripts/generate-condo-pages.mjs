@@ -10,6 +10,7 @@
 // window/anchoring rules (scripts/lib/estate-windows.mjs), same visible-FAQ
 // contract — so the two clusters stay maintainable as one pattern.
 
+import { projectComparison } from './lib/local-comparisons.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { siteFooterHtml } from './lib/site-footer.mjs';
@@ -25,6 +26,7 @@ import {
 } from './lib/condo-stats.mjs';
 import { hdbTownsForDistrict } from './lib/district-town-map.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, VALUE_CARD_CSS } from './lib/value-card.mjs';
+import { condoSellerBlockHtml, SELLER_BLOCK_CSS } from './lib/estate-lead-capture.mjs';
 
 const OUT = 'condo-prices';
 const SITE = 'https://joetay.com';
@@ -188,7 +190,7 @@ h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);lett
 .faq-item{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
 .faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
-.faq-item p{margin-top:8px;color:#444}
+.faq-item p{margin-top:8px;color:#444}${breadcrumbName ? SELLER_BLOCK_CSS : ''}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
 th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
 td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
@@ -231,7 +233,7 @@ ${siteHeaderHtml({ pagePath })}
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>${h1}</h1>
   <p class="lede">${lede}</p>
-  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: URA private residential caveats (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated.</p>
+  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
     <h2>Thinking of selling — or hunting in this district?</h2>
@@ -244,7 +246,7 @@ ${body}
   </div>
 </main>
 <footer>\n${siteFooterHtml()}
-  <p>Based on caveat data from the <a href="https://eservice.ura.gov.sg/maps/api/" target="_blank" rel="noopener">URA Data Service</a> (PMI_Resi_Transaction), © Urban Redevelopment Authority. Medians are indicative, not a valuation. PropertySG · Joe Tay, District Director, ERA · CEA R009618D.</p>
+  <p>Based on caveat data from the <a href="https://eservice.ura.gov.sg/maps/api/" target="_blank" rel="noopener">URA Data Service</a> (PMI_Resi_Transaction), © Urban Redevelopment Authority. Medians are indicative, not a valuation. PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D.</p>
 </footer>
 </body>
 </html>
@@ -313,7 +315,7 @@ for (const [d, cur] of live) {
   });
 
   const projectSection = projectList.length ? `
-  <h2>District ${dn} condo prices by project</h2>
+  <h2 id="district-projects">District ${dn} condo prices by project</h2>${projectComparison(dn, monthLabel(generatedAt), projectList)}
   <p class="src" style="margin-bottom:12px">Projects with at least ${minSales} resale caveats in the 12 months to ${generatedAt}, most sales first. Project and street names as URA records them.</p>
   ${projectTable(projectList.slice(0, PROJECT_TABLE_TOP))}${projectList.length > PROJECT_TABLE_TOP ? `
   <details class="more"><summary>Show ${projectList.length - PROJECT_TABLE_TOP} more projects</summary>
@@ -359,6 +361,7 @@ ${towns.map((t) => `    <a href="/hdb-prices/${t.slug}/">${esc(t.name)} HDB resa
     series,
     mixNote: 'Weighted to the year’s mix of unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.',
   })}
+${condoSellerBlockHtml({ dn, area: areaName.split(',')[0], hasProjects: projectList.length > 0 })}
   <h2>Median price by size (last 12 months)</h2>
   <div class="tbl"><table>
     <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>

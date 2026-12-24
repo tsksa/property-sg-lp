@@ -20,17 +20,12 @@ test('calculator targets HDB loan calculator search intent', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
-  // 19 Oct 2026 report: the generic query "loan calculator" sat at position 11
-  // (211 impressions), with "home loan calculator singapore" at 40. The page
-  // already handles bank loans, so the title and H1 now say so (JOE-345).
-  // 30 Oct 2026 (JOE-470): still 0 clicks at position 10.6. A title that opens
-  // with "HDB" tells most "loan calculator" searchers the page is not for them,
-  // so it now leads with "Home Loan Calculator Singapore", which also contains
-  // the exact phrase "loan calculator singapore", and keeps HDB in view.
-  assert.equal(title, 'Home Loan Calculator Singapore: HDB &amp; Bank | PropertySG');
+  assert.equal(title, 'Home Loan Calculator Singapore – Repayments | PropertySG');
   assert.ok(title.replaceAll('&amp;', '&').length <= 60, `title is ${title.length} characters`);
   assert.ok(description.length <= 155, `description is ${description.length} characters`);
-  assert.match(description, /home loan calculator/i);
+  assert.match(description, /free online home loan calculator/i);
+  assert.doesNotMatch(description, /commercial|personal loan/i);
+  assert.match(html, /For home loans only/);
   assert.match(description, /\bHDB\b/);
   assert.match(description, /monthly repayment/i);
   assert.match(html, /<h1[^>]*>Home loan calculator for HDB and bank loans<\/h1>/);
@@ -55,7 +50,7 @@ test('visible HDB FAQs exactly mirror FAQ structured data', () => {
   const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
 
   assert.ok(faq, 'missing FAQPage structured data');
-  assert.equal(faq.mainEntity.length, 14);
+  assert.equal(faq.mainEntity.length, 16);
   for (const entry of faq.mainEntity) {
     assert.ok(visible.includes(entry.name), `FAQ question is not visible: ${entry.name}`);
     assert.ok(visible.includes(entry.acceptedAnswer.text), `FAQ answer is not visible: ${entry.name}`);
@@ -76,12 +71,9 @@ test('calculator hands BTO and renovation queries to their own calculators', () 
   assert.ok(questions.includes('Can I use this calculator for a new or resale flat?'));
   assert.match(html, /<a href="\/renovation-loan-calculator\/">renovation loan calculator<\/a> instead\.<\/p>/);
   assert.match(html, /use the <a href="\/bto-calculator\/">BTO calculator<\/a> instead\.<\/p>/);
-  // The other calculators sit in a visible chip row in the hero, not behind a
-  // disclosure, so the hand-off is one click from the top of the page.
-  const hero = html.match(/<section class="calc-hero"[\s\S]*?<\/section>/)[0];
-  const chips = hero.match(/<p class="calc-tools">[\s\S]*?<\/p>/)?.[0];
-  assert.ok(chips, 'missing the other-calculators chip row');
-  assert.ok(hero.indexOf(chips) < (hero.indexOf('<details') === -1 ? Infinity : hero.indexOf('<details')), 'chip row must sit outside the disclosure');
+  const chips = html.match(/<p class="calc-tools">[\s\S]*?<\/p>/)?.[0];
+  assert.ok(chips && html.indexOf(chips) > html.indexOf('id="affordabilityResults"'));
+  assert.ok(chips.includes('href="/sell/guide/"'));
   for (const href of ['/bto-calculator/', '/renovation-loan-calculator/', '/stamp-duty-calculator/']) {
     assert.ok(chips.includes(`href="${href}"`), `chip row is missing ${href}`);
   }
@@ -98,6 +90,11 @@ test('calculator explains the instalment formula it actually uses', async () => 
   const { repaymentEstimate } = await import('../assets/decision-calculations.mjs');
   const { paymentCents } = repaymentEstimate({ principal: 300000, annualRatePercent: 2.6, years: 25 });
   const shown = `$${(paymentCents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 })}`;
+  const rounded = 'S$' + Math.round(paymentCents / 100).toLocaleString('en-SG');
+  for (const fragment of [html.match(/<meta name="description" content="([^"]+)"/)[1], html.split('<section class="calc-hero"')[1].split('</section>')[0]]) {
+    assert.ok(fragment.includes('S$300,000') && fragment.includes('2.6%') && fragment.includes('25 years'));
+    assert.ok(fragment.includes(`about ${rounded} a month`));
+  }
   assert.ok(html.includes(`a $300,000 loan works out to ${shown} a month`), `worked example should show ${shown}`);
 });
 
@@ -110,10 +107,12 @@ test('calculator body links the HDB loan vs bank loan comparison with descriptiv
 test('calculator cites current primary HDB guidance and its review date', () => {
   const html = read('calculator/index.html');
 
-  assert.match(html, /Sources checked 30 October 2026/);
+  assert.match(html, /Sources checked 23 December 2026/);
+  assert.match(html, /https:\/\/isomer-user-content\.by\.gov\.sg\/103\/89fb7353-9b58-41f1-a52d-1d8805774c0c\/MND-NDR-one-pager_final\.pdf/);
+  assert.doesNotMatch(html, /mnd\.gov\.sg\/docs\/default-source\/mnd-documents\/ndr2024/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate/);
   assert.match(html, /https:\/\/www\.hdb\.gov\.sg\/buying-a-flat\/flat-grant-and-loan-eligibility\/housing-loan\/housing-loan-from-hdb/);
-  assert.match(html, /current HDB concessionary interest rate is 2\.6% per year for 1 October to 31 December 2026/);
+  assert.match(html, /HDB concessionary interest rate is 2\.6% per year for both 1 October to 31 December 2026 and 1 January to 31 March 2027/);
   assert.match(html, /published maximum loan-to-value limit is 75%/);
   assert.match(html, /not a loan offer/);
   assert.match(html, /Is this calculator the same as an HFE letter\?/i);
@@ -146,7 +145,7 @@ test('glossary stamp duty entries link the stamp duty calculator by name', () =>
 
 test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => {
   const html = read('calculator/index.html');
-  const decoded = 'Home Loan Calculator Singapore: HDB & Bank | PropertySG';
+  const decoded = 'Home Loan Calculator Singapore – Repayments | PropertySG';
   for (const pattern of [
     /<meta property="og:title" content="([^"]+)">/,
     /<meta name="twitter:title" content="([^"]+)">/,
@@ -157,7 +156,7 @@ test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => 
     .map((match) => JSON.parse(match[1]));
   const page = schemas.find((schema) => schema['@type'] === 'WebPage');
   assert.equal(page.name, decoded);
-  assert.equal(page.dateModified, '2026-10-30');
+  assert.equal(page.dateModified, '2026-12-23');
   assert.equal(page.breadcrumb.itemListElement[1].name, 'Home Loan Calculator');
   assert.doesNotMatch(html, /\| Joe Tay"/);
 });
@@ -216,8 +215,8 @@ test('worked example affordability results match the affordability script (JOE-4
 test('rules box cites MAS, CPF and HDB primary sources and no unsourced bank rate (JOE-470)', () => {
   const html = read('calculator/index.html');
   assert.match(html, /id="loan-rules"/);
-  assert.match(html, /href="#loan-rules">Rules checked 30 October 2026<\/a>/);
-  assert.match(html, /Rules this calculator uses, checked 30 October 2026/);
+  assert.match(html, /href="#loan-rules">Rules checked 23 December 2026<\/a>/);
+  assert.match(html, /Rules this calculator uses, checked 23 December 2026/);
   for (const url of [
     'https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits',
     'https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules',
@@ -250,4 +249,44 @@ test('guide-end CTA offers HDB financing help with tracked, figure-free WhatsApp
   assert.doesNotMatch(decodeURIComponent(link[1].split('?text=')[1]), /[\d$]/);
   assert.match(cta, /href="\/insights\/hfe-letter-singapore-guide\.html"/);
   assert.ok(guide.includes(cta), 'CTA should sit inside the calculator guide');
+});
+
+test('mortgage quote comparison states the fixed-rate assumption and links from the guide', () => {
+  const html = read('calculator/index.html');
+  assert.match(html, /How do I compare two mortgage quotes\?/);
+  assert.match(html, /Each estimate assumes a constant rate for the full term/);
+  assert.match(html, /id="comparisonRate"[^>]*min="0" max="100" step="0\.0001"/);
+  assert.match(html, /id="repaymentRate"[^>]*min="0" max="100" step="0\.0001"/);
+  assert.match(read('insights/hdb-loan-vs-bank-loan-singapore.html'), /href="\/calculator\/#repaymentPanel"[^>]*>Compare two home loan rates/);
+});
+
+test('fixed-period example is available without scripts and reconciles with the loan calculator', async () => {
+  const { repaymentEstimate, rateChangeEstimate } = await import('../assets/decision-calculations.mjs');
+  const html = read('calculator/index.html');
+  const loan = { principal: 300000, years: 25, annualRatePercent: 2 };
+  const first = repaymentEstimate(loan);
+  const second = rateChangeEstimate({ ...loan, afterYears: 2, nextRatePercent: 3.5 });
+  const example = html.split('id="home-loan-rate-change"')[1].split('<h3>')[0];
+  assert.ok(html.includes('href="#home-loan-rate-change"'));
+  assert.match(html, /<select id="changeAfterYears" aria-describedby="rateChangeHelp">/);
+  assert.match(example, /These rates are hypothetical/);
+  assert.match(example, /remaining 23 years/);
+  for (const cents of [first.paymentCents, second.balanceCents, second.paymentCents, second.changeCents]) {
+    assert.ok(example.includes('S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 })));
+  }
+});
+
+test('home loan term example agrees with the repayment engine and points to both next steps', async () => {
+  const {repaymentEstimate} = await import('../assets/decision-calculations.mjs');
+  const html = read('calculator/index.html');
+  const monthly = years => repaymentEstimate({principal: 300000, annualRatePercent: 2.6, years}).paymentCents / 100;
+  for (const years of [20, 25]) {
+    assert.ok(html.includes('S$' + Math.round(monthly(years)).toLocaleString('en-SG') + ' over ' + years + ' years'));
+  }
+  assert.ok(html.includes('S$' + Math.round(monthly(20) - monthly(25)) + ' more each month'));
+  assert.match(html, /href="\/buy\/#hdb-steps"/);
+  assert.match(html, /\.repayment-guides a\{[^}]*min-height:44px/);
+  assert.match(html, /<nav class="decision-help repayment-guides"[^>]*>[\s\S]*?data-cta-location="repayment_buy"/);
+  assert.match(read('buy/index.html'), /id="hdb-steps"/);
+  assert.match(read('insights/hdb-valuation-explained.html'), /href="\/calculator\/#resaleCashPanel" data-calculator="resale_cash_readiness"/);
 });

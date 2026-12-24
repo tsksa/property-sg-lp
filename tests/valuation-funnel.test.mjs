@@ -156,3 +156,34 @@ test('enquiry forms require an explicit successful JSON response before confirmi
     }
   }
 });
+
+test('the MOP price check opens the HDB form or a separate seller conversation', () => {
+  const guide = fs.readFileSync(path.join(ROOT, 'insights/selling-hdb-after-mop-singapore.html'), 'utf8');
+  const pricing = guide.split('<h2 id="step-3-')[1].split('<h2 id="step-4-')[0];
+  assert.ok(pricing.includes('href="/valuation.html?propType=HDB" data-cta-location="mop_price_check"'));
+  assert.match(pricing, /https:\/\/wa.me\/6581881488\?text=[^"]+MOP[^"]+"[^>]+data-cta-location="mop_move_plan" data-lead-type="seller"/);
+});
+
+test('industrial details appear on review and only travel with an industrial request', () => {
+  const review = html.match(/function updateReview\(\)\{([\s\S]*?)\n\}/)[1];
+  const build = html.slice(html.indexOf('const propType = f.propType.value;'), html.indexOf("const btn = document.getElementById('submitBtn')"));
+  const field = value => ({value});
+  const form = {propType:field('Industrial'), postalCode:field('012345'), unitNumber:field(''),
+    fullName:field('Test'), mobile:field('81234567'), email:field('')};
+  const outputs = {};
+  const ctx = {form, f:form, detectedAddress:'', window:{}, PAGE_LOADED_AT:0, location:{pathname:'/valuation.html'},
+    industrialBuilding:field('Tradehub 21'), industrialGoal:field('Sale price'), industrialSize:field('4000'),
+    document:{getElementById:id=>(outputs[id] ||= {})}};
+  const submit = () => vm.runInNewContext('(()=>{'+review+'})(); (()=>{'+build+';return data})()',ctx);
+  const data = submit();
+  assert.equal(outputs.reviewProperty.textContent, 'Tradehub 21 · Sale price · 4000 sq ft');
+  assert.equal(data.industrial_building,'Tradehub 21');
+  assert.equal(data.intent,'Sale price');
+  assert.equal(data.floor_area_sqft,4000);
+  ctx.industrialSize.value = '';
+  assert.ok(!('floor_area_sqft' in submit()));
+  form.propType.value = 'Commercial';
+  const changed = submit();
+  assert.equal(outputs.reviewProperty.textContent, 'Commercial');
+  for (const key of ['industrial_building','intent','floor_area_sqft']) assert.ok(!(key in changed));
+});

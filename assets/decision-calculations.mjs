@@ -47,6 +47,26 @@ export function repaymentEstimate({ principal, annualRatePercent, years }) {
   return { principalCents, paymentCents, finalPaymentCents, interestCents, totalPaidCents, schedule };
 }
 
+// A single rate change at a year boundary, keeping the original payoff date.
+// Use the rounded balance already shown in the annual repayment schedule.
+export function rateChangeEstimate({ principal, annualRatePercent, years, afterYears, nextRatePercent }) {
+  const first = repaymentEstimate({ principal, annualRatePercent, years });
+  if (!Number.isInteger(afterYears) || afterYears < 1 || afterYears >= years) {
+    throw new RangeError('Choose a whole year before the end of the loan.');
+  }
+  const balanceCents = first.schedule[afterYears - 1].balanceCents;
+  const remainingYears = years - afterYears;
+  const next = repaymentEstimate({ principal: balanceCents / 100, years: remainingYears, annualRatePercent: nextRatePercent });
+  const initialInterest = first.schedule.slice(0, afterYears).reduce((sum, row) => sum + row.interestCents, 0);
+  return {
+    balanceCents,
+    remainingYears,
+    paymentCents: next.paymentCents,
+    changeCents: next.paymentCents - first.paymentCents,
+    totalInterestCents: initialInterest + next.interestCents,
+  };
+}
+
 export function commissionEstimate({ salePrice, ratePercent, gstTreatment, extras }) {
   amount(salePrice, 'Sale price', 100000000);
   amount(ratePercent, 'Commission rate', 100);

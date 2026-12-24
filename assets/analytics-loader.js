@@ -86,7 +86,11 @@
     if(!googleConfigured){
       googleConfigured = true;
       window.gtag('js', new Date());
-      window.gtag('config', googleTagId, {send_page_view:true});
+      window.gtag('config', googleTagId, {
+        send_page_view:true,
+        page_location: window.location?.href?.split(/[?#]/)[0],
+        page_referrer: (document.referrer || '').split(/[?#]/)[0]
+      });
     }
     if(loadMeta && !metaConfigured){
       metaConfigured = true;
@@ -122,6 +126,17 @@
     if(changed) updateVendorConsent(value === 'accepted');
     if(value === 'accepted') loadVendors();
   };
+
+  // Never send blocked URIs, source files, policy text or script samples.
+  var reportedDirectives = new Set();
+  document.addEventListener('securitypolicyviolation', function(event){
+    if (!consentAccepted() || !/^(report|enforce)$/.test(event.disposition)) return;
+    if (!/^(script-src(-elem|-attr)?|style-src(-elem|-attr)?|connect-src|frame-src|img-src|font-src|media-src|object-src|base-uri|frame-ancestors|form-action)$/.test(event.effectiveDirective)) return;
+    var key = event.disposition + '/' + event.effectiveDirective;
+    if (reportedDirectives.has(key)) return;
+    reportedDirectives.add(key);
+    window.gtag('event', 'csp_violation', {directive:event.effectiveDirective, disposition:event.disposition});
+  });
 
   // Another open page can withdraw consent while this page is still active.
   window.addEventListener('storage', function(event){

@@ -150,6 +150,18 @@
     try { parsed = JSON.parse(body); } catch (e) { return originalFetch(input, init); }
     if (!parsed || typeof parsed !== 'object') return originalFetch(input, init);
 
+    // All the site's form handlers pass here, including legacy ad landers.
+    // A missing tracker or unavailable storage must never block an enquiry.
+    if (parsed.lead_type !== 'newsletter_signup' && typeof window.jtGetEnquiryContext === 'function') {
+      try {
+        var target = new URL(url, location.href);
+        if (target.origin === location.origin &&
+            ['/api/submit-lead', '/.netlify/functions/submit-lead'].includes(target.pathname)) {
+          Object.assign(parsed, window.jtGetEnquiryContext());
+        }
+      } catch (_) { /* optional attribution */ }
+    }
+
     var action = parsed.lead_type ? String(parsed.lead_type).replace(/[^a-zA-Z0-9_]/g, '_') : 'lead_submit';
 
     return window.getRecaptchaToken(action).then(function (token) {

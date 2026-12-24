@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+// Generates the two short service pages from audit item G5, for the audiences
+// that had no page of their own:
+//
+//   buy/index.html    resale buyers (HDB and private)
+//   rent/index.html   tenants
+//
+// Same template as the seller's guide hub (generate-seller-cluster.mjs), whose
+// head, byline and footer helpers are reused. Every rule and figure is one the
+// official page in SOURCES states, read on the review date below; the renting
+// rules are the ones the landlord guide checked on 15 Nov 2026. Nothing here
+// states a fee, a track record or a testimonial: commission is described the
+// way the commission guide already describes it (no fixed rate, agreed in
+// writing).
+//
+//   node scripts/generate-buy-rent-pages.mjs          # write
+//   node scripts/generate-buy-rent-pages.mjs --check  # fail if any page is stale
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { consentBannerHtml } from './lib/consent-banner.mjs';
+import { siteHeaderHtml } from './lib/site-header.mjs';
+import { AUTHOR, BYLINE, FOOTER, PUBLISHER, esc, headHtml, whatsapp } from './generate-seller-cluster.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const checkOnly = process.argv.includes('--check');
+export const reviewed = '16 Nov 2026';
+
+export const SOURCES = {
+  ceaBuying: 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/',
+  hdbHfe: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter',
+  hdbOtp: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase',
+  hdbRfv: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value',
+  hdbApplication: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process',
+  hdbApproval: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application',
+  hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
+  cpfLease: 'https://www.cpf.gov.sg/service/article/how-much-cpf-savings-can-i-use-to-buy-a-property-if-its-lease-does-not-cover-the-youngest-buyer-to-age-95',
+  cpfUsage: 'https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage',
+  hdbCompletion: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-completion',
+  irasWhenToPay: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty',
+  irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
+  hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
+  hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
+  hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility-for-renting-a-flat-or-a-bedroom-from-open-market',
+  hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
+  uraRenting: 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property',
+};
+
+const src = (key, text) => `<a href="${SOURCES[key]}" target="_blank" rel="noopener">${text}</a>`;
+
+const DISCLAIMER = 'This page is general information, not legal, tax or financial advice. HDB, URA, IRAS and CPF Board apply the prevailing rules to the facts of your own case; check the official page or ask a lawyer before you commit.';
+
+const PAGE_CSS = `
+.article-body ul.sg-links{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:12px}
+.article-body ul.sg-links li{margin:0;padding:16px 18px;border:1px solid rgba(11,30,63,.14);border-radius:12px;background:#fff}
+.article-body ul.sg-links a{display:inline-block;font-weight:700;margin-bottom:4px}
+.article-body ul.sg-links span{display:block;font-size:.93rem;line-height:1.5;color:#4a5872}
+@media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
+.article-body h2[id]{scroll-margin-top:84px}
+html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}`;
+
+export const PAGES = [
+  {
+    path: 'buy/index.html',
+    pagePath: '/buy/',
+    url: 'https://joetay.com/buy/',
+    modified: '2026-12-24',
+    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
+    crumb: 'Buying a home',
+    title: 'Buy a Resale HDB Flat or Condo with Joe Tay | PropertySG',
+    headline: 'Buying a resale HDB flat or condo, with an agent on your side',
+    description: 'Buying a resale HDB flat or condo in Singapore? Compare asking prices and cash gaps with Joe Tay. Check your HDB option expiry date and maximum exercise fee.',
+    lede: 'The agent who shows you a listed home normally works for the seller. If you want someone working for you, Joe can act as your buyer’s agent, from setting the budget to completion.',
+    serviceType: 'Buyer’s agent for resale HDB flats and private homes',
+    leadType: 'buyer',
+    ctaLocation: 'buy_page',
+    extraCss: `
+.otp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-top:1rem}
+.otp-fields label{display:block;font-weight:600}
+.otp-fields input{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px;font:inherit;font-size:1rem;color:inherit;background:transparent}
+.otp-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+.otp-fields output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
+    whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
+    body: `
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check when to request the valuation</a> and <a href="#hdb-option-calculator">calculate your option deadline and maximum exercise fee</a>.</p></div>
+
+<h2 id="representation">Who works for you when you buy</h2>
+<p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: ${src('ceaBuying', 'CEA, buying or selling with a property agent')}.</p>
+<p>If you appoint Joe, the scope and the fee go into CEA’s prescribed estate agency agreement for the purchase of residential property, signed before viewings start. CEA says there are no fixed commission rates. The <a href="/insights/property-agent-commission-singapore.html">commission guide</a> sets out what to agree.</p>
+
+<h2 id="what-joe-does">What Joe does for a buyer</h2>
+<ul>
+  <li><strong>Budget first.</strong> Works out the loan, CPF and cash the purchase needs from your HFE letter or bank in-principle approval, including any extra cash needed if HDB values the flat below the price.</li>
+  <li><strong>Shortlist.</strong> Searches the towns or projects you name and checks each home against registered sales of the same flat type, storey band and remaining lease.</li>
+  <li><strong>Price.</strong> Recommends an offer from those sales, and for an HDB flat, how likely the price is to sit above HDB’s valuation.</li>
+  <li><strong>Negotiate.</strong> Deals with the seller’s agent on price, the option terms, the completion date and any items left in the home.</li>
+  <li><strong>Paperwork.</strong> Takes you through the Option to Purchase, HDB’s Request for Value, the resale application or your lawyer’s conveyancing, stamp duty and completion.</li>
+</ul>
+
+<h2 id="hdb-steps">Buying an HDB resale flat, in order</h2>
+<ol>
+  <li><strong>Get an HDB Flat Eligibility (HFE) letter.</strong> You need a valid ${src('hdbHfe', 'HFE letter')} before the seller grants you an option and when you submit the resale application. It is valid for 9 months from issue. Allow a month after you submit all documents, or longer around sales exercises.</li>
+  <li><strong>Set the budget.</strong> Add up the loan, CPF and grants your HFE letter shows, and keep cash for the option fees and any amount above valuation.</li>
+  <li><strong>Price flats from registered sales.</strong> Compare the same flat type nearby, giving most weight to recent sales on a similar storey and lease.</li>
+  <li><strong>Take the option.</strong> When the seller grants ${src('hdbOtp', 'HDB’s Option to Purchase')}, pay the agreed Option Fee of $1 to $1,000. You forfeit this fee if you let the option expire.</li>
+  <li><strong>By the next working day after the Option Date,</strong> submit the ${src('hdbRfv', 'Request for Value')} in My Flat Dashboard if you’re using CPF or a housing loan. Upload page 1 of the OTP and pay HDB’s $120 processing fee. A buyer paying entirely in cash can skip this step.</li>
+  <li><strong>Confirm your financing.</strong> If a valuation request is required, wait for the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">result in My Flat Dashboard</a>. Check <a href="#offer-budget">how much cash you need above valuation</a>. For a bank loan, have a valid Letter of Offer from the bank before exercising.</li>
+  <li><strong>Exercise the OTP by the deadline.</strong> All buyers sign the Acceptance on page 8. Deliver the signed OTP to the seller and pay the agreed Option Exercise Fee. The two fees together cannot exceed $5,000 and count towards the price.</li>
+  <li><strong>Submit the resale application.</strong> Meet the deadline agreed in Clause 12 of the OTP. Once either side submits, ${src('hdbApplication', 'the other must submit within 7 calendar days')}. Both deadlines apply.</li>
+  <li><strong>Prepare for completion.</strong> Endorse the documents and ${src('hdbApproval', 'make the payments HDB requests by its deadline')}. Confirm stamp duty arrangements with HDB or your lawyer. ${src('hdbCompletion', 'Resale completion')} is about 8 weeks after HDB accepts the application.</li>
+</ol>
+
+<h2 id="hdb-option-calculator">When does my HDB Option to Purchase expire?</h2>
+<p>Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
+<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<div class="callout" id="hdb-option-tool" hidden>
+  <strong>HDB resale option calculator</strong>
+  <div class="otp-fields">
+    <div>
+      <label for="otp-date">Option Date on your OTP</label>
+      <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-expiry">
+      <output id="otp-expiry" for="otp-date" aria-live="polite" aria-atomic="true"></output>
+    </div>
+    <div>
+      <label for="otp-fee">Option Fee paid (S$)</label>
+      <input type="text" inputmode="decimal" id="otp-fee" autocomplete="off" aria-describedby="otp-maximum">
+      <output id="otp-maximum" for="otp-fee" aria-live="polite" aria-atomic="true"></output>
+    </div>
+  </div>
+</div>
+<script src="/assets/hdb-option.js" defer></script>
+<p>Check the expiry date and agreed fees on your signed OTP. These ${src('hdbOtp', 'HDB option rules')} apply to resale flats. <a href="#private">Private condo options</a> have their own terms.</p>
+<p>Selling your current home too? <a href="${whatsapp('Hi Joe, can you help me plan the timing of my sale and HDB resale purchase?')}" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer">Ask Joe to check how your sale and purchase dates fit together</a>.</p>
+
+<h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
+<p>Use the HDB Flat Portal’s ${src('hdbListings', 'Resale Flat Listing service')} to filter by town, flat type, asking price and remaining lease. With a valid HFE letter you can contact sellers or their agents through the portal to arrange viewings.</p>
+<ol>
+  <li><strong>Check which sales fit your budget.</strong> For a 5-room flat at S$600,000 or less, see <a href="/hdb-prices/jurong-west/#5-room">recent Jurong West sales</a>. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
+  <li><strong>Compare the block.</strong> Enter the postal code in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
+  <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
+</ol>
+<p>Choosing between two flats? <a href="${whatsapp('Hi Joe, can you compare two HDB resale listings against nearby sales? I can share the links.')}" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer">Ask Joe to compare the asking prices</a>. Share the listing links, your budget and when you’d like to move.</p>
+
+<h2 id="offer-budget">How much can I offer if I have S$10,000 for COV?</h2>
+<p>Suppose you have S$10,000 left for cash over valuation after setting aside your other costs. You’re looking at a flat listed at S$600,000. Try two possible HDB values before you make an offer.</p>
+<ul>
+  <li><strong>If the value is S$595,000,</strong> an offer of S$600,000 leaves S$5,000 to pay in cash above valuation. That fits your COV budget.</li>
+  <li><strong>If the value is S$588,000,</strong> the same offer leaves a S$12,000 gap. An offer of S$598,000 would use the full S$10,000 you set aside.</li>
+</ul>
+<p>These figures illustrate the risk of a lower valuation. Check your loan, CPF and other cash needs separately. <a href="/insights/hdb-valuation-explained.html#cov-calculator">Try your own price in the HDB cash over valuation calculator</a>.</p>
+
+<p><strong>Comparing asking prices?</strong> Check recent HDB sales in <a href="/hdb-prices/jurong-west/#for-sale">Jurong West for 5-room flats</a>, <a href="/hdb-prices/woodlands/#for-sale">Woodlands</a>, <a href="/hdb-prices/yishun/#for-sale">Yishun</a> or <a href="/hdb-prices/queenstown/#for-sale">Queenstown</a>. You can also <a href="/hdb-prices/">browse all towns</a> or <a href="/calculator/" data-calculator="repayment" data-entry-point="buy_resale" data-cta-location="buy_resale_loan" data-lead-type="hdb_buyer">estimate your monthly home loan payment</a>.</p>
+
+<h2 id="private">Buying a resale condo</h2>
+<p>A private purchase runs through lawyers rather than HDB. Price the unit from URA caveats for the same bedroom type in the project. Your bank lends against the lower of the price and its own valuation, so a price above that valuation is paid in cash. For a private sale the option fee, option period and exercise deposit are agreed between buyer and seller. A 1% option fee, a 14-day option and a further 4% on exercise are market conventions, not rules. The <a href="/insights/how-to-sell-condo-singapore.html">condo selling guide</a> follows the same transaction from the seller’s side.</p>
+
+<p>Comparing a resale condo with a new launch near Great World? Check <a href="/condo-prices/d09/#district-projects">District 9 resale transactions by project</a>, then use the <a href="/new-launches/river-modern.html">River Modern layouts and virtual tours</a> to see how much living space your budget buys. Compare units with the same bedroom count and check when you can move in.</p>
+
+<h2 id="guides">Guides for buyers</h2>
+<p>Buying space for a business? Check how the block affects your shortlist at <a href="/industrial/tradehub-21/">Tradehub 21</a> or compare ramp and lift access at <a href="/industrial/vertex/">Vertex in Ubi</a>.</p>
+<ul class="sg-links">
+  <li><a href="/insights/hfe-letter-singapore-guide.html">HFE letter application</a><span>Documents, processing time and the nine-month validity.</span></li>
+  <li><a href="/insights/hdb-loan-eligibility-singapore.html">HDB loan eligibility</a><span>Who qualifies for an HDB loan and how much it can be.</span></li>
+  <li><a href="/insights/msr-vs-tdsr-singapore.html">MSR vs TDSR</a><span>The two limits on how much of your income can go to the loan.</span></li>
+  <li><a href="/insights/hdb-resale-grants-singapore.html">HDB resale grants</a><span>Which CPF housing grants a resale buyer can combine.</span></li>
+  <li><a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment</a><span>How cash, CPF and grants fit together.</span></li>
+  <li><a href="/insights/hdb-valuation-explained.html">HDB valuation and COV</a><span>When HDB values a flat and what cash over valuation means for you.</span></li>
+  <li><a href="/neighbour-prices/">Sold prices by block</a><span>Recent registered HDB sales by block and street or postal code.</span></li>
+  <li><a href="/condo-prices/">Condo prices by district</a><span>Resale prices per square foot from URA caveats.</span></li>
+  <li><a href="/calculator/">Affordability calculator</a><span>The loan, CPF and cash a purchase price needs.</span></li>
+  <li><a href="/stamp-duty-calculator/">Stamp duty calculator</a><span>Buyer’s Stamp Duty and ABSD on your purchase.</span></li>
+</ul>
+<p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,
+    faqs: [
+      ['How do I check an HDB asking price before making an offer?', 'Compare registered sales of the same flat type in the block or street. Check the floor area, storey range, remaining lease and registration month. The asking price can differ from the value HDB determines after the seller grants the Option to Purchase.'],
+      ['Do I need my own agent to buy a resale flat?', 'No. You may buy without one. The agent advertising a flat represents the seller, so appoint your own agent only if you want someone negotiating for you, and agree the fee in writing first.'],
+      ['Who pays a buyer’s agent?', 'The buyer who appoints them. CEA says an agent cannot collect commission from more than one party in the same transaction, and there are no fixed commission rates.'],
+      ['When do I need an HFE letter?', 'Before you obtain an Option to Purchase from an HDB flat seller, and again when you submit the resale application. It is valid for 9 months from the date of issue.'],
+      ['Can I exercise my HDB option while waiting for the valuation?', 'If you’re using CPF or a housing loan, wait for the Request for Value outcome before exercising the OTP. The 21 calendar days run from the Option Date. If you’re borrowing from a bank, you also need its valid Letter of Offer before you exercise.'],
+      ['How much is the HDB Option Exercise Fee?', 'The buyer and seller agree the fee in the OTP. Subtract the Option Fee already paid from S$5,000 to find the maximum exercise fee. For example, paying S$800 for the option leaves a maximum of S$4,200. Both fees count towards the purchase price.'],
+      ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
+    ],
+    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked the listing service and CPF lease guidance on 23 Dec 2026. Rechecked the option, valuation request, resale application and completion steps against HDB’s buyer guidance on 24 Dec 2026.`,
+  },
+  {
+    path: 'rent/index.html',
+    pagePath: '/rent/',
+    url: 'https://joetay.com/rent/',
+    modified: '2026-12-24',
+    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
+    crumb: 'Renting a home',
+    title: 'Rent a Home in Singapore: Tenant’s Agent | PropertySG',
+    headline: 'Renting a home in Singapore, with an agent acting for you',
+    description: 'How Joe Tay acts for tenants in Singapore: shortlisting, the HDB and URA rules a rental must meet, the tenancy agreement and lease stamp duty.',
+    lede: 'Most rental listings are advertised by the landlord’s agent, who works for the landlord. Joe can act for you instead: shortlisting homes, checking the home can lawfully be let to you and negotiating the tenancy.',
+    serviceType: 'Tenant’s agent for HDB flats and private homes',
+    leadType: 'tenant',
+    ctaLocation: 'rent_page',
+    whatsappText: 'Hi Joe, I am looking for a home to rent.',
+    body: `
+<div class="callout"><strong>The short answer</strong><p>An HDB flat must be rented for at least 6 months and needs HDB’s approval before you move in. A private home must be rented for at least 3 consecutive months. Either way the tenancy agreement is stamped: IRAS charges 0.4% of the total rent for a lease of up to four years, and the agreement normally makes the tenant pay it.</p></div>
+
+<h2 id="representation">Who works for you when you rent</h2>
+<p>The agent advertising a rental normally represents the landlord. An agent can collect commission from only one party in the same transaction, so if you want someone negotiating for you, appoint your own tenant’s agent. The party who appoints the agent pays them. There is no fixed rate; Joe quotes rental work case by case and agrees it in writing before viewings start.</p>
+
+<h2 id="what-joe-does">What Joe does for a tenant</h2>
+<ul>
+  <li><strong>Shortlist.</strong> Finds homes in your budget and area, using recent rents for the same flat or unit type to tell you what is fair.</li>
+  <li><strong>Check the rules.</strong> For an HDB flat, confirms the owner may rent it out and that you, and everyone moving in with you, fit HDB’s tenant and quota rules. For a condo, checks the occupancy cap.</li>
+  <li><strong>Viewings and offer.</strong> Arranges viewings, then negotiates the rent, term, deposit, repairs and early-termination terms with the landlord’s agent.</li>
+  <li><strong>Tenancy agreement.</strong> Goes through the agreement with you before you sign, gets it stamped on time and records the condition of the home at handover.</li>
+</ul>
+
+<h2 id="hdb">Renting a whole HDB flat</h2>
+<ul>
+  <li><strong>Who may rent.</strong> Singapore Citizens and permanent residents can be tenants if they meet HDB’s other conditions. Other tenants must be legally in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass valid for at least 6 months on the application date. Tourists cannot rent an HDB flat.</li>
+  <li><strong>Work Permits.</strong> For a whole flat, HDB requires Work Permit holders in the construction, manufacturing, marine and process sectors to be Malaysian. Check ${src('hdbTenantEligibility', 'HDB’s tenant eligibility rules')} before signing.</li>
+  <li><strong>Minimum period.</strong> At least 6 months per tenant; short-term letting is not allowed. The owner must have HDB’s approval before you move in.</li>
+  <li><strong>Non-citizen quota.</strong> If a tenant is neither Singaporean nor Malaysian, use ${src('hdbQuota', 'HDB’s rental quota checker')} in the month the owner applies to HDB. If the application moves to a later month, check again. The limits are 8% for the neighbourhood and 11% for the block.</li>
+  <li><strong>Family exception.</strong> The quota does not apply if the family includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian. See <a href="/insights/renting-out-hdb-condo-singapore.html#hdb-rental-quota">how the check works for friends sharing a flat</a>.</li>
+  <li><strong>How many people.</strong> Up to 4 tenants in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. The cap does not apply if all the tenants are one family unit.</li>
+</ul>
+<p>Check HDB’s ${src('hdbRentEligibility', 'eligibility criteria for renting out a flat')} and ${src('hdbRentRegulations', 'regulations for flat owners')}.</p>
+
+<h2 id="private">Renting a condo or private home</h2>
+<p>No government approval is needed, but URA’s rules apply. Every occupant must stay at least three consecutive months. A home smaller than 90 square metres may house up to six unrelated persons; a larger home registered with URA may house up to eight until 31 December 2028. The development’s by-laws also bind you, for example on move-in and renovation hours. Source: ${src('uraRenting', 'URA, renting property')}.</p>
+
+<h2 id="agreement">The tenancy agreement and stamp duty</h2>
+<p>The agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. Duty is due within 14 days of signing if the agreement is signed in Singapore. Sources: ${src('irasStampRates', 'IRAS, stamp duty rates')} and ${src('irasWhenToPay', 'when to pay stamp duty')}.</p>
+<div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p></div>
+
+<h2 id="guides">Useful for tenants</h2>
+<p>Renting a workspace? Compare the monthly cost of two quotes, including fit-out, at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex in Ubi</a>.</p>
+<ul class="sg-links">
+  <li><a href="/insights/singapore-rental-market-3q-2026.html">Rental market 3Q 2026</a><span>Median HDB rent for every town, by flat type.</span></li>
+  <li><a href="/insights/renting-out-hdb-condo-singapore.html">The rules from the landlord’s side</a><span>Approval, minimum periods, occupancy caps, stamp duty and tax.</span></li>
+  <li><a href="/faq/">Selling and renting FAQ</a><span>Short answers to the questions owners and tenants ask most.</span></li>
+  <li><a href="/glossary/">Property glossary</a><span>Terms such as OTP, MOP and COV explained.</span></li>
+</ul>
+<p>Own the home and want to let it? See <a href="/rent-out/">renting out with Joe</a>.</p>`,
+    faqs: [
+      ['Do tenants pay agent commission in Singapore?', 'Only if they appoint their own agent. The agent advertising a rental normally represents the landlord, and an agent can collect commission from only one party in the same transaction. There is no fixed rate.'],
+      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat, and at least three consecutive months for a private home. Short-term letting is not allowed in either.'],
+      ['Who pays the stamp duty on a tenancy agreement?', 'The tenancy agreement normally makes the tenant responsible. IRAS charges 0.4% of the total rent for a lease of four years or less, due within 14 days of signing in Singapore.'],
+      ['Can a foreigner rent a whole HDB flat?', 'Yes, if the tenant meets HDB’s eligibility rules and the owner obtains approval. A foreign tenant who is not a permanent resident needs an eligible pass valid for at least 6 months when the owner applies. Work Permit sector rules and the non-citizen quota may also apply. Tourists cannot rent an HDB flat.'],
+    ],
+    reviewLine: `Reviewed ${reviewed}. On 24 Dec 2026 we rechecked tenant eligibility and household exceptions against HDB’s guidance and rental quota checker. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
+  },
+];
+
+export function servicePage(page) {
+  const faqHtml = page.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3>\n<p>${esc(answer)}</p>`).join('\n');
+  const schemas = [
+    {
+      '@context': 'https://schema.org', '@type': 'WebPage', name: page.headline, description: page.description,
+      url: page.url, inLanguage: 'en-SG', author: AUTHOR, publisher: PUBLISHER,
+      ...(page.modified ? { dateModified: page.modified } : {}),
+      ...(page.citations ? { citation: page.citations } : {}),
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'Service', name: page.headline, serviceType: page.serviceType,
+      url: page.url, provider: PUBLISHER, areaServed: { '@type': 'Country', name: 'Singapore' },
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://joetay.com/' },
+        { '@type': 'ListItem', position: 2, name: page.crumb, item: page.url },
+      ],
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: page.faqs.map(([name, text]) => ({
+        '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
+      })),
+    },
+  ];
+  return `${headHtml({
+    title: page.title, description: page.description, url: page.url, ogType: 'website', ogTitle: page.headline,
+    schemas, stylesheet: '/insights/blog.css', extraCss: PAGE_CSS + (page.extraCss || ''),
+  })}
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+${siteHeaderHtml({ pagePath: page.pagePath })}
+<main id="main" tabindex="-1" class="blog-main"><article class="article">
+<div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">${esc(page.crumb)}</span></div>
+<header class="article-header">
+<h1 id="article-title">${esc(page.headline)}</h1><p class="article-lede">${esc(page.lede)}</p>
+${BYLINE}</header>
+<section class="article-body" aria-labelledby="article-title">
+${page.body}
+<h2 id="questions">Common questions</h2>
+${faqHtml}
+<p><em>${esc(page.reviewLine)}</em></p>
+<div class="callout"><strong>Important</strong><p>${page.disclaimer ? esc(page.disclaimer) : DISCLAIMER}</p></div>
+<div class="article-cta">
+  <h3>${esc(page.contactTitle || 'Want Joe to act for you?')}</h3>
+  <p>${esc(page.contactIntro || 'Tell Joe what you are looking for, where and your budget. He will reply on WhatsApp with what the search involves and how he works.')}</p>
+  <div class="article-cta-actions">
+    <a href="${whatsapp(page.whatsappText)}" target="_blank" rel="noopener" data-cta-location="${page.ctaLocation}" data-lead-type="${page.leadType}">WhatsApp Joe →</a>
+    <a class="article-cta-secondary" href="tel:+6581881488" data-cta-location="${page.ctaLocation}" data-lead-type="${page.leadType}">Call +65 8188 1488</a>
+  </div>
+</div>
+</section></article></main>
+${FOOTER}
+<script src="/assets/conversion-tracking.js" defer></script>
+${consentBannerHtml()}
+</body>
+</html>
+`;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let changed = 0;
+  for (const page of PAGES) {
+    const file = path.join(ROOT, page.path);
+    const output = servicePage(page);
+    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    if (current === output) continue;
+    if (checkOnly) {
+      console.error(`::error file=${page.path}::generated service page is stale — run: node scripts/generate-buy-rent-pages.mjs`);
+      process.exitCode = 1;
+    } else {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, output);
+      changed += 1;
+    }
+  }
+  if (!process.exitCode) console.log(checkOnly ? `Buy and rent pages are current — ${PAGES.length} pages` : `Buy and rent pages: ${changed} page(s) written`);
+}

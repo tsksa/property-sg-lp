@@ -10,6 +10,8 @@
 //
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
+import { streetComparison } from './lib/local-comparisons.mjs';
+import { mrtComparison, mrtNote, mrtTables } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -25,12 +27,12 @@ import {
 
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
-import { leadCaptureHtml, LEAD_CAPTURE_CSS } from './lib/estate-lead-capture.mjs';
+import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS } from './lib/estate-lead-capture.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeStats, flatTypeSections, flatModelBlock, blockIndex, buyerSection, rentalSection, townDescription,
-  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET,
+  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, budgetTables,
 } from './lib/estate-sections.mjs';
 
 const DATASET = 'd_8b84c4ee58e3cfc0ece0d773c8ca6abc';
@@ -176,7 +178,7 @@ function fitTitle(preferred, short) {
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '' }) {
   const canonical = `${SITE}${pagePath}`;
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -228,6 +230,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': extraSchema }, nu
 </script>
 ` : ''}<script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${leadScripts ? `
+<link rel="stylesheet" href="/assets/block-estimate.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/estate-lead.js" defer></script>` : ''}
 <style>
@@ -246,7 +249,7 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.8rem,4.5vw,2.6rem);fon
 ${VALUE_CARD_CSS}
 h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);letter-spacing:-0.3px;margin:34px 0 14px}
 .tbl{overflow-x:auto;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:14px}
-.faq{margin-top:8px}${LEAD_CAPTURE_CSS}
+.faq{margin-top:8px}${LEAD_CAPTURE_CSS}${SELLER_BLOCK_CSS}
 .faq-item{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
 .faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -262,7 +265,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl table.mini td.l,details.blk td:nth-child(4){white-space:normal}
 .tbl td.l,.tbl th.l{text-align:left}
 .tbl+.tbl{margin-top:12px}
-section[data-est] p{margin-bottom:10px}
+section[data-est] p{margin-bottom:10px}${buyerGuideCss}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -301,7 +304,7 @@ ${crumbsNav(breadcrumbName, esc)}
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>${h1}</h1>
   <p class="lede">${lede}</p>
-  <p class="src">${srcLine}</p>
+  <p class="src">${srcLine} Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
     <h2>What would <em>your</em> flat fetch?</h2>
@@ -314,7 +317,7 @@ ${leadCapture || ''}
   </div>
 </main>
 <footer>\n${siteFooterHtml()}
-  <p>Contains information from the <a href="https://data.gov.sg/datasets/${DATASET}/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>. Medians are indicative, not a valuation. PropertySG · Joe Tay, District Director, ERA · CEA R009618D.</p>
+  <p>Contains information from the <a href="https://data.gov.sg/datasets/${DATASET}/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>. Medians are indicative, not a valuation. PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D.</p>
 </footer>
 </body>
 </html>
@@ -333,6 +336,8 @@ const projectsJson = JSON.parse(fs.readFileSync('new-launches/projects.json', 'u
 const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 const indexRows = [];
+const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
+const comparisons = [];
 for (const town of towns) {
   const recs = byTown.get(town);
   const cur = stats(recs, window12);
@@ -374,18 +379,20 @@ for (const town of towns) {
     byStreet.get(r.street_name).push(r);
   }
   const minStreetSales = [...byStreet.values()].filter((tx) => tx.length >= 10).length >= 3 ? 10 : 5;
-  const streetRows = [...byStreet.entries()]
+  const streets = [...byStreet.entries()]
     .filter(([, tx]) => tx.length >= minStreetSales)
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
     .slice(0, 10)
     .map(([street, tx]) => {
       const psf = median(tx.map((r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT)).filter(Number.isFinite));
       const four = tx.filter((r) => r.flat_type === '4 ROOM').map((r) => Number(r.resale_price));
-      return `<tr><td style="text-align:left">${esc(title(street))}</td><td>${tx.length}</td><td>${'$' + Math.round(psf)}</td><td>${four.length >= 5 ? money(median(four)) : '—'}</td></tr>`;
-    })
+      return { street: title(street), n: tx.length, psf, four: four.length >= 5 ? median(four) : null };
+    });
+  const streetRows = streets.map(({ street, n, psf, four }) =>
+    `<tr><td style="text-align:left">${esc(street)}</td><td>${n}</td><td>${'$' + Math.round(psf)}</td><td>${four == null ? '—' : money(four)}</td></tr>`)
     .join('\n      ');
   const streetTable = streetRows ? `
-  <h2>${t} HDB resale prices by street</h2>
+  <h2>${t} HDB resale prices by street</h2>${streetComparison(t, monthLabel(generatedAt), streets)}
   <p class="src">The ${t} streets with the most resale sales in the last 12 months (at least ${minStreetSales} each). Median $psf compares flats of different sizes; the 4-room median is shown where a street had at least five 4-room sales.</p>
   <div class="tbl"><table>
     <thead><tr><th style="text-align:left">Street</th><th>Sales</th><th>Median $psf</th><th>4-room median</th></tr></thead>
@@ -399,18 +406,25 @@ for (const town of towns) {
     .map((r) => `<tr><td>${r.month}</td><td style="text-align:left">${esc(title(r.flat_type))} · Blk ${esc(r.block)} ${esc(title(r.street_name))}</td><td>${esc(r.storey_range)}</td><td>${money(Number(r.resale_price))}</td></tr>`)
     .join('\n      ');
 
-  const desc = townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
+  const models = qualifyingModels(cur.inWin);
+  const mrt = mrtComparison(t, types, mrtMap.groups);
+  if (mrt) comparisons.push(mrt);
+  const nearStations = t === 'Sembawang' && ['Sembawang', 'Canberra'].every(name => mrt?.rows.some(r => r.station === name));
+  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations });
+  const desc = buyerCopy && buyerCopy.desc.length <= 158
+    ? buyerCopy.desc : townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
 
   // The detail sections share one byte budget so the page stays light: the
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const detail = [
-    flatTypeSections({ t, types, window12, esc }),
-    flatModelBlock({ t, inWin: cur.inWin, esc }),
+    flatTypeSections({ t, types, window12, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {} }),
+    flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const buyer = buyerSection({ t, esc });
-  const blockBudget = DETAIL_BUDGET - Buffer.byteLength(detail + rent + buyer);
+  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, esc });
+  const buyer = guide ? '' : buyerSection({ t, esc });
+  const blockBudget = DETAIL_BUDGET + (guide ? BUYER_GUIDE_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + buyer + guide);
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });
@@ -431,6 +445,7 @@ for (const town of towns) {
     series,
     mixNote: 'Weighted to the year’s mix of flat types and lease ages, so a run of newer flats selling does not show up as a price rise.',
   })}
+${guide ? guide + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2>Median price by flat type (last 12 months)</h2>
   <div class="tbl"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
@@ -461,7 +476,7 @@ ${faqHtml(extraSchema[1], esc)}`;
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
   fs.writeFileSync(path.join(OUT, s, 'index.html'), pageShell({
     path: `/hdb-prices/${s}/`,
-    titleTag: fitTitle(`${t} HDB Resale Prices ${dataYear} by Flat Type | PropertySG`, `${t} HDB Resale Prices by Flat Type | PropertySG`),
+    titleTag: buyerCopy?.title ?? fitTitle(`${t} HDB Resale Prices ${dataYear} by Flat Type | PropertySG`, `${t} HDB Resale Prices by Flat Type | PropertySG`),
     desc: esc(desc),
     h1: `${t} HDB resale prices`,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
@@ -471,6 +486,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     leadScripts: true,
     leadCapture: leadCaptureHtml(t, esc),
+    buyerGuideCss: guide ? BUYER_GUIDE_CSS + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '') : '',
   }));
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
@@ -516,8 +532,10 @@ ${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.leng
 // The hub FAQ leaves the cheapest 4-room and 5-room towns to this article
 // (HUB_CHEAPEST_SKIP in estate-schema.mjs); link it beside the call-outs.
 const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
+const budgets = budgetTables({ inWin: allInWin, indexRows, latestFullMonth, DATASET, esc });
+const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.accessed, DATASET, esc });
 const hubTable = `  <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to ${monthLabel(generatedAt)}. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than ${MIN_TYPE_SALES} sales of that flat type. Select a column heading to sort.</p>
+  <p class="src">12-month medians to ${monthLabel(generatedAt)}. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than ${MIN_TYPE_SALES} sales of that flat type. Select a column heading to sort.${budgets ? ' <a href="#resale-budgets">Compare towns by budget and remaining lease</a>.' : ''}${nearMrt ? ' <a href="#near-mrt">Compare prices near MRT stations</a>.' : ''}</p>
   <div class="tbl hub-tbl"><table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th>${HUB_TYPES.map((ft) => `<th scope="col">${typeLabel(ft)}</th>`).join('')}<th scope="col">Sales</th></tr></thead>
     <tbody>
@@ -564,16 +582,32 @@ const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt
 fs.writeFileSync(path.join(OUT, 'index.html'), pageShell({
   path: '/hdb-prices/',
   titleTag: `HDB Resale Prices ${dataYear} by Town &amp; Flat Type | PropertySG`,
-  desc: `HDB resale prices for all ${indexRows.length} towns by flat type: 12-month medians for 2-room to Executive flats, $psf and like-for-like change, from data.gov.sg.`,
+  desc: `Compare HDB resale prices across ${indexRows.length} towns by flat type${budgets ? ', budget and remaining lease' : ''}. See ${nearMrt ? 'sales near MRT stations and ' : ''}12-month medians to ${monthLabel(generatedAt)}.`,
   h1: `HDB resale prices ${dataYear}: every town, every flat type`,
   lede: 'Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.',
   srcLine: `${freshness} · HDB Resale Flat Prices dataset · figures cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
   body: `${hubTable}
+${budgets}
+${nearMrt}
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>
   <div class="cta">\n    <h2>Can your budget reach your target town?</h2>\n    <p>Use your household income, cash and CPF to estimate your HDB loan, maximum property budget and monthly repayment.</p>\n    <div class="btns"><a class="primary" href="/calculator/">Use the HDB loan calculator →</a></div>\n  </div>\n${faqHtml(hubSchema[1], esc)}`,
   breadcrumbName: null,
   extraSchema: hubSchema,
+  buyerGuideCss: (nearMrt ? `
+#near-mrt,#near-mrt h3{scroll-margin-top:88px}
+#near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
+#near-mrt p{margin:10px 0 14px}
+#near-mrt table.mini :is(th,td){padding:9px 6px}
+#near-mrt table.mini th{letter-spacing:.3px}
+@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}` : '') + (budgets ? `
+#resale-budgets{scroll-margin-top:88px}
+#resale-budgets p{margin:10px 0 14px}
+#resale-budgets table.mini :is(th,td){padding:9px 6px}
+#resale-budgets table.mini th{letter-spacing:.4px}
+#resale-budgets table.mini td.l{overflow-wrap:anywhere}
+#resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}` : ''),
 }));
 
 // ── Sitemap upkeep (managed block) ──

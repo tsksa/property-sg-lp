@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   aggregateGa4Window,
+  growthDashboard,
   buildReport,
   readIndexablePages,
   summarizeCoverage,
@@ -27,6 +28,7 @@ import {
   parseGa4PropertyId,
   parseServiceAccount,
   publicErrorMessage,
+  queryAiVisibility,
   queryGa4Report,
   querySearchAnalytics,
   renderMarkdown,
@@ -853,6 +855,26 @@ test('builds matching JSON and Markdown report structures from sanitized fixture
   assert.equal(await readFile(paths.jsonPath, 'utf8'), json);
 });
 
+test('AI reporting distinguishes no rows, scope failures and an overall response without disclosing errors', async () => {
+  const options = {
+    accessToken: 'private-token', siteUrl: 'sc-domain:example.test',
+    window: { startDate: '2026-06-27', endDate: '2026-07-24' },
+  };
+  const ai = { keys: ['https://example.test/'], impressions: 10, clicks: 1, ctr: 0.1 };
+  assert.throws(() => buildSearchAnalyticsRequest({ ...options, scope: 'generativeAi' }), /does not provide queries/);
+  assert.throws(() => normalizeResponseRows({ rows: [ai] }, ['page']), /required position/);
+  assert.throws(() => normalizeResponseRows({ rows: [{ ...ai, ctr: 2 }] }, ['page'], 'generativeAi'), /out-of-range/);
+  assert.deepEqual(await queryAiVisibility({ ...options, fetchImpl: async () => response() }),
+    { status: 'no-rows', total: null, pages: [] });
+  for (const fetchImpl of [
+    async () => response({ ok: false, status: 403, payload: { message: 'private-token' } }),
+    async () => response({ payload: { rows: [{ ...ai, position: 1 }] } }),
+  ]) {
+    assert.deepEqual(await queryAiVisibility({ ...options, fetchImpl }),
+      { status: 'unavailable', total: null, pages: [] });
+  }
+});
+
 test('main produces aggregate Search Console and GA4 artifacts from injected fixtures', async () => {
   const outputDirectory = await mkdtemp(
     path.join(os.tmpdir(), 'search-growth-main-success-'),
@@ -886,6 +908,38 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
     if (url.includes('webmasters/v3/sites')) {
       const request = JSON.parse(options.body);
       const isCurrent = request.startDate === '2026-06-27';
+      if (request.scope === 'generativeAi') {
+        assert.equal(request.type, 'web');
+        assert.equal(request.dataState, 'final');
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        if (request.startRow || !isCurrent) return response();
+        if (!request.dimensions) {
+          return response({ payload: { rows: [{ clicks: 1, impressions: 10, ctr: 0.1 }] } });
+        }
+        assert.deepEqual(request.dimensions, ['page']);
+        return response({ payload: { rows: [
+          { keys: ['https://example.test/buy/'], clicks: 0, impressions: 6, ctr: 0 },
+          { keys: ['https://example.test/sell/'], clicks: 1, impressions: 8, ctr: 0.125 },
+        ] } });
+      }
+      if (request.dimensions?.join(',') === 'query') {
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        if (request.startRow) return response();
+        return response({ payload: { rows: isCurrent ? [
+          { keys: ['home loan'], impressions: 10, clicks: 1, ctr: 0.1, position: 10 },
+          { keys: ['home valuation'], impressions: 50, clicks: 0, ctr: 0, position: 10.03 },
+          { keys: ['hdb valuation fee'], impressions: 9, clicks: 0, ctr: 0, position: 1 },
+          { keys: ['joe tay'], impressions: 150, clicks: 3, ctr: 0.02, position: 1 },
+        ] : [
+          { keys: ['home loan'], impressions: 15, clicks: 0, ctr: 0, position: 14 },
+        ] } });
+      }
+      if (request.dimensions?.join(',') === 'page') {
+        assert.equal(request.dimensionFilterGroups[0].filters[0].expression, 'sgp');
+        return response({payload: request.startRow ? {} : {rows: [{
+          keys: ['https://joetay.com/industrial/vertex/'], clicks: 0, impressions: 4, ctr: 0, position: 15,
+        }]}});
+      }
       if (request.dimensions) {
         return response({
           payload:
@@ -949,6 +1003,18 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   });
 
   assert.equal(report.generatedAt, '2026-07-27T02:15:00.000Z');
+  assert.equal(new Set(report.prioritySearches.map(item => item.query)).size, 10);
+  assert.ok(report.prioritySearches.every(item => !isBrandedQuery(item.query)));
+  assert.equal(report.prioritySearches.find(item => item.query === 'home valuation').prior, null);
+  assert.deepEqual(report.generativeAi.current.total, { clicks: 1, impressions: 10, ctr: 0.1 });
+  assert.equal(report.generativeAi.current.pages[0].page, 'https://example.test/sell/');
+  assert.equal(report.generativeAi.prior.status, 'no-rows');
+  assert.equal(report.generativeAi.prior.total, null);
+  assert.ok(report.generativeAi.current.pages.every(r => !('position' in r) && !('query' in r)));
+  assert.ok(report.coverage.pageExportIncluded);
+  assert.ok(report.coverage.additionalCurrentPages.includes('/industrial/vertex'));
+  assert.ok(report.coverage.additionalPriorPages.includes('/industrial/vertex'));
+  assert.ok(!report.visibilityWatchlist.some(row => row.page.includes('/industrial/vertex')));
   assert.equal(report.ga4.propertyId, '123456789');
   assert.equal(report.opportunities[0].ga4.current.organicSessions, 120);
   assert.ok(
@@ -962,6 +1028,12 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   const json = await readFile(paths.jsonPath, 'utf8');
   assert.deepEqual(JSON.parse(json), report);
   assert.match(markdown, /GA4 organic lead quality/);
+  assert.match(markdown, /Top ten with at least 10 impressions: 1 of 10 now, 0 previously/);
+  assert.ok(markdown.includes('| home loan | 10.0 | 14.0 | 10 | 15 | 1 | 0 |'));
+  assert.ok(markdown.includes('| home valuation | >10 | — | 50 | — | 0 | — |'));
+  assert.ok(markdown.includes('| current | 10 | 1 | 10.00% | Reported |'));
+  assert.ok(markdown.includes('| prior | — | — | — | No rows returned |'));
+  assert.ok(markdown.includes('| https://example.test/sell/ | 8 | 1 | 12.50% |'));
   for (const sensitiveValue of [
     'fixture-access-token',
     'fixture@example.test',
@@ -1035,7 +1107,12 @@ test('organic landing pages remain visible when no query meets the opportunity t
     siteUrl: 'sc-domain:example.test', ga4PropertyId: '123456789',
     windows: calculateDateWindows(new Date('2026-08-26T02:00:00Z')),
     generatedAt: '2026-08-26T02:00:00Z',
-    currentRows: [row({ query: 'loan | comparison', impressions: 9, clicks: 0, position: 24.1 })],
+    currentRows: [
+      row({ query: 'loan | comparison', impressions: 9, clicks: 0, position: 24.1 }),
+      row({ query: 'seller estimate', impressions: 10, clicks: 0, position: 10 }),
+      row({ query: 'valuation fee', impressions: 10, clicks: 0, position: 10.2 }),
+      row({ query: 'small sample', impressions: 9, clicks: 0, position: 15 }),
+    ],
     priorRows: [], currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
     currentGlobalTotalRows: [], priorGlobalTotalRows: [],
     currentGa4SessionRows: ga4Rows(await ga4Fixture('current-sessions'), ['landingPagePlusQueryString'], ['sessions', 'engagedSessions']),
@@ -1049,6 +1126,8 @@ test('organic landing pages remain visible when no query meets the opportunity t
   assert.ok(report.ga4.landingPages.some(item => item.current.contactIntent.total > 0));
   const markdown = renderMarkdown(report);
   assert.match(markdown, /All organic landing pages, independent of ranking thresholds/);
+  assert.match(markdown, /position 1–10: 1. Above 10 through 20: 1/);
+  assert.match(markdown, /Current seller\/owner events/);
   assert.match(markdown, /loan &#124; comparison/);
   assert.match(markdown, /low-volume/);
   assert.match(markdown, /not restricted to Singapore/);
@@ -1505,5 +1584,119 @@ test('coverage counts indexable pages with impressions and lists the silent ones
   const markdown = renderMarkdown(report);
   assert.match(markdown, /## Coverage: indexable pages earning impressions/);
   assert.match(markdown, /\| Current \| 1 \| 4 \| 25\.0% \|/);
-  assert.match(markdown, /### Silent this window \(3 of 4\)/);
+  assert.match(markdown, /### No reported Singapore impressions \(3 of 4\)/);
+});
+
+test('dashboard separates taps from submissions, ranks every near-ten pair and handles missing data', () => {
+  const page = 'https://joetay.com/industrial/vertex/';
+  const row = {query: 'vertex', page, clicks: 0, impressions: 10, position: 20};
+  const rows = Array.from({length: 34}, (_, i) => ({...row, query: 'vertex ' + i}));
+  const report = {
+    totals: {singapore: {current: {clicks: 1, impressions: 100, ctr: .01}, prior: {clicks: 0, impressions: 0, ctr: null}}},
+    ga4: {landingPages: [{normalizedPath: '/industrial/vertex/', prior: {}, current: {
+      hasContactData: true, contactIntent: {whatsapp: 2, total: 3},
+      hasSessionData: true, organicSessions: 4, engagedSessions: 3,
+    }}]},
+    visibilityWatchlist: [...rows, {...row, query: 'personal loan | calculator', impressions: 80, position: 10.1},
+      {...row, position: 10}, {...row, position: 9, clicks: 1}, {...row, impressions: 9}, {...row, position: 20.01}],
+  };
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /Top ten with zero clicks — 1 pair/);
+  assert.match(dashboard, /through 20\) — 35 pairs/);
+  assert.match(dashboard, /personal loan &#124; calculator.*Skip unrelated/);
+  assert.ok(dashboard.indexOf('personal loan') < dashboard.indexOf('vertex 0'));
+  assert.ok(dashboard.includes('| WhatsApp taps | 2 | — | — |'));
+  assert.ok(dashboard.includes('| /industrial/vertex/ | 4 | 2 | — | — |'));
+  assert.ok(dashboard.includes('| Google click-through rate | 1.00% | — | — |'));
+});
+
+test('in-scope near-ten summary excludes unrelated searches without hiding the rows', () => {
+  const page = 'https://joetay.com/calculator/';
+  const row = {page, position: 11.2, impressions: 30, clicks: 1};
+  const total = {impressions: 150, clicks: 5, ctr: 5/150};
+  const report = {
+    totals: {singapore: {current: total, prior: total}},
+    ga4: {landingPages: [{normalizedPath: '/hdb-prices/woodlands', current: {hasContactData: true, contactIntent: {whatsapp: 1, total: 1}}, prior: {}}]},
+    visibilityWatchlist: ['personal loan', '99 co fees', '99.co commission', 'commercial bank loan calculator', 'home loan'].map(query => ({...row, query})),
+  };
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /1 of 5 pairs · Impressions 30 · Clicks 1/);
+  assert.match(dashboard, /commercial bank loan calculator.*Skip unrelated/);
+  assert.ok(dashboard.includes('| /hdb-prices/woodlands | — | 1 | — | — |'));
+});
+
+test('coverage combines both exports by URL without inventing drops or query clicks', () => {
+  const row = (page, impressions = 1) => ({page: 'https://joetay.com' + page, impressions});
+  const c = summarizeCoverage([row('/a/'),row('/a/#first')], [row('/b/'),row('/c/')],
+    ['/a','/b','/c','/d','/d'], [row('/b/'),row('/b/?src=x'),row('/d/',0),row('/other')], [row('/a/')]);
+  assert.equal(c.current.pagesWithImpressions, 2);
+  assert.deepEqual(c.additionalCurrentPages, ['/b']);
+  assert.deepEqual(c.additionalPriorPages, ['/a']);
+  assert.deepEqual(c.droppedOut, ['/c']);
+  assert.deepEqual(c.newlyVisible, []);
+  assert.deepEqual(c.silent, ['/c','/d']);
+});
+
+test('weekly page comparison separates missing pages, zero clicks and fragment rows', () => {
+  const page = 'https://joetay.com/calculator/';
+  const hfe = 'https://joetay.com/insights/hfe-letter-singapore-guide.html';
+  const inputs = {
+    currentRows: [row({page, impressions: 900})], priorRows: [],
+    currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
+    currentGlobalTotalRows: [], priorGlobalTotalRows: [],
+  };
+  assert.equal(buildReport(inputs).pageComparison, null);
+  const report = buildReport({
+    ...inputs,
+    currentPages: [row({page, clicks: 0, position: 12.4}), row({page: page + '#example'})],
+    priorPages: [row({page, clicks: 2, position: 15}), row({page: hfe, clicks: 0, impressions: 16})],
+  });
+  assert.equal(report.pageComparison.filter(item => item.group === 'Recovery').length, 11);
+  for (const page of ['/buy/', '/new-launches/river-modern.html']) {
+    assert.equal(report.pageComparison.find(item => item.page === page).group, 'Recovery');
+  }
+  assert.equal(new Set(report.pageComparison.map(item => item.page)).size, 25);
+  for (const page of ['/new-launches/chuan-grove.html', '/hdb-prices/jurong-west/', '/hdb-prices/queenstown/', '/hdb-prices/yishun/']) {
+    assert.equal(report.pageComparison.find(item => item.page === page).group, 'Clicks');
+  }
+  assert.deepEqual(report.pageComparison.filter(item => item.group === 'Enquiries').map(item => item.page),
+    ['/industrial/', '/industrial/tradehub-21/', '/industrial/vertex/', '/industrial/transactions-rents/', '/industrial/commercial-yield/', '/insights/selling-hdb-after-mop-singapore.html']);
+  const dashboard = growthDashboard(report).join('\n');
+  assert.ok(dashboard.includes('| Clicks | /calculator/ | 100 / 100 | 0 / 2 | 0.00% / 2.00% | 12.4 / 15.0 |'));
+  assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
+});
+
+test('weekly follow-up keeps missing and sparse pairs separate from top-ten results', () => {
+  const page = 'https://joetay.com/calculator/';
+  const prior = query => row({page, query, position: 12, impressions: 10, clicks: 0});
+  const report = buildReport({
+    priorRows: ['mortgage quote', 'home loan', 'housing loan', 'personal loan', 'joe tay'].map(prior),
+    currentRows: [
+      row({page, query:'home loan', position:10, clicks:2}),
+      row({page, query:'mortgage quote', position:5, impressions:9}),
+      row({page:page + '#other', query:'housing loan', position:2}),
+    ],
+    currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
+    currentGlobalTotalRows: [], priorGlobalTotalRows: [],
+  });
+  assert.equal(report.nearTenFollowUp.length, 3);
+  const dashboard = growthDashboard(report).join('\n');
+  assert.match(dashboard, /1 now average in the top ten.*1 have fewer than 10 impressions and 1 have no matching row/);
+  assert.ok(dashboard.includes('| housing loan | /calculator | 12.0 | — | — | 0 | — |'));
+  assert.ok(dashboard.includes('| home loan | /calculator | 12.0 | 10.0 | 100 | 0 | 2 |'));
+});
+
+test('industrial hub retains its action and landing metrics without page comparisons', () => {
+  const page = 'https://joetay.com/industrial/';
+  const dashboard = growthDashboard({
+    totals: {singapore: {current: {}, prior: {}}},
+    ga4: {landingPages: [page, 'https://joetay.com/industrialist/'].map(url => ({
+      normalizedPath: normalizePagePath(url), prior: {},
+      current: {hasContactData: true, contactIntent: {whatsapp: 2, total: 3}},
+    }))},
+    visibilityWatchlist: [{page, query: 'ubi industrial rent', clicks: 0, impressions: 20, position: 12}],
+  }).join('\n');
+  assert.match(dashboard, /ubi industrial rent.*Match owner and occupier/);
+  assert.ok(dashboard.includes('| /industrial | — | 2 | — | — |'));
+  assert.ok(!dashboard.includes('| /industrialist |'));
 });

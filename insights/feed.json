@@ -16,6 +16,49 @@
   "favicon": "https://joetay.com/apple-touch-icon.png",
   "items": [
     {
+      "id": "https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html",
+      "url": "https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html",
+      "title": "HDB Resale Price Changes by Town in 2026",
+      "summary": "Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s 27.5% jump misleads.",
+      "content_text": "Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s 27.5% jump misleads.",
+      "date_published": "2026-12-22T00:00:00+08:00",
+      "date_modified": "2026-12-22T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
+    },
+    {
+      "id": "https://joetay.com/insights/seller-stamp-duty-singapore.html",
+      "url": "https://joetay.com/insights/seller-stamp-duty-singapore.html",
+      "title": "Seller’s Stamp Duty Singapore: Rates & Rules",
+      "summary": "Seller’s Stamp Duty rates for homes bought before and after 4 July 2025, how the holding period is counted, when SSD is due and which sales are exempt.",
+      "content_text": "Seller’s Stamp Duty rates for homes bought before and after 4 July 2025, how the holding period is counted, when SSD is due and which sales are exempt.",
+      "date_published": "2026-11-15T00:00:00+08:00",
+      "date_modified": "2026-11-15T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
+      "tags": ["Selling"]
+    },
+    {
+      "id": "https://joetay.com/insights/how-to-sell-condo-singapore.html",
+      "url": "https://joetay.com/insights/how-to-sell-condo-singapore.html",
+      "title": "How to Sell a Condo in Singapore: Steps & Costs",
+      "summary": "How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.",
+      "content_text": "How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.",
+      "date_published": "2026-11-15T00:00:00+08:00",
+      "date_modified": "2026-11-15T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
+      "tags": ["Selling"]
+    },
+    {
+      "id": "https://joetay.com/insights/renting-out-hdb-condo-singapore.html",
+      "url": "https://joetay.com/insights/renting-out-hdb-condo-singapore.html",
+      "title": "Rent Out HDB or Condo: Eligibility & Approval",
+      "summary": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
+      "content_text": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
+      "date_published": "2026-11-15T00:00:00+08:00",
+      "date_modified": "2026-12-24T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
+      "tags": ["Renting out"]
+    },
+    {
       "id": "https://joetay.com/insights/singapore-rental-market-3q-2026.html",
       "url": "https://joetay.com/insights/singapore-rental-market-3q-2026.html",
       "title": "Singapore Rental Market 3Q 2026: Landlord Guide",
@@ -44,7 +87,7 @@
       "summary": "How to sell an HDB flat step by step: MOP, Intent to Sell, OTP, resale application and completion, with HDB fees, CPF refund and a net-proceeds example.",
       "content_text": "How to sell an HDB flat step by step: MOP, Intent to Sell, OTP, resale application and completion, with HDB fees, CPF refund and a net-proceeds example.",
       "date_published": "2026-10-30T00:00:00+08:00",
-      "date_modified": "2026-10-30T00:00:00+08:00",
+      "date_modified": "2026-11-16T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
       "tags": ["Selling"]
     },
@@ -66,7 +109,7 @@
       "summary": "Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.",
       "content_text": "Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.",
       "date_published": "2026-09-20T00:00:00+08:00",
-      "date_modified": "2026-09-20T00:00:00+08:00",
+      "date_modified": "2026-11-16T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -141,10 +184,10 @@
       "id": "https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html",
       "url": "https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html",
       "title": "New Condo Launches 2026–2027: Launch Calendar",
-      "summary": "Every upcoming Singapore condo and EC launch to 2027, about 4,864 homes: expected dates, location, tenure, size and developer, plus what is still selling.",
-      "content_text": "Every upcoming Singapore condo and EC launch to 2027, about 4,864 homes: expected dates, location, tenure, size and developer, plus what is still selling.",
+      "summary": "Every upcoming Singapore condo and EC launch to 2027, about 4,866 homes: expected dates, location, tenure, size and developer, plus what is still selling.",
+      "content_text": "Every upcoming Singapore condo and EC launch to 2027, about 4,866 homes: expected dates, location, tenure, size and developer, plus what is still selling.",
       "date_published": "2026-09-17T00:00:00+08:00",
-      "date_modified": "2026-11-09T00:00:00+08:00",
+      "date_modified": "2026-12-23T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -255,21 +298,21 @@
     {
       "id": "https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html",
       "url": "https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html",
-      "title": "HDB Loan vs Bank Loan Interest Rate (2026)",
-      "summary": "HDB charges 2.6% to 31 Dec 2026; bank packages for HDB flats now start lower. Current bank and SORA rates, cash needed, the 4% stress test and a $450,000 example.",
-      "content_text": "HDB charges 2.6% to 31 Dec 2026; bank packages for HDB flats now start lower. Current bank and SORA rates, cash needed, the 4% stress test and a $450,000 example.",
+      "title": "HDB Loan vs Bank Loan Interest Rates for Resale",
+      "summary": "Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.",
+      "content_text": "Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.",
       "date_published": "2026-08-25T00:00:00+08:00",
-      "date_modified": "2026-10-30T00:00:00+08:00",
+      "date_modified": "2026-12-23T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
     },
     {
       "id": "https://joetay.com/insights/hdb-valuation-explained.html",
       "url": "https://joetay.com/insights/hdb-valuation-explained.html",
-      "title": "HDB Valuation: $120 Fee, Process & Who Pays",
-      "summary": "HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.",
-      "content_text": "HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.",
+      "title": "HDB Property Valuation Fee and COV Calculator",
+      "summary": "Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.",
+      "content_text": "Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-10-30T00:00:00+08:00",
+      "date_modified": "2026-12-23T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -284,7 +327,7 @@
       "summary": "How long to sell an HDB flat? Separate buyer search, the 21-day OTP and completion about 8 weeks after HDB acceptance. See fees and a moving checklist.",
       "content_text": "How long to sell an HDB flat? Separate buyer search, the 21-day OTP and completion about 8 weeks after HDB acceptance. See fees and a moving checklist.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-08-26T00:00:00+08:00",
+      "date_modified": "2026-11-16T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -299,7 +342,7 @@
       "summary": "Compare Singapore property agent fees for HDB and condo sellers, buyer-agent fees, GST and payment timing, plus what Joe Tay's 2% seller service covers.",
       "content_text": "Compare Singapore property agent fees for HDB and condo sellers, buyer-agent fees, GST and payment timing, plus what Joe Tay's 2% seller service covers.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-10-30T00:00:00+08:00",
+      "date_modified": "2026-12-23T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -310,11 +353,11 @@
     {
       "id": "https://joetay.com/insights/selling-hdb-after-mop-singapore.html",
       "url": "https://joetay.com/insights/selling-hdb-after-mop-singapore.html",
-      "title": "Selling HDB After MOP: 5-Step Timeline (2026)",
-      "summary": "Check your MOP, separate CPF refunds from cash proceeds, and plan the resale steps. Includes a worked $600,000 sale and a before-OTP checklist.",
-      "content_text": "Check your MOP, separate CPF refunds from cash proceeds, and plan the resale steps. Includes a worked $600,000 sale and a before-OTP checklist.",
+      "title": "Selling HDB After MOP: Proceeds Calculator",
+      "summary": "When can you sell your HDB flat after MOP? Estimate cash after your loan, CPF refund, fees and deposit, then follow the five steps to completion.",
+      "content_text": "When can you sell your HDB flat after MOP? Estimate cash after your loan, CPF refund, fees and deposit, then follow the five steps to completion.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-10-23T00:00:00+08:00",
+      "date_modified": "2026-12-23T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",

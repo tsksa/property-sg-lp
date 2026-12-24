@@ -10,12 +10,102 @@
 (function () {
   'use strict';
 
+  // The seller block's sold-price lookup is assets/block-estimate.js, three
+  // module requests. Loading them with the page cost about 0.3s of LCP on a
+  // throttled phone, so fetch them when the block is nearly in view or is first
+  // touched. Keep its CSS in the page head so the button never moves on focus.
+  var lookup = document.querySelector('.est-sell [data-jt-estimate]');
+  if (lookup) {
+    var lookupModule;
+    var loadLookup = function () {
+      if (!lookupModule) {
+        lookupModule = import('/assets/block-estimate.js').catch(function () { lookupModule = null; });
+      }
+      return lookupModule;
+    };
+    // A paste + tap can beat the module download. Queue just one submission,
+    // then use the normal widget handler or the existing GET fallback.
+    var lookupForm = lookup.querySelector('.jte-form');
+    var pendingSearch = false;
+    lookupForm.addEventListener('submit', function (event) {
+      if (lookup.dataset.jteReady === 'true') return;
+      event.preventDefault();
+      if (pendingSearch) return;
+      pendingSearch = true;
+      var status = lookupForm.querySelector('.jte-status');
+      var button = lookupForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Loading the sales search…';
+      var finish = function () {
+        if (!pendingSearch) return;
+        pendingSearch = false;
+        clearTimeout(timer);
+        button.disabled = false;
+        status.textContent = '';
+        if (lookup.dataset.jteReady === 'true') lookupForm.requestSubmit();
+        else lookupForm.submit();
+      };
+      var timer = setTimeout(finish, 5000);
+      loadLookup().then(finish);
+    });
+    lookup.addEventListener('focusin', loadLookup);
+    lookup.addEventListener('pointerdown', loadLookup);
+    if ('IntersectionObserver' in window) {
+      var lookupSeen = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { lookupSeen.disconnect(); loadLookup(); }
+      }, { rootMargin: '400px 0px' });
+      lookupSeen.observe(lookup);
+    } else {
+      loadLookup();
+    }
+  }
+
+  // The Seller's Checklist offer (assets/checklist-offer.js) goes at the foot
+  // of the seller block. The slot is created here, not in the page HTML: the
+  // town pages have a size budget and the offer needs script anyway.
+  var sellerBlock = document.querySelector('.est-sell');
+  if (sellerBlock) {
+    var checklistSlot = document.createElement('div');
+    checklistSlot.setAttribute('data-jt-checklist', '');
+    sellerBlock.appendChild(checklistSlot);
+    var checklistScript = document.createElement('script');
+    checklistScript.src = '/assets/checklist-offer.js';
+    document.head.appendChild(checklistScript);
+  }
+
   var form = document.getElementById('estateLeadForm');
   if (!form) return;
 
+  // The seller block's sold-price lookup (assets/block-estimate.js) fires
+  // jte:valuation from its "Get Joe's valuation" button; on town pages that
+  // means this form.
+  document.addEventListener('jte:valuation', function () {
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var name = form.querySelector('input[name="name"]');
+    if (name) setTimeout(function () { name.focus({ preventScroll: true }); }, 450);
+  });
+
+  // Label existing WhatsApp links for the shared contact_click listener.
+  // Opening a draft is distinct from submitting the valuation form.
+  function tagContact(selector, location, type) {
+    var link = document.querySelector(selector);
+    if (!link || link.hasAttribute('data-cta-location')) return;
+    link.setAttribute('data-cta-location', location);
+    link.setAttribute('data-lead-type', type);
+  }
+  tagContact('.est-sell-wa[data-cta="whatsapp-estate-seller"]', 'estate_seller', 'valuation');
+  tagContact('#for-sale [data-cta="whatsapp-estate"]', 'estate_buyer_price', 'hdb_buyer');
+  tagContact('.cta [data-cta="whatsapp-estate"]', 'estate_valuation', 'valuation');
+
   var loadedAt = Date.now();
   var town = form.getAttribute('data-town') || '';
-  var params = new URLSearchParams(window.location.search);
+  // The shared consent-aware helper is deferred after this script.
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.jtObserveLeadForm) window.jtObserveLeadForm(form, { leadType: 'valuation' });
+  });
+  function trackStage(stage) {
+    if (window.jtTrackLeadFormStage) window.jtTrackLeadFormStage(form, stage, { lead_type: 'valuation' });
+  }
 
   function showError(message) {
     var box = form.querySelector('.est-form-err');
@@ -32,6 +122,8 @@
     link.href = 'https://wa.me/6581881488';
     link.target = '_blank';
     link.rel = 'noopener';
+    link.setAttribute('data-cta-location', 'estate_form_recovery');
+    link.setAttribute('data-lead-type', 'valuation');
     link.textContent = 'WhatsApp Joe on +65 8188 1488';
     box.appendChild(link);
   }
@@ -55,13 +147,19 @@
     // success — so with no client-side gate at all, a real visitor whose autofill
     // fills name+phone in well under a second gets shown "Got it" while the lead is
     // dropped. tests/estate-lead-form.test.mjs pins this against the server floor.
-    if (Date.now() - loadedAt < 3000) return;
-
+    form.elements.name.value = form.elements.name.value.trim();
+    form.elements.phone.value = form.elements.phone.value.trim();
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
+    if (window.jtWaitForSpamFloor && !window.jtWaitForSpamFloor(form, loadedAt, 3000, function () {
+      form.requestSubmit();
+    })) return;
+    if (Date.now() - loadedAt < 3000) return;
+
+    trackStage('submit_attempt');
     var originalLabel = submit.textContent;
     submit.disabled = true;
     submit.textContent = 'Sending…';
@@ -78,9 +176,7 @@
       submitted_at: new Date().toISOString(),
       time_on_form_ms: Date.now() - loadedAt,
     };
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
-      payload[k] = params.get(k) || '';
-    });
+    if (window.jtGetLeadAttribution) Object.assign(payload, window.jtGetLeadAttribution());
 
     var tokenPromise = window.getRecaptchaToken
       ? window.getRecaptchaToken('estate_valuation')
@@ -96,10 +192,11 @@
         });
       })
       .then(function (res) {
-        return res.json().catch(function () { return { ok: res.ok }; });
+        if (!res.ok) throw new Error('submit failed');
+        return res.json();
       })
       .then(function (result) {
-        if (!result.ok) throw new Error(result.error || 'submit failed');
+        if (result.ok !== true) throw new Error(result.error || 'submit failed');
         var done = document.createElement('div');
         done.className = 'est-form-done';
         done.setAttribute('role', 'status');
@@ -109,11 +206,15 @@
         form.replaceWith(done);
         done.setAttribute('tabindex', '-1');
         done.focus();
-        if (window.gtag) window.gtag('event', 'generate_lead', { lead_type: 'valuation', town: town });
+        trackStage('success');
+        if (window.jtTrackConversion) window.jtTrackConversion('generate_lead', {
+          method: 'website_form', lead_type: 'valuation', property_type: 'HDB', town: town
+        });
       })
       .catch(function () {
         submit.disabled = false;
         submit.textContent = originalLabel;
+        trackStage('recovery');
         showError('Could not send that just now.');
       });
   });

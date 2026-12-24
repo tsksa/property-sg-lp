@@ -30,6 +30,38 @@
     ]
   },
   "sources": {
+    "propnex-nov-2026-developer-sales": {
+      "name": "PropNex Research, URA developer sales for November 2026 (Table 1)",
+      "category": "publisher-reporting",
+      "url": "https://sg.propnex.com/news-details/13671/new-home-sales-ease-after-a-strong-october-but-underlying-demand-remains-steady",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-23"
+    },
+    "propnex-oct-2026-developer-sales": {
+      "name": "PropNex Research, URA developer sales for October 2026",
+      "category": "publisher-reporting",
+      "url": "https://sg.propnex.com/news-details/13531/developers-sales-hit-12-month-high-in-october---outsells-the-entire-third-quarter-as-thomson-reserve-and-lucerne-grand-draw-buyers-back",
+      "reportMonth": "2026-10",
+      "checkedAt": "2026-12-23"
+    },
+    "heeton-narra-residences": {
+      "name": "Heeton Annual Report 2025, p. 16",
+      "category": "corporate-filing",
+      "url": "https://links.sgx.com/FileOpen/Heeton%20AR25_FINAL.ashx?App=Announcement&FileID=882714#page=16",
+      "checkedAt": "2026-12-23"
+    },
+    "business-times-lentor-gardens": {
+      "name": "The Business Times, Kingsford launch results (19 July 2026)",
+      "category": "publisher-reporting",
+      "url": "https://www.businesstimes.com.sg/companies-markets/reits-property/lentor-gardens-residences-sells-54-499-units-over-launch-weekend/",
+      "checkedAt": "2026-12-23"
+    },
+    "ioi-marina-view-homes": {
+      "name": "IOI Properties, W Residences Marina View",
+      "category": "developer",
+      "url": "https://www.ioiproperties.com.my/marina-view/w-residences-marina-view",
+      "checkedAt": "2026-12-23"
+    },
     "ura-uncompleted-projects": {
       "name": "URA Uncompleted Private Residential and EC Projects",
       "category": "government",
@@ -88,13 +120,13 @@
       "name": "Sing Holdings — award of second Chuan Grove land parcel",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Chuan%20Grove.ashx?App=Announcement&FileID=858721",
-      "checkedAt": "2026-08-25"
+      "checkedAt": "2026-12-23"
     },
     "sing-holdings-chuan-grove-launch-2027": {
       "name": "Sing Holdings — FY2025 annual report query responses",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Response%20to%20Queries%20on%20FY2025%20Annual%20Report.ashx?App=Announcement&FileID=884373",
-      "checkedAt": "2026-08-25"
+      "checkedAt": "2026-12-23"
     },
     "99co-2026-guide": {
       "name": "99.co Full List of New Condo Launches in 2026",
@@ -258,6 +290,25 @@
       "url": "https://propertyportal.era.com.sg/new-launches/detail/52114373",
       "checkedAt": "2026-10-05"
     },
+    "frasers-dunearn-factsheet": {
+      "name": "Frasers Property factsheet (PDF, pp. 6–7)",
+      "category": "developer",
+      "url": "https://www.frasersproperty.com/content/dam/frasersproperty/feature/project/frasers-singapore/newsroom/press-release/2026/07-jul/NewsRelease_%20LaunchOfDunearnHouse(2).pdf#page=6",
+      "checkedAt": "2026-12-24"
+    },
+    "frasers-dunearn-sales": {
+      "name": "Frasers Property",
+      "category": "developer",
+      "url": "https://www.frasersproperty.com/sg/press-releases/2026/07-jul/dunearn-house-sales",
+      "publishedAt": "2026-07-26",
+      "checkedAt": "2026-12-24"
+    },
+    "era-dunearn-house": {
+      "name": "ERA Dunearn House listing",
+      "category": "portal-corroboration",
+      "url": "https://propertyportal.era.com.sg/new-launches/detail/52114376",
+      "checkedAt": "2026-12-24"
+    },
     "edgeprop-lucerne-grand-launch": {
       "name": "EdgeProp: Lucerne Grand 61.4% sold at an average of $2,480 psf (4 October 2026)",
       "category": "publisher-reporting",
@@ -300,6 +351,12 @@
       "url": "https://www.capitaland.com/en/about-capitaland/newsroom/news-releases/international/2026/october/cld-unveil-thomson-reserve.html",
       "checkedAt": "2026-11-09"
     },
+    "uol-thomson-reserve-launch-sales": {
+      "name": "UOL Group, Thomson Reserve launch weekend sales",
+      "category": "developer",
+      "url": "https://www.uol.com.sg/news/thomson-reserve-achieves-more-than-90-take-up-over-launch-weekend/",
+      "checkedAt": "2026-12-23"
+    },
     "edgeprop-thomson-reserve-launch-sales": {
       "name": "EdgeProp: Thomson Reserve launch sales hit over 90%, or 1,143 units, at an average of $2,900 psf (31 October 2026)",
       "category": "publisher-reporting",
@@ -336,17 +393,77 @@
       "url": "https://www.edgeprop.sg/property-news/ioi-properties-kicks-public-launch-w-residences-marina-view-100-units-3230-psf",
       "checkedAt": "2026-11-09"
     },
+    "sing-holdings-one-chuan-grove": {
+      "name": "Sing Holdings — One Chuan Grove project details",
+      "category": "developer",
+      "url": "https://singholdings.com/projects/one-chuan-grove/",
+      "checkedAt": "2026-12-23"
+    },
+    "cdl-wynwood-grand-launch-release": {
+      "name": "City Developments newsroom: CDL to launch Wynwood Grand – Woodlands' first executive condominium in a decade (9 December 2026)",
+      "category": "developer",
+      "url": "https://www.cdl.com.sg/newsroom/cdl-to-launch-wynwood-grand-woodlands-first-executive-condominium-in-a-decade",
+      "checkedAt": "2026-12-23"
+    },
+    "edgeprop-wynwood-grand-2026-12": {
+      "name": "EdgeProp: Wynwood Grand opens for e-applications on Dec 11 from $1,783 psf (9 December 2026)",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/wynwood-grand-woodlands-first-ec-decade-opens-e-applications-dec-11-1783-psf",
+      "checkedAt": "2026-12-23"
+    },
+    "edgeprop-chencharu-central-2026-12": {
+      "name": "EdgeProp: What Chencharu's new integrated development could mean for Yishun homebuyers (17 December 2026)",
+      "category": "publisher-reporting",
+      "url": "https://sg.news.yahoo.com/estate-mature-town-chencharu-integrated-050000476.html",
+      "checkedAt": "2026-12-23"
+    },
+    "edgeprop-gamuda-fy2027": {
+      "name": "EdgeProp Malaysia: Gamuda targets RM7b property sales rebound in FY2027 (22 October 2026)",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.my/content/1917964/gamuda-targets-rm7b-property-sales-rebound-fy2027",
+      "checkedAt": "2026-12-23"
+    },
+    "wee-hur-property-development": {
+      "name": "Wee Hur Holdings — Property Development: Upper Thomson Road (Parcel A)",
+      "category": "developer",
+      "url": "https://weehur.com.sg/our-businesses/property-development/",
+      "checkedAt": "2026-12-23"
+    },
+    "keppel-1q2026-transcript": {
+      "name": "Keppel 1Q 2026 business update — Q&A transcript (23 April 2026)",
+      "category": "corporate-filing",
+      "url": "https://www.keppel.com/file/investor-relations/financial-results-business-updates/2026/1q26/trscr-keppel-1q2026-business-update-transcript-of-question-answer-session.pdf",
+      "checkedAt": "2026-12-23"
+    },
+    "keppel-2026-05-18-transcript": {
+      "name": "Keppel media and analysts briefing transcript (18 May 2026)",
+      "category": "corporate-filing",
+      "url": "https://www.keppel.com/file/trscr-keppel-transcript-of-the-qa-session-18-may-2026.pdf",
+      "checkedAt": "2026-12-23"
+    },
+    "edgeprop-one-chuan-grove-launch": {
+      "name": "EdgeProp — February launch estimate, 27 Oct 2026",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/gls-plots-chuan-grove-and-former-raffles-town-club-site-released-can-yield-930-and-250-residential",
+      "checkedAt": "2026-12-23"
+    },
+    "ura-chuan-grove-reserve-site": {
+      "name": "URA — separate Chuan Grove Reserve List site",
+      "category": "government",
+      "url": "https://www.ura.gov.sg/news/media/pr26-75/",
+      "checkedAt": "2026-12-23"
+    },
     "cdl-construction-progress": {
       "name": "CDL construction progress — Lucerne Grand TOP and vacant possession",
       "category": "developer",
       "url": "https://www.cdlhomes.com.sg/construction/",
-      "checkedAt": "2026-11-12"
+      "checkedAt": "2026-12-24"
     },
     "cdl-lucerne-grand-facts": {
       "name": "CDL Lucerne Grand — developer particulars and vacant possession",
       "category": "developer",
       "url": "https://www.cdlhomes.com.sg/lucernegrand/floorplans/amp/",
-      "checkedAt": "2026-11-12"
+      "checkedAt": "2026-12-24"
     }
   },
   "projects": [
@@ -475,6 +592,7 @@
       },
       "provenance": {
         "facts": [
+          "heeton-narra-residences",
           "ura-uncompleted-projects",
           "propnex-sgx-2026-pipeline"
         ],
@@ -492,6 +610,8 @@
     },
     {
       "slug": "river-modern",
+      "seoTitle": "River Modern | Unit Sizes & Virtual Tours | PropertySG",
+      "seoDescription": "Compare 2- to 4-bedroom layouts at River Modern near Great World MRT. Explore four virtual tours and check unit sizes before shortlisting a home.",
       "name": "River Modern",
       "location": "River Valley Green",
       "district": "D09",
@@ -746,6 +866,12 @@
           }
         ],
         "expectedTop": "Q4 2031"
+      },
+      "developerSales": {
+        "sourceId": "propnex-nov-2026-developer-sales",
+        "units": 11,
+        "medianPsf": 2868,
+        "note": "The median covers all sizes sold. For example, if two 592 sq ft homes are quoted $100 psf apart, their prices differ by $59,200. Compare homes with similar views and floor levels."
       }
     },
     {
@@ -794,7 +920,13 @@
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "developerSales": {
+        "sourceId": "propnex-nov-2026-developer-sales",
+        "units": 11,
+        "medianPsf": 2614,
+        "note": "Compare a 646 sq ft Premium and a 689 sq ft Premium + Study. At the same price per sq ft, the extra 43 sq ft would raise the total by 6.7%. Ask for both quotes on similar floors."
+      }
     },
     {
       "slug": "lentor-gardens-residences",
@@ -805,7 +937,7 @@
       "propertyType": "condominium",
       "tenure": "99-year",
       "developer": "Kingsford Development",
-      "unitCount": 502,
+      "unitCount": 499,
       "inventoryYear": 2026,
       "previewDate": "2026-07-04",
       "bookingDate": "2026-07-18",
@@ -827,6 +959,7 @@
       },
       "provenance": {
         "facts": [
+          "business-times-lentor-gardens",
           "ura-uncompleted-projects",
           "propnex-sgx-2026-pipeline"
         ],
@@ -842,11 +975,19 @@
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "developerSales": {
+        "sourceId": "propnex-nov-2026-developer-sales",
+        "units": 17,
+        "medianPsf": 2387,
+        "note": "The 872 sq ft three-bedroom Compact and 936 sq ft Compact + Study differ by 64 sq ft. Compare the full asking prices for those two layouts before using the project median as a guide."
+      }
     },
     {
       "slug": "dunearn-house",
       "name": "Dunearn House",
+      "seoTitle": "Dunearn House Launch Price & Unit Mix | PropertySG",
+      "seoDescription": "Compare Dunearn House’s 2- to 4-bedroom layouts in Bukit Timah, see the July 2026 launch average and ask Joe for a current price by floor and stack.",
       "location": "Dunearn Road",
       "district": "D11",
       "region": "CCR",
@@ -889,7 +1030,34 @@
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "factsReview": {
+        "checkedAt": "2026-12-24",
+        "address": "760, 762, 766, 768 and 770 Dunearn Road",
+        "locationNote": "The five blocks are on Dunearn Road in Bukit Timah’s Turf City precinct, near Sixth Avenue MRT. The 99-year lease began on 30 September 2025.",
+        "expectedTop": "Q4 2030",
+        "expectedVacantPossession": "2030-12-31",
+        "sources": [
+          {
+            "sourceId": "frasers-dunearn-factsheet",
+            "note": "Block addresses, lease start, expected vacant possession and the original sizes and counts for all ten layouts."
+          },
+          {
+            "sourceId": "frasers-dunearn-sales",
+            "note": "The opening weekend report covers sales across the development. It does not give the price of an individual unit today."
+          },
+          {
+            "sourceId": "era-dunearn-house",
+            "note": "ERA lists the expected Temporary Occupation Permit (TOP) in Q4 2030."
+          }
+        ]
+      },
+      "launchWeekend": {
+        "sourceId": "frasers-dunearn-sales",
+        "units": 212,
+        "averagePsf": 3140,
+        "note": "Comparing two-bedroom homes? The 614 sq ft Premium adds 87 sq ft to the standard 527 sq ft layout. The 657–678 sq ft + Study adds another 43–64 sq ft across the whole home. Compare the total prices for similar floors and views."
+      }
     },
     {
       "slug": "thomson-reserve",
@@ -943,12 +1111,14 @@
       "legacyInventoryEvidence": null,
       "searchIntent": {
         "state": "launched",
-        "asOf": "2026-11-09",
+        "asOf": "2026-12-23",
         "heading": "Thomson Reserve unit mix, dual-key units and launch sales",
         "intro": "Thomson Reserve launched on 31 October 2026. The developers' launch release sets out the official unit mix, and their joint statement on launch weekend reported the take-up.",
         "sourceIds": [
           "capitaland-thomson-reserve-launch-release",
-          "edgeprop-thomson-reserve-launch-sales"
+          "uol-thomson-reserve-launch-sales",
+          "propnex-oct-2026-developer-sales",
+          "propnex-nov-2026-developer-sales"
         ],
         "faqs": [
           {
@@ -961,11 +1131,11 @@
           },
           {
             "question": "How many Thomson Reserve units were sold at launch?",
-            "answer": "1,143 of the 1,268 units, or 90.1%, over the VIP preview on 30 October and launch day on 31 October 2026, at an average of about $2,900 psf, according to a joint statement by UOL Group and CapitaLand Development. Every three-bedroom, four-bedroom and two-bedroom-plus-study unit was taken that weekend."
+            "answer": "UOL Group and CapitaLand Development reported selling 1,143 of the 1,268 units, or 90.1%, over 30 and 31 October 2026 at an average of about $2,900 psf. URA counts sales by the month the developer issues each Option to Purchase."
           },
           {
             "question": "Are there Thomson Reserve balance units?",
-            "answer": "After launch weekend about 125 units remained, mostly smaller two-bedroom types and two of the 28 five-bedroom suites. Balance units change daily after a launch, so ask Joe to confirm what is available today."
+            "answer": "URA recorded 1,029 sales in October and 126 in November 2026. That left 113 of 1,268 homes outside the sales count at the end of November. Availability can change with new bookings, cancellations and unit releases. Ask Joe for a dated list by floor and stack."
           },
           {
             "question": "When will Thomson Reserve be completed?",
@@ -1005,6 +1175,13 @@
             "detail": "The developers expect TOP in the second half of 2030 and give 28 February 2031 as the estimated vacant possession date."
           }
         ]
+      },
+      "developerSales": {
+        "sourceId": "propnex-nov-2026-developer-sales",
+        "contextSourceId": "propnex-oct-2026-developer-sales",
+        "units": 126,
+        "medianPsf": 2845,
+        "note": "The October report recorded 1,029 sales at a median of $2,865 psf. The developers counted 1,143 sales over launch weekend. Adding November’s figure to that weekend count would exceed the 1,268 homes in the project."
       }
     },
     {
@@ -1061,7 +1238,7 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Lucerne Grand Balance Units & Launch | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-11-12",
+        "asOf": "2026-12-24",
         "sourceIds": [
           "edgeprop-cdl-2026-05",
           "edgeprop-cdl-1h2026",
@@ -1099,7 +1276,7 @@
             "date": "2030-Q2",
             "status": "expected",
             "label": "Indicative TOP (CDL)",
-            "detail": "CDL's construction update, as at 2 November 2026, indicates TOP in Q2 2030. This is an estimate and is subject to change."
+            "detail": "CDL's construction update, as at 1 December 2026, indicates TOP in Q2 2030. This is an estimate and is subject to change."
           },
           {
             "date": "2031-12-07",
@@ -1109,37 +1286,47 @@
           }
         ]
       },
+      "developerSales": {
+        "sourceId": "propnex-nov-2026-developer-sales",
+        "contextSourceId": "propnex-oct-2026-developer-sales",
+        "units": 36,
+        "medianPsf": 2431,
+        "note": "In October, the launch month, 393 homes sold at a median of $2,496 psf. November’s median was $65 psf lower. A change in the mix of floors and sizes sold can move the median even if a particular unit’s price stays the same."
+      },
       "completion": {
         "indicativeTop": "2030-Q2",
         "expectedVacantPossession": "2031-12-07",
-        "asOf": "2026-11-12",
+        "asOf": "2026-12-24",
         "sourceId": "cdl-construction-progress"
       }
     },
     {
       "slug": "chuan-grove",
-      "name": "Chuan Grove",
+      "name": "One Chuan Grove",
       "location": "Chuan Grove",
       "district": "D19",
       "region": "OCR",
       "propertyType": "condominium",
       "tenure": "99-year",
       "developer": "Sing Holdings / Sunway Developments",
-      "unitCount": 1055,
-      "massing": "five blocks of up to 27 storeys",
+      "unitCount": 1056,
+      "massing": "one 24-storey block and four 27-storey blocks",
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chuan-grove.html",
-      "verifiedAt": "2026-09-16",
-      "seoTitle": "Chuan Grove Balance Units & Launch Date | PropertySG",
+      "verifiedAt": "2026-12-23",
+      "seoTitle": "One Chuan Grove Balance Units & Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-08-25",
+        "asOf": "2026-12-23",
         "sourceIds": [
+          "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "edgeprop-one-chuan-grove-launch",
+          "ura-chuan-grove-reserve-site"
         ],
         "steps": [
           {
@@ -1152,32 +1339,38 @@
             "date": "2025-09-10",
             "status": "confirmed",
             "label": "Second land parcel awarded",
-            "detail": "URA awarded the adjoining parcel to the same joint venture. Chuan Grove Pte. Ltd. is the approved developer for both, and the two parcels cost S$1,327,510,000 in total, about S$1,355 per square foot of gross floor area."
+            "detail": "URA awarded the adjoining parcel to the same joint venture. The two parcels cost S$1,327,510,000 in total, about S$1,355 per square foot of gross floor area."
           },
           {
-            "date": "2026-08-25",
+            "date": "2026-10-27",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "No preview date, booking date, price list or balance-unit count has been published by the developer."
+            "label": "URA released a separate site nearby",
+            "detail": "The estimate of about 930 homes relates to a Reserve List site at Chuan Grove. It does not change the apartment count at One Chuan Grove."
+          },
+          {
+            "date": "2026-12-23",
+            "status": "confirmed",
+            "label": "Developer’s project details checked",
+            "detail": "Sing Holdings lists 1,056 apartments from 474 to 1,561 sq ft in five blocks. Seven shops and a childcare centre are separate from the apartment count."
           },
           {
             "date": "2027-Q1",
             "status": "expected",
             "label": "Planned launch for sale",
-            "detail": "Sing Holdings told shareholders it plans to launch Chuan Grove for sale by the first quarter of 2027. An exact launch date has not been announced."
+            "detail": "Sing Holdings told shareholders it aims to launch by the first quarter of 2027. EdgeProp reported a February 2027 estimate on 27 October. The developer has yet to confirm the exact dates."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Preview, booking and completion dates",
-            "detail": "Not announced. This timeline is updated when the developer publishes them, and Joe can confirm the first official release by WhatsApp."
+            "label": "Showflat preview and booking dates",
+            "detail": "The preview lets you visit the showflat. Booking is when you can select a released unit. Check the developer’s invitation for the date and time of each."
           }
         ]
       },
-      "seoDescription": "Chuan Grove has no balance-unit count before launch, now expected by Q1 2027. Check the verified developer, 1,055-unit plan and availability updates.",
+      "seoDescription": "Sing Holdings targets Q1 2027 for One Chuan Grove. February is an estimate. Check booking dates, balance units and sizes for the 1,056 planned homes.",
       "availabilityStatus": {
         "state": "pre-launch",
-        "asOf": "2026-08-25",
+        "asOf": "2026-12-23",
         "sourceId": "sing-holdings-chuan-grove-launch-2027"
       },
       "priceFrom": {
@@ -1194,14 +1387,17 @@
       },
       "provenance": {
         "facts": [
+          "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
           "sing-holdings-chuan-grove-launch-2027"
         ],
         "timing": [
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "edgeprop-one-chuan-grove-launch"
         ],
         "status": [
-          "sing-holdings-chuan-grove-launch-2027"
+          "sing-holdings-chuan-grove-launch-2027",
+          "sing-holdings-one-chuan-grove"
         ],
         "dynamics": [
           "sing-holdings-chuan-grove-launch-2027"
@@ -1429,12 +1625,12 @@
       "developer": "CDL Divine / City Developments Limited",
       "unitCount": 430,
       "inventoryYear": 2026,
-      "previewDate": null,
-      "bookingDate": null,
+      "previewDate": "2026-12-11",
+      "bookingDate": "2027-01-16",
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/woodlands-drive-17-ec.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-23",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1449,6 +1645,7 @@
       },
       "provenance": {
         "facts": [
+          "cdl-wynwood-grand-launch-release",
           "hdb-upcoming-ec",
           "propnex-sgx-2026-pipeline",
           "edgeprop-cdl-2026-05",
@@ -1456,11 +1653,11 @@
           "era-new-launch-search"
         ],
         "timing": [
-          "edgeprop-cdl-1h2026",
-          "edgeprop-cdl-2026-05"
+          "cdl-wynwood-grand-launch-release",
+          "edgeprop-wynwood-grand-2026-12"
         ],
         "status": [
-          "99co-2026-guide"
+          "cdl-wynwood-grand-launch-release"
         ],
         "dynamics": [
           "99co-2026-guide"
@@ -1468,11 +1665,12 @@
       },
       "legacyInventoryEvidence": null,
       "formerName": "Woodlands Drive 17 EC",
-      "seoTitle": "Wynwood Grand EC, Woodlands Drive 17: Launch | PropertySG",
+      "seoTitle": "Wynwood Grand EC: Price, E-Application Dates | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-23",
         "sourceIds": [
-          "edgeprop-cdl-2026-05",
+          "cdl-wynwood-grand-launch-release",
+          "edgeprop-wynwood-grand-2026-12",
           "edgeprop-cdl-1h2026",
           "hdb-upcoming-ec"
         ],
@@ -1490,23 +1688,68 @@
             "detail": "CDL's first-half 2026 results reporting gave Wynwood Grand and Solano Grand target launch dates in the first quarter of 2027."
           },
           {
-            "date": "2027-Q1",
-            "status": "expected",
-            "label": "Planned launch",
-            "detail": "A first-quarter 2027 launch is the developer’s stated target. The quarter has not been narrowed and no preview or booking date has been announced."
+            "date": "2026-12-09",
+            "status": "confirmed",
+            "label": "Prices and dates announced",
+            "detail": "CDL announced starting prices of $1.478 million for a three-bedroom deluxe (829 sq ft), $1.908 million for a four-bedroom premium (1,066 sq ft) and $2.348 million for a five-bedroom premium (1,313 sq ft). The 430 homes are in 14 eight-storey blocks, an estimated five-minute walk from Woodlands South MRT station."
           },
           {
-            "date": null,
-            "status": "pending",
-            "label": "Preview, booking and completion dates",
-            "detail": "Not announced. Executive condominium buyers must also meet HDB eligibility and income-ceiling rules, which Joe can check with you before launch."
+            "date": "2026-12-11",
+            "status": "confirmed",
+            "label": "E-applications opened",
+            "detail": "Eligible executive condominium buyers can apply online from Friday, 11 December to Sunday, 27 December 2026."
+          },
+          {
+            "date": "2027-01-16",
+            "status": "expected",
+            "label": "Sales bookings start",
+            "detail": "CDL says sales bookings begin on Saturday, 16 January 2027."
+          },
+          {
+            "date": "2032-Q1",
+            "status": "expected",
+            "label": "Vacant possession",
+            "detail": "EdgeProp reports expected vacant possession by February 2032. CDL says the project keeps the five-year Minimum Occupation Period and the Deferred Payment Scheme, because its land tender closed before 8 May 2026."
+          }
+        ]
+      },
+      "seoDescription": "Wynwood Grand EC: e-applications run 11–27 Dec 2026 and booking starts 16 Jan 2027. See CDL’s starting prices, unit sizes and the launch timeline.",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-23",
+        "heading": "Wynwood Grand price, e-application and booking dates",
+        "intro": "City Developments (CDL) announced the dates and starting prices on 9 December 2026. The full price list had not been published when we checked.",
+        "sourceIds": [
+          "cdl-wynwood-grand-launch-release",
+          "edgeprop-wynwood-grand-2026-12"
+        ],
+        "faqs": [
+          {
+            "question": "When can I apply for Wynwood Grand?",
+            "answer": "E-applications run from Friday, 11 December to Sunday, 27 December 2026. Sales bookings start on Saturday, 16 January 2027."
+          },
+          {
+            "question": "How much does Wynwood Grand cost?",
+            "answer": "CDL’s starting prices are $1.478 million for a three-bedroom deluxe of 829 sq ft, $1.908 million for a four-bedroom premium of 1,066 sq ft and $2.348 million for a five-bedroom premium of 1,313 sq ft. Other units will cost more, so check the full price list before booking."
+          },
+          {
+            "question": "How many units does Wynwood Grand have?",
+            "answer": "It has 430 homes in 14 eight-storey blocks, with three to five bedrooms and sizes from 829 to 1,313 sq ft. EdgeProp reports 160 three-bedroom, 248 four-bedroom and 22 five-bedroom homes."
+          },
+          {
+            "question": "What is the MOP for Wynwood Grand?",
+            "answer": "Five years. CDL says the project is exempt from the newer EC rules because its land tender closed before 8 May 2026. It also offers the Deferred Payment Scheme."
+          },
+          {
+            "question": "Where is Wynwood Grand?",
+            "answer": "It is at Woodlands Drive 17 in District 25. CDL estimates a five-minute walk to Woodlands South MRT station on the Thomson-East Coast Line."
           }
         ]
       }
     },
     {
       "slug": "chencharu-close",
-      "name": "Chencharu Close",
+      "name": "Chencharu Central Residences",
       "location": "Chencharu Close",
       "district": "D27",
       "region": "OCR",
@@ -1517,10 +1760,10 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2026-Q4",
+      "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chencharu-close.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-23",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1535,25 +1778,29 @@
       },
       "provenance": {
         "facts": [
+          "edgeprop-chencharu-central-2026-12",
           "propnex-sgx-2026-pipeline",
           "edgeprop-chencharu-close-tender",
           "era-new-launch-search"
         ],
         "timing": [
-          "99co-2026-guide"
+          "edgeprop-gamuda-fy2027",
+          "edgeprop-chencharu-central-2026-12"
         ],
         "status": [
-          "99co-2026-guide"
+          "edgeprop-chencharu-central-2026-12"
         ],
         "dynamics": [
           "99co-2026-guide"
         ]
       },
       "legacyInventoryEvidence": null,
-      "seoTitle": "Chencharu Close Launch Date & Units | PropertySG",
+      "seoTitle": "Chencharu Central Residences: Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-23",
         "sourceIds": [
+          "edgeprop-chencharu-central-2026-12",
+          "edgeprop-gamuda-fy2027",
           "edgeprop-chencharu-close-tender",
           "propnex-sgx-2026-pipeline"
         ],
@@ -1565,25 +1812,33 @@
             "detail": "The Chencharu Close site drew three bids at its 11 September 2025 tender close. A consortium led by Evia Real Estate with Gamuda Land and Ho Lee Group submitted the top bid of $1.012 billion, or $980 per square foot per plot ratio. The 99-year leasehold site is planned for about 875 private homes alongside commercial space."
           },
           {
-            "date": "2026-09-16",
+            "date": "2026-10-22",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "No project name, unit mix, floor plans, preview date, price list or balance-unit count has been published by the developers."
+            "label": "Launch target reported: first quarter of 2027",
+            "detail": "EdgeProp Malaysia, reporting on Gamuda’s results, said the Chencharu Close project is targeted for launch in the first quarter of 2027. Earlier industry lists had pointed to late 2026."
           },
           {
-            "date": "2026-Q4",
+            "date": "2026-12-17",
+            "status": "confirmed",
+            "label": "Project name in use",
+            "detail": "EdgeProp’s coverage, with an artist’s impression from Evia Real Estate, names the private homes Chencharu Central Residences. They sit above a bus interchange, hawker centre and shops near Khatib MRT station."
+          },
+          {
+            "date": "2027-Q1",
             "status": "expected",
             "label": "Planned launch",
-            "detail": "The sources cited below place the launch in the fourth quarter of 2026. The quarter has not been narrowed and no preview or booking date has been announced."
+            "detail": "Agent sites quote a preview on 16 January 2027. We have not found that date in a developer announcement, so treat it as unconfirmed."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Project name, preview and booking dates",
-            "detail": "Not announced. This timeline is updated when the developers publish details, and Joe can confirm the first official release by WhatsApp."
+            "label": "Preview and booking dates, prices and floor plans",
+            "detail": "No official release found as of 23 December 2026. This timeline is updated when the developers publish details."
           }
         ]
-      }
+      },
+      "formerName": "Chencharu Close",
+      "seoDescription": "Chencharu Central Residences, an 875-unit condo near Khatib MRT, is expected to launch in the first quarter of 2027. See what is confirmed so far."
     },
     {
       "slug": "sembawang-road-ec",
@@ -1675,14 +1930,14 @@
       "propertyType": "condominium",
       "tenure": "99-year",
       "developer": "Wee Hur Property / GSC Holdings",
-      "unitCount": 595,
+      "unitCount": 596,
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2026-Q4",
+      "launchWindow": "2027-Q2",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/upper-thomson-road.html",
-      "verifiedAt": "2026-10-09",
+      "verifiedAt": "2026-12-23",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1697,19 +1952,16 @@
       },
       "provenance": {
         "facts": [
+          "wee-hur-property-development",
           "propnex-sgx-2026-pipeline",
           "ura-upper-thomson-a-no-bids-2024",
           "ura-upper-thomson-a-award-2025"
         ],
         "timing": [
-          "99co-2026-guide",
-          "ura-upper-thomson-a-no-bids-2024",
-          "ura-upper-thomson-a-award-2025"
+          "wee-hur-property-development"
         ],
         "status": [
-          "99co-2026-guide",
-          "ura-upper-thomson-a-no-bids-2024",
-          "ura-upper-thomson-a-award-2025"
+          "wee-hur-property-development"
         ],
         "dynamics": [
           "99co-2026-guide"
@@ -1718,11 +1970,11 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Upper Thomson Road Launch Date & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-23",
         "sourceIds": [
+          "wee-hur-property-development",
           "ura-upper-thomson-a-no-bids-2024",
-          "ura-upper-thomson-a-award-2025",
-          "99co-2026-guide"
+          "ura-upper-thomson-a-award-2025"
         ],
         "steps": [
           {
@@ -1738,22 +1990,28 @@
             "detail": "URA offered the site again, with the tender closing on 23 October 2025, and awarded it to Wee Hur Property and GSC Holdings for $613,939,000 on a 99-year lease. The site is zoned for housing with commercial use on the first storey."
           },
           {
-            "date": "2026-10-09",
+            "date": "2026-12-23",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "No project name, unit mix, floor plans, preview date or price list has been published by the developers."
+            "label": "Developer guidance checked",
+            "detail": "Wee Hur’s website lists 596 homes with commercial space beside Springleaf MRT station. It targets the start of sales in the first half of 2027. No official project name, price list or floor plans were found."
           },
           {
-            "date": "2026-Q4",
+            "date": "2027-Q2",
             "status": "expected",
-            "label": "Planned launch",
-            "detail": "The industry sources cited below place the launch in the fourth quarter of 2026. The developers have not announced a date, so treat the quarter as guidance only."
+            "label": "Planned launch by mid-2027",
+            "detail": "Wee Hur says first half of 2027. It has not narrowed the date, so sales could start in either the first or second quarter."
+          },
+          {
+            "date": "2031-Q2",
+            "status": "expected",
+            "label": "Completion",
+            "detail": "Wee Hur expects completion in the first half of 2031."
           },
           {
             "date": null,
             "status": "pending",
             "label": "Project name, preview and booking dates",
-            "detail": "Not announced. This timeline is updated when the developers publish details, and Joe can confirm the first official release by WhatsApp."
+            "detail": "Not announced. Agent sites use the name Upper Thomson Residences, which does not appear on the developer’s page."
           }
         ]
       }
@@ -1857,19 +2115,21 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2026-Q4",
+      "launchWindow": null,
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/keppel-bay-plot-6.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-23",
       "seoTitle": "Keppel Bay Plot 6 Launch & Project Status | PropertySG",
-      "seoDescription": "Keppel Bay Plot 6 is a proposed 84-unit waterfront condo. Check its Q4 2026 launch outlook, official unit count, price-list and floor-plan status.",
+      "seoDescription": "Keppel Bay Plot 6 is a proposed 84-unit waterfront condo. Keppel has not announced a launch date. See its latest guidance and what is confirmed.",
       "searchIntent": {
         "state": "pre-launch",
-        "asOf": "2026-08-25",
+        "asOf": "2026-12-23",
         "heading": "Keppel Bay Plot 6 launch, units and project status",
-        "intro": "The project is still pre-launch. Keppel's latest annual-report property schedule and the current corporate launch pipeline provide the clearest verified picture; final sale materials remain pending.",
+        "intro": "The project is still pre-launch. Keppel told analysts in April 2026 that it intended to launch in the second half of the year, but we found no launch announcement as of 23 December 2026.",
         "sourceIds": [
           "keppel-annual-report-2025-major-properties",
+          "keppel-1q2026-transcript",
+          "keppel-2026-05-18-transcript",
           "propnex-sgx-2026-pipeline",
           "ura-keppel-bay-plot-6-eia"
         ],
@@ -1884,15 +2144,15 @@
           },
           {
             "question": "When will Keppel Bay Plot 6 launch?",
-            "answer": "The PropNex FY2025 launch pipeline targets Q4 2026. Keppel has not published an exact preview or booking date in the official sources checked as of 25 August 2026."
+            "answer": "Keppel has not announced a date. On 23 April 2026 it said it intended to launch in the second half of 2026, and on 18 May it said “sometime this year”. We found no preview or booking date as of 23 December 2026, so the launch may move into 2027."
           },
           {
             "question": "Are the Keppel Bay Plot 6 price list and floor plans available?",
-            "answer": "No verified developer price list, floor plan, showflat date or booking date was available in the official sources checked as of 25 August 2026. Treat third-party prices and appointment dates as provisional."
+            "answer": "No verified developer price list, floor plan, showflat date or booking date was available in the official sources checked as of 23 December 2026. Treat third-party prices and appointment dates as provisional."
           },
           {
-            "question": "Is Oceania at Keppel Bay the official project name?",
-            "answer": "Not in the official sources checked as of 25 August 2026. Keppel's latest annual-report property schedule still uses Keppel Bay Plot 6, so Oceania at Keppel Bay should be treated as an unconfirmed marketing name."
+            "question": "Is The Island Residence the official project name?",
+            "answer": "Not in the official sources checked as of 23 December 2026. Agent sites use The Island Residence and Oceania at Keppel Bay. Keppel’s annual-report property schedule still says Keppel Bay Plot 6, so treat both as unconfirmed marketing names."
           }
         ]
       },
@@ -1914,11 +2174,12 @@
           "ura-keppel-bay-plot-6-eia"
         ],
         "timing": [
-          "propnex-sgx-2026-pipeline"
+          "keppel-1q2026-transcript",
+          "keppel-2026-05-18-transcript"
         ],
         "status": [
           "keppel-annual-report-2025-major-properties",
-          "propnex-sgx-2026-pipeline"
+          "keppel-1q2026-transcript"
         ],
         "dynamics": [
           "keppel-annual-report-2025-major-properties"
@@ -2068,6 +2329,7 @@
       },
       "provenance": {
         "facts": [
+          "ioi-marina-view-homes",
           "ioi-properties-2025-annual-report",
           "w-residences-developer-site"
         ],

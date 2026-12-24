@@ -35,7 +35,11 @@
   fetch('/.netlify/functions/era-prices?slug=' + encodeURIComponent(slug), { headers: { Accept: 'application/json' } })
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (data) {
-      if (!data || !data.live || !data.totals || !Array.isArray(data.mix) || !data.source || !data.source.url) return;
+      if (!data || !data.live || !data.totals || !Array.isArray(data.mix) || !data.mix.length || !data.source || !data.source.url) return;
+      // Some agency totals include shops or differ from the residential plan.
+      // In that case neither the percentage nor "units left" is comparable.
+      var homes = Number(section.getAttribute('data-home-count'));
+      if (homes && data.totals.units !== homes) return;
 
       var rows = {};
       (data.mix || []).forEach(function (row) { rows[row.type] = row; });

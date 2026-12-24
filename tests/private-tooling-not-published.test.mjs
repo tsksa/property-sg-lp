@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir } from '../scripts/build-publish-dir.mjs';
+import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, stripLineComments } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,7 +30,7 @@ test('private tooling directories are not tracked, so they cannot be published',
 // top level must be classified, so a new page folder is not silently left out
 // of the deploy and a new internal file is not added to the allowlist unseen.
 const INTERNAL_ENTRIES = [
-  'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md',
+  'AGENTS.md', 'ARCHITECTURE.md', 'AUDIT.md', 'CHANGES.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md',
   'design-qa.md', 'linear-triage.csv', 'linear-triage.md', 'netlify.toml', 'package.json',
   'netlify', 'ops', 'scripts', 'tests', ...PRIVATE_DIRS,
 ];
@@ -132,4 +132,38 @@ test('no site file links to or loads an internal path', () => {
     }
   }
   assert.deepEqual(offenders, []);
+});
+
+test('only the built homepage embeds the four original first-paint assets in order', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'home-paint-'));
+  try {
+    buildPublishDir(tmp,ROOT);
+    const html = fs.readFileSync(path.join(tmp,'index.html'),'utf8');
+    let last = 0;
+    for (const asset of ['block-estimate.css','site-theme.css','site-theme.js','mobile-header.css']) {
+      const start = html.indexOf('data-home-asset="' + asset + '">');
+      assert.ok(start > last && start < html.indexOf('</head>'), asset);
+      assert.ok(html.slice(start).includes(fs.readFileSync(path.join(ROOT,'assets',asset),'utf8')));
+      assert.ok(!html.includes('="/assets/' + asset + '"'));
+      last = start;
+    }
+    assert.match(html, /<template id="valFields">[\s\S]*?id="valPostalCode"[\s\S]*?<\/template>/);
+    assert.match(html, /if\(valFields.isConnected\) valFields.replaceWith\(valFields.content\);\s*valPopupForm.reset/);
+    assert.match(fs.readFileSync(path.join(tmp,'valuation.html'),'utf8'),/src="\/assets\/site-theme.js"/);
+  } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+});
+
+test('published scripts lose whole-line comments and nothing else', () => {
+  assert.equal(stripLineComments("// note\nvar a = 'https://x.sg'; // kept\n  // gone\nvar b = 1;\n"),
+    "var a = 'https://x.sg'; // kept\nvar b = 1;\n");
+  const template = 'var a = `\n// text\n`;\n';
+  assert.equal(stripLineComments(template), template, 'template literals are left alone');
+  assert.throws(() => stripLineComments('var = ;', 'bad.js'), /Comment removal broke bad\.js/);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'strip-js-'));
+  try {
+    buildPublishDir(tmp, ROOT);
+    const built = fs.readFileSync(path.join(tmp, 'assets/conversion-tracking.js'), 'utf8');
+    assert.doesNotMatch(built, /^\s*\/\//m);
+    assert.ok(built.length < fs.readFileSync(path.join(ROOT, 'assets/conversion-tracking.js'), 'utf8').length - 2048);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

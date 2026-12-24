@@ -19,7 +19,7 @@ test('the HDB loan and policy guides are indexable, sourced and calculator-linke
     const html = read(`insights/${slug}.html`);
     assert.match(html, /<link rel="canonical" href="https:\/\/joetay\.com\/insights\//);
     assert.match(html, /<meta name="robots" content="index,follow/);
-    assert.match(html, slug === 'hdb-loan-vs-bank-loan-singapore' ? /Reviewed 30 Oct 2026/ : /Reviewed (25|26) Aug 2026/);
+    assert.match(html, slug === 'hdb-loan-vs-bank-loan-singapore' ? /Loan rules reviewed 30 Oct 2026/ : /Reviewed (25|26) Aug 2026/);
     assert.match(html, /href="\/calculator\/">HDB loan calculator<\/a>/);
     assert.match(html, /https:\/\/(?:www\.)?(?:hdb\.gov\.sg|cpf\.gov\.sg)\//);
     assert.doesNotMatch(html, /guaranteed approval|financial advice tailored to you/i);
@@ -94,11 +94,37 @@ test('the HDB-vs-bank guide answers the bank-rate and mortgage queries it ranks 
   assert.match(html, /<h2[^>]*>Bank loan for an HDB flat: what the bank will ask for<\/h2>/);
   assert.match(html, /<h3>Does the 30% MSR apply to a bank loan for an HDB flat\?<\/h3>/);
   assert.match(html, /<h3>What is the bank loan interest rate for an HDB flat\?<\/h3>/);
-  assert.match(html, /"dateModified": "2026-10-30"/);
+  assert.match(html, /"dateModified": "2026-12-23"/);
+});
+
+test('the refinancing example compares interest and fees for the same 24 months on both pages', async () => {
+  const { repaymentEstimate } = await import('../assets/decision-calculations.mjs');
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const calculator = read('calculator/index.html');
+  const section = guide.split('<h2 id="hdb-refinancing-costs">')[1].split('<h2')[0];
+  assert.match(section, /hypothetical rates/);
+  assert.match(section, /\$300,000 with 20 years left/);
+  assert.match(section, /href="https:\/\/www\.moneysense\.gov\.sg\/how-home-loans-work\/"/);
+  assert.match(section, /href="\/calculator\/#repaymentPanel"/);
+  assert.ok(guide.includes('href="#hdb-refinancing-costs"'));
+  assert.ok(calculator.includes('href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs"'));
+  assert.match(calculator, /<select id="compareYears" aria-describedby="feeComparisonHelp">/);
+  assert.ok(section.includes(calculator.match(/<details id="feeComparison" hidden>\s*<summary>(.*?)<\/summary>/)[1]));
+  const money = cents => '$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 });
+  for (const [rate, interest, fees] of [[3, 1735779, 0], [2.5, 1443673, 500], [2.25, 1298008, 2200]]) {
+    const loan = repaymentEstimate({ principal: 300000, years: 20, annualRatePercent: rate });
+    assert.equal(loan.paymentCents * 24 + loan.schedule[1].balanceCents - loan.principalCents, interest);
+    assert.ok(section.includes(`${rate}%</th><td>${money(interest + fees * 100)}</td><td>${money(interest)}</td><td>$${fees.toLocaleString('en-SG')}</td>`));
+  }
+  const saving = 1443673 - 1298008;
+  for (const value of [money(saving), '$1,700', money((2200 - 500) * 100 - saving)]) {
+    assert.ok(section.includes(value));
+    assert.ok(calculator.includes('S' + value));
+  }
 });
 
 // 30 Oct 2026 rewrite (JOE-470): the top query is "hdb bank loan interest
-// rate", so the page now quotes current rates. Only figures a bank publishes on
+// rate", so the page quotes dated rates. Only figures a bank publishes on
 // its own site may appear, each next to that bank's URL and a check date, and
 // the SORA level must carry its MAS value date. No aggregator or broker rates.
 test('the HDB-vs-bank guide quotes dated, primary-source rates and worked numbers', () => {
@@ -106,9 +132,13 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.match(title, /HDB Loan vs Bank Loan Interest Rate/);
   assert.match(html, /<h1 id="article-title">HDB loan vs bank loan in 2026: interest rates, cash and which costs less<\/h1>/);
-  assert.match(html, /<h2[^>]*>HDB bank loan interest rates today \(checked 30 Oct 2026\)<\/h2>/);
+  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 22 Dec 2026\)<\/h2>/);
 
-  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 30 Oct 2026"[\s\S]*?<\/table>/)?.[0];
+  assert.doesNotMatch(html, /bank loan interest rates today|now advertise|1.97% today|SORA is 1.27% now/i);
+  // Figures from the 30 Oct 2026 check must not survive a refresh.
+  assert.doesNotMatch(html, /1\.2748%|1\.9748%|\$1,901\.83|\$25,850|\$43,742|\$136,568|\$10,492|about 1\.97%|October 2026 rates/);
+  assert.match(html, /These examples use December 2026 rates/);
+  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 22 Dec 2026"[\s\S]*?<\/table>/)?.[0];
   assert.ok(rates, 'missing the dated rates table');
   assert.match(rates, /href="https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate"[^>]*>HDB housing loan<\/a><\/td><td>2\.60%/);
   assert.match(rates, /href="https:\/\/www\.dbs\.com\.sg\/[^"]+"[^>]*>DBS[^<]*<\/a><\/td><td>1\.78% in years 1 to 3/);
@@ -117,16 +147,16 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
     assert.match(link[1], /^www\.(?:hdb\.gov\.sg|dbs\.com\.sg|uob\.com\.sg)$/, `rates table cites a non-primary source: ${link[1]}`);
   }
   assert.doesNotMatch(html, /moneysmart|singsaver|roshi|propertyguru|dollarback|smartcalculator/i, 'no aggregator rates');
-  assert.match(html, /1\.2748%<\/strong> for 29 Oct 2026, published by <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
+  assert.match(html, /1\.4982%<\/strong> for 21 Dec 2026, published by <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
 
   // Worked example: $450,000 over 25 years, standard amortisation.
-  for (const figure of ['$2,041.51', '$1,859.52', '$1,901.83', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
+  for (const figure of ['$2,041.51', '$1,859.52', '$1,951.06', '$1,971.73', '$2,011.80', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
     assert.ok(html.includes(figure), `missing worked figure ${figure}`);
   }
   const pmt = (loan, pct, years) => { const r = pct / 1200; return loan * r / (1 - (1 + r) ** -(years * 12)); };
   assert.equal(pmt(450000, 2.6, 25).toFixed(2), '2041.51');
   assert.equal(pmt(450000, 1.78, 25).toFixed(2), '1859.52');
-  assert.equal(pmt(450000, 1.2748 + 0.7, 25).toFixed(2), '1901.83');
+  assert.equal(pmt(450000, 1.4982 + 0.7, 25).toFixed(2), '1951.06');
   assert.equal(pmt(450000, 3, 25).toFixed(2), '2133.95');
   assert.equal(pmt(450000, 4, 25).toFixed(2), '2375.27');
   // Income needed is rounded up: the smallest whole-dollar income whose 30% covers the instalment.
@@ -190,8 +220,8 @@ test('the insights hub links every live condo district page', () => {
 
 test('loan comparison gives a dated rate answer and qualifies its cash example', () => {
   const html = read('insights/hdb-loan-vs-bank-loan-singapore.html');
-  assert.match(html, /1 October to 31 December 2026/);
-  assert.doesNotMatch(html, /Jul–Sep 2026|1 July to 30 September 2026/);
+  assert.match(html, /1 January to 31 March 2027/);
+  assert.doesNotMatch(html, /Jul–Sep 2026|1 July to 30 September 2026|1 October to 31 December 2026/);
   assert.match(html, /both a \$600,000 purchase price and a \$600,000 valuation/);
   assert.match(html, /5% of the lower of purchase price and valuation/);
   assert.match(html, /role="region" aria-label="Scrollable HDB and bank loan comparison" tabindex="0"/);
@@ -214,6 +244,18 @@ test('calculator and bank-loan guide state the MAS stress-test rate the same way
 
 test('the bank rates table has a stable anchor the calculator links to (JOE-470)', () => {
   const article = read('insights/hdb-loan-vs-bank-loan-singapore.html');
-  assert.match(article, /<h2 id="bank-loan-rates-today">HDB bank loan interest rates today/);
+  assert.match(article, /<h2 id="bank-loan-rates-today">HDB bank loan interest rates/);
   assert.match(read('calculator/index.html'), /href="\/insights\/hdb-loan-vs-bank-loan-singapore\.html#bank-loan-rates-today"/);
+});
+
+test('the calculator and loan guide quote the same HDB rate quarter from the matching CPF release', () => {
+  const quarter = /2\.6%[^<.]{0,40}?(?:for|from) (\d{1,2} [A-Z][a-z]+(?: \d{4})?(?: to |–)\d{1,2} [A-Z][a-z]+ \d{4})/g;
+  const periods = (html) => new Set([...html.matchAll(quarter)].map((m) => m[1].replace('–', ' to ')));
+  const article = periods(read('insights/hdb-loan-vs-bank-loan-singapore.html'));
+  const calculator = periods(read('calculator/index.html'));
+  assert.equal(article.size, 1, `loan guide quotes several HDB rate periods: ${[...article]}`);
+  assert.deepEqual([...calculator], [...article], 'calculator and loan guide disagree on the HDB rate period');
+  const calc = read('calculator/index.html');
+  assert.doesNotMatch(calc, /government-extends-4-per-cent-interest-rate-floor/, 'calculator still cites the superseded CPF release');
+  assert.match(calc, /cpf-interest-rates-from-1-january-to-31-march-2027/);
 });

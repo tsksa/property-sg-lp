@@ -99,9 +99,9 @@ export function buildTownSchema({ t, canonical, generatedAt, window12, cur, yoy,
       name: t,
       address: { '@type': 'PostalAddress', addressLocality: t, addressCountry: 'SG' },
     },
-    creator: { '@type': 'GovernmentOrganization', name: 'Housing & Development Board', url: sourceUrl },
+    // The medians are PropertySG's own calculation; isBasedOn names the official data.
+    creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     isBasedOn: basedOn,
-    distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${API}?resource_id=${DATASET}` },
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'Median resale price', value: Math.round(cur.med), unitText: 'SGD' },
       { '@type': 'PropertyValue', name: 'Median price per square foot', value: Math.round(cur.psf), unitText: 'SGD per square foot' },
@@ -181,9 +181,9 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     license: LICENCE,
     isAccessibleForFree: true,
     ...(dateModified ? { dateModified } : {}),
-    creator: { '@type': 'GovernmentOrganization', name: 'Housing & Development Board', url: sourceUrl },
+    // The medians are PropertySG's own calculation; isBasedOn names the official data.
+    creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     isBasedOn: sourceUrl,
-    distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${API}?resource_id=${DATASET}` },
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'Town count', value: indexRows.length, unitText: 'count' },
       { '@type': 'PropertyValue', name: 'Total 12-month transaction count', value: totalTx, unitText: 'count' },

@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="Joe Tay, District Director at ERA Realty Network — PropertySG">
+<meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Renovation Loan Calculator 2026: HDB &amp; Condo | PropertySG">
 <meta name="twitter:description" content="See your maximum renovation loan, monthly instalment and total interest in seconds — the caps all major banks use. Free tool.">
@@ -78,8 +78,9 @@
  ],
  "author": {
   "@type": "Person",
+  "@id": "https://joetay.com/about-joe/#joe-tay",
   "name": "Joe Tay",
-  "url": "https://joetay.com/",
+  "url": "https://joetay.com/about-joe/",
   "hasCredential": {
    "@type": "EducationalOccupationalCredential",
    "credentialCategory": "license",
@@ -193,8 +194,8 @@ a:hover{text-decoration:underline}
 .calc-cta p{font-size:0.82rem;color:#fff;margin-bottom:12px;line-height:1.5}
 .calc-cta a{display:block;background:#fff;color:var(--navy);padding:11px 18px;border-radius:8px;font-weight:700;font-size:0.92rem;text-decoration:none;transition:background .2s}
 .calc-cta a:hover{background:#f0faf5;text-decoration:none}
-.calc-cta a.calc-cta-whatsapp{margin-top:10px;background:#25D366;color:#fff}
-.calc-cta a.calc-cta-whatsapp:hover{background:#1ebe5a}
+.calc-cta a.calc-cta-whatsapp{margin-top:10px;background:#087a3c;color:#fff}
+.calc-cta a.calc-cta-whatsapp:hover{background:#06713a}
 
 .calc-disclaimer{max-width:1000px;margin:0 auto;padding:0 24px 48px;font-size:0.82rem;color:#666;line-height:1.6;text-align:center}
 .calc-disclaimer strong{color:#555}
@@ -222,6 +223,24 @@ html.jt-theme-dark .calc-explain p a{color:#6ee7c1}
 html.jt-theme-dark .calc-table-wrap{background:#102447;border-color:rgba(255,255,255,.12)}
 html.jt-theme-dark .calc-table :is(th,td){color:#e8ecf3;border-color:rgba(255,255,255,.1)}
 html.jt-theme-dark .calc-table thead th{background:#0b1e3f;color:#a3adba}
+/* Dark mode: the hero eyebrow and links, the green call box, the disclaimer and
+   the first FAQ sit outside or against the main element's shared theme, so
+   restate their colours here (same palette as the stamp duty calculator). */
+html.jt-theme-dark .calc-hero .eyebrow,html.jt-theme-dark .calc-hero p a{color:#6ee7c1}
+html.jt-theme-dark .calc-faq h2,html.jt-theme-dark .calc-faq h3,html.jt-theme-dark .calc-faq summary{color:#f8fafc}
+html.jt-theme-dark .calc-faq p{color:#c1cad8}
+html.jt-theme-dark .calc-faq details{background:#102447;border-color:rgba(255,255,255,.12)}
+html.jt-theme-dark .calc-faq a{color:#6ee7c1}
+html.jt-theme-dark .calc-results .calc-cta p{color:#fff}
+html.jt-theme-dark .calc-cta a{color:var(--navy)}
+html.jt-theme-dark .calc-cta a.calc-cta-whatsapp{color:#fff}
+html.jt-theme-dark .calc-disclaimer,html.jt-theme-dark .calc-disclaimer strong{color:#c1cad8}
+html.jt-theme-dark .calc-disclaimer a{color:#6ee7c1}
+html.jt-theme-dark .calc-footer a{color:#c1cad8}
+html.jt-theme-dark .calc-footer .creds{color:#a3adba}
+html.jt-theme-dark .calc-links a{color:#f8fafc}
+html.jt-theme-dark .calc-links span{color:#c1cad8}
+html.jt-theme-dark .calc-links li{background:#102447;border-color:rgba(255,255,255,.12)}
 .calc-links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .calc-links li{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px 18px}
 .calc-links a{display:inline-block;color:var(--navy);font-weight:600;font-size:0.95rem;text-decoration:underline;text-underline-offset:.15em}
@@ -299,6 +318,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 @media(max-width:1024px){
 .jt-sh-inner{min-height:60px;padding:0 16px;gap:10px}
 .jt-sh-nav>a.jt-sh-cta{padding:10px 14px}
+}
+@media(max-width:1024px) and (scripting:enabled){
+.jt-sh-nav{gap:0}
+.jt-sh-nav>:not(.jt-sh-cta){display:none}
+}
+@media(max-width:380px) and (scripting:enabled){
+.jt-sh .jt-mh-logo-brand{display:none}
+.jt-sh-nav>a.jt-sh-cta{padding-inline:10px;font-size:.74rem}
 }
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
@@ -452,6 +479,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <li><a href="/insights/">Guides & insights</a></li>
         <li><a href="/insights/#hdb-financing">HDB financing guides</a></li>
         <li><a href="/glossary/">Property glossary</a></li>
+        <li><a href="/faq/">Selling and renting FAQ</a></li>
       </ul>
     </div>
     <div class="jt-sf-col">
@@ -466,11 +494,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </ul>
     </div>
     <div class="jt-sf-col">
-      <h2>Sell or rent with Joe</h2>
+      <h2>Buy, sell or rent with Joe</h2>
       <ul>
         <li><a href="/sell-hdb/singapore/">HDB selling service</a></li>
         <li><a href="/sell/">Sell a property</a></li>
         <li><a href="/rent-out/">Rent out a property</a></li>
+        <li><a href="/buy/">Buy a resale home</a></li>
+        <li><a href="/rent/">Find a home to rent</a></li>
       </ul>
     </div>
   </div>
@@ -509,7 +539,7 @@ footer:has(> .jt-sf) > span{display:block}
 .jt-sf-contact a{display:inline-block;padding:12px 0}
 }
 </style>
-  <p>&copy; 2026 PropertySG · Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
+  <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
 <script>
@@ -638,7 +668,7 @@ recalc();
 .jt-cb button:hover{background:#065f46}
 .jt-cb-decline{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;font-weight:600;color:rgba(255,255,255,0.85)}
 .jt-cb-decline:hover{border-color:rgba(255,255,255,0.6)}
-@media(max-width:768px){.jt-cb{top:calc(72px + env(safe-area-inset-top));bottom:auto;left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}}
+@media(max-width:768px){.jt-cb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.nl-mobile-cta) .jt-cb,body:has(.lp-wa-float) .jt-cb{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 (function initConsentBanner(){

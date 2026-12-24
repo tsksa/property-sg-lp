@@ -21,15 +21,62 @@ test('the verified new-launch dataset passes its contract', () => {
   assert.deepEqual(validate(clone()), []);
 });
 
+test('launch weekend sales need a dated developer report, an average and plausible counts', () => {
+  const data = clone();
+  const project = data.projects.find(({ slug }) => slug === 'dunearn-house');
+  const sales = project.launchWeekend;
+  const source = data.sources[sales.sourceId];
+  const rejects = (field) => assert.ok(validate(data).some(error => error.includes('dunearn-house.launchWeekend.' + field)), field);
+  for (const changes of [
+    { publishedAt: '2026-07-24' }, { publishedAt: '2026-09-31' }, { publishedAt: '2027-01-01' },
+    { category: 'portal-corroboration' }, { publishedAt: undefined },
+  ]) {
+    data.sources[sales.sourceId] = { ...source, ...changes };
+    rejects('sourceId');
+  }
+  data.sources[sales.sourceId] = source;
+  for (const [field, value] of [
+    ['sourceId', 'unknown'], ['units', 0], ['units', project.unitCount + 1], ['units', 0.5],
+    ['averagePsf', 0], ['averagePsf', '3140'], ['note', ' '],
+  ]) {
+    project.launchWeekend = { ...sales, [field]: value };
+    rejects(field);
+  }
+  project.launchWeekend = null;
+  rejects('sourceId');
+});
+
+test('historical developer sales require a completed month, a source and plausible counts', () => {
+  const data = clone();
+  const project = data.projects.find(({ slug }) => slug === 'lucerne-grand');
+  const sales = project.developerSales;
+  const source = data.sources[sales.sourceId];
+  for (const reportMonth of ['2026-14', '2026-11-05', source.checkedAt.slice(0, 7), '2090-01']) {
+    assert.ok(validate({ ...data, sources: { ...data.sources, [sales.sourceId]: { ...source, reportMonth } } })
+      .some(error => error.includes('lucerne-grand.developerSales.sourceId')), reportMonth);
+  }
+  for (const [field, value] of [
+    ['sourceId', 'missing'], ['contextSourceId', sales.sourceId], ['contextSourceId', 'missing'],
+    ['units', 0], ['units', project.unitCount + 1], ['units', 1.5], ['medianPsf', -1],
+    ['medianPsf', '2431'], ['note', ' '],
+  ]) {
+    project.developerSales = { ...sales, [field]: value };
+    assert.ok(validate(data).some(error => error.includes('lucerne-grand.developerSales.' + field)), field);
+  }
+  project.developerSales = null;
+  assert.ok(validate(data).some(error => error.includes('lucerne-grand.developerSales.sourceId')));
+});
+
 test('project fact reviews require dated sources, an address and completion wording', () => {
   const data = clone();
   const review = data.projects.find(({ slug }) => slug === 'vela-bay').factsReview;
   review.checkedAt = '2026-02-30';
   review.address = '';
   review.expectedTop = '';
+  review.expectedVacantPossession = '2030-12-32';
   review.sources = [{ sourceId: 'missing-source', note: '' }];
   const errors = validate(data);
-  for (const field of ['checkedAt', 'address', 'expectedTop', 'sources']) {
+  for (const field of ['checkedAt', 'address', 'expectedTop', 'expectedVacantPossession', 'sources']) {
     assert.ok(errors.some((error) => error.includes(`vela-bay.factsReview.${field}`)));
   }
 });

@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="Joe Tay, District Director at ERA Realty Network — PropertySG">
+<meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB BTO Calculator — Budget & Downpayment | Joe Tay">
 <meta name="twitter:description" content="See your maximum BTO budget, downpayment split, option fee and monthly repayment in seconds — current HDB rules, free tool.">
@@ -37,6 +37,7 @@
   "@type": "WebPage",
   "name": "HDB BTO Calculator — Budget & Downpayment | Joe Tay",
   "url": "https://joetay.com/bto-calculator/",
+  "dateModified": "2026-12-23",
   "description": "Free HDB BTO calculator — maximum flat budget, 25% downpayment, option fee and monthly repayment on current HDB loan rules.",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
@@ -105,7 +106,7 @@
   {
    "@type": "Question",
    "name": "How much downpayment do I need for a BTO flat?",
-   "acceptedAnswer": {"@type": "Answer", "text": "With an HDB housing loan, the downpayment is 25% of the flat price — the loan-to-value limit has been 75% since 20 August 2024 — and it can be paid fully with CPF Ordinary Account savings, cash, or a mix. With a bank loan the limit is also 75%, but at least 5% of the price must be paid in cash."}
+   "acceptedAnswer": {"@type": "Answer", "text": "If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself."}
   },
   {
    "@type": "Question",
@@ -168,6 +169,8 @@ a:hover{text-decoration:underline}
 .calc-form{background:#fff;padding:36px 32px;border-radius:16px;border:1px solid #eee;box-shadow:0 4px 20px rgba(11,30,63,0.04)}
 .calc-form h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--navy);margin-bottom:6px;letter-spacing:-0.3px}
 .calc-form .sub{font-size:0.88rem;color:#666;margin-bottom:28px}
+.calc-form #ageHelp{margin:8px 0 18px;line-height:1.5}
+#ageHelp a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.15em}
 .calc-field{margin-bottom:22px}
 .calc-field label{display:block;font-size:0.82rem;font-weight:600;color:#333;margin-bottom:6px;letter-spacing:0.2px}
 .calc-field .hint{font-size:0.72rem;color:#767676;font-weight:400;margin-left:6px}
@@ -226,6 +229,24 @@ html.jt-theme-dark .calc-explain p a{color:#6ee7c1}
 html.jt-theme-dark .calc-table-wrap{background:#102447;border-color:rgba(255,255,255,.12)}
 html.jt-theme-dark .calc-table :is(th,td){color:#e8ecf3;border-color:rgba(255,255,255,.1)}
 html.jt-theme-dark .calc-table thead th{background:#0b1e3f;color:#a3adba}
+/* Dark mode: the hero eyebrow and links, the green call box, the disclaimer and
+   the first FAQ sit outside or against the main element's shared theme, so
+   restate their colours here (same palette as the stamp duty calculator). */
+html.jt-theme-dark .calc-hero .eyebrow,html.jt-theme-dark .calc-hero p a{color:#6ee7c1}
+html.jt-theme-dark .calc-faq h2,html.jt-theme-dark .calc-faq h3,html.jt-theme-dark .calc-faq summary{color:#f8fafc}
+html.jt-theme-dark .calc-faq p{color:#c1cad8}
+html.jt-theme-dark .calc-faq details{background:#102447;border-color:rgba(255,255,255,.12)}
+html.jt-theme-dark .calc-faq a{color:#6ee7c1}
+html.jt-theme-dark .calc-results .calc-cta p{color:#fff}
+html.jt-theme-dark .calc-cta a{color:var(--navy)}
+html.jt-theme-dark .calc-cta a.calc-cta-whatsapp{color:#fff}
+html.jt-theme-dark .calc-disclaimer,html.jt-theme-dark .calc-disclaimer strong{color:#c1cad8}
+html.jt-theme-dark .calc-disclaimer a{color:#6ee7c1}
+html.jt-theme-dark .calc-footer a{color:#c1cad8}
+html.jt-theme-dark .calc-footer .creds{color:#a3adba}
+html.jt-theme-dark .calc-links a{color:#f8fafc}
+html.jt-theme-dark .calc-links span{color:#c1cad8}
+html.jt-theme-dark .calc-links li{background:#102447;border-color:rgba(255,255,255,.12)}
 .calc-links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .calc-links li{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px 18px}
 .calc-links a{display:inline-block;color:var(--navy);font-weight:600;font-size:0.95rem;text-decoration:underline;text-underline-offset:.15em}
@@ -304,6 +325,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-sh-inner{min-height:60px;padding:0 16px;gap:10px}
 .jt-sh-nav>a.jt-sh-cta{padding:10px 14px}
 }
+@media(max-width:1024px) and (scripting:enabled){
+.jt-sh-nav{gap:0}
+.jt-sh-nav>:not(.jt-sh-cta){display:none}
+}
+@media(max-width:380px) and (scripting:enabled){
+.jt-sh .jt-mh-logo-brand{display:none}
+.jt-sh-nav>a.jt-sh-cta{padding-inline:10px;font-size:.74rem}
+}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
@@ -327,8 +356,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <input type="number" id="savings" min="0" step="1000" inputmode="numeric" value="60000" placeholder="e.g. 60000">
     </div>
     <div class="calc-field">
-      <label for="age">Age of oldest applicant</label>
-      <input type="number" id="age" min="21" max="65" step="1" inputmode="numeric" value="30">
+      <label for="age">Age for loan tenure</label>
+      <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="30" aria-describedby="ageHelp">
+      <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="/calculator/#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
     </div>
     <div class="calc-field">
       <label for="flatType">Flat type <span class="hint">sets your option fee</span></label>
@@ -378,7 +408,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="calc-result-detail" id="monthlyDetail"></div>
     </div>
     <div class="calc-result">
-      <div class="calc-result-label">Payment timeline</div>
+      <div class="calc-result-label">Standard payment timeline</div>
       <div class="calc-result-detail" id="timelineDetail" style="margin-top:2px">
         <span id="tlOption">—</span><br>
         <span id="tlSigning">—</span><br>
@@ -404,13 +434,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </aside>
 </main>
 <div class="calc-disclaimer">
-  <p><strong>Estimates only — not an offer of finance and not an HFE assessment.</strong> Loan eligibility is computed at HDB's 3% interest floor with the 30% Mortgage Servicing Ratio; the repayment shown uses the 2.6% concessionary rate (unchanged since 1999). The loan-to-value limit is 75% for both HDB and bank loans (HDB loans since 20 Aug 2024); bank loans additionally require at least 5% of the price in cash, and banks assess eligibility on their own stress rates. Your actual limits are set by your <a href="https://www.hdb.gov.sg/" target="_blank" rel="noopener">HDB Flat Eligibility (HFE) letter</a>. The Enhanced CPF Housing Grant is included only when you tick the first-timer box, as an estimate from HDB’s published table — see the <a href="/insights/enhanced-cpf-housing-grant-singapore.html">EHG guide</a>; your eligibility and grant amount are confirmed in your HFE letter. Verify your final figures with HDB or with me before you apply.</p>
+  <p><strong>Planning estimate only.</strong> For an HDB loan, the calculator uses the 3% assessment floor, the 30% Mortgage Servicing Ratio and a 2.6% repayment rate. Your <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter" target="_blank" rel="noopener">HDB Flat Eligibility (HFE) letter</a> confirms your HDB financing. For a bank loan, it assumes a 4% assessment rate, no other debts or housing loans, and enough cash for at least 5% of the price. Check those assumptions with the bank, especially if you have other debts or a higher rate after a promotion.</p>
+  <p>The Enhanced CPF Housing Grant is included only when you tick the first-timer box, as an estimate from HDB’s published table — see the <a href="/insights/enhanced-cpf-housing-grant-singapore.html">EHG guide</a>; your eligibility and grant amount are confirmed in your HFE letter. Verify your final figures with HDB or with me before you apply.</p>
 </div>
 <div class="calc-faq">
   <h2>Common questions</h2>
   <details>
     <summary>How much downpayment do I need for a BTO flat?</summary>
-    <p>With an HDB housing loan, the downpayment is 25% of the flat price — the loan-to-value limit has been 75% since 20 August 2024 — and it can be paid fully with CPF Ordinary Account savings, cash, or a mix. With a bank loan the limit is also 75%, but at least 5% of the price must be paid in cash.</p>
+    <p>If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself.</p>
   </details>
   <details>
     <summary>What is the Staggered Downpayment Scheme?</summary>
@@ -448,12 +479,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </tbody>
     </table>
   </div>
-  <p>Amounts paid by signing include the option fee. With a bank loan, at least 5% of the price must be paid in cash; with an HDB loan, the downpayment can come from CPF Ordinary Account savings, cash or both. The calculator's payment timeline puts the whole 25% at signing for simplicity; the total downpayment, and so your budget, is the same on every schedule.</p>
+  <p>For a 75% loan limit, the calculator follows HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/sign-agreement-for-lease" target="_blank" rel="noopener">standard signing schedule</a>. It counts the option fee once. With a bank loan, at least 5% of the price must come from cash. With an HDB loan, you can use CPF Ordinary Account savings, cash or both for the downpayment. If you borrow less than 75%, the amount you need to cover at <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/overview/plan-finances" target="_blank" rel="noopener">key collection</a> increases.</p>
   <p class="calc-source">Source: HDB, <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/hdb-launches-9012-flats-in-february-2026-bto-and-sbf-exercises/Annex-B.pdf" target="_blank" rel="noopener">administrative details for the February 2026 BTO exercise</a> (option fees, signing within nine months, 10% and 20% at signing, 2.5% for deferred income assessment) and <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/increase-in-income-ceilings-and-greater-support-for-families-with-children/Annex-A.pdf" target="_blank" rel="noopener">revised income ceilings, August 2026</a>. Checked 30 October 2026.</p>
 </section>
 <section class="calc-faq calc-explain" aria-labelledby="bto-examples-title">
   <h2 id="bto-examples-title">BTO budget examples by household income</h2>
-  <p>Each row is what the calculator above returns for an oldest applicant aged 30 taking an HDB loan: a 25-year tenure, eligibility tested at the 3% floor within the 30% Mortgage Servicing Ratio, repayment shown at the 2.6% concessionary rate, and savings meaning cash plus CPF Ordinary Account. The EHG rows assume a first-timer family that meets the grant conditions.</p>
+  <p>Each example uses applicants with an average age of 30 taking a 25-year HDB loan. The calculator tests the loan at the 3% floor within the 30% Mortgage Servicing Ratio and shows repayment at the 2.6% concessionary rate. Savings include cash and CPF Ordinary Account funds. The EHG rows assume a first-timer family that meets the grant conditions.</p>
   <div class="calc-table-wrap" role="region" aria-labelledby="bto-examples-caption" tabindex="0">
     <table class="calc-table">
       <caption id="bto-examples-caption">Maximum BTO budget by monthly household income</caption>
@@ -503,6 +534,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <li><a href="/insights/">Guides & insights</a></li>
         <li><a href="/insights/#hdb-financing">HDB financing guides</a></li>
         <li><a href="/glossary/">Property glossary</a></li>
+        <li><a href="/faq/">Selling and renting FAQ</a></li>
       </ul>
     </div>
     <div class="jt-sf-col">
@@ -517,11 +549,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </ul>
     </div>
     <div class="jt-sf-col">
-      <h2>Sell or rent with Joe</h2>
+      <h2>Buy, sell or rent with Joe</h2>
       <ul>
         <li><a href="/sell-hdb/singapore/">HDB selling service</a></li>
         <li><a href="/sell/">Sell a property</a></li>
         <li><a href="/rent-out/">Rent out a property</a></li>
+        <li><a href="/buy/">Buy a resale home</a></li>
+        <li><a href="/rent/">Find a home to rent</a></li>
       </ul>
     </div>
   </div>
@@ -560,7 +594,7 @@ footer:has(> .jt-sf) > span{display:block}
 .jt-sf-contact a{display:inline-block;padding:12px 0}
 }
 </style>
-  <p>&copy; 2026 PropertySG · Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
+  <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
 <script type="module">
@@ -634,11 +668,25 @@ let resultSummary = '';
 function recalc(trackResult = false) {
   const income = Math.max(0, parseFloat(document.getElementById('income').value) || 0);
   const savings = Math.max(0, parseFloat(document.getElementById('savings').value) || 0);
-  const age = Math.max(21, Math.min(65, parseFloat(document.getElementById('age').value) || 30));
+  const age = Number(document.getElementById('age').value);
   const optionFee = parseInt(document.getElementById('flatType').value, 10);
   const loanType = document.querySelector('[name="loanType"]:checked').value;
+  const waLink = document.getElementById('calcWhatsapp');
+  if (!Number.isFinite(age) || age < 21 || age > 64) {
+    for (const id of ['maxBudget', 'loanAmount', 'monthlyPay', 'tlOption', 'tlSigning', 'tlKeys']) {
+      document.getElementById(id).textContent = '—';
+    }
+    document.getElementById('maxBudgetDetail').textContent =
+      'This estimate covers ages 21 to 64. For a different term or age, check with HDB or your bank.';
+    document.getElementById('loanDetail').textContent = '';
+    document.getElementById('monthlyDetail').textContent = '';
+    document.getElementById('ehgRow').hidden = true;
+    resultSummary = '';
+    if (waLink) waLink.href = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20BTO%20calculator';
+    return;
+  }
 
-  const ageCapTenure = Math.max(5, 65 - age);
+  const ageCapTenure = Math.floor(65 - age);
   const tenure = Math.min(25, ageCapTenure);
 
   const annualRate = loanType === 'HDB' ? Math.max(0.03, 0.026) : 0.040;
@@ -684,10 +732,16 @@ function recalc(trackResult = false) {
       loanType === 'HDB'
         ? `at ${(marketRate * 100).toFixed(1)}% — HDB concessionary rate`
         : `at the ${(marketRate * 100).toFixed(1)}% MAS stress rate, not the rate you will pay — use your bank's quoted rate for your actual instalment`;
-    document.getElementById('tlOption').textContent = `1. Book flat: ${fmt(optionFee)} option fee`;
-    document.getElementById('tlSigning').textContent =
-      `2. Sign Agreement for Lease: downpayment ${fmt(Math.max(0, downpayment - optionFee))} more (25% total; eligible buyers can stagger part to key collection)`;
-    document.getElementById('tlKeys').textContent = `3. Collect keys: loan of ${fmt(loan)} starts`;
+    // The option fee counts towards the standard 10% / 20% due by signing.
+    // Reconcile the remaining contribution to the displayed whole-dollar totals.
+    const signing = Math.round(maxPrice * (loanType === 'HDB' ? 0.10 : 0.20));
+    const atKeys = Math.round(maxPrice) - Math.round(loan) - signing;
+    document.getElementById('tlOption').textContent = `1. Book flat and pay the ${fmt(optionFee)} option fee.`;
+    document.getElementById('tlSigning').textContent = signing >= optionFee
+      ? `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(Math.ceil(Math.round(maxPrice) / 20))} in cash by then.` : ''}`
+      : 'Check the booking fee and your available funds with HDB.';
+    document.getElementById('tlKeys').textContent = signing >= optionFee
+      ? `3. At key collection, cover ${fmt(atKeys)} plus the ${fmt(loan)} loan.` : '';
   } else {
     document.getElementById('maxBudgetDetail').textContent = 'Enter your income and savings';
     document.getElementById('loanDetail').textContent = '';
@@ -697,7 +751,6 @@ function recalc(trackResult = false) {
     document.getElementById('tlKeys').textContent = '—';
   }
 
-  const waLink = document.getElementById('calcWhatsapp');
   resultSummary = income > 0 && maxPrice > 0 ? [
     'Joe Tay BTO budget estimate (SGD)',
     `Maximum flat budget: ${fmt(maxPrice)}`,
@@ -727,8 +780,9 @@ function scheduleRecalc() {
   recalcTimer = setTimeout(() => { recalcTimer = null; recalc(true); }, 250);
 }
 
-['income', 'savings', 'age'].forEach((id) =>
+['income', 'savings'].forEach((id) =>
   document.getElementById(id).addEventListener('input', scheduleRecalc));
+document.getElementById('age').addEventListener('input', () => recalc(true));
 document.getElementById('flatType').addEventListener('change', recalc);
 document.getElementById('firstTimer').addEventListener('change', recalc);
 document.querySelectorAll('[name="loanType"]').forEach((el) => el.addEventListener('change', recalc));
@@ -778,7 +832,7 @@ attachResultCopy({
 .jt-cb button:hover{background:#065f46}
 .jt-cb-decline{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;font-weight:600;color:rgba(255,255,255,0.85)}
 .jt-cb-decline:hover{border-color:rgba(255,255,255,0.6)}
-@media(max-width:768px){.jt-cb{top:calc(72px + env(safe-area-inset-top));bottom:auto;left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}}
+@media(max-width:768px){.jt-cb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.nl-mobile-cta) .jt-cb,body:has(.lp-wa-float) .jt-cb{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 (function initConsentBanner(){

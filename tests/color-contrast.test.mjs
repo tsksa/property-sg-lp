@@ -113,6 +113,11 @@ function cssColour(file, selector, property, backdrop) {
 }
 
 const cases = [
+  ...['.repayment-action-primary', '.repayment-action-secondary', '.repayment-copy'].map(control => {
+    const selector = 'html.jt-theme-dark #repaymentOutput ' + control;
+    return {name:'dark mortgage result ' + control, file:'assets/decision-tools.css',
+      foreground:[selector, 'color'], background:[selector, 'background']};
+  }),
   { name: 'Rent-out final form heading', file: 'rent-out/ads-landing.css', foreground: [".lp-final .lp-form-card h2", "color"], background: [".lp-final-form .lp-form-card", "background"] },
   { name: 'Rent-out form button', file: 'rent-out/ads-landing.css', foreground: [".lp-form-card .lp-cta", "color"], background: [".lp-form-card .lp-cta", "background"] },
   { name: 'Rent-out form button hover', file: 'rent-out/ads-landing.css', foreground: [".lp-form-card .lp-cta", "color"], background: [".lp-form-card .lp-cta:hover", "background"] },
@@ -122,13 +127,36 @@ const cases = [
   { name: 'HDB seller final form heading', file: 'sell-hdb/singapore/ads-landing.css', foreground: ['.lp-final .lp-form-card h2', 'color'], background: ['.lp-final-form .lp-form-card', 'background'] },
   { name: 'HDB seller form button', file: 'sell-hdb/singapore/ads-landing.css', foreground: ['.lp-form-card .lp-cta', 'color'], background: ['.lp-form-card .lp-cta', 'background'] },
   { name: 'HDB seller form button hover', file: 'sell-hdb/singapore/ads-landing.css', foreground: ['.lp-form-card .lp-cta', 'color'], background: ['.lp-form-card .lp-cta:hover', 'background'] },
+  {
+    name: 'dark repayment labels and amounts, including the first pair',
+    file: 'assets/site-theme.css',
+    foreground: ['html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd)', 'color'],
+    background: ['html.jt-theme-dark #repaymentOutput .decision-summary', 'background'],
+  },
+  {
+    name: 'dark detected valuation address',
+    file: 'assets/site-theme.css',
+    foreground: ['html.jt-theme-dark .val-address-detected', 'color'],
+    background: ['html.jt-theme-dark .val-address-detected', 'background'],
+  },
+  {
+    name: 'dark valuation lookup fallback',
+    file: 'assets/site-theme.css',
+    foreground: ['html.jt-theme-dark .val-address-error', 'color'],
+    background: ['html.jt-theme-dark .val-address-error', 'background'],
+  },
   { name: 'dark optional valuation lookup', file: 'valuation.html', foreground: ['html.jt-theme-dark .val-lookup summary', 'color'], background: '#030a1a' },
   { name: 'dark other calculator disclosure', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-other-tools summary', 'color'], background: '#030a1a' },
-  { name: 'other calculator chips', file: 'calculator/index.html', foreground: ['.calc-hero .calc-tools a', 'color'], background: ['.calc-hero .calc-tools a', 'background'] },
-  { name: 'dark other calculator chips', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-hero .calc-tools a', 'color'], background: '#030a1a' },
+  { name: 'other calculator chips', file: 'calculator/index.html', foreground: ['.calc-tools a', 'color'], background: ['.calc-tools a', 'background'] },
+  { name: 'dark other calculator chips', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-tools a', 'color'], background: '#030a1a' },
   { name: 'dark other calculator label', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-tools-label', 'color'], background: '#030a1a' },
   { name: 'dark catalog archive link', file: 'new-launches/new-launches.css', foreground: ['html.jt-theme-dark .nl-archive-link', 'color'], background: '#102447' },
   { name: 'homepage task links over the hero image', file: 'index.html', foreground: ['.hero-paths a', 'color'], background: ['.hero-paths a', 'background'] },
+  { name: 'homepage WhatsApp task link', file: 'index.html', foreground: ['.hero-paths a', 'color'], background: ['.hero-paths a.hero-paths-wa', 'background'] },
+  { name: 'valuation WhatsApp alternative', file: 'valuation.html', foreground: ['.val-wa-alt', 'color'], background: '#ffffff' },
+  { name: 'valuation WhatsApp alternative link', file: 'valuation.html', foreground: ['.val-wa-alt a', 'color'], background: '#ffffff' },
+  { name: 'dark valuation WhatsApp alternative', file: 'valuation.html', foreground: ['html.jt-theme-dark .val-wa-alt', 'color'], background: '#030a1a' },
+  { name: 'dark valuation WhatsApp alternative link', file: 'valuation.html', foreground: ['html.jt-theme-dark .val-wa-alt a', 'color'], background: '#030a1a' },
   { name: 'catalog eyebrow on cream', file: 'new-launches/new-launches.css', foreground: ['.nl-controls-eyebrow', 'color'], background: '#faf6ec' },
   { name: 'catalog eyebrow on white', file: 'new-launches/new-launches.css', foreground: ['.nl-controls-eyebrow', 'color'], background: '#ffffff' },
   { name: 'catalog archive link', file: 'new-launches/new-launches.css', foreground: ['.nl-archive-link', 'color'], background: '#faf6ec' },
@@ -394,6 +422,30 @@ const cases = [
     background: '#ffffff',
   },
   {
+    name: 'guide key facts title (A5)',
+    file: 'insights/blog.css',
+    foreground: ['.article-body .key-facts-title', 'color'],
+    background: ['.article-body .key-facts', 'background'],
+  },
+  {
+    name: 'guide key facts text (A5)',
+    file: 'insights/blog.css',
+    foreground: ['.article-body .key-facts li', 'color'],
+    background: ['.article-body .key-facts', 'background'],
+  },
+  {
+    name: 'dark guide key facts title (A5)',
+    file: 'insights/blog.css',
+    foreground: ['html.jt-theme-dark .article-body .key-facts-title', 'color'],
+    background: ['html.jt-theme-dark .article-body .key-facts', 'background'],
+  },
+  {
+    name: 'dark guide key facts text (A5)',
+    file: 'insights/blog.css',
+    foreground: ['html.jt-theme-dark .article-body .key-facts li', 'color'],
+    background: ['html.jt-theme-dark .article-body .key-facts', 'background'],
+  },
+  {
     name: 'insights article metadata',
     file: 'insights/blog.css',
     foreground: ['.article-meta-top', 'color'],
@@ -632,6 +684,71 @@ for (const [name, selector, background] of [
   cases.push({ name: `HDB town page ${name}`, file: 'hdb-prices/yishun/index.html', foreground: [selector, 'color'], background });
 }
 
+// Review cycle 23 Nov 2026: the calculators' hero, call box, disclaimer and
+// first FAQ sit outside the main element, so the shared dark theme misses
+// them; these two now restate the stamp duty calculator's dark colours.
+for (const file of ['bto-calculator/index.html', 'renovation-loan-calculator/index.html']) {
+  for (const [name, selector, background] of [
+    ['dark FAQ heading', 'html.jt-theme-dark .calc-faq h2,html.jt-theme-dark .calc-faq h3,html.jt-theme-dark .calc-faq summary', '#030a1a'],
+    ['dark FAQ answer', 'html.jt-theme-dark .calc-faq p', '#102447'],
+    ['dark disclaimer', 'html.jt-theme-dark .calc-disclaimer,html.jt-theme-dark .calc-disclaimer strong', '#030a1a'],
+    ['dark disclaimer link', 'html.jt-theme-dark .calc-disclaimer a', '#030a1a'],
+    ['dark call-box button label', 'html.jt-theme-dark .calc-cta a', '#ffffff'],
+    ['dark related-guide link', 'html.jt-theme-dark .calc-links a', '#102447'],
+  ]) {
+    cases.push({ name: `${file} ${name}`, file, foreground: [selector, 'color'], background });
+  }
+}
+for (const file of ['bto-calculator/index.html', 'renovation-loan-calculator/index.html']) {
+  cases.push({
+    name: `${file} dark hero eyebrow and links`,
+    file,
+    foreground: ['html.jt-theme-dark .calc-hero .eyebrow,html.jt-theme-dark .calc-hero p a', 'color'],
+    background: '#030a1a',
+  });
+}
+for (const state of ['', ':hover']) {
+  cases.push({
+    name: `renovation-loan-calculator WhatsApp CTA${state}`,
+    file: 'renovation-loan-calculator/index.html',
+    foreground: ['.calc-cta a.calc-cta-whatsapp', 'color'],
+    background: [`.calc-cta a.calc-cta-whatsapp${state}`, 'background'],
+  });
+}
+// The HDB loan calculator's result panel (decision-tools.css) kept its mint
+// surface in dark mode while main turned its labels white (1.0:1).
+{
+  const file = 'assets/decision-tools.css';
+  const surface = ['html.jt-theme-dark :is(.decision-summary,.repayment-result-actions,.decision-placeholder)', 'background'];
+  for (const [name, selector] of [
+    ['dark result labels and values', 'html.jt-theme-dark :is(.decision-summary,.repayment-result-actions) :is(h3,dt,dd)'],
+    ['dark headline repayment', 'html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd):first-of-type'],
+    ['dark result notes', 'html.jt-theme-dark :is(.repayment-result-actions,.decision-placeholder) p,html.jt-theme-dark .decision-placeholder'],
+    ['dark result note links', 'html.jt-theme-dark .repayment-result-actions p a'],
+  ]) {
+    cases.push({ name: `decision tools ${name}`, file, foreground: [selector, 'color'], background: surface });
+  }
+  cases.push({
+    name: 'decision tools dark WhatsApp action',
+    file,
+    foreground: ['html.jt-theme-dark main a.repayment-action-primary,html.jt-theme-dark main a.repayment-action-primary:hover', 'color'],
+    background: ['.repayment-action-primary', 'background'],
+  });
+  cases.push({
+    name: 'decision tools dark booking action',
+    file,
+    foreground: ['html.jt-theme-dark main a.repayment-action-secondary', 'color'],
+    background: ['html.jt-theme-dark main a.repayment-action-secondary', 'background'],
+  });
+}
+for (const [name, selector, background] of [
+  ['dark hero links', 'html.jt-theme-dark .calc-hero p a', '#030a1a'],
+  ['dark footer links', 'html.jt-theme-dark .calc-footer a', '#07172f'],
+  ['dark footer credentials', 'html.jt-theme-dark .calc-footer .creds', '#07172f'],
+]) {
+  cases.push({ name: `calculator/index.html ${name}`, file: 'calculator/index.html', foreground: [selector, 'color'], background });
+}
+
 test('price pages give links and small print AA colours in both themes and underline links in text', () => {
   for (const file of ['hdb-prices/yishun/index.html', 'condo-prices/d15/index.html']) {
     const html = source(file);
@@ -676,3 +793,48 @@ for (const contrastCase of cases) {
     );
   });
 }
+
+// JOE-492: the 22 Dec 2026 browser audit found these on live pages. Static
+// checks on the rules, since nothing else in the suite renders dark mode.
+test('the seller lander form heading is not white on its white card', () => {
+  for (const file of ['sell/ads-landing.css', 'rent-out/ads-landing.css', 'sell-hdb/singapore/ads-landing.css']) {
+    assert.equal(declaration(file, '.lp-final .lp-form-card h2', 'color'), 'var(--navy)', file);
+  }
+});
+
+test('shared dark-mode rules cover guide menus, related links, town cards and footers', () => {
+  const css = source('assets/site-theme.css');
+  const dark = css.slice(css.indexOf('/* Dark-mode readability (JOE-492)'));
+  assert.ok(dark.length > 0);
+  const rule = (part) => {
+    const line = dark.split('\n').find((l) => l.startsWith('html.jt-theme-dark') && l.includes(part));
+    assert.ok(line, `missing dark rule for ${part}`);
+    return line;
+  };
+  const colour = (part) => rule(part).match(/[{;]color:(#[0-9a-f]{3,6})/)[1];
+  const luminance = (hex) => {
+    const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1);
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  assert.match(rule('.related-posts a,.nearby a){'), /background:#0b1e3f/);
+  for (const [part, background] of [
+    ['.nearby) a{', '#0b1e3f'], ['.town-card .t', '#102447'], ['.article-byline div', '#102447'],
+    ['.creds a){', '#07172f'], ['.calc-count label', '#07172f'], ['.proof blockquote', '#030a1a'],
+  ]) {
+    assert.ok(ratio(colour(part), background) >= MINIMUM_AA_RATIO, `${part} on ${background}`);
+  }
+});
+
+test('the dark copy button keeps its contrast on hover and after copying', () => {
+  const file = 'assets/decision-tools.css';
+  assert.equal(declaration(file, 'html.jt-theme-dark .decision-tool .repayment-copy:hover', 'background'), '#102447');
+  assert.equal(declaration(file, 'html.jt-theme-dark .decision-tool .repayment-copy:hover', 'color'), '#6ee7c1');
+  // The light rule carries !important, so the dark one must too.
+  assert.equal(declaration(file, 'html.jt-theme-dark .repayment-copy-status', 'color'), '#6ee7c1!important');
+});

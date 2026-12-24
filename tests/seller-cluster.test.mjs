@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const slugs = ARTICLES.map((article) => article.slug);
+const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker;
+
+// AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
+// each get a sourced guide, and /sell/guide/ puts every selling guide in order.
+test('each new guide is indexable, sourced from official pages and linked to a next step', () => {
+  assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore']);
+  for (const article of ARTICLES) {
+    const html = read(`insights/${article.slug}.html`);
+    assert.ok(article.title.length <= 60, `${article.slug}: title is ${article.title.length} characters`);
+    assert.ok(article.description.length <= 160, `${article.slug}: description is ${article.description.length} characters`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://joetay.com/insights/${article.slug}\\.html">`));
+    assert.match(html, /<meta name="robots" content="index,follow/);
+    assert.match(html, /<h2[^>]*>Official sources and review date<\/h2>/);
+    const external = [...html.matchAll(/href="(https:\/\/[^"]+)" rel="noopener"/g)].map((m) => m[1]).filter((href) => !href.includes('wa.me'));
+    assert.ok(external.length >= 2, `${article.slug}: cites fewer than two sources`);
+    for (const href of external) {
+      assert.ok(official(href), `${article.slug}: ${href} is not an official source`);
+    }
+    assert.match(html, /general education, not legal, tax or financial advice/);
+    assert.match(html, /<div class="article-cta">/);
+    assert.match(html, /href="https:\/\/wa\.me\/6581881488\?text=/);
+    assert.match(html, /CEA R009618D/);
+  }
+});
+
+test('visible FAQs exactly mirror the FAQPage schema', () => {
+  for (const article of ARTICLES) {
+    const html = read(`insights/${article.slug}.html`);
+    const schema = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
+      .map((m) => JSON.parse(m[1])).find((node) => node['@type'] === 'FAQPage');
+    assert.equal(schema.mainEntity.length, article.faqs.length);
+    for (const [question, answer] of article.faqs) {
+      assert.ok(html.includes(`<h3>${esc(question)}</h3>\n<p>${esc(answer)}</p>`), `${article.slug}: "${question}" not visible`);
+      assert.equal(schema.mainEntity.find((item) => item.name === question)?.acceptedAnswer.text, answer);
+    }
+  }
+});
+
+test('the Seller’s Stamp Duty guide agrees with the stamp duty calculator and its own example', () => {
+  const guide = read('insights/seller-stamp-duty-singapore.html');
+  const calculator = read('stamp-duty-calculator/index.html');
+  // The calculator page already states the post-4 July 2025 rates; the guide must not differ.
+  assert.match(calculator, /16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth/);
+  for (const row of ['<td>Up to 1 year</td><td>12%</td><td>16%</td>', '<td>More than 1 year, up to 2 years</td><td>8%</td><td>12%</td>', '<td>More than 2 years, up to 3 years</td><td>4%</td><td>8%</td>', '<td>More than 3 years, up to 4 years</td><td>No SSD</td><td>4%</td>']) {
+    assert.ok(guide.includes(row), `rate row missing: ${row}`);
+  }
+  assert.ok(guide.includes('8% × $1,500,000 = <strong>$120,000</strong>'));
+  assert.equal(0.08 * 1_500_000, 120_000);
+});
+
+test('the renting guide states the lease duty example correctly', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  assert.ok(guide.includes('A two-year lease at $3,400 a month has a total rent of $81,600'));
+  assert.equal(24 * 3400, 81_600);
+  assert.ok(guide.includes('0.4% × $81,600 = <strong>$326</strong>'));
+  assert.equal(Math.floor(0.004 * 81_600), 326);
+  assert.ok(Object.values(SOURCES).every(official));
+});
+
+test('landlords can check the block for the application month and see who is exempt', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  assert.equal(SOURCES.hdbQuota, quotaChecker);
+  for (const id of ['renting-out-a-whole-hdb-flat', 'hdb-rental-application', 'hdb-rental-quota']) {
+    assert.ok(guide.includes(`<h2 id="${id}">`), id);
+    assert.ok(guide.includes(`href="#${id}"`), id);
+  }
+  const section = guide.split('<h2 id="hdb-rental-quota">')[1].split('<h2')[0];
+  assert.ok(section.includes(`href="${quotaChecker}"`));
+  assert.match(section, /postal code/);
+  assert.match(section, /first day of each month/);
+  assert.match(section, /December.{1,70}January.{1,40}January/);
+  assert.match(section, /Ethnic Integration Policy/);
+  const faq = ARTICLES.find((item) => item.category === 'Renting out').faqs
+    .find(([q]) => q === 'What is the non-citizen quota for HDB rentals?')[1];
+  for (const text of [section, faq]) {
+    assert.match(text, /8% at the neighbourhood level and 11% at the block level/);
+    assert.match(text, /at least one Singaporean/);
+    assert.match(text, /unrelated tenants? (?:are|is) Singaporean or Malaysian/);
+    assert.match(text, /bedroom/i);
+  }
+  const hub = read('faq/index.html');
+  assert.ok(hub.includes('id="what-is-the-non-citizen-quota-for-hdb-rentals"'));
+  assert.ok(hub.includes(`href="${quotaChecker}"`));
+  assert.ok(hub.includes(esc(faq)));
+});
+
+// HDB pages read 23 Dec 2026: application process (24 Jul 2026), bedrooms
+// eligibility (23 Jan 2026) and conditions after buying an EC.
+test('the renting guide covers approval fees, bedrooms and ECs', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  assert.match(guide, /administrative fee is \$18 for each application/);
+  assert.match(guide, /\$9 for each bedroom/);
+  assert.match(guide, /<td>3-room<\/td><td>1<\/td><td>6<\/td>/);
+  assert.match(guide, /<td>4-room and bigger<\/td><td>2<\/td><td>8, reverting to 6/);
+  assert.match(guide, /10 years where the land tender closed on or after 8 May 2026/);
+  assert.match(guide, /register the rental with HDB within 7 days/);
+});
+
+test('the index, feeds, sitemap and FAQ hub discover every new guide', () => {
+  const surfaces = {
+    'insights/index.html': read('insights/index.html'),
+    'sitemap.xml': read('sitemap.xml'),
+    'insights/feed.xml': read('insights/feed.xml'),
+    'insights/feed.json': read('insights/feed.json'),
+    'faq/index.html': read('faq/index.html'),
+    'sell/guide/index.html': read('sell/guide/index.html'),
+  };
+  for (const slug of slugs) {
+    for (const [name, text] of Object.entries(surfaces)) assert.ok(text.includes(slug), `${slug} missing from ${name}`);
+  }
+});
+
+test('the seller’s guide hub is current and every link on it resolves', () => {
+  const html = read(HUB.path);
+  assert.equal(html, hubPage());
+  assert.ok(HUB.title.length <= 60 && HUB.description.length <= 160);
+  assert.match(html, /<link rel="canonical" href="https:\/\/joetay\.com\/sell\/guide\/">/);
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+  for (const step of HUB.steps) {
+    assert.ok(step.links.length >= 1);
+    for (const [href] of step.links) {
+      const [url, anchor] = href.split('#');
+      const file = url.endsWith('/') ? `${url.slice(1)}index.html` : url.slice(1);
+      if (anchor) assert.ok(read(file).includes(`id="${anchor}"`), `missing target for ${href}`);
+      assert.ok(fs.existsSync(path.join(ROOT, file)), `hub links to missing page ${href}`);
+      assert.ok(html.includes(`<a href="${href}">`), `${href} missing from hub`);
+    }
+  }
+  assert.ok(read('sitemap.xml').includes('<loc>https://joetay.com/sell/guide/</loc>'));
+  // The hub carries the checklist form, so it needs the honeypot and token helper.
+  assert.ok(html.includes('<div data-jt-checklist></div>') && html.includes('/js/recaptcha-helper.js'));
+});
+
+test('seller guide links to buying and rental help from the next-move step', () => {
+  const step = HUB.steps.find(step => step.title === 'Decide what happens next');
+  const links = step.links.map(([href]) => href);
+  for (const href of ['/buy/', '/rent/']) assert.ok(links.includes(href));
+});
+
+test('the seller guide routes buyer valuation requests to HDB before the selling steps', () => {
+  const html = read(HUB.path);
+  const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  assert.match(HUB.title, /HDB Valuation Request/);
+  assert.match(answer, /buyer or their appointed salesperson/);
+  assert.match(answer, /next working day after the Option Date/);
+  assert.ok(answer.includes('$120 including GST'));
+  assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
+  assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
+  assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
+  // HDB, Request for Value page (last updated 28 Apr 2026), checked 22 Dec 2026.
+  const details = html.split('id="valuation-request-details"')[1].split('id="questions"')[0];
+  assert.match(details, /typically ready within 10 working days/);
+  assert.match(details, /3 months from the day it appears in My Flat Dashboard/);
+  assert.match(details, /paying entirely in cash.*does not need to submit/);
+  assert.match(details, /21 calendar days/);
+  assert.ok(answer.includes('href="#valuation-request-details"'));
+  assert.match(answer, /<h2 id="request-heading">How to submit an HDB valuation request/);
+  assert.match(answer, /Friday and Monday is a working day, submit by Monday/);
+  assert.ok(details.includes('href="/insights/hdb-valuation-explained.html#hdb-valuation-result"'));
+  assert.ok(details.includes('href="/buy/#hdb-steps"'));
+});
+
+test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
+  const actions = [...hubPage().matchAll(/<a [^>]*href="([^"]+)"[^>]*data-cta-location="seller_guide_end"/g)];
+  assert.equal(actions.length, 2);
+  assert.equal(actions[0][1], '/valuation.html');
+  const message = new URL(actions[1][1]);
+  assert.equal(message.origin + message.pathname, 'https://wa.me/6581881488');
+  assert.match(message.searchParams.get('text'), /keep after selling/);
+});

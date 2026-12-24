@@ -1,14 +1,14 @@
 # PropertySG — joetay.com
 
-> Singapore residential property advisory run by Joe Tay, a CEA-registered salesperson
-> with ERA Realty Network. The site publishes data-backed HDB resale prices for all 26
-> HDB towns, verified new-launch project records, and buyer/seller guides. Price figures
-> derive from the official data.gov.sg HDB resale dataset under the Singapore Open Data
-> Licence; each project record carries the date it was last verified.
+> Singapore residential and industrial property advisory run by Joe Tay, a CEA-registered salesperson
+> with ERA Realty Network. The site publishes HDB resale prices for all 26 HDB towns, condo
+> resale prices by postal district, new-launch project records, and buyer/seller guides. HDB
+> figures are calculated from the data.gov.sg resale dataset (Singapore Open Data Licence) and
+> condo figures from URA caveats. Each project record carries the date it was last verified.
 
 ## Contact
 
-- [Free property valuation](https://joetay.com/valuation.html): postal-code lookup and a same-day indicative valuation.
+- [Free property valuation](https://joetay.com/valuation.html): Joe Tay compares recent sales and sends an indicative price range by WhatsApp within 24 hours.
 - WhatsApp: https://wa.me/6581881488
 
 ## About Joe Tay
@@ -18,6 +18,26 @@
 - Verify the registration: CEA Public Register, https://eservices.cea.gov.sg/aceas/public-register/
 - Services: [selling an HDB flat](https://joetay.com/sell-hdb/singapore/), [selling a property](https://joetay.com/sell/), [renting out a property](https://joetay.com/rent-out/) and [indicative valuations](https://joetay.com/valuation.html).
 - Profile and contact: [About Joe](https://joetay.com/about-joe/). Commission is negotiable in Singapore; see the [property agent commission guide](https://joetay.com/insights/property-agent-commission-singapore.html).
+
+## Common questions
+
+> Each answer is quoted word for word from the linked guide; see the guide for the official sources.
+
+- How do I calculate effective monthly industrial rent? Multiply the monthly rent by the number of paid months and divide by the full lease months. For stepped rents, add the payments across the lease first. Include separate charges on the same basis for both units. ([Singapore Industrial Transactions & Rent PSF](https://joetay.com/industrial/transactions-rents/))
+- How do I calculate rental yield after vacancy? Multiply monthly rent by the paid months in a year, subtract annual owner expenses, then divide by the purchase price and multiply by 100. This estimates the income yield before financing and income tax. ([Commercial Rental Yield Calculator Singapore](https://joetay.com/industrial/commercial-yield/))
+- Does selling an HDB flat take only eight weeks? No. HDB describes completion as about eight weeks after it accepts the resale application. Finding a buyer, the OTP stage and submitting a complete application happen before that clock starts. ([How Long to Sell an HDB Flat in Singapore?](https://joetay.com/insights/how-long-to-sell-hdb-singapore-2026.html))
+- When do I receive the money from selling my HDB flat? At resale completion. HDB says cash proceeds are credited to your bank account by the next working day after completion, and it arranges the CPF refund within 7–14 working days of the appointment. If you appoint a private solicitor, the solicitor arranges the CPF refund. ([How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html))
+- How much does an HDB valuation cost, and who pays? The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period. ([HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html))
+- Where can I check my HDB valuation result and how long does it take? HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date. ([HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html))
+- When does the 5-year MOP start? For a new flat, MOP generally starts at key collection; for a resale flat, at resale completion. Periods of non-occupation can be excluded. The applicable period depends on the flat and purchase conditions, so confirm HDB's recorded eligibility date rather than adding five years yourself. ([Selling HDB After MOP: Proceeds Calculator](https://joetay.com/insights/selling-hdb-after-mop-singapore.html))
+- How much is Seller’s Stamp Duty in Singapore? For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value. ([Seller’s Stamp Duty Singapore: Rates & Rules](https://joetay.com/insights/seller-stamp-duty-singapore.html))
+- Do I need to meet an MOP before selling a private condo? No. Private condos have no Minimum Occupation Period. Check Seller’s Stamp Duty instead: it applies if you sell within four years of a purchase made on or after 4 July 2025, or within three years of one made between 11 March 2017 and 3 July 2025. Executive condominiums have their own occupation rules. ([How to Sell a Condo in Singapore: Steps & Costs](https://joetay.com/insights/how-to-sell-condo-singapore.html))
+- Can I rent out my whole HDB flat? Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP. ([Rent Out HDB or Condo: Eligibility & Approval](https://joetay.com/insights/renting-out-hdb-condo-singapore.html))
+- Has the 15-month wait-out period been removed? Yes. From 28 July 2026, private property owners and former owners can buy a non-subsidised HDB resale flat of any size without waiting 15 months, provided they do not take an HDB housing loan and sell all private residential property within six months of completing the flat purchase. ([15-Month Wait-Out Removed: What Owners Do Now](https://joetay.com/insights/15-month-wait-out-removed-private-owners-hdb.html))
+- Is the HDB income ceiling $18,000 in 2026? No. From 24 August 2026 HFE applications, the general family ceiling for subsidised HDB housing and HDB loans is $16,000. The $18,000 ceiling applies to qualifying new EC sites whose land sale tender closes on or after 24 August 2026. ([HDB Income Ceiling 2026: $16k HDB, $18k EC](https://joetay.com/insights/hdb-income-ceiling-2026-ndr-changes.html))
+- Do I need an HFE letter for a resale HDB flat? Yes. A buyer must have a valid HFE letter before obtaining an Option to Purchase from a resale-flat seller and when submitting the resale application. ([HDB Loan Eligibility Singapore (2026)](https://joetay.com/insights/hdb-loan-eligibility-singapore.html))
+- What is the MSR limit in Singapore? MSR is capped at 30% of gross monthly income for housing loans used to buy an HDB flat or an executive condominium whose minimum occupation period has not expired. ([MSR vs TDSR Singapore: HDB Loan Limits](https://joetay.com/insights/msr-vs-tdsr-singapore.html))
+- How much HDB resale grant can a family receive? The CPF Housing Grant is up to $80,000 for an eligible family buying a 2- to 4-room resale flat or $50,000 for a 5-room or larger flat. EHG and PHG may be added if the household meets their separate conditions. ([HDB Resale Grants Singapore (2026): Amounts](https://joetay.com/insights/hdb-resale-grants-singapore.html))
 
 ## HDB resale prices by town
 
@@ -35,109 +55,22 @@
 - [Geylang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/geylang/)
 - [Hougang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/hougang/)
 - [Jurong East HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/jurong-east/)
-- [Jurong West HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/jurong-west/)
+- [Jurong West 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/jurong-west/)
 - [Kallang/Whampoa HDB Resale Prices by Flat Type](https://joetay.com/hdb-prices/kallang-whampoa/)
 - [Marine Parade HDB Resale Prices by Flat Type](https://joetay.com/hdb-prices/marine-parade/)
 - [Pasir Ris HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/pasir-ris/)
 - [Punggol HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/punggol/)
-- [Queenstown HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/queenstown/)
-- [Sembawang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sembawang/)
+- [Queenstown HDB Resale Prices by Block and Type](https://joetay.com/hdb-prices/queenstown/)
+- [Sembawang HDB Resale Prices by Type and MRT](https://joetay.com/hdb-prices/sembawang/)
 - [Sengkang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sengkang/)
 - [Serangoon HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/serangoon/)
 - [Tampines HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/tampines/)
 - [Toa Payoh HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/toa-payoh/)
 - [Woodlands HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/woodlands/)
-- [Yishun HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/yishun/)
+- [Yishun 5-Room HDB and Maisonette Prices](https://joetay.com/hdb-prices/yishun/)
 
-## New launch projects
+## Condo resale prices by district
 
-- [New Launch Condos & ECs Singapore 2026](https://joetay.com/new-launches/)
-- [Sold-out Singapore New Launch Projects](https://joetay.com/new-launches/sold-out.html)
-- [Newport Residences New Launch — D02](https://joetay.com/new-launches/newport-residences.html)
-- [The Serra Residences Launch Date & Units](https://joetay.com/new-launches/the-serra-residences.html)
-- [Dunearn House New Launch — D11](https://joetay.com/new-launches/dunearn-house.html)
-- [Tengah Garden Residences New Launch — D24](https://joetay.com/new-launches/tengah-garden-residences.html)
-- [Vela Bay New Launch — D16](https://joetay.com/new-launches/vela-bay.html)
-- [Faber Residence New Launch — D05](https://joetay.com/new-launches/faber-residence.html)
-- [Zyon Grand New Launch — D03](https://joetay.com/new-launches/zyon-grand.html)
-- [River Modern New Launch — D09](https://joetay.com/new-launches/river-modern.html)
-- [Narra Residences New Launch — D23](https://joetay.com/new-launches/narra-residences.html)
-- [Coastal Cabana New Launch — D17](https://joetay.com/new-launches/coastal-cabana.html)
-- [Rivelle Tampines New Launch — D18](https://joetay.com/new-launches/rivelle-tampines.html)
-- [Pinery Residences New Launch — D18](https://joetay.com/new-launches/pinery-residences.html)
-- [Hudson Place Residences New Launch — D05](https://joetay.com/new-launches/hudson-place-residences.html)
-- [Lentor Gardens Residences New Launch — D26](https://joetay.com/new-launches/lentor-gardens-residences.html)
-- [Thomson Reserve Balance Units & Unit Mix](https://joetay.com/new-launches/thomson-reserve.html)
-- [Lucerne Grand Balance Units & Launch](https://joetay.com/new-launches/lucerne-grand.html)
-- [Chuan Grove Balance Units & Launch Date](https://joetay.com/new-launches/chuan-grove.html)
-- [Amberwood at Holland New Launch — D10](https://joetay.com/new-launches/amberwood-at-holland.html)
-- [Dorset Gardens Launch Date & Units](https://joetay.com/new-launches/dorset-road.html)
-- [Wynwood Grand EC, Woodlands Drive 17: Launch](https://joetay.com/new-launches/woodlands-drive-17-ec.html)
-- [Chencharu Close Launch Date & Units](https://joetay.com/new-launches/chencharu-close.html)
-- [Sembawang Road EC Launch Date & Units](https://joetay.com/new-launches/sembawang-road-ec.html)
-- [Upper Thomson Road Launch Date & Units](https://joetay.com/new-launches/upper-thomson-road.html)
-- [Solano Grand EC (Senja Close): Launch & Units](https://joetay.com/new-launches/senja-close-ec.html)
-- [Keppel Bay Plot 6 Launch & Project Status](https://joetay.com/new-launches/keppel-bay-plot-6.html)
-- [W Residences Marina View New Launch — D01](https://joetay.com/new-launches/w-residences-marina-view.html)
-- [Hougang Central Residences Launch Date & Units](https://joetay.com/new-launches/hougang-central-residences.html)
-
-## Guides and insights
-
-- [Q3 2026 URA Prices: Buyer and Seller Guide](https://joetay.com/insights/q3-2026-ura-private-home-prices.html)
-- [Sell HDB First or Buy Condo First? SG Guide](https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html)
-- [Singapore Property Insights & Guides](https://joetay.com/insights/)
-- [How Long to Sell an HDB Flat in Singapore?](https://joetay.com/insights/how-long-to-sell-hdb-singapore-2026.html)
-- [How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html)
-- [HDB Valuation: $120 Fee, Process & Who Pays](https://joetay.com/insights/hdb-valuation-explained.html)
-- [Selling HDB After MOP: 5-Step Timeline (2026)](https://joetay.com/insights/selling-hdb-after-mop-singapore.html)
-- [Property Agent Commission Singapore: 2026 Guide](https://joetay.com/insights/property-agent-commission-singapore.html)
-- [HDB Resale Prices 3Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-3q-2026-by-town.html)
-- [HDB Resale Prices 2Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-2q-2026-by-town.html)
-- [15-Month Wait-Out Removed: What Owners Do Now](https://joetay.com/insights/15-month-wait-out-removed-private-owners-hdb.html)
-- [Cheapest 4-Room and 5-Room HDB Resale Towns](https://joetay.com/insights/cheapest-4-room-5-room-hdb-resale-flats.html)
-- [Singapore Rental Market 3Q 2026: Landlord Guide](https://joetay.com/insights/singapore-rental-market-3q-2026.html)
-- [Singapore Rental Market 2Q 2026: Landlord Guide](https://joetay.com/insights/singapore-rental-market-2q-2026.html)
-- [New Condo Launches 2026–2027: Launch Calendar](https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html)
-- [EC vs Private Condo in 2027: Which to Buy](https://joetay.com/insights/ec-vs-private-condo-2027.html)
-- [2027 Mega Launches: Hougang Central Residences](https://joetay.com/insights/singapore-mega-launches-2027.html)
-- [HDB Income Ceiling 2026: $16k HDB, $18k EC](https://joetay.com/insights/hdb-income-ceiling-2026-ndr-changes.html)
-- [Enhanced CPF Housing Grant Singapore (2026)](https://joetay.com/insights/enhanced-cpf-housing-grant-singapore.html)
-- [HDB Resale Grants Singapore (2026): Amounts](https://joetay.com/insights/hdb-resale-grants-singapore.html)
-- [Using CPF to Buy an HDB Flat (2026)](https://joetay.com/insights/use-cpf-buy-hdb-flat-singapore.html)
-- [HDB Downpayment: Cash, CPF and Grants (2026)](https://joetay.com/insights/hdb-downpayment-cash-cpf-grants.html)
-- [HDB Loan Eligibility Singapore (2026)](https://joetay.com/insights/hdb-loan-eligibility-singapore.html)
-- [HFE Letter Application: Documents & Validity](https://joetay.com/insights/hfe-letter-singapore-guide.html)
-- [MSR vs TDSR Singapore: HDB Loan Limits](https://joetay.com/insights/msr-vs-tdsr-singapore.html)
-- [HDB Loan vs Bank Loan Interest Rate (2026)](https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html)
-
-## Tools
-
-- [Free Property Valuation Singapore](https://joetay.com/valuation.html)
-- [What Did Your Neighbour's Flat Sell For?](https://joetay.com/neighbour-prices/)
-- [Home Loan Calculator Singapore: HDB & Bank](https://joetay.com/calculator/)
-- [Stamp Duty Calculator Singapore 2026: BSD, ABSD](https://joetay.com/stamp-duty-calculator/)
-- [Singapore Property Glossary: HDB, CPF, OTP, MOP](https://joetay.com/glossary/)
-
-## Services
-
-- [Sell Your HDB, Condo or Landed · Joe Tay, District Director at ERA](https://joetay.com/sell/)
-- [Sell Your HDB Flat in Singapore · Joe Tay, District Director at ERA](https://joetay.com/sell-hdb/singapore/)
-- [Rent Out Your Property · Find the Right Tenant Fast · Joe Tay, ERA](https://joetay.com/rent-out/)
-- [About Joe Tay — Singapore Property Advisor](https://joetay.com/about-joe/)
-
-## 中文页面 (Simplified Chinese)
-
-- [出售组屋 · Joe Tay，ERA 区域总监](https://joetay.com/zh/sell-hdb/)
-- [新加坡新盘一览 2026–2027：公寓与 EC](https://joetay.com/zh/new-launches/)
-- [2027年买EC还是私人公寓？收入顶限与价差](https://joetay.com/zh/insights/ec-vs-private-condo-2027.html)
-- [组屋估价详解：中介如何为你的组屋定价](https://joetay.com/zh/insights/hdb-valuation-explained.html)
-- [关于郑顺吉 Joe Tay — 新加坡房地产顾问](https://joetay.com/zh/about-joe/)
-
-## Other pages
-
-- [PropertySG | Singapore Property Agent — HDB, Condo & Landed](https://joetay.com/)
-- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
-- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
 - [Singapore Condo Resale Prices by District](https://joetay.com/condo-prices/)
 - [District 1 Condo Resale Prices — Raffles Place](https://joetay.com/condo-prices/d01/)
 - [District 2 Condo Resale Prices — Tanjong Pagar](https://joetay.com/condo-prices/d02/)
@@ -165,3 +98,109 @@
 - [District 26 Condo Resale Prices — Upper Thomson](https://joetay.com/condo-prices/d26/)
 - [District 27 Condo Resale Prices — Yishun](https://joetay.com/condo-prices/d27/)
 - [District 28 Condo Resale Prices — Seletar](https://joetay.com/condo-prices/d28/)
+
+## New launch projects
+
+- [New Launch Condos & ECs Singapore 2026](https://joetay.com/new-launches/)
+- [Sold-out Singapore New Launch Projects](https://joetay.com/new-launches/sold-out.html)
+- [Newport Residences Unit Types & Availability](https://joetay.com/new-launches/newport-residences.html)
+- [The Serra Residences Launch Date & Units](https://joetay.com/new-launches/the-serra-residences.html)
+- [Dunearn House Launch Price & Unit Mix](https://joetay.com/new-launches/dunearn-house.html)
+- [Tengah Garden Residences Sold Out](https://joetay.com/new-launches/tengah-garden-residences.html)
+- [Vela Bay Unit Types, Sizes & Availability](https://joetay.com/new-launches/vela-bay.html)
+- [Faber Residence Unit Types & Availability](https://joetay.com/new-launches/faber-residence.html)
+- [Zyon Grand Unit Types, Sizes & Availability](https://joetay.com/new-launches/zyon-grand.html)
+- [River Modern | Unit Sizes & Virtual Tours](https://joetay.com/new-launches/river-modern.html)
+- [Narra Residences Unit Types & Availability](https://joetay.com/new-launches/narra-residences.html)
+- [Coastal Cabana Unit Types, Sizes & Availability](https://joetay.com/new-launches/coastal-cabana.html)
+- [Rivelle Tampines Sold Out: Active Alternatives](https://joetay.com/new-launches/rivelle-tampines.html)
+- [Pinery Residences Unit Types & Availability](https://joetay.com/new-launches/pinery-residences.html)
+- [Hudson Place Residences Units & Availability](https://joetay.com/new-launches/hudson-place-residences.html)
+- [Lentor Gardens Residences Units & Availability](https://joetay.com/new-launches/lentor-gardens-residences.html)
+- [Thomson Reserve Balance Units & Unit Mix](https://joetay.com/new-launches/thomson-reserve.html)
+- [Lucerne Grand Balance Units & Launch](https://joetay.com/new-launches/lucerne-grand.html)
+- [One Chuan Grove Balance Units & Launch Date](https://joetay.com/new-launches/chuan-grove.html)
+- [Amberwood at Holland Unit Types & Availability](https://joetay.com/new-launches/amberwood-at-holland.html)
+- [Dorset Gardens Launch Date & Units](https://joetay.com/new-launches/dorset-road.html)
+- [Wynwood Grand EC: Price, E-Application Dates](https://joetay.com/new-launches/woodlands-drive-17-ec.html)
+- [Chencharu Central Residences: Launch Date](https://joetay.com/new-launches/chencharu-close.html)
+- [Sembawang Road EC Launch Date & Units](https://joetay.com/new-launches/sembawang-road-ec.html)
+- [Upper Thomson Road Launch Date & Units](https://joetay.com/new-launches/upper-thomson-road.html)
+- [Solano Grand EC (Senja Close): Launch & Units](https://joetay.com/new-launches/senja-close-ec.html)
+- [Keppel Bay Plot 6 Launch & Project Status](https://joetay.com/new-launches/keppel-bay-plot-6.html)
+- [W Residences Marina View Units & Availability](https://joetay.com/new-launches/w-residences-marina-view.html)
+- [Hougang Central Residences Launch Date & Units](https://joetay.com/new-launches/hougang-central-residences.html)
+
+## Guides and insights
+
+- [Q3 2026 URA Prices: Buyer and Seller Guide](https://joetay.com/insights/q3-2026-ura-private-home-prices.html)
+- [Sell HDB First or Buy Condo First? SG Guide](https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html)
+- [Singapore Property Insights & Guides](https://joetay.com/insights/)
+- [Seller’s Stamp Duty Singapore: Rates & Rules](https://joetay.com/insights/seller-stamp-duty-singapore.html)
+- [HDB Resale Price Changes by Town in 2026](https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html)
+- [How to Sell a Condo in Singapore: Steps & Costs](https://joetay.com/insights/how-to-sell-condo-singapore.html)
+- [Rent Out HDB or Condo: Eligibility & Approval](https://joetay.com/insights/renting-out-hdb-condo-singapore.html)
+- [How Long to Sell an HDB Flat in Singapore?](https://joetay.com/insights/how-long-to-sell-hdb-singapore-2026.html)
+- [How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html)
+- [HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html)
+- [Selling HDB After MOP: Proceeds Calculator](https://joetay.com/insights/selling-hdb-after-mop-singapore.html)
+- [Property Agent Commission Singapore: 2026 Guide](https://joetay.com/insights/property-agent-commission-singapore.html)
+- [HDB Resale Prices 3Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-3q-2026-by-town.html)
+- [HDB Resale Prices 2Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-2q-2026-by-town.html)
+- [15-Month Wait-Out Removed: What Owners Do Now](https://joetay.com/insights/15-month-wait-out-removed-private-owners-hdb.html)
+- [Cheapest 4-Room and 5-Room HDB Resale Towns](https://joetay.com/insights/cheapest-4-room-5-room-hdb-resale-flats.html)
+- [Singapore Rental Market 3Q 2026: Landlord Guide](https://joetay.com/insights/singapore-rental-market-3q-2026.html)
+- [Singapore Rental Market 2Q 2026: Landlord Guide](https://joetay.com/insights/singapore-rental-market-2q-2026.html)
+- [New Condo Launches 2026–2027: Launch Calendar](https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html)
+- [EC vs Private Condo in 2027: Which to Buy](https://joetay.com/insights/ec-vs-private-condo-2027.html)
+- [2027 Mega Launches: Hougang Central Residences](https://joetay.com/insights/singapore-mega-launches-2027.html)
+- [HDB Income Ceiling 2026: $16k HDB, $18k EC](https://joetay.com/insights/hdb-income-ceiling-2026-ndr-changes.html)
+- [Enhanced CPF Housing Grant Singapore (2026)](https://joetay.com/insights/enhanced-cpf-housing-grant-singapore.html)
+- [HDB Resale Grants Singapore (2026): Amounts](https://joetay.com/insights/hdb-resale-grants-singapore.html)
+- [Using CPF to Buy an HDB Flat (2026)](https://joetay.com/insights/use-cpf-buy-hdb-flat-singapore.html)
+- [HDB Downpayment: Cash, CPF and Grants (2026)](https://joetay.com/insights/hdb-downpayment-cash-cpf-grants.html)
+- [HDB Loan Eligibility Singapore (2026)](https://joetay.com/insights/hdb-loan-eligibility-singapore.html)
+- [HFE Letter Application: Documents & Validity](https://joetay.com/insights/hfe-letter-singapore-guide.html)
+- [MSR vs TDSR Singapore: HDB Loan Limits](https://joetay.com/insights/msr-vs-tdsr-singapore.html)
+- [HDB Loan vs Bank Loan Interest Rates for Resale](https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html)
+
+## Tools
+
+- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
+- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
+- [Free Property Valuation Singapore: HDB & Condo](https://joetay.com/valuation.html)
+- [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
+- [Home Loan Calculator Singapore – Repayments](https://joetay.com/calculator/)
+- [Stamp Duty Calculator Singapore 2026: BSD, ABSD](https://joetay.com/stamp-duty-calculator/)
+- [HDB Valuation Request, $120 Fee & Selling Steps](https://joetay.com/sell/guide/)
+- [Singapore Property FAQ for Sellers & Landlords](https://joetay.com/faq/)
+- [Singapore Property Glossary: HDB, CPF, OTP, MOP](https://joetay.com/glossary/)
+
+## Industrial property
+
+- [Jurong East vs Ubi Industrial Space for Rent](https://joetay.com/industrial/)
+- [Tradehub 21 for Sale & Rent | Boon Lay Way](https://joetay.com/industrial/tradehub-21/)
+- [Vertex Ubi for Sale & Rent | 33 Ubi Ave 3](https://joetay.com/industrial/vertex/)
+- [Singapore Industrial Transactions & Rent PSF](https://joetay.com/industrial/transactions-rents/)
+- [Commercial Rental Yield Calculator Singapore](https://joetay.com/industrial/commercial-yield/)
+
+## Services
+
+- [Sell Your HDB, Condo or Landed · Joe Tay, Division Director at ERA](https://joetay.com/sell/)
+- [Sell Your HDB Flat in Singapore · Joe Tay, Division Director at ERA](https://joetay.com/sell-hdb/singapore/)
+- [Rent Out Your Property · Find the Right Tenant Fast · Joe Tay, ERA](https://joetay.com/rent-out/)
+- [Buy a Resale HDB Flat or Condo with Joe Tay](https://joetay.com/buy/)
+- [Rent a Home in Singapore: Tenant’s Agent](https://joetay.com/rent/)
+- [About Joe Tay — Singapore Property Advisor](https://joetay.com/about-joe/)
+
+## 中文页面 (Simplified Chinese)
+
+- [出售组屋 · Joe Tay，ERA 部门总监](https://joetay.com/zh/sell-hdb/)
+- [新加坡新盘一览 2026–2027：公寓与 EC](https://joetay.com/zh/new-launches/)
+- [2027年买EC还是私人公寓？收入顶限与价差](https://joetay.com/zh/insights/ec-vs-private-condo-2027.html)
+- [组屋估价详解：中介如何为你的组屋定价](https://joetay.com/zh/insights/hdb-valuation-explained.html)
+- [关于郑顺吉 Joe Tay — 新加坡房地产顾问](https://joetay.com/zh/about-joe/)
+
+## Other pages
+
+- [PropertySG | Joe Tay, ERA Property Agent Singapore](https://joetay.com/)

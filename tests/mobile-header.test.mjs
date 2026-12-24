@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { mobileHeaderAssetsHtml, MOBILE_HEADER_MARKER } from '../scripts/lib/mobile-header.mjs';
@@ -52,6 +53,10 @@ test('the menu preserves keyboard, focus, breakpoint and consent behavior', () =
   assert.match(css, /body\.jt-mobile-nav-open \.jt-cb\.show/);
 });
 
+test('without scripting the inline links scroll inside the nav on small screens', () => {
+  assert.match(css, /@media\(max-width:1024px\) and \(scripting:none\)\{\s*\.jt-sh \.jt-sh-nav\{overflow-x:auto/);
+});
+
 test('mobile controls and destinations retain comfortable touch targets', () => {
   assert.match(css, /\.jt-mh-toggle\{[^}]*width:44px;height:44px/);
   assert.match(css, /\.jt-mh-context-cta\{[^}]*min-height:44px!important/);
@@ -61,4 +66,82 @@ test('mobile controls and destinations retain comfortable touch targets', () => 
 test('the internal header carries the Joe Tay and PropertySG authority lockup', () => {
   assert.match(js, /jt-mh-logo-name\">Joe Tay/);
   assert.match(js, /jt-mh-logo-brand\">PropertySG/);
+});
+
+test('phones get a bottom WhatsApp and Call bar on guides, price pages and tools', () => {
+  for (const prefix of ['/hdb-prices/', '/condo-prices/', '/insights/', '/calculator/', '/about-joe/']) {
+    assert.ok(js.includes(`'${prefix}'`), `contact bar does not cover ${prefix}`);
+  }
+  // Pages with their own bottom bar are left alone.
+  assert.match(js, /document\.querySelector\('\.mobile-bar,\.nl-mobile-cta,\.lp-wa-float'\)\) return/);
+  // The call number is the one the shared footer already shows; the WhatsApp
+  // link is the header's, so the two can never disagree.
+  const footer = read('scripts/lib/site-footer.mjs');
+  const tel = js.match(/CONTACT_BAR_TEL = '(tel:\+\d+)'/)?.[1];
+  assert.ok(tel && footer.includes(`href="${tel}"`), 'contact bar number differs from the footer number');
+  assert.match(js, /whatsapp\.href = headerCta\.href/);
+  // Shown after the first scroll, hidden while typing and while the menu is open.
+  assert.match(js, /window\.scrollY < 80/);
+  assert.match(js, /fieldFocused = Boolean\(event\.target\.matches && event\.target\.matches\(TEXT_FIELD\)\)/);
+  assert.match(css, /body\.jt-mobile-nav-open \.jt-bb:not\(\[hidden\]\)\{display:none\}/);
+});
+
+test('the bottom bar is phone-only, tappable, and lifts the consent banner clear', () => {
+  assert.match(css, /\.jt-bb\{display:none\}/);
+  assert.match(css, /@media\(max-width:768px\)\{\s*\.jt-bb:not\(\[hidden\]\)\{display:flex;position:fixed/);
+  assert.match(css, /\.jt-bb a\{[^}]*min-height:48px/);
+  assert.match(css, /body\.jt-bb-on \.jt-cb,body\.jt-bb-on \.back-to-top\{bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)\}/);
+  assert.match(css, /body\.jt-bb-on\{padding-bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)\}/);
+});
+
+test('the contact bar cannot intercept a loan choice when the previous field blurs mid-tap', () => {
+  const handlers = {};
+  const listen = (type, handler) => { handlers[type] = handler; };
+  const frames = [];
+  const timers = new Set();
+  let bar;
+  const window = {
+    location: {pathname: '/calculator/'}, scrollY: 320,
+    matchMedia: () => ({matches: true, addEventListener() {}}),
+    addEventListener: listen, removeEventListener() {},
+    requestAnimationFrame: fn => frames.push(fn),
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout: fn => timers.delete(fn),
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector.includes('a.jt-sh-cta') ? {href: 'https://wa.me/'} : null,
+    createElement: () => ({setAttribute() {}, append() {}}),
+    body: {append(el) { bar = el; }, classList: {toggle() {}}},
+    addEventListener: listen,
+  };
+  vm.runInNewContext(js, {window, document});
+  assert.equal(bar.hidden, false);
+  const primary = {isPrimary: true, pointerId: 1, button: 0};
+  for (const type of ['click', 'pointercancel', 'dragend', 'blur', 'timeout']) {
+    handlers.focusin({target: {matches: () => true}});
+    assert.equal(bar.hidden, true);
+    handlers.pointerdown(primary);
+    if (type === 'click') handlers.pointerup(primary); // touch can blur after pointerup
+    handlers.focusout();
+    handlers.pointerdown({isPrimary: false, pointerId: 2, button: 0});
+    handlers.pointercancel({pointerId: 2});
+    handlers.focusin({target: {matches: () => false}});
+    assert.equal(bar.hidden, true);
+    assert.equal(frames.length, 0);
+    if (type === 'timeout') {
+      handlers.pointerup(primary);
+      assert.equal(timers.size, 1);
+      [...timers][0]();
+    } else {
+      handlers[type](primary);
+    }
+    assert.equal(timers.size, 0);
+    assert.equal(bar.hidden, true);
+    frames.shift()();
+    assert.equal(bar.hidden, false);
+  }
+  handlers.focusin({target: {matches: () => true}});
+  handlers.focusout(); // keyboard navigation has no pointer to wait for
+  assert.equal(bar.hidden, false);
 });

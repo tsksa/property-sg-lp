@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="Joe Tay, District Director at ERA Realty Network — PropertySG">
+<meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Insights — Singapore Property, Explained Straight">
 <meta name="twitter:description" content="Plain-English guides on selling, renting, and valuing Singapore property — written by a CEA-registered advisor.">
@@ -131,6 +131,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-sh-inner{min-height:60px;padding:0 16px;gap:10px}
 .jt-sh-nav>a.jt-sh-cta{padding:10px 14px}
 }
+@media(max-width:1024px) and (scripting:enabled){
+.jt-sh-nav{gap:0}
+.jt-sh-nav>:not(.jt-sh-cta){display:none}
+}
+@media(max-width:380px) and (scripting:enabled){
+.jt-sh .jt-mh-logo-brand{display:none}
+.jt-sh-nav>a.jt-sh-cta{padding-inline:10px;font-size:.74rem}
+}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
@@ -152,7 +160,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <li><a href="hdb-loan-eligibility-singapore.html">HDB loan eligibility</a><span>Citizenship, income ceilings, property rules.</span></li>
       <li><a href="hfe-letter-singapore-guide.html">HFE letter</a><span>The one document that confirms your loan and grants.</span></li>
       <li><a href="msr-vs-tdsr-singapore.html">MSR vs TDSR</a><span>The two ratios that cap how much you can borrow.</span></li>
-      <li><a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a><span>Rate, cash portion, lock-in and the one-way switch.</span></li>
+      <li><a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a><span>Rates, upfront cash, lock-ins and refinancing costs.</span></li>
       <li><a href="hdb-downpayment-cash-cpf-grants.html">HDB downpayment</a><span>How cash, CPF and grants fit together.</span></li>
       <li><a href="use-cpf-buy-hdb-flat-singapore.html">Using CPF</a><span>Limits, refunds and what CPF cannot pay for.</span></li>
       <li><a href="enhanced-cpf-housing-grant-singapore.html">Enhanced CPF Housing Grant</a><span>Amounts by income band, BTO and resale.</span></li>
@@ -165,33 +173,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="jt-pl-inner">
     <h2 class="jt-pl-title" id="hdb-towns-title">HDB resale prices by town</h2>
     <p class="jt-pl-lede">Medians by flat type and the latest registered transactions for each town, from official HDB data.</p>
-    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Sep 2026.</p>
+    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Nov 2026.</p>
     <ul class="jt-pl-list jt-pl-towns">
       <li><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a> <span class="jt-pl-med">$615k</span></li>
-      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$594k</span></li>
+      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/bishan/">Bishan</a> <span class="jt-pl-med">$788k</span></li>
-      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$630k</span></li>
-      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$935k</span></li>
+      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$625k</span></li>
+      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$938k</span></li>
       <li><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a> <span class="jt-pl-med">$570k</span></li>
-      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$938k</span></li>
-      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$870k</span></li>
+      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$928k</span></li>
+      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$1.16m</span></li>
       <li><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a> <span class="jt-pl-med">$555k</span></li>
-      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$822k</span></li>
-      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$740k</span></li>
-      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$619k</span></li>
-      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$548k</span></li>
-      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$535k</span></li>
-      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$905k</span></li>
-      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$645k</span></li>
+      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$792k</span></li>
+      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$746k</span></li>
+      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$618k</span></li>
+      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$544k</span></li>
+      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$530k</span></li>
+      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$900k</span></li>
+      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$630k</span></li>
       <li><a href="/hdb-prices/pasir-ris/">Pasir Ris</a> <span class="jt-pl-med">$635k</span></li>
       <li><a href="/hdb-prices/punggol/">Punggol</a> <span class="jt-pl-med">$680k</span></li>
-      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.03m</span></li>
+      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.04m</span></li>
       <li><a href="/hdb-prices/sembawang/">Sembawang</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/sengkang/">Sengkang</a> <span class="jt-pl-med">$640k</span></li>
-      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$660k</span></li>
+      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$649k</span></li>
       <li><a href="/hdb-prices/tampines/">Tampines</a> <span class="jt-pl-med">$665k</span></li>
-      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.00m</span></li>
-      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$550k</span></li>
+      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.02m</span></li>
+      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$546k</span></li>
       <li><a href="/hdb-prices/yishun/">Yishun</a> <span class="jt-pl-med">$550k</span></li>
     </ul>
     <p class="jt-pl-hubs"><a href="/hdb-prices/">HDB resale prices, town by town</a></p>
@@ -290,6 +298,42 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
   </section>
   <ul class="blog-grid" aria-label="Insight articles">
     <li>
+      <a href="hdb-resale-price-changes-by-town-2026.html" class="blog-card">
+        <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/hdb-resale-price-changes-by-town-2026-640.webp"><img src="/img/insights/hdb-resale-price-changes-by-town-2026-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
+        <div class="blog-card-meta"><span class="cat">Market data</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span></div>
+        <h2>HDB resale prices by town in 2026: which really rose or fell?</h2>
+        <p>Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s 27.5% jump misleads.</p>
+        <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </li>
+    <li>
+      <a href="seller-stamp-duty-singapore.html" class="blog-card">
+        <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/seller-stamp-duty-singapore-640.webp"><img src="/img/insights/seller-stamp-duty-singapore-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
+        <div class="blog-card-meta"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span></div>
+        <h2>Seller’s Stamp Duty in Singapore: rates, holding period and who pays</h2>
+        <p>The rates for homes bought before and after 4 July 2025, how the holding period is counted, when the duty is due and which sales are exempt.</p>
+        <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </li>
+    <li>
+      <a href="how-to-sell-condo-singapore.html" class="blog-card">
+        <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/how-to-sell-condo-singapore-640.webp"><img src="/img/insights/how-to-sell-condo-singapore-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
+        <div class="blog-card-meta"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span></div>
+        <h2>How to sell a condo in Singapore: steps, costs and what you keep</h2>
+        <p>Pricing from URA caveats, the Option to Purchase, what the lawyers do, Seller’s Stamp Duty, the CPF refund and completion.</p>
+        <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </li>
+    <li>
+      <a href="renting-out-hdb-condo-singapore.html" class="blog-card">
+        <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/renting-out-hdb-condo-singapore-640.webp"><img src="/img/insights/renting-out-hdb-condo-singapore-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
+        <div class="blog-card-meta"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span></div>
+        <h2>Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</h2>
+        <p>Who may rent out, minimum rental periods, occupancy caps, the non-citizen quota, stamp duty on the lease and tax on rent.</p>
+        <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </li>
+    <li>
       <a href="singapore-rental-market-3q-2026.html" class="blog-card">
         <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/singapore-rental-market-3q-2026-640.webp"><img src="/img/insights/singapore-rental-market-3q-2026-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
         <div class="blog-card-meta"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span></div>
@@ -375,7 +419,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
         <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/new-condo-launches-2026-2027-calendar-640.webp"><img src="/img/insights/new-condo-launches-2026-2027-calendar-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
         <div class="blog-card-meta"><span class="cat">New launches</span><span class="dot" aria-hidden="true">·</span><span>7 min read</span></div>
         <h2>New condo and EC launches in Singapore, September 2026 to 2027: the launch calendar</h2>
-        <p>Every condo and EC launch expected to 2027, about 4,864 homes, with dates, districts, tenure and developers, plus what is still selling.</p>
+        <p>Every condo and EC launch expected to 2027, about 4,866 homes, with dates, districts, tenure and developers, plus what is still selling.</p>
         <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
       </a>
     </li>
@@ -472,9 +516,9 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     <li>
       <a href="hdb-loan-vs-bank-loan-singapore.html" class="blog-card">
         <picture class="blog-card-img" data-jt-card-cover><source type="image/webp" srcset="/img/insights/hdb-loan-vs-bank-loan-singapore-640.webp"><img src="/img/insights/hdb-loan-vs-bank-loan-singapore-640.jpg" width="640" height="336" alt="" loading="lazy" decoding="async"></picture>
-        <div class="blog-card-meta"><span class="cat">Loan comparison</span><span class="dot" aria-hidden="true">·</span><span>14 min read</span></div>
+        <div class="blog-card-meta"><span class="cat">Loan comparison</span><span class="dot" aria-hidden="true">·</span><span>15 min read</span></div>
         <h2>HDB loan vs bank loan in 2026: interest rates, cash and which costs less</h2>
-        <p>Current HDB, bank and SORA rates, cash needed, the 4% stress test and monthly instalments on a $450,000 loan.</p>
+        <p>Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.</p>
         <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
       </a>
     </li>
@@ -499,8 +543,8 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
           <span class="dot" aria-hidden="true">·</span>
           <span>6 min read</span>
         </div>
-        <h2>HDB valuation explained: how Singapore agents actually price your flat</h2>
-        <p>HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.</p>
+        <h2>How HDB property valuation affects your cash payment</h2>
+        <p>Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.</p>
         <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
       </a>
     </li>
@@ -513,7 +557,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
           <span>8 min read</span>
         </div>
         <h2>Selling HDB after MOP: the 5-step timeline with CPF &amp; HDB paperwork</h2>
-        <p>Check your MOP, separate CPF refunds from cash proceeds, and plan the resale steps. Includes a worked $600,000 sale and a before-OTP checklist.</p>
+        <p>When can you sell your HDB flat after MOP? Estimate cash after your loan, CPF refund, fees and deposit, then follow the five steps to completion.</p>
         <span class="read-more">Read the guide <span class="arrow" aria-hidden="true">→</span></span>
       </a>
     </li>
@@ -574,6 +618,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
         <li><a href="/insights/">Guides & insights</a></li>
         <li><a href="/insights/#hdb-financing">HDB financing guides</a></li>
         <li><a href="/glossary/">Property glossary</a></li>
+        <li><a href="/faq/">Selling and renting FAQ</a></li>
       </ul>
     </div>
     <div class="jt-sf-col">
@@ -588,11 +633,13 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
       </ul>
     </div>
     <div class="jt-sf-col">
-      <h2>Sell or rent with Joe</h2>
+      <h2>Buy, sell or rent with Joe</h2>
       <ul>
         <li><a href="/sell-hdb/singapore/">HDB selling service</a></li>
         <li><a href="/sell/">Sell a property</a></li>
         <li><a href="/rent-out/">Rent out a property</a></li>
+        <li><a href="/buy/">Buy a resale home</a></li>
+        <li><a href="/rent/">Find a home to rent</a></li>
       </ul>
     </div>
   </div>
@@ -633,7 +680,7 @@ footer:has(> .jt-sf) > span{display:block}
 </style>
   <div class="blog-footer-inner">
     <p>&copy; 2026 PropertySG. All rights reserved. · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
-    <p class="creds">Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
+    <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
   </div>
 </footer>
 <script src="/assets/conversion-tracking.js" defer></script>
@@ -654,7 +701,7 @@ footer:has(> .jt-sf) > span{display:block}
 .jt-cb button:hover{background:#065f46}
 .jt-cb-decline{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;font-weight:600;color:rgba(255,255,255,0.85)}
 .jt-cb-decline:hover{border-color:rgba(255,255,255,0.6)}
-@media(max-width:768px){.jt-cb{top:calc(72px + env(safe-area-inset-top));bottom:auto;left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}}
+@media(max-width:768px){.jt-cb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.nl-mobile-cta) .jt-cb,body:has(.lp-wa-float) .jt-cb{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 (function initConsentBanner(){

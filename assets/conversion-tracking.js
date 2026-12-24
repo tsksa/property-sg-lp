@@ -6,6 +6,13 @@
   var attributionKey = 'jt_lead_attribution_v1';
   var attributionLifetime = 30 * 60 * 1000;
   var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  // Match exact assistant hosts. A Google or Bing search alone cannot tell
+  // us whether a visitor saw an AI answer or a conventional result.
+  var assistantHosts = [
+    'chatgpt.com', 'www.chatgpt.com', 'chat.openai.com', 'gemini.google.com',
+    'perplexity.ai', 'www.perplexity.ai', 'copilot.microsoft.com', 'claude.ai',
+    'chat.deepseek.com', 'grok.com', 'www.grok.com'
+  ];
 
   function consentChoice(){
     if(typeof window.jtGetAnalyticsConsent === 'function') return window.jtGetAnalyticsConsent();
@@ -45,26 +52,55 @@
   campaignKeys.forEach(function(key){currentCampaign[key] = params.get(key);});
   currentCampaign = safeCampaign(currentCampaign);
 
-  function savedAttribution(){
+  function savedAttribution(includeSource){
     try{
       var saved = JSON.parse(sessionStorage.getItem(attributionKey));
       if(saved && Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now() &&
         saved.expiresAt <= Date.now() + attributionLifetime){
-        return Object.assign({landing_page:safePath(saved.landing_page)}, safeCampaign(saved));
+        var entry = Object.assign({landing_page:safePath(saved.landing_page)}, safeCampaign(saved));
+        if(includeSource) entry.source = saved.source;
+        return entry;
       }
     }catch(e){}
     clearAttribution();
     return null;
   }
 
+  // Store a coarse source only after consent. A search referrer does not
+  // prove organic traffic. Do not retain ad IDs, domains or referring URLs.
+  function arrivalSource(){
+    var medium = (currentCampaign.utm_medium || '').toLowerCase();
+    if(params.get('gclid') || params.get('wbraid') || params.get('gbraid') || params.get('msclkid')) return 'ads';
+    if(/^(cpc|ppc|paid|paid_search|paid_social|display|cpm|paidsocial)$/.test(medium)) return 'ads';
+    if(medium === 'email') return 'email';
+    if(medium === 'organic') return 'search';
+    if(/^(social|social_media|organic_social)$/.test(medium)) return 'social';
+    if((currentCampaign.utm_source || '').toLowerCase() === 'chatgpt.com' &&
+      (!params.has('utm_medium') || medium === 'referral') &&
+      !['utm_campaign','utm_term','utm_content'].some(function(key){return params.has(key);})) return 'ai_assistant';
+    if(Object.keys(currentCampaign).length) return 'campaign';
+    if(!document.referrer) return '';
+    try{
+      var referrer = new URL(document.referrer);
+      var host = referrer.hostname;
+      if(host === location.hostname || /^(www\.)?joetay\.com$/.test(host)) return '';
+      if(host === 'mail.google.com') return 'email';
+      if(referrer.protocol === 'https:' && assistantHosts.includes(host)) return 'ai_assistant';
+      if(/^(www\.)?(google\.com(\.sg)?|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) return 'search';
+      if(/(^|\.)(facebook\.com|instagram\.com|linkedin\.com|tiktok\.com|t\.co)$/.test(host)) return 'social';
+      return host ? 'referral' : '';
+    }catch(e){return '';}
+  }
+
   function captureAttribution(accepted){
     if(!accepted || declined()) return;
-    // A tagged arrival replaces the whole campaign, never mixing old/new UTMs.
+    // External arrivals and tagged visits start a new attribution window.
     // Untagged internal navigation preserves the original entry path.
-    if(!Object.keys(currentCampaign).length && savedAttribution()) return;
+    var source = arrivalSource();
+    if(!source && savedAttribution()) return;
     try{
       sessionStorage.setItem(attributionKey, JSON.stringify(Object.assign({
-        landing_page:safePath(location.pathname), expiresAt:Date.now() + attributionLifetime
+        source:source, landing_page:safePath(location.pathname), expiresAt:Date.now() + attributionLifetime
       }, currentCampaign)));
     }catch(e){}
   }
@@ -81,6 +117,20 @@
     }
     // No persistence before acceptance; current-page tags remain available.
     return Object.assign({landing_page:safePath(location.pathname)}, currentCampaign);
+  };
+
+  // Used only for the first-party form handoff, never added to analytics.
+  window.jtGetEnquiryContext = function(){
+    if(!analyticsAllowed()) return {};
+    var entry = savedAttribution(true);
+    if(!entry) return {};
+    var path = entry.landing_page;
+    var page = {
+      '/industrial/tradehub-21/':'tradehub', '/industrial/vertex/':'vertex',
+      '/insights/selling-hdb-after-mop-singapore.html':'mop',
+      '/calculator/':'mortgage'
+    }[path] || pageType(path);
+    return {entry_source:['ads','search','ai_assistant','email','social','referral','campaign'].includes(entry.source) ? entry.source : 'unknown', entry_group:page};
   };
 
   document.addEventListener('click', function(e){
@@ -129,7 +179,7 @@
 
   var calculatorState = {};
   var activeCalculator = null;
-  var calculatorNames = ['affordability', 'bto', 'stamp-duty', 'renovation-loan', 'repayment', 'resale_cash_readiness'];
+  var calculatorNames = ['affordability', 'bto', 'stamp-duty', 'renovation-loan', 'repayment', 'resale_cash_readiness', 'hdb_cov'];
   // Per-page, consent-gated funnel. No amounts, form values or persistent IDs.
   window.jtTrackCalculator = function(calculator, action){
     if(!analyticsAllowed() || calculatorNames.indexOf(calculator) < 0 ||
@@ -146,6 +196,30 @@
     }
   };
 
+  // AUDIT.md C6: a fixed label for the kind of page an event came from, so
+  // clicks and leads can be compared by template (town page, guide, lander)
+  // without grouping hundreds of paths by hand. Paths are matched in order.
+  var pageTypes = [
+    [/^\/zh\//, 'chinese'],
+    [/^\/industrial\//, 'industrial'],
+    [/^\/hdb-prices\//, 'hdb_prices'],
+    [/^\/condo-prices\//, 'condo_prices'],
+    [/^\/new-launches\//, 'new_launches'],
+    [/^\/insights\//, 'guide'],
+    [/^\/sell\/guide\//, 'seller_guide_hub'],
+    [/^\/(sell-hdb|sell|rent-out)\//, 'lander'],
+    [/^\/(buy|rent)\//, 'service_page'],
+    [/^\/valuation(\.html)?$/, 'valuation'],
+    [/^\/(calculator|bto-calculator|renovation-loan-calculator|stamp-duty-calculator|neighbour-prices)\//, 'tool'],
+    [/^\/(faq|glossary)\//, 'reference'],
+    [/^\/about-joe\//, 'about'],
+    [/^\/(index\.html)?$/, 'home']
+  ];
+  function pageType(path){
+    for(var i = 0; i < pageTypes.length; i++) if(pageTypes[i][0].test(path)) return pageTypes[i][1];
+    return 'other';
+  }
+
   window.jtTrackConversion = function(eventName, params){
     if(!analyticsAllowed()) {
       if(declined()) clearAttribution();
@@ -154,9 +228,18 @@
     var payload = clean(Object.assign({
       source_site: 'joetay.com',
       page_path: location.pathname,
-      page_location: location.href
-    }, params || {}));
+      page_type: pageType(location.pathname)
+    }, params || {}, {
+      page_location: location.href.split(/[?#]/)[0],
+      page_referrer: (document.referrer || '').split(/[?#]/)[0]
+    }));
 
+    // A category links an enquiry to the page where the visit started.
+    // Keep campaign values and raw landing URLs out of event parameters.
+    if(eventName === 'generate_lead' || eventName === 'contact_click' || eventName === 'cta_click'){
+      var entry = window.jtGetLeadAttribution();
+      payload.entry_page_type = pageType(entry.landing_page || location.pathname);
+    }
     if(typeof window.gtag === 'function'){
       window.gtag('event', eventName, payload);
 
@@ -361,6 +444,35 @@
     try{firstInvalid.focus({preventScroll:true});}catch(e){firstInvalid.focus();}
     return false;
   };
+
+  // Browsers accept "tan@gmail" (no ".com") as a valid type="email" value,
+  // but the lead endpoint rejects it. Mark that typo invalid on every email field so
+  // checkValidity(), jtValidateLeadForm and native form validation all catch
+  // it before sending. Keep in sync with isValidEmailFormat in the lead function.
+  var EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function emailFormatMessage(){
+    var root = document.documentElement;
+    var lang = String((root && root.getAttribute && root.getAttribute('lang')) || '').toLowerCase();
+    return lang.indexOf('zh') === 0
+      ? '请输入完整的电子邮件地址，例如 name@gmail.com。'
+      : 'Please enter your full email address, e.g. name@gmail.com.';
+  }
+
+  function checkEmailFormat(field){
+    if(!field || field.type !== 'email' || typeof field.setCustomValidity !== 'function') return;
+    var value = String(field.value || '').trim();
+    field.setCustomValidity(value && !EMAIL_FORMAT.test(value) ? emailFormatMessage() : '');
+  }
+  window.jtCheckEmailFormat = checkEmailFormat;
+
+  ['input', 'change', 'focusout'].forEach(function(type){
+    document.addEventListener(type, function(event){ checkEmailFormat(event.target); }, true);
+  });
+  document.addEventListener('submit', function(event){
+    var fields = event.target && event.target.querySelectorAll ? event.target.querySelectorAll('input[type="email"]') : [];
+    for(var i = 0; i < fields.length; i++) checkEmailFormat(fields[i]);
+  }, true);
 
   window.jtWaitForSpamFloor = function(form, startedAt, floorMs, retry){
     floorMs = Number(floorMs) || 3000;

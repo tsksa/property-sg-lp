@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -26,10 +27,10 @@ const MARKER = '.publish-dir';
 
 export const SITE_ENTRIES = [
   '404.html', 'index.html', 'privacy-policy.html', 'valuation.html',
-  '_redirects', 'humans.txt', 'llms.txt', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'sw.js',
-  '.well-known', 'about-joe', 'assets', 'bto-calculator', 'calculator', 'condo-prices',
-  'downloads', 'glossary', 'hdb-prices', 'img', 'insights', 'js', 'neighbour-prices',
-  'new-launches', 'renovation-loan-calculator', 'rent-out', 'sell', 'sell-hdb',
+  '_redirects', '003f644aecac117b3d719b7b9750e5eb.txt', 'humans.txt', 'llms.txt', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'sw.js',
+  '.well-known', 'about-joe', 'assets', 'bto-calculator', 'buy', 'calculator', 'condo-prices',
+  'downloads', 'faq', 'glossary', 'hdb-prices', 'img', 'industrial', 'insights', 'js', 'neighbour-prices',
+  'new-launches', 'renovation-loan-calculator', 'rent', 'rent-out', 'sell', 'sell-hdb',
   'stamp-duty-calculator', 'zh',
 ];
 // Favicons, the social preview and Joe's portrait sit at the root.
@@ -40,6 +41,50 @@ export function siteEntries(root = ROOT) {
     .filter((entry) => SITE_ENTRIES.includes(entry.name) || (entry.isFile() && SITE_ROOT_IMAGE.test(entry.name)))
     .map((entry) => entry.name)
     .sort();
+}
+
+// Keep the shared assets as the source of truth. On the homepage only,
+// embed the small first-paint dependencies at their original cascade positions.
+function inlineHomeAssets(target) {
+  const file = path.join(target, 'index.html');
+  let html = fs.readFileSync(file, 'utf8');
+  for (const name of ['block-estimate.css', 'site-theme.css', 'site-theme.js', 'mobile-header.css']) {
+    const js = name.endsWith('.js');
+    const tag = js ? 'script' : 'style';
+    const original = js ? '<script src="/assets/site-theme.js"></script>'
+      : `<link rel="stylesheet" href="/assets/${name}"${name === 'mobile-header.css' ? ' data-jt-mobile-header-assets' : ''}>`;
+    const content = fs.readFileSync(path.join(target, 'assets', name), 'utf8');
+    if (html.split(original).length !== 2 || /<\/(?:style|script)\b/i.test(content) ||
+        (!js && /@import|url\(\s*["']?(?!["']|data:|\/|https?:)/i.test(content))) {
+      throw new Error(`Check homepage embedding for ${name}`);
+    }
+    html = html.replace(original, () => `<${tag} data-home-asset="${name}">${content}</${tag}>`);
+  }
+  fs.writeFileSync(file, html);
+}
+
+// Ship the shared scripts without their comments. conversion-tracking.js alone
+// carries over 2KB of them, which fails the Lighthouse unminified-javascript gate
+// on every page. Only whole-line // comments go, and a
+// script that no longer parses stops the build. Scripts with template literals
+// are left alone, since a line inside one could start with //.
+export function stripLineComments(source, name = 'script') {
+  if (source.includes('`')) return source;
+  const out = source.replace(/^[ \t]*\/\/.*(?:\r?\n|$)/gm, '');
+  try { new vm.Script(out, { filename: name }); } catch (error) {
+    throw new Error(`Comment removal broke ${name}: ${error.message}`);
+  }
+  return out;
+}
+
+function stripAssetComments(target) {
+  for (const dir of ['assets', 'js']) {
+    for (const name of fs.readdirSync(path.join(target, dir))) {
+      if (!name.endsWith('.js')) continue;
+      const file = path.join(target, dir, name);
+      fs.writeFileSync(file, stripLineComments(fs.readFileSync(file, 'utf8'), name));
+    }
+  }
 }
 
 export function buildPublishDir(out, root = ROOT) {
@@ -60,6 +105,8 @@ export function buildPublishDir(out, root = ROOT) {
   for (const name of entries) {
     fs.cpSync(path.join(root, name), path.join(target, name), { recursive: true });
   }
+  stripAssetComments(target);
+  inlineHomeAssets(target);
   fs.writeFileSync(path.join(target, MARKER), '');
   return entries;
 }

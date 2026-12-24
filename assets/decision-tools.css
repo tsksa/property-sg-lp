@@ -15,6 +15,16 @@
 .decision-summary dl{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0}
 .decision-summary dt{font-size:.9rem}
 .decision-summary dd{font-weight:700;text-align:right;margin:0;overflow-wrap:anywhere}
+#rateComparison{border-top:1px solid #8296a5;margin-top:16px;padding-top:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#rateComparison h3{font-size:1.05rem;margin:0}
+#rateComparison p{margin:6px 0 0}
+html.jt-theme-dark #repaymentOutput .repayment-result-actions{background:#07172f;border-color:#526888}
+html.jt-theme-dark #repaymentOutput .repayment-action-primary{background:#07654f;color:#fff}
+html.jt-theme-dark #repaymentOutput .repayment-action-secondary{background:#fff;color:#0b1e3f}
+html.jt-theme-dark #repaymentOutput .repayment-copy{background:#102447;color:#e8ecf3}
+html.jt-theme-dark #repaymentOutput .repayment-copy-status{color:#6ee7c1!important}
+html.jt-theme-dark #repaymentOutput :focus-visible{outline-color:#6ee7c1}
+html.jt-theme-dark #repaymentPanel .decision-placeholder{background:#07172f;color:#e8ecf3}
 .repayment-result-actions{margin-top:20px;padding:20px;background:#f7fbf9;border:1px solid #c7ddd4;border-radius:12px}
 .repayment-result-actions h3{margin:0 0 6px;font-size:1.08rem}
 .repayment-result-actions>p{margin:0;color:#46576b;font-size:.9rem}
@@ -40,7 +50,7 @@
 .decision-modes legend{font-weight:700;color:#0b1e3f;margin-bottom:12px}
 .decision-modes label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .decision-modes input{width:20px;height:20px;accent-color:#087a5b}
-#repaymentPanel{grid-column:1/-1}
+#repaymentPanel{grid-column:1/-1;scroll-margin-top:88px}
 /* Inputs on the left, the result on the right (JOE-398). The short repayment
    result sticks while the inputs scroll (the resale breakdown is taller than a
    laptop screen, so it scrolls normally); below 900px the two stack, inputs first.
@@ -61,3 +71,15 @@
 }
 #repaymentPanel[hidden],#affordabilityForm[hidden],#affordabilityResults[hidden],#affordabilityDisclaimer[hidden],.decision-tool [hidden],.decision-modes[hidden]{display:none!important}
 @media(max-width:600px){.decision-tool{padding:20px 16px}.decision-grid{grid-template-columns:1fr}.decision-summary{padding:16px}.decision-summary dl{grid-template-columns:1fr}.decision-summary dd{text-align:left;margin-bottom:8px}.decision-tool th,.decision-tool td{padding:10px 5px}.decision-modes{gap:8px}.repayment-result-actions{padding:18px 16px}.repayment-action-grid{grid-template-columns:1fr}.decision-tool .repayment-copy{grid-column:auto}}
+/* Dark mode: the shared theme turns text inside main light, so the result
+   surfaces must turn dark with it or their labels vanish (1.0-1.6:1). */
+html.jt-theme-dark :is(.decision-summary,.repayment-result-actions,.decision-placeholder){background:#07172f;border-color:rgba(255,255,255,.14)}
+html.jt-theme-dark :is(.decision-summary,.repayment-result-actions) :is(h3,dt,dd){color:#f8fafc}
+html.jt-theme-dark :is(.repayment-result-actions,.decision-placeholder) p,html.jt-theme-dark .decision-placeholder{color:#c1cad8}
+html.jt-theme-dark .repayment-result-actions p a{color:#6ee7c1}
+html.jt-theme-dark main a.repayment-action-primary,html.jt-theme-dark main a.repayment-action-primary:hover{color:#fff}
+html.jt-theme-dark main a.repayment-action-secondary{background:#fff;color:#0b1e3f}
+html.jt-theme-dark .decision-tool .repayment-copy{color:#6ee7c1;border-color:rgba(110,231,193,.5)}
+html.jt-theme-dark .decision-tool .repayment-copy:hover{background:#102447;color:#6ee7c1}
+html.jt-theme-dark .repayment-copy-status{color:#6ee7c1!important}
+html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd):first-of-type{color:#f8fafc}

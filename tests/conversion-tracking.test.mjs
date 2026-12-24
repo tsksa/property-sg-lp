@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'ut
 const helper = read('assets/conversion-tracking.js');
 const key = 'jt_lead_attribution_v1';
 
-function harness({ consent = 'accepted', session = new Map(), search = '', pathname = '/', blocked = false, now = 1000000 } = {}) {
+function harness({ referrer = '', consent = 'accepted', session = new Map(), search = '', pathname = '/', blocked = false, now = 1000000 } = {}) {
   const local = new Map(consent ? [['pdpa_consent', consent]] : []);
   const events = [], pixels = [], clicks = [], messages = [];
   const storage = map => ({
@@ -16,13 +16,13 @@ function harness({ consent = 'accepted', session = new Map(), search = '', pathn
     removeItem(k) { if (blocked) throw Error('blocked'); map.delete(k); },
   });
   const context = vm.createContext({
-    URLSearchParams, Date: class extends Date {
+    URL, URLSearchParams, Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [now])); }
       static now() { return now; }
     },
     localStorage: storage(local), sessionStorage: storage(session),
-    location: { pathname, search, href: `https://joetay.com${pathname}${search}` },
-    document: { addEventListener(type, callback) { if (type === 'click') clicks.push(callback); } },
+    location: { origin:'https://joetay.com', hostname:'joetay.com', pathname, search, href: `https://joetay.com${pathname}${search}` },
+    document: { referrer, addEventListener(type, callback) { if (type === 'click') clicks.push(callback); } },
     gtag: (...args) => events.push(args), fbq: (...args) => pixels.push(args),
     addEventListener(type, callback) { if (type === 'message') messages.push(callback); },
   });
@@ -52,6 +52,24 @@ test('one successful homepage form produces exactly one GA4 and one Meta lead', 
   h.context.showFormSuccess({ innerHTML: '', querySelector: () => ({ focus() {} }) }, 'Done', 'Thanks', { lead_type: 'consultation' });
   assert.equal(h.events.filter(e => e[1] === 'generate_lead').length, 1);
   assert.equal(h.pixels.filter(e => e[1] === 'Lead').length, 1);
+});
+
+test('every event names the kind of page it came from (AUDIT.md C6)', () => {
+  for (const [pathname, type] of [
+    ['/', 'home'], ['/index.html', 'home'],
+    ['/hdb-prices/punggol/', 'hdb_prices'], ['/condo-prices/district-9/', 'condo_prices'],
+    ['/insights/how-to-sell-hdb-flat-singapore.html', 'guide'], ['/sell/guide/', 'seller_guide_hub'],
+    ['/sell-hdb/singapore/', 'lander'], ['/sell/', 'lander'], ['/rent-out/', 'lander'],
+    ['/buy/', 'service_page'], ['/rent/', 'service_page'], ['/valuation.html', 'valuation'],
+    ['/calculator/', 'tool'], ['/stamp-duty-calculator/', 'tool'], ['/neighbour-prices/', 'tool'],
+    ['/faq/', 'reference'], ['/about-joe/', 'about'], ['/zh/sell-hdb/', 'chinese'],
+    ['/new-launches/hougang-central-residences.html', 'new_launches'], ['/privacy-policy.html', 'other'],
+  ]) {
+    const h = harness({ pathname });
+    h.contact('https://wa.me/6581881488', { 'data-cta-location': 'test' });
+    assert.equal(h.events[0][2].page_type, type, pathname);
+    assert.equal(h.events[0][2].page_path, pathname);
+  }
 });
 
 test('contact intent stays separate from leads and only genuine Calendly-origin messages count', () => {
@@ -577,4 +595,210 @@ test('conversion helpers honor the shared in-memory choice when storage is unava
   h.contact('tel:+6581881488');
   assert.equal(h.events.length, 1);
   assert.equal(h.pixels.length, 1);
+});
+
+test('conversion URLs exclude postal, contact and fragment values even on explicit override', () => {
+  const h = harness({ pathname: '/valuation.html', search: '?postal=123456#contact' });
+  h.context.document.referrer = 'https://joetay.com/?name=private';
+  h.context.jtTrackConversion('contact_click', {page_location: h.context.location.href});
+  const payload = h.events[0][2];
+  assert.equal(payload.page_location, 'https://joetay.com/valuation.html');
+  assert.equal(payload.page_referrer, 'https://joetay.com/');
+});
+
+test('seller events distinguish entry and conversion page types without address or campaign data', () => {
+  const session = new Map();
+  harness({session,pathname:'/hdb-prices/yishun/',search:'?utm_source=weekly&postal=012345'});
+  const h = harness({session,pathname:'/valuation.html'});
+  for(const event of ['cta_click','contact_click','generate_lead']){
+    h.context.jtTrackConversion(event,{lead_type:'valuation'});
+    const payload = h.events.at(-1)[2];
+    assert.equal(payload.entry_page_type,'hdb_prices');
+    assert.equal(payload.page_type,'valuation');
+    assert.doesNotMatch(JSON.stringify(payload),/weekly|012345|yishun/);
+  }
+});
+
+test('town enquiries preserve the consented entry, respect opt-out and only count confirmed deliveries', async () => {
+  for (const [consent, status, ok] of [['accepted',200,true],['declined',200,true],['accepted',503,true],['accepted',200,false]]) {
+    const session = new Map();
+    harness({consent, session, pathname:'/sell/guide/', search:'?utm_source=article'});
+    const h = harness({consent, session, pathname:'/hdb-prices/yishun/'});
+    const handlers = {}, button = {textContent:'Get my valuation'};
+    let body, delivered = false;
+    const form = {
+      id:'estateLeadForm', elements:{name:{value:'Example Name'},phone:{value:'81234567'}},
+      addEventListener(name, fn){handlers[name] = fn;},
+      getAttribute(name){return name === 'data-town' ? 'Yishun' : 'valuation';},
+      setAttribute(){}, checkValidity(){return true;}, appendChild(){},
+      querySelector(sel){return sel.startsWith('button') ? button : null;},
+      replaceWith(){delivered = true;},
+    };
+    Object.assign(h.context.document,{
+      querySelector(){return null;}, getElementById(){return form;},
+      addEventListener(event,fn){if(event==='DOMContentLoaded') fn();},
+      createElement(){return {setAttribute(){},focus(){},appendChild(){}};},createTextNode(t){return t;},
+    });
+    h.context.fetch = async (_, opts)=>{
+      body = JSON.parse(opts.body);
+      return {ok: status === 200,json:async()=>({ok})};
+    };
+    vm.runInContext(read('js/estate-lead.js'), h.context);
+    h.context.Date.now = () => 1004000;
+    handlers.input();
+    handlers.submit({preventDefault(){}});
+    await new Promise(resolve=>setImmediate(resolve));
+    const success = status === 200 && ok;
+    assert.equal(delivered, success);
+    assert.equal(body.landing_page,consent==='accepted'?'/sell/guide/':'/hdb-prices/yishun/');
+    assert.equal(body.utm_source,consent==='accepted'?'article':undefined);
+    if (consent === 'declined') assert.equal(h.events.length,0);
+    else {
+      const names=h.events.map(e=>e[1]);
+      assert.ok(names.includes('lead_form_start') && names.includes('lead_form_submit_attempt'));
+      assert.ok(names.includes(success?'lead_form_submit_success':'lead_form_recovery'));
+      assert.equal(names.filter(n=>n==='generate_lead').length,Number(success));
+      assert.doesNotMatch(JSON.stringify(h.events),/Example Name|81234567|utm_source/);
+    }
+  }
+});
+
+test('standalone valuation uses the same filtered entry attribution when submitting', () => {
+  const html=read('valuation.html');
+  assert.match(html,/\.\.\.\(typeof window\.jtGetLeadAttribution === 'function' \? window\.jtGetLeadAttribution\(\) : \{\}\)/);
+  assert.doesNotMatch(html,/\.\.\.utm\b/);
+});
+
+test('consented handoff carries only coarse source and entry group across a visit', async () => {
+  const entry = harness({referrer:'https://www.google.com.sg/search?q=private', pathname:'/industrial/vertex/'});
+  assert.doesNotMatch(entry.session.get(key), /google|private/);
+  const {context, session} = harness({session:entry.session, pathname:'/valuation.html', referrer:'https://joetay.com/industrial/vertex/'});
+  assert.deepEqual({...context.jtGetEnquiryContext()}, {entry_source:'search',entry_group:'vertex'});
+  context.document.readyState = 'loading';
+  context.fetch = async (_, init) => JSON.parse(init.body);
+  vm.runInContext(read('js/recaptcha-helper.js'), context);
+  context.getRecaptchaToken = async () => 'test-token';
+  const post = (url, lead_type='valuation') => context.fetch(url,{method:'POST',body:JSON.stringify({lead_type})});
+  for (const url of ['/api/submit-lead','/.netlify/functions/submit-lead']) {
+    const body = await post(url);
+    assert.equal(body.entry_source,'search');
+    assert.equal(body.entry_group,'vertex');
+    assert.equal(body.recaptcha_token,'test-token');
+  }
+  assert.equal((await post('/api/submit-lead','newsletter_signup')).entry_group,undefined);
+  assert.equal((await post('https://example.test/api/submit-lead')).entry_group,undefined);
+  const ads = harness({session, pathname:'/calculator/', search:'?gclid=private'});
+  assert.deepEqual({...ads.context.jtGetEnquiryContext()}, {entry_source:'ads',entry_group:'mortgage'});
+  assert.doesNotMatch(session.get(key), /gclid|private/);
+  ads.click('cookieDecline');
+  assert.deepEqual({...ads.context.jtGetEnquiryContext()},{});
+});
+
+test('assistant source survives an internal step only with consent and leaves no chat URL', () => {
+  const path = '/insights/hdb-valuation-explained.html';
+  for (const host of ['chatgpt.com','chat.openai.com','gemini.google.com','www.perplexity.ai',
+    'perplexity.ai','copilot.microsoft.com','claude.ai','chat.deepseek.com','grok.com']) {
+    const entry = harness({pathname:path,referrer:`https://${host}/c/private-thread?q=details`});
+    assert.deepEqual(entry.attribution(),{landing_page:path});
+    const saved = JSON.parse(entry.session.get(key));
+    assert.deepEqual(saved,{source:'ai_assistant',landing_page:path,expiresAt:1000000 + 30 * 60 * 1000});
+    const next = harness({session:entry.session,pathname:'/valuation.html',referrer:'https://joetay.com' + path});
+    assert.deepEqual({...next.context.jtGetEnquiryContext()},{entry_source:'ai_assistant',entry_group:'guide'});
+    next.contact('https://wa.me/6581881488');
+    assert.doesNotMatch(JSON.stringify([next.events,next.pixels]),/ai_assistant|entry_source|private-thread/);
+    next.click('jtConsentDecline');
+    assert.equal(next.session.has(key),false);
+    assert.deepEqual({...next.context.jtGetEnquiryContext()},{});
+  }
+  const search = '?utm_source=chatgpt.com';
+  for (const options of [{consent:null},{consent:'declined'},{blocked:true}]) {
+    const h = harness({...options,search});
+    assert.equal(h.session.has(key),false);
+    assert.deepEqual({...h.context.jtGetEnquiryContext()},{});
+  }
+  const h = harness({search});
+  assert.equal(h.context.jtGetEnquiryContext().entry_source,'ai_assistant');
+  const expired = harness({session:h.session,now:1000000 + 30 * 60 * 1000});
+  assert.equal(expired.context.jtGetEnquiryContext().entry_source,'unknown');
+});
+
+test('assistant attribution distinguishes search, explicit campaigns, ad clicks and lookalike domains', () => {
+  for (const [referrer,expected] of [
+    ['https://www.google.com/','search'], ['https://www.bing.com/','search'],
+    ['https://docs.google.com/','referral'], ['https://openai.com/','referral'],
+    ['https://chatgpt.com.invalid/','referral'], ['https://mychatgpt.com/','referral'],
+    ['https://perplexity.ai@invalid.test/','referral'], ['http://claude.ai/','referral']
+  ]) {
+    assert.equal(harness({referrer}).context.jtGetEnquiryContext().entry_source,expected,referrer);
+  }
+  for (const [extra,expected] of [
+    ['&utm_medium=referral','ai_assistant'], ['&utm_medium=email','email'],
+    ['&utm_medium=cpc','ads'], ['&utm_medium=social','social'], ['&utm_medium=organic','search'],
+    ['&utm_campaign=custom','campaign'], ['&utm_medium=other','campaign'],
+    ['&msclkid=private','ads'], ['&gclid=private','ads']
+  ]) {
+    const h = harness({search:'?utm_source=ChatGPT.com' + extra,referrer:'https://chatgpt.com/'});
+    assert.equal(h.context.jtGetEnquiryContext().entry_source,expected,extra);
+    assert.doesNotMatch(h.session.get(key), /private|msclkid|gclid/);
+  }
+});
+
+test('unknown, blocked or declined consent cannot pass attribution to alerts', () => {
+  for (const options of [{consent:null},{consent:'declined'},{blocked:true}]) {
+    const h = harness({...options,search:'?utm_medium=cpc',referrer:'https://instagram.com/'});
+    assert.deepEqual({...h.context.jtGetEnquiryContext()}, {});
+  }
+  const zh = harness({pathname:'/zh/sell-hdb/', referrer:'https://mail.google.com/mail/u/0/'});
+  assert.deepEqual({...zh.context.jtGetEnquiryContext()}, {entry_source:'email',entry_group:'chinese'});
+  for (const [referrer,source] of [
+    ['https://google.com.invalid','referral'],['https://docs.google.com','referral'],
+    ['https://m.facebook.com','social'],['','unknown']
+  ]) {
+    const h = harness({referrer,pathname:'/insights/selling-hdb-after-mop-singapore.html'});
+    assert.deepEqual({...h.context.jtGetEnquiryContext()},{entry_source:source,entry_group:'mop'});
+  }
+});
+
+test('COV contacts identify the calculator without sending amounts or counting taps as leads', () => {
+  const page = read('insights/hdb-valuation-explained.html');
+  const tag = page.match(/<a [^>]*data-cta-location="cov_price_check"[^>]*>/)[0];
+  const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+  const url = new URL(attrs.href);
+  assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+  assert.doesNotMatch(url.searchParams.get('text'), /\d/);
+  assert.equal(attrs['data-contact-calculator'], 'hdb_cov');
+  assert.equal(attrs['data-lead-type'], 'hdb_buyer');
+  for (const consent of ['accepted', 'declined']) {
+    const h = harness({ consent, pathname: '/insights/hdb-valuation-explained.html' });
+    for (const stage of ['start', 'start', 'result', 'result']) h.context.jtTrackCalculator('hdb_cov', stage);
+    h.contact(attrs.href, attrs);
+    assert.deepEqual(h.events.map(e => e[1]), consent === 'accepted'
+      ? ['calculator_started', 'calculator_result_generated', 'contact_click'] : []);
+    if (consent === 'accepted') {
+      const payload = h.events.at(-1)[2];
+      assert.equal(payload.calculator, 'hdb_cov');
+      assert.equal(payload.cta_location, 'cov_price_check');
+      assert.equal(payload.link_url, 'https://wa.me/6581881488');
+      assert.equal(payload.contact_method, 'whatsapp');
+    }
+  }
+});
+
+test('email fields reject a missing domain ending that the browser would accept', () => {
+  const h = harness();
+  const field = (value) => {
+    const f = { type: 'email', value, message: null, setCustomValidity(m) { this.message = m; } };
+    h.context.jtCheckEmailFormat(f);
+    return f.message;
+  };
+
+  for (const typo of ['tan@gmail', 'tan@gmail.', 'tan @gmail.com']) {
+    assert.match(field(typo), /full email address/, typo);
+  }
+  for (const ok of ['tan@gmail.com', ' mary2003@yahoo.com.sg ', '']) {
+    assert.equal(field(ok), '', ok);
+  }
+
+  const phone = { type: 'tel', value: '9123', setCustomValidity() { throw Error('should not touch non-email fields'); } };
+  h.context.jtCheckEmailFormat(phone);
 });

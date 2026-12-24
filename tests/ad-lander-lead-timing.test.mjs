@@ -47,8 +47,24 @@ for (const formId of ['rentForm', 'rentFormFinal']) {
   });
 }
 
-test('rent-out floating controls stay clear until both enquiry cards leave the viewport', () => {
-  const script = read('rent-out/index.html').match(/<script id="rent-enquiry-controls">([\s\S]*?)<\/script>/)[1];
+test('the service pages keep the WhatsApp and back-to-top buttons separate', () => {
+  for (const dir of ['sell', 'sell-hdb/singapore', 'zh/sell-hdb', 'rent-out']) {
+    const html = read(dir + '/index.html');
+    assert.match(html, /<main id="main" tabindex="-1">[\s\S]*<\/main>\s*<footer class="lp-footer">/, dir);
+    assert.equal(html.match(/class="lp-form-card"/g)?.length, 2, dir);
+    assert.equal(html.match(/src="\/assets\/landing-enquiry-controls\.js"/g)?.length, 1, dir);
+    assert.match(html, /<p class="creds">.*href="tel:\+6581881488">\+65 8188 1488<\/a>/, dir);
+    const css = read((dir === 'zh/sell-hdb' ? 'sell-hdb/singapore' : dir) + '/ads-landing.css');
+    assert.match(css, /\.back-to-top\{position:fixed;bottom:calc\(94px \+ env\(safe-area-inset-bottom/, dir);
+    assert.match(css, /@media\(max-width:640px\)\{\.back-to-top\{bottom:calc\(84px /, dir);
+    assert.match(css, /\.lp-enquiry-visible \.lp-wa-float,\.lp-enquiry-visible \.back-to-top\{visibility:hidden;pointer-events:none\}/, dir);
+    assert.match(css, /\.lp-footer-inner\{padding-right:calc\(64px \+ env\(safe-area-inset-right/, dir);
+    assert.match(css, /\.lp-footer \.creds a\{white-space:nowrap\}/, dir);
+  }
+});
+
+test('floating controls stay clear until both enquiry cards leave the viewport', () => {
+  const script = read('assets/landing-enquiry-controls.js');
   const cards = [{}, {}];
   const observed = [];
   let callback;

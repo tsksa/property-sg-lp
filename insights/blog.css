@@ -2,7 +2,7 @@
 
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{--navy:#0b1e3f;--navy-2:#061430;--emerald:#10b981;--emerald-aa:#047857;--emerald-dark:#065f46;--cream:#faf6ec;--ink:#111}
-html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{font-family:'DM Sans',sans-serif;color:#1a1a1a;background:#fff;line-height:1.7;-webkit-font-smoothing:antialiased;font-size:17px}
 a{color:var(--emerald-aa);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -67,7 +67,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 /* ── Article page ── */
 .article-header{margin-bottom:40px;padding-bottom:32px;border-bottom:1px solid #eee}
 .article-breadcrumb{font-size:0.78rem;color:#767676;margin-bottom:24px}
-.article-breadcrumb a{color:#666;text-decoration:none}
+.article-breadcrumb a{color:#666;text-decoration:underline;text-underline-offset:2px}
 .article-breadcrumb a:hover{color:var(--emerald);text-decoration:none}
 .article-breadcrumb .sep{margin:0 8px;color:#ccc}
 .article-meta-top{display:flex;gap:10px;font-size:0.74rem;font-weight:600;color:#666;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:16px;align-items:center}
@@ -75,6 +75,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .article-meta-top .dot{color:#ccc}
 .article h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:600;color:var(--navy);letter-spacing:-0.8px;line-height:1.15;margin-bottom:20px}
 .article-lede{font-size:1.16rem;color:#333;line-height:1.55;margin-bottom:28px;font-family:'Fraunces',Georgia,serif;font-weight:400}
+.article-lede a{text-decoration:underline;text-underline-offset:.15em}
 .article-byline{display:flex;align-items:center;gap:12px;font-size:0.88rem;color:#666}
 .article-byline img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .article-byline strong{color:var(--navy);font-weight:600}
@@ -92,6 +93,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 @media(max-width:680px){.article-toc{padding:16px 18px 12px}.article-toc ol{columns:1}}
 .article-body{font-size:1.02rem;line-height:1.72;color:#2a2a2a}
 .article-body h2{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;font-weight:600;color:var(--navy);letter-spacing:-0.3px;margin:48px 0 16px;line-height:1.2}
+.article-body h2[id]{scroll-margin-top:96px}
 .article-body h3{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:600;color:var(--navy);margin:36px 0 12px;letter-spacing:-0.2px}
 .article-body p{margin-bottom:22px}
 .article-body ul,.article-body ol{margin:0 0 22px 24px}
@@ -102,9 +104,22 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .article-body blockquote{border-left:3px solid var(--emerald);padding:10px 0 10px 24px;margin:28px 0;color:#555;font-style:italic;font-family:'Fraunces',Georgia,serif;font-size:1.08rem}
 .article-body .callout{background:var(--cream);border-left:3px solid var(--emerald);padding:18px 22px;border-radius:0 10px 10px 0;margin:28px 0;font-size:0.95rem;color:#333}
 .article-body .callout strong{display:block;margin-bottom:6px;color:var(--navy);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;font-weight:700}
+/* Key facts box near the top of a guide (A5): 3-5 bullets restating what the guide sources. */
+.article-body .key-facts{background:#fff;border:1px solid rgba(11,30,63,.14);border-radius:12px;padding:18px 22px 8px;margin:24px 0 28px}
+.article-body .key-facts-title{margin:0 0 8px;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.article-body .key-facts ul{margin:0 0 10px;padding-left:1.2em}
+.article-body .key-facts li{margin:0 0 8px;font-size:.95rem;line-height:1.55;color:#2a2a2a}
+html.jt-theme-dark .article-body .key-facts{background:#102447;border-color:rgba(255,255,255,.14)}
+html.jt-theme-dark .article-body .key-facts-title{color:#f8fafc}
+html.jt-theme-dark .article-body .key-facts li{color:#e8ecf3}
 .article-body table{width:100%;border-collapse:collapse;margin:24px 0;font-size:0.94rem}
 .article-body th,.article-body td{text-align:left;padding:11px 14px;border-bottom:1px solid #eee}
 .article-body th{background:var(--cream);font-weight:700;color:var(--navy);font-size:0.82rem;letter-spacing:0.3px;text-transform:uppercase}
+.article-body .resale-compare th{text-transform:none;letter-spacing:normal;font-size:.9rem}
+.article-body .resale-compare td{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:540px){
+  .article-body .resale-compare :is(th,td){padding:10px 6px;line-height:1.4;font-size:.875rem}
+}
 /* Dark mode: .article-body sets #2a2a2a text, which table cells (plain,
    .table-wrap and .decision-table-wrap alike) kept on the dark article panel.
    Same colours as the shared .tbl rule in assets/site-theme.css. */
@@ -135,7 +150,7 @@ html.jt-theme-dark .article-cta a{color:#fff}
 
 /* ── Article footer / related ── */
 .article-footer{margin-top:56px;padding-top:32px;border-top:1px solid #eee}
-.article-footer h3{font-size:0.78rem;font-weight:700;color:#888;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
+.article-footer h3{font-size:0.78rem;font-weight:700;color:#666;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
 .related-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .related-posts a{padding:18px 22px;background:#fafafa;border:1px solid #eee;border-radius:10px;text-decoration:none;color:var(--navy);font-size:0.93rem;font-weight:500;transition:background .2s,border-color .2s;line-height:1.4}
 .related-posts a:hover{background:#fff;border-color:rgba(16,185,129,0.3);text-decoration:none}

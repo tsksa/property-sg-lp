@@ -25,6 +25,7 @@ import {
 const INSPECT_ENDPOINT =
   'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
 const SITEMAP_URL = new URL('../sitemap.xml', import.meta.url);
+const PUBLIC_SITEMAP = 'https://joetay.com/sitemap.xml';
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 500;
@@ -36,6 +37,7 @@ const DEFAULT_SPACING_MS = 150;
 // Groups follow the site's URL structure, so a template-wide crawl problem
 // (every town page, every district page) shows up as one line.
 const GROUPS = [
+  ['Industrial guides', /^\/industrial\/(?:[^/]+\/)?$/],
   ['HDB town pages', /^\/hdb-prices\/[^/]+\/$/],
   ['HDB prices hub', /^\/hdb-prices\/$/],
   ['Condo district pages', /^\/condo-prices\/[^/]+\/$/],
@@ -106,6 +108,63 @@ function inspectionErrorFor(status) {
   return `HTTP ${status}`;
 }
 
+// The per-page inspection can omit the referring sitemap. Ask Google about
+// the exact published file separately, without submitting or modifying it.
+export async function readSitemapStatus({ accessToken, siteUrl, fetchImpl = globalThis.fetch }) {
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(PUBLIC_SITEMAP)}`;
+  const unavailable = reason => ({ path: PUBLIC_SITEMAP, status: 'unavailable', reason });
+  let data;
+  try {
+    const response = await fetchImpl(endpoint, {
+      method: 'GET',
+      headers: { authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    if (response.status === 404) return { path: PUBLIC_SITEMAP, status: 'not-found' };
+    if (!response.ok) return unavailable(inspectionErrorFor(response.status));
+    data = await response.json();
+  } catch {
+    return unavailable('request failed or returned unreadable data');
+  }
+  if (data?.path !== PUBLIC_SITEMAP) return unavailable('unexpected sitemap response');
+  // Google's int64 counts can be strings. Omitted values are unknown, not zero.
+  const count = value => (typeof value === 'string' || typeof value === 'number') &&
+    /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
+  const web = Array.isArray(data.contents) ? data.contents.find(row => row?.type === 'web') : null;
+  return {
+    path: PUBLIC_SITEMAP,
+    status: 'reported',
+    lastDownloaded: date(data.lastDownloaded),
+    lastSubmitted: date(data.lastSubmitted),
+    isPending: typeof data.isPending === 'boolean' ? data.isPending : null,
+    webUrls: count(web?.submitted),
+    warnings: count(data.warnings),
+    errors: count(data.errors),
+  };
+}
+
+function sitemapNote(sitemap) {
+  if (!sitemap) return [];
+  const label = `**[Sitemap](${sitemap.path})**`;
+  if (sitemap.status === 'not-found') {
+    return [`${label} Google returned no record for this file on the selected property. Check the Sitemaps report.`, ''];
+  }
+  if (sitemap.status !== 'reported') {
+    return [`${label} Download status unavailable (${sitemap.reason}). The URL inspections below are independent.`, ''];
+  }
+  const pending = sitemap.isPending == null ? '—' : sitemap.isPending ? 'Yes' : 'No';
+  return [
+    `${label} A download confirms that Google fetched the file. URL Inspection provides the indexing counts below. Missing values appear as —.`,
+    '',
+    '| Last download (UTC) | Last submission (UTC) | Pending | Web URLs | Warnings | Errors |',
+    '| --- | --- | --- | ---: | ---: | ---: |',
+    `| ${cell(sitemap.lastDownloaded)} | ${cell(sitemap.lastSubmitted)} | ${pending} | ${cell(sitemap.webUrls)} | ${cell(sitemap.warnings)} | ${cell(sitemap.errors)} |`,
+    '',
+  ];
+}
+
 export async function inspectUrl({
   accessToken,
   siteUrl,
@@ -165,7 +224,7 @@ export function summarizeInspections(results, generatedAt) {
     row[bucket] += 1;
   }
   const neverCrawled = results
-    .filter((result) => !result.error && !result.lastCrawlTime)
+    .filter((result) => !result.error && !result.lastCrawlTime && bucketFor(result) !== 'indexed')
     .map((result) => result.url)
     .sort();
   const canonicalMismatches = results
@@ -203,17 +262,49 @@ function pathOf(url) {
   }
 }
 
+function nextIndexCheck(row) {
+  if (row.error) return 'Retry the inspection. Coverage is unconfirmed.';
+  if (row.robotsTxtState === 'DISALLOWED' || row.indexingState?.startsWith('BLOCKED')) {
+    return 'Check robots.txt, robots meta and HTTP headers.';
+  }
+  if (row.googleCanonical && row.googleCanonical !== row.url) return 'Compare the selected canonical with this sitemap URL.';
+  switch (bucketFor(row)) {
+    case 'unknown': return 'Verify the live sitemap and links from indexed pages.';
+    case 'discovered': return 'Test the live URL and check crawl access.';
+    case 'crawled': return 'Review the rendered page for duplicate or missing content.';
+    case 'indexed': return 'Track impressions and clicks.';
+    default: return 'Review the coverage reason in URL Inspection.';
+  }
+}
+
 export function renderIndexStatusMarkdown(summary) {
   const { buckets } = summary;
+  // Keep recovered and newly published priority pages visible alongside unresolved URLs.
+  const priority = summary.results.filter(row => {
+    const path = pathOf(row.url);
+    return bucketFor(row) !== 'indexed' || path.startsWith('/industrial/') ||
+      path === '/buy/' || path === '/new-launches/river-modern.html' ||
+      (row.googleCanonical && row.googleCanonical !== row.url);
+  }).sort((a, b) => Number(bucketFor(a) === 'indexed') - Number(bucketFor(b) === 'indexed'));
   const lines = [
     '## Index status of every sitemap URL (URL Inspection API)',
     '',
     `Checked ${summary.totalUrls} sitemap URLs on ${summary.generatedAt.slice(0, 10)}. "Discovered" means Google knows the URL but has never fetched it.`,
     '',
+    ...sitemapNote(summary.sitemap),
     '| Indexed | Crawled, not indexed | Discovered, never crawled | Unknown to Google | Other | Errors |',
     '| ---: | ---: | ---: | ---: | ---: | ---: |',
     `| ${buckets.indexed} | ${buckets.crawled} | ${buckets.discovered} | ${buckets.unknown} | ${buckets.other} | ${buckets.error} |`,
     '',
+    ...(priority.length ? [
+      '### Indexing follow-up',
+      '',
+      '| URL | Coverage | Last crawl | Next check |',
+      '| --- | --- | --- | --- |',
+      ...priority.map(row =>
+        `| ${cell(pathOf(row.url))} | ${cell(row.error ? 'Inspection failed' : row.coverageState)} | ${row.lastCrawlTime?.slice(0, 10) || '—'} | ${nextIndexCheck(row)} |`),
+      '',
+    ] : []),
     '### By page group',
     '',
     '| Group | URLs | Indexed | Crawled, not indexed | Discovered | Unknown | Other | Errors |',
@@ -251,7 +342,7 @@ export function renderIndexStatusMarkdown(summary) {
       .sort((a, b) => a.url.localeCompare(b.url))
       .map(
         (row) =>
-          `| ${cell(pathOf(row.url))} | ${cell(row.error ? `Error: ${row.error}` : row.coverageState)} | ${cell(row.lastCrawlTime ? row.lastCrawlTime.slice(0, 10) : 'never')} | ${cell(row.crawledAs)} |`,
+          `| ${cell(pathOf(row.url))} | ${cell(row.error ? `Error: ${row.error}` : row.coverageState)} | ${cell(row.lastCrawlTime?.slice(0, 10))} | ${cell(row.crawledAs)} |`,
       ),
     '',
   );
@@ -324,6 +415,7 @@ export async function main({
   }
 
   const summary = summarizeInspections(results, now.toISOString());
+  summary.sitemap = await readSitemapStatus({ accessToken, siteUrl, fetchImpl });
   await rm(outputDirectory, { recursive: true, force: true });
   await mkdir(outputDirectory, { recursive: true });
   const markdownPath = path.join(outputDirectory, 'index-status.md');

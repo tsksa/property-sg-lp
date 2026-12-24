@@ -4,6 +4,7 @@
 //   1b. Time-on-form (submits in < 3s when timestamp present) → silent 200
 //   2. Required fields → 400 with "Missing field: …"
 //   2b. Phone format (SG strict, or +CC international) → 400 with "Please enter a valid phone number"
+//   2c. Email format (e.g. "tan@gmail" with no ".com") → 400 with "Please check your email address"
 //   3. Suspicious email (disposable provider / gmail dot abuse / digit cluster /
 //      consonant cluster / vowel-less local) → silent 200
 //   4. Rate-limit: 3/IP/hour, 3/email/day (Netlify Blobs persistent store) → silent 200
@@ -59,6 +60,25 @@ function getCorsHeaders(origin) {
     'Access-Control-Max-Age': '86400',
     'Content-Type': 'application/json',
   };
+}
+
+const { randomBytes } = require('node:crypto');
+
+// Short codes for Joe's private tracker. Source hints are untrusted and can
+// never qualify a customer. No free text, contact data or client-issued IDs.
+const sourceCodes = { search:'SE', ai_assistant:'AI', ads:'AD', social:'SO', email:'EM', referral:'RF', campaign:'CA' };
+const groupCodes = {
+  chinese:'ZH', tradehub:'TH', vertex:'VX', mop:'MP', mortgage:'MC', home:'HM', valuation:'VA',
+  industrial:'IN', hdb_prices:'HD', condo_prices:'CO', new_launches:'NL', guide:'GU',
+  seller_guide_hub:'SG', lander:'LP', service_page:'SV', tool:'TL', reference:'RE', about:'AB',
+};
+function enquiryReference(lead) {
+  const day = new Date(Date.parse(lead.submitted_at) + 8 * 3600000).toISOString().slice(0,10).replaceAll('-', '');
+  const source = typeof lead.entry_source === 'string' && Object.hasOwn(sourceCodes, lead.entry_source) ? lead.entry_source : 'unknown';
+  const group = typeof lead.entry_group === 'string' && Object.hasOwn(groupCodes, lead.entry_group) ? lead.entry_group : 'unknown';
+  lead.entry_source = source;
+  lead.entry_group = group;
+  return ['JT', day, sourceCodes[source] || 'UK', groupCodes[group] || 'UK', randomBytes(5).toString('hex').toUpperCase()].join('-');
 }
 
 const OBSERVABILITY_MARKER = 'ENQUIRY_OUTCOME';
@@ -227,8 +247,26 @@ exports.handler = async (event) => {
     };
   }
 
-  // ─── Gate 3: Suspicious-email heuristics ───────────────────────────
+  // ─── Gate 2c: Email format ─────────────────────────────────────────
+  // A malformed address is almost always a human typo ("tan@gmail" — which
+  // the browser's type="email" check accepts), not a bot signal. Answer with
+  // a real 400 the visitor can fix, like Gate 2b, instead of a silent drop
+  // that shows "success" for a lead Joe never receives.
   const emailValue = (payload.email || payload.email_address || '').trim().toLowerCase();
+  if (emailValue && !isValidEmailFormat(emailValue)) {
+    logEnquiryOutcome('validation_rejected', {
+      leadType: payload.lead_type,
+      reason: 'invalid_email',
+      statusCode: 400,
+    });
+    return {
+      statusCode: 400,
+      headers: corsHeaders,
+      body: JSON.stringify({ ok: false, error: 'Please check your email address' }),
+    };
+  }
+
+  // ─── Gate 3: Suspicious-email heuristics ───────────────────────────
   const emailReason = checkSuspiciousEmail(emailValue);
   if (emailReason) {
     await logSpam(event, payload, emailReason, ip);
@@ -323,6 +361,12 @@ exports.handler = async (event) => {
   // The token is only for Google verification, never Sheets/email or CRM storage.
   // Remove it even when verification is unavailable or not configured.
   delete enriched.recaptcha_token;
+  delete enriched.enquiry_ref;
+  if (!isNewsletterOnly) enriched.enquiry_ref = enquiryReference(enriched);
+  else {
+    delete enriched.entry_source;
+    delete enriched.entry_group;
+  }
 
   const tasks = [];
 
@@ -348,6 +392,7 @@ exports.handler = async (event) => {
     process.env.TWILIO_WHATSAPP_FROM &&
     process.env.TWILIO_WHATSAPP_TO
   ) {
+    const pageWithRef = (enriched.landing_page || enriched.source_site || 'joetay.com') + ' · ' + enriched.enquiry_ref;
     const isNewLaunchLead = enriched.lead_type === 'new_launch_registration';
 
     const mobileAndEmail = [enriched.mobile_number, enriched.email || enriched.email_address]
@@ -377,7 +422,7 @@ exports.handler = async (event) => {
           '3': enriched.full_name || 'Unknown',
           '4': mobileAndEmail || 'Not provided',
           '5': enriched.interest || 'Not specified',
-          '6': enriched.landing_page || enriched.source_site || 'joetay.com',
+          '6': pageWithRef,
         });
         twilioBody = new URLSearchParams({
           From: process.env.TWILIO_WHATSAPP_FROM,
@@ -394,7 +439,7 @@ exports.handler = async (event) => {
           'Name: ' + (enriched.full_name || 'Unknown'),
           'Contact: ' + (mobileAndEmail || 'Not provided'),
           'Bedroom: ' + (enriched.interest || 'Not specified'),
-          'Page: ' + (enriched.landing_page || enriched.source_site || 'joetay.com'),
+          'Page: ' + pageWithRef,
         ];
         if (enriched.utm_source) lines.push('UTM: ' + [enriched.utm_source, enriched.utm_medium, enriched.utm_campaign].filter(Boolean).join(' / '));
 
@@ -405,8 +450,12 @@ exports.handler = async (event) => {
         });
       }
     } else {
+      const industrial = enriched.lead_type === 'valuation' && enriched.property_type === 'Industrial';
       const propertyDetail = [
         enriched.property_type,
+        industrial && enriched.industrial_building !== 'Other' && enriched.industrial_building,
+        industrial && enriched.floor_area_sqft && enriched.floor_area_sqft + ' sq ft',
+        industrial && '· ' + enriched.intent,
         enriched.hdb_type,
         enriched.year_built ? '(built ' + enriched.year_built + ')' : null,
       ].filter(Boolean).join(' ') || 'Not specified';
@@ -416,7 +465,7 @@ exports.handler = async (event) => {
       const locationOrIntent = addressParts
         || (enriched.intent ? 'Intent: ' + enriched.intent : 'Not specified');
 
-      const timeline = enriched.selling_timeline || enriched.intent || 'Not specified';
+      const timeline = enriched.selling_timeline || (!industrial && enriched.intent) || 'Not specified';
 
       const isValuationLead = enriched.lead_type === 'valuation';
 
@@ -428,6 +477,7 @@ exports.handler = async (event) => {
           // Templates can't include a dynamic ⚠️ prefix → fall through to plain text
           const lines = [
             reviewPrefix + '💰 VALUATION REQUEST',
+            enriched.enquiry_ref,
             '',
             'Name: ' + (enriched.full_name || 'Unknown'),
             'Contact: ' + (mobileAndEmail || 'Not provided'),
@@ -442,7 +492,7 @@ exports.handler = async (event) => {
           });
         } else {
           const contentVariables = JSON.stringify({
-            '1': (enriched.source_site || 'joetay.com') + ' · ' + (enriched.full_name || 'Unknown'),
+            '1': (enriched.source_site || 'joetay.com') + ' · ' + (enriched.full_name || 'Unknown') + ' · ' + enriched.enquiry_ref,
             '2': mobileAndEmail || 'Not provided',
             '3': propertyDetail,
             '4': locationOrIntent,
@@ -471,7 +521,7 @@ exports.handler = async (event) => {
             '4': propertyDetail,
             '5': locationOrIntent,
             '6': timeline,
-            '7': enriched.landing_page || enriched.source_site || 'joetay.com',
+            '7': pageWithRef,
           });
           twilioBody = new URLSearchParams({
             From: process.env.TWILIO_WHATSAPP_FROM,
@@ -489,7 +539,7 @@ exports.handler = async (event) => {
             'Property: ' + propertyDetail,
             'Address: ' + locationOrIntent,
             'Timeline: ' + timeline,
-            'Page: ' + (enriched.landing_page || enriched.source_site || 'joetay.com'),
+            'Page: ' + pageWithRef,
           ];
           twilioBody = new URLSearchParams({
             From: process.env.TWILIO_WHATSAPP_FROM,
@@ -648,6 +698,13 @@ function validateRequiredFields(payload, isNewsletterOnly) {
     return 'Missing field: full_name';
   }
 
+  if (payload.lead_type === 'valuation' && payload.property_type === 'Industrial') {
+    if (!['Tradehub 21', 'Vertex', 'Other'].includes(payload.industrial_building)) return 'Invalid industrial building';
+    if (!['Sale price', 'Monthly rent', 'Sale price and monthly rent'].includes(payload.intent)) return 'Invalid industrial estimate';
+    if (typeof payload.postal_code !== 'string' || !/^\d{6}$/.test(payload.postal_code)) return 'Invalid postal code';
+    const size = payload.floor_area_sqft;
+    if (size !== undefined && (!Number.isInteger(size) || size < 1 || size > 9999999)) return 'Invalid floor area';
+  }
   const consultationLeadTypes = new Set([
     'consultation',
     'final_cta_consultation',
@@ -677,12 +734,20 @@ const DISPOSABLE_DOMAINS = new Set([
   'getairmail.com', 'mintemail.com', 'dispostable.com',
 ]);
 
+// Keep in sync with EMAIL_FORMAT in assets/conversion-tracking.js, which
+// catches the same typo on the form before it is sent.
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+exports.isValidEmailFormat = isValidEmailFormat;
+
 function checkSuspiciousEmail(email) {
   if (!email) return null;
   email = email.toLowerCase().trim();
 
-  // Strict format check
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Format is checked earlier (Gate 2c); kept here so this helper stays safe
+  // to call on its own.
+  if (!isValidEmailFormat(email)) {
     return 'email_invalid_format';
   }
 
@@ -736,11 +801,10 @@ function checkSuspiciousEmail(email) {
 //   2) International: any other +<country code> followed by 6-15 digits.
 //      Examples: +60 12 345 6789 (MY), +86 138 0013 8000 (CN), +1 415 555 0100 (US)
 //
-// The homepage final-CTA form has a 15-country code selector
-// and concatenates `country_code + ' ' + phone` into mobile_number. Without the
-// international branch below the server rejected every non-SG lead with
-// "Please enter a valid Singapore phone number" — defeating the client-side
-// fix shipped in PR #158.
+// The homepage final-CTA form and the valuation popup accept an overseas
+// number typed with its +country code. Without the international branch below
+// the server rejected every non-SG lead with "Please enter a valid Singapore
+// phone number".
 function isValidSingaporePhone(phone) {
   if (!phone) return false;
   const trimmed = String(phone).trim();

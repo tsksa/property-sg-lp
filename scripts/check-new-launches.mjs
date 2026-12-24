@@ -21,12 +21,12 @@ export const EXPECTED_2026_PROJECTS = [
   'Dunearn House',
   'Thomson Reserve',
   'Lucerne Grand',
-  'Chuan Grove',
+  'One Chuan Grove',
   'Amberwood at Holland',
   'The Serra Residences',
   'Dorset Gardens',
   'Wynwood Grand',
-  'Chencharu Close',
+  'Chencharu Central Residences',
   'Sembawang Road EC',
   'Upper Thomson Road',
   'Solano Grand',
@@ -320,6 +320,9 @@ export function validateNewLaunchData(
         fail(`${label}.factsReview must be an object`);
       } else {
         if (!isIsoDate(review.checkedAt)) fail(`${label}.factsReview.checkedAt must be a real ISO date`);
+        if (review.expectedVacantPossession !== undefined && !isIsoDate(review.expectedVacantPossession)) {
+          fail(`${label}.factsReview.expectedVacantPossession must be a real ISO date`);
+        }
         for (const field of ['address', 'locationNote', 'expectedTop']) {
           if (typeof review[field] !== 'string' || !review[field].trim()) {
             fail(`${label}.factsReview.${field} is required`);
@@ -336,6 +339,46 @@ export function validateNewLaunchData(
           }
         }
       }
+    }
+
+    // These are historical sales, separate from the expiring asking prices below.
+    if (project.launchWeekend !== undefined) {
+      const sales = project.launchWeekend;
+      const key = `${label}.launchWeekend`;
+      const report = sources?.[sales?.sourceId];
+      if (report?.category !== 'developer' || !isIsoDate(report.publishedAt) ||
+          !isIsoDate(project.bookingDate) || report.publishedAt < project.bookingDate ||
+          report.publishedAt > report.checkedAt) {
+        fail(`${key}.sourceId must reference a dated developer report issued on or after booking opened`);
+      }
+      if (!Number.isInteger(sales?.units) || sales.units < 1 || sales.units > project.unitCount) {
+        fail(`${key}.units must be a positive number of homes within the project total`);
+      }
+      if (!Number.isInteger(sales?.averagePsf) || sales.averagePsf < 1) {
+        fail(`${key}.averagePsf must be a positive whole-dollar average`);
+      }
+      if (typeof sales?.note !== 'string' || !sales.note.trim()) fail(`${key}.note is required`);
+    }
+
+    if (project.developerSales !== undefined) {
+      const sales = project.developerSales;
+      const key = `${label}.developerSales`;
+      const report = sources?.[sales?.sourceId];
+      const context = sources?.[sales?.contextSourceId];
+      const dated = (source) => isIsoDate(`${source?.reportMonth}-01`) &&
+        isIsoDate(source.checkedAt) && source.reportMonth < source.checkedAt.slice(0, 7);
+      if (!dated(report)) fail(`${key}.sourceId must reference a report checked after its month ended`);
+      if (sales?.contextSourceId !== undefined &&
+        (!dated(context) || !(context.reportMonth < report?.reportMonth))) {
+        fail(`${key}.contextSourceId must reference an earlier monthly report`);
+      }
+      if (!Number.isInteger(sales?.units) || sales.units < 1 || sales.units > project.unitCount) {
+        fail(`${key}.units must be a positive number of homes within the project total`);
+      }
+      if (!Number.isInteger(sales?.medianPsf) || sales.medianPsf < 1) {
+        fail(`${key}.medianPsf must be a positive whole-dollar median`);
+      }
+      if (typeof sales?.note !== 'string' || !sales.note.trim()) fail(`${key}.note is required`);
     }
 
     const provenance = project.provenance;

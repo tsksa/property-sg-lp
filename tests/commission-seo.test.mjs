@@ -45,12 +45,14 @@ test('commission FAQ schema mirrors the new HDB, condo, buyer-agent and payment 
       "Who pays a dedicated buyer's agent in Singapore?",
       'When is property agent commission paid, and is GST added?',
       'Do you pay an agent fee if you found the property on 99.co?',
+      'Do I pay commission if I find the buyer myself?',
+      'How long can an exclusive agreement with a property agent last?',
     ],
   );
   assert.match(faq.mainEntity[0].acceptedAnswer.text, /no fixed HDB seller agent fee/i);
-  assert.match(faq.mainEntity[1].acceptedAnswer.text, /no official fixed condo seller commission/i);
+  assert.match(faq.mainEntity[1].acceptedAnswer.text, /no official condo seller rate is fixed/i);
   assert.match(faq.mainEntity[2].acceptedAnswer.text, /cannot also represent or collect commission from the seller/i);
-  assert.match(faq.mainEntity[2].acceptedAnswer.text, /Luxury or off-market searches do not have a separate CEA-prescribed fee structure/i);
+  assert.match(faq.mainEntity[2].acceptedAnswer.text, /CEA does not prescribe a separate fee structure/i);
   assert.match(faq.mainEntity[3].acceptedAnswer.text, /paid after the property transaction is completed/i);
   assert.ok(html.includes(faq.mainEntity[4].acceptedAnswer.text), '99.co FAQ answer must be visible');
   assert.match(faq.mainEntity[4].acceptedAnswer.text, /no universal 99\.co agent commission rate/);
@@ -72,7 +74,7 @@ test('homepage commission claims match CEA guidance and the article', () => {
 test('commission article connects Joe to independently verifiable profiles', () => {
   const html = read('insights/property-agent-commission-singapore.html');
   for (const url of [
-    'https://propertyportal.era.com.sg/agent/detail/R009618D',
+    'https://www.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]) {
@@ -84,7 +86,7 @@ test('commission article connects Joe to independently verifiable profiles', () 
     .find((schema) => schema['@type'] === 'Article');
   assert.ok(articleSchema, 'missing Article structured data');
   assert.deepEqual(articleSchema.author.sameAs, [
-    'https://propertyportal.era.com.sg/agent/detail/R009618D',
+    'https://www.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]);
@@ -153,4 +155,23 @@ test('commission table and worked examples stay sourced and reconcile', () => {
   assert.ok(html.includes('href="/insights/how-to-sell-hdb-flat-singapore.html'));
   assert.ok(html.includes('href="/sell-hdb/singapore/"'));
   assert.doesNotMatch(html, /SEAA|co-broking guide/i);
+});
+
+// CEA Forms 1 and 5, read 23 Dec 2026: clause 3 (3-month limit), clause 6
+// (commission, 3-month tail, sale falls through), clause 8 (co-broking) and
+// Schedule 2(b) (marketing at the estate agent's cost).
+test('commission article explains exclusive agreements and rental commission from CEA sources', () => {
+  const html = read('insights/property-agent-commission-singapore.html');
+  const section = html.split('id="exclusive-agreement"').at(-1).split('id="what-the-2-actually-buys"')[0];
+  assert.match(section, /3 months at most, renewable for up to 3 months each time/);
+  assert.match(section, /no commission is due when that is not your fault/);
+  assert.match(section, /agency pays for marketing unless you agree otherwise in writing/);
+  assert.match(section, /Form%205/);
+  assert.match(section, /Form%201/);
+  assert.match(section, /collecting from more than one is an offence/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
+    .map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'FAQPage');
+  for (const entry of faq.mainEntity.slice(-2)) {
+    assert.ok(section.includes(`<h3>${entry.name}</h3>`) && section.includes(entry.acceptedAnswer.text), entry.name);
+  }
 });

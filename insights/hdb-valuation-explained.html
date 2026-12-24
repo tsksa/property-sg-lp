@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HDB Valuation: $120 Fee, Process &amp; Who Pays | PropertySG</title>
-<meta name="description" content="HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.">
+<title>HDB Property Valuation Fee and COV Calculator | PropertySG</title>
+<meta name="description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,8 +15,8 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://joetay.com/zh/insights/hdb-valuation-explained.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
-<meta property="og:title" content="HDB Valuation: $120 Fee, Process &amp; Who Pays | PropertySG">
-<meta property="og:description" content="HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.">
+<meta property="og:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
+<meta property="og:description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta property="og:url" content="https://joetay.com/insights/hdb-valuation-explained.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
@@ -24,13 +24,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HDB Valuation: $120 Fee, Process &amp; Who Pays | PropertySG">
-<meta name="twitter:description" content="HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.">
+<meta name="twitter:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
+<meta name="twitter:description" content="Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
 <meta name="twitter:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-10-30">
+<meta property="article:modified_time" content="2026-12-23">
 <meta property="article:section" content="Valuation">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -38,14 +38,15 @@
 {
  "@context": "https://schema.org",
  "@type": "Article",
- "headline": "HDB Valuation Explained: How Singapore Agents Actually Price Your Flat",
- "description": "HDB valuation fee is $120 (incl. GST), paid by the buyer. How the Request for Value works, its timing vs the OTP, and how sellers price from registered sales.",
+ "headline": "How HDB property valuation affects your cash payment",
+ "description": "Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.",
  "image": "https://joetay.com/img/insights/hdb-valuation-explained.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-10-30",
+ "dateModified": "2026-12-23",
  "inLanguage": "en-SG",
  "author": {
   "@type": "Person",
+  "@id": "https://joetay.com/about-joe/#joe-tay",
   "name": "Joe Tay",
   "url": "https://joetay.com/about-joe/",
   "hasCredential": {
@@ -87,6 +88,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can I check my HDB valuation result and how long does it take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date."
       }
     },
     {
@@ -153,6 +162,18 @@
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
+<style>
+@media(max-width:400px){.article-body :is(th,td){padding:9px 5px;font-size:.82rem;letter-spacing:normal;text-transform:none}}
+.cov-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
+.cov-fields label{font-weight:600;min-width:0}
+.cov-fields input{box-sizing:border-box;display:block;width:100%;min-height:48px;font:inherit;font-size:1.1rem;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;margin-top:4px;padding:8px 12px}
+.cov-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#cov-tool .cov-ask{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;margin-top:12px;border-radius:8px;background:#065f46;color:white;font-weight:700;text-decoration:none}
+#cov-tool .cov-ask:hover{text-decoration:underline}
+#cov-tool .cov-ask:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+#cov-result{display:block;margin-top:1rem;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<script src="/assets/hdb-cov.js" defer></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
 <script src="/assets/mobile-header.js" defer data-jt-mobile-header-assets></script>
 </head>
@@ -199,6 +220,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-sh-inner{min-height:60px;padding:0 16px;gap:10px}
 .jt-sh-nav>a.jt-sh-cta{padding:10px 14px}
 }
+@media(max-width:1024px) and (scripting:enabled){
+.jt-sh-nav{gap:0}
+.jt-sh-nav>:not(.jt-sh-cta){display:none}
+}
+@media(max-width:380px) and (scripting:enabled){
+.jt-sh .jt-mh-logo-brand{display:none}
+.jt-sh-nav>a.jt-sh-cta{padding-inline:10px;font-size:.74rem}
+}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
@@ -218,13 +247,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot">·</span>
     <time datetime="2026-04-21">Published Apr 21, 2026</time>
     <span class="dot" aria-hidden="true">·</span>
-    <time datetime="2026-10-30">Updated Oct 30, 2026</time>
+    <time datetime="2026-12-23">Updated Dec 23, 2026</time>
   </div>
-  <h1 id="article-title">HDB valuation explained: how Singapore agents actually price your flat</h1>
-  <p class="article-lede">Valuation, asking price and agreed sale price serve different purposes. Use recent HDB resale transactions to plan your asking price, then understand how the buyer’s Request for Value affects financing and cash over valuation. An agent’s indicative estimate is not an official HDB valuation or a promised sale price.</p>
+  <h1 id="article-title">How HDB property valuation affects your cash payment</h1>
+  <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="/neighbour-prices/">Check recent sales in your block</a> for an estimate. Only HDB can confirm the official value.</p>
   <div class="article-byline">
     <picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture>
-    <div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · District Director, ERA Realty Network · CEA R009618D</div>
+    <div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div>
   </div>
 </header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/hdb-valuation-explained-640.webp 640w, /img/insights/hdb-valuation-explained.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/hdb-valuation-explained.jpg" srcset="/img/insights/hdb-valuation-explained-640.jpg 640w, /img/insights/hdb-valuation-explained.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="How your HDB flat really gets priced: $120 HDB valuation fee, GST included." fetchpriority="high" decoding="async"></picture></figure>
@@ -232,10 +261,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">
   <p class="article-toc-title" id="article-toc-title">On this page</p>
   <ol>
+    <li><a href="#cov-calculator">HDB cash over valuation (COV) calculator</a></li>
     <li><a href="#the-three-numbers">Valuation, asking price and offer price: what is the difference?</a></li>
     <li><a href="#why-valuation-comes-second">When does HDB valuation happen, before or after the OTP?</a></li>
     <li><a href="#hdb-valuation-fee">HDB valuation fee and who pays</a></li>
-    <li><a href="#how-an-indicative-valuation-gets-built">How do agents estimate an HDB flat&amp;rsquo;s value before it is listed?</a></li>
+    <li><a href="#hdb-valuation-result">Where do I find my HDB valuation result?</a></li>
+    <li><a href="#how-an-indicative-valuation-gets-built">How do agents estimate an HDB flat’s value before it is listed?</a></li>
     <li><a href="#check-the-transaction-data-yourself-before-you-accept-a-pric">Check the transaction data yourself before you accept a price</a></li>
     <li><a href="#a-worked-example">Worked examples: agreed price, valuation and COV</a></li>
     <li><a href="#the-common-mistakes">Why sellers get the price wrong: four common mistakes</a></li>
@@ -249,14 +280,38 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <strong>HDB valuation fee: the short answer</strong>
 <ul style="margin-top:8px;margin-bottom:0">
   <li>The HDB valuation fee is <b>$120 including GST</b> for each Request for Value. The buyer pays it, and it is non-refundable.</li>
-  <li>Only the buyer holding your Option to Purchase can request it, by the next working day after the Option Date.</li>
-  <li>If the agreed price is above the value, the difference is cash over valuation (COV), paid in cash.</li>
+  <li>Using CPF or a housing loan? <a href="/sell/guide/#hdb-valuation-request">Submit the request</a> by the next working day after the Option Date. An all-cash buyer using neither CPF nor a loan can skip it.</li>
+  <li>The <a href="#hdb-valuation-result">result in My Flat Dashboard</a> usually takes up to 10 working days. Use the <a href="#cov-calculator">COV calculator</a> to check any cash gap.</li>
 </ul>
 <p style="margin:10px 0 0">Source: <a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">HDB Request for Value terms</a>. Selling for the first time? Read the <a href="/insights/how-to-sell-hdb-flat-singapore.html">step-by-step guide to selling your HDB flat</a>.</p>
 </div>
-<p>Every seller asks the same first question: <em>"How much is my flat worth?"</em></p>
-<p>It's the right question, but the answer is layered. "Worth" means at least three different things in a Singapore HDB transaction, and mixing them up is how sellers end up either under-pricing and leaving money on the table, or over-pricing and watching their listing gather dust.</p>
-<p>Here's the breakdown.</p>
+<p><strong>Can I calculate my HDB valuation online?</strong> You can estimate a range, but only HDB can confirm the official value. Look up <a href="/neighbour-prices/">recent sales in your block</a> and compare flats of the same type, floor area and storey range. If there are too few matches, try the same street.</p>
+<p>For a buyer, the key question is how much cash to set aside. These <a href="#a-worked-example">two HDB valuation examples</a> show what changes when the agreed price is above or below the value.</p>
+<aside class="article-cta" aria-label="HDB seller estimate">
+  <p style="font-size:1.3rem;font-weight:700;color:white">Thinking of selling your flat?</p>
+  <p>Joe can compare recent sales in your block and explain how your floor and flat type affect your likely selling range. This free estimate is separate from HDB’s official valuation.</p>
+  <div class="article-cta-actions">
+    <a href="/valuation.html?propType=HDB" data-cta-location="hdb_valuation_answer" data-lead-type="valuation">Get my HDB price range →</a>
+    <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%27m%20considering%20selling%20my%20HDB%20flat.%20Can%20you%20help%20me%20compare%20recent%20sales%3F" target="_blank" rel="noopener" data-cta-location="hdb_valuation_answer" data-lead-type="valuation">Ask Joe on WhatsApp</a>
+  </div>
+</aside>
+<h2 id="cov-calculator">HDB cash over valuation (COV) calculator</h2>
+<p>Subtract the HDB value from your agreed price. If the result is zero or less, you pay no COV. Any positive difference must be paid in cash. <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers" rel="noopener">CPF Board explains the cash payment</a>.</p>
+<div class="callout" id="cov-tool" hidden>
+  <p id="cov-help">Try the example below or enter your own amounts in whole Singapore dollars. If you’re still negotiating, try a lower valuation to see how much extra cash you might need.</p>
+  <div class="cov-fields">
+    <label for="cov-price">Agreed price (S$)
+      <input id="cov-price" type="text" inputmode="numeric" autocomplete="off" value="600,000" aria-describedby="cov-help">
+    </label>
+    <label for="cov-value">HDB value or estimate (S$)
+      <input id="cov-value" type="text" inputmode="numeric" autocomplete="off" value="588,000" aria-describedby="cov-help">
+    </label>
+  </div>
+  <output id="cov-result" for="cov-price cov-value" aria-live="polite" aria-atomic="true"></output>
+  <a class="cov-ask" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20your%20HDB%20cash%20over%20valuation%20calculator.%20Could%20you%20help%20me%20compare%20a%20resale%20flat%20with%20recent%20sales%20before%20I%20make%20an%20offer%3F" target="_blank" rel="noopener" data-cta-location="cov_price_check" data-lead-type="hdb_buyer" data-contact-calculator="hdb_cov">WhatsApp Joe about my offer</a>
+  <p style="margin:8px 0 0">You can add a listing link in WhatsApp. Your calculator figures stay on this page.</p>
+</div>
+<p>This checks the gap only. It cannot predict HDB’s valuation. Even with zero COV, you may need cash for the downpayment and fees. <a href="/buy/#hdb-steps" data-cta-location="cov_buy_steps" data-lead-type="hdb_buyer">Check the steps before you exercise your option</a> or <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="cov_calculator" data-cta-location="cov_cash_check" data-lead-type="hdb_buyer">work out your remaining cash needs</a>.</p>
 <h2 id="the-three-numbers">Valuation, asking price and offer price: what is the difference?</h2>
 <h3>1. Valuation</h3>
 <p>HDB determines a value through the buyer’s Request for Value after an Option to Purchase (OTP) is granted. <strong>HDB decides whether a valuation is required.</strong> If needed, HDB appoints a valuer who arranges an inspection; a visit is not automatic. See the <a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">Request for Value conditions</a>.</p>
@@ -334,6 +389,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </ul>
 <p>Because the valuation fee is tied to a granted OTP, there is no HDB valuation for a seller to buy before listing. Price from registered sales instead, as set out below, and see <a href="/insights/how-to-sell-hdb-flat-singapore.html#valuation-cov">where valuation sits in the selling process</a>.</p>
 
+<h2 id="hdb-valuation-result">Where do I find my HDB valuation result?</h2>
+<p>Sign in to the HDB Flat Portal and open <strong>My Flat Dashboard</strong>. HDB emails the buyer when the Request for Value outcome is ready, <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">typically within 10 working days of submission</a>.</p>
+<h3>Is the outcome the same as a valuation report?</h3>
+<p>The outcome gives you the value to use for your purchase. HDB decides whether a valuer needs to inspect the flat. If there is a valuation report, <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">clause 4.12 of HDB’s resale terms</a> says HDB retains the rights to it.</p>
+<h3>Which deadline matters after the result arrives?</h3>
+<ul>
+  <li><strong>Exercising the OTP.</strong> Wait for the outcome and <a href="#cov-calculator">check the cash difference</a> before you exercise. The 21 calendar days run from the Option Date, including weekends and public holidays. The email does not restart the clock.</li>
+  <li><strong>Submitting the resale application.</strong> The three months start when the outcome becomes available. Both sides must submit their portions and supporting documents in time. See the <a href="/buy/#hdb-steps">steps from offer to completion</a>.</li>
+</ul>
 <h2 id="how-an-indicative-valuation-gets-built">How do agents estimate an HDB flat&rsquo;s value before it is listed?</h2>
 <p>Start with registered HDB resale transactions. Automated estimates are secondary checks; private-property data serves a different market.</p>
 <h3>1. HDB resale transaction data</h3>
@@ -351,11 +415,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="check-the-transaction-data-yourself-before-you-accept-a-pric">Check the transaction data yourself before you accept a price</h2>
 <p>Check the registered transactions behind an agent’s proposed range. These tools show transaction evidence and broader market context:</p>
 <ul>
-  <li><a href="/neighbour-prices/">Your block&rsquo;s sold prices</a> &mdash; every registered resale in your own block and street, with flat type, storey range, floor area and price. This is the evidence an indicative valuation should be built from.</li>
+  <li><a href="/neighbour-prices/">Your block&rsquo;s sold prices</a> &mdash; recent registered sales in your block and street, with flat type, storey range, floor area and price. This is the evidence an indicative valuation should be built from.</li>
   <li><a href="/hdb-prices/">HDB resale prices by town</a> &mdash; the 12-month median, median $psf and transaction count for all 26 towns, so you can see whether your estate is moving before you set an asking price.</li>
   <li><a href="/condo-prices/">Condo resale prices by district</a> &mdash; the same treatment from URA caveats, if the flat is funding a private purchase. Budget the next step with the <a href="/calculator/">affordability calculator</a>.</li>
 </ul>
-<p>If the comparables an agent shows you are not in that data, ask where they came from.</p>
+<h3>Can an HDB valuation calculator tell me what to offer?</h3>
+<p>Start with comparable sales. At <a href="/neighbour-prices/#block-example">Block 640 Ang Mo Kio Avenue 6</a>, six 4-room flats sold for a median of $560,000 in the 12 months to November 2026. Suppose you agree to pay $580,000. That’s $20,000 above the median. If HDB determines a value of $570,000, your COV is $10,000. The official value determines the cash gap.</p>
+<p>Already have both figures? <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="valuation_guide" data-cta-location="valuation_cash" data-lead-type="hdb_buyer">Calculate the cash you need for a resale flat</a>. If you are selling, <a href="/sell/guide/#hdb-valuation-request">see who requests the valuation and when</a>.</p>
 
 <h2 id="a-worked-example">Worked examples: agreed price, valuation and COV</h2>
 <p><strong>Illustrative figures only, not actual transactions, an official valuation or a loan approval.</strong> These examples show the arithmetic after a price and value are known. They do not estimate a floor or renovation premium.</p>
@@ -407,6 +473,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>The buyer’s Request for Value follows the OTP. Buyers using CPF or a housing loan must submit it by the next working day after the Option Date, unless their financial institution advises otherwise. HDB decides whether a valuation is required.</p>
 <h3>How much does an HDB valuation cost, and who pays?</h3>
 <p>The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period.</p>
+<h3>Where can I check my HDB valuation result and how long does it take?</h3>
+<p>HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date.</p>
 <h3>Can a seller get an official HDB valuation before listing?</h3>
 <p>Not through HDB’s resale Request for Value process: the buyer needs a granted OTP. Before listing, use comparable HDB resale transactions to discuss an indicative price range with an agent.</p>
 <h3>What is Cash Over Valuation (COV)?</h3>
@@ -414,7 +482,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>Why is my flat's valuation lower than recent sales nearby?</h3>
 <p>Nearby transactions may differ in flat size, remaining lease, storey, condition and location. An asking price is also different from a registered sale price. Compare similar completed sales rather than assuming the highest nearby price applies to your flat.</p>
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 30 Oct 2026. The financing examples above are illustrative; confirm the rules and your own eligibility before committing to a purchase.</p>
+<p>Reviewed 23 Dec 2026 against HDB’s submission steps, fee and waiting time. The financing examples are illustrative. Confirm your eligibility before committing to a purchase.</p>
 <ul>
   <li><a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">HDB Request for Value conditions</a> — submission, fee and HDB’s decision on whether a valuation is required.</li>
   <li><a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">HDB resale terms, section 4</a> — value tied to the OTP and its validity period.</li>
@@ -424,40 +492,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </ul>
 <div class="callout"><strong>Important</strong><p>This guide is general education, not an official valuation or a loan offer. An agent’s indicative price range does not replace HDB’s Request for Value process.</p></div>
 </section>
+<div data-jt-checklist></div>
+<script src="/js/recaptcha-helper.js" defer></script>
+<script src="/assets/checklist-offer.js" defer></script>
 <div class="article-cta">
-  <h3>Want an honest valuation?</h3>
-  <p>Takes 2 minutes to fill in. I'll WhatsApp you back within 24 hours with a breakdown of comparable transactions, an indicative valuation range, and a recommended listing strategy — no obligation, no sales pressure.</p>
-  <a href="/valuation.html">Get a free valuation →</a>
-</div>
-<!-- end-of-article valuation CTA (PR #12) -->
-<div class="cta-block cta-value" style="background:#f8f9fa;border:1px solid #e0e0e0;padding:32px;margin:40px 0;border-radius:12px;display:flex;gap:24px;align-items:flex-start;">
-  <picture><source type="image/webp" srcset="https://joetay.com/joe-tay-propertysg-advisor-400.webp"><img src="https://joetay.com/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay - ERA District Director" width="80" height="80" loading="lazy" decoding="async" style="width:80px;height:80px;border-radius:50%;flex-shrink:0;"></picture>
-  <div style="flex:1;">
-    <h3 style="font-size:20px;font-weight:700;margin:0 0 12px;color:#0b1e3f;">
-      Want an evidence-based price range?
-    </h3>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:#444;">
-      Get an indicative valuation backed by:
-    </p>
-    <ul style="font-size:15px;line-height:1.8;margin:0 0 16px;padding-left:0;list-style:none;color:#444;">
-      <li>✓ Recent registered HDB resale transactions</li>
-      <li>✓ Comparison of your flat’s lease, floor, size and condition</li>
-      <li>✓ Expected NET after fees + CPF refund</li>
-    </ul>
-    <p style="font-size:14px;margin:0 0 16px;color:#666;font-style:italic;">
-      Free. No obligation. Delivered within 24 hours.
-    </p>
-    <a href="https://joetay.com/valuation.html"
-       style="display:inline-block;background:#0b1e3f;color:white;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;font-size:15px;"
+  <h3>What could your flat sell for?</h3>
+  <p>Recent registered HDB resale transactions show what buyers paid nearby. Joe will compare your flat’s size, floor and remaining lease to estimate a selling range. This is separate from HDB’s official value.</p>
+  <div class="article-cta-actions">
+    <a href="/valuation.html?propType=HDB" data-cta-location="hdb_valuation_end" data-lead-type="valuation"
        data-cta="valuation-end-article"
        data-article="hdb-valuation-explained"
-       onclick="if(typeof gtag==='function')gtag('event','valuation_cta_click',{cta_location:'end-article',article:'hdb-valuation-explained'});">
-      Get My Free Valuation &rarr;
-    </a>
-    <p style="font-size:13px;margin:16px 0 0;color:#888;">
-      &mdash; Joe Tay, ERA District Director &middot; 16+ yrs &middot; 500+ properties sold and rented
-    </p>
+       onclick="if(typeof gtag==='function')gtag('event','valuation_cta_click',{cta_location:'end-article',article:'hdb-valuation-explained'});">Get my free HDB price range →</a>
+    <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20read%20your%20HDB%20valuation%20guide.%20Can%20you%20help%20me%20compare%20my%20flat%20with%20recent%20sales%20in%20my%20block%3F" target="_blank" rel="noopener" data-cta-location="hdb_valuation_end" data-lead-type="valuation">WhatsApp Joe about my block</a>
   </div>
+  <p>Joe Tay · ERA Division Director · 500+ properties sold and rented</p>
 </div>
 <footer class="article-footer">
   <h3>Related reads</h3>
@@ -479,6 +527,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a href="how-to-sell-hdb-flat-singapore.html">How to sell an HDB flat: steps, fees and proceeds →</a>
     <a href="selling-hdb-after-mop-singapore.html">Selling HDB after MOP: the 5-step timeline with CPF &amp; HDB paperwork →</a>
     <a href="property-agent-commission-singapore.html">Property agent commission in Singapore: what 2% covers →</a>
+    <a href="seller-stamp-duty-singapore.html">Seller’s Stamp Duty in Singapore →</a>
+    <a href="hdb-resale-price-changes-by-town-2026.html">HDB price changes by town in 2026 →</a>
+    <a href="how-to-sell-condo-singapore.html">How to sell a condo in Singapore →</a>
+    <a href="renting-out-hdb-condo-singapore.html">Renting out an HDB flat or condo →</a>
     <a href="hdb-loan-eligibility-singapore.html">HDB loan eligibility in Singapore →</a>
     <a href="hfe-letter-singapore-guide.html">HFE letter application guide →</a>
     <a href="msr-vs-tdsr-singapore.html">MSR vs TDSR explained →</a>
@@ -496,33 +548,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="jt-pl-inner">
     <h3 class="jt-pl-title" id="price-links-title">HDB resale prices by town</h3>
     <p class="jt-pl-lede">Medians by flat type and the latest registered transactions for each town, from official HDB data.</p>
-    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Sep 2026.</p>
+    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Nov 2026.</p>
     <ul class="jt-pl-list jt-pl-towns">
       <li><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a> <span class="jt-pl-med">$615k</span></li>
-      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$594k</span></li>
+      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/bishan/">Bishan</a> <span class="jt-pl-med">$788k</span></li>
-      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$630k</span></li>
-      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$935k</span></li>
+      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$625k</span></li>
+      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$938k</span></li>
       <li><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a> <span class="jt-pl-med">$570k</span></li>
-      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$938k</span></li>
-      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$870k</span></li>
+      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$928k</span></li>
+      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$1.16m</span></li>
       <li><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a> <span class="jt-pl-med">$555k</span></li>
-      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$822k</span></li>
-      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$740k</span></li>
-      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$619k</span></li>
-      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$548k</span></li>
-      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$535k</span></li>
-      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$905k</span></li>
-      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$645k</span></li>
+      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$792k</span></li>
+      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$746k</span></li>
+      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$618k</span></li>
+      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$544k</span></li>
+      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$530k</span></li>
+      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$900k</span></li>
+      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$630k</span></li>
       <li><a href="/hdb-prices/pasir-ris/">Pasir Ris</a> <span class="jt-pl-med">$635k</span></li>
       <li><a href="/hdb-prices/punggol/">Punggol</a> <span class="jt-pl-med">$680k</span></li>
-      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.03m</span></li>
+      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.04m</span></li>
       <li><a href="/hdb-prices/sembawang/">Sembawang</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/sengkang/">Sengkang</a> <span class="jt-pl-med">$640k</span></li>
-      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$660k</span></li>
+      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$649k</span></li>
       <li><a href="/hdb-prices/tampines/">Tampines</a> <span class="jt-pl-med">$665k</span></li>
-      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.00m</span></li>
-      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$550k</span></li>
+      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.02m</span></li>
+      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$546k</span></li>
       <li><a href="/hdb-prices/yishun/">Yishun</a> <span class="jt-pl-med">$550k</span></li>
     </ul>
     <p class="jt-pl-hubs"><a href="/hdb-prices/">HDB resale prices, town by town</a></p>
@@ -593,6 +645,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
         <li><a href="/insights/">Guides & insights</a></li>
         <li><a href="/insights/#hdb-financing">HDB financing guides</a></li>
         <li><a href="/glossary/">Property glossary</a></li>
+        <li><a href="/faq/">Selling and renting FAQ</a></li>
       </ul>
     </div>
     <div class="jt-sf-col">
@@ -607,11 +660,13 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
       </ul>
     </div>
     <div class="jt-sf-col">
-      <h2>Sell or rent with Joe</h2>
+      <h2>Buy, sell or rent with Joe</h2>
       <ul>
         <li><a href="/sell-hdb/singapore/">HDB selling service</a></li>
         <li><a href="/sell/">Sell a property</a></li>
         <li><a href="/rent-out/">Rent out a property</a></li>
+        <li><a href="/buy/">Buy a resale home</a></li>
+        <li><a href="/rent/">Find a home to rent</a></li>
       </ul>
     </div>
   </div>
@@ -652,7 +707,7 @@ footer:has(> .jt-sf) > span{display:block}
 </style>
   <div class="blog-footer-inner">
     <p>&copy; 2026 PropertySG. All rights reserved. · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
-    <p class="creds">Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
+    <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
   </div>
 </footer>
 <script src="/assets/conversion-tracking.js" defer></script>
@@ -686,7 +741,7 @@ footer:has(> .jt-sf) > span{display:block}
 .jt-cb button:hover{background:#065f46}
 .jt-cb-decline{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;font-weight:600;color:rgba(255,255,255,0.85)}
 .jt-cb-decline:hover{border-color:rgba(255,255,255,0.6)}
-@media(max-width:768px){.jt-cb{top:calc(72px + env(safe-area-inset-top));bottom:auto;left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}}
+@media(max-width:768px){.jt-cb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.nl-mobile-cta) .jt-cb,body:has(.lp-wa-float) .jt-cb{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 (function initConsentBanner(){

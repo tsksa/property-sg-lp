@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>What Did Your Neighbour's Flat Sell For? | PropertySG</title>
-<meta name="description" content="Enter your postal code and see the actual HDB resale prices in your block and street — official transaction data, updated monthly. Free, no sign-up.">
+<title>HDB Resale Prices by Block and Street | PropertySG</title>
+<meta name="description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/neighbour-prices/">
@@ -12,16 +12,16 @@
 <link rel="alternate" hreflang="x-default" href="https://joetay.com/neighbour-prices/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
-<meta property="og:title" content="What Did Your Neighbour's Flat Sell For?">
-<meta property="og:description" content="See the actual HDB resale prices in your block — official data, updated monthly. Enter your postal code.">
+<meta property="og:title" content="HDB Resale Prices by Block and Street">
+<meta property="og:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta property="og:url" content="https://joetay.com/neighbour-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What Did Your Neighbour's Flat Sell For?">
-<meta name="twitter:description" content="Actual HDB resale prices in your block — official data, updated monthly.">
+<meta name="twitter:title" content="HDB Resale Prices by Block and Street">
+<meta name="twitter:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -29,7 +29,7 @@
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
- "name": "What Did Your Neighbour's Flat Sell For?",
+ "name": "HDB Resale Prices by Block and Street",
  "url": "https://joetay.com/neighbour-prices/",
  "applicationCategory": "RealEstateApplication",
  "operatingSystem": "Web",
@@ -38,7 +38,8 @@
   "price": "0",
   "priceCurrency": "SGD"
  },
- "description": "Free lookup of actual HDB resale transactions in your block and street, using official HDB data from data.gov.sg.",
+ "description": "Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.",
+ "isBasedOn": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
  "provider": {
   "@type": "RealEstateAgent",
   "name": "PropertySG",
@@ -63,7 +64,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="preconnect" href="https://data.gov.sg">
-<link rel="preconnect" href="https://www.onemap.gov.sg">
+
 
 
 
@@ -98,6 +99,15 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);fon
 
 .np-card{background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px -24px rgba(11,30,63,0.18),0 3px 10px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);max-width:560px}
 .np-card label{display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:0.2px}
+#block-search{scroll-margin-top:100px;border-bottom:1px solid #94a3b8;margin-bottom:20px;padding-bottom:20px}
+#block-search .np-row input{min-width:0;width:100%;letter-spacing:normal}
+#block-search .np-row label{flex:1 1 210px;margin:0}
+#block-search .np-row label:first-child{flex:1 1 90px}
+#block-search input{margin-top:6px}
+#block-search button{background:#047857;min-height:44px}
+#block-search button:hover{background:#065f46}
+#block-search .np-hint{color:inherit}
+html.jt-theme-dark #block-search label{color:#e8ecf3}
 .np-row{display:flex;gap:10px;flex-wrap:wrap}
 .np-row input{flex:1 1 200px;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1.05rem;font-family:inherit;color:var(--navy);letter-spacing:1px;transition:border-color .2s}
 .np-row input:focus{border-color:var(--emerald)}
@@ -145,6 +155,13 @@ td.psf{color:#666}
 .np-how{margin-top:52px;max-width:640px}
 .np-how h2{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:12px}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
+.np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
+#block-example{scroll-margin-top:100px}
+#block-example table{min-width:0;font-variant-numeric:tabular-nums}
+#block-example th{color:#4b5568;letter-spacing:normal;text-transform:none;font-size:.84rem}
+#block-example :is(th,td){padding:9px clamp(4px,1.6vw,16px)}
+html.jt-theme-dark #block-example :is(th,caption){color:#e8ecf3}
+@media(max-width:400px){#block-example :is(th,td){font-size:.78rem}}
 
 footer{background:var(--navy);color:rgba(255,255,255,0.75);padding:28px 24px;text-align:center;font-size:0.8rem;line-height:1.7}
 footer a{color:rgba(255,255,255,0.85)}
@@ -204,19 +221,35 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-sh-inner{min-height:60px;padding:0 16px;gap:10px}
 .jt-sh-nav>a.jt-sh-cta{padding:10px 14px}
 }
+@media(max-width:1024px) and (scripting:enabled){
+.jt-sh-nav{gap:0}
+.jt-sh-nav>:not(.jt-sh-cta){display:none}
+}
+@media(max-width:380px) and (scripting:enabled){
+.jt-sh .jt-mh-logo-brand{display:none}
+.jt-sh-nav>a.jt-sh-cta{padding-inline:10px;font-size:.74rem}
+}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
 <main id="main" tabindex="-1">
   <span class="np-eyebrow">Free · Official HDB data · No sign-up</span>
-  <h1>What did your neighbour's flat sell for?</h1>
-  <p class="np-lede">Enter your postal code and see the actual resale transactions in your block and street — real prices, real dates, straight from HDB's official records.</p>
-  <p class="np-source">Source: <strong>HDB Resale Flat Prices</strong> via data.gov.sg · updated monthly · or browse <a href="/hdb-prices/">town-level medians &amp; trends</a></p>
+  <h1>Check HDB resale prices by block or postal code</h1>
+  <p class="np-lede">What did your neighbours sell for? Enter your block and street or six-digit postal code. Compare registered sales by flat type, size, storey and month.</p>
+  <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
   <div class="np-card">
-    <form id="npForm" novalidate>
-      <label for="npPostal">Your postal code</label>
+    <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off">
       <div class="np-row">
-        <input id="npPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 560123" autocomplete="postal-code" required>
+        <label for="npBlock">Block number<input id="npBlock" type="text" maxlength="6" required placeholder="640"></label>
+        <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Ang Mo Kio Avenue 6"></label>
+        <button type="submit" id="npManualGo">Find HDB sales</button>
+      </div>
+      <p class="np-hint">Use the street name only. Leave out your unit number.</p>
+    </form>
+    <form id="npForm" novalidate>
+      <label for="npPostal">Or enter your postal code</label>
+      <div class="np-row">
+        <input id="npPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 560640" autocomplete="postal-code" required>
         <button type="submit" id="npGo">Show sold prices</button>
       </div>
       <p class="np-hint">Works for HDB blocks. Condo and landed? <a href="/valuation.html">Request a free valuation instead →</a></p>
@@ -246,39 +279,61 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </div>
     </div>
   </section>
+  <section class="np-how" id="block-example" aria-labelledby="example-heading">
+    <h2 id="example-heading">How much did 4-room flats sell for at Block 640, Ang Mo Kio Avenue 6?</h2>
+    <p>Six 4-room flats at this block sold for <strong>$500,000 to $568,000</strong> in the 12 months to November 2026. The median was <strong>$560,000</strong>. Here’s how to read the sales behind that figure.</p>
+    <div class="np-table-wrap" role="region" aria-label="Six registered sales at Block 640" tabindex="0">
+      <table>
+        <caption>4-room sales at 560640, Dec 2025 to Nov 2026</caption>
+        <thead><tr><th scope="col">Registered</th><th scope="col">Storeys</th><th scope="col">Area</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Oct 2026</td><td>10–12</td><td>91 m²</td><td class="price">$560,000</td></tr>
+          <tr><td>Jun 2026</td><td>04–06</td><td>91 m²</td><td class="price">$528,000</td></tr>
+          <tr><td>May 2026</td><td>13–15</td><td>91 m²</td><td class="price">$560,000</td></tr>
+          <tr><td>May 2026</td><td>01–03</td><td>91 m²</td><td class="price">$500,000</td></tr>
+          <tr><td>Apr 2026</td><td>04–06</td><td>91 m²</td><td class="price">$568,000</td></tr>
+          <tr><td>Mar 2026</td><td>10–12</td><td>92 m²</td><td class="price">$568,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The April and June flats both measured 91 m² and were on storeys 4–6. One sold for <strong>$40,000 more</strong>. The records don’t show either flat’s facing or condition. Check those details before using either sale to set your price.</p>
+    <p>For your own block, compare the same flat type first. The tool checks 12 months of block sales, then 24. If it still finds fewer than three, it checks the street over the same two periods. It shows a median only when at least three sales qualify. Check the period and location beside each result.</p>
+    <p>These are past sales. For a purchase, see <a href="/buy/#offer-budget">how to compare two offers</a>. For a sale, <a href="/valuation.html?propType=HDB">ask Joe for an indicative price range</a>. Only HDB can determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">official resale value</a>.</p>
+    <p>Source data from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>, checked 23 Dec 2026. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
+  </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
   <div class="jt-pl-inner">
     <h2 class="jt-pl-title" id="price-links-title">Resale prices by town and district</h2>
     <p class="jt-pl-lede">Medians and the latest transactions for 26 HDB towns and 26 condo districts, from official HDB and URA data.</p>
     <h3 class="jt-pl-sub">HDB resale prices by town</h3>
-    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Sep 2026.</p>
+    <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Nov 2026.</p>
     <ul class="jt-pl-list jt-pl-towns">
       <li><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a> <span class="jt-pl-med">$615k</span></li>
-      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$594k</span></li>
+      <li><a href="/hdb-prices/bedok/">Bedok</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/bishan/">Bishan</a> <span class="jt-pl-med">$788k</span></li>
-      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$630k</span></li>
-      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$935k</span></li>
+      <li><a href="/hdb-prices/bukit-batok/">Bukit Batok</a> <span class="jt-pl-med">$625k</span></li>
+      <li><a href="/hdb-prices/bukit-merah/">Bukit Merah</a> <span class="jt-pl-med">$938k</span></li>
       <li><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a> <span class="jt-pl-med">$570k</span></li>
-      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$938k</span></li>
-      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$870k</span></li>
+      <li><a href="/hdb-prices/bukit-timah/">Bukit Timah</a> <span class="jt-pl-med">$928k</span></li>
+      <li><a href="/hdb-prices/central-area/">Central Area</a> <span class="jt-pl-med">$1.16m</span></li>
       <li><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a> <span class="jt-pl-med">$555k</span></li>
-      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$822k</span></li>
-      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$740k</span></li>
-      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$619k</span></li>
-      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$548k</span></li>
-      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$535k</span></li>
-      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$905k</span></li>
-      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$645k</span></li>
+      <li><a href="/hdb-prices/clementi/">Clementi</a> <span class="jt-pl-med">$792k</span></li>
+      <li><a href="/hdb-prices/geylang/">Geylang</a> <span class="jt-pl-med">$746k</span></li>
+      <li><a href="/hdb-prices/hougang/">Hougang</a> <span class="jt-pl-med">$618k</span></li>
+      <li><a href="/hdb-prices/jurong-east/">Jurong East</a> <span class="jt-pl-med">$544k</span></li>
+      <li><a href="/hdb-prices/jurong-west/">Jurong West</a> <span class="jt-pl-med">$530k</span></li>
+      <li><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a> <span class="jt-pl-med">$900k</span></li>
+      <li><a href="/hdb-prices/marine-parade/">Marine Parade</a> <span class="jt-pl-med">$630k</span></li>
       <li><a href="/hdb-prices/pasir-ris/">Pasir Ris</a> <span class="jt-pl-med">$635k</span></li>
       <li><a href="/hdb-prices/punggol/">Punggol</a> <span class="jt-pl-med">$680k</span></li>
-      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.03m</span></li>
+      <li><a href="/hdb-prices/queenstown/">Queenstown</a> <span class="jt-pl-med">$1.04m</span></li>
       <li><a href="/hdb-prices/sembawang/">Sembawang</a> <span class="jt-pl-med">$600k</span></li>
       <li><a href="/hdb-prices/sengkang/">Sengkang</a> <span class="jt-pl-med">$640k</span></li>
-      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$660k</span></li>
+      <li><a href="/hdb-prices/serangoon/">Serangoon</a> <span class="jt-pl-med">$649k</span></li>
       <li><a href="/hdb-prices/tampines/">Tampines</a> <span class="jt-pl-med">$665k</span></li>
-      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.00m</span></li>
-      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$550k</span></li>
+      <li><a href="/hdb-prices/toa-payoh/">Toa Payoh</a> <span class="jt-pl-med">$1.02m</span></li>
+      <li><a href="/hdb-prices/woodlands/">Woodlands</a> <span class="jt-pl-med">$546k</span></li>
       <li><a href="/hdb-prices/yishun/">Yishun</a> <span class="jt-pl-med">$550k</span></li>
     </ul>
     <h3 class="jt-pl-sub">Condo resale prices by district</h3>
@@ -355,7 +410,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
 </style>
   <section class="np-how">
     <h2>Where does this data come from?</h2>
-    <p>Every HDB resale transaction is registered with the Housing &amp; Development Board and published as open data. This tool queries that official dataset live — nothing is estimated, scraped, or modelled. If a sale shows here, it happened.</p>
+    <p>The lookup reads HDB’s public records of resale flats registered from January 2017 onwards. It loads up to 200 sales for a block and 600 for the street, newest first. Older sales can fall outside these limits.</p>
     <p>Contains information from the <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>.</p>
   </section>
 </main>
@@ -383,6 +438,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
         <li><a href="/insights/">Guides & insights</a></li>
         <li><a href="/insights/#hdb-financing">HDB financing guides</a></li>
         <li><a href="/glossary/">Property glossary</a></li>
+        <li><a href="/faq/">Selling and renting FAQ</a></li>
       </ul>
     </div>
     <div class="jt-sf-col">
@@ -397,11 +453,13 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
       </ul>
     </div>
     <div class="jt-sf-col">
-      <h2>Sell or rent with Joe</h2>
+      <h2>Buy, sell or rent with Joe</h2>
       <ul>
         <li><a href="/sell-hdb/singapore/">HDB selling service</a></li>
         <li><a href="/sell/">Sell a property</a></li>
         <li><a href="/rent-out/">Rent out a property</a></li>
+        <li><a href="/buy/">Buy a resale home</a></li>
+        <li><a href="/rent/">Find a home to rent</a></li>
       </ul>
     </div>
   </div>
@@ -441,7 +499,7 @@ footer:has(> .jt-sf) > span{display:block}
 }
 </style>
   <p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/valuation.html">Free Valuation</a> · <a href="/privacy-policy.html">Privacy Policy</a></p>
-  <p class="creds">Joe Tay, District Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
+  <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
 </footer>
 <script type="module">
 import { summarise, flatTypesByVolume, psf, sampleLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
@@ -450,9 +508,12 @@ import { fetchSales } from '/assets/block-sales-data.mjs';
 (function(){
 'use strict';
 
-var ONEMAP_API = 'https://www.onemap.gov.sg/api/common/elastic/search';
 
 var form = document.getElementById('npForm');
+var manual = document.getElementById('block-search');
+var blockInput = document.getElementById('npBlock');
+var streetInput = document.getElementById('npStreet');
+var manualButton = document.getElementById('npManualGo');
 var postalInput = document.getElementById('npPostal');
 var goBtn = document.getElementById('npGo');
 var addrBox = document.getElementById('npAddr');
@@ -477,7 +538,8 @@ function clearError(){
   errBox.classList.remove('show');
 }
 function setBusy(busy){
-  goBtn.disabled = busy;
+  goBtn.disabled = manualButton.disabled = busy;
+  postalInput.readOnly = blockInput.readOnly = streetInput.readOnly = busy;
   loading.classList.toggle('show', busy);
 }
 
@@ -492,8 +554,13 @@ function fetchJSON(url, timeoutMs){
 }
 
 function lookupAddress(code){
-  var url = ONEMAP_API + '?searchVal=' + encodeURIComponent(code) + '&returnGeom=N&getAddrDetails=Y&pageNum=1';
-  return fetchJSON(url).then(function(data){
+  return fetch('/api/postal-address', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+    }).then(function(res){
+    if(!res.ok) throw Error(res.status === 504 ? 'timeout' : 'address');
+    return res.json();
+  }).then(function(data){
     var r = data && data.results && data.results[0];
     if(!r || !r.BLK_NO || !r.ROAD_NAME) return null;
     return { block: String(r.BLK_NO).trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING || '' };
@@ -629,9 +696,10 @@ function render(addr, sales, code){
   // Reveal the price-alert subscribe card with this lookup's context.
   var srcRec = (blockRecs[0] || streetRecs[0] || {});
   var alertHost = document.getElementById('npAlert');
-  if (alertHost && window.jtBlockAlert) {
+  if (alertHost) alertHost.hidden = true;
+  if (code && alertHost && window.jtBlockAlert) {
     window.jtBlockAlert.mount(alertHost, {
-      postal_code: postalInput.value, block: addr.block, street_name: addr.road, town: srcRec.town || '',
+      postal_code: code, block: addr.block, street_name: addr.road, town: srcRec.town || '',
     }, { source: 'neighbour-prices' });
   }
   resultsHead.focus({preventScroll: true});
@@ -639,46 +707,72 @@ function render(addr, sales, code){
 }
 
 
-form.addEventListener('submit', function(e){
+function startSearch(e){
   e.preventDefault();
+  if(goBtn.disabled) return;
   clearError();
   addrBox.classList.remove('show');
   results.classList.remove('show');
-
-  var code = postalInput.value.replace(/\D/g, '');
-  postalInput.value = code;
-  if(code.length !== 6){
+  var byBlock = e.currentTarget === manual;
+  var code = byBlock ? '' : postalInput.value.replace(/\D/g, '');
+  var block = blockInput.value.trim().toUpperCase();
+  var road = streetInput.value.trim().replace(/\s+/g,' ').toUpperCase();
+  if(byBlock && !/^\d{1,4}[A-Z]?$/.test(block)){
+    setError('Enter a block number, for example 640 or 123A.');
+    blockInput.focus();
+    return;
+  }
+  if(byBlock && (!/^[A-Z][A-Z0-9 .’'-]{1,63}$/.test(road) || /\d{6}/.test(road))){
+    setError('Enter the street name only, for example Rowell Road.');
+    streetInput.focus();
+    return;
+  }
+  if(!byBlock && code.length !== 6){
     setError('Please enter a valid 6-digit Singapore postal code.');
     postalInput.focus();
     return;
   }
-
   setBusy(true);
   var addr;
-  lookupAddress(code)
-    .then(function(a){
-      if(!a) throw {user: 'That postal code was not found. Double-check it — or WhatsApp me and I’ll pull the numbers for you.'};
+  var search = byBlock ? Promise.resolve({block:block, road:road, building:''}) : lookupAddress(code);
+  return search.then(function(a){
+      if(!a) throw {user:'Postal code not found. Try the block number and street above.'};
       addr = a;
       addrBox.textContent = '';
       var lbl = document.createElement('strong');
-      lbl.textContent = 'Found your block';
+      lbl.textContent = byBlock ? 'Searching for' : 'Found your block';
       addrBox.appendChild(lbl);
       addrBox.appendChild(document.createTextNode('Blk ' + addr.block + ' ' + addr.road + (addr.building && addr.building !== 'NIL' ? ' · ' + addr.building : '')));
-      addrBox.classList.add('show');
+      if(!byBlock) addrBox.classList.add('show');
 
       return fetchSales(addr, fetchJSON);
     })
     .then(function(sales){
-      try{ if(typeof gtag === 'function') gtag('event', 'neighbour_prices_search', {found: validSalesRecords(sales.block).length > 0}); }catch(_e){}
+      if(byBlock && !validSalesRecords(sales.block).length && !validSalesRecords(sales.street).length){
+        throw {user:'No matching sales found. Check the spelling or try the HDB street abbreviation.'};
+      }
+      try{ if(typeof gtag === 'function') gtag('event', 'neighbour_prices_search', {lookup_method:byBlock?'block':'postal', found: validSalesRecords(sales.block).length > 0}); }catch(_e){}
       setBusy(false);
       render(addr, sales, code);
     })
     .catch(function(err){
       setBusy(false);
       if(err && err.user){ setError(err.user); return; }
-      setError('The official data service didn’t respond just now. Try again in a minute — or WhatsApp me at +65 8188 1488 and I’ll send you your block’s numbers directly.');
+      if(!byBlock && !addr){
+        setError('Postal lookup is unavailable. Enter your block number and street above.');
+        blockInput.focus();
+        return;
+      }
+      var timeout = err.name === 'TimeoutError' || err.name === 'AbortError' || err.message === 'timeout';
+      setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
+      var town = document.createElement('a'), wa = document.createElement('a');
+      town.href = '/hdb-prices/'; town.textContent = 'check prices by town';
+      wa.href = 'https://wa.me/6581881488'; wa.textContent = 'WhatsApp Joe';
+      errBox.append(town, ' or ', wa, '.');
     });
-});
+}
+form.addEventListener('submit', startSearch);
+manual.addEventListener('submit', startSearch);
 
 })();
 </script>
@@ -701,7 +795,7 @@ form.addEventListener('submit', function(e){
 .jt-cb button:hover{background:#065f46}
 .jt-cb-decline{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;font-weight:600;color:rgba(255,255,255,0.85)}
 .jt-cb-decline:hover{border-color:rgba(255,255,255,0.6)}
-@media(max-width:768px){.jt-cb{top:calc(72px + env(safe-area-inset-top));bottom:auto;left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}}
+@media(max-width:768px){.jt-cb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.jt-cb-actions{display:grid;grid-template-columns:1fr 1fr}.jt-cb button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.nl-mobile-cta) .jt-cb,body:has(.lp-wa-float) .jt-cb{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 (function initConsentBanner(){
