@@ -596,7 +596,10 @@ const FEATURED_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px)
 function gallerySrcset(project, image, index) {
   if (!image.mediumWidth) return '';
   const phone = index < GALLERY_VISIBLE ? [360, 540].map((width) => `${galleryPath(project, `${image.file}-${width}.webp`)} ${width}w, `).join('') : '';
-  const srcset = `${phone}${galleryPath(project, `${image.file}-md.webp`)} ${image.mediumWidth}w, ${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
+  // The featured photo offers lg, which a desktop already has as its hero, instead of
+  // sm: Chrome would reuse a phone's cached sm hero for a tile a quarter of its size.
+  const largest = index === 0 ? `${galleryPath(project, `${image.file}-lg.webp`)} ${image.width}w` : `${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
+  const srcset = `${phone}${galleryPath(project, `${image.file}-md.webp`)} ${image.mediumWidth}w, ${largest}`;
   return ` srcset="${esc(srcset)}" sizes="${index === 0 ? FEATURED_SIZES : GALLERY_SIZES}"`;
 }
 
@@ -642,7 +645,7 @@ const mapPath = (project, ext) => `/new-launches/img/maps/${project.slug}.${ext}
 const MAP_SIZES = '(max-width: 860px) calc(100vw - 48px), (max-width: 1228px) calc(62.3vw - 50px), 715px';
 function mapSrcset(project) {
   const small = fs.existsSync(path.join(MAP_DIR, `${project.slug}-600.webp`)) ? `/new-launches/img/maps/${project.slug}-600.webp 600w, ` : '';
-  const middle = fs.existsSync(path.join(MAP_DIR, `${project.slug}-750.webp`)) ? `/new-launches/img/maps/${project.slug}-750.webp 750w, ` : '';
+  const middle = fs.existsSync(path.join(MAP_DIR, `${project.slug}-640.webp`)) ? `/new-launches/img/maps/${project.slug}-640.webp 640w, ` : '';
   return `${small}${middle}${mapPath(project, 'webp')} 1200w`;
 }
 const nf = new Intl.NumberFormat('en-SG');
