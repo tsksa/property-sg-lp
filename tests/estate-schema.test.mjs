@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
 import {
+  buyerPriceTable, BUYER_PRICE_CSS,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -303,6 +304,63 @@ test('typeStats keeps only flat types with enough sales and reports their range'
   assert.equal(types[0].med, 545000);
   assert.equal(types[0].lowest.resale_price, '500000');
   assert.equal(types[0].highest.resale_price, '590000');
+});
+
+test('buyer comparisons pool the last three full months across New Year and omit thin samples', () => {
+  const months = ['2027-01', '2026-12', '2026-11', '2026-10', '2026-09', '2026-08', ...window12.slice(0, 6)];
+  const rows = [3, 4, 5].flatMap(size => {
+    const row = (month, price) => sale({ month, flat_type: `${size} ROOM`, resale_price: String(price) });
+    return [
+      ...Array.from({ length: 8 }, (_, i) => row('2027-01', 500000 + i * 10000)),
+      row('2026-12', 400000), row('2026-11', 410000),
+      ...Array.from({ length: 4 }, () => row('2026-10', 200000)),
+    ];
+  });
+  const input = { t: 'Queenstown', types: typeStats(rows), window12: months };
+  const html = buyerPriceTable(input);
+  assert.match(html, /Median prices to Jan 2027/);
+  assert.equal(html.split('<td><b>$525,000</b><br>10 sales</td><td><b>$505,000</b><br>14 sales</td>').length, 4);
+  assert.ok(html.includes('From Nov 2026 to Jan 2027, <strong>10 of 10</strong> 4-room flats in Queenstown sold for $1,000,000 or less.'));
+  assert.equal(buyerPriceTable({ ...input, types: typeStats(rows.slice(1)) }), '');
+  assert.equal(buyerPriceTable({ ...input, types: input.types.slice(1) }), '');
+  assert.equal(buyerPriceTable({ ...input, window12: months.slice(1) }), '');
+  assert.equal(buyerPriceTable({ ...input, t: 'Yishun' }), '');
+  const west = () => buyerPriceTable({ ...input, t: 'Jurong West', types: typeStats(rows) });
+  const five = rows.find(r => r.flat_type === '5 ROOM');
+  five.resale_price = '600000';
+  assert.ok(west().includes('<strong>10 of 10</strong> 5-room flats in Jurong West sold for $600,000 or less.'));
+  five.resale_price = '600001';
+  assert.match(west(), /<caption>/);
+  assert.doesNotMatch(west(), /or less/);
+  five.resale_price = '';
+  assert.equal(west(), '');
+});
+
+test('the first price comparison links to each flat type and repeats its published annual figures', () => {
+  let compared = 0;
+  for (const town of townDirs()) {
+    const html = readTown(town);
+    const summary = html.match(/<div class="tbl" id="medians">[\s\S]*?<\/table>/)?.[0];
+    if (!summary) {
+      assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
+      continue;
+    }
+    assert.ok(['jurong-west', 'queenstown'].includes(town));
+    compared++;
+    assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
+    const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+    assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
+    assert.match(html, /median for all flat types<\/h2>/);
+    const rows = [...summary.matchAll(/<a href="#([^"]+)">([^<]+)<\/a><\/th><td><b>\$[\d,]+<\/b><br>(\d+) sales<\/td><td><b>(\$[\d,]+)<\/b><br>(\d+) sales/g)];
+    assert.deepEqual(rows.map(r => r[1]), ['3-room', '4-room', '5-room']);
+    for (const [, id, label, recent, med, n] of rows) {
+      assert.equal(label, id);
+      assert.ok(Number(recent) >= MIN_TYPE_SALES && Number(recent) <= Number(n));
+      const section = html.split(`<section data-est="type" id="${id}">`)[1].split('</section>')[0];
+      assert.ok(section.includes(`median <strong>${med}</strong>`) && section.includes(`${Number(n).toLocaleString('en-SG')} sales,`), town + ' ' + id);
+    }
+  }
+  assert.ok(compared > 0, 'neither town has a price comparison');
 });
 
 test('the maisonette block appears only when a model has enough sales', () => {
