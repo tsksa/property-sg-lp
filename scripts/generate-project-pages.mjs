@@ -435,9 +435,9 @@ function pastSalesHtml(project) {
   const ura = '<a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>';
   if (launch) return `<aside class="project-layout-comparison" aria-labelledby="sales-${esc(project.slug)}">
       <h3 id="sales-${esc(project.slug)}" tabindex="-1">What was the launch price at ${esc(project.name)}?</h3>
-      <p class="project-unitmix-note"><strong>${esc(launch.summary)}</strong> This average covers different layouts and floors.</p>
+      <p class="project-unitmix-note"><strong>${esc(launch.summary)}</strong></p>
       <p class="project-unitmix-note">${esc(launch.note)}</p>
-      <p class="project-unitmix-note">See the <a href="${esc(launch.source.url)}" rel="noopener">developer’s launch report</a> and ${ura}. <a href="#projectForm" data-lead="interest">Ask Joe for a dated quote and floor plan</a> for a specific unit.</p>
+      <p class="project-unitmix-note">See the <a href="${esc(launch.source.url)}" rel="noopener">developer’s launch report</a> and ${ura}. <a href="#projectForm" data-lead="interest">Ask Joe for a dated quote and floor plan</a>.</p>
     </aside>`;
   if (!sales) return `<p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in ${ura}. Check the reporting month before comparing those figures with an offer today.</p>`;
   const reportLink = (source) => `<a href="${esc(source.url)}" rel="noopener">${esc(launchWindowLabel(source.reportMonth))}</a>`;
