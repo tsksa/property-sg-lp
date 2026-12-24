@@ -137,6 +137,10 @@ test('phone layout keeps the gallery in two columns and the enquiry bar at 44px'
   const bar = css.match(/\.nl-mobile-cta a\{[^}]*\}/);
   assert.ok(bar);
   assert.match(bar[0], /min-height:44px/);
+  // Image sizes must follow the two-column phone grid, or phones fetch full-width files.
+  const vela = read('new-launches/vela-bay.html');
+  assert.match(vela, /sizes="\(max-width: 420px\) calc\(50vw - 23px\),/);
+  assert.doesNotMatch(vela, /calc\(100vw - 32px\)/);
 });
 
 test('only Vela Bay and Pinery opt into the design pilot', () => {

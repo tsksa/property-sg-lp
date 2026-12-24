@@ -587,13 +587,13 @@ const galleryPath = (project, file) => `/new-launches/img/gallery/${project.slug
 
 // A 2x2 featured tile plus five more fills a three-column grid exactly (and, with the featured tile at normal size, a two-column one on phones).
 const GALLERY_VISIBLE = 6;
-// Rendered tile widths from new-launches.css: one column up to 420px, two up to
-// 640px, then three in a 1180px container (the featured tile spans two). With md
+// Rendered tile widths from new-launches.css: two columns on phones (16px page
+// padding and a 14px gap up to 420px, 20px padding up to 640px), then three in a 1180px container (the featured tile spans two). With md
 // (720px) beside sm (800px), a 1.75x phone showing a 380px tile no longer downloads
 // an image a fifth wider than it can show (JOE-472, Lighthouse uses-responsive-images).
 // The featured first image keeps plain sm: it is also the hero photo on phones
 // (heroImage), so the gallery reuses that download instead of fetching md too.
-const GALLERY_SIZES = '(max-width: 420px) calc(100vw - 32px), (max-width: 640px) calc(50vw - 31px), (max-width: 1228px) calc(33.3vw - 25px), 384px';
+const GALLERY_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px) calc(50vw - 31px), (max-width: 1228px) calc(33.3vw - 25px), 384px';
 function gallerySrcset(project, image, index) {
   if (index === 0 || !image.mediumWidth) return '';
   const srcset = `${galleryPath(project, `${image.file}-md.webp`)} ${image.mediumWidth}w, ${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
