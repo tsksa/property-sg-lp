@@ -33,6 +33,8 @@ export const SOURCES = {
   hdbHfe: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter',
   hdbOtp: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase',
   hdbRfv: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value',
+  holidays2026: 'https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026',
+  holidays2027: 'https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027',
   hdbApplication: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process',
   hdbApproval: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application',
   hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
@@ -68,7 +70,7 @@ export const PAGES = [
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
     modified: '2026-12-24',
-    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
+    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     title: 'Buy a Resale HDB Flat or Condo with Joe Tay | PropertySG',
     headline: 'Buying a resale HDB flat or condo, with an agent on your side',
@@ -83,10 +85,12 @@ export const PAGES = [
 .otp-fields input{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px;font:inherit;font-size:1rem;color:inherit;background:transparent}
 .otp-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .otp-fields output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.otp-fields output span{display:block}
+.otp-fields #otp-request:not(:empty){margin-bottom:.6rem}
 html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
     whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
     body: `
-<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check when to request the valuation</a> and <a href="#hdb-option-calculator">calculate your option deadline and maximum exercise fee</a>.</p></div>
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a> and <a href="#hdb-option-calculator">calculate the valuation deadline, option expiry and maximum exercise fee</a>.</p></div>
 
 <h2 id="representation">Who works for you when you buy</h2>
 <p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: ${src('ceaBuying', 'CEA, buying or selling with a property agent')}.</p>
@@ -114,16 +118,16 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
   <li><strong>Prepare for completion.</strong> Endorse the documents and ${src('hdbApproval', 'make the payments HDB requests by its deadline')}. Confirm stamp duty arrangements with HDB or your lawyer. ${src('hdbCompletion', 'Resale completion')} is about 8 weeks after HDB accepts the application.</li>
 </ol>
 
-<h2 id="hdb-option-calculator">When does my HDB Option to Purchase expire?</h2>
-<p>Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
-<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<h2 id="hdb-option-calculator">What are the HDB valuation request and OTP deadlines?</h2>
+<p><strong>Request for Value.</strong> If you use CPF or a housing loan, submit by the next working day after the Option Date. Skip weekends and Singapore public holidays.</p>
+<p><strong>Option to Purchase.</strong> Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
 <div class="callout" id="hdb-option-tool" hidden>
   <strong>HDB resale option calculator</strong>
   <div class="otp-fields">
     <div>
       <label for="otp-date">Option Date on your OTP</label>
-      <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-expiry">
-      <output id="otp-expiry" for="otp-date" aria-live="polite" aria-atomic="true"></output>
+      <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">
+      <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry"></span></output>
     </div>
     <div>
       <label for="otp-fee">Option Fee paid (S$)</label>
@@ -133,6 +137,8 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
   </div>
 </div>
 <script src="/assets/hdb-option.js" defer></script>
+<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<p>The valuation deadline uses the Ministry of Manpower’s ${src('holidays2026', '2026')} and ${src('holidays2027', '2027')} public holidays, including replacement Mondays. Check with HDB if a holiday changes. <a href="/sell/guide/#hdb-valuation-request">See what to upload and where to find your result</a>.</p>
 <p>Check the expiry date and agreed fees on your signed OTP. These ${src('hdbOtp', 'HDB option rules')} apply to resale flats. <a href="#private">Private condo options</a> have their own terms.</p>
 <p>Selling your current home too? <a href="${whatsapp('Hi Joe, can you help me plan the timing of my sale and HDB resale purchase?')}" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer">Ask Joe to check how your sale and purchase dates fit together</a>.</p>
 

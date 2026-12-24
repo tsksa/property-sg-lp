@@ -11,7 +11,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -96,7 +96,7 @@ function optionTool() {
   });
   const fields = {
     'hdb-option-tool': { hidden: true }, 'otp-date': input(), 'otp-fee': input(),
-    'otp-expiry': {}, 'otp-maximum': {},
+    'otp-request': {}, 'otp-expiry': {}, 'otp-maximum': {},
   };
   vm.runInNewContext(read('assets/hdb-option.js'), { document: { getElementById: id => fields[id] } });
   assert.equal(fields['hdb-option-tool'].hidden, false);
@@ -123,10 +123,61 @@ test('the option deadline counts 21 calendar days across weekends, leap days and
   input.input();
   assert.equal(input['aria-invalid'], 'true');
   assert.doesNotMatch(result.textContent, /4pm/);
+  assert.equal(fields['otp-request'].textContent, '');
   input.validity.badInput = false;
   input.input();
   assert.equal(input['aria-invalid'], 'false');
   assert.match(result.textContent, /Select a date/);
+  assert.equal(fields['otp-request'].textContent, '');
+});
+
+test('buyers can read both rules without scripts and verify the holiday calendars', () => {
+  const html = read('buy/index.html');
+  const section = html.split('id="hdb-option-calculator"')[1].split('<h2 id="resale-listings">')[0];
+  const intro = section.split('id="hdb-option-tool"')[0];
+  assert.match(intro, /CPF or a housing loan.*next working day.*Skip weekends and Singapore public holidays/);
+  assert.match(intro, /21 calendar days.*including weekends and public holidays/);
+  assert.ok(!intro.includes('href='), 'let keyboard users tab directly from the section link to the date');
+  assert.ok(section.includes('href="/sell/guide/#hdb-valuation-request"'));
+  assert.match(section, /id="otp-date"[^>]*aria-describedby="otp-dates"/);
+  assert.match(section, /<output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true">.*id="otp-request".*id="otp-expiry".*<\/output>/);
+  for (const year of [2026, 2027]) {
+    const link = SOURCES[`holidays${year}`];
+    assert.equal(new URL(link).origin, 'https://www.mom.gov.sg');
+    assert.ok(link.endsWith(`public-holidays-for-${year}`));
+    assert.ok(section.includes(`href="${link}"`));
+    assert.ok(PAGES[0].citations.includes(link));
+  }
+});
+
+test('the HDB valuation request skips weekends and gazetted holidays, including replacement Mondays', () => {
+  const fields = optionTool();
+  const date = fields['otp-date'];
+  const request = fields['otp-request'];
+  for (const [start, due] of [
+    ['2026-02-16', '19 February 2026'], ['2026-05-06', '7 May 2026'],
+    ['2026-05-26', '28 May 2026'], ['2026-05-29', '2 June 2026'],
+    ['2026-08-07', '11 August 2026'], ['2026-11-06', '10 November 2026'],
+    ['2026-12-24', '28 December 2026'], ['2026-12-31', '4 January 2027'],
+    ['2027-02-05', '9 February 2027'], ['2027-03-09', '11 March 2027'],
+    ['2027-03-25', '29 March 2027'], ['2027-04-30', '3 May 2027'],
+    ['2027-05-14', '18 May 2027'], ['2027-05-19', '21 May 2027'],
+    ['2027-08-06', '10 August 2027'], ['2027-10-27', '29 October 2027'],
+    ['2027-12-24', '27 December 2027'], ['2027-12-30', '31 December 2027'],
+  ]) {
+    date.value = start;
+    date.valueAsNumber = Date.parse(start);
+    date.input();
+    assert.equal(request.textContent, `Using CPF or a loan? Submit the Request for Value by ${due}.`, start);
+  }
+  for (const dateOutsideCalendar of ['2027-12-31', '2028-02-08', '2025-04-01']) {
+    date.value = dateOutsideCalendar;
+    date.valueAsNumber = Date.parse(date.value);
+    date.input();
+    assert.match(request.textContent, /date unavailable.*confirm the next working day with HDB/);
+    assert.doesNotMatch(request.textContent, /\d/);
+    assert.match(fields['otp-expiry'].textContent, /Exercise by 4pm/);
+  }
 });
 
 test('option fee caps do not become quotes or persist when the input is invalid', () => {

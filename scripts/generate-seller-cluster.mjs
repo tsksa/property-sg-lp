@@ -324,6 +324,7 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
+  modified: '2026-12-24',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
   description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
@@ -520,7 +521,7 @@ ${step.links.map(([href, label, note]) => `  <li><a href="${href}">${esc(label)}
   const schemas = [
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: HUB.headline, description: HUB.description,
-      url: HUB.url, inLanguage: 'en-SG', author: AUTHOR, publisher: PUBLISHER,
+      url: HUB.url, dateModified: HUB.modified, inLanguage: 'en-SG', author: AUTHOR, publisher: PUBLISHER,
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -554,9 +555,10 @@ ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 <aside class="callout" id="hdb-valuation-request" style="scroll-margin-top:88px" aria-labelledby="request-heading">
 <h2 id="request-heading">How to submit an HDB valuation request</h2>
-<p>Buying a resale flat with CPF savings or a housing loan? Once the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value by the <b>next working day after the Option Date</b>.</p>
-<p>If you’re the buyer, open My Flat Dashboard in the HDB Flat Portal. Confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>.</p>
-<p>If your Option Date is Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a> for this deadline. The 21 calendar days to exercise the OTP run from the Option Date, including weekends and public holidays.</p>
+<p>Using CPF or a housing loan? The buyer or their appointed salesperson must submit the Request for Value by the <b>next working day after the Option Date</b> on the Option to Purchase (OTP).</p>
+<p>If you’re the buyer, sign in to the HDB Flat Portal with Singpass and open My Flat Dashboard. Confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2" rel="noopener">HDB’s sign-in guide (PDF, page 2)</a>.</p>
+<p>If your Option Date is Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a> for this deadline. The 21 days to exercise the OTP include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</p>
+<p>HDB emails the buyer when the result is ready, usually within 10 working days of submission. Check My Flat Dashboard for the outcome before exercising the OTP.</p>
 <p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
 ${steps}
@@ -581,7 +583,7 @@ ${steps}
 <p><a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">Check the value in My Flat Dashboard</a> and compare it with the price on the OTP. If the price is higher, <a href="/insights/hdb-valuation-explained.html#a-worked-example">work out the cash difference</a> before deciding whether to exercise. Follow the <a href="/buy/#hdb-steps">resale buyer’s steps through completion</a>.</p>
 <h3>What if the 3 months run out?</h3>
 <p>Both sides must submit their parts of the resale application within the 3 months. If they don’t, the buyer has to submit a new Request for Value for the same sale.</p>
-<p>Checked 23 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a>.</p>
+<p>Checked <time datetime="${HUB.modified}">${visibleDate(HUB.modified)}</time> against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a>.</p>
 <h2 id="questions">Quick answers</h2>
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
 <div data-jt-checklist></div>

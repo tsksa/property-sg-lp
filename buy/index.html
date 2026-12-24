@@ -50,6 +50,8 @@
     "https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter",
     "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase",
     "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value",
+    "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026",
+    "https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027",
     "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process",
     "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application",
     "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-completion",
@@ -181,6 +183,8 @@ html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}
 .otp-fields input{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px;font:inherit;font-size:1rem;color:inherit;background:transparent}
 .otp-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .otp-fields output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.otp-fields output span{display:block}
+.otp-fields #otp-request:not(:empty){margin-bottom:.6rem}
 html.jt-theme-dark .otp-fields input{color-scheme:dark}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
@@ -251,7 +255,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
 
-<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check when to request the valuation</a> and <a href="#hdb-option-calculator">calculate your option deadline and maximum exercise fee</a>.</p></div>
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a> and <a href="#hdb-option-calculator">calculate the valuation deadline, option expiry and maximum exercise fee</a>.</p></div>
 
 <h2 id="representation">Who works for you when you buy</h2>
 <p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: <a href="https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/" target="_blank" rel="noopener">CEA, buying or selling with a property agent</a>.</p>
@@ -279,16 +283,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <li><strong>Prepare for completion.</strong> Endorse the documents and <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application" target="_blank" rel="noopener">make the payments HDB requests by its deadline</a>. Confirm stamp duty arrangements with HDB or your lawyer. <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-completion" target="_blank" rel="noopener">Resale completion</a> is about 8 weeks after HDB accepts the application.</li>
 </ol>
 
-<h2 id="hdb-option-calculator">When does my HDB Option to Purchase expire?</h2>
-<p>Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
-<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<h2 id="hdb-option-calculator">What are the HDB valuation request and OTP deadlines?</h2>
+<p><strong>Request for Value.</strong> If you use CPF or a housing loan, submit by the next working day after the Option Date. Skip weekends and Singapore public holidays.</p>
+<p><strong>Option to Purchase.</strong> Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
 <div class="callout" id="hdb-option-tool" hidden>
   <strong>HDB resale option calculator</strong>
   <div class="otp-fields">
     <div>
       <label for="otp-date">Option Date on your OTP</label>
-      <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-expiry">
-      <output id="otp-expiry" for="otp-date" aria-live="polite" aria-atomic="true"></output>
+      <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">
+      <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry"></span></output>
     </div>
     <div>
       <label for="otp-fee">Option Fee paid (S$)</label>
@@ -298,6 +302,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </div>
 </div>
 <script src="/assets/hdb-option.js" defer></script>
+<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<p>The valuation deadline uses the Ministry of Manpower’s <a href="https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026" target="_blank" rel="noopener">2026</a> and <a href="https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027" target="_blank" rel="noopener">2027</a> public holidays, including replacement Mondays. Check with HDB if a holiday changes. <a href="/sell/guide/#hdb-valuation-request">See what to upload and where to find your result</a>.</p>
 <p>Check the expiry date and agreed fees on your signed OTP. These <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase" target="_blank" rel="noopener">HDB option rules</a> apply to resale flats. <a href="#private">Private condo options</a> have their own terms.</p>
 <p>Selling your current home too? <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20can%20you%20help%20me%20plan%20the%20timing%20of%20my%20sale%20and%20HDB%20resale%20purchase%3F" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer">Ask Joe to check how your sale and purchase dates fit together</a>.</p>
 
