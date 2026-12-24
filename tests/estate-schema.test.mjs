@@ -6,8 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
+import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -458,6 +459,7 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
       const titles = {
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
+        sembawang: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
         yishun: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
       };
       assert.equal(title, titles[town]);
@@ -531,6 +533,221 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
   assert.match(html, /<h2>Selling\? Check what flats like yours transacted for<\/h2>[\s\S]*?href="\/valuation\.html"/);
 });
 
+test('station medians match town, street, block and flat type, including repeated sales in a block', () => {
+  const town = 'Sembawang';
+  const groups = [
+    { town, station:'Sembawang', street:'A ST', blocks:['1','2','3'] },
+    { town, station:'Canberra', street:'B ST', blocks:['1','2','3'] },
+    { town:'Woodlands', station:'Woodlands', street:'A ST', blocks:['1'] },
+  ];
+  const sales = (street, price, n = 10, blocks = 3) => Array.from({length:n}, (_, i) => ({
+    street_name: street, block: String(1 + (i % blocks)), resale_price: String(price + i * 1000),
+    remaining_lease: (61 + i) + ' years 11 months', floor_area_sqm: '93',
+  }));
+  const a = sales('A ST', 500000), b = sales('B ST', 700000);
+  const compare = (tx, map = groups) => mrtComparison(town, [
+    { id:'5-room', tx:sales('A ST', 900000, 20) }, { id:'4-room', tx },
+  ], map);
+  const input = [...a, ...b, ...sales('OTHER', 250000), {...a[0], block:'1B'}];
+  const comparison = compare(input);
+  assert.deepEqual(comparison.rows, [
+    { station:'Sembawang', n:10, price:504500, lease:65.5, area:93 },
+    { station:'Canberra', n:10, price:704500, lease:65.5, area:93 },
+  ]);
+  assert.deepEqual(compare(input.reverse()), comparison);
+  assert.throws(() => compare(input, [...groups, groups[0]]), /Two MRT assignments/);
+  assert.equal(compare([...a, ...b.slice(1)]), null);
+  assert.equal(compare([...a, ...sales('B ST', 700000, 50, 2)]), null);
+  assert.equal(compare([...a, ...b.slice(1), {...b[0], resale_price:'0'}]), null);
+  const note = mrtNote(comparison, '2026-06');
+  assert.match(note, /12 months to Jun 2026/);
+  assert.match(note, /\$504,500[\s\S]*\$704,500/);
+  assert.match(note, /93 sqm/);
+  const partial = compare([...a, ...b.slice(1), {...b[0], remaining_lease:'', floor_area_sqm:''}]);
+  assert.doesNotMatch(mrtNote(partial, '2026-06'), /93 sqm|median remaining lease/);
+  assert.equal(mrtNote(null, '2026-06'), '');
+  assert.equal(mrtTables({comparisons:[]}), '');
+  assert.equal(buyerSearchCopy({t:town,types:[{id:'4-room',med:500000},{id:'5-room',med:630000}],
+    latestFullMonth:'2026-06',models:[],n:200,nearStations:false}), null);
+});
+
+test('MRT comparisons link both ways, retain source and period, and omit thin samples', () => {
+  const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/hdb-mrt-blocks.json'), 'utf8'));
+  const seen = new Set();
+  for (const group of map.groups) {
+    assert.match(group.station, /^[A-Za-z ]+$/);
+    assert.ok(group.blocks.length);
+    for (const block of group.blocks) {
+      const key = [group.town, group.street, block].join('|');
+      assert.ok(!seen.has(key), key);
+      seen.add(key);
+    }
+  }
+  const hub = readHub();
+  const month = hub.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+  const section = hub.match(/<section id="near-mrt">([\s\S]*?)<\/section>/)[1];
+  assert.ok(hub.includes('href="#near-mrt"'));
+  assert.ok(section.includes(map.accessed));
+  assert.match(section, /straight line/);
+  assert.match(section, /Singapore Land Authority/);
+  assert.match(section, /data\.gov\.sg\/open-data-licence/);
+  assert.match(section, /onemap\.gov\.sg\/legal\/opendatalicence\.html/);
+  for (const slug of ['sembawang','jurong-west','queenstown','woodlands']) {
+    const town = readTown(slug);
+    const id = slug === 'jurong-west' ? '5-room' : '4-room';
+    const group = section.split(`<h3 id="mrt-${slug}">`)[1].split('<h3')[0];
+    assert.ok(group.includes(`/hdb-prices/${slug}/#${id}`));
+    assert.ok(group.includes('12 months to ' + month));
+    const sales = [...group.matchAll(/<td>\$[\d,]+<\/td><td>(\d+)<\/td>/g)];
+    assert.ok(sales.length >= 2 && sales.every(([, n]) => Number(n) >= MIN_TYPE_SALES));
+    const detail = town.split(`<section data-est="type" id="${id}">`)[1].split('</section>')[0];
+    assert.ok(detail.includes(`/hdb-prices/#mrt-${slug}`));
+  }
+  assert.match(readTown('sembawang'), /href="#sembawang-mrt"[\s\S]*id="sembawang-mrt"/);
+});
+
+test('budget examples count the exact threshold, compare lease years and handle missing evidence', () => {
+  const row = { resale_price: '600000', remaining_lease: '60 years 00 months', street_name: 'A & B' };
+  const sample = Array.from({ length: 10 }, (_, i) => ({ ...row, remaining_lease: i ? '59 years 11 months' : row.remaining_lease }));
+  const tx = [...sample, { ...row, resale_price: '600001' }];
+  const render = rows => budgetExample('Jurong West', {id: '5-room', tx: rows}, '2026-11', esc);
+  const result = render(tx);
+  assert.match(result, /\$600,000 or less\?<\/strong> 10 of 11 in the 12 months to Nov 2026/);
+  assert.match(result, /1 had at least 60 years/);
+  assert.match(result, /A &amp; B accounted for 10 of the 10/);
+  assert.match(result, /href="\/buy\/#resale-listings"/);
+  assert.match(render(sample.map(r => ({...r, remaining_lease: '59 years'}))), /All had under 60 years/);
+  assert.doesNotMatch(render([...sample, { ...row, street_name: null, remaining_lease: '' }]), /years left/);
+  assert.doesNotMatch(render(sample.map((r, i) => ({...r, street_name: i ? 'A' : 'B'}))), /accounted for/);
+  assert.equal(render(tx.slice(1)), '');
+  assert.equal(render([...sample, { ...row, resale_price: '' }]), '');
+  assert.equal(budgetExample('Jurong West', {id: '4-room', tx}, '2026-11', esc), '');
+  assert.equal(budgetExample('Tampines', {id: '5-room', tx}, '2026-11', esc), '');
+});
+
+test('a buyer can compare two flat sizes at one price cap, including the exact price and lease cutoffs', () => {
+  const rows = (flat_type, area, long) => Array.from({ length: 10 }, (_, i) => sale({
+    flat_type, resale_price: '400000', floor_area_sqm: String(i < 5 ? area : area + 1),
+    remaining_lease: i < long ? '60 years 00 months' : '59 years 11 months',
+  }));
+  const two = rows('2 ROOM', 46, 9);
+  const three = rows('3 ROOM', 67, 2);
+  const render = (smaller, larger) => {
+    const types = typeStats([...smaller, ...larger]);
+    return budgetExample('Yishun', types.find(row => row.id === '3-room'), '2026-11', esc, types);
+  };
+  const above = row => ({ ...row, resale_price: '400001', floor_area_sqm: '200' });
+  const html = render([...two, above(two[0])], [...three, above(three[0])]);
+  assert.match(html, /10 of 11 in the 12 months to Nov 2026/);
+  assert.ok(html.includes('2-room or 3-room for up to $400,000?'));
+  assert.ok(html.includes('For <a href="#2-room">2-room flats</a>, the median floor area was 46.5\u00a0sqm and 9 of 10 had at least 60 years left on the lease.'));
+  assert.ok(html.includes('For 3-room flats, the median was 67.5\u00a0sqm and 2 of 10 had at least 60 years left.'));
+  assert.equal(html.split('years left').length, 3);
+  assert.match(render(rows('2 ROOM', 48, 10), three), /all 10 had at least 60 years left/);
+  assert.ok(html.includes('href="/buy/#resale-listings"'));
+  for (const extra of [{ resale_price: '0' }, { remaining_lease: '' }, { floor_area_sqm: '' }, { floor_area_sqm: 'bad' }]) {
+    const sparse = render([{ ...two[0], ...extra }, ...two.slice(1)], three);
+    assert.doesNotMatch(sparse, /2-room or 3-room/);
+    assert.match(sparse, /Of those, 2 had at least 60 years left/);
+  }
+  assert.doesNotMatch(render(two.slice(1), three), /2-room or 3-room/);
+  assert.doesNotMatch(render([above(two[0]), ...two.slice(1)], three), /2-room or 3-room/);
+  assert.doesNotMatch(render(two, [{ ...three[0], remaining_lease: '' }, ...three.slice(1)]), /2-room or 3-room|years left/);
+  assert.doesNotMatch(render(two, [{ ...three[0], floor_area_sqm: '-1' }, ...three.slice(1)]), /2-room or 3-room/);
+});
+
+test('town comparisons use one published budget and link to the other flat type on the same page', () => {
+  let compared = 0;
+  for (const town of townDirs()) {
+    const html = readTown(town);
+    const pairs = [...html.matchAll(/<strong>(\d-room) or (\d-room) for up to (\$[\d,]+)\?<\/strong>/g)];
+    assert.ok(pairs.length <= 1, town);
+    for (const [, small, large, cap] of pairs) {
+      assert.ok(html.includes(`<section data-est="type" id="${small}">`));
+      const section = html.split(`<section data-est="type" id="${large}">`)[1].split('</section>')[0];
+      assert.ok(section.includes(`sold for ${cap} or less?</strong>`));
+      assert.ok(section.includes(`<a href="#${small}">${small} flats</a>`));
+      assert.ok(section.includes(`For ${large} flats, the median was`));
+      const shares = [...section.matchAll(/(all|\d+ of) (\d+) had at least 60 years left/g)];
+      assert.equal(shares.length, 2, town);
+      for (const [,long,count] of shares) {
+        assert.ok(Number(count) >= MIN_TYPE_SALES);
+        assert.ok(long === 'all' || parseInt(long, 10) <= Number(count));
+      }
+      compared++;
+    }
+  }
+  assert.ok(compared > 0);
+});
+
+test('hub budgets count all sales nationally but link only to sufficiently sampled towns and types', () => {
+  const batch = (town, n, remaining_lease) => Array.from({ length: n }, () => sale({
+    town, flat_type: '3 ROOM', resale_price: '400000', remaining_lease,
+  }));
+  const indexRows = ['A & B', 'Bedok', 'Clementi'].map((town, i) =>
+    ({ town, s: ['a-b', 'bedok', 'clementi'][i], types: { '3 ROOM': { n: [12, 10, 10][i] } } }));
+  const example = (inWin, rows = indexRows) => budgetTables({ inWin, indexRows: rows, latestFullMonth: '2026-11', DATASET, esc });
+  const sales = [
+    ...batch('A & B', 12, '59 years 11 months'), ...batch('BEDOK', 10, '60 years 00 months'),
+    ...batch('CLEMENTI', 9, '61 years'), ...batch('OTHER', 4, '61 years'),
+    sale({ town: 'CLEMENTI', flat_type: '3 ROOM', resale_price: '400001', remaining_lease: '' }),
+    sale({ flat_type: '4 ROOM', resale_price: '200000' }),
+  ];
+  const result = example(sales);
+  assert.match(result, /Nov 2026, <strong>35 of 36<\/strong> 3-room flats in Singapore sold for \$400,000 or less/);
+  assert.match(result, /<strong>23<\/strong> had at least 60 years/);
+  assert.match(result, /a-b\/#3-room">A &amp; B<\/a><\/td><td>12 of 12<\/td><td>0/);
+  assert.match(result, /In Bedok, 10 of 10 in that price range/);
+  assert.doesNotMatch(result, /Clementi|Other|4-room|A & B/);
+  assert.equal(example(sales, indexRows.slice(0, 1)), '');
+  for (const bad of [{ resale_price: '' }, { remaining_lease: '' }, { town: null }]) {
+    assert.equal(example([{ ...sales[0], ...bad }, ...sales.slice(1)]), '');
+  }
+});
+
+test('hub budget rankings keep ties at the cutoff, even with shuffled input', () => {
+  const towns = ['Z', 'G', 'E', 'F', 'A', 'B', 'C', 'D'];
+  const indexRows = towns.map(town => ({ town, s: town.toLowerCase(), types: { '4 ROOM': { n: 12 } } }));
+  const inWin = indexRows.flatMap(({ town }) => Array.from({ length: 12 }, (_, i) =>
+    sale({ town, resale_price: i < (town === 'Z' ? 10 : 'FG'.includes(town) ? 11 : 12) ? '550000' : '550001' })));
+  const html = budgetTables({ inWin, indexRows, latestFullMonth: '2026-11', DATASET, esc });
+  assert.deepEqual([...html.matchAll(/\/#4-room">(\w+)<\/a>/g)].map(m => m[1]), [...'ABCDEFG']);
+  assert.doesNotMatch(html, /All \d+ 4-room/);
+  assert.match(html, /<details class="blk" open>/);
+});
+
+test('buyers can read the rendered budget comparisons and follow each town link without JavaScript', () => {
+  const hub = readHub();
+  const section = hub.match(/<section id="resale-budgets">([\s\S]*?)<\/section>/)[1];
+  assert.ok(hub.includes('href="#resale-budgets"'));
+  assert.ok(section.includes('href="/buy/#resale-listings"'));
+  const month = hub.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+  const panels = [...section.matchAll(/<summary>(\d-room) flats at [^<]+<\/summary>([\s\S]*?)<\/details>/g)];
+  assert.ok(panels.length);
+  for (const [, type, panel] of panels) {
+    assert.ok(panel.includes('12 months to ' + month));
+    const links = [...panel.matchAll(/href="\/hdb-prices\/([a-z-]+)\/#([^"]+)"/g)];
+    assert.ok(links.length >= 2);
+    for (const [, slug, anchor] of links) {
+      assert.equal(anchor, type);
+      assert.ok(readTown(slug).includes(`<section data-est="type" id="${type}">`));
+    }
+  }
+});
+
+test('the price checks link buyers to official listings and use the sale period of the flat type', () => {
+  for (const town of ['jurong-west', 'queenstown', 'bukit-batok', 'jurong-east', 'sembawang', 'sengkang', 'woodlands', 'yishun']) {
+    const html = readTown(town);
+    assert.match(html, /www\.hdb\.gov\.sg\/buying-a-flat\/resale-flats\/finding-a-resale-flat/);
+    const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
+    for (const [, section] of html.matchAll(/<section data-est="type"[^>]*>([\s\S]*?)<\/section>/g)) {
+      if (!section.includes('/buy/#resale-listings')) continue;
+      const total = section.match(/sqm, ([\d,]+) sales/)[1].replaceAll(',', '');
+      assert.ok(section.includes(' of ' + total + ' in the 12 months to ' + month));
+    }
+  }
+});
+
 test('buyer shortcuts match the same town sales and only link to published sections', () => {
   const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands', 'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang',
     'Jurong East', 'Sembawang', 'Sengkang', 'Serangoon'];
@@ -540,7 +757,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
       .map(([,id,price]) => ({id, label: id, med: Number(price.replaceAll(',', ''))}));
     // The "Executive (incl. maisonette)" row label is not a maisonette section.
     const hasMaisonette = /<td>(?![^<]*incl\.)[^<]*maisonette/i.test(html);
-    const guide = buyerGuide({t, types, hasMaisonette, esc});
+    const guide = buyerGuide({t, types, hasMaisonette, nearStations: html.includes('id="sembawang-mrt"'), esc});
     assert.ok(guide && html.includes(guide), t);
     assert.ok(html.includes(BUYER_GUIDE_CSS));
     assert.equal(html.split('id="for-sale"').length, 2);
@@ -551,13 +768,16 @@ test('buyer shortcuts match the same town sales and only link to published secti
     assert.match(guide, /data-calculator="repayment"/);
     assert.match(guide, /href="\/buy\/"/);
     assert.match(guide, /href="#5-room"/);
+    if (['Bukit Batok', 'Yishun', 'Woodlands'].includes(t)) {
+      assert.equal(guide.includes('href="#2-room"'), types.some(s => s.id === '2-room'));
+    }
     assert.equal(guide.includes('href="#maisonettes"'), hasMaisonette);
     for (const [,id] of guide.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'));
   }
   const types = [{id: '4-room', label: '4-room', med: 505050}];
   const sparse = buyerGuide({t: 'Woodlands', types, hasMaisonette: false, esc});
   assert.match(sparse, /4-room · \$505,050/);
-  assert.doesNotMatch(sparse, /#5-room|#maisonettes/);
+  assert.doesNotMatch(sparse, /#2-room|#5-room|#maisonettes/);
   assert.equal(buyerGuide({t: 'Tampines', types, esc}), '');
 });
 

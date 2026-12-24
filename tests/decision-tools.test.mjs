@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { repaymentEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
+import { repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
 const quote = { salePrice: 600000, ratePercent: 1, gstTreatment: 'exclusive', extras: 0 };
@@ -35,6 +35,30 @@ test('zero interest, zero principal, short terms and tiny loans stay finite', ()
         assert.ok(result.schedule.every(year => year.balanceCents >= 0 && year.paidCents >= 0));
       }
     }
+  }
+});
+
+test('a home loan rate change uses the rounded outstanding balance over the years left', () => {
+  // Independently amortised to cents, including the final rounding adjustment.
+  for (const [principal, annualRatePercent, years, afterYears, nextRatePercent, balanceCents, paymentCents, changeCents, totalInterestCents] of [
+    [300000, 2, 25, 2, 3.5, 28112326, 148436, 21280, 14020088],
+    [450000, 2.1982, 25, 2, 2.2982, 42238097, 197173, 2067, 14102285],
+    [300000, 3.5, 25, 4, 0, 26775247, 106251, -43936, 3984223],
+    [100000, 0, 2, 1, 4, 4999996, 425749, 9082, 108994],
+    [210000, 1.18, 30, 29, 2.98, 826083, 69956, 661, 3954137],
+  ]) {
+    const result = rateChangeEstimate({ principal, annualRatePercent, years, afterYears, nextRatePercent });
+    assert.deepEqual(result, { balanceCents, remainingYears: years - afterYears, paymentCents, changeCents, totalInterestCents });
+  }
+});
+
+test('a rate change needs a valid new rate and at least one whole year on either side', () => {
+  const example = { ...loan, afterYears: 2, nextRatePercent: 3 };
+  for (const afterYears of [0, -1, 1.25, loan.years, loan.years + 1, NaN, null]) {
+    assert.throws(() => rateChangeEstimate({ ...example, afterYears }), RangeError);
+  }
+  for (const nextRatePercent of [-1, 100.01, NaN, Infinity, null]) {
+    assert.throws(() => rateChangeEstimate({ ...example, nextRatePercent }), RangeError);
   }
 });
 
@@ -153,12 +177,24 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const inputs = [set('repaymentPrincipal', 300000), set('repaymentYears', 25),
     set('repaymentRate', 2.6), set('comparisonRate', '')];
   get('repaymentForm').querySelectorAll = () => inputs;
-  const context = vm.createContext({repaymentEstimate, window:{}, document:{
-    getElementById:get, createElement:element, querySelector:() => ({value:'repayment'}),
+  const firstPeriod = get('changeAfterYears');
+  const compareYears = get('compareYears');
+  for (const select of [firstPeriod, compareYears]) {
+    select.options = [];
+    select.replaceChildren = (...options) => { select.options = options; };
+  }
+  const repaymentMode = { value: 'repayment', checked: true };
+  const jump = { addEventListener(name, listener) { this[name] = listener; } };
+  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, window:{}, document:{
+    getElementById:get, createElement:element,
+    querySelector:selector => selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,
+    querySelectorAll:selector => selector.includes('#home-loan-rate-change') ? [jump] : [],
   }});
   vm.runInContext(js.replace(/^import .*$/m, ''), context);
   const originalLink = get('repaymentWhatsapp').href;
   assert.ok(get('rateComparison').hidden);
+  assert.ok(get('rateChange').hidden);
+  assert.ok(get('feeComparison').hidden);
   function compare(rate, valid) {
     set('comparisonRate', rate, valid);
     return vm.runInContext('calculate()', context);
@@ -167,15 +203,57 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('rateComparison').hidden, false);
   assert.equal(get('comparisonPayment').textContent, 'S$1,000.00 per month (S$361.01 less)');
   assert.equal(get('comparisonInterest').textContent, 'S$0.00 total interest (S$108,302.38 less)');
+  assert.equal(firstPeriod.options.length, 24);
+  assert.equal(firstPeriod.value, '2');
+  assert.equal(get('rateChange').hidden, false);
+  assert.equal(get('feeComparison').hidden, false);
+  assert.equal(compareYears.options.length, 25);
+  assert.equal(compareYears.value, '2');
+  assert.match(get('periodInterest').textContent, /24 months.*15,167\.99 at 2\.6%.*0\.00 at 0%/);
+  assert.match(get('feeThreshold').textContent, /0% quote saves S\$15,167\.99/);
   assert.ok(compare(2.6));
+  assert.ok(get('rateChange').hidden);
+  assert.match(get('feeThreshold').textContent, /Interest is the same/);
   assert.match(get('comparisonPayment').textContent, /no change/);
   assert.ok(compare(3.15));
   assert.match(get('comparisonInterest').textContent, /more/);
+  firstPeriod.value = '4';
+  compareYears.value = '3';
+  assert.ok(compare(3.15));
+  assert.match(get('periodInterest').textContent, /36 months.*22,405\.21 at 2\.6%.*27,227\.64 at 3\.15%/);
+  assert.match(get('feeThreshold').textContent, /2\.6% quote saves S\$4,822\.43/);
+  assert.match(get('rateChangeBalance').textContent, /48 payments at 2\.6%/);
+  assert.match(get('rateChangePayment').textContent, /3\.15% for the remaining 21 years/);
+  assert.doesNotMatch(vm.runInContext('lastSummaryText', context), /3\.15%/);
   assert.equal(get('repaymentWhatsapp').href, originalLink);
   assert.equal(compare(101, false), false);
   assert.ok(get('repaymentOutput').hidden);
   assert.match(get('repaymentError').textContent, /second rate/);
   assert.ok(compare(''));
   assert.ok(get('rateComparison').hidden);
+  assert.ok(get('rateChange').hidden);
+  assert.ok(get('feeComparison').hidden);
   assert.equal(get('repaymentOutput').hidden, false);
+  set('repaymentYears', 2);
+  assert.ok(compare(3));
+  assert.equal(firstPeriod.value, '1');
+  assert.equal(compareYears.value, '2');
+  assert.match(get('rateChangePayment').textContent, /remaining 1 year,/);
+  set('repaymentYears', 1);
+  assert.ok(compare(3));
+  assert.ok(get('rateChange').hidden);
+  assert.equal(get('rateComparison').hidden, false);
+  assert.equal(compareYears.value, '1');
+  assert.match(get('periodInterest').textContent, /12 months/);
+  set('repaymentPrincipal', 0);
+  assert.ok(compare(3));
+  assert.ok(get('feeComparison').hidden);
+  repaymentMode.checked = false;
+  vm.runInContext('changeMode()', context);
+  assert.ok(get('repaymentPanel').hidden);
+  jump.click({ ctrlKey: true });
+  assert.ok(get('repaymentPanel').hidden);
+  jump.click({});
+  assert.equal(get('repaymentPanel').hidden, false);
+  assert.ok(get('affordabilityForm').hidden);
 });

@@ -32,7 +32,7 @@ function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
   vm.runInNewContext(source + `\nrecalc(${tracking.interacted === true});`, {
     document, window: {jtTrackCalculator: (...args) => tracking.events?.push(args)},
   });
-  return id => elements.get(id).textContent;
+  return (id, prop = 'textContent') => elements.get(id)[prop];
 }
 
 test('HDB renders the actual-rate repayment and the correct CPF/cash split', () => {
@@ -71,6 +71,42 @@ test('bank loan keeps its assessment-rate headline and mandatory cash explanatio
   assert.equal(result('monthlyPayment'), '$1,108');
   assert.match(result('monthlyDetail'), /At 4% stress rate/);
   assert.match(result('downpaymentDetail'), /Min 5% cash \(\$14,000\)/);
+});
+
+test('budget includes funds beyond the minimum downpayment without relaxing cash or debt limits', () => {
+  const funds = { income: 7114, cash: 30000, cpfOA: 120000 };
+  const bank = renderAffordability(funds, 'Bank');
+  assert.equal(bank('maxLoan'), '$404,329');
+  assert.equal(bank('maxPrice'), '$554,329');
+  assert.equal(bank('downpayment'), '$150,000');
+  assert.equal(renderAffordability(funds)('maxPrice'), '$600,000');
+  assert.equal(renderAffordability({ ...funds, cash: 20000 }, 'Bank')('maxPrice'), '$400,000');
+  assert.equal(renderAffordability({ ...funds, otherDebt: 4000 }, 'Bank')('maxPrice'), '$0');
+  assert.equal(renderAffordability({ ...funds, income: 0 })('maxPrice'), '$0');
+});
+
+test('the joint borrower example uses different ages for HDB and bank tenure', () => {
+  assert.doesNotMatch(html, /youngest borrower/i);
+  assert.match(html, /id="joint-loan-age"/);
+  assert.match(html, /enter 45 for HDB and 50 for a bank/);
+  const hdbAge = (35 + 55) / 2;
+  const bankAge = (35 * 2000 + 55 * 6000) / 8000;
+  for (const [loan, age, years] of [['HDB', hdbAge, 20], ['Bank', bankAge, 15], ['Bank', 43.34, 21], ['HDB', 61, 4], ['Bank', 64, 1]]) {
+    const view = renderAffordability({ age }, loan);
+    assert.ok(view('maxPriceDetail').includes(`${years}-year tenure`));
+    assert.ok(decodeURIComponent(view('calcWhatsapp', 'href')).includes(`${years}-year tenure`));
+  }
+  assert.match(renderAffordability({age: 40, tenure: 10})('maxPriceDetail'), /10-year tenure/);
+});
+
+test('out-of-range ages and terms do not produce a quote, prefill or result event', () => {
+  const events = [];
+  for (const inputs of [{age: ''}, {age: 20}, {age: 65}, {tenure: 0}, {tenure: 4.5}, {tenure: 26}]) {
+    const view = renderAffordability(inputs, 'HDB', {events, interacted: true});
+    for (const id of ['maxPrice','maxLoan','monthlyPayment','downpayment']) assert.equal(view(id), '—');
+    assert.doesNotMatch(decodeURIComponent(view('calcWhatsapp', 'href')), /budget|tenure|\$/);
+  }
+  assert.equal(events.length, 0);
 });
 
 const amortisedLoan = (monthlyPayment, annualRate, years) => {

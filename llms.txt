@@ -1,14 +1,14 @@
 # PropertySG — joetay.com
 
 > Singapore residential and industrial property advisory run by Joe Tay, a CEA-registered salesperson
-> with ERA Realty Network. The site publishes data-backed HDB resale prices for all 26
-> HDB towns, verified new-launch project records, and buyer/seller guides. Price figures
-> derive from the official data.gov.sg HDB resale dataset under the Singapore Open Data
-> Licence; each project record carries the date it was last verified.
+> with ERA Realty Network. The site publishes HDB resale prices for all 26 HDB towns, condo
+> resale prices by postal district, new-launch project records, and buyer/seller guides. HDB
+> figures are calculated from the data.gov.sg resale dataset (Singapore Open Data Licence) and
+> condo figures from URA caveats. Each project record carries the date it was last verified.
 
 ## Contact
 
-- [Free property valuation](https://joetay.com/valuation.html): postal-code lookup and a same-day indicative valuation.
+- [Free property valuation](https://joetay.com/valuation.html): Joe Tay compares recent sales and sends an indicative price range by WhatsApp within 24 hours.
 - WhatsApp: https://wa.me/6581881488
 
 ## About Joe Tay
@@ -28,7 +28,8 @@
 - Does selling an HDB flat take only eight weeks? No. HDB describes completion as about eight weeks after it accepts the resale application. Finding a buyer, the OTP stage and submitting a complete application happen before that clock starts. ([How Long to Sell an HDB Flat in Singapore?](https://joetay.com/insights/how-long-to-sell-hdb-singapore-2026.html))
 - When do I receive the money from selling my HDB flat? At resale completion. HDB says cash proceeds are credited to your bank account by the next working day after completion, and it arranges the CPF refund within 7–14 working days of the appointment. If you appoint a private solicitor, the solicitor arranges the CPF refund. ([How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html))
 - How much does an HDB valuation cost, and who pays? The buyer pays HDB a $120 processing fee, including GST, for a Request for Value; the seller does not pay it. The fee is non-refundable. The result applies to that OTP and is valid for three months from availability in the HDB Flat Portal; the resale application must be submitted within that period. ([HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html))
-- When does the 5-year MOP start? For a new flat, MOP generally starts at key collection; for a resale flat, at resale completion. Periods of non-occupation can be excluded. The applicable period depends on the flat and purchase conditions, so confirm HDB's recorded eligibility date rather than adding five years yourself. ([Selling HDB After MOP: 5-Step Timeline (2026)](https://joetay.com/insights/selling-hdb-after-mop-singapore.html))
+- Where can I check my HDB valuation result and how long does it take? HDB usually posts the Request for Value outcome in My Flat Dashboard within 10 working days of submission and emails the buyer. Wait for the outcome before exercising the Option to Purchase. The 21-day option period runs from the Option Date. ([HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html))
+- When does the 5-year MOP start? For a new flat, MOP generally starts at key collection; for a resale flat, at resale completion. Periods of non-occupation can be excluded. The applicable period depends on the flat and purchase conditions, so confirm HDB's recorded eligibility date rather than adding five years yourself. ([Selling HDB After MOP: Proceeds Calculator](https://joetay.com/insights/selling-hdb-after-mop-singapore.html))
 - How much is Seller’s Stamp Duty in Singapore? For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value. ([Seller’s Stamp Duty Singapore: Rates & Rules](https://joetay.com/insights/seller-stamp-duty-singapore.html))
 - Do I need to meet an MOP before selling a private condo? No. Private condos have no Minimum Occupation Period. Check Seller’s Stamp Duty instead: it applies if you sell within four years of a purchase made on or after 4 July 2025, or within three years of one made between 11 March 2017 and 3 July 2025. Executive condominiums have their own occupation rules. ([How to Sell a Condo in Singapore: Steps & Costs](https://joetay.com/insights/how-to-sell-condo-singapore.html))
 - Can I rent out my whole HDB flat? Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP. ([Rent Out HDB or Condo: Eligibility & Approval](https://joetay.com/insights/renting-out-hdb-condo-singapore.html))
@@ -60,7 +61,7 @@
 - [Pasir Ris HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/pasir-ris/)
 - [Punggol HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/punggol/)
 - [Queenstown HDB Resale Prices by Block and Type](https://joetay.com/hdb-prices/queenstown/)
-- [Sembawang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sembawang/)
+- [Sembawang HDB Resale Prices by Type and MRT](https://joetay.com/hdb-prices/sembawang/)
 - [Sengkang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/sengkang/)
 - [Serangoon HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/serangoon/)
 - [Tampines HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/tampines/)
@@ -68,13 +69,43 @@
 - [Woodlands HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/woodlands/)
 - [Yishun 5-Room HDB and Maisonette Prices](https://joetay.com/hdb-prices/yishun/)
 
+## Condo resale prices by district
+
+- [Singapore Condo Resale Prices by District](https://joetay.com/condo-prices/)
+- [District 1 Condo Resale Prices — Raffles Place](https://joetay.com/condo-prices/d01/)
+- [District 2 Condo Resale Prices — Tanjong Pagar](https://joetay.com/condo-prices/d02/)
+- [District 3 Condo Resale Prices — Queenstown](https://joetay.com/condo-prices/d03/)
+- [District 4 Condo Resale Prices — Harbourfront](https://joetay.com/condo-prices/d04/)
+- [District 5 Condo Resale Prices — Buona Vista](https://joetay.com/condo-prices/d05/)
+- [District 7 Condo Resale Prices — Bugis](https://joetay.com/condo-prices/d07/)
+- [District 8 Condo Resale Prices — Little India](https://joetay.com/condo-prices/d08/)
+- [District 9 Condo Resale Prices — Orchard](https://joetay.com/condo-prices/d09/)
+- [District 10 Condo Resale Prices — Bukit Timah](https://joetay.com/condo-prices/d10/)
+- [District 11 Condo Resale Prices — Newton](https://joetay.com/condo-prices/d11/)
+- [District 12 Condo Resale Prices — Balestier](https://joetay.com/condo-prices/d12/)
+- [District 13 Condo Resale Prices — Macpherson](https://joetay.com/condo-prices/d13/)
+- [District 14 Condo Resale Prices — Geylang](https://joetay.com/condo-prices/d14/)
+- [District 15 Condo Resale Prices — East Coast](https://joetay.com/condo-prices/d15/)
+- [District 16 Condo Resale Prices — Bedok](https://joetay.com/condo-prices/d16/)
+- [District 17 Condo Resale Prices — Changi](https://joetay.com/condo-prices/d17/)
+- [District 18 Condo Resale Prices — Tampines](https://joetay.com/condo-prices/d18/)
+- [District 19 Condo Resale Prices — Serangoon](https://joetay.com/condo-prices/d19/)
+- [District 20 Condo Resale Prices — Bishan](https://joetay.com/condo-prices/d20/)
+- [D21 Condo Resale Prices — Upper Bukit Timah](https://joetay.com/condo-prices/d21/)
+- [District 22 Condo Resale Prices — Jurong](https://joetay.com/condo-prices/d22/)
+- [District 23 Condo Resale Prices — Bukit Batok](https://joetay.com/condo-prices/d23/)
+- [District 25 Condo Resale Prices — Kranji](https://joetay.com/condo-prices/d25/)
+- [District 26 Condo Resale Prices — Upper Thomson](https://joetay.com/condo-prices/d26/)
+- [District 27 Condo Resale Prices — Yishun](https://joetay.com/condo-prices/d27/)
+- [District 28 Condo Resale Prices — Seletar](https://joetay.com/condo-prices/d28/)
+
 ## New launch projects
 
 - [New Launch Condos & ECs Singapore 2026](https://joetay.com/new-launches/)
 - [Sold-out Singapore New Launch Projects](https://joetay.com/new-launches/sold-out.html)
 - [Newport Residences Unit Types & Availability](https://joetay.com/new-launches/newport-residences.html)
 - [The Serra Residences Launch Date & Units](https://joetay.com/new-launches/the-serra-residences.html)
-- [Dunearn House Unit Types, Sizes & Availability](https://joetay.com/new-launches/dunearn-house.html)
+- [Dunearn House Launch Price & Unit Mix](https://joetay.com/new-launches/dunearn-house.html)
 - [Tengah Garden Residences Sold Out](https://joetay.com/new-launches/tengah-garden-residences.html)
 - [Vela Bay Unit Types, Sizes & Availability](https://joetay.com/new-launches/vela-bay.html)
 - [Faber Residence Unit Types & Availability](https://joetay.com/new-launches/faber-residence.html)
@@ -112,7 +143,7 @@
 - [How Long to Sell an HDB Flat in Singapore?](https://joetay.com/insights/how-long-to-sell-hdb-singapore-2026.html)
 - [How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html)
 - [HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html)
-- [Selling HDB After MOP: 5-Step Timeline (2026)](https://joetay.com/insights/selling-hdb-after-mop-singapore.html)
+- [Selling HDB After MOP: Proceeds Calculator](https://joetay.com/insights/selling-hdb-after-mop-singapore.html)
 - [Property Agent Commission Singapore: 2026 Guide](https://joetay.com/insights/property-agent-commission-singapore.html)
 - [HDB Resale Prices 3Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-3q-2026-by-town.html)
 - [HDB Resale Prices 2Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-2q-2026-by-town.html)
@@ -135,12 +166,14 @@
 
 ## Tools
 
+- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
+- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
 - [Free Property Valuation Singapore: HDB & Condo](https://joetay.com/valuation.html)
 - [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
 - [Home Loan Calculator Singapore – Repayments](https://joetay.com/calculator/)
 - [Stamp Duty Calculator Singapore 2026: BSD, ABSD](https://joetay.com/stamp-duty-calculator/)
-- [HDB Valuation Request and Steps to Sell a Flat](https://joetay.com/sell/guide/)
-- [Selling & Renting Out Property: FAQ](https://joetay.com/faq/)
+- [HDB Valuation Request, $120 Fee & Selling Steps](https://joetay.com/sell/guide/)
+- [Singapore Property FAQ for Sellers & Landlords](https://joetay.com/faq/)
 - [Singapore Property Glossary: HDB, CPF, OTP, MOP](https://joetay.com/glossary/)
 
 ## Industrial property
@@ -171,32 +204,3 @@
 ## Other pages
 
 - [PropertySG | Joe Tay, Singapore Property Agent at ERA](https://joetay.com/)
-- [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
-- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
-- [Singapore Condo Resale Prices by District](https://joetay.com/condo-prices/)
-- [District 1 Condo Resale Prices — Raffles Place](https://joetay.com/condo-prices/d01/)
-- [District 2 Condo Resale Prices — Tanjong Pagar](https://joetay.com/condo-prices/d02/)
-- [District 3 Condo Resale Prices — Queenstown](https://joetay.com/condo-prices/d03/)
-- [District 4 Condo Resale Prices — Harbourfront](https://joetay.com/condo-prices/d04/)
-- [District 5 Condo Resale Prices — Buona Vista](https://joetay.com/condo-prices/d05/)
-- [District 7 Condo Resale Prices — Bugis](https://joetay.com/condo-prices/d07/)
-- [District 8 Condo Resale Prices — Little India](https://joetay.com/condo-prices/d08/)
-- [District 9 Condo Resale Prices — Orchard](https://joetay.com/condo-prices/d09/)
-- [District 10 Condo Resale Prices — Bukit Timah](https://joetay.com/condo-prices/d10/)
-- [District 11 Condo Resale Prices — Newton](https://joetay.com/condo-prices/d11/)
-- [District 12 Condo Resale Prices — Balestier](https://joetay.com/condo-prices/d12/)
-- [District 13 Condo Resale Prices — Macpherson](https://joetay.com/condo-prices/d13/)
-- [District 14 Condo Resale Prices — Geylang](https://joetay.com/condo-prices/d14/)
-- [District 15 Condo Resale Prices — East Coast](https://joetay.com/condo-prices/d15/)
-- [District 16 Condo Resale Prices — Bedok](https://joetay.com/condo-prices/d16/)
-- [District 17 Condo Resale Prices — Changi](https://joetay.com/condo-prices/d17/)
-- [District 18 Condo Resale Prices — Tampines](https://joetay.com/condo-prices/d18/)
-- [District 19 Condo Resale Prices — Serangoon](https://joetay.com/condo-prices/d19/)
-- [District 20 Condo Resale Prices — Bishan](https://joetay.com/condo-prices/d20/)
-- [D21 Condo Resale Prices — Upper Bukit Timah](https://joetay.com/condo-prices/d21/)
-- [District 22 Condo Resale Prices — Jurong](https://joetay.com/condo-prices/d22/)
-- [District 23 Condo Resale Prices — Bukit Batok](https://joetay.com/condo-prices/d23/)
-- [District 25 Condo Resale Prices — Kranji](https://joetay.com/condo-prices/d25/)
-- [District 26 Condo Resale Prices — Upper Thomson](https://joetay.com/condo-prices/d26/)
-- [District 27 Condo Resale Prices — Yishun](https://joetay.com/condo-prices/d27/)
-- [District 28 Condo Resale Prices — Seletar](https://joetay.com/condo-prices/d28/)

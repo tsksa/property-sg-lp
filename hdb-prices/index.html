@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG</title>
-<meta name="description" content="HDB resale prices for all 26 towns by flat type: 12-month medians for 2-room to Executive flats, $psf and like-for-like change, from data.gov.sg.">
+<meta name="description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG">
-<meta property="og:description" content="HDB resale prices for all 26 towns by flat type: 12-month medians for 2-room to Executive flats, $psf and like-for-like change, from data.gov.sg.">
+<meta property="og:description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,9 +29,9 @@
  "@type": "WebPage",
  "name": "HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG",
  "url": "https://joetay.com/hdb-prices/",
- "description": "HDB resale prices for all 26 towns by flat type: 12-month medians for 2-room to Executive flats, $psf and like-for-like change, from data.gov.sg.",
+ "description": "Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-22",
+ "dateModified": "2026-12-23",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -73,18 +73,14 @@
    "url": "https://joetay.com/hdb-prices/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-22",
+   "dateModified": "2026-12-23",
    "creator": {
-    "@type": "GovernmentOrganization",
-    "name": "Housing & Development Board",
-    "url": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view"
+    "@type": "RealEstateAgent",
+    "@id": "https://joetay.com/#agent",
+    "name": "PropertySG",
+    "url": "https://joetay.com/"
    },
    "isBasedOn": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
-   "distribution": {
-    "@type": "DataDownload",
-    "encodingFormat": "application/json",
-    "contentUrl": "https://data.gov.sg/api/action/datastore_search?resource_id=d_8b84c4ee58e3cfc0ece0d773c8ca6abc"
-   },
    "variableMeasured": [
     {
      "@type": "PropertyValue",
@@ -265,6 +261,19 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl td.l,.tbl th.l{text-align:left}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+#near-mrt,#near-mrt h3{scroll-margin-top:88px}
+#near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
+#near-mrt p{margin:10px 0 14px}
+#near-mrt table.mini :is(th,td){padding:9px 6px}
+#near-mrt table.mini th{letter-spacing:.3px}
+@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}
+#resale-budgets{scroll-margin-top:88px}
+#resale-budgets p{margin:10px 0 14px}
+#resale-budgets table.mini :is(th,td){padding:9px 6px}
+#resale-budgets table.mini th{letter-spacing:.4px}
+#resale-budgets table.mini td.l{overflow-wrap:anywhere}
+#resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -358,9 +367,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>HDB resale prices 2026: every town, every flat type</h1>
   <p class="lede">Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.</p>
-  <p class="src">Data to Nov 2026 (data.gov.sg) · HDB Resale Flat Prices dataset · figures cover the 12 months Dec 2025 to Nov 2026.</p>
+  <p class="src">Data to Nov 2026 (data.gov.sg) · HDB Resale Flat Prices dataset · figures cover the 12 months Dec 2025 to Nov 2026. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to Nov 2026. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than 10 sales of that flat type. Select a column heading to sort.</p>
+  <p class="src">12-month medians to Nov 2026. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than 10 sales of that flat type. Select a column heading to sort. <a href="#resale-budgets">Compare towns by budget and remaining lease</a>. <a href="#near-mrt">Compare prices near MRT stations</a>.</p>
   <div class="tbl hub-tbl"><table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th><th scope="col">2-room</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">5-room</th><th scope="col">Executive</th><th scope="col">Sales</th></tr></thead>
     <tbody>
@@ -431,6 +440,128 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     });
   })();
   </script>
+  <section id="resale-budgets">
+    <h2>Which towns had the most HDB resale flats within budget?</h2>
+    <p>The last column shows how many flats within each budget had at least 60 years left on the lease at sale.</p>
+    <details class="blk" open>
+    <summary>3-room flats at $400,000 or less</summary>
+    <p>In the 12 months to Nov 2026, <strong>1,818 of 5,892</strong> 3-room flats in Singapore sold for $400,000 or less. Of those, <strong>96</strong> had at least 60 years left on the lease at sale.</p>
+    <div class="tbl"><table class="mini" aria-label="3-room flats at $400,000 or less">
+      <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
+      <tbody>
+      <tr><td class="l"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></td><td>251 of 424</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bedok/#3-room">Bedok</a></td><td>195 of 508</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/jurong-west/#3-room">Jurong West</a></td><td>191 of 313</td><td>17</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/geylang/#3-room">Geylang</a></td><td>180 of 310</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></td><td>144 of 374</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#3-room">Bukit Batok</a></td><td>118 of 326</td><td>46</td></tr>
+      </tbody>
+    </table></div>
+    <p>All 251 3-room flats sold for $400,000 or less in Toa Payoh had under 60 years left on the lease. In Bukit Batok, 46 of 118 in that price range had at least 60 years left.</p>
+    </details>
+    <details class="blk">
+    <summary>2-room flats at $350,000 or less</summary>
+    <p>In the 12 months to Nov 2026, <strong>200 of 753</strong> 2-room flats in Singapore sold for $350,000 or less. Of those, <strong>66</strong> had at least 60 years left on the lease at sale.</p>
+    <div class="tbl"><table class="mini" aria-label="2-room flats at $350,000 or less">
+      <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
+      <tbody>
+      <tr><td class="l"><a href="/hdb-prices/bukit-merah/#2-room">Bukit Merah</a></td><td>31 of 35</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a></td><td>20 of 21</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/ang-mo-kio/#2-room">Ang Mo Kio</a></td><td>19 of 25</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bedok/#2-room">Bedok</a></td><td>18 of 22</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/geylang/#2-room">Geylang</a></td><td>15 of 17</td><td>0</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#2-room">Bukit Batok</a></td><td>14 of 91</td><td>14</td></tr>
+      </tbody>
+    </table></div>
+    <p>All 31 2-room flats sold for $350,000 or less in Bukit Merah had under 60 years left on the lease. In Bukit Batok, 14 of 14 in that price range had at least 60 years left.</p>
+    </details>
+    <details class="blk">
+    <summary>4-room flats at $550,000 or less</summary>
+    <p>In the 12 months to Nov 2026, <strong>2,785 of 11,239</strong> 4-room flats in Singapore sold for $550,000 or less. Of those, <strong>1,561</strong> had at least 60 years left on the lease at sale.</p>
+    <div class="tbl"><table class="mini" aria-label="4-room flats at $550,000 or less">
+      <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
+      <tbody>
+      <tr><td class="l"><a href="/hdb-prices/woodlands/#4-room">Woodlands</a></td><td>484 of 889</td><td>384</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/yishun/#4-room">Yishun</a></td><td>420 of 790</td><td>197</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a></td><td>379 of 611</td><td>280</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#4-room">Choa Chu Kang</a></td><td>250 of 510</td><td>229</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bedok/#4-room">Bedok</a></td><td>211 of 556</td><td>4</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#4-room">Bukit Batok</a></td><td>184 of 594</td><td>52</td></tr>
+      </tbody>
+    </table></div>
+    </details>
+    <details class="blk">
+    <summary>5-room flats at $600,000 or less</summary>
+    <p>In the 12 months to Nov 2026, <strong>508 of 6,305</strong> 5-room flats in Singapore sold for $600,000 or less. Of those, <strong>419</strong> had at least 60 years left on the lease at sale.</p>
+    <div class="tbl"><table class="mini" aria-label="5-room flats at $600,000 or less">
+      <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
+      <tbody>
+      <tr><td class="l"><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a></td><td>139 of 471</td><td>122</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/woodlands/#5-room">Woodlands</a></td><td>87 of 566</td><td>60</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#5-room">Choa Chu Kang</a></td><td>73 of 361</td><td>70</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/sembawang/#5-room">Sembawang</a></td><td>71 of 246</td><td>71</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/sengkang/#5-room">Sengkang</a></td><td>35 of 617</td><td>35</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/bukit-panjang/#5-room">Bukit Panjang</a></td><td>25 of 238</td><td>25</td></tr>
+      <tr><td class="l"><a href="/hdb-prices/yishun/#5-room">Yishun</a></td><td>25 of 278</td><td>11</td></tr>
+      </tbody>
+    </table></div>
+    </details>
+    <p>We ranked towns by the number of <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered HDB sales</a> within each budget. The tables show the top six, including ties. Towns need at least 10 qualifying sales to appear.</p>
+    <p><a href="/buy/#resale-listings">Check current listings and compare leases</a> before making an offer.</p>
+  </section>
+  <section id="near-mrt">
+    <h2>How much did HDB flats near MRT stations sell for?</h2>
+    <p>Compare the median resale price and remaining lease for flats within 500 m of an MRT exit in a straight line. The walk can be longer. Flat size, age and storey can also affect the price.</p>
+    <p><a href="#mrt-jurong-west">Jurong West</a> · <a href="#mrt-queenstown">Queenstown</a> · <a href="#mrt-sembawang">Sembawang</a> · <a href="#mrt-woodlands">Woodlands</a></p>
+    <h3 id="mrt-jurong-west">Jurong West · 5-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-jurong-west">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Pioneer</td><td>$633,000</td><td>91</td><td>74 yrs</td></tr>
+        <tr><td class="l">Lakeside</td><td>$669,000</td><td>16</td><td>70 yrs</td></tr>
+        <tr><td class="l">Boon Lay</td><td>$670,000</td><td>51</td><td>73 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/jurong-west/#5-room">See 5-room sales across Jurong West</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-queenstown">Queenstown · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-queenstown">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Buona Vista</td><td>$750,000</td><td>16</td><td>59.5 yrs</td></tr>
+        <tr><td class="l">Holland Village</td><td>$939,000</td><td>23</td><td>70 yrs</td></tr>
+        <tr><td class="l">Commonwealth</td><td>$1,009,334</td><td>38</td><td>81 yrs</td></tr>
+        <tr><td class="l">Queenstown</td><td>$1,044,000</td><td>100</td><td>89 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/queenstown/#4-room">See 4-room sales across Queenstown</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-sembawang">Sembawang · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-sembawang">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Sembawang</td><td>$545,000</td><td>90</td><td>73 yrs</td></tr>
+        <tr><td class="l">Canberra</td><td>$710,000</td><td>79</td><td>91 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/sembawang/#4-room">See 4-room sales across Sembawang</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-woodlands">Woodlands · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" aria-labelledby="mrt-woodlands">
+      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Marsiling</td><td>$545,000</td><td>73</td><td>66 yrs</td></tr>
+        <tr><td class="l">Admiralty</td><td>$560,000</td><td>157</td><td>70 yrs</td></tr>
+        <tr><td class="l">Woodlands</td><td>$587,000</td><td>106</td><td>69 yrs</td></tr>
+        <tr><td class="l">Woodlands South</td><td>$588,000</td><td>66</td><td>73 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/woodlands/#4-room">See 4-room sales across Woodlands</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-method">How we matched flats to stations</h3>
+    <p>We matched <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered HDB sales</a> by town, street and block. We counted a block only when all its address points shared a postcode and had their nearest exit at the same MRT station within 500 m. We show stations with at least 10 sales across three or more blocks for the selected flat type. Lease left is the median number of whole years remaining at registration.</p>
+    <p class="src">Location data accessed 2026-12-23 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+  </section>
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>
   <div class="cta">

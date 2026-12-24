@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection, titleFor } from '../scripts/generate-project-pages.mjs';
+import { applyDesignPilot, projectFaqEntries, refreshExistingPage, takeSection, titleFor, twoBedroomComparison } from '../scripts/generate-project-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'new-launches', 'projects.json'), 'utf8'));
@@ -20,6 +20,111 @@ const REFRESHED_SLUGS = [
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const pageFor = (project) => read(new URL(project.canonicalUrl).pathname.slice(1));
 const stripTags = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('dated developer sales stay separate from asking prices and availability', () => {
+  const rows = [
+    ['vela-bay', 11, '2,868', /592 sq ft homes are quoted \$100 psf apart, their prices differ by \$59,200/],
+    ['hudson-place-residences', 11, '2,614', /646 sq ft Premium and a 689 sq ft Premium \+ Study.*6\.7%/],
+    ['lentor-gardens-residences', 17, '2,387', /936 sq ft Compact \+ Study differ by 64 sq ft/],
+    ['thomson-reserve', 126, '2,845', /1,029 sales at a median of \$2,865 psf/],
+    ['lucerne-grand', 36, '2,431', /393 homes sold at a median of \$2,496 psf.*\$65 psf lower/],
+  ];
+  for (const [slug, units, median, note] of rows) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const html = pageFor(project);
+    const sales = html.split(`aria-labelledby="sales-${slug}">`)[1]?.split('</aside>')[0];
+    const fact = `In November 2026, the median price across ${units} developer sales at ${project.name} was $${median} per sq ft.`;
+    assert.ok(sales?.includes(fact), slug);
+    assert.match(sales, note);
+    assert.ok(sales.includes(DATA.sources['propnex-nov-2026-developer-sales'].url));
+    assert.equal(sales.includes(DATA.sources['propnex-oct-2026-developer-sales'].url), ['lucerne-grand', 'thomson-reserve'].includes(slug));
+    assert.match(sales, /pmiResidentialDeveloperSalesPrice.*Options to Purchase/);
+    assert.doesNotMatch(sales, /data-live|units left|available from/);
+    assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+    assert.doesNotMatch(html, /"@type": "Offer"|"priceCurrency"|Every answer above comes from/);
+    for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
+    if (slug === 'thomson-reserve') {
+      assert.ok(html.includes(`That left ${project.unitCount - 1029 - units} of 1,268 homes outside the sales count at the end of November.`));
+      assert.doesNotMatch(html, /about 125 units remained/);
+    } else {
+      const entry = projectFaqEntries(project).find(([question]) => question.startsWith('What is the price'));
+      assert.ok(entry[1].startsWith(fact));
+      assert.ok(html.includes(`href="#sales-${slug}"`));
+    }
+    for (const status of ['sold-out', 'upcoming']) {
+      assert.ok(!JSON.stringify(projectFaqEntries({ ...project, status })).includes(fact));
+    }
+  }
+  assert.match(read('new-launches/pinery-residences.html'), /For past sales, search for Pinery Residences/);
+});
+
+test('two-bedroom comparisons come from the displayed mix, including sold homes', () => {
+  const { projects } = JSON.parse(read('new-launches/era-snapshot.json'));
+  for (const [slug, size, larger, extra, total] of [
+    ['vela-bay', 592, '678–689', '86–97', 197],
+    ['hudson-place-residences', 646, '689', '43', 183],
+  ]) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const rows = projects[slug].unitTypes;
+    const html = pageFor(project);
+    const comparison = twoBedroomComparison(project, [...rows].reverse());
+    assert.ok(comparison.sizes.includes('extra ' + extra + ' sq ft'));
+    assert.ok(comparison.answer.includes(total + ' two-bedroom homes'));
+    assert.ok(comparison.answer.includes('include homes already sold'));
+    assert.ok(comparison.meta.includes(size + ' sq ft') && comparison.meta.includes(larger + ' sq ft'));
+    assert.ok(comparison.meta.length <= 155);
+    assert.ok(html.includes('name="description" content="' + comparison.meta + '"'));
+    assert.ok(html.includes('href="#two-bedroom-' + slug + '"'));
+    assert.ok(html.includes('id="two-bedroom-' + slug + '" tabindex="-1"'));
+    assert.ok(html.includes('<strong>' + comparison.sizes + '</strong>'));
+    assert.ok(html.includes('<p>' + comparison.answer + '</p>'));
+    const layoutDate = html.match(/Layouts as of ([^.]+)\./)[1];
+    assert.ok(html.includes('Layouts come from ERA’s ' + layoutDate + ' list.'));
+    assert.match(html, /Quick answers · sales status checked/);
+    assert.doesNotMatch(html, /Every answer above comes from/);
+    assert.ok(html.includes(encodeURIComponent(comparison.message)));
+    assert.match(html, /data-cta-location="launch_layout_comparison" data-lead-type="project_enquiry"/);
+    assert.equal(twoBedroomComparison({ ...project, status: 'sold-out' }), null);
+    assert.equal(twoBedroomComparison({ ...project, unitCount: project.unitCount + 1 }), null);
+    assert.equal(twoBedroomComparison(project, []), null);
+    for (const patch of [{ minArea: null }, { minArea: 0 }, { maxArea: 12 }, { units: -1 }, { type: 'UNKNOWN' }]) {
+      const invalid = rows.map(row => row.type === '2 BEDROOM PREMIUM' ? { ...row, ...patch } : row);
+      assert.equal(twoBedroomComparison(project, invalid), null);
+    }
+  }
+});
+
+// Match the public Matterport titles, checked 23 Dec 2026. The order of
+// embeds is different on each page and one tour per project shows no flat.
+test('virtual tour cards and accessible names match their actual Matterport walkthroughs', () => {
+  const expected = {
+    'vela-bay': { CeLmHxF5JES: '5-bedroom with private lift', MCaoaTnkgRG: '3-bedroom Premium', PYbosM4aDMF: '2-bedroom Premium', oGg26wKxdaL: 'Sales gallery' },
+    'river-modern': { DaMGCMZ5n1x: '4-bedroom', KFnqrMLiv2h: 'Scale model', sGrXhuvdtsr: '2-bedroom', zfvTQSCpJxU: '3-bedroom' },
+  };
+  for (const [slug, tours] of Object.entries(expected)) {
+    const project = DATA.projects.find(row => row.slug === slug);
+    const html = pageFor(project);
+    const cards = html.split('<div class="project-tour-card" role="listitem">').slice(1);
+    assert.equal(cards.length, 4);
+    assert.doesNotMatch(html, /every unit type|all 4 show unit types|Show Unit Tour \d/);
+    for (const [id, title] of Object.entries(tours)) {
+      const url = 'https://my.matterport.com/show/?m=' + id;
+      const card = cards.find(block => block.includes('src="' + url + '"'));
+      assert.ok(card?.includes('title="' + project.name + ' — ' + title), id);
+      assert.ok(card.includes('class="project-tour-card-title">' + title + '</div>'), id);
+      assert.ok(card.includes('href="' + url + '"'), id);
+      assert.ok(card.includes('aria-label="Fullscreen tour of ' + project.name + ' — ' + title), id);
+    }
+  }
+});
+
+test('mobile jump links can scroll clear of the fixed enquiry bar and phone inset', () => {
+  const css = read('new-launches/new-launches.css');
+  const bar = css.indexOf('.nl-mobile-cta{display:flex}');
+  assert.ok(bar >= 0);
+  const rule = css.slice(bar, css.indexOf('\n}', bar));
+  assert.match(rule, /html\{scroll-padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+});
 
 test('only Vela Bay and Pinery opt into the design pilot', () => {
   for (const project of DATA.projects) {
@@ -91,8 +196,8 @@ test('Vela Bay links checked evidence and distinguishes the site from its develo
     'https://propertyportal.era.com.sg/new-launches/detail/52114373',
   ]) assert.ok(sources.includes(`href="${url}"`), `missing source ${url}`);
   assert.match(html, /Facts and source links checked 5 Oct 2026/);
-  assert.match(html, /As of 16 Sept 2026, Vela Bay is selling/);
-  assert.match(html, /Developer address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
+  assert.match(html, /Sales at Vela Bay had opened by 16 Sept 2026/);
+  assert.match(html, /Project address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
   assert.match(html, /"streetAddress": "1 & 3 Bayshore Walk"/);
   assert.match(html, /Bayshore Road is the site location used in the launch guide/);
   assert.match(html, /Expected completion \(TOP\): Q4 2031/);
@@ -188,7 +293,7 @@ test('market figures obey freshness fallbacks and each page links three active a
     const project = DATA.projects.find((candidate) => candidate.slug === slug);
     const html = pageFor(project);
     const hasFreshDynamic = [project.priceFrom, project.averagePsf, project.soldPercent].some((field) => field.value != null && field.asOf);
-    if (!hasFreshDynamic && project.status === 'selling') assert.match(html, /Selling now—check availability\./);
+    if (!hasFreshDynamic && project.status === 'selling') assert.match(html, /Sales have opened\. Check current availability\./);
     if (
       !hasFreshDynamic &&
       project.status === 'upcoming' &&
@@ -232,15 +337,20 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.developer, 'Sing Holdings / Sunway Developments');
   assert.equal(project.name, 'One Chuan Grove');
   assert.equal(project.unitCount, 1056);
-  assert.match(project.seoDescription, /plans to launch One Chuan Grove by Q1 2027/);
-  assert.match(project.seoDescription, /No official balance/);
+  assert.match(project.seoDescription, /Sing Holdings targets Q1 2027 for One Chuan Grove/);
+  assert.match(project.seoDescription, /balance units/);
   assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
   const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
   assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
   assert.match(decodeURIComponent(availability), /first official One Chuan Grove unit list and floor plans/);
   assert.match(availability, /href="#projectForm" data-cta-location="launch_unit_form"/);
   assert.ok(html.includes('id="projectForm"'));
-  assert.match(html, /class="project-hero-desc">[^<]*1,056 planned homes[^<]*exact launch date/);
+  const hero = html.split('id="page-hero-title"')[1].split('</section>')[0];
+  assert.match(hero, /class="project-hero-desc">[^<]*by Q1 2027[^<]*1,056 planned homes[^<]*yet to confirm preview dates, booking dates or the first release size/);
+  assert.match(hero, /href="#availability-chuan-grove"/);
+  assert.match(hero, /href="#timeline-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="availability-chuan-grove"/);
+  assert.match(html, /tabindex="-1" id="timeline-chuan-grove"/);
   assert.match(html, /1,056 apartments from 474 to 1,561 sq ft/);
   assert.ok(html.includes('https://singholdings.com/projects/one-chuan-grove/'));
   assert.doesNotMatch(html, /1,055|One One Chuan/);
@@ -249,20 +359,45 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.ok(project.seoTitle.length <= 60);
   assert.ok(project.seoDescription.length <= 155);
   assert.match(html, /<title>One Chuan Grove Balance Units &amp; Launch Date \| PropertySG<\/title>/);
-  // Dated launch timeline, every date sourced from SGX filings in projects.json.
+  // Developer guidance, press estimates and the separate URA plot stay distinct.
+  assert.equal(project.previewDate, null);
+  assert.equal(project.bookingDate, null);
+  assert.match(availability, /EdgeProp reported February 2027 as an estimate/);
+  assert.match(availability, /930 homes.*separate Reserve List site/);
+  for (const id of ['edgeprop-one-chuan-grove-launch', 'ura-chuan-grove-reserve-site', 'sing-holdings-chuan-grove-launch-2027']) {
+    assert.ok(html.includes(DATA.sources[id].url.replaceAll('&', '&amp;')));
+  }
   assert.match(html, /Chuan Grove launch date: what is confirmed, what is not\./);
   assert.match(html, /<time datetime="2025-07-17">17 Jul 2025<\/time>/);
   assert.match(html, /<time datetime="2025-09-10">10 Sept 2025<\/time>/);
-  assert.match(html, /<time datetime="2027-Q1">Q1 2027<\/time>/);
+  assert.match(html, /<span class="project-timeline-tbc">Q1 2027<\/span>/);
   assert.match(html, /class="project-timeline-step is-pending"/);
   assert.doesNotMatch(html, /is-expected"><time datetime="20\d\d-\d\d-\d\d"/, 'an expected step must not carry an exact date');
   assert.match(html, /Chuan Grove balance units and availability/);
   assert.match(html, /No official balance-unit count has been published/);
-  assert.match(html, /plans to launch by Q1 2027/);
-  assert.match(html, /Expected launch by Q1 2027 · no balance units yet/);
-  assert.match(html, /"@type": "FAQPage"/);
+  assert.match(availability, /plans to launch One Chuan Grove by Q1 2027/);
+  assert.match(html, /Expected launch by Q1 2027 · balance count unconfirmed/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, raw]) => JSON.parse(raw)).find(item => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 3);
+  for (const entry of faq.mainEntity) {
+    assert.ok(availability.includes(entry.name));
+    assert.ok(availability.includes(entry.acceptedAnswer.text));
+  }
   assert.match(html, /WhatsApp for launch updates/);
   assert.doesNotMatch(html, /Sing Holdings \/ MCC Singapore|Expected Q3 2026/);
+});
+
+test('project pages distinguish quarters from exact dates and avoid unsupported pre-launch price promises', () => {
+  for (const project of DATA.projects) {
+    const html = pageFor(project);
+    assert.doesNotMatch(html, /datetime="\d{4}-Q[1-4]"/, project.slug);
+    if (project.status !== 'upcoming') continue;
+    assert.doesNotMatch(html, /Prices appear here automatically|no balance units yet/i, project.slug);
+    if (html.includes('Ask Joe for the developer’s unit list and prices')) {
+      assert.ok(html.includes('id="projectForm"'), project.slug);
+    }
+  }
 });
 
 // JOE-482: launched 31 Oct 2026. The developers' launch release lists the
@@ -437,12 +572,54 @@ test('every project page with an enquiry form satisfies the submit-lead contract
   }
 });
 
-test('Dunearn House no longer claims D10 or freehold', () => {
-  const html = read('new-launches/dunearn-house.html');
-  assert.doesNotMatch(html, /\bD10\b/i);
-  assert.doesNotMatch(html, /\bfreehold\b/i);
-  assert.match(html, /D11/);
-  assert.match(html, /99-year leasehold/i);
+test('Dunearn House regeneration preserves Joe’s approved risk and each project’s own district', () => {
+  const project = DATA.projects.find(row => row.slug === 'dunearn-house');
+  const html = pageFor(project);
+  const risk = CONTENT[project.slug].risk;
+  const take = html.match(/<section class="project-take[\s\S]*?<\/section>/)[0];
+  assert.match(take, /data-approval="approved"/);
+  assert.ok(take.includes(risk));
+  assert.doesNotMatch(html.replace(risk, ''), /\bfreehold\b/i);
+  assert.doesNotMatch(html, /without a 99-year leasehold/);
+  assert.doesNotMatch(html.split('<section class="project-related')[0], /\bD10\b/i);
+  assert.match(html, /"addressRegion": "D11"/);
+  assert.match(html, /"value": "99-year leasehold"/);
+  assert.match(html, /amberwood-at-holland\.html" class="project-related-card">.*D10 · CCR.*Amberwood at Holland/);
+  assert.equal(refreshExistingPage(html, project), html);
+});
+
+test('project citations match the visible fact review sources', () => {
+  for (const project of DATA.projects.filter(row => row.factsReview)) {
+    const html = pageFor(project);
+    const sources = html.match(/<div class="project-source-list"[\s\S]*?<\/section>/)[0];
+    const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
+    assert.deepEqual(page.citation, project.factsReview.sources.map(({ sourceId }) => DATA.sources[sourceId].url));
+    for (const url of page.citation) assert.ok(sources.includes(`href="${url}"`), url);
+  }
+});
+
+test('Dunearn House separates launch averages, current prices, TOP and handover', () => {
+  const project = DATA.projects.find(row => row.slug === 'dunearn-house');
+  const html = pageFor(project);
+  const aside = html.split('aria-labelledby="sales-dunearn-house">')[1].split('</aside>')[0];
+  const fact = 'On 26 Jul 2026, Frasers Property reported that 212 of 380 homes at Dunearn House sold over the launch weekend at an average of S$3,140 per sq ft.';
+  assert.ok(aside.includes(fact));
+  assert.ok(aside.includes(DATA.sources[project.launchWeekend.sourceId].url));
+  assert.match(aside, /614 sq ft Premium adds 87 sq ft.*527 sq ft.*657–678 sq ft.*43–64 sq ft/);
+  assert.match(aside, /href="#projectForm" data-lead="interest"/);
+  assert.doesNotMatch(aside, /median|data-live|units left/);
+  assert.match(html, /href="#sales-dunearn-house"/);
+  assert.match(html, /"streetAddress": "760, 762, 766, 768 and 770 Dunearn Road"/);
+  assert.match(html, /99-year lease began on 30 September 2025/);
+  assert.match(html, /vacant possession on 31 Dec 2030.*\(TOP\) in Q4 2030/);
+  assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+  assert.doesNotMatch(html, /30 Dec 2030|"@type": "Offer"|168 (?:units|homes) (?:left|available)/);
+  for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
+  assert.ok(projectFaqEntries(project).find(([q]) => q.startsWith('What is the price'))[1].startsWith(fact));
+  for (const status of ['sold-out', 'upcoming']) {
+    assert.ok(!JSON.stringify(projectFaqEntries({ ...project, status })).includes(fact));
+  }
 });
 
 test('manifest project URLs are discoverable in the sitemap', () => {
@@ -616,6 +793,48 @@ test('every launch page links its district and nearby town resale-price pages', 
   }
 });
 
+test('residential tables exclude shops and withhold layout counts that disagree with the developer', () => {
+  const { projects } = JSON.parse(read('new-launches/era-snapshot.json'));
+  for (const project of DATA.projects.filter(p => p.status === 'selling' && projects[p.slug]?.unitTypes.length)) {
+    const section = pageFor(project).match(/<section class="project-unitmix[\s\S]*?<\/section>/)[0];
+    assert.ok(section.includes('data-home-count="' + project.unitCount + '"'), project.slug);
+    assert.doesNotMatch(section, /data-unit-type="Shop[s]?"/i);
+    assert.doesNotMatch(pageFor(project), /\bthe the\b/i);
+    assert.match(section, /Current prices and remaining units are unconfirmed here/);
+    assert.match(section, /data-cta-location="launch_unit_mix" data-lead-type="project_enquiry"/);
+    assert.match(section, /eservice\.ura\.gov\.sg\/property-market-information\/pmiResidentialDeveloperSalesPrice/);
+    const counts = [...section.matchAll(/<tr data-unit-type="[^"]+"><th[^>]*>[^<]+<\/th><td>[^<]+<\/td><td>([\d,]+)<\/td>/g)]
+      .map(m => Number(m[1].replaceAll(',', '')));
+    const homes = projects[project.slug].unitTypes.filter(r => !/^shops?$/i.test(r.type));
+    if (homes.every(r => r.units > 0) && homes.reduce((sum, r) => sum + r.units, 0) === project.unitCount) {
+      assert.deepEqual(counts, homes.map(r => r.units), project.slug);
+      assert.match(section, /Total homes/);
+    } else {
+      assert.equal(counts.length, 0);
+      assert.doesNotMatch(section, /Total homes/);
+      assert.match(section, /layout counts in this snapshot differ/);
+    }
+  }
+});
+
+test('project totals and both catalogues separate residential and commercial units', () => {
+  for (const [slug, homes, note] of [
+    ['narra-residences', 540, /four shops separately/],
+    ['lentor-gardens-residences', 499, /three commercial units separately/],
+    ['w-residences-marina-view', 683, /IOI Properties/],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    assert.equal(project.unitCount, homes);
+    assert.match(pageFor(project), note);
+    for (const file of ['zh/new-launches/index.html', 'insights/new-condo-launches-2026-2027-calendar.html']) {
+      const row = read(file).split('href="/new-launches/' + slug + '.html">').find(s => s.startsWith(project.name.split(' - ')[0]));
+      assert.ok(row && row.split('</tr>')[0].includes('<td>' + homes + '</td>'), file + ' ' + slug);
+    }
+    const card = read('new-launches/index.html').split('data-catalog-item').find(s => s.includes('href="/new-launches/' + slug + '.html"'));
+    assert.ok(card?.includes('<dt>Units</dt><dd>' + homes + '</dd>'), slug);
+  }
+});
+
 test('live-price FAQs describe the table and its fallback without claiming no prices are published', () => {
   for (const slug of ['pinery-residences', 'vela-bay']) {
     const project = DATA.projects.find((candidate) => candidate.slug === slug);
@@ -624,8 +843,8 @@ test('live-price FAQs describe the table and its fallback without claiming no pr
     const availability = faqs.find(([question]) => question.startsWith('Is '))[1];
     assert.match(price, /unit-mix table/);
     assert.match(price, /only unit types with confirmed availability/);
-    assert.match(price, /If a price or availability cannot be confirmed/);
-    assert.match(availability, /Dated live availability loads/);
+    assert.match(price, /Ask for a dated quote/);
+    assert.match(availability, /A missing availability figure means the count is unconfirmed/);
     assert.doesNotMatch(price, /No verified price is published/);
     const html = pageFor(project);
     assert.match(html, /<small>available units from<\/small>/);

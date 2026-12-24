@@ -25,6 +25,7 @@ import {
 const INSPECT_ENDPOINT =
   'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
 const SITEMAP_URL = new URL('../sitemap.xml', import.meta.url);
+const PUBLIC_SITEMAP = 'https://joetay.com/sitemap.xml';
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 500;
@@ -105,6 +106,63 @@ function inspectionErrorFor(status) {
   }
   if (status === 429) return 'quota exceeded (HTTP 429)';
   return `HTTP ${status}`;
+}
+
+// The per-page inspection can omit the referring sitemap. Ask Google about
+// the exact published file separately, without submitting or modifying it.
+export async function readSitemapStatus({ accessToken, siteUrl, fetchImpl = globalThis.fetch }) {
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(PUBLIC_SITEMAP)}`;
+  const unavailable = reason => ({ path: PUBLIC_SITEMAP, status: 'unavailable', reason });
+  let data;
+  try {
+    const response = await fetchImpl(endpoint, {
+      method: 'GET',
+      headers: { authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    if (response.status === 404) return { path: PUBLIC_SITEMAP, status: 'not-found' };
+    if (!response.ok) return unavailable(inspectionErrorFor(response.status));
+    data = await response.json();
+  } catch {
+    return unavailable('request failed or returned unreadable data');
+  }
+  if (data?.path !== PUBLIC_SITEMAP) return unavailable('unexpected sitemap response');
+  // Google's int64 counts can be strings. Omitted values are unknown, not zero.
+  const count = value => (typeof value === 'string' || typeof value === 'number') &&
+    /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
+  const web = Array.isArray(data.contents) ? data.contents.find(row => row?.type === 'web') : null;
+  return {
+    path: PUBLIC_SITEMAP,
+    status: 'reported',
+    lastDownloaded: date(data.lastDownloaded),
+    lastSubmitted: date(data.lastSubmitted),
+    isPending: typeof data.isPending === 'boolean' ? data.isPending : null,
+    webUrls: count(web?.submitted),
+    warnings: count(data.warnings),
+    errors: count(data.errors),
+  };
+}
+
+function sitemapNote(sitemap) {
+  if (!sitemap) return [];
+  const label = `**[Sitemap](${sitemap.path})**`;
+  if (sitemap.status === 'not-found') {
+    return [`${label} Google returned no record for this file on the selected property. Check the Sitemaps report.`, ''];
+  }
+  if (sitemap.status !== 'reported') {
+    return [`${label} Download status unavailable (${sitemap.reason}). The URL inspections below are independent.`, ''];
+  }
+  const pending = sitemap.isPending == null ? '—' : sitemap.isPending ? 'Yes' : 'No';
+  return [
+    `${label} A download confirms that Google fetched the file. URL Inspection provides the indexing counts below. Missing values appear as —.`,
+    '',
+    '| Last download (UTC) | Last submission (UTC) | Pending | Web URLs | Warnings | Errors |',
+    '| --- | --- | --- | ---: | ---: | ---: |',
+    `| ${cell(sitemap.lastDownloaded)} | ${cell(sitemap.lastSubmitted)} | ${pending} | ${cell(sitemap.webUrls)} | ${cell(sitemap.warnings)} | ${cell(sitemap.errors)} |`,
+    '',
+  ];
 }
 
 export async function inspectUrl({
@@ -233,6 +291,7 @@ export function renderIndexStatusMarkdown(summary) {
     '',
     `Checked ${summary.totalUrls} sitemap URLs on ${summary.generatedAt.slice(0, 10)}. "Discovered" means Google knows the URL but has never fetched it.`,
     '',
+    ...sitemapNote(summary.sitemap),
     '| Indexed | Crawled, not indexed | Discovered, never crawled | Unknown to Google | Other | Errors |',
     '| ---: | ---: | ---: | ---: | ---: | ---: |',
     `| ${buckets.indexed} | ${buckets.crawled} | ${buckets.discovered} | ${buckets.unknown} | ${buckets.other} | ${buckets.error} |`,
@@ -356,6 +415,7 @@ export async function main({
   }
 
   const summary = summarizeInspections(results, now.toISOString());
+  summary.sitemap = await readSitemapStatus({ accessToken, siteUrl, fetchImpl });
   await rm(outputDirectory, { recursive: true, force: true });
   await mkdir(outputDirectory, { recursive: true });
   const markdownPath = path.join(outputDirectory, 'index-status.md');

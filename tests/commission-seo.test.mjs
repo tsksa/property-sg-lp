@@ -50,9 +50,9 @@ test('commission FAQ schema mirrors the new HDB, condo, buyer-agent and payment 
     ],
   );
   assert.match(faq.mainEntity[0].acceptedAnswer.text, /no fixed HDB seller agent fee/i);
-  assert.match(faq.mainEntity[1].acceptedAnswer.text, /no official fixed condo seller commission/i);
+  assert.match(faq.mainEntity[1].acceptedAnswer.text, /no official condo seller rate is fixed/i);
   assert.match(faq.mainEntity[2].acceptedAnswer.text, /cannot also represent or collect commission from the seller/i);
-  assert.match(faq.mainEntity[2].acceptedAnswer.text, /Luxury or off-market searches do not have a separate CEA-prescribed fee structure/i);
+  assert.match(faq.mainEntity[2].acceptedAnswer.text, /CEA does not prescribe a separate fee structure/i);
   assert.match(faq.mainEntity[3].acceptedAnswer.text, /paid after the property transaction is completed/i);
   assert.ok(html.includes(faq.mainEntity[4].acceptedAnswer.text), '99.co FAQ answer must be visible');
   assert.match(faq.mainEntity[4].acceptedAnswer.text, /no universal 99\.co agent commission rate/);
@@ -74,7 +74,7 @@ test('homepage commission claims match CEA guidance and the article', () => {
 test('commission article connects Joe to independently verifiable profiles', () => {
   const html = read('insights/property-agent-commission-singapore.html');
   for (const url of [
-    'https://propertyportal.era.com.sg/agent/R009618D-joe-tay',
+    'https://www.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]) {
@@ -86,7 +86,7 @@ test('commission article connects Joe to independently verifiable profiles', () 
     .find((schema) => schema['@type'] === 'Article');
   assert.ok(articleSchema, 'missing Article structured data');
   assert.deepEqual(articleSchema.author.sameAs, [
-    'https://propertyportal.era.com.sg/agent/R009618D-joe-tay',
+    'https://www.era.com.sg/agent/R009618D-joe-tay',
     'https://www.propertyguru.com.sg/agent/joe-tay-80979',
     'https://www.srx.com.sg/joetay',
   ]);

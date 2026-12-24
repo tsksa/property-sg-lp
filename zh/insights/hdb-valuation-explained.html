@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-10-05">
+<meta property="article:modified_time" content="2026-12-23">
 <meta property="article:section" content="Valuation">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -65,10 +65,11 @@
  "description": "组屋估价详解：建屋局估价申请、贷款和公积金使用限制，以及溢价现金（COV）；用计算示例和近期转售数据规划挂牌价，或 WhatsApp 索取免费估价。",
  "image": "https://joetay.com/joetay-social-preview.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-10-05",
+ "dateModified": "2026-12-23",
  "inLanguage": "zh-Hans",
  "author": {
   "@type": "Person",
+  "@id": "https://joetay.com/about-joe/#joe-tay",
   "name": "Joe Tay",
   "alternateName": "郑顺吉",
   "url": "https://joetay.com/about-joe/",
@@ -77,6 +78,7 @@
  },
  "publisher": {
   "@type": "RealEstateAgent",
+  "@id": "https://joetay.com/#agent",
   "name": "PropertySG",
   "url": "https://joetay.com/",
   "alternateName": "Joe Tay"
@@ -120,7 +122,7 @@
    "name": "建屋局估价什么时候进行？",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "买家在获授 OTP 后提交估价申请。使用公积金或房屋贷款的买家，须在 OTP 日期后的下一个工作日提交，除非贷款金融机构另有指示。建屋局会决定是否需要进行估价。"
+    "text": "买家在获授 OTP 后提交估价申请。使用公积金或房屋贷款的买家，最迟须在 OTP 日期后的下一个工作日提交，除非贷款金融机构另有指示。建屋局会决定是否需要进行估价。"
    }
   },
   {
@@ -129,6 +131,14 @@
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "买家支付 120 新元（含消费税）的估价申请手续费，费用不可退还。结果只适用于该份 OTP，并从结果在 HDB Flat Portal 可供查看之日起有效三个月；须在此期间提交转售申请。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "在哪里查看组屋估价结果，要等多久？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "建屋局通常会在收到申请后的 10 个工作日内公布结果，并通过电邮通知买家。买家可登录 HDB Flat Portal，在 My Flat Dashboard 查看结果。须等结果公布后才能行使购买选择权。"
    }
   },
   {
@@ -234,7 +244,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot" aria-hidden="true">·</span>
     <time datetime="2026-04-21">2026 年 4 月 21 日发布</time>
     <span class="dot" aria-hidden="true">·</span>
-    <time datetime="2026-10-05">2026 年 10 月 5 日更新</time>
+    <time datetime="2026-12-23">2026 年 12 月 23 日更新</time>
   </div>
   <h1 id="article-title">组屋估价详解：新加坡中介究竟如何为你的组屋定价</h1>
   <p class="article-lede">估价、挂牌价和议定成交价各有不同用途。卖家可用近期组屋转售记录规划挂牌价，再了解买家的估价申请如何影响融资和溢价现金。中介提供的参考价格区间，并非建屋局的官方估价，也不是成交价承诺。</p>
@@ -249,6 +259,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <ol>
     <li><a href="#three-numbers">估价、挂牌价和成交价有什么区别？</a></li>
     <li><a href="#when-valuation-happens">建屋局估价在 OTP 之前还是之后？</a></li>
+    <li><a href="#hdb-valuation-result">如何查看组屋估价结果？</a></li>
     <li><a href="#how-indicative-valuation-is-built">中介如何在挂牌前估算组屋价值？</a></li>
     <li><a href="#check-the-data-yourself">接受报价之前，自己先查成交数据</a></li>
     <li><a href="#worked-example">计算示例：成交价、估价与溢价现金</a></li>
@@ -259,9 +270,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <li><a href="#sources">资料来源与审阅日期</a></li>
   </ol>
 </nav>
-<p>每个卖家问的第一个问题都一样：<em>“我的组屋值多少钱？”</em></p>
-<p>这是对的问题，但答案是分层的。在一宗新加坡组屋交易里，“值多少”至少有三种不同的含义，把它们混为一谈，正是卖家要么定价过低白白让利、要么定价过高眼看着房子无人问津的原因。</p>
-<p>下面逐一拆解。</p>
+<div class="callout">
+<strong>组屋估价申请要多少钱？</strong>
+<p>除非贷款金融机构另有指示，使用公积金或房屋贷款的买家最迟须在购买选择权（OTP）日期后的下一个工作日提交估价申请。买家须支付 120 新元（含消费税），卖家无需缴付这笔费用。若完全以现金购房，无需提交申请。</p>
+<p>准备卖房？先看<a href="/neighbour-prices/#block-example">宏茂桥同一座组屋的六宗成交记录（英文）</a>。两套面积相同、楼层区间也相同的四房式组屋，成交价相差 4 万新元。</p>
+</div>
 <h2 id="three-numbers">估价、挂牌价和成交价有什么区别？</h2>
 <h3>1. 估价（Valuation）</h3>
 <p>买家获授购买选择权（OTP）后，通过估价申请（Request for Value）请建屋局确定组屋的价值。<strong>建屋局会决定是否需要进行估价。</strong>如有需要，才委任估价师安排上门查看；并非每宗申请都会有估价师到访。详见<a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">建屋局估价申请条款（英文）</a>。</p>
@@ -328,7 +341,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </a>
 </div>
 <h3>建屋局的估价申请（Request for Value）如何运作</h3>
-<p>使用公积金或房屋贷款的买家，须在 OTP 日期后的下一个工作日提交<a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">估价申请（英文）</a>，除非贷款金融机构另有指示。买家支付不可退还的<strong>120 新元（含消费税）</strong>手续费。结果只适用于该份 OTP，并从结果在 HDB Flat Portal 可供查看之日起<strong>有效三个月</strong>；须在此期间提交转售申请。完整条件请参阅<a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">建屋局转售条款（英文）</a>。</p>
+<p>使用公积金或房屋贷款的买家，最迟须在 OTP 日期后的下一个工作日提交<a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">估价申请（英文）</a>，除非贷款金融机构另有指示。买家支付不可退还的<strong>120 新元（含消费税）</strong>手续费。结果只适用于该份 OTP，并从结果在 HDB Flat Portal 可供查看之日起<strong>有效三个月</strong>；须在此期间提交转售申请。完整条件请参阅<a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">建屋局转售条款（英文）</a>。</p>
+<h2 id="hdb-valuation-result">如何查看组屋估价结果？</h2>
+<p>登录 HDB Flat Portal，在 My Flat Dashboard 查看估价申请（Request for Value）的结果。<a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">建屋局的申请指南（英文）</a>说明，结果通常在提交申请后的 10 个工作日内公布，届时买家会收到电邮通知。</p>
+<p>建屋局会决定是否需要安排估价。根据<a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">转售条款第 4.12 条（英文）</a>，若有估价报告，相关权利归建屋局所有。买家应按系统显示的结果<a href="#worked-example">计算需要补多少现金</a>。</p>
+<p>须等结果公布后才能行使 OTP。21 天的选择期从 OTP 日期起算，包括周末和公共假日。估价结果的三个月有效期则从可查看结果当天算起。买卖双方都须在有效期内提交各自的转售申请和所需文件。</p>
 <h2 id="how-indicative-valuation-is-built">中介如何在挂牌前估算组屋价值？</h2>
 <p>先看已登记的组屋转售记录。自动估值可作为辅助核对；私人房产交易数据则服务不同的市场。</p>
 <h3>1. 建屋局转售交易数据</h3>
@@ -346,7 +363,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="check-the-data-yourself">接受报价之前，自己先查成交数据</h2>
 <p>查看中介建议区间背后的已登记成交。这些工具提供交易记录及较广泛的市场背景：</p>
 <ul>
-  <li><a href="/neighbour-prices/">您本座的成交价（英文）</a> —— 您本座及本街每一宗登记的转售，含房型、楼层区间、面积和价格。参考估价就应该建立在这些证据之上。</li>
+  <li><a href="/neighbour-prices/">您本座的成交价（英文）</a> —— 您本座及本街近期登记的转售，含房型、楼层区间、面积和价格。参考估价就应该建立在这些证据之上。</li>
   <li><a href="/hdb-prices/">各市镇组屋转售价格（英文）</a> —— 全部 26 个市镇的 12 个月中位价、每平方英尺中位价和成交量，让您在设定挂牌价之前看清自己的社区是否在走动。</li>
   <li><a href="/condo-prices/">各邮区公寓转售价格（英文）</a> —— 基于 URA 产权登记的同样处理，如果您卖组屋是为了买私宅。用<a href="/calculator/">负担能力计算器</a>规划下一步。</li>
 </ul>
@@ -398,9 +415,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
 <h2 id="faq">常见问题</h2>
 <h3>建屋局估价什么时候进行？</h3>
-<p>买家在获授 OTP 后提交估价申请。使用公积金或房屋贷款的买家，须在 OTP 日期后的下一个工作日提交，除非贷款金融机构另有指示。建屋局会决定是否需要进行估价。</p>
+<p>买家在获授 OTP 后提交估价申请。使用公积金或房屋贷款的买家，最迟须在 OTP 日期后的下一个工作日提交，除非贷款金融机构另有指示。建屋局会决定是否需要进行估价。</p>
 <h3>建屋局估价要多少钱，由谁支付？</h3>
 <p>买家支付 120 新元（含消费税）的估价申请手续费，费用不可退还。结果只适用于该份 OTP，并从结果在 HDB Flat Portal 可供查看之日起有效三个月；须在此期间提交转售申请。</p>
+<h3>在哪里查看组屋估价结果，要等多久？</h3>
+<p>建屋局通常会在收到申请后的 10 个工作日内公布结果，并通过电邮通知买家。买家可登录 HDB Flat Portal，在 My Flat Dashboard 查看结果。须等结果公布后才能行使购买选择权。</p>
 <h3>卖家能在挂牌前拿到官方的建屋局估价吗？</h3>
 <p>建屋局的转售估价申请程序要求买家已获授 OTP，因此卖家不能通过该程序在挂牌前取得官方估价。挂牌前可根据相似组屋的转售记录，与中介讨论参考价格区间。</p>
 <h3>什么是溢价现金（COV）？</h3>
@@ -408,7 +427,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>为什么我的组屋估价低于附近的近期成交？</h3>
 <p>附近成交的面积、剩余屋契年限、楼层、屋况和地点可能与您的单位不同。挂牌价也不等于已登记成交价。应比较相似的已完成交易，而不是假定附近最高价同样适用于您的组屋。</p>
 <h2 id="sources">资料来源与审阅日期</h2>
-<p>2026 年 10 月 5 日审阅，并与英文版的融资说明和计算示例同步。以上示例仅供说明；在承诺购房前，请确认适用规则及个人资格。</p>
+<p>2026 年 12 月 23 日核对了建屋局的估价申请步骤、费用和等候时间。文中的计算示例仅供参考。买房前，请向建屋局和贷款机构确认个人资格。</p>
 <ul>
   <li><a href="https://www.hdb.gov.sg/e-resale/valuation-request" rel="noopener">建屋局估价申请条款（英文）</a> —— 提交要求、费用，以及是否需要估价的决定。</li>
   <li><a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">建屋局转售条款第 4 节（英文）</a> —— 结果与 OTP 的关系及有效期。</li>

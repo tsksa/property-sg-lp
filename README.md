@@ -135,6 +135,29 @@ Monday at **10:15 Asia/Singapore** and can also be started manually. It reads
 finalized Google web-search data for two adjacent 28-day windows, ending three
 days before the run date.
 
+**Priority Singapore searches** tracks ten non-branded searches selected from
+21 November to 18 December 2026 for buyer and seller enquiries. It uses Google's
+query-only export across the whole property. A query counts when it has at
+least 10 impressions and an unrounded average position from 1 to 10. Read
+clicks alongside position, especially below 50 impressions. A missing row
+does not establish that a query lost its ranking.
+
+**Google AI Overviews and AI Mode** uses Search Console's
+[`generativeAi` scope](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms)
+for Singapore web search. These results already contribute to overall web
+totals. The report fetches property totals separately from page rows, which
+can overlap. Google supplies no AI queries or positions. An unavailable AI
+export and an export with no rows are shown separately. Neither measures
+citations in ChatGPT or other assistants.
+
+The index status report also reads Google's
+[sitemap record](https://developers.google.com/webmaster-tools/v1/sitemaps/get)
+for `https://joetay.com/sitemap.xml`. Compare the last download time with the
+release time to check whether Google has fetched the file since publication.
+Use the separate URL inspections to check indexing. The report still shows
+those inspections if the sitemap record is unavailable. It never submits a
+sitemap or requests a crawl.
+
 The report ranks up to ten non-branded Singapore query/page opportunities:
 
 1. clicks down at least 20% from a prior baseline of 5 clicks and 50 impressions;
@@ -220,6 +243,14 @@ helper events. The helper does not read contact fields or persist full URLs or
 click IDs; campaign labels must never contain personal information. This focused
 change does not redesign the site's pre-choice consent
 policy or retrofit campaign persistence into every other lead form.
+
+In private enquiry references, the source code after the date is a hint about
+how a consenting visitor arrived. `AI` covers recognised assistant referrers and
+the ChatGPT source tag. `SE` includes ordinary search referrals where we cannot
+distinguish an AI answer from other results. Missing referrers and declined
+consent can leave the source unknown. Count contact clicks separately from
+form submissions and check the private enquiry record before counting a
+qualified lead. A source code cannot verify a citation or a search ranking.
 
 ### Run and interpret it
 

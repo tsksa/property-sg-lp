@@ -28,8 +28,35 @@
 <meta name="twitter:image:alt" content="Renting out your home: 6 months minimum rental period for an HDB flat; 0.4% lease duty on total rent, leases up to 4 years.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-11-15">
-<meta property="article:modified_time" content="2026-12-23">
+<meta property="article:modified_time" content="2026-12-24">
 <meta property="article:section" content="Renting out">
+<script data-jt-answer-link>
+(function () {
+  const fragment = window.location.hash;
+  if (!fragment || !document.fonts || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      if (window.location.hash !== fragment) return;
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      if (!heading) return;
+      const top = heading.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,8 +65,16 @@
   "description": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
   "image": "https://joetay.com/img/insights/renting-out-hdb-condo-singapore.jpg",
   "datePublished": "2026-11-15",
-  "dateModified": "2026-12-23",
+  "dateModified": "2026-12-24",
   "inLanguage": "en-SG",
+  "citation": [
+    "https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility",
+    "https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/application-process",
+    "https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/",
+    "https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota",
+    "https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility",
+    "https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property"
+  ],
   "author": {
     "@type": "Person",
     "@id": "https://joetay.com/about-joe/#joe-tay",
@@ -141,7 +176,7 @@
       "name": "What is the non-citizen quota for HDB rentals?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It is 8% at the neighbourhood level and 11% at the block level, and it applies when any tenant of a whole flat is a non-Malaysian non-citizen. Once the quota is reached, only Singaporeans and Malaysians can rent a whole flat there. It does not apply to the rental of bedrooms."
+        "text": "For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian."
       }
     },
     {
@@ -224,7 +259,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-23">Updated Dec 23, 2026</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-24">Updated Dec 24, 2026</time></div>
 <h1 id="article-title">Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</h1><p class="article-lede">HDB flats and private homes are let under different rules. HDB decides who may rent out a flat and to whom; URA sets the minimum stay and occupancy cap for private homes.</p>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/renting-out-hdb-condo-singapore-640.webp 640w, /img/insights/renting-out-hdb-condo-singapore.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/renting-out-hdb-condo-singapore.jpg" srcset="/img/insights/renting-out-hdb-condo-singapore-640.jpg 640w, /img/insights/renting-out-hdb-condo-singapore.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="Renting out your home: 6 months minimum rental period for an HDB flat; 0.4% lease duty on total rent, leases up to 4 years." fetchpriority="high" decoding="async"></picture></figure>
@@ -232,7 +267,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">
   <p class="article-toc-title" id="article-toc-title">On this page</p>
   <ol>
-    <li><a href="#renting-out-a-whole-hdb-flat">Renting out a whole HDB flat</a></li>
+    <li><a href="#renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</a></li>
+    <li><a href="#hdb-rental-application">How to apply for HDB rental approval</a></li>
+    <li><a href="#hdb-rental-quota">How do I check the HDB rental quota for my block?</a></li>
     <li><a href="#renting-out-hdb-rooms">Renting out rooms in your HDB flat</a></li>
     <li><a href="#renting-out-an-ec">Renting out an executive condominium (EC)</a></li>
     <li><a href="#renting-out-a-private-condo-or-house">Renting out a private condo or house</a></li>
@@ -244,17 +281,18 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </ol>
 </nav>
 
-<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat you must be a Singapore Citizen, have met the Minimum Occupation Period and have HDB’s approval; each tenant must stay at least <strong>6 months</strong>. A private home needs no approval, but every occupant must stay at least <strong>3 consecutive months</strong>. Either way the lease is stamped and the net rent is taxable.</p></div>
+<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat, you must be a Singapore Citizen owner, meet the Minimum Occupation Period and get HDB’s approval. Prime and Plus flats cannot be rented out in full. Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the month the owner applies to HDB.</p>
+<p>The minimum stay is <strong>6 months</strong> per HDB tenant and <strong>3 consecutive months</strong> per occupant in a private home. In both cases, the lease is stamped and net rent is taxable.</p></div>
 
-<h2 id="renting-out-a-whole-hdb-flat">Renting out a whole HDB flat</h2>
-<h3>Who may rent out</h3>
+<h2 id="renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</h2>
+<h3>Who can rent out a flat?</h3>
 <p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
 <h3>When do you need HDB rental approval?</h3>
 <p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
-<h3 id="hdb-rental-application">How to apply for HDB rental approval</h3>
+<h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
   <li><strong>Check that you are eligible.</strong> MyHDB Page can print a confirmation that you may rent out the whole flat.</li>
-  <li><strong>Check the quota</strong> for your block if any tenant is a non-Malaysian non-citizen.</li>
+  <li><strong>Check the tenants’ eligibility</strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
   <li><strong>Apply online</strong> on MyHDB Page or the MyHDB app with your tenants’ details. The administrative fee is $18 for each application.</li>
   <li><strong>Wait for approval</strong> before the tenants move in.</li>
   <li><strong>Tell HDB about changes within 7 days,</strong> such as a tenant moving out. A new tenant needs HDB’s approval before moving in.</li>
@@ -263,8 +301,6 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>Who may be your tenant</h3>
 <p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
-<h3>Non-citizen quota</h3>
-<p>If any tenant is a non-Malaysian non-citizen, the non-citizen quota applies: 8% at the neighbourhood level and 11% at the block level. Once it is reached, only Singaporeans and Malaysians can rent a whole flat there. The quota does not apply to a family with at least one Singaporean, if any unrelated tenants are Singaporean or Malaysian. HDB has an e-service to check the quota for your block before you advertise.</p>
 <h3>How many tenants</h3>
 <table aria-label="Maximum number of tenants in an HDB flat">
   <tr><th>Flat type</th><th>Maximum number of tenants</th></tr>
@@ -275,6 +311,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>HDB says the maximum does not apply if all the tenants renting a whole flat are from the same family unit.</p>
 <h3>Your responsibilities as owner</h3>
 <p>HDB holds the owner responsible for what happens in the flat. You must make sure only the authorised tenants live there, that they are legally residing in Singapore, that they use it only as a home and that they do not sublet it. If you live overseas during the rental, you must appoint an attorney to manage the flat, and that attorney cannot be one of the tenants.</p>
+
+<h2 id="hdb-rental-quota">How do I check the HDB rental quota for my block?</h2>
+<p>Open <a href="https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/" rel="noopener">HDB’s non-citizen quota checker for flat rentals</a>. Choose Flat Owner or Tenant, enter the postal code or the block number and street, then select the option that describes everyone who will rent the flat.</p>
+<p><strong>Check in the month the owner applies to HDB.</strong> HDB updates the figures on the first day of each month. If you check in December and the owner submits the application in January, check again in January. The owner still needs HDB’s approval before anyone moves in.</p>
+<h3>Does the quota apply to my tenants?</h3>
+<p>HDB limits the share of flats rented to non-Malaysian non-citizens, including Singapore permanent residents. The limits are 8% at the neighbourhood level and 11% at the block level.</p>
+<ul>
+  <li><strong>Renting a bedroom?</strong> The quota does not apply. The <a href="#renting-out-hdb-rooms">bedroom rental rules</a> still apply.</li>
+  <li><strong>Only Singaporean or Malaysian tenants?</strong> The quota does not apply.</li>
+  <li><strong>Renting to a family?</strong> The family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.</li>
+  <li><strong>Sharing with a friend?</strong> Two unrelated friends, one Singaporean and one non-Malaysian permanent resident, still need to check the quota. If either limit has been reached, they cannot rent the whole flat together.</li>
+</ul>
+<p>Looking for an ethnic quota? HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota" rel="noopener">Ethnic Integration Policy and permanent resident quota check</a> is for resale purchases. For a tenancy, use the rental checker above.</p>
 
 <h2 id="renting-out-hdb-rooms">Renting out rooms in your HDB flat</h2>
 <p>You can rent out spare bedrooms in a 3-room or bigger flat, but you must keep living there. HDB does not allow an owner to lock one room and rent out the rest without staying in the flat.</p>
@@ -328,6 +377,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
 <h2 id="official-sources-and-review-date">Official sources and review date</h2>
 <p>Reviewed 15 Nov 2026 against HDB’s <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" rel="noopener">stamp duty rates</a> and IRAS’s <a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
+<p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>
 <aside class="callout" aria-labelledby="related-guides-title"><strong id="related-guides-title">More for sellers and landlords</strong><ul style="margin-bottom:0">
     <li><a href="/sell/guide/">The seller’s guide: every selling guide in order</a></li>
     <li><a href="/faq/">Selling and renting out: common questions</a></li>
@@ -358,7 +408,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <li><a href="hdb-valuation-explained.html">HDB Property Valuation Fee and COV Calculator</a></li>
     <li><a href="how-long-to-sell-hdb-singapore-2026.html">How Long to Sell an HDB Flat in Singapore?</a></li>
     <li><a href="property-agent-commission-singapore.html">Property Agent Commission Singapore: 2026 Guide</a></li>
-    <li><a href="selling-hdb-after-mop-singapore.html">Selling HDB After MOP: 5-Step Timeline (2026)</a></li>
+    <li><a href="selling-hdb-after-mop-singapore.html">Selling HDB After MOP: Proceeds Calculator</a></li>
   </ul></aside>
 <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <h3>Can I rent out my whole HDB flat?</h3>
@@ -374,7 +424,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>How many tenants can I have?</h3>
 <p>In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.</p>
 <h3>What is the non-citizen quota for HDB rentals?</h3>
-<p>It is 8% at the neighbourhood level and 11% at the block level, and it applies when any tenant of a whole flat is a non-Malaysian non-citizen. Once the quota is reached, only Singaporeans and Malaysians can rent a whole flat there. It does not apply to the rental of bedrooms.</p>
+<p>For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.</p>
 <h3>Is rental income taxable in Singapore?</h3>
 <p>Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.</p>
 <div class="callout"><strong>Important</strong><p>This guide is general education, not legal, tax or financial advice. IRAS, HDB, URA and CPF Board apply the prevailing rules to the facts of your own case; check the official page or ask a conveyancing lawyer before you commit.</p></div>

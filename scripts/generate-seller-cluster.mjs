@@ -25,7 +25,7 @@ import { siteFooterHtml } from './lib/site-footer.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
-import { injectToc } from './lib/article-toc.mjs';
+import { ANSWER_LINK_SCRIPT, injectToc } from './lib/article-toc.mjs';
 import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 
@@ -48,6 +48,8 @@ export const SOURCES = {
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbRentApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/application-process',
+  hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
+  hdbResaleQuota: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota',
   hdbRoomEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility',
   hdbRoomRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/regulations',
   hdbEcConditions: 'https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec',
@@ -161,7 +163,7 @@ export const ARTICLES = [
 <p>A buyer who needs a loan can borrow only against the lower of the price and the bank’s valuation. A price well above what the banks will support narrows your buyers to those with spare cash.</p>
 
 <h2>Step 3: decide how you will sell</h2>
-<p>You may sell on your own or appoint an agent. CEA publishes <a href="${SOURCES.ceaPrivate}" rel="noopener">checklists and standard contract templates</a> for owners who transact on their own, and says to consider an agent if you are unfamiliar with the process. Commission is not fixed in Singapore; it is agreed between you and the agent. <a href="/insights/property-agent-commission-singapore.html">Property agent commission</a> explains what to compare.</p>
+<p>You may sell on your own or appoint an agent. CEA publishes <a href="${SOURCES.ceaPrivate}" rel="noopener">checklists and standard contract templates</a> for owners who transact on their own, and says to consider an agent if you are unfamiliar with the process. Commission is not fixed in Singapore; it is agreed between you and the agent. <a href="/insights/property-agent-commission-singapore.html">Property agent commission</a> explains what to compare, and <a href="/sell/">how Joe sells a condo</a> sets out what he handles.</p>
 
 <h2>Step 4: grant the Option to Purchase</h2>
 <p>When you accept an offer, you grant the buyer an Option to Purchase (OTP) in return for an option fee. The buyer then has the option period to exercise it by signing and paying the balance of the deposit.</p>
@@ -198,25 +200,28 @@ export const ARTICLES = [
   },
   {
     slug: 'renting-out-hdb-condo-singapore',
+    stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-23',
+    modified: '2026-12-24',
+    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
     category: 'Renting out',
     readTime: '8 min read',
     lede: 'HDB flats and private homes are let under different rules. HDB decides who may rent out a flat and to whom; URA sets the minimum stay and occupancy cap for private homes.',
     body: `
-<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat you must be a Singapore Citizen, have met the Minimum Occupation Period and have HDB’s approval; each tenant must stay at least <strong>6 months</strong>. A private home needs no approval, but every occupant must stay at least <strong>3 consecutive months</strong>. Either way the lease is stamped and the net rent is taxable.</p></div>
+<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat, you must be a Singapore Citizen owner, meet the Minimum Occupation Period and get HDB’s approval. Prime and Plus flats cannot be rented out in full. Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the month the owner applies to HDB.</p>
+<p>The minimum stay is <strong>6 months</strong> per HDB tenant and <strong>3 consecutive months</strong> per occupant in a private home. In both cases, the lease is stamped and net rent is taxable.</p></div>
 
-<h2>Renting out a whole HDB flat</h2>
-<h3>Who may rent out</h3>
+<h2 id="renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</h2>
+<h3>Who can rent out a flat?</h3>
 <p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
 <h3>When do you need HDB rental approval?</h3>
 <p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
-<h3 id="hdb-rental-application">How to apply for HDB rental approval</h3>
+<h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
   <li><strong>Check that you are eligible.</strong> MyHDB Page can print a confirmation that you may rent out the whole flat.</li>
-  <li><strong>Check the quota</strong> for your block if any tenant is a non-Malaysian non-citizen.</li>
+  <li><strong>Check the tenants’ eligibility</strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
   <li><strong>Apply online</strong> on MyHDB Page or the MyHDB app with your tenants’ details. The administrative fee is $18 for each application.</li>
   <li><strong>Wait for approval</strong> before the tenants move in.</li>
   <li><strong>Tell HDB about changes within 7 days,</strong> such as a tenant moving out. A new tenant needs HDB’s approval before moving in.</li>
@@ -225,8 +230,6 @@ export const ARTICLES = [
 <h3>Who may be your tenant</h3>
 <p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
-<h3>Non-citizen quota</h3>
-<p>If any tenant is a non-Malaysian non-citizen, the non-citizen quota applies: 8% at the neighbourhood level and 11% at the block level. Once it is reached, only Singaporeans and Malaysians can rent a whole flat there. The quota does not apply to a family with at least one Singaporean, if any unrelated tenants are Singaporean or Malaysian. HDB has an e-service to check the quota for your block before you advertise.</p>
 <h3>How many tenants</h3>
 <table aria-label="Maximum number of tenants in an HDB flat">
   <tr><th>Flat type</th><th>Maximum number of tenants</th></tr>
@@ -237,6 +240,19 @@ export const ARTICLES = [
 <p>HDB says the maximum does not apply if all the tenants renting a whole flat are from the same family unit.</p>
 <h3>Your responsibilities as owner</h3>
 <p>HDB holds the owner responsible for what happens in the flat. You must make sure only the authorised tenants live there, that they are legally residing in Singapore, that they use it only as a home and that they do not sublet it. If you live overseas during the rental, you must appoint an attorney to manage the flat, and that attorney cannot be one of the tenants.</p>
+
+<h2 id="hdb-rental-quota">How do I check the HDB rental quota for my block?</h2>
+<p>Open <a href="${SOURCES.hdbQuota}" rel="noopener">HDB’s non-citizen quota checker for flat rentals</a>. Choose Flat Owner or Tenant, enter the postal code or the block number and street, then select the option that describes everyone who will rent the flat.</p>
+<p><strong>Check in the month the owner applies to HDB.</strong> HDB updates the figures on the first day of each month. If you check in December and the owner submits the application in January, check again in January. The owner still needs HDB’s approval before anyone moves in.</p>
+<h3>Does the quota apply to my tenants?</h3>
+<p>HDB limits the share of flats rented to non-Malaysian non-citizens, including Singapore permanent residents. The limits are 8% at the neighbourhood level and 11% at the block level.</p>
+<ul>
+  <li><strong>Renting a bedroom?</strong> The quota does not apply. The <a href="#renting-out-hdb-rooms">bedroom rental rules</a> still apply.</li>
+  <li><strong>Only Singaporean or Malaysian tenants?</strong> The quota does not apply.</li>
+  <li><strong>Renting to a family?</strong> The family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.</li>
+  <li><strong>Sharing with a friend?</strong> Two unrelated friends, one Singaporean and one non-Malaysian permanent resident, still need to check the quota. If either limit has been reached, they cannot rent the whole flat together.</li>
+</ul>
+<p>Looking for an ethnic quota? HDB’s <a href="${SOURCES.hdbResaleQuota}" rel="noopener">Ethnic Integration Policy and permanent resident quota check</a> is for resale purchases. For a tenancy, use the rental checker above.</p>
 
 <h2 id="renting-out-hdb-rooms">Renting out rooms in your HDB flat</h2>
 <p>You can rent out spare bedrooms in a 3-room or bigger flat, but you must keep living there. HDB does not allow an owner to lock one room and rent out the rest without staying in the flat.</p>
@@ -289,7 +305,8 @@ export const ARTICLES = [
 <p>If you would rather have this handled for you, see <a href="/rent-out/">renting out with Joe</a>. If you are weighing renting against selling, start with <a href="/valuation.html">a free valuation</a> so you can compare the rent with what a sale would release.</p>
 
 <h2>Official sources and review date</h2>
-<p>Reviewed ${reviewed} against HDB’s <a href="${SOURCES.hdbRentEligibility}" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="${SOURCES.hdbRentRegulations}" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="${SOURCES.uraRenting}" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> and IRAS’s <a href="${SOURCES.irasRentalIncome}" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>`,
+<p>Reviewed ${reviewed} against HDB’s <a href="${SOURCES.hdbRentEligibility}" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="${SOURCES.hdbRentRegulations}" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="${SOURCES.uraRenting}" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> and IRAS’s <a href="${SOURCES.irasRentalIncome}" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
+<p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>`,
     faqs: [
       ['Can I rent out my whole HDB flat?', 'Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP.'],
       ['How much does HDB rental approval cost?', 'HDB charges an administrative fee of $18 for each application to rent out a whole flat, and $9 for each bedroom if you rent out rooms. A renewal counts as a new application.'],
@@ -297,7 +314,7 @@ export const ARTICLES = [
       ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. You may rent out bedrooms during the MOP if you register the rental with HDB within 7 days.'],
       ['What is the minimum rental period in Singapore?', 'For an HDB flat, each tenant must rent for at least 6 months per application. For a private home, URA requires every occupant to stay at least three consecutive months. Short-term letting is not allowed in either.'],
       ['How many tenants can I have?', 'In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.'],
-      ['What is the non-citizen quota for HDB rentals?', 'It is 8% at the neighbourhood level and 11% at the block level, and it applies when any tenant of a whole flat is a non-Malaysian non-citizen. Once the quota is reached, only Singaporeans and Malaysians can rent a whole flat there. It does not apply to the rental of bedrooms.'],
+      ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],
       ['Is rental income taxable in Singapore?', 'Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.'],
     ],
   },
@@ -307,9 +324,9 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  title: 'HDB Valuation Request and Steps to Sell a Flat | PropertySG',
+  title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'How to sell an HDB flat or condo in Singapore',
-  description: 'Submit your HDB valuation request in My Flat Dashboard by the next working day after the Option Date. See the $120 fee, documents and steps to sell.',
+  description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -325,7 +342,7 @@ export const HUB = {
       title: 'Check that you can sell, and what it triggers',
       intro: 'An HDB flat must meet its Minimum Occupation Period. Any home sold soon after purchase may attract Seller’s Stamp Duty.',
       links: [
-        ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'How MOP is counted, the CPF refund and the paperwork in order.'],
+        ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'Check when you can sell and estimate your cash with the HDB sale proceeds calculator.'],
         ['/insights/seller-stamp-duty-singapore.html', 'Seller’s Stamp Duty: rates and rules', 'The holding period and rates for homes bought before and after 4 July 2025.'],
       ],
     },
@@ -443,6 +460,7 @@ export function articlePage(article) {
       '@context': 'https://schema.org', '@type': 'Article', headline: article.headline,
       description: article.description, image: 'https://joetay.com/joetay-social-preview.jpg',
       datePublished: publishedOn, dateModified: article.modified || publishedOn, inLanguage: 'en-SG',
+      ...(article.citations ? { citation: article.citations } : {}),
       author: AUTHOR, publisher: PUBLISHER, mainEntityOfPage: url,
     },
     {
@@ -466,7 +484,7 @@ export function articlePage(article) {
 <meta property="article:published_time" content="${publishedOn}">
 <meta property="article:modified_time" content="${article.modified || publishedOn}">
 <meta property="article:section" content="${esc(article.category)}">
-`,
+${article.stabilizeAnswerLinks ? ANSWER_LINK_SCRIPT + '\n' : ''}`,
     schemas, stylesheet: 'blog.css', extraCss: article.extraCss || '',
   })}
 <body>
@@ -521,6 +539,7 @@ ${step.links.map(([href, label, note]) => `  <li><a href="${href}">${esc(label)}
 .article-body ul.sg-links span{display:block;font-size:.93rem;line-height:1.5;color:#4a5872}
 @media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
 .article-body h2[id]{scroll-margin-top:84px}
+.article-body #request-heading{font-size:1.3rem;line-height:1.35;margin:0 0 10px}
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}`,
   })}
@@ -534,10 +553,11 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 <aside class="callout" id="hdb-valuation-request" style="scroll-margin-top:88px" aria-labelledby="request-heading">
-<strong id="request-heading">How to submit an HDB valuation request</strong>
-<p>Buying a resale flat with CPF savings or a housing loan? After the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value.</p>
-<p>Submitting it yourself? Sign in to My Flat Dashboard, confirm how you’ll pay and upload a scan of page 1 of the OTP. Submit by the <b>next working day after the Option Date</b>. The buyer pays the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">HDB valuation fee</a> of $120 including GST.</p>
-<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="/insights/hdb-valuation-explained.html#a-worked-example">See how the value affects cash needed</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a></p>
+<h2 id="request-heading">How to submit an HDB valuation request</h2>
+<p>Buying a resale flat with CPF savings or a housing loan? Once the seller grants the Option to Purchase (OTP), the buyer or their appointed salesperson submits the Request for Value by the <b>next working day after the Option Date</b>.</p>
+<p>If you’re the buyer, open My Flat Dashboard in the HDB Flat Portal. Confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>.</p>
+<p>If your Option Date is Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a> for this deadline. The 21 calendar days to exercise the OTP run from the Option Date, including weekends and public holidays.</p>
+<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
 ${steps}
 <h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
@@ -556,10 +576,12 @@ ${steps}
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
 <h3>Does a valuer visit the flat?</h3>
-<p>Sometimes. If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. As the seller, answer that call promptly: the buyer must wait for the outcome before exercising the option, and the Option Period is only 21 calendar days, weekends and public holidays included.</p>
+<p>If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. Respond promptly. The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
+<h3>What do I do when the result is ready?</h3>
+<p><a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">Check the value in My Flat Dashboard</a> and compare it with the price on the OTP. If the price is higher, <a href="/insights/hdb-valuation-explained.html#a-worked-example">work out the cash difference</a> before deciding whether to exercise. Follow the <a href="/buy/#hdb-steps">resale buyer’s steps through completion</a>.</p>
 <h3>What if the 3 months run out?</h3>
 <p>Both sides must submit their parts of the resale application within the 3 months. If they don’t, the buyer has to submit a new Request for Value for the same sale.</p>
-<p>Checked 22 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a> (last updated 28 April 2026).</p>
+<p>Checked 23 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a>.</p>
 <h2 id="questions">Quick answers</h2>
 <p>For short answers to the questions owners ask most, see <a href="/faq/">selling and renting out: common questions</a>. For terms such as OTP, MOP and COV, see the <a href="/glossary/">property glossary</a>.</p>
 <div data-jt-checklist></div>

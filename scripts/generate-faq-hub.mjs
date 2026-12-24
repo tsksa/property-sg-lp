@@ -23,21 +23,29 @@ import { siteFooterHtml } from './lib/site-footer.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
+import { ANSWER_LINK_SCRIPT } from './lib/article-toc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'faq', 'index.html');
 const URL = 'https://joetay.com/faq/';
 const checkOnly = process.argv.includes('--check');
 
-export const FAQ_TITLE = 'Selling & Renting Out Property: FAQ | PropertySG';
+export const FAQ_TITLE = 'Singapore Property FAQ for Sellers & Landlords | PropertySG';
 export const FAQ_HEADLINE = 'Selling and renting out property in Singapore: common questions';
-export const FAQ_DESCRIPTION = 'Short answers on selling an HDB flat, MOP, timelines, valuation, agent commission, stamp duty and renting out, each linked to the full sourced guide.';
+export const FAQ_DESCRIPTION = 'Who pays the HDB valuation fee? When can you sell after MOP? Check Singapore rules on CPF refunds, agent commission, stamp duty and renting out your home.';
+
+// Record an actual link review, never the build date.
+const linksChecked = '2026-12-24';
 
 // Topic order follows a sale: can I sell, how, how long, at what price, what it
 // costs. `skip` drops a question that another topic already answers.
 export const FAQ_TOPICS = [
   {
     id: 'selling-hdb',
+    references: [
+      ['HDB eligibility to sell', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/eligibility'],
+      ['CPF refunds after a sale', 'https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home'],
+    ],
     title: 'Selling an HDB flat',
     source: 'insights/how-to-sell-hdb-flat-singapore.html',
     guide: 'How to sell an HDB flat: steps, fees and proceeds',
@@ -45,42 +53,65 @@ export const FAQ_TOPICS = [
   },
   {
     id: 'mop',
+    references: [
+      ['HDB flat types and occupation periods', 'https://www.mynicehome.gov.sg/get-started/hdb-flat-types-classification-guide/'],
+    ],
     title: 'MOP and your next home',
     source: 'insights/selling-hdb-after-mop-singapore.html',
     guide: 'Selling an HDB flat after MOP',
   },
   {
     id: 'timeline',
+    references: [
+      ['HDB resale completion', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-completion'],
+      ['HDB extension of stay', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay'],
+    ],
     title: 'How long a sale takes',
     source: 'insights/how-long-to-sell-hdb-singapore-2026.html',
     guide: 'How long it takes to sell an HDB flat',
   },
   {
     id: 'valuation',
+    references: [
+      ['HDB Request for Value', 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'],
+    ],
     title: 'Valuation and price',
     source: 'insights/hdb-valuation-explained.html',
     guide: 'HDB valuation explained',
   },
   {
     id: 'commission',
+    references: [
+      ['CEA guide to commissions and agreements', 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/'],
+    ],
     title: 'Agent commission',
     source: 'insights/property-agent-commission-singapore.html',
     guide: 'Property agent commission in Singapore',
   },
   {
     id: 'selling-condo',
+    references: [
+      ['CEA private property sale checklist', 'https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/'],
+    ],
     title: 'Selling a condo',
     source: 'insights/how-to-sell-condo-singapore.html',
     guide: 'How to sell a condo in Singapore',
   },
   {
     id: 'seller-stamp-duty',
+    references: [
+      ['IRAS Seller’s Stamp Duty', "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property"],
+    ],
     title: 'Seller’s Stamp Duty',
     source: 'insights/seller-stamp-duty-singapore.html',
     guide: 'Seller’s Stamp Duty explained',
   },
   {
     id: 'stamp-duty',
+    references: [
+      ['IRAS Buyer’s Stamp Duty', "https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer's-stamp-duty-(bsd)"],
+      ['IRAS Additional Buyer’s Stamp Duty', "https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)"],
+    ],
     title: 'Buyer’s stamp duties',
     source: 'stamp-duty-calculator/index.html',
     guide: 'Stamp duty calculator and rates',
@@ -88,12 +119,20 @@ export const FAQ_TOPICS = [
   },
   {
     id: 'renting-out',
+    references: [
+      ['HDB rental rules', 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations'],
+      ['HDB rental quota checker', 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/'],
+      ['URA rules for private rentals', 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property'],
+    ],
     title: 'Renting out your home',
     source: 'insights/renting-out-hdb-condo-singapore.html',
     guide: 'Renting out an HDB flat or condo',
   },
   {
     id: 'rental-market',
+    references: [
+      ['HDB median rents by town', 'https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view'],
+    ],
     title: 'Rents and yields',
     source: 'insights/singapore-rental-market-3q-2026.html',
     guide: 'Singapore rental market 3Q 2026: landlord guide',
@@ -133,11 +172,12 @@ export function loadTopics(root = ROOT) {
   })).filter((topic) => topic.faqs.length);
 }
 
-function schemas() {
+function schemas(topics) {
   return [
     {
       '@context': 'https://schema.org', '@type': 'WebPage', name: FAQ_HEADLINE, description: FAQ_DESCRIPTION,
-      url: URL, inLanguage: 'en-SG',
+      url: URL, inLanguage: 'en-SG', dateModified: linksChecked,
+      citation: topics.flatMap((topic) => topic.references.map(([, href]) => href)),
       author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/', identifier: 'CEA R009618D' },
       publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/', alternateName: 'Joe Tay' },
     },
@@ -150,11 +190,25 @@ function schemas() {
   ].map((schema) => `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n</script>`).join('\n');
 }
 
+// Retain the whole question. The article TOC truncates at 60 characters,
+// which cuts off the property type on several stamp duty questions.
+export function questionId(question) {
+  return question.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function questionHtml([question, answer]) {
+  const id = questionId(question);
+  return `<h3 id="${id}"><a class="faq-question" href="#${id}">${esc(question)}<svg width="18" height="18" aria-hidden="true"><use href="#faq-link"></use></svg></a></h3>\n<p>${esc(answer)}</p>`;
+}
+
 export function faqHubHtml(topics = loadTopics()) {
   const toc = topics.map((topic) => `    <li><a href="#${topic.id}">${esc(topic.title)}</a></li>`).join('\n');
   const sections = topics.map((topic) => `<h2 id="${topic.id}">${esc(topic.title)}</h2>
-${topic.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3>\n<p>${esc(answer)}</p>`).join('\n')}
-<p class="faq-more">Full guide: <a href="${topic.href}">${esc(topic.guide)}</a></p>`).join('\n');
+${topic.faqs.map(questionHtml).join('\n')}
+<p class="faq-more">Full guide: <a href="${topic.href}">${esc(topic.guide)}</a></p>
+<ul class="faq-sources" aria-label="Official sources for ${esc(topic.title)}">
+${topic.references.map(([label, href]) => `  <li><a href="${esc(href)}" rel="noopener">${esc(label)}</a></li>`).join('\n')}
+</ul>`).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -180,15 +234,22 @@ ${topic.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3>\n<p>${esc(an
 <meta name="twitter:title" content="${esc(FAQ_HEADLINE)}">
 <meta name="twitter:description" content="${esc(FAQ_DESCRIPTION)}">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
-${schemas()}
+${schemas(topics)}
 ${fontLinksHtml()}
 <link rel="stylesheet" href="/insights/blog.css">
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 .faq-topics{columns:2;column-gap:32px;margin:0 0 8px;padding-left:20px}
 .faq-topics li{margin:0 0 8px;break-inside:avoid}
-.article-body h2[id]{scroll-margin-top:84px}
-.article-body p.faq-more{margin-top:18px;font-weight:600}
+.article-body :is(h2,h3)[id]{scroll-margin-top:88px}
+.article-body a.faq-question{display:flex;align-items:baseline;justify-content:space-between;gap:14px;color:inherit;border:0;line-height:1.4}
+.faq-question svg{flex:none;align-self:flex-start;margin-top:5px;color:var(--emerald-aa)}
+.faq-question:hover,.faq-question:focus-visible,h3:target .faq-question{text-decoration:underline;text-underline-offset:4px}
+.article-body p.faq-more{margin:20px 0 8px;font-weight:600}
+.article-body ul.faq-sources{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:.94rem}
+.faq-sources li{margin:0}
+html.jt-theme-dark .faq-question svg{color:#6ee7c1}
 @media(max-width:560px){.faq-topics{columns:1}}</style>
+${ANSWER_LINK_SCRIPT}
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${SITE_THEME_ASSETS_HTML}
 ${mobileHeaderAssetsHtml()}
@@ -199,9 +260,11 @@ ${siteHeaderHtml({ pagePath: '/faq/' })}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">FAQ</span></div>
 <header class="article-header">
-<h1 id="article-title">${esc(FAQ_HEADLINE)}</h1><p class="article-lede">Short answers to the questions owners ask most before they sell or rent out a home. Each answer comes from a longer guide that cites the official HDB, CPF Board, IRAS, URA or CEA page it relies on.</p>
+<div class="article-meta-top">Source links checked <time datetime="${linksChecked}">${new Date(linksChecked).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></div>
+<h1 id="article-title">${esc(FAQ_HEADLINE)}</h1><p class="article-lede">Check when you can sell, what you’ll keep after CPF refunds and which rules apply to a rental. Select a question to get a direct link to its answer. Each topic includes the full guide and official sources.</p>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="faq-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 <nav aria-labelledby="faq-topics-title"><p id="faq-topics-title"><strong>Topics</strong></p>
   <ul class="faq-topics">
 ${toc}

@@ -62,7 +62,8 @@ export function buildDistrictSchema({ d, areaName, canonical, generatedAt, windo
       name: `Singapore District ${Number(d)} — ${areaName}`,
       address: { '@type': 'PostalAddress', addressCountry: 'SG' },
     },
-    creator: { '@type': 'GovernmentOrganization', name: 'Urban Redevelopment Authority', url: sourceUrl },
+    // The medians are PropertySG's own calculation; isBasedOn names the official data.
+    creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     isBasedOn: sourceUrl,
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'Median resale price', value: Math.round(cur.med), unitText: 'SGD' },

@@ -1,4 +1,4 @@
-import { repaymentEstimate } from './decision-calculations.mjs';
+import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
 
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
@@ -7,18 +7,71 @@ const error = document.getElementById('repaymentError');
 const fields = [...form.querySelectorAll('input')];
 const comparisonRate = document.getElementById('comparisonRate');
 const comparison = document.getElementById('rateComparison');
+const rateChange = document.getElementById('rateChange');
+const firstPeriod = document.getElementById('changeAfterYears');
+const feeComparison = document.getElementById('feeComparison');
+const compareYears = document.getElementById('compareYears');
+const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
+
+function periodYears(select, maximum) {
+  if (select.options.length !== maximum) {
+    const selected = Number(select.value) || 2;
+    select.replaceChildren(...Array.from({ length: maximum }, (_, i) => {
+      const option = document.createElement('option');
+      option.value = String(i + 1);
+      option.textContent = i === 0 ? '1 year' : (i + 1) + ' years';
+      return option;
+    }));
+    select.value = String(Math.min(selected, maximum));
+  }
+  return Number(select.value);
+}
+
+function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
+  if (years < 2 || annualRatePercent === nextRatePercent || principal === 0) return;
+  const afterYears = periodYears(firstPeriod, years - 1);
+  const result = rateChangeEstimate({ principal, years, annualRatePercent, nextRatePercent, afterYears });
+  const term = result.remainingYears === 1 ? '1 year' : result.remainingYears + ' years';
+  document.getElementById('rateChangeBalance').textContent =
+    'After ' + afterYears * 12 + ' payments at ' + annualRatePercent + '%, the balance is ' + money(result.balanceCents) + '.';
+  document.getElementById('rateChangePayment').textContent =
+    'At ' + nextRatePercent + '% for the remaining ' + term + ', the monthly payment is ' +
+    money(result.paymentCents) + ' (' + difference(result.changeCents) + ').';
+  document.getElementById('rateChangeInterest').textContent =
+    'Total interest across both periods is ' + money(result.totalInterestCents) + '.';
+  rateChange.hidden = false;
+}
+
+function showFeeComparison(first, second, rate, otherRate) {
+  if (first.principalCents === 0) return;
+  const years = periodYears(compareYears, first.schedule.length);
+  // Compare interest alone. Different instalments also pay down different amounts of principal.
+  const interest = loan => loan.schedule.slice(0, years).reduce((sum, row) => sum + row.interestCents, 0);
+  const a = interest(first);
+  const b = interest(second);
+  document.getElementById('periodInterest').textContent =
+    'Interest for the first ' + years * 12 + ' months is ' + money(a) + ' at ' + rate + '% and ' + money(b) + ' at ' + otherRate + '%.';
+  document.getElementById('feeThreshold').textContent = a === b
+    ? 'Interest is the same. Compare the fees for each quote.'
+    : 'The ' + (a < b ? rate : otherRate) + '% quote saves ' + money(Math.abs(a - b)) +
+      ' in interest. If its extra fees exceed those savings, it costs more over this period.';
+  feeComparison.hidden = false;
+}
 
 function showComparison(principal, years, rate, first) {
+  rateChange.hidden = true;
+  feeComparison.hidden = true;
   comparison.hidden = comparisonRate.value === '';
   if (comparison.hidden) return;
   const otherRate = comparisonRate.valueAsNumber;
   const second = repaymentEstimate({ principal, years, annualRatePercent: otherRate });
-  const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
   document.getElementById('comparisonHeading').textContent = 'Second quote at ' + otherRate + '% vs ' + rate + '%';
   document.getElementById('comparisonPayment').textContent =
     money(second.paymentCents) + ' per month (' + difference(second.paymentCents - first.paymentCents) + ')';
   document.getElementById('comparisonInterest').textContent =
     money(second.interestCents) + ' total interest (' + difference(second.interestCents - first.interestCents) + ')';
+  showRateChange(principal, years, rate, otherRate);
+  showFeeComparison(first, second, rate, otherRate);
 }
 
 const whatsapp = document.getElementById('repaymentWhatsapp');
@@ -29,6 +82,8 @@ let lastSummaryText = '';
 
 function resetResultActions() {
   comparison.hidden = true;
+  rateChange.hidden = true;
+  feeComparison.hidden = true;
   lastSummaryText = '';
   if (whatsapp) whatsapp.href = 'https://wa.me/6581881488';
   if (copyStatus) {
@@ -49,8 +104,8 @@ function calculate(trackResult = false, { quiet = false } = {}) {
     output.hidden = true;
     if (quiet) return false;
     error.textContent = invalid === comparisonRate
-      ? 'Enter a second rate from 0% to 100% with up to two decimal places, or leave it blank.'
-      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100%, and a whole-number term from 1 to 30 years.';
+      ? 'Enter a second rate from 0% to 100% with up to four decimal places, or leave it blank.'
+      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100% with up to four decimal places, and a whole-number term from 1 to 30 years.';
     invalid.setAttribute('aria-invalid', 'true');
     invalid.focus();
     return false;
@@ -117,6 +172,8 @@ function liveUpdate() {
 }
 
 form.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
+firstPeriod.addEventListener('change', () => calculate(false, { quiet: true }));
+compareYears.addEventListener('change', () => calculate(false, { quiet: true }));
 form.addEventListener('input', () => {
   window.jtTrackCalculator?.('repayment', 'start');
   error.textContent = '';
@@ -160,6 +217,14 @@ function changeMode() {
   for (const id of ['affordabilityForm', 'affordabilityResults', 'affordabilityDisclaimer']) document.getElementById(id).hidden = repayment;
 }
 modes.addEventListener('change', changeMode);
+// Reveal the target before native fragment navigation scrolls to it.
+for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"]')) {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    document.querySelector('[name="calculatorMode"][value="repayment"]').checked = true;
+    changeMode();
+  });
+}
 modes.hidden = false;
 changeMode();
 calculate();

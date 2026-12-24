@@ -10,6 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const slugs = ARTICLES.map((article) => article.slug);
+const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker;
 
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
@@ -25,7 +27,7 @@ test('each new guide is indexable, sourced from official pages and linked to a n
     const external = [...html.matchAll(/href="(https:\/\/[^"]+)" rel="noopener"/g)].map((m) => m[1]).filter((href) => !href.includes('wa.me'));
     assert.ok(external.length >= 2, `${article.slug}: cites fewer than two sources`);
     for (const href of external) {
-      assert.match(href, /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//, `${article.slug}: ${href} is not an official source`);
+      assert.ok(official(href), `${article.slug}: ${href} is not an official source`);
     }
     assert.match(html, /general education, not legal, tax or financial advice/);
     assert.match(html, /<div class="article-cta">/);
@@ -65,7 +67,34 @@ test('the renting guide states the lease duty example correctly', () => {
   assert.equal(24 * 3400, 81_600);
   assert.ok(guide.includes('0.4% × $81,600 = <strong>$326</strong>'));
   assert.equal(Math.floor(0.004 * 81_600), 326);
-  assert.ok(Object.values(SOURCES).every((href) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(href)));
+  assert.ok(Object.values(SOURCES).every(official));
+});
+
+test('landlords can check the block for the application month and see who is exempt', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  assert.equal(SOURCES.hdbQuota, quotaChecker);
+  for (const id of ['renting-out-a-whole-hdb-flat', 'hdb-rental-application', 'hdb-rental-quota']) {
+    assert.ok(guide.includes(`<h2 id="${id}">`), id);
+    assert.ok(guide.includes(`href="#${id}"`), id);
+  }
+  const section = guide.split('<h2 id="hdb-rental-quota">')[1].split('<h2')[0];
+  assert.ok(section.includes(`href="${quotaChecker}"`));
+  assert.match(section, /postal code/);
+  assert.match(section, /first day of each month/);
+  assert.match(section, /December.{1,70}January.{1,40}January/);
+  assert.match(section, /Ethnic Integration Policy/);
+  const faq = ARTICLES.find((item) => item.category === 'Renting out').faqs
+    .find(([q]) => q === 'What is the non-citizen quota for HDB rentals?')[1];
+  for (const text of [section, faq]) {
+    assert.match(text, /8% at the neighbourhood level and 11% at the block level/);
+    assert.match(text, /at least one Singaporean/);
+    assert.match(text, /unrelated tenants? (?:are|is) Singaporean or Malaysian/);
+    assert.match(text, /bedroom/i);
+  }
+  const hub = read('faq/index.html');
+  assert.ok(hub.includes('id="what-is-the-non-citizen-quota-for-hdb-rentals"'));
+  assert.ok(hub.includes(`href="${quotaChecker}"`));
+  assert.ok(hub.includes(esc(faq)));
 });
 
 // HDB pages read 23 Dec 2026: application process (24 Jul 2026), bedrooms
@@ -138,6 +167,10 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.match(details, /paying entirely in cash.*does not need to submit/);
   assert.match(details, /21 calendar days/);
   assert.ok(answer.includes('href="#valuation-request-details"'));
+  assert.match(answer, /<h2 id="request-heading">How to submit an HDB valuation request/);
+  assert.match(answer, /Friday and Monday is a working day, submit by Monday/);
+  assert.ok(details.includes('href="/insights/hdb-valuation-explained.html#hdb-valuation-result"'));
+  assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {

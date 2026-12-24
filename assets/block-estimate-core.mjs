@@ -160,19 +160,49 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
   };
 }
 
-// Selling costs a seller actually meets, from the site's own "selling after MOP"
-// guide: commission 2% + 9% GST, legal fees about $1,800 to $2,500, HDB resale
-// administrative fee about $80.
+// Editable example figures for the 4-room flat in the selling-after-MOP guide.
 export const PROCEEDS_DEFAULTS = Object.freeze({ commissionRate: 2, gstRate: 9, legalFees: 2500, hdbFee: 80 });
+
+export function hdbApplicationFee(flatType) {
+  return /^(1|2)[ -]ROOM$/i.test(String(flatType).trim()) ? 40 : PROCEEDS_DEFAULTS.hdbFee;
+}
+
+// Avoid interpreting an empty input or a partial value as a zero deduction.
+export function proceedsInput(value, rate = false) {
+  const text = String(value).trim();
+  if (rate) return /^(?:\d+(?:\.\d{1,4})?|\.\d{1,4})$/.test(text) && Number(text) <= 10 ? Number(text) : NaN;
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text)) return NaN;
+  const n = Number(text.replaceAll(',', ''));
+  return Number.isSafeInteger(n) ? n : NaN;
+}
 
 export function netProceeds({ salePrice, outstandingLoan = 0, cpfRefund = 0, commissionRate = PROCEEDS_DEFAULTS.commissionRate, gstRate = PROCEEDS_DEFAULTS.gstRate, legalFees = PROCEEDS_DEFAULTS.legalFees, hdbFee = PROCEEDS_DEFAULTS.hdbFee }) {
   for (const [label, v] of Object.entries({ salePrice, outstandingLoan, cpfRefund, commissionRate, gstRate, legalFees, hdbFee })) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new RangeError(`${label} must be zero or more`);
   }
   if (commissionRate > 10 || gstRate > 20) throw new RangeError('rate out of range');
-  const commission = Math.round(salePrice * (commissionRate / 100) * (1 + gstRate / 100));
+  // Keep the four decimal places accepted for rates as integers until the
+  // final division. A $350,000 sale at 0.7% plus 9% GST is exactly $2,670.50.
+  const rateUnits = Math.round(commissionRate * 10_000);
+  const commission = Math.round((salePrice * rateUnits * (100 + gstRate)) / 100_000_000);
   const deductions = outstandingLoan + cpfRefund + commission + legalFees + hdbFee;
   return { commission, deductions, cash: salePrice - deductions };
+}
+
+// The OTP deposit is part of the sale price. It only changes the cash yet to
+// come, never the commission base or the proceeds available for a CPF refund.
+export function saleBudget({ deposit = 0, flatType, ...terms }) {
+  const { salePrice, outstandingLoan = 0, cpfRefund = 0 } = terms;
+  const hdbFee = hdbApplicationFee(flatType);
+  const result = netProceeds({ ...terms, hdbFee });
+  if (!Number.isSafeInteger(result.deductions) || !Number.isSafeInteger(salePrice) ||
+      salePrice <= 0 || !Number.isSafeInteger(deposit) || deposit < 0 || deposit > Math.min(5000, salePrice)) {
+    throw new RangeError('Check the price and deposit');
+  }
+  // No negative "cash due" estimate where CPF shortfall rules may apply.
+  const review = salePrice < outstandingLoan ? 'loan' : salePrice - outstandingLoan < cpfRefund ? 'cpf' : null;
+  const cash = review ? null : result.cash;
+  return { ...result, hdbFee, review, cash, balance: review ? null : cash - deposit };
 }
 
 /** A label for where the range came from, written for the visitor. */
