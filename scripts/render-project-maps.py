@@ -328,8 +328,9 @@ def render(slug, name, point, approximate):
 def save_thumb(image, slug):
     # 600px card thumbnail for the /new-launches/ catalog: 27 full-size maps would be ~2 MB.
     image.resize((600, 315), Image.LANCZOS).save(OUT / f'{slug}-600.webp', 'WEBP', quality=80, method=6)
-    # 640px copy for phones, which show the map about 365px wide. Labels stay sharp at q55.
-    image.resize((640, 336), Image.LANCZOS).save(OUT / f'{slug}-640.webp', 'WEBP', quality=55, method=6)
+    # Copies for 1.75x and 2x phones, which show the map about 365px wide. Labels stay sharp at q55.
+    for size in ((640, 336), (750, 394)):
+        image.resize(size, Image.LANCZOS).save(OUT / f'{slug}-{size[0]}.webp', 'WEBP', quality=55, method=6)
 
 
 KEEP = {
@@ -407,7 +408,7 @@ def main():
         extract, args = args[1], args[2:]
     if args[:1] == ['--thumbs']:
         for source in sorted(OUT.glob('*.webp')):
-            if source.stem.endswith(('-600', '-640')):
+            if source.stem.endswith(('-600', '-640', '-750')):
                 continue
             save_thumb(Image.open(source).convert('RGB'), source.stem)
         print('thumbnails refreshed')

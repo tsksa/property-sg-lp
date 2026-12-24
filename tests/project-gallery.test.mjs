@@ -76,6 +76,6 @@ test('phones get a photo and map close to the size they show', () => {
       // The featured photo is two columns wide on a desktop, so it must not be sized like the rest.
       assert.match(tags[index], index === 0 ? /782px"/ : /384px"/);
     }
-    if (html.includes(`/new-launches/img/maps/${slug}.webp 1200w`)) assert.ok(html.includes(`/new-launches/img/maps/${slug}-640.webp 640w`), `${slug}: phone map`);
+    if (html.includes(`/new-launches/img/maps/${slug}.webp 1200w`)) for (const width of [640, 750]) assert.ok(html.includes(`/new-launches/img/maps/${slug}-${width}.webp ${width}w`), `${slug}: ${width}px map`);
   }
 });

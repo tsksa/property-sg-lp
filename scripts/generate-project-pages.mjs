@@ -645,8 +645,9 @@ const mapPath = (project, ext) => `/new-launches/img/maps/${project.slug}.${ext}
 const MAP_SIZES = '(max-width: 860px) calc(100vw - 48px), (max-width: 1228px) calc(62.3vw - 50px), 715px';
 function mapSrcset(project) {
   const small = fs.existsSync(path.join(MAP_DIR, `${project.slug}-600.webp`)) ? `/new-launches/img/maps/${project.slug}-600.webp 600w, ` : '';
-  const middle = fs.existsSync(path.join(MAP_DIR, `${project.slug}-640.webp`)) ? `/new-launches/img/maps/${project.slug}-640.webp 640w, ` : '';
-  return `${small}${middle}${mapPath(project, 'webp')} 1200w`;
+  const phone = [640, 750].filter((width) => fs.existsSync(path.join(MAP_DIR, `${project.slug}-${width}.webp`)))
+    .map((width) => `/new-launches/img/maps/${project.slug}-${width}.webp ${width}w, `).join('');
+  return `${small}${phone}${mapPath(project, 'webp')} 1200w`;
 }
 const nf = new Intl.NumberFormat('en-SG');
 
