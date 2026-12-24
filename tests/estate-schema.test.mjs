@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
 import {
-  DETAIL_BUDGET, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -387,13 +387,13 @@ test('the detail sections stay within their byte budget on every town page', () 
     const added = [...html.matchAll(/<section data-est="\w+"[\s\S]*?<\/section>/g)]
       .reduce((sum, m) => sum + Buffer.byteLength(m[0]), 0);
     assert.ok(added > 0, `${town}: no detail sections`);
-    const budget = DETAIL_BUDGET + (html.includes('data-cta-location="estate_buyer_price"') ? BUYER_GUIDE_ALLOWANCE : 0);
+    const budget = DETAIL_BUDGET + (html.includes('data-est="rent"') ? RENT_ANSWER_ALLOWANCE : 0) + (html.includes('data-cta-location="estate_buyer_price"') ? BUYER_GUIDE_ALLOWANCE : 0);
     assert.ok(added <= budget, `${town}: detail sections are ${added} bytes, budget ${budget}`);
     // About 25KB over the pre-JOE-469 pages (36–39KB) at most, plus 2KB for the
     // seller block and FAQ footer link added in November 2026, which sit
     // outside the detail sections. The block list fills its budget, so the
-    // busiest towns (Punggol, Kallang/Whampoa) land near 66.8KB.
-    assert.ok(Buffer.byteLength(html) <= 67 * 1024, `${town}: page is ${Buffer.byteLength(html)} bytes`);
+    // busiest towns land near 67KB, plus 1KB for the rent answers (JOE-503).
+    assert.ok(Buffer.byteLength(html) <= 68 * 1024, `${town}: page is ${Buffer.byteLength(html)} bytes`);
   }
 });
 
@@ -410,6 +410,33 @@ test('rents need enough approvals and the yield is labelled indicative', () => {
   assert.match(html, /Thinking of renting out your Yishun flat\?<\/strong> <a href="\/rent-out\/">/);
   assert.match(html, /Aug 2025 to Jul 2026/);
   assert.equal(rentalSection({ t: 'Yishun', rents: rents.slice(0, 9), rentMonths: ['2026-07'], types, esc }), '');
+});
+
+test('rents are answered in a sentence from the same rows as the table', () => {
+  const of = (type, n, rent) => Array.from({ length: n }, (_, i) => ({ flat_type: type, monthly_rent: String(rent(i)) }));
+  const rents = [
+    ...of('3-ROOM', 19, () => 2500), ...of('4-ROOM', 21, (i) => 3000 + i * 50),
+    ...of('5-ROOM', 20, () => 3600), ...of('EXECUTIVE', 30, () => 4000),
+  ];
+  const html = rentalSection({ t: 'Yishun', rents, rentMonths: ['2026-07', '2025-08'], types: [], esc });
+  assert.ok(html.includes('<h3>How much does a 4-room HDB flat in Yishun rent for?</h3>'));
+  assert.ok(html.includes('A 4-room flat in Yishun rented for a median <strong>$3,500</strong> a month (21 rentals approved by HDB, Aug 2025–Jul 2026). Half rented for between $3,250 and $3,750.'));
+  // One rent for every approval has no spread to report.
+  assert.ok(html.includes('median <strong>$3,600</strong> a month (20 rentals approved by HDB, Aug 2025–Jul 2026).</p>'));
+  // 19 approvals is enough for the table, not for a sentence; Executive stays table-only.
+  assert.match(html, /<tr><td>3-room<\/td><td>\$2,500<\/td><td>19<\/td>/);
+  assert.doesNotMatch(html, /How much does a (3-room|Executive)/);
+
+  let answered = 0;
+  for (const town of townDirs()) {
+    const section = readTown(town).match(/<section data-est="rent"[\s\S]*?<\/section>/)?.[0];
+    if (!section) continue;
+    for (const [, type, med, n] of section.matchAll(/<p>An? (\S+) flat in [^<]+ rented for a median <strong>(\$[\d,]+)<\/strong> a month \(([\d,]+) rentals/g)) {
+      answered += 1;
+      assert.ok(section.includes(`<tr><td>${type}</td><td>${med}</td><td>${n.replace(/,/g, '')}</td>`), `${town}: the ${type} rent sentence disagrees with the table`);
+    }
+  }
+  assert.ok(answered > 0, 'no town page answers a rent question');
 });
 
 test('descriptions lead with flat-type medians, end in a full stop and fit 160 characters', () => {
