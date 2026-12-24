@@ -131,7 +131,9 @@ export const FAQ_TOPICS = [
   {
     id: 'rental-market',
     references: [
+      ['HDB rental records', 'https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view'],
       ['HDB median rents by town', 'https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view'],
+      ['URA private rents and vacancy', 'https://www.ura.gov.sg/news/media/pr26-73/'],
     ],
     title: 'Rents and yields',
     source: 'insights/singapore-rental-market-3q-2026.html',

@@ -99,6 +99,72 @@ test('3Q 2026 rental guide quotes HDB’s and URA’s 3Q 2026 figures', () => {
   assert.ok(read(RENT_Q2).includes(`<a href="${RENT_Q3}.html">The 3Q 2026 edition</a>`));
 });
 
+// 24 Dec download of HDB's Renting Out of Flats dataset, grouped by approval month.
+// The quarterly press release and the published town medians are separate sources.
+test('the rental guide distinguishes applications, public records, means and medians', () => {
+  const html = read(RENT_Q3);
+  const types = readTable(html, 2);
+  assert.deepEqual(types.heads, ['Flat type (records)', 'Average', 'Median', 'Middle 50%']);
+  assert.deepEqual(types.rows, [
+    ['2-room (288)', '$2,300', '$2,350', '$2,200–$2,500'],
+    ['3-room (2,955)', '$2,853', '$2,900', '$2,650–$3,100'],
+    ['4-room (3,247)', '$3,419', '$3,400', '$3,100–$3,700'],
+    ['5-room (1,939)', '$3,600', '$3,500', '$3,290–$4,000'],
+    ['Executive (429)', '$3,876', '$3,900', '$3,500–$4,200'],
+  ]);
+  assert.equal(types.rows.reduce((n, [type]) => n + Number(type.match(/\(([\d,]+)\)/)[1].replace(',', '')), 0) + 3, 8861);
+  assert.ok(html.includes('8,861 public rental records'));
+  assert.ok(html.includes('9,381 approved applications'));
+  assert.doesNotMatch(html, /8,808|\$3,890|across all 4-room rentals HDB approved/i);
+  assert.deepEqual(readTable(html, 3).rows, [
+    ['Jul–Sep 2026', '3,247', '$3,419', '$3,400'],
+    ['Oct 2026', '1,049', '$3,378', '$3,400'],
+    ['Nov 2026', '1,163', '$3,423', '$3,400'],
+  ]);
+  const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(article.datePublished, '2026-10-31');
+  assert.equal(article.dateModified, '2026-12-24');
+  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 24, 2026</time>`));
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, json]) => JSON.parse(json)).find(doc => doc['@type'] === 'FAQPage');
+  const answer = faq.mainEntity.find(item => item.name === 'What is the average rent for a 4-room HDB flat?').acceptedAnswer.text;
+  assert.match(answer, /average.+\$3,419.+median.+\$3,400/i);
+  assert.ok(html.includes(`<p>${answer}</p>`));
+});
+
+test('published 4-room town rents drive the cover and yields, with links to local rental figures', () => {
+  const html = read(RENT_Q3);
+  const towns = readTable(html, 1).rows;
+  const yields = readTable(html, 4).rows;
+  assert.equal(towns.length, 25);
+  assert.equal(towns.find(([name]) => name === 'Jurong West')[2], '$3,600');
+  assert.match(html, /263 public records.+\$3,500/);
+  assert.ok(html.includes('href="/hdb-prices/queenstown/#rent"'));
+  assert.ok(html.includes('href="/hdb-prices/jurong-west/#rent"'));
+  assert.equal(yields.length, 24);
+  assert.deepEqual(towns.map(([town]) => town).filter(town => !yields.some(([name]) => name === town)), ['Marine Parade']);
+  assert.match(html, /Marine Parade had only seven/);
+  assert.equal(yields.find(([name]) => name === 'Hougang')[2], '$617,444');
+  const dollars = value => Number(value.replace(/[$,]/g, ''));
+  for (const [town, rent, price, rate] of yields) {
+    assert.equal(rent, towns.find(([name]) => name === town)[2]);
+    assert.equal(rate, `${(dollars(rent) * 12 / dollars(price) * 100).toFixed(1)}%`, town);
+  }
+});
+
+test('landlords can compare a vacant month and check eligibility before offering a whole flat', () => {
+  const html = read(RENT_Q3);
+  assert.ok(html.includes('id="rental-renewal"'));
+  assert.ok(html.includes('href="#rental-renewal"'));
+  for (const amount of [3400 * 12, 3600 * 11, 3400 * 12 - 3600 * 11, Math.ceil(3400 * 12 / 11)]) {
+    assert.ok(html.includes(`$${amount.toLocaleString('en-SG')}`));
+  }
+  assert.match(html, /Singapore Citizen owners/);
+  assert.match(html, /Prime and Plus flats cannot be rented out in full/);
+  assert.ok(html.includes('href="renting-out-hdb-condo-singapore.html#hdb-rental-quota"'));
+  assert.ok(html.includes('renting-out-a-flat/regulations'));
+});
+
 test('the wait-out guide reports HDB’s 3Q finding on private owners’ purchases', () => {
   const html = read('15-month-wait-out-removed-private-owners-hdb');
   assert.ok(html.includes('id="what-happened-after-the-change"'));
