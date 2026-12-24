@@ -421,6 +421,9 @@ test('rents are answered in a sentence from the same rows as the table', () => {
   const html = rentalSection({ t: 'Yishun', rents, rentMonths: ['2026-07', '2025-08'], types: [], esc });
   assert.ok(html.includes('<h3>How much does a 4-room HDB flat in Yishun rent for?</h3>'));
   assert.ok(html.includes('A 4-room flat in Yishun rented for a median <strong>$3,500</strong> a month (21 rentals approved by HDB, Aug 2025–Jul 2026). Half rented for between $3,250 and $3,750.'));
+  // The range rounds like the median, so it always contains it.
+  const tight = rentalSection({ t: 'Yishun', rents: of('4-ROOM', 21, (i) => (i < 11 ? 3004 : 3100)), rentMonths: ['2026-07'], types: [], esc });
+  assert.ok(tight.includes('<strong>$3,004</strong>') && tight.includes('between $3,004 and $3,100.'));
   // One rent for every approval has no spread to report.
   assert.ok(html.includes('median <strong>$3,600</strong> a month (20 rentals approved by HDB, Aug 2025–Jul 2026).</p>'));
   // 19 approvals is enough for the table, not for a sentence; Executive stays table-only.

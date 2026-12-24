@@ -484,8 +484,8 @@ const RENT_ANSWER_TYPES = ['3 ROOM', '4 ROOM', '5 ROOM'];
 /** "How much does a 4-room HDB flat in <town> rent for?" with a dated answer. */
 function rentAnswer({ ft, tx, town, span }) {
   const label = typeLabel(ft);
-  const near10 = (q) => money(Math.round(quantile(tx, q) / 10) * 10);
-  const [low, high] = [near10(0.25), near10(0.75)];
+  // Rounded like the median, so the median can never print outside the range.
+  const [low, high] = [money(quantile(tx, 0.25)), money(quantile(tx, 0.75))];
   const spread = low === high ? '' : ` Half rented for between ${low} and ${high}.`;
   return `
   <h3>How much does a ${label} HDB flat in ${town} rent for?</h3>
