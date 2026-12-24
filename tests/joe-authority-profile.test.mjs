@@ -78,6 +78,30 @@ test('both profiles show phone verification and the service pages link to it in 
   }
 });
 
+test('the homepage and both Joe profiles link to the same public Google Maps listing as their schema', () => {
+  const maps = 'https://www.google.com/maps/search/?api=1&query=Joe+Tay+-+ERA+Real+Estate+Singapore&query_place_id=ChIJEQzscg17UWMRE0zmo-D5Uf4';
+  for (const file of ['index.html', 'about-joe/index.html', 'zh/about-joe/index.html']) {
+    const page = read(file);
+    const home = file === 'index.html';
+    const nodes = structuredData(page);
+    const entity = home
+      ? nodes.find(node => node['@id'] === 'https://joetay.com/#agent')
+      : nodes.find(node => node['@type'] === 'ProfilePage').mainEntity;
+    assert.equal(entity.sameAs.filter(link => link === maps).length, 1, file);
+
+    const block = page.split(home ? 'class="footer-sitelinks"' : 'class="verify-grid"')[1].split('</div>')[0];
+    if (home) assert.match(block, /role="navigation" aria-label="About Joe and property resources"/);
+    else assert.match(block, /^[^<]*<a [^>]*href="https:\/\/eservices\.cea\.gov\.sg\/aceas\/public-register\/"/);
+    const links = [...block.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<\/a>/g)]
+      .filter(match => match[1].replaceAll('&amp;', '&') === maps);
+    assert.equal(links.length, 1, file);
+    const [link] = links[0];
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener"/);
+    assert.match(link, file.startsWith('zh/') ? /Joe Tay 的 Google 地图商家资料/ : /Joe Tay on Google Maps/);
+  }
+});
+
 test('the authority page presents review-derived client stories without promising results', () => {
   const page = read('about-joe/index.html');
   const homepage = read('index.html');
