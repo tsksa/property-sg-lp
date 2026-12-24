@@ -56,9 +56,21 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(example.includes(money(Math.min(...prices)) + ' to ' + money(Math.max(...prices))));
   assert.ok(example.includes('median was <strong>' + money(range.median)));
   assert.ok(example.includes(money(rows[4][3] - rows[1][3]) + ' more'));
+  const cov = example.split('id="block-median"')[1].split('</p>')[0];
+  assert.ok(cov.includes('pay the ' + money(range.median) + ' median'));
+  assert.ok(cov.includes('HDB values the flat at $550,000'));
+  assert.ok(cov.includes(money(range.median - 550000) + ' in cash'));
+  assert.ok(cov.includes('href="https://www.cpf.gov.sg/'));
+  assert.ok(example.includes('href="/insights/hdb-valuation-explained.html#cov-calculator"'));
   assert.ok(example.includes('href="/buy/#offer-budget"'));
   assert.ok(example.includes('href="/valuation.html?propType=HDB"'));
   assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
+  const app = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(app['@type'], 'WebApplication');
+  assert.match(app.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(example.includes(`<time datetime="${app.dateModified}">`));
+  assert.ok(example.includes(`<a href="/about-joe/">${app.provider.alternateName}</a>`));
+  assert.ok(example.includes('CEA R009618D'));
   assert.ok(page.indexOf('id="block-example"') > page.indexOf('id="npWa"'));
 });
 
@@ -282,6 +294,41 @@ test('the sold-prices renderer handles empty, thin and invalid samples without m
   assert.match(h.nodes.get('npSummary').textContent, /Too few recent sales/);
   assert.doesNotMatch(h.nodes.get('npSummary').textContent, /Median/);
   assert.doesNotMatch(h.nodes.get('blockTableWrap').textContent, /900,000|NaN/);
+});
+
+test('block and street prices keep all sale details in the three phone columns', () => {
+  const h = renderHarness();
+  const one = sale('2026-08', 600000);
+  const other = sale('2026-07', 1120000, 'EXECUTIVE', {
+    block: '124A', storey_range: '10 TO 12', floor_area_sqm: '145',
+  });
+  h.neighbour({ block: '123', road: 'TEST ROAD' }, { block: [one], street: [one, other] });
+  const phone = (row) => row.children.filter(cell => !cell.className.includes('np-wide'));
+  for (const [id, wide, compact] of [
+    ['blockTableWrap',
+      ['Aug 2026', '4 ROOM', '07–09', '93', '$600,000', '$599'],
+      [['Aug 2026', 'Storeys 07–09'], ['4 ROOM', '93 m²'], ['$600,000', '$599 psf']]],
+    ['streetTableWrap',
+      ['Jul 2026', '124A', 'EXECUTIVE', '10–12', '145', '$1,120,000', '$718'],
+      [['Jul 2026', 'Blk 124A', 'Storeys 10–12'], ['EXECUTIVE', '145 m²'], ['$1,120,000', '$718 psf']]],
+  ]) {
+    const table = h.nodes.get(id).querySelector('table');
+    const header = table.querySelector('thead').querySelector('tr');
+    const body = table.querySelector('tbody');
+    assert.equal(body.childElementCount, 1);
+    const row = body.querySelector('tr');
+    assert.deepEqual(row.children.map(cell => cell.text), wide);
+    assert.deepEqual(phone(header).map(cell => cell.text), ['Sold', 'Flat type', 'Price']);
+    assert.deepEqual(phone(row).map(cell => [cell.text, ...cell.children.map(span => span.textContent)]), compact);
+    assert.equal(phone(row).at(-1).className, 'price');
+  }
+});
+
+test('the lookup links to the existing valuation options before the long sales tables', () => {
+  const page = read('neighbour-prices/index.html');
+  assert.match(page, /id="npSummary"[\s\S]*href="#price-review"[\s\S]*id="blockTableWrap"[\s\S]*id="price-review" tabindex="-1"[\s\S]*id="npWa"[\s\S]*class="np-val"/);
+  assert.match(page, /#resultsHead,#price-review\{scroll-margin-top:\d+px/);
+  assert.match(page, /@media\(max-width:\d+px\)[^{]*\{[^@]*#results \.np-wide\{display:none\}[^@]*\.np-detail\{display:block/);
 });
 
 test('net proceeds use the site guide defaults and reject bad input', () => {
