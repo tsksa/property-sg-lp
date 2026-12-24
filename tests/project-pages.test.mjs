@@ -197,7 +197,7 @@ test('Vela Bay links checked evidence and distinguishes the site from its develo
   ]) assert.ok(sources.includes(`href="${url}"`), `missing source ${url}`);
   assert.match(html, /Facts and source links checked 5 Oct 2026/);
   assert.match(html, /Sales at Vela Bay had opened by 16 Sept 2026/);
-  assert.match(html, /Developer address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
+  assert.match(html, /Project address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
   assert.match(html, /"streetAddress": "1 & 3 Bayshore Walk"/);
   assert.match(html, /Bayshore Road is the site location used in the launch guide/);
   assert.match(html, /Expected completion \(TOP\): Q4 2031/);
@@ -572,12 +572,54 @@ test('every project page with an enquiry form satisfies the submit-lead contract
   }
 });
 
-test('Dunearn House no longer claims D10 or freehold', () => {
-  const html = read('new-launches/dunearn-house.html');
-  assert.doesNotMatch(html, /\bD10\b/i);
-  assert.doesNotMatch(html, /\bfreehold\b/i);
-  assert.match(html, /D11/);
-  assert.match(html, /99-year leasehold/i);
+test('Dunearn House regeneration preserves Joe’s approved risk and each project’s own district', () => {
+  const project = DATA.projects.find(row => row.slug === 'dunearn-house');
+  const html = pageFor(project);
+  const risk = CONTENT[project.slug].risk;
+  const take = html.match(/<section class="project-take[\s\S]*?<\/section>/)[0];
+  assert.match(take, /data-approval="approved"/);
+  assert.ok(take.includes(risk));
+  assert.doesNotMatch(html.replace(risk, ''), /\bfreehold\b/i);
+  assert.doesNotMatch(html, /without a 99-year leasehold/);
+  assert.doesNotMatch(html.split('<section class="project-related')[0], /\bD10\b/i);
+  assert.match(html, /"addressRegion": "D11"/);
+  assert.match(html, /"value": "99-year leasehold"/);
+  assert.match(html, /amberwood-at-holland\.html" class="project-related-card">.*D10 · CCR.*Amberwood at Holland/);
+  assert.equal(refreshExistingPage(html, project), html);
+});
+
+test('project citations match the visible fact review sources', () => {
+  for (const project of DATA.projects.filter(row => row.factsReview)) {
+    const html = pageFor(project);
+    const sources = html.match(/<div class="project-source-list"[\s\S]*?<\/section>/)[0];
+    const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
+    assert.deepEqual(page.citation, project.factsReview.sources.map(({ sourceId }) => DATA.sources[sourceId].url));
+    for (const url of page.citation) assert.ok(sources.includes(`href="${url}"`), url);
+  }
+});
+
+test('Dunearn House separates launch averages, current prices, TOP and handover', () => {
+  const project = DATA.projects.find(row => row.slug === 'dunearn-house');
+  const html = pageFor(project);
+  const aside = html.split('aria-labelledby="sales-dunearn-house">')[1].split('</aside>')[0];
+  const fact = 'On 26 Jul 2026, Frasers Property reported that 212 of 380 homes at Dunearn House sold over the launch weekend at an average of S$3,140 per sq ft.';
+  assert.ok(aside.includes(fact));
+  assert.ok(aside.includes(DATA.sources[project.launchWeekend.sourceId].url));
+  assert.match(aside, /614 sq ft Premium adds 87 sq ft.*527 sq ft.*657–678 sq ft.*43–64 sq ft/);
+  assert.match(aside, /href="#projectForm" data-lead="interest"/);
+  assert.doesNotMatch(aside, /median|data-live|units left/);
+  assert.match(html, /href="#sales-dunearn-house"/);
+  assert.match(html, /"streetAddress": "760, 762, 766, 768 and 770 Dunearn Road"/);
+  assert.match(html, /99-year lease began on 30 September 2025/);
+  assert.match(html, /vacant possession on 31 Dec 2030.*\(TOP\) in Q4 2030/);
+  assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+  assert.doesNotMatch(html, /30 Dec 2030|"@type": "Offer"|168 (?:units|homes) (?:left|available)/);
+  for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
+  assert.ok(projectFaqEntries(project).find(([q]) => q.startsWith('What is the price'))[1].startsWith(fact));
+  for (const status of ['sold-out', 'upcoming']) {
+    assert.ok(!JSON.stringify(projectFaqEntries({ ...project, status })).includes(fact));
+  }
 });
 
 test('manifest project URLs are discoverable in the sitemap', () => {

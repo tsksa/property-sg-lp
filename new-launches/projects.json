@@ -290,6 +290,25 @@
       "url": "https://propertyportal.era.com.sg/new-launches/detail/52114373",
       "checkedAt": "2026-10-05"
     },
+    "frasers-dunearn-factsheet": {
+      "name": "Frasers Property factsheet (PDF, pp. 6–7)",
+      "category": "developer",
+      "url": "https://www.frasersproperty.com/content/dam/frasersproperty/feature/project/frasers-singapore/newsroom/press-release/2026/07-jul/NewsRelease_%20LaunchOfDunearnHouse(2).pdf#page=6",
+      "checkedAt": "2026-12-24"
+    },
+    "frasers-dunearn-sales": {
+      "name": "Frasers Property",
+      "category": "developer",
+      "url": "https://www.frasersproperty.com/sg/press-releases/2026/07-jul/dunearn-house-sales",
+      "publishedAt": "2026-07-26",
+      "checkedAt": "2026-12-24"
+    },
+    "era-dunearn-house": {
+      "name": "ERA Dunearn House listing",
+      "category": "portal-corroboration",
+      "url": "https://propertyportal.era.com.sg/new-launches/detail/52114376",
+      "checkedAt": "2026-12-24"
+    },
     "era-lucerne-grand": {
       "name": "ERA: Lucerne Grand listing — expected TOP",
       "category": "portal-corroboration",
@@ -961,6 +980,8 @@
     {
       "slug": "dunearn-house",
       "name": "Dunearn House",
+      "seoTitle": "Dunearn House Launch Price & Unit Mix | PropertySG",
+      "seoDescription": "Compare Dunearn House’s 2- to 4-bedroom layouts in Bukit Timah, see the July 2026 launch average and ask Joe for a current price by floor and stack.",
       "location": "Dunearn Road",
       "district": "D11",
       "region": "CCR",
@@ -1003,7 +1024,34 @@
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "factsReview": {
+        "checkedAt": "2026-12-24",
+        "address": "760, 762, 766, 768 and 770 Dunearn Road",
+        "locationNote": "The five blocks are on Dunearn Road in Bukit Timah’s Turf City precinct, near Sixth Avenue MRT. The 99-year lease began on 30 September 2025.",
+        "expectedTop": "Q4 2030",
+        "expectedVacantPossession": "2030-12-31",
+        "sources": [
+          {
+            "sourceId": "frasers-dunearn-factsheet",
+            "note": "Block addresses, lease start, expected vacant possession and the original sizes and counts for all ten layouts."
+          },
+          {
+            "sourceId": "frasers-dunearn-sales",
+            "note": "The opening weekend report covers sales across the development. It does not give the price of an individual unit today."
+          },
+          {
+            "sourceId": "era-dunearn-house",
+            "note": "ERA lists the expected Temporary Occupation Permit (TOP) in Q4 2030."
+          }
+        ]
+      },
+      "launchWeekend": {
+        "sourceId": "frasers-dunearn-sales",
+        "units": 212,
+        "averagePsf": 3140,
+        "note": "Comparing two-bedroom homes? The 614 sq ft Premium adds 87 sq ft to the standard 527 sq ft layout. The 657–678 sq ft + Study adds another 43–64 sq ft across the whole home. Compare the total prices for similar floors and views."
+      }
     },
     {
       "slug": "thomson-reserve",
