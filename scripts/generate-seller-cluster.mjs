@@ -66,12 +66,33 @@ export const ARTICLES = [
     slug: 'seller-stamp-duty-singapore',
     title: 'Seller’s Stamp Duty Singapore: Rates & Rules | PropertySG',
     headline: 'Seller’s Stamp Duty in Singapore: rates, holding period and who pays',
-    description: 'Seller’s Stamp Duty rates for homes bought before and after 4 July 2025, how the holding period is counted, when SSD is due and which sales are exempt.',
+    description: 'Work out Seller’s Stamp Duty from your dates and price. Rates before and after 4 July 2025, how IRAS counts the holding period and which sales are exempt.',
     category: 'Selling',
     readTime: '6 min read',
+    modified: '2026-12-24',
+    module: '/assets/ssd-calculator.mjs',
     lede: 'Seller’s Stamp Duty is charged when you sell a home within a set holding period. The rate depends on the date you bought it, and the rules changed on 4 July 2025.',
     body: `
 <div class="callout"><strong>The short answer</strong><p>For a home bought <strong>on or after 4 July 2025</strong>, Seller’s Stamp Duty (SSD) applies for <strong>four years</strong>: 16% if you sell within the first year, 12% in the second, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 the holding period is three years, at 12%, 8% and 4%. After the holding period there is no SSD.</p></div>
+
+<section class="decision-tool" aria-labelledby="ssd-calculator">
+  <h2 id="ssd-calculator" style="margin-top:0">Seller’s Stamp Duty calculator</h2>
+  <p>Enter your dates and price to see the duty, and when the rate next falls. Nothing you type is sent or saved.</p>
+  <form id="ssdForm" novalidate>
+    <div class="decision-grid">
+      <div class="decision-field"><label for="ssdBought">Date you bought</label><input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp ssdError"><p class="decision-help" id="ssdBoughtHelp">Usually the date you accepted the Option to Purchase.</p></div>
+      <div class="decision-field"><label for="ssdSold">Date you sell</label><input id="ssdSold" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdSoldHelp ssdError"><p class="decision-help" id="ssdSoldHelp">Usually the date your buyer accepts the option, not completion.</p></div>
+      <div class="decision-field"><label for="ssdPrice">Price or market value (S$)</label><input id="ssdPrice" type="number" inputmode="decimal" min="1" max="100000000" step="any" required aria-describedby="ssdPriceHelp ssdError"><p class="decision-help" id="ssdPriceHelp">Use whichever is higher.</p></div>
+    </div>
+    <button type="submit">Work out my SSD</button>
+    <p class="decision-error" id="ssdError" role="alert"></p>
+  </form>
+  <div class="decision-summary" id="ssdOutput" role="status" hidden>
+    <dl><dt>SSD rate</dt><dd id="ssdRate"></dd><dt>Seller’s Stamp Duty</dt><dd id="ssdDuty"></dd></dl>
+    <p id="ssdNote" style="margin:14px 0 0"></p>
+  </div>
+  <p class="decision-help" style="margin-bottom:0">An estimate for one purchase date. Homes bought in parts, inherited or transferred within a family are dated differently, and some sales are <a href="#sales-that-are-exempt">exempt</a>.</p>
+</section>
 
 <h2>What Seller’s Stamp Duty is</h2>
 <p>SSD is a duty the seller pays when a residential property is sold or disposed of within the holding period. IRAS applies it to residential properties and residential land acquired on or after 20 February 2010. It is separate from the Buyer’s Stamp Duty and Additional Buyer’s Stamp Duty a purchaser pays; use the <a href="/stamp-duty-calculator/">stamp duty calculator</a> for those.</p>
@@ -122,7 +143,7 @@ export const ARTICLES = [
 </ol>
 
 <h2>Official sources and review date</h2>
-<p>Reviewed ${reviewed} against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> (page last updated 13 August 2026) and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
+<p>Reviewed 24 Dec 2026 against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
     faqs: [
       ['How much is Seller’s Stamp Duty in Singapore?', 'For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value.'],
       ['How long must I hold a property to avoid SSD?', 'More than four years if you bought on or after 4 July 2025, and more than three years if you bought between 11 March 2017 and 3 July 2025. IRAS counts from the date of purchase to the date of sale, which is usually the date the option is accepted or the agreement is signed, not the completion date.'],
@@ -485,7 +506,7 @@ export function articlePage(article) {
 <meta property="article:published_time" content="${publishedOn}">
 <meta property="article:modified_time" content="${article.modified || publishedOn}">
 <meta property="article:section" content="${esc(article.category)}">
-${article.stabilizeAnswerLinks ? ANSWER_LINK_SCRIPT + '\n' : ''}`,
+${article.stabilizeAnswerLinks ? ANSWER_LINK_SCRIPT + '\n' : ''}${article.module ? '<link rel="stylesheet" href="/assets/decision-tools.css">\n' : ''}`,
     schemas, stylesheet: 'blog.css', extraCss: article.extraCss || '',
   })}
 <body>
@@ -505,7 +526,8 @@ ${faqHtml}
 ${guideEndCtaHtml(article.slug)}
 </section></article></main>
 ${FOOTER}
-<script src="/assets/conversion-tracking.js" defer></script>
+<script src="/assets/conversion-tracking.js" defer></script>${article.module ? `
+<script type="module" src="${article.module}"></script>` : ''}
 ${consentBannerHtml()}
 </body>
 </html>
