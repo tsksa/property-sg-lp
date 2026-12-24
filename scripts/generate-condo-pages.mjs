@@ -22,10 +22,10 @@ import { DISTRICTS } from './lib/condo-districts.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import {
   isCondoResale, toYearMonth, windowStats, median, psf, bandFor, SIZE_BANDS, SQM_TO_SQFT,
-  projectRows, minProjectSales, tenureSplit, districtDescription, monthLabel, dateLabel, launchDetail,
+  projectRows, minProjectSales, tenureSplit, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary,
 } from './lib/condo-stats.mjs';
 import { hdbTownsForDistrict } from './lib/district-town-map.mjs';
-import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, VALUE_CARD_CSS } from './lib/value-card.mjs';
+import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, quantile, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import { condoSellerBlockHtml, SELLER_BLOCK_CSS } from './lib/estate-lead-capture.mjs';
 
 const OUT = 'condo-prices';
@@ -65,7 +65,7 @@ async function fetchAllBatches() {
 
 const projects = await fetchAllBatches();
 const rows = projects
-  .flatMap((p) => (p.transaction ?? []).map((t) => ({ ...t, project: p.project, street: p.street })))
+  .flatMap((p) => (p.transaction ?? []).map((t) => ({ ...t, project: p.project, street: p.street, marketSegment: p.marketSegment })))
   .filter(isCondoResale);
 if (rows.length < 10000) {
   throw new Error(`suspiciously few condo resale records (${rows.length}) — aborting rather than generating empty pages`);
@@ -236,7 +236,7 @@ ${siteHeaderHtml({ pagePath })}
   <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
-    <h2>Thinking of selling — or hunting in this district?</h2>
+    <h2>${breadcrumbName ? 'Thinking of selling — or hunting in this district?' : 'Thinking of selling, or choosing a district?'}</h2>
     <p>Medians are district-wide. Your project, floor and facing move the number — WhatsApp me for a considered view within 24 hours, or work out the buy-side costs first.</p>
     <div class="btns">
       <a class="primary" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-condo" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'condo-prices',district:'${breadcrumbName ? esc(breadcrumbName) : 'hub'}'});">WhatsApp Joe →</a>
@@ -395,16 +395,60 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     waMessage: `Hi Joe, I'm looking at District ${dn} (${areaName.split(',')[0]}) condos — can you share your read on the market?`,
   }));
-  indexRows.push({ d, dn, areaName, med: cur.med, n: cur.n });
+  indexRows.push({ d, dn, areaName, med: cur.med, psf: cur.psf, n: cur.n });
 }
 
 // ── Hub ──
 const grid = indexRows
-  .map((r) => `    <a class="town-card" href="/condo-prices/d${r.d}/"><span class="t">D${r.dn} · ${esc(r.areaName.split(',')[0])}</span><span class="m">${money(r.med)} median · ${r.n} sales</span></a>`)
+  .map((r) => `    <a class="town-card" href="/condo-prices/d${r.d}/"><span class="t">D${r.dn} · ${esc(r.areaName.split(',')[0])}</span><span class="m">${money(r.med)} median · ${psfMoney(r.psf)} psf · ${r.n.toLocaleString('en-SG')} sales</span></a>`)
   .join('\n');
+// Singapore-wide figures (JOE-504): people search "condo price singapore", and
+// the hub used to list districts without ever saying what a condo costs here.
+const sg = singaporeSummary(rows, window12);
+if (sg.regions.length !== 3 || sg.sizes.length !== SIZE_BANDS.length) {
+  throw new Error(`hub summary is incomplete (${sg.regions.length} regions, ${sg.sizes.length} size bands) — check URA's marketSegment field`);
+}
+const sgLikeForLike = {
+  monthOf: (r) => toYearMonth(r.contractDate),
+  psfOf: psf,
+  stratumOf: (r) => `${r.marketSegment}|${bandFor(r)?.label}|${tenureBand(r.tenure)}`,
+};
+const sgPrices = sg.inWin.map((r) => Number(r.price));
+const toThousand = (v) => money(Math.round(v / 1000) * 1000);
+const sgCard = valueCardHtml({
+  heading: 'Typical condo resale price in Singapore',
+  prices: sgPrices,
+  med: sg.med,
+  psf: sg.psf,
+  n: sg.n,
+  yoy: likeForLikeChange(window12, prior12, rows, sgLikeForLike),
+  latestFullMonth: generatedAt,
+  scope: 'resale condos and apartments in every district. New sales and executive condominiums are not included',
+  series: rollingPsfSeries(window12, rows, { ...sgLikeForLike, level: sg.psf }),
+  mixNote: 'Weighted to the year’s mix of regions, unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.',
+});
+const summaryTable = (firstHeading, groups) => `<div class="tbl"><table>
+    <thead><tr><th>${firstHeading}</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
+    <tbody>
+${groups.map((g) => `      <tr><td>${esc(g.label)}</td><td>${money(g.med)}</td><td>${psfMoney(g.psf)}</td><td>${g.n.toLocaleString('en-SG')}</td></tr>`).join('\n')}
+    </tbody>
+  </table></div>`;
+const byMedian = [...indexRows].sort((a, b) => b.med - a.med);
+const byPsf = [...indexRows].sort((a, b) => b.psf - a.psf);
+const districtName = (r) => `District ${r.dn} (${r.areaName.split(',')[0]})`;
 const hubSchemaFaq = {
   '@type': 'FAQPage',
   mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How much does a condo cost in Singapore?',
+      acceptedAnswer: { '@type': 'Answer', text: `A resale condo or apartment in Singapore sold for a median ${money(sg.med)}, or ${psfMoney(sg.psf)} per square foot, in the 12 months to ${monthLabel(generatedAt)}. Half of the ${sg.n.toLocaleString('en-SG')} sales were between ${toThousand(quantile(sgPrices, 0.25))} and ${toThousand(quantile(sgPrices, 0.75))}. New sales and executive condominiums are not included.` },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which district has the cheapest condos in Singapore?',
+      acceptedAnswer: { '@type': 'Answer', text: `Among districts with at least ${MIN_TX_12M} resales in the 12 months to ${monthLabel(generatedAt)}, ${districtName(byMedian.at(-1))} had the lowest median price at ${money(byMedian.at(-1).med)}, and ${byPsf.at(-1).d === byMedian.at(-1).d ? 'it also had' : `${districtName(byPsf.at(-1))} had`} the lowest median per square foot at ${psfMoney(byPsf.at(-1).psf)}. Medians are not adjusted for unit size, age or tenure.` },
+    },
     {
       '@type': 'Question',
       name: 'Where does this condo price data come from?',
@@ -413,7 +457,7 @@ const hubSchemaFaq = {
     {
       '@type': 'Question',
       name: 'Which district has the highest median condo resale price?',
-      acceptedAnswer: { '@type': 'Answer', text: `${(() => { const top = [...indexRows].sort((a, b) => b.med - a.med)[0]; return `District ${top.dn} (${top.areaName.split(',')[0]}), with a 12-month median of ${money(top.med)}.`; })()}` },
+      acceptedAnswer: { '@type': 'Answer', text: `${districtName(byMedian[0])}, with a 12-month median of ${money(byMedian[0].med)}.` },
     },
     {
       '@type': 'Question',
@@ -426,10 +470,17 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(`${OUT}/index.html`, pageShell({
   path: '/condo-prices/',
   titleTag: 'Singapore Condo Resale Prices by District | PropertySG',
-  desc: `Median condo resale prices for ${indexRows.length} Singapore districts from official URA caveats — by size, with recent transactions. Updated monthly.`,
-  h1: 'Condo resale prices, district by district',
-  lede: 'Pick your district for medians by size and the latest caveats lodged — straight from official URA data.',
-  body: `  <div class="town-grid">\n${grid}\n  </div>\n${faqHtml(hubSchemaFaq, esc)}`,
+  desc: `Singapore condo resale prices: median ${money(sg.med)}, ${psfMoney(sg.psf)} psf, from ${sg.n.toLocaleString('en-SG')} URA caveats in 12 months. By size, region and district.`,
+  h1: 'Singapore condo resale prices by district',
+  lede: `A resale condo in Singapore sold for a median ${money(sg.med)} in the 12 months to ${monthLabel(generatedAt)}, or ${psfMoney(sg.psf)} per square foot. See prices by size and region, then pick your district.`,
+  body: `${sgCard}
+  <h2>Condo prices by size</h2>
+  ${summaryTable('Size', sg.sizes)}
+  <h2>Condo prices by region</h2>
+  ${summaryTable('Region', sg.regions)}
+  <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
+  <h2>Condo prices by district</h2>
+  <div class="town-grid">\n${grid}\n  </div>\n${faqHtml(hubSchemaFaq, esc)}`,
   breadcrumbName: null,
   extraSchema: [hubSchemaFaq],
   waMessage: "Hi Joe, I'm comparing condo districts — can you help me shortlist?",
