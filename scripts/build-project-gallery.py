@@ -43,7 +43,7 @@ LARGE, SMALL = 1400, 800  # lg opens full-screen; sm fills the grid
 MEDIUM = 720
 # The first photos sit two across on phones, about 185px wide: 360px covers a 1.75x
 # screen and 540px a 3x one. Photos past VISIBLE open full screen, so they need neither.
-PHONE = (360, 540)
+PHONE = {360: 50, 540: 72}  # width: WebP quality; at tile size q50 looks the same as q72
 VISIBLE = 6  # GALLERY_VISIBLE in generate-project-pages.mjs
 
 
@@ -85,8 +85,8 @@ def build(slug, spec):
         small.save(folder / f'{stem}-sm.webp', 'WEBP', quality=72, method=6)
         medium.save(folder / f'{stem}-md.webp', 'WEBP', quality=72, method=6)
         if index <= VISIBLE:
-            for width in PHONE:
-                fit_width(source, width).save(folder / f'{stem}-{width}.webp', 'WEBP', quality=72, method=6)
+            for width, quality in PHONE.items():
+                fit_width(source, width).save(folder / f'{stem}-{width}.webp', 'WEBP', quality=quality, method=6)
         if index == 1:
             cover(source, (1200, 630)).save(folder / 'og.jpg', 'JPEG', quality=82, optimize=True, progressive=True)
             cover(source, (600, 315)).save(folder / 'card-600.webp', 'WEBP', quality=80, method=6)
