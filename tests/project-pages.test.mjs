@@ -126,6 +126,23 @@ test('mobile jump links can scroll clear of the fixed enquiry bar and phone inse
   assert.match(rule, /html\{scroll-padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
 });
 
+test('phone layout keeps the gallery in two columns and the enquiry bar at 44px', () => {
+  const css = read('new-launches/new-launches.css');
+  // A one-column gallery stacked six full-width photos (~2,000px) above the unit mix.
+  const narrow = css.indexOf('@media(max-width:420px)');
+  assert.ok(narrow >= 0);
+  const narrowRules = css.slice(narrow, css.indexOf('\n}', narrow));
+  assert.doesNotMatch(narrowRules, /\.project-gallery-grid[^{]*\{grid-template-columns:1fr\}/);
+  assert.match(css, /@media\(max-width:640px\)\{\.project-gallery-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/);
+  const bar = css.match(/\.nl-mobile-cta a\{[^}]*\}/);
+  assert.ok(bar);
+  assert.match(bar[0], /min-height:44px/);
+  // Image sizes must follow the two-column phone grid, or phones fetch full-width files.
+  const vela = read('new-launches/vela-bay.html');
+  assert.match(vela, /sizes="\(max-width: 420px\) calc\(50vw - 23px\),/);
+  assert.doesNotMatch(vela, /calc\(100vw - 32px\)/);
+});
+
 test('only Vela Bay and Pinery opt into the design pilot', () => {
   for (const project of DATA.projects) {
     const html = pageFor(project);

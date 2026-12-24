@@ -548,7 +548,7 @@ body.nl-modal-open{overflow:hidden}
 
 /* ── Mobile CTA bar ── */
 .nl-mobile-cta{display:none;position:fixed;bottom:0;left:0;right:0;z-index:97;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,0.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(11,30,63,0.08);box-shadow:0 -6px 24px rgba(11,30,63,0.08);gap:8px}
-.nl-mobile-cta a{flex:1 1 0;min-width:0;padding:12px 6px;border-radius:10px;text-align:center;font-weight:700;font-size:0.82rem;text-decoration:none;transition:transform .2s,background .2s;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1;white-space:normal}
+.nl-mobile-cta a{flex:1 1 0;min-width:0;min-height:44px;padding:12px 6px;border-radius:10px;text-align:center;font-weight:700;font-size:0.82rem;text-decoration:none;transition:transform .2s,background .2s;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1;white-space:normal}
 .nl-mobile-cta a:hover{text-decoration:none;transform:translateY(-1px)}
 .nl-mobile-cta .primary{background:var(--emerald);color:var(--emerald-ink);box-shadow:0 4px 14px rgba(16,185,129,0.35)}
 .nl-mobile-cta .secondary{background:var(--gold);color:#0b1e3f;box-shadow:0 4px 14px rgba(201,166,97,0.35)}
@@ -617,7 +617,7 @@ body.nl-modal-open{overflow:hidden}
   .nl-catalog-controls-inner{padding:18px}
   .nl-controls-form{grid-template-columns:1fr}
   .nl-search-field,.nl-reset{grid-column:auto}
-  .nl-grid,.project-tour-grid,.project-gallery-grid,.project-related-grid,.project-availability-grid{grid-template-columns:1fr}
+  .nl-grid,.project-tour-grid,.project-related-grid,.project-availability-grid{grid-template-columns:1fr}
   .project-factsheet-row{grid-template-columns:1fr;gap:2px}
 }
 
