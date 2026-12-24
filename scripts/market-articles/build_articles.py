@@ -410,13 +410,15 @@ def a4():
         ch = f"{(r4 / r4y - 1) * 100:+.1f}%" if r4 and r4y else '—'
         ch = ch.replace('+0.0%', '0.0%').replace('-', '−')
         f = lambda v: money(v) if v else '—'
-        rows.append(f"    <tr><th scope=\"row\">{town_link(town)}</th><td>{f(r3)}</td><td>{f(r4)}</td><td>{ch}</td><td>{f(r5)}</td></tr>")
+        rental_link = f'<a href="/hdb-prices/{town_slug(town)}/#rent">{town_label(town)}</a>'
+        rows.append(f"    <tr><th scope=\"row\">{rental_link}</th><td>{f(r3)}</td><td>{f(r4)}</td><td>{ch}</td><td>{f(r5)}</td></tr>")
     rent_table = '\n'.join(rows)
     y4 = sorted([('4 ROOM', t, rent_of(RENT_QUARTER, t, '4-RM'), int(rec['4 ROOM']['med']), rec['4 ROOM']['n'], rent_of(RENT_QUARTER, t, '4-RM') * 12 / rec['4 ROOM']['med'] * 100)
                  for t, rec in t2.items() if rec['4 ROOM']['n'] >= MIN_DEALS_YIELD and rent_of(RENT_QUARTER, t, '4-RM')], key=lambda y: -y[5])
     yrows = '\n'.join(f"    <tr><th scope=\"row\">{town_link(y[1])}</th><td>{money(y[2])}</td><td>{money(y[3])}</td><td>{y[5]:.1f}%</td></tr>" for y in y4)
     body = f'''
-<div class="callout"><strong>The short version</strong><p>HDB rents held steady in the third quarter of 2026. The typical 4-room rent was <strong>$3,400</strong> a month, the same as in the second quarter and up from $3,300 a year earlier. HDB approved <strong>9,381</strong> applications to rent out flats, 6.2% fewer than in the second quarter, while the number of flats rented out still rose to 59,378. URA's private rental index rose <strong>1.3%</strong>, led by suburban condos, but private vacancy jumped to <strong>7.2%</strong> as a wave of new homes was completed. Landlords should expect steady rents, not rises, and price by their block and unit, not headlines.</p></div>
+<div class="callout"><strong>How much does it cost to rent a 4-room HDB flat?</strong><p>In 3Q 2026, the middle half of monthly rents in Singapore’s public 4-room records fell between <strong>$3,100 and $3,700</strong>. HDB’s town medians ranged from $3,000 in Bukit Panjang to $4,800 in the Central Area.</p>
+<p><a href="#hdb-median-rents-by-town">Check rents by town</a>, <a href="#hdb-rents-after-september">see October and November rents</a> or <a href="#rental-renewal">compare a renewal with a month of vacancy</a>.</p></div>
 
 <h2 id="the-official-3q-2026-figures">The official 3Q 2026 figures</h2>
 <table aria-label="HDB and URA official rental market figures for 3Q 2026">
@@ -431,12 +433,12 @@ def a4():
     <tr><th scope="row">Vacancy, completed private homes</th><td>7.2%</td><td>up from 6.4%; CCR 8.4%, RCR 7.4%, OCR 6.5%</td></tr>
   </tbody>
 </table>
-<p>Approvals fell, yet the number of HDB flats rented out still edged up 0.9%. On the private side, landed rents rose 2.1% and condos and apartments 1.2%. The more telling private figure is vacancy: 3,559 private homes and ECs were completed in the quarter, the most since 3Q 2024, and vacancy rose in every region, most in the city fringe.</p>
+<p>The 9,381 approved applications cover July to September. The 59,378 flats include earlier tenancies still in place at the end of September. On the private side, landed rents rose 2.1% and non-landed rents rose 1.2%. Developers completed 3,559 private homes including executive condominiums, the highest quarterly count since 3Q 2024.</p>
 <p>This is the 3Q 2026 edition. <a href="singapore-rental-market-2q-2026.html">The 2Q 2026 edition</a> has the April to June figures.</p>
 
 <div class="article-cta">
   <h3>Renting out or selling?</h3>
-  <p>A free valuation tells you what your flat would sell for, so you can weigh it against a year's rent before you sign a lease.</p>
+  <p>Compare what you could sell for with the rent you would keep after vacancy, fees and upkeep. For a rental estimate, share the block, flat type, condition and likely start date with Joe.</p>
   <div class="article-cta-actions">
     <a href="/valuation.html?propType=HDB" data-cta-location="insights_rental_3q_mid" data-lead-type="valuation">Get a free valuation →</a>
     <a class="article-cta-secondary" href="/rent-out/" data-cta-location="insights_rental_3q_mid" data-lead-type="landlord">Rent out with Joe</a>
@@ -444,67 +446,98 @@ def a4():
 </div>
 
 <h2 id="hdb-median-rents-by-town">HDB median rents by town</h2>
-<p>HDB publishes a median monthly rent for each town and flat type every quarter, based on the rentals it approves. The 4-room change compares 3Q 2026 with 3Q 2025. A dash means HDB did not publish a figure because there were too few rentals.</p>
+<p>These are <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">HDB’s published monthly rents</a> for July to September 2026. The change compares the same quarter a year earlier. A dash means HDB did not publish a median. <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/rental-statistics" rel="noopener">HDB rounds to the nearest $10</a> and withholds medians for fewer than 20 transactions.</p>
+<p>Select a town to see its rolling 12-month rental figures and record counts. The quarterly and 12-month figures cover different periods.</p>
 <div class="table-scroll" style="overflow-x:auto">
-<table aria-label="HDB median monthly rent by town and flat type, 3Q 2026">
+<table class="resale-compare rent-towns" aria-label="HDB median monthly rent by town and flat type, 3Q 2026">
   <thead><tr><th scope="col">Town</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">4-room, year on year</th><th scope="col">5-room</th></tr></thead>
   <tbody>
 {rent_table}
   </tbody>
 </table>
 </div>
-<p>Of the 25 towns with a 4-room figure, 19 were higher than a year earlier and only Ang Mo Kio was lower, and the typical town was up 2.8%. The top 4-room rents were in the Central Area ($4,800), Queenstown ($4,300) and Clementi ($4,100). The lowest was in Bukit Panjang ($3,000), followed by Choa Chu Kang, Woodlands and Yishun ($3,100). Across all approved rentals from July to September, the median was $2,900 for a 3-room flat, $3,400 for a 4-room, $3,500 for a 5-room and $3,890 for an executive flat.</p>
+<p>Four-room rents rose year on year in 19 of the 25 towns with a published median. Five were unchanged and only Ang Mo Kio fell. Queenstown’s median was $4,300, compared with $3,600 in Jurong West. That $700 monthly difference adds up to $8,400 over a year.</p>
+<h3>Why does Jurong West show both $3,600 and $3,500?</h3>
+<p>HDB published $3,600 for a 4-room flat in Jurong West in 3Q 2026. The median of the 263 public records for the same town, flat type and quarter was $3,500. The public file covers fewer rentals across Singapore than HDB’s headline total. The figures alone do not explain the full difference. The town table and gross yields here use HDB’s published rent.</p>
+
+<h2 id="average-hdb-rent">What was the average HDB rent in Singapore by flat type?</h2>
+<p>HDB reported <strong>9,381 approved applications</strong> for 3Q 2026. This calculation uses the <strong>8,861 public rental records</strong> for those three approval months in the <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" rel="noopener">24 December download</a>. Owners declare the rents. HDB does not verify the amounts.</p>
+<table class="resale-compare rent-ranges" aria-label="Monthly HDB rent in Singapore by flat type, July to September 2026">
+  <thead><tr><th scope="col">Flat type (records)</th><th scope="col">Average</th><th scope="col">Median</th><th scope="col">Middle 50%</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">2-room <small>(288)</small></th><td>$2,300</td><td>$2,350</td><td>$2,200–$2,500</td></tr>
+    <tr><th scope="row">3-room <small>(2,955)</small></th><td>$2,853</td><td>$2,900</td><td>$2,650–$3,100</td></tr>
+    <tr><th scope="row">4-room <small>(3,247)</small></th><td>$3,419</td><td>$3,400</td><td>$3,100–$3,700</td></tr>
+    <tr><th scope="row">5-room <small>(1,939)</small></th><td>$3,600</td><td>$3,500</td><td>$3,290–$4,000</td></tr>
+    <tr><th scope="row">Executive <small>(429)</small></th><td>$3,876</td><td>$3,900</td><td>$3,500–$4,200</td></tr>
+  </tbody>
+</table>
+<p>The five rows cover 8,858 rentals. The other three were 1-room flats, too few for a useful comparison. The average is the total monthly rent divided by the number of records, rounded to the nearest dollar. The median is the midpoint when rents are sorted. The middle 50% runs from the 25th to the 75th percentile.</p>
+
+<h2 id="hdb-rents-after-september">Did 4-room HDB rents change in October and November 2026?</h2>
+<p>The median stayed at <strong>$3,400 a month</strong>. The average rose by $45 between October and November. The later months cover only part of the fourth quarter, and the mix of flats can change each month.</p>
+<table class="resale-compare" aria-label="Monthly rent for 4-room HDB flats in the public records by approval period">
+  <thead><tr><th scope="col">Period</th><th scope="col">Records</th><th scope="col">Average</th><th scope="col">Median</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Jul–Sep 2026</th><td>3,247</td><td>$3,419</td><td>$3,400</td></tr>
+    <tr><th scope="row">Oct 2026</th><td>1,049</td><td>$3,378</td><td>$3,400</td></tr>
+    <tr><th scope="row">Nov 2026</th><td>1,163</td><td>$3,423</td><td>$3,400</td></tr>
+  </tbody>
+</table>
 
 <h2 id="gross-rental-yield-by-town">Gross rental yield by town</h2>
-<p>Yield is the question most landlords are really asking. Divide a year's median rent by the median resale price for the same town and flat type, and you get a rough gross yield. It is before property tax, maintenance, agent fees and empty months, and it assumes an average flat. The table covers towns with at least 20 4-room resale deals in the quarter.</p>
+<p>Multiply HDB’s monthly 4-room rent by 12 and divide by the median 4-room sale price in the same town. The sale prices come from <a href="hdb-resale-prices-3q-2026-by-town.html#3q-2026-resale-prices-by-town">public resale records for 3Q 2026</a>. The two groups of flats can differ in age, condition and location.</p>
+<p>Of the 25 towns with a published 4-room rent, 24 had at least 20 public sales. Marine Parade had only seven, so it appears in the rent table but has no yield estimate.</p>
 <div class="table-scroll" style="overflow-x:auto">
-<table aria-label="Indicative gross rental yield for 4-room HDB flats by town, 3Q 2026">
+<table class="resale-compare rent-towns" aria-label="Indicative gross rental yield for 4-room HDB flats by town, 3Q 2026">
   <thead><tr><th scope="col">Town (4-room)</th><th scope="col">Median rent</th><th scope="col">Median resale price</th><th scope="col">Gross yield</th></tr></thead>
   <tbody>
 {yrows}
   </tbody>
 </table>
 </div>
-<p>The pattern is consistent: rents vary far less between towns than prices do. A 4-room flat in Jurong West rents for $3,600 on a $538,000 median price, about 8.0% gross. In Toa Payoh it rents for $3,850 on a median above $1 million, about 4.5%. The Central Area's 6.9% is flattered this quarter: the 4-room flats that sold there had much shorter leases than a year ago, which pulled its price median down. 3-room flats yield most in older central towns like Toa Payoh and Geylang. Treat these as a guide, not a forecast. The flats rented out are often older and cheaper than the flats sold in the same town, which flatters the high-yield towns somewhat. <a href="hdb-resale-prices-3q-2026-by-town.html">The 3Q 2026 resale price guide</a> has the price side.</p>
+<p>For Jurong West, $3,600 a month gives $43,200 a year. Dividing by $538,000 gives about 8.0% gross. Queenstown’s rent was higher, but its $1,065,000 median sale price brings the ratio down to 4.8%. Neither figure accounts for tax, maintenance, agent fees or empty months.</p>
 
 <h2 id="what-private-landlords-are-seeing">What private landlords are seeing</h2>
 <p>The quarter split private landlords in two. In the suburbs, non-landed rents rose 3.1%, after slipping 0.3% in the second quarter. In the city centre they fell 0.3%. At the same time vacancy rose everywhere: from 5.6% to 6.5% in the suburbs, from 6.1% to 7.4% in the city fringe and from 8.3% to 8.4% in the centre. That combination suggests newly completed units are taking time to fill while well-located existing units still let. A new project nearby competes directly with your unit for the same tenants.</p>
 
-<h2 id="what-landlords-can-expect-into-2027">What landlords can expect into 2027</h2>
-<ul>
-  <li><strong>More flats competing for tenants.</strong> 13,500 flats reach their MOP in 2026 and 15,000 in 2027, according to HDB. Many owners of those flats will rent them out. Expect HDB rents to hold rather than rise quickly.</li>
-  <li><strong>Private vacancy is the risk.</strong> About 22,300 private homes and ECs in URA's pipeline are due by 2028, after the busiest quarter for completions in two years. Condo landlords in areas with new completions should price to fill the unit, not to hold out.</li>
-  <li><strong>Renewals beat new leases.</strong> With rents flat to slightly up, keeping a good tenant at a modest increase usually earns more than a better rent with an empty month or two.</li>
-  <li><strong>Selling may beat renting.</strong> Since 28 July, private owners can buy resale flats without the 15-month wait, and resale sales rose 19.5% in the third quarter. Some landlords of mature-town 5-room flats may do better selling than renting. <a href="15-month-wait-out-removed-private-owners-hdb.html">The wait-out guide</a> explains the change.</li>
-</ul>
+<h2 id="what-landlords-can-expect-into-2027">What should landlords check before a 2027 lease?</h2>
+<p>URA expects about 22,300 private homes, including executive condominiums, to be completed by the end of 2028. Check which nearby projects will finish around your lease start date. A competing unit in the same neighbourhood matters more to your asking rent than the national total.</p>
+
+<h2 id="rental-renewal">Is a higher rent worth one month of vacancy?</h2>
+<p>Suppose a tenant offers to renew at <strong>$3,400 a month</strong>. Over the next 12 months, that brings in $40,800. Waiting a month for $3,600 leaves 11 paid months in the same period, or $39,600. The renewal brings in <strong>$1,200 more</strong> before costs.</p>
+<p>To match the renewal, divide $40,800 by 11 paid months. The lowest whole-dollar rent that covers it is <strong>$3,710 a month</strong>. If changing tenants costs extra, add those costs to $40,800 before dividing. Compare <a href="property-agent-commission-singapore.html#rental-commission">rental agent fees</a> for both options.</p>
 
 <h2 id="rules-before-you-rent-out-an-hdb-flat">Rules before you rent out an HDB flat</h2>
-<p>You can rent out the whole flat only after its five-year minimum occupation period and with HDB's approval. The minimum lease is six months. Non-Malaysian non-citizen tenants renting a whole flat count toward a non-citizen quota of 8% of flats in the neighbourhood and 11% in the block. If the quota is full, only Singaporean and Malaysian tenants are allowed. Check your block's quota before you advertise. Rental income is taxable, and an HDB flat that isn't owner-occupied pays property tax at non-owner-occupier rates.</p>
+<p>Only Singapore Citizen owners who meet the applicable Minimum Occupation Period can apply to rent out a whole flat. Permanent resident owners cannot. <strong>Prime and Plus flats cannot be rented out in full</strong> even after their 10-year MOP. Check <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility" rel="noopener">HDB’s eligibility rules</a> for your flat.</p>
+<p>Get HDB’s approval before tenants move in. The <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations" rel="noopener">minimum rental period</a> is six months per tenant. The non-citizen quota for whole flats is 8% at neighbourhood level and 11% at block level. Check <a href="renting-out-hdb-condo-singapore.html#hdb-rental-quota">which households are exempt</a> and use the checker in the month you apply.</p>
+<p>Allow for <a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out" rel="noopener">tax on net rental income</a> and the <a href="https://www.iras.gov.sg/taxes/property-tax/property-owners/your-situation/renting-out-my-property" rel="noopener">non-owner-occupier property tax rates</a> when letting the entire flat.</p>
 
 <h2 id="your-next-steps">Your next steps</h2>
 <ol>
-  <li>Check your town's median on the table above, then look at <a href="/neighbour-prices/">your block's recent resale prices</a> to work out your own yield.</li>
+  <li>Compare the <a href="#hdb-median-rents-by-town">rent for your town and flat type</a> with <a href="/neighbour-prices/">recent sales at your block</a> to estimate your gross yield.</li>
   <li>Check HDB's <a href="https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/" rel="noopener">non-citizen quota for your block</a> before choosing tenants.</li>
   <li>If you are weighing renting against selling, get a <a href="/valuation.html">valuation</a> and read <a href="selling-hdb-after-mop-singapore.html">selling after MOP</a>.</li>
 </ol>
 <p><a href="/rent-out/">List your flat for rent with me</a> or <a href="/#book">book a call</a> to compare renting with selling on your own flat. <a href="property-agent-commission-singapore.html">The commission guide</a> covers what a rental agent's fee should include. Looking for a home to rent instead? See <a href="/rent/">how a tenant’s agent helps</a>.</p>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 31 Oct 2026. Official figures are from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026) and URA's <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a> (23 October 2026). Town medians are from HDB's <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">median rent by town and flat type</a>. Islandwide medians are my own analysis of HDB's <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" rel="noopener">renting out of flats</a> records, which count 8,808 approvals in the quarter against HDB's headline 9,381. Yields combine those rents with HDB's <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale prices</a>; all data.gov.sg data is under the Singapore Open Data Licence and was downloaded 31 October 2026. MOP supply is from HDB's 28 July 2026 release, and rental rules are from <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility" rel="noopener">HDB's eligibility page</a>.</p>
+<p>Updated <time datetime="2026-12-24">24 December 2026</time>. HDB’s <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> and URA’s <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a> were released on 23 October 2026.</p>
+<p>Calculations use HDB’s <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">town rent medians</a>, <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" rel="noopener">individual rental records</a> and <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale prices</a> downloaded on 24 December 2026 under the <a href="https://data.gov.sg/open-data-licence" rel="noopener">Singapore Open Data Licence</a>. Rental records use approval dates and resale records use registration dates. Public files can change after publication.</p>
 '''
     faqs = [
-        ('Are HDB rents going up in 2026?', 'Slowly. The median 4-room HDB rent was $3,400 a month in 3Q 2026, the same as in 2Q and up from $3,300 a year earlier, and 19 of 25 towns with a 4-room figure were higher than a year before. HDB approved 9,381 applications to rent out flats in the quarter, 6.2% fewer than in 2Q.'),
-        ('What is the average rent for a 4-room HDB flat?', 'The median across all 4-room rentals HDB approved in July to September 2026 was $3,400 a month. Town medians ranged from $3,000 in Bukit Panjang to $4,800 in the Central Area.'),
-        ('Which HDB towns have the highest rental yield?', 'Dividing 3Q 2026 median rent by median resale price, 4-room flats yielded most in Jurong West (about 8.0% gross) and Jurong East (7.8%), and least in Toa Payoh (4.5%) and Queenstown (4.8%). These are gross figures before costs and vacancy.'),
+        ('Are HDB rents going up in 2026?', 'In the public rental records, the median 4-room HDB rent held at $3,400 a month in both 2Q and 3Q 2026, up from $3,300 in 3Q 2025. It was also $3,400 in October and November 2026.'),
+        ('What is the average rent for a 4-room HDB flat?', 'In Singapore, the average monthly rent for a 4-room HDB flat was $3,419 and the median was $3,400 across 3,247 public rental records for July to September 2026. The middle half ranged from $3,100 to $3,700 a month.'),
+        ('Which HDB towns have the highest rental yield?', 'For 4-room flats in 3Q 2026, Jurong West (8.0%) and Jurong East (7.8%) had the highest estimated gross yields among the 24 towns with a published rent and at least 20 public sales. These estimates divide 12 months of HDB’s published median rent by the median public resale price in each town, before costs and vacancy.'),
         ('Did private condo rents rise in 3Q 2026?', 'URA’s private rental index rose 1.3% in 3Q 2026. Non-landed rents rose 3.1% in the suburbs and 1.5% in the city fringe and fell 0.3% in the city centre, while vacancy of completed private homes rose to 7.2%.'),
     ]
     return dict(slug='singapore-rental-market-3q-2026', title='Singapore Rental Market 3Q 2026: Landlord Guide', cat='Renting out', mins=8,
-                published='2026-10-31',
+                published='2026-10-31', modified='2026-12-24',
                 headline='Singapore’s rental market in 3Q 2026: HDB rents by town, yields, and what landlords can expect',
                 crumb='Rental market 3Q 2026',
-                desc='HDB and condo rents in 3Q 2026: official figures, median HDB rents for every town, gross rental yields and what landlords should expect into 2027.',
-                og_desc='The 4-room HDB median held at $3,400 while URA’s private rental index rose 1.3% and private vacancy climbed to 7.2%. Town-by-town rents, gross yields and the outlook for landlords.',
-                lede='HDB rents held steady in the third quarter while private rents rose and private vacancy climbed. Here are the official HDB and URA figures, median HDB rents and gross yields for every town, and what that means for pricing a lease.',
+                desc='Compare HDB rental prices by town and flat type in 3Q 2026, check October and November rents and see when renewing beats a month of vacancy.',
+                og_desc='The median 4-room HDB rent was $3,400 in 3Q 2026. Compare rents by town, gross yields and the cost of waiting for a higher offer.',
+                lede='Four-room HDB flats in Singapore rented for an average of $3,419 a month from July to September 2026. The median was $3,400. Private rents rose 1.3% from the previous quarter as vacancy reached 7.2%.',
                 card='Official HDB and URA figures, median HDB rents and gross yields for every town, and what landlords should expect into 2027.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general market information, not tax, legal or investment advice. Rental approval, quotas and tax are decided by HDB and IRAS on your own case. Check the official pages linked above before signing a tenancy.',

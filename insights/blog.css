@@ -117,8 +117,11 @@ html.jt-theme-dark .article-body .key-facts li{color:#e8ecf3}
 .article-body th{background:var(--cream);font-weight:700;color:var(--navy);font-size:0.82rem;letter-spacing:0.3px;text-transform:uppercase}
 .article-body .resale-compare th{text-transform:none;letter-spacing:normal;font-size:.9rem}
 .article-body .resale-compare td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.article-body .rent-ranges td:last-child{white-space:normal}
+.article-body .rent-ranges small{white-space:nowrap;font-weight:400}
 @media(max-width:540px){
   .article-body .resale-compare :is(th,td){padding:10px 6px;line-height:1.4;font-size:.875rem}
+  .article-body .rent-towns tbody th{position:sticky;left:0}
 }
 /* Dark mode: .article-body sets #2a2a2a text, which table cells (plain,
    .table-wrap and .decision-table-wrap alike) kept on the dark article panel.
