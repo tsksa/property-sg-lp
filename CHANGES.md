@@ -4,7 +4,7 @@ Phase 3 report for the audit in `AUDIT.md`. Covers 13–14 November 2026, commit
 
 ## Summary
 
-Eight of the audit's top-10 items are live. Two wait on Joe: the unsourced track-record figures (item 4) and a Google Business Profile (item 9).
+Eight of the audit's top-10 items went live in November. On 24 December 2026 we found Joe’s existing Google Business Profile and linked it from the site (item 9). The unsourced track-record figures (item 4) still need Joe’s review.
 
 | # | Item | Status |
 |---|---|---|
@@ -16,7 +16,7 @@ Eight of the audit's top-10 items are live. Two wait on Joe: the unsourced track
 | 6 | Star-rating markup | Live |
 | 7 | Homepage title and description | Live |
 | 8 | Contrast, dead source links, lander logo | Live |
-| 9 | Google Business Profile | Waiting on Joe |
+| 9 | Google Business Profile | Linked on 24 December 2026 |
 | 10 | Seller block on town pages | Live |
 
 ## Lighthouse, before and after
@@ -232,6 +232,10 @@ The other buyer and seller guides were checked for the same box. Most already op
 
 The Chinese EC-versus-condo and HDB valuation articles had 63–65 character search descriptions. Both now start with the main query ("2027 年买 EC 还是私人公寓？", "组屋估价详解") and end with the WhatsApp action the page already offers, at 82 and 74 characters. The Chinese seller page and About page were left alone because their descriptions repeat the item 4 figures. `zh/new-launches/` was already 91 characters.
 
+## 24 December 2026 follow-up
+
+The public [Joe Tay - ERA Real Estate Singapore](https://www.google.com/maps/search/?api=1&query=Joe+Tay+-+ERA+Real+Estate+Singapore&query_place_id=ChIJEQzscg17UWMRE0zmo-D5Uf4) listing shows Joe’s phone number and website. The homepage footer, English and Chinese About Joe pages and their `sameAs` data now link to that listing. The CEA Public Register remains the source for checking registration. We made no changes to the listing.
+
 ## Left for next time
 
 ### Needs Joe
@@ -240,7 +244,6 @@ The Chinese EC-versus-condo and HDB valuation articles had 63–65 character sea
 - **Guide end boxes:** three guides were left out of the new contact prompts because their end boxes need your say. The commission guide's box reads "what the 2% actually funds", which states a fee rate. The HDB valuation and after-MOP guides end on a box signed "16+ yrs · 500+ properties sold and rented" (see item 4). Once you decide on those, they can get topic prompts like the other guides.
 - **Commission guide review:** it was not given a reviewed date, because its fee and service figures are part of item 4. It also says HDB endorsement happens online within 6 days of the SMS notification. HDB's current page instead says documents are ready about 3 weeks after acceptance, with fees due within its notice period. CEA's rules quoted in the guide are still current. Decide on the figures, and the guide can be corrected and dated.
 - **GA4 page type:** once the GA4 account is re-verified, register `page_type` as an event-scoped custom dimension so reports can group clicks by kind of page.
-- **Item 9:** create and verify a Google Business Profile. It then gets linked from the footer and structured data.
 - **Towns:** name the four to six towns Joe transacts in most. Town seller pages and a track-record page depend on it.
 - **ERA compliance:** confirm "PropertySG" is acceptable as a personal brand, and that +65 8188 1488 is the number registered with CEA.
 - **Checklist signup:** enter an email in a checklist box on a guide and confirm it reaches the sheet tagged `inline_checklist`, and whether the follow-up email goes out.
