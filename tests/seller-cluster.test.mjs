@@ -173,6 +173,20 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
+test('the request answer connects the HDB login guide, the two deadlines and the result', () => {
+  const html = read(HUB.path);
+  const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  assert.match(answer, /HDB Flat Portal with Singpass.*My Flat Dashboard/);
+  assert.ok(answer.includes('href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2"'));
+  assert.ok(answer.includes('href="/buy/#hdb-option-calculator"'));
+  assert.ok(read('buy/index.html').includes('id="hdb-option-calculator"'));
+  assert.match(answer, /HDB emails the buyer.*10 working days.*My Flat Dashboard.*before exercising the OTP/);
+  const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
+  assert.equal(hub.dateModified, '2026-12-24');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 24, 2026</time>`));
+});
+
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
   const actions = [...hubPage().matchAll(/<a [^>]*href="([^"]+)"[^>]*data-cta-location="seller_guide_end"/g)];
   assert.equal(actions.length, 2);
