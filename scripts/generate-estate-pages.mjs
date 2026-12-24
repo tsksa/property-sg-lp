@@ -31,6 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS } 
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
+  buyerPriceTable, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -178,7 +179,7 @@ function fitTitle(preferred, short) {
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '' }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '' }) {
   const canonical = `${SITE}${pagePath}`;
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -271,14 +272,14 @@ details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
-details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
+details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}${priceTable ? BUYER_PRICE_CSS : `
 .hub-tbl table{min-width:760px;font-size:0.82rem}
 .hub-tbl th,.hub-tbl td{padding:9px 10px}
 .hub-tbl tfoot td{font-weight:700;border-top:1px solid rgba(11,30,63,0.12)}
 .hub-tbl th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .hub-tbl th button:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 .callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
-.callouts p{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:14px 16px}
+.callouts p{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:14px 16px}`}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
 html.jt-theme-dark :is(.callouts strong,details.blk summary){color:#f8fafc}
 .town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -304,7 +305,7 @@ ${crumbsNav(breadcrumbName, esc)}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>${h1}</h1>
-  <p class="lede">${lede}</p>
+  ${priceTable || `<p class="lede">${lede}</p>`}
   <p class="src">${srcLine} Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
@@ -434,8 +435,9 @@ for (const town of towns) {
   const profile = leaseProfile(cur.inWin);
 
   const series = rollingPsfSeries(window12, recs, { ...likeForLike, level: cur.psf });
+  const priceTable = buyerPriceTable({ t, types, window12 });
   const body = `${valueCardHtml({
-    heading: `Typical HDB resale price in ${t}`,
+    heading: priceTable ? `${t} median for all flat types` : `Typical HDB resale price in ${t}`,
     prices: cur.inWin.map((r) => Number(r.resale_price)).filter(Number.isFinite),
     med: cur.med,
     psf: cur.psf,
@@ -480,8 +482,11 @@ ${faqHtml(extraSchema[1], esc)}`;
     titleTag: buyerCopy?.title ?? fitTitle(`${t} HDB Resale Prices ${dataYear} by Flat Type | PropertySG`, `${t} HDB Resale Prices by Flat Type | PropertySG`),
     desc: esc(desc),
     h1: `${t} HDB resale prices`,
+    priceTable,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
-    srcLine: `${freshness} · HDB Resale Flat Prices dataset · figures below cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated.`,
+    srcLine: priceTable
+      ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last 3 months are part of that total.`
+      : `${freshness} · HDB Resale Flat Prices dataset · figures below cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated.`,
     body: bodyWithFaq,
     breadcrumbName: t,
     extraSchema,

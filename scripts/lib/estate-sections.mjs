@@ -117,6 +117,46 @@ function leaseTable(tx) {
 
 const shortPrice = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
 
+export const BUYER_PRICE_CSS = `
+#medians{margin-bottom:12px}
+#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
+#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
+#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
+#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
+#medians+.lede{color:inherit;text-wrap:balance}
+#medians+.lede strong{white-space:nowrap}`;
+
+// Give buyers a comparison by flat size before the town-wide median. Both
+// columns end in the same complete month and pool individual transactions.
+export function buyerPriceTable({ t, types, window12 }) {
+  const focus = t === 'Queenstown' ? '4-room' : t === 'Jurong West' ? '5-room' : null;
+  if (!focus || window12.length !== 12) return '';
+  const months = window12.slice(0, 3);
+  const cell = (med, n) => `<td><b>${money(med)}</b><br>${n} sales</td>`;
+  const rows = [];
+  let example = '';
+  for (const id of ['3-room', '4-room', '5-room']) {
+    const type = types.find(s => s.id === id);
+    if (!type || type.tx.some(r => !(priceOf(r) > 0))) return '';
+    const recent = type.tx.filter(r => months.includes(r.month));
+    if (recent.length < MIN_TYPE_SALES) return '';
+    rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${cell(median(recent.map(priceOf)), recent.length)}${cell(type.med, type.n)}</tr>`);
+    if (id === focus) {
+      const budget = BUYER_BUDGETS[t][id];
+      const count = salesWithinBudget(recent, budget).length;
+      if (count >= MIN_TYPE_SALES) example = `
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${count} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.</p>`;
+    }
+  }
+  return `<div class="tbl" id="medians"><table class="mini">
+    <caption>Median prices to ${monthLabel(months[0])}</caption>
+    <thead><tr><th scope="col">Flat type</th><th scope="col">3 months</th><th scope="col">12 months</th></tr></thead>
+    <tbody>
+      ${rows.join('\n      ')}
+    </tbody>
+  </table></div>${example}`;
+}
+
 // Match the landing page to the flat types buyers are comparing. Use only
 // published medians and fall back to the usual copy in sparse months.
 export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations }) {
