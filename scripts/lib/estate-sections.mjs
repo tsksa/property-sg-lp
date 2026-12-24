@@ -26,6 +26,9 @@ const storeys = (s) => s.toLowerCase().replace(/\b0(\d)/g, '$1'); // "07 TO 09" 
 // per-type FAQ answers this keeps each page within about 25KB of its size
 // before JOE-469; the generator thins the block index to fit.
 export const DETAIL_BUDGET = 19 * 1024;
+// The rent answers (JOE-503) get their own bytes, so they do not push blocks
+// out of the sold-price list.
+export const RENT_ANSWER_ALLOWANCE = 1024;
 // The buyer shortcuts are larger than the short buyer note they replace. The
 // extra is allowed on top, so adding them never drops blocks from the index.
 export const BUYER_GUIDE_ALLOWANCE = 768;
@@ -473,28 +476,47 @@ export const RENT_DATASET = 'd_c9f57187485a850908655db0e8cfe651';
 export const rentTown = (town) => (town === 'CENTRAL' ? 'CENTRAL AREA' : town);
 export const rentFlatType = (ft) => ft.replace(/^(\d)-ROOM$/, '$1 ROOM');
 export const MIN_RENT_APPROVALS = 10;
+// HDB withholds its own median rents below 20 transactions, so a flat type
+// needs 20 before a sentence quotes its median (JOE-503).
+export const MIN_RENT_ANSWER = 20;
+const RENT_ANSWER_TYPES = ['3 ROOM', '4 ROOM', '5 ROOM'];
+
+/** "How much does a 4-room HDB flat in <town> rent for?" with a dated answer. */
+function rentAnswer({ ft, tx, town, span }) {
+  const label = typeLabel(ft);
+  // Rounded like the median, so the median can never print outside the range.
+  const [low, high] = [money(quantile(tx, 0.25)), money(quantile(tx, 0.75))];
+  const spread = low === high ? '' : ` Half rented for between ${low} and ${high}.`;
+  return `
+  <h3>How much does a ${label} HDB flat in ${town} rent for?</h3>
+  <p>A ${label} flat in ${town} rented for a median <strong>${money(median(tx))}</strong> a month (${tx.length.toLocaleString('en-SG')} rentals approved by HDB, ${span}).${spread}</p>`;
+}
 
 /**
  * Median monthly rent by flat type with MIN_RENT_APPROVALS approvals; '' if
- * no flat type qualifies. Gross yield only where the same flat type also has
- * a resale median on this page.
+ * no flat type qualifies. The 3-, 4- and 5-room medians are also answered in a
+ * sentence each. Gross yield only where the same flat type also has a resale
+ * median on this page.
  */
 export function rentalSection({ t, rents, rentMonths, types, esc }) {
   if (!rents?.length || !rentMonths?.length) return '';
+  const town = esc(t);
   const sorted = [...rentMonths].sort();
+  const [first, last] = [monthLabel(sorted[0]), monthLabel(sorted[sorted.length - 1])];
+  const answers = [];
   const rows = FLAT_TYPES.map((ft) => {
     const tx = rents.filter((r) => rentFlatType(r.flat_type) === ft).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);
     if (tx.length < MIN_RENT_APPROVALS) return null;
+    if (RENT_ANSWER_TYPES.includes(ft) && tx.length >= MIN_RENT_ANSWER) answers.push(rentAnswer({ ft, tx, town, span: `${first}–${last}` }));
     const rent = median(tx);
     const resale = types.find((s) => s.ft === ft);
     const yieldPct = resale ? ((rent * 12) / resale.med) * 100 : null;
     return `<tr><td>${typeLabel(ft)}</td><td>${money(rent)}</td><td>${tx.length}</td><td>${yieldPct === null ? '–' : `${yieldPct.toFixed(1)}%`}</td></tr>`;
   }).filter(Boolean);
   if (!rows.length) return '';
-  const town = esc(t);
   return `  <section data-est="rent" id="rent">
-  <h2>${town} HDB rental prices</h2>
-  <p>Median monthly rent for ${town} flats approved for renting out by HDB, ${monthLabel(sorted[0])} to ${monthLabel(sorted[sorted.length - 1])}.</p>
+  <h2>${town} HDB rental prices</h2>${answers.join('')}
+  <p>Median monthly rent by flat type, from rentals HDB approved from ${first} to ${last}.</p>
   <div class="tbl"><table class="mini">
     <thead><tr><th>Flat type</th><th>Median rent</th><th>Approvals</th><th>Indicative gross yield</th></tr></thead>
     <tbody>
