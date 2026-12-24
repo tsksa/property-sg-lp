@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   isCondoResale, toYearMonth, windowStats, median, psf, bandFor, SQM_TO_SQFT,
   tenureLabel, tenureKind, minProjectSales, projectAnchor, projectRows, tenureSplit,
-  trimSentence, districtDescription, monthLabel, dateLabel, launchDetail,
+  trimSentence, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary, REGIONS, SIZE_BANDS,
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
@@ -267,4 +267,38 @@ test('district → HDB town map: every town is evidenced inside the district and
   // the review's spot checks (data.gov.sg town + OneMap postal code)
   assert.deepEqual(hdbTownsForDistrict('07').map((t) => t.slug), ['kallang-whampoa', 'central-area']);
   assert.deepEqual(hdbTownsForDistrict('17').map((t) => t.slug), ['pasir-ris']);
+});
+
+// JOE-504: the hub answers "what does a condo cost in Singapore" itself.
+test('Singapore summary splits the same sales by size and region, and drops thin groups', () => {
+  const rows = [
+    ...Array.from({ length: 3 }, () => row({ marketSegment: 'CCR', area: '50', price: '2000000' })),
+    ...Array.from({ length: 5 }, () => row({ marketSegment: 'OCR', area: '85', price: '1200000' })),
+    row({ marketSegment: 'RCR', area: '200', price: '9000000' }),
+    row({ marketSegment: 'OCR', price: '1', contractDate: '0120' }), // outside window
+  ];
+  const s = singaporeSummary(rows, ['2026-07'], 2);
+  assert.equal(s.n, 9);
+  assert.equal(s.med, 1200000);
+  assert.deepEqual(s.regions.map((g) => [g.label, g.n, g.med]), [
+    ['Core Central Region', 3, 2000000], ['Outside Central Region', 5, 1200000],
+  ]);
+  assert.deepEqual(s.sizes.map((g) => [g.label, g.n]), [['Up to 700 sqft', 3], ['701–1,000 sqft', 5]]);
+});
+
+test('the condo hub states a Singapore-wide price that agrees with its own tables and FAQ', () => {
+  const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'condo-prices/index.html'), 'utf8');
+  const med = html.match(/data-vc-median>(\$[\d,]+)</)[1];
+  assert.ok(html.includes(`A resale condo in Singapore sold for a median ${med} in the 12 months to`));
+  assert.ok(html.includes(`A resale condo or apartment in Singapore sold for a median ${med}, or `));
+  const num = (v) => Number(v.replace(/,/g, ''));
+  const total = num(html.match(/Median of ([\d,]+) sales/)[1]);
+  const tableTotal = (heading) => [...html.split(`<h2>${heading}</h2>`)[1].split('</table>')[0].matchAll(/<td>([\d,]+)<\/td><\/tr>/g)]
+    .reduce((sum, m) => sum + num(m[1]), 0);
+  assert.equal(tableTotal('Condo prices by size'), total);
+  assert.equal(tableTotal('Condo prices by region'), total);
+  for (const label of [...REGIONS, ...SIZE_BANDS].map((g) => g.label)) assert.ok(html.includes(`<td>${label}</td>`), label);
+  const cards = [...html.matchAll(/class="m">\$[\d,]+ median · \$[\d,]+ psf · ([\d,]+) sales</g)].map((m) => num(m[1]));
+  assert.ok(cards.length >= 25);
+  assert.ok(cards.reduce((a, b) => a + b, 0) <= total, 'district cards count more sales than the Singapore total');
 });

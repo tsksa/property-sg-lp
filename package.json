@@ -47,7 +47,7 @@
     "check:faq-hub": "node scripts/generate-faq-hub.mjs --check",
     "generate:llms-txt": "node scripts/generate-llms-txt.mjs",
     "check:llms-txt": "node scripts/generate-llms-txt.mjs --check",
-    "test:calculator": "node --test tests/calculator-rules.test.mjs tests/decision-tools.test.mjs tests/resale-cash-readiness.test.mjs",
+    "test:calculator": "node --test tests/calculator-rules.test.mjs tests/decision-tools.test.mjs tests/resale-cash-readiness.test.mjs tests/ssd-calculator.test.mjs",
     "test:hdb-loan-calculator-seo": "node --test tests/hdb-loan-calculator-seo.test.mjs",
     "test:hdb-loan-content-cluster": "node --test tests/hdb-loan-content-cluster.test.mjs tests/hdb-policy-update.test.mjs",
     "test:hdb-grants-content-cluster": "node --test tests/hdb-grants-content-cluster.test.mjs",
