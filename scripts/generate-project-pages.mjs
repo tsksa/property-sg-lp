@@ -588,16 +588,19 @@ const galleryPath = (project, file) => `/new-launches/img/gallery/${project.slug
 // A 2x2 featured tile plus five more fills a three-column grid exactly (and, with the featured tile at normal size, a two-column one on phones).
 const GALLERY_VISIBLE = 6;
 // Rendered tile widths from new-launches.css: two columns on phones (16px page
-// padding and a 14px gap up to 420px, 20px padding up to 640px), then three in a 1180px container (the featured tile spans two). With md
-// (720px) beside sm (800px), a 1.75x phone showing a 380px tile no longer downloads
-// an image a fifth wider than it can show (JOE-472, Lighthouse uses-responsive-images).
-// The featured first image keeps plain sm: it is also the hero photo on phones
-// (heroImage), so the gallery reuses that download instead of fetching md too.
+// padding and a 14px gap up to 420px, 20px padding up to 640px), then three in a 1180px container (the featured tile spans two).
+// The visible photos also have 360px and 540px copies, so a phone downloads a file
+// close to the size it shows (JOE-472, Lighthouse uses-responsive-images).
 const GALLERY_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px) calc(50vw - 31px), (max-width: 1228px) calc(33.3vw - 25px), 384px';
+const FEATURED_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px) calc(50vw - 31px), (max-width: 1228px) calc(66.7vw - 36px), 782px';
 function gallerySrcset(project, image, index) {
-  if (index === 0 || !image.mediumWidth) return '';
-  const srcset = `${galleryPath(project, `${image.file}-md.webp`)} ${image.mediumWidth}w, ${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
-  return ` srcset="${esc(srcset)}" sizes="${GALLERY_SIZES}"`;
+  if (!image.mediumWidth) return '';
+  const phone = index < GALLERY_VISIBLE ? [360, 540].map((width) => `${galleryPath(project, `${image.file}-${width}.webp`)} ${width}w, `).join('') : '';
+  // The featured photo offers lg, which a desktop already has as its hero, instead of
+  // sm: Chrome would reuse a phone's cached sm hero for a tile a quarter of its size.
+  const largest = index === 0 ? `${galleryPath(project, `${image.file}-lg.webp`)} ${image.width}w` : `${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
+  const srcset = `${phone}${galleryPath(project, `${image.file}-md.webp`)} ${image.mediumWidth}w, ${largest}`;
+  return ` srcset="${esc(srcset)}" sizes="${index === 0 ? FEATURED_SIZES : GALLERY_SIZES}"`;
 }
 
 function gallerySection(project) {
@@ -642,7 +645,9 @@ const mapPath = (project, ext) => `/new-launches/img/maps/${project.slug}.${ext}
 const MAP_SIZES = '(max-width: 860px) calc(100vw - 48px), (max-width: 1228px) calc(62.3vw - 50px), 715px';
 function mapSrcset(project) {
   const small = fs.existsSync(path.join(MAP_DIR, `${project.slug}-600.webp`)) ? `/new-launches/img/maps/${project.slug}-600.webp 600w, ` : '';
-  return `${small}${mapPath(project, 'webp')} 1200w`;
+  const phone = [640, 750].filter((width) => fs.existsSync(path.join(MAP_DIR, `${project.slug}-${width}.webp`)))
+    .map((width) => `/new-launches/img/maps/${project.slug}-${width}.webp ${width}w, `).join('');
+  return `${small}${phone}${mapPath(project, 'webp')} 1200w`;
 }
 const nf = new Intl.NumberFormat('en-SG');
 
