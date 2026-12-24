@@ -62,3 +62,20 @@ test('photos past the first few stay hidden until the viewer opens them', () => 
   // .project-gallery-item sets display:block, which beats the [hidden] attribute unless overridden.
   assert.match(read('new-launches/new-launches.css'), /\.project-gallery-item\[hidden\]\{display:none!important\}/);
 });
+
+test('phones get a photo and map close to the size they show', () => {
+  for (const [slug, entry] of Object.entries(manifest.projects)) {
+    const html = read(`new-launches/${slug}.html`);
+    const tags = [...html.matchAll(/data-gallery-item[^>]*><img ([^>]*)>/g)].map((m) => m[1]);
+    for (const [index, image] of entry.images.slice(0, 6).entries()) {
+      for (const width of [360, 540]) {
+        const file = `/new-launches/img/gallery/${slug}/${image.file}-${width}.webp`;
+        assert.ok(fs.existsSync(path.join(ROOT, file.slice(1))), `${file} missing`);
+        assert.ok(tags[index].includes(`${file} ${width}w`), `${slug}/${image.file}: ${width}px copy not offered`);
+      }
+      // The featured photo is two columns wide on a desktop, so it must not be sized like the rest.
+      assert.match(tags[index], index === 0 ? /782px"/ : /384px"/);
+    }
+    if (html.includes(`/new-launches/img/maps/${slug}.webp 1200w`)) assert.ok(html.includes(`/new-launches/img/maps/${slug}-750.webp 750w`), `${slug}: phone map`);
+  }
+});
