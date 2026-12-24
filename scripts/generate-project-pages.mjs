@@ -228,6 +228,7 @@ function webPageJson(project) {
     name: project.name,
     inLanguage: 'en-SG',
     dateModified: [project.verifiedAt, project.factsReview?.checkedAt].filter(Boolean).sort().at(-1),
+    ...(project.factsReview ? { citation: project.factsReview.sources.map(({ sourceId }) => sourcesById.get(sourceId).url) } : {}),
     author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/' },
     publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
   };
@@ -418,9 +419,26 @@ function developerSales(project) {
   return { source, month, summary, context: sourcesById.get(sales.contextSourceId), note: sales.note };
 }
 
+// A launch weekend average covers the homes sold at the opening, whereas
+// the monthly series above reports a median. Prefer the monthly update when available.
+function launchWeekend(project) {
+  const sales = project.launchWeekend;
+  if (!sales || project.status !== 'selling' || project.developerSales) return null;
+  const source = sourcesById.get(sales.sourceId);
+  const summary = `On ${formatDate(source.publishedAt)}, ${source.name} reported that ${nf.format(sales.units)} of ${nf.format(project.unitCount)} homes at ${project.name} sold over the launch weekend at an average of S${formatMoney(sales.averagePsf)} per sq ft.`;
+  return { source, summary, note: sales.note };
+}
+
 function pastSalesHtml(project) {
   const sales = developerSales(project);
+  const launch = launchWeekend(project);
   const ura = '<a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>';
+  if (launch) return `<aside class="project-layout-comparison" aria-labelledby="sales-${esc(project.slug)}">
+      <h3 id="sales-${esc(project.slug)}" tabindex="-1">What was the launch price at ${esc(project.name)}?</h3>
+      <p class="project-unitmix-note"><strong>${esc(launch.summary)}</strong> This average covers different layouts and floors.</p>
+      <p class="project-unitmix-note">${esc(launch.note)}</p>
+      <p class="project-unitmix-note">See the <a href="${esc(launch.source.url)}" rel="noopener">developer’s launch report</a> and ${ura}. <a href="#projectForm" data-lead="interest">Ask Joe for a dated quote and floor plan</a> for a specific unit.</p>
+    </aside>`;
   if (!sales) return `<p class="project-unitmix-note">For past sales, search for ${esc(project.name)} in ${ura}. Check the reporting month before comparing those figures with an offer today.</p>`;
   const reportLink = (source) => `<a href="${esc(source.url)}" rel="noopener">${esc(launchWindowLabel(source.reportMonth))}</a>`;
   const reports = [sales.context, sales.source].filter(Boolean).map(reportLink).join(' and ');
@@ -433,6 +451,8 @@ function pastSalesHtml(project) {
 
 export function projectFaqEntries(project) {
   const comparison = twoBedroomComparison(project);
+  const launch = launchWeekend(project);
+  const review = project.factsReview;
   const name = project.name;
   const checked = formatDate(project.verifiedAt);
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
@@ -454,6 +474,8 @@ export function projectFaqEntries(project) {
   let price;
   if (project.status === 'sold-out') {
     price = `${name} is sold out, so there is no current developer pricing to show. Joe can compare alternatives that are selling nearby.`;
+  } else if (launch) {
+    price = `${launch.summary} For today’s price, ask Joe for a dated quote with the unit number, floor, size and total asking price.`;
   } else if (hasLiveTable) {
     const sales = developerSales(project);
     const intro = sales ? `${sales.summary} Check the unit-mix table for sizes.`
@@ -472,6 +494,10 @@ export function projectFaqEntries(project) {
     [`How many units does ${name} have?`, `${name} has ${units} units. It is ${/^[aeiou]/i.test(PROPERTY_TYPES[project.propertyType]) ? 'an' : 'a'} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
     [`Is ${name} still available?`, status],
     [`What is the price of ${name}?`, price],
+    ...(review?.expectedVacantPossession ? [[
+      `When is the expected handover at ${name}?`,
+      `The developer expects vacant possession on ${formatDate(review.expectedVacantPossession)}. ERA lists the expected Temporary Occupation Permit (TOP) in ${review.expectedTop}. Confirm the key collection date with the developer before arranging a move.`,
+    ]] : []),
     ...(comparison ? [[comparison.question, comparison.answer]] : []),
   ];
 }
@@ -494,11 +520,12 @@ function projectFaqSection(project) {
   const checked = formatDate(project.verifiedAt);
   const comparison = twoBedroomComparison(project);
   const sales = developerSales(project);
+  const report = eraFor(project)?.unitTypes?.length && (sales || launchWeekend(project));
   const layouts = comparison ? ` Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list.` : '';
   const note = comparison || sales
     ? `Sales status was checked ${esc(checked)}.${layouts} Confirm current availability and prices with Joe.`
     : project.factsReview
-      ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}; sales status is dated ${esc(checked)}. Confirm current pricing and availability with Joe.`
+      ? `Core facts and source links were checked ${esc(formatDate(project.factsReview.checkedAt))}. Sales status was checked ${esc(checked)}. Confirm current pricing and availability with Joe.`
       : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`;
   return `<section class="project-availability project-faq reveal" aria-labelledby="faq-${esc(project.slug)}">
   <div class="project-availability-inner">
@@ -507,7 +534,7 @@ function projectFaqSection(project) {
     <div class="project-availability-grid">
 ${projectFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
-    <p class="project-availability-note">${note}${sales ? ` <a href="#sales-${esc(project.slug)}">See the ${esc(sales.month)} sales report</a>.` : ''}</p>
+    <p class="project-availability-note">${note}${report ? ` <a href="#sales-${esc(project.slug)}">See the ${sales ? esc(sales.month) : 'launch weekend'} sales report</a>.` : ''}</p>
   </div>
 </section>`;
 }
@@ -776,7 +803,7 @@ ${stations.map((station) => `      <li><strong>${esc(station.name)} ${esc(statio
 function sourceSection(project) {
   if (project.factsReview) {
     const review = project.factsReview;
-    return `<p class="project-factsheet-note"><strong>Facts and source links checked ${esc(formatDate(review.checkedAt))}.</strong> Sales status was last checked ${esc(formatDate(project.verifiedAt))}; confirm today’s pricing and availability with Joe.</p>
+    return `<p class="project-factsheet-note"><strong>Facts and source links checked ${esc(formatDate(review.checkedAt))}.</strong> Sales status was last checked ${esc(formatDate(project.verifiedAt))}. Confirm today’s pricing and availability with Joe.</p>
 <div class="project-source-list" aria-label="Verification source categories">
 ${review.sources.map(({ sourceId, note }) => {
   const source = sourcesById.get(sourceId);
@@ -900,7 +927,7 @@ function factsheetSection(project) {
         <div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Project</div><div class="project-factsheet-val">${esc(project.name)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Location</div><div class="project-factsheet-val">${esc(project.location)}</div></div>
-${project.factsReview ? `          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer address</div><div class="project-factsheet-val">${esc(project.factsReview.address)}</div></div>\n` : ''}          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer</div><div class="project-factsheet-val">${esc(project.developer)}</div></div>
+${project.factsReview ? `          <div class="project-factsheet-row"><div class="project-factsheet-key">Project address</div><div class="project-factsheet-val">${esc(project.factsReview.address)}</div></div>\n` : ''}          <div class="project-factsheet-row"><div class="project-factsheet-key">Developer</div><div class="project-factsheet-val">${esc(project.developer)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Type</div><div class="project-factsheet-val">${esc(PROPERTY_TYPES[project.propertyType])}</div></div>
         </div>
         <div>
@@ -1444,9 +1471,6 @@ export function refreshExistingPage(html, project) {
     .replaceAll('Developer-produced virtual tour materials for Dunearn House are released to registered VIP preview guests. Register below — I\'ll share the walkthrough link, full e-brochure, and unit availability in the same WhatsApp reply.', 'Ask Joe which developer-produced virtual tour materials are currently available for Dunearn House, together with the latest floor plans and unit availability.')
     .replace(/(class="nl-mobile-cta"[\s\S]*?<a class="primary" href="#projectForm">[\s\S]*?<\/svg>)\s*VVIP Preview/, '$1\n    Enquire')
     .replace(/(class="nl-mobile-cta"[\s\S]*?<a class="secondary"[\s\S]*?<\/svg>)\s*E-Brochure/, '$1\n    WhatsApp');
-  if (project.slug === 'dunearn-house') {
-    html = html.replaceAll('D10', 'D11').replaceAll('Freehold', '99-year leasehold').replaceAll('freehold', '99-year leasehold');
-  }
   if (project.slug === 'vela-bay') {
     html = html
       .replace(/<p class="pf-micro">[\s\S]*?<\/p>/, '<p class="pf-micro">Free · No obligation · Typically within 1 hour during 9am–9pm.</p>')

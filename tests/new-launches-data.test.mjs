@@ -21,6 +21,31 @@ test('the verified new-launch dataset passes its contract', () => {
   assert.deepEqual(validate(clone()), []);
 });
 
+test('launch weekend sales need a dated developer report, an average and plausible counts', () => {
+  const data = clone();
+  const project = data.projects.find(({ slug }) => slug === 'dunearn-house');
+  const sales = project.launchWeekend;
+  const source = data.sources[sales.sourceId];
+  const rejects = (field) => assert.ok(validate(data).some(error => error.includes('dunearn-house.launchWeekend.' + field)), field);
+  for (const changes of [
+    { publishedAt: '2026-07-24' }, { publishedAt: '2026-09-31' }, { publishedAt: '2027-01-01' },
+    { category: 'portal-corroboration' }, { publishedAt: undefined },
+  ]) {
+    data.sources[sales.sourceId] = { ...source, ...changes };
+    rejects('sourceId');
+  }
+  data.sources[sales.sourceId] = source;
+  for (const [field, value] of [
+    ['sourceId', 'unknown'], ['units', 0], ['units', project.unitCount + 1], ['units', 0.5],
+    ['averagePsf', 0], ['averagePsf', '3140'], ['note', ' '],
+  ]) {
+    project.launchWeekend = { ...sales, [field]: value };
+    rejects(field);
+  }
+  project.launchWeekend = null;
+  rejects('sourceId');
+});
+
 test('historical developer sales require a completed month, a source and plausible counts', () => {
   const data = clone();
   const project = data.projects.find(({ slug }) => slug === 'lucerne-grand');
@@ -48,9 +73,10 @@ test('project fact reviews require dated sources, an address and completion word
   review.checkedAt = '2026-02-30';
   review.address = '';
   review.expectedTop = '';
+  review.expectedVacantPossession = '2030-12-32';
   review.sources = [{ sourceId: 'missing-source', note: '' }];
   const errors = validate(data);
-  for (const field of ['checkedAt', 'address', 'expectedTop', 'sources']) {
+  for (const field of ['checkedAt', 'address', 'expectedTop', 'expectedVacantPossession', 'sources']) {
     assert.ok(errors.some((error) => error.includes(`vela-bay.factsReview.${field}`)));
   }
 });
