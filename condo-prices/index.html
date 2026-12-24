@@ -172,6 +172,8 @@ h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);lett
 .faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 .faq-item p{margin-top:8px;color:#444}
+.tbl.fit table{min-width:0}
+@media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
 th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
 td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
@@ -297,7 +299,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </figure>
   </section>
   <h2>Condo prices by size</h2>
-  <div class="tbl"><table>
+  <div class="tbl fit"><table>
     <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
     <tbody>
       <tr><td>Up to 700 sqft</td><td>$1,000,000</td><td>$1,825</td><td>2,621</td></tr>
@@ -307,7 +309,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <h2>Condo prices by region</h2>
-  <div class="tbl"><table>
+  <div class="tbl fit"><table>
     <thead><tr><th>Region</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
     <tbody>
       <tr><td>Core Central Region</td><td>$2,700,000</td><td>$2,180</td><td>2,188</td></tr>

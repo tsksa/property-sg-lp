@@ -113,6 +113,11 @@ function fitTitle(preferred, short) {
   return decoded.length <= 60 ? preferred : short;
 }
 
+// The hub's two summary tables show all four columns on a phone without scrolling.
+const HUB_TABLE_CSS = `
+.tbl.fit table{min-width:0}
+@media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}`;
+
 // Text colours (JOE-472): --emerald (#10b981) is only 2.5:1 on the cream page, so
 // links and the eyebrow use --emerald-text (#047857 light, #6ee7c1 dark, the
 // JOE-461 tokens) and small grey text uses --muted (#6b6b6b, 5.1:1; #c1cad8 dark).
@@ -190,7 +195,7 @@ h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);lett
 .faq-item{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
 .faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
-.faq-item p{margin-top:8px;color:#444}${breadcrumbName ? SELLER_BLOCK_CSS : ''}
+.faq-item p{margin-top:8px;color:#444}${breadcrumbName ? SELLER_BLOCK_CSS : HUB_TABLE_CSS}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
 th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
 td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
@@ -427,7 +432,7 @@ const sgCard = valueCardHtml({
   series: rollingPsfSeries(window12, rows, { ...sgLikeForLike, level: sg.psf }),
   mixNote: 'Weighted to the year’s mix of regions, unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.',
 });
-const summaryTable = (firstHeading, groups) => `<div class="tbl"><table>
+const summaryTable = (firstHeading, groups) => `<div class="tbl fit"><table>
     <thead><tr><th>${firstHeading}</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
     <tbody>
 ${groups.map((g) => `      <tr><td>${esc(g.label)}</td><td>${money(g.med)}</td><td>${psfMoney(g.psf)}</td><td>${g.n.toLocaleString('en-SG')}</td></tr>`).join('\n')}
