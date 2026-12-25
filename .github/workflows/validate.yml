@@ -31,14 +31,14 @@ jobs:
       - name: Prepare deployment sitemap
         run: node scripts/prepare-sitemap.mjs
 
-      - name: Full check suite (npm run check)
-        # `npm run check` is the full gate this repo asks contributors to run
+      - name: Full check suite (npm run check, several at a time)
+        # check:fast runs every step of `npm run check` in parallel. That is the full gate this repo asks contributors to run
         # before every push (AGENTS.md) — generator drift, header/footer nav,
         # llms.txt, the HDB/new-launch consistency guard, and the node:test
         # suites (calculator + stamp-duty money-figure rules, estate schema,
         # security headers, accessibility). No install step is needed because
         # the suite uses Node's built-in tooling and runs offline.
-        run: npm run check
+        run: npm run check:fast
 
       - name: Validate every JSON-LD block in every HTML file
         run: |

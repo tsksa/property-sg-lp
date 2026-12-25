@@ -31,7 +31,9 @@ const MAX_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 500;
 // The API allows 600 inspections a minute per property; five workers with a
 // short pause each stay well under it.
-const DEFAULT_CONCURRENCY = 5;
+// Google takes 5 to 7 seconds per URL, so 15 at once is roughly 150 a minute,
+// well inside the 600 a minute URL Inspection allows per property.
+const DEFAULT_CONCURRENCY = 15;
 const DEFAULT_SPACING_MS = 150;
 
 // Groups follow the site's URL structure, so a template-wide crawl problem
