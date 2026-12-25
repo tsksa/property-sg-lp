@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
@@ -109,4 +110,30 @@ test('Netlify builds and every Node workflow use the Node 22 runtime required by
     assert.match(contents, /node-version: ["']22["']/, `${filename} must run on Node 22`);
     assert.doesNotMatch(contents, /node-version: ["']20["']/, `${filename} still declares Node 20`);
   }
+});
+
+// GitHub blocks pull_request_target on public repositories by default, which
+// stopped every pull request reaching the Notion log in December 2026 (JOE-507).
+test('the Notion log listens to pull requests and skips only events without its key', (t) => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/notion-sync.yml'), 'utf8');
+  assert.match(yml, /\n  pull_request:\n/);
+  assert.doesNotMatch(yml, /^  pull_request_target:/m);
+  const script = yml.split("<<'PYTHON'\n")[1].split('\n          PYTHON')[0].replace(/^ {10}/gm, '');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'notion-sync-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const eventPath = path.join(dir, 'event.json');
+  const run = (repo, actor) => {
+    fs.writeFileSync(eventPath, JSON.stringify({ action: 'opened', pull_request: {
+      number: 1, state: 'open', html_url: 'https://github.com/o/r/pull/1', head: { ref: 'b', sha: 'c', repo: { full_name: repo } } } }));
+    // No key and no network: a run that tries to record must stop with an error.
+    return spawnSync('python3', ['-'], { input: script, encoding: 'utf8', env: { PATH: process.env.PATH, NOTION_TOKEN: '',
+      GITHUB_EVENT_PATH: eventPath, GITHUB_EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '1', GITHUB_ACTOR: actor } });
+  };
+  for (const skipped of [run('o/r', 'dependabot[bot]'), run('someone/r', 'someone')]) {
+    assert.equal(skipped.status, 0, skipped.stderr);
+    assert.match(skipped.stdout, /Not recorded in Notion/);
+  }
+  const missingKey = run('o/r', 'tsksa');
+  assert.notEqual(missingKey.status, 0, 'a missing key must still fail for this repository');
+  assert.match(missingKey.stderr, /Set the NOTION_TOKEN Actions secret/);
 });
