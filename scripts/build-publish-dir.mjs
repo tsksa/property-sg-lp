@@ -24,6 +24,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Written into every directory this script builds, so a rerun may replace it.
 // Dot-prefixed, so Netlify does not deploy it.
 const MARKER = '.publish-dir';
+// Names the commit a Netlify build published, so scripts/wait-for-deploy.mjs can
+// tell when it is live. The repository is public, so the commit id is too.
+export const DEPLOY_MARKER = '.well-known/deployed-commit.txt';
 
 export const SITE_ENTRIES = [
   '404.html', 'index.html', 'privacy-policy.html', 'valuation.html',
@@ -87,7 +90,7 @@ function stripAssetComments(target) {
   }
 }
 
-export function buildPublishDir(out, root = ROOT) {
+export function buildPublishDir(out, root = ROOT, commit = process.env.COMMIT_REF) {
   const target = path.resolve(root, out);
   if (!path.relative(target, root).startsWith('..')) {
     throw new Error(`${target} is the repository or one of its parents`);
@@ -108,6 +111,7 @@ export function buildPublishDir(out, root = ROOT) {
   stripAssetComments(target);
   inlineHomeAssets(target);
   fs.writeFileSync(path.join(target, MARKER), '');
+  if (/^[0-9a-f]{40}$/.test(commit ?? '')) fs.writeFileSync(path.join(target, DEPLOY_MARKER), `${commit}\n`);
   return entries;
 }
 

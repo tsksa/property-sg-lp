@@ -23,9 +23,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      # Netlify publishes main in about two minutes; let it finish first.
+      # Announce pages only once Netlify serves them. Usually well under a minute;
+      # carries on after five if the deploy marker never appears.
       - name: Wait for the live deploy
-        run: sleep 300
+        run: node scripts/wait-for-deploy.mjs "$GITHUB_SHA" 300
       - name: Submit changed pages
         env:
           BEFORE: ${{ github.event.before }}

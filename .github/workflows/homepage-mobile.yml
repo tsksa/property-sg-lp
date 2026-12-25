@@ -13,7 +13,16 @@ permissions:
   contents: read
 
 jobs:
+  # Three independent rounds, each on its own runner. Within a round the PR and
+  # its parent still run one after the other on the same machine.
   mobile:
+    name: mobile (round ${{ matrix.run }})
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    env:
+      RUN: ${{ matrix.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -62,16 +71,15 @@ jobs:
           for port in 8641 8642; do
             curl -fsS --retry 6 --retry-connrefused --compressed "http://127.0.0.1:$port/" > /dev/null
           done
-          for run in 1 2 3; do
-            for port in 8641 8642; do
-              npx --offline --yes lighthouse@12.6.1 "http://127.0.0.1:$port/" --quiet \
-                --cli-flags-path "$RUNNER_TEMP/mobile.json" --output=json --output-path "$RUNNER_TEMP/$port-$run.json"
-            done
+          for port in 8641 8642; do
+            npx --offline --yes lighthouse@12.6.1 "http://127.0.0.1:$port/" --quiet \
+              --cli-flags-path "$RUNNER_TEMP/mobile.json" --output=json --output-path "$RUNNER_TEMP/$port.json"
           done
           node <<'NODE'
           const assert = require('node:assert/strict');
-          for (const port of [8641,8642]) for (const run of [1,2,3]) {
-            const { audits, categories, runtimeError } = require(process.env.RUNNER_TEMP + '/' + port + '-' + run + '.json');
+          const { RUN: run } = process.env;
+          for (const port of [8641,8642]) {
+            const { audits, categories, runtimeError } = require(process.env.RUNNER_TEMP + '/' + port + '.json');
             assert.ok(!runtimeError);
             const nodes = audits['dom-size'].numericValue;
             const audit = audits['render-blocking-insight'];

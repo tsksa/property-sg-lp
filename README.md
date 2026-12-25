@@ -288,6 +288,8 @@ npm run test:search-growth
 npm run check
 ```
 
+`npm run check:fast` runs the same checks four at a time; CI uses it.
+
 ---
 
 ## Reporting issues / security

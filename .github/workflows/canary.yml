@@ -64,12 +64,19 @@ jobs:
             [ "$code" = "200" ] || { echo "::error::${path} returned ${code}"; exit 1; }
           done
 
-      - name: Tour showroom server (soft check)
-        continue-on-error: true
+  # A soft check, in its own job so a slow answer never delays the ones above.
+  # curl's own failure must not end the step, or the warning is never printed.
+  tour:
+    name: Tour showroom server (soft check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - name: Tour showroom server responds
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -m 15 \
-            "https://vmwgrp.synology.me/CDL_FujiXerox/export/3br-cp1/pano2vr_player.js")
+            "https://vmwgrp.synology.me/CDL_FujiXerox/export/3br-cp1/pano2vr_player.js") || true
           echo "NAS tour server → ${code}"
           if [ "$code" != "200" ]; then
-            echo "::warning::Newport tour showroom server unreachable (${code}) — visitors see the WhatsApp fallback"
+            echo "::warning::Newport tour showroom server did not answer GitHub's servers (${code}). If it fails from Singapore too, visitors see the WhatsApp fallback"
           fi
