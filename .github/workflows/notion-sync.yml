@@ -2,7 +2,8 @@ name: Record GitHub activity in Notion
 on:
   push:
     branches: ['**']
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it on public repositories by default.
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review, review_requested, closed]
   release:
     types: [published]
@@ -17,7 +18,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # No checkout, external actions, dependency installs, or execution of PR code.
-      # pull_request_target reads event metadata with the trusted base workflow.
+      # Forks and Dependabot get no Actions secrets, so their events are skipped.
       - name: Record event
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
@@ -57,7 +58,7 @@ jobs:
                   link = url + '/commit/' + commit if commit else url
                   occurred = (event.get('head_commit') or {}).get('timestamp') or now
                   title = f'{repo}: {state.lower()} {branch}'
-              elif kind == 'pull_request_target':
+              elif kind == 'pull_request':
                   label = 'Pull Request'
                   pr = event['pull_request']
                   state = 'Merged' if pr.get('merged') else event.get('action', pr['state'])
@@ -108,6 +109,12 @@ jobs:
               raise RuntimeError('Notion rate limit retry budget exhausted')
 
 
+          def without_secrets(event, env):
+              head = ((event.get('pull_request') or {}).get('head') or {}).get('repo') or {}
+              fork = 'pull_request' in event and head.get('full_name') != env['GITHUB_REPOSITORY']
+              return not env.get('NOTION_TOKEN') and (fork or env.get('GITHUB_ACTOR') == 'dependabot[bot]')
+
+
           def sync(event, env, call=api):
               props = properties(event, env)
               key = props['Event Key']['rich_text'][0]['text']['content']
@@ -129,5 +136,8 @@ jobs:
           if __name__ == '__main__':
               with open(os.environ['GITHUB_EVENT_PATH']) as f:
                   event = json.load(f)
-              print(sync(event, os.environ))
+              if without_secrets(event, os.environ):
+                  print('::notice::Not recorded in Notion: GitHub gives forks and Dependabot no access to NOTION_TOKEN.')
+              else:
+                  print(sync(event, os.environ))
           PYTHON

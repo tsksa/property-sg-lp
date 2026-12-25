@@ -29,6 +29,7 @@ import {
   parseServiceAccount,
   publicErrorMessage,
   queryAiVisibility,
+  queryDateCoverage,
   queryGa4Report,
   querySearchAnalytics,
   renderMarkdown,
@@ -875,6 +876,61 @@ test('AI reporting distinguishes no rows, scope failures and an overall response
   }
 });
 
+function dateRow(date) {
+  return { keys: [date], clicks: 1, impressions: 20, ctr: 0.05, position: 5 };
+}
+
+test('one unfiltered final web query verifies both date windows through leap day', async () => {
+  const windows = calculateDateWindows(new Date('2024-03-02T16:15:00Z'));
+  const rows = Array.from({ length: 56 }, (_, i) =>
+    dateRow(new Date(Date.UTC(2024, 1, 29 - i)).toISOString().slice(0, 10)));
+  const requests = [];
+  const coverage = await queryDateCoverage({
+    windows, accessToken: 'test', siteUrl: 'sc-domain:example.test',
+    fetchImpl: async (_, { body }) => {
+      const request = JSON.parse(body);
+      requests.push(request);
+      return response({ payload: { rows: request.startRow ? [] : rows } });
+    },
+  });
+  assert.equal(requests.length, 1);
+  const [request] = requests;
+  assert.equal(request.startDate, '2024-01-05');
+  assert.equal(request.endDate, '2024-02-29');
+  assert.deepEqual(request.dimensions, ['date']);
+  assert.equal(request.type, 'web');
+  assert.equal(request.dataState, 'final');
+  assert.ok(!('dimensionFilterGroups' in request) && !('scope' in request));
+  assert.equal(coverage.status, 'reported');
+  for (const key of ['current', 'prior']) {
+    assert.deepEqual(coverage[key], {
+      expectedDays: 28, reportedDays: 28, latestDate: windows[key].endDate, missingDates: [],
+    });
+  }
+});
+
+test('a date check separates an empty report from unavailable or invalid calendar rows', async () => {
+  const options = {
+    windows: calculateDateWindows(new Date('2026-07-27T02:15:00Z')),
+    siteUrl: 'sc-domain:example.test', accessToken: 'test',
+  };
+  const empty = await queryDateCoverage({ ...options, fetchImpl: async () => response() });
+  assert.equal(empty.status, 'no-rows');
+  assert.equal(empty.current.latestDate, null);
+  assert.equal(empty.current.missingDates.length, 28);
+  assert.equal(empty.prior.reportedDays, 0);
+  for (const reply of [
+    { ok: false, status: 403, payload: { message: 'private diagnostic' } },
+    { payload: { rows: [dateRow('2026-07-24'), dateRow('2026-07-24')] } },
+    { payload: { rows: [dateRow('2026-06-31')] } },
+    { payload: { rows: [dateRow('2026-07-25')] } },
+    { payload: { rows: [dateRow('unexpected')] } },
+  ]) {
+    const result = await queryDateCoverage({ ...options, fetchImpl: async () => response(reply) });
+    assert.deepEqual(result, { status: 'unavailable', current: null, prior: null });
+  }
+});
+
 test('main produces aggregate Search Console and GA4 artifacts from injected fixtures', async () => {
   const outputDirectory = await mkdtemp(
     path.join(os.tmpdir(), 'search-growth-main-success-'),
@@ -908,6 +964,12 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
     if (url.includes('webmasters/v3/sites')) {
       const request = JSON.parse(options.body);
       const isCurrent = request.startDate === '2026-06-27';
+      if (request.dimensions?.join(',') === 'date') {
+        const rows = Array.from({ length: 56 }, (_, i) =>
+          dateRow(new Date(Date.UTC(2026, 6, 24 - i)).toISOString().slice(0, 10)));
+        return response({ payload: { rows: rows.filter(({ keys }) =>
+          !['2026-07-24', '2026-06-27', '2026-06-26'].includes(keys[0])) } });
+      }
       if (request.scope === 'generativeAi') {
         assert.equal(request.type, 'web');
         assert.equal(request.dataState, 'final');
@@ -1003,6 +1065,12 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   });
 
   assert.equal(report.generatedAt, '2026-07-27T02:15:00.000Z');
+  assert.deepEqual(report.dateCoverage.current, {
+    expectedDays: 28, reportedDays: 26, latestDate: '2026-07-23',
+    missingDates: ['2026-06-27', '2026-07-24'],
+  });
+  assert.deepEqual(report.dateCoverage.prior.missingDates, ['2026-06-26']);
+  assert.equal(report.windows.current.endDate, '2026-07-24');
   assert.equal(new Set(report.prioritySearches.map(item => item.query)).size, 10);
   assert.ok(report.prioritySearches.every(item => !isBrandedQuery(item.query)));
   assert.equal(report.prioritySearches.find(item => item.query === 'home valuation').prior, null);
@@ -1028,6 +1096,14 @@ test('main produces aggregate Search Console and GA4 artifacts from injected fix
   const json = await readFile(paths.jsonPath, 'utf8');
   assert.deepEqual(JSON.parse(json), report);
   assert.match(markdown, /GA4 organic lead quality/);
+  assert.match(markdown, /26 of 28 dates in the current period and 27 of 28 dates in the prior/);
+  assert.match(markdown, /no rows for 2026-06-26, 2026-06-27, 2026-07-24/);
+  assert.doesNotMatch(markdown, /These are 28-day property averages/);
+  for (const [status, note] of [['no-rows', 'no final web rows by date'], ['unavailable', 'date check unavailable']]) {
+    const fallback = renderMarkdown({ ...report, dateCoverage: { status } });
+    assert.ok(fallback.includes(note));
+    assert.ok(fallback.includes('| home loan | 10.0 | 14.0 | 10 | 15 | 1 | 0 |'));
+  }
   assert.match(markdown, /Top ten with at least 10 impressions: 1 of 10 now, 0 previously/);
   assert.ok(markdown.includes('| home loan | 10.0 | 14.0 | 10 | 15 | 1 | 0 |'));
   assert.ok(markdown.includes('| home valuation | >10 | — | 50 | — | 0 | — |'));

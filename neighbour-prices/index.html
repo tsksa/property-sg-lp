@@ -33,6 +33,7 @@
  "url": "https://joetay.com/neighbour-prices/",
  "applicationCategory": "RealEstateApplication",
  "operatingSystem": "Web",
+ "dateModified": "2026-12-24",
  "offers": {
   "@type": "Offer",
   "price": "0",
@@ -100,7 +101,7 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);fon
 .np-card{background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px -24px rgba(11,30,63,0.18),0 3px 10px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);max-width:560px}
 .np-card label{display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:0.2px}
 #block-search{scroll-margin-top:100px;border-bottom:1px solid #94a3b8;margin-bottom:20px;padding-bottom:20px}
-#block-search .np-row input{min-width:0;width:100%;letter-spacing:normal}
+#block-search .np-row input{width:100%;letter-spacing:normal}
 #block-search .np-row label{flex:1 1 210px;margin:0}
 #block-search .np-row label:first-child{flex:1 1 90px}
 #block-search input{margin-top:6px}
@@ -109,7 +110,7 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);fon
 #block-search .np-hint{color:inherit}
 html.jt-theme-dark #block-search label{color:#e8ecf3}
 .np-row{display:flex;gap:10px;flex-wrap:wrap}
-.np-row input{flex:1 1 200px;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1.05rem;font-family:inherit;color:var(--navy);letter-spacing:1px;transition:border-color .2s}
+.np-row input{flex:1 1 200px;min-width:0;max-width:100%;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1.05rem;font-family:inherit;color:var(--navy);letter-spacing:1px;transition:border-color .2s}
 .np-row input:focus{border-color:var(--emerald)}
 .np-row button{flex:0 0 auto;padding:14px 24px;border:none;border-radius:10px;background:var(--emerald);color:#fff;font-weight:700;font-size:0.95rem;font-family:inherit;cursor:pointer;transition:background .2s;min-height:44px}
 .np-row button:hover:not(:disabled){background:var(--emerald-dark)}
@@ -126,10 +127,13 @@ html.jt-theme-dark #block-search label{color:#e8ecf3}
 
 #results{margin-top:44px;display:none}
 #results.show{display:block}
+#resultsHead,#price-review{scroll-margin-top:84px}
 .np-results-head{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600;color:var(--navy);letter-spacing:-0.3px;margin-bottom:4px}
-.np-results-sub{font-size:0.88rem;color:#777;margin-bottom:20px}
-.np-summary{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 20px;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;margin-bottom:24px;font-size:0.92rem;color:#333}
-.np-summary b{color:var(--navy)}
+.np-results-sub{font-size:0.88rem;color:#545f70;margin-bottom:16px}
+.np-summary{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 20px;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;margin-bottom:6px;font-size:0.92rem;color:#333}
+.np-summary :is(b,strong){color:var(--navy)}
+.np-summary strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.np-review-link{display:inline-flex;align-items:center;min-height:44px;color:#047857;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 .np-table-wrap{overflow-x:auto;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:14px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:560px}
@@ -140,23 +144,39 @@ td{padding:11px 18px;border-bottom:1px solid #f3f3f3;color:#333;white-space:nowr
 tr:last-child td{border-bottom:none}
 td.price{font-weight:700;color:var(--navy)}
 td.psf{color:#666}
-.np-note{font-size:0.78rem;color:#767676;margin-bottom:34px}
+.np-note{font-size:0.84rem;color:#545f70;margin-bottom:20px}
+#results table{font-variant-numeric:tabular-nums}
+#results th{color:#48556a}
+.np-detail{display:none}
+html.jt-theme-dark #results :is(.np-results-head,.np-summary b,.np-summary strong,caption){color:#f8fafc}
+html.jt-theme-dark #results :is(.np-results-sub,.np-note,th,.np-detail){color:#c1cad8}
+html.jt-theme-dark #results .np-review-link{color:#6ee7c1}
+@media(max-width:860px){
+  #results table{min-width:0}
+  #results caption{padding:12px 10px 6px;line-height:1.4}
+  #results :is(th,td){padding:10px clamp(5px,2vw,12px);vertical-align:top;line-height:1.4}
+  #results th{text-transform:none;letter-spacing:normal;font-size:.84rem}
+  #results .np-wide{display:none}
+  #results td:not(.price){white-space:normal;overflow-wrap:anywhere}
+  .np-detail{display:block;margin-top:3px;font-size:.8rem;font-weight:400;color:#48556a}
+}
 
 .np-cta{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);border-radius:18px;padding:34px 30px;color:#fff;margin-top:8px}
 .np-cta h2{font-family:'Fraunces',Georgia,serif;font-size:1.45rem;font-weight:600;letter-spacing:-0.3px;line-height:1.3;margin-bottom:8px}
 .np-cta p{font-size:0.95rem;color:rgba(255,255,255,0.82);max-width:520px;margin-bottom:20px}
 .np-cta-btns{display:flex;flex-wrap:wrap;gap:12px}
-.np-wa{display:inline-flex;align-items:center;gap:9px;background:#25D366;color:#fff;padding:13px 24px;border-radius:10px;font-weight:700;font-size:0.95rem;min-height:44px}
-.np-wa:hover{background:#1fb958;text-decoration:none}
+#price-review .np-wa{display:inline-flex;align-items:center;gap:9px;background:#25D366;color:#04231a;padding:13px 20px;border-radius:10px;font-weight:700;font-size:0.95rem;min-height:44px}
+#price-review .np-wa:hover{background:#1fb958;text-decoration:none}
 .np-wa svg{width:19px;height:19px;fill:currentColor}
 .np-val{display:inline-flex;align-items:center;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:10px;font-weight:600;font-size:0.95rem;min-height:44px}
 .np-val:hover{background:rgba(255,255,255,0.18);text-decoration:none}
 
 .np-how{margin-top:52px;max-width:640px}
 .np-how h2{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:12px}
+.np-how h3{font-size:1.05rem;color:var(--navy);margin:22px 0 8px;line-height:1.4}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
 .np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
-#block-example{scroll-margin-top:100px}
+#block-example,#block-median{scroll-margin-top:100px}
 #block-example table{min-width:0;font-variant-numeric:tabular-nums}
 #block-example th{color:#4b5568;letter-spacing:normal;text-transform:none;font-size:.84rem}
 #block-example :is(th,td){padding:9px clamp(4px,1.6vw,16px)}
@@ -167,7 +187,11 @@ footer{background:var(--navy);color:rgba(255,255,255,0.75);padding:28px 24px;tex
 footer a{color:rgba(255,255,255,0.85)}
 footer .creds{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:4px}
 
-@media(max-width:520px){.np-card{padding:24px 20px}.np-cta{padding:28px 22px}}
+@media(max-width:520px){
+  .np-card{padding:24px 20px}
+  .np-cta{padding:24px 18px}
+  #price-review a:is(.np-wa,.np-val){width:100%;justify-content:center;text-align:center;padding-inline:10px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
@@ -262,18 +286,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h2 class="np-results-head" id="resultsHead" tabindex="-1"></h2>
     <p class="np-results-sub" id="resultsSub"></p>
     <div class="np-summary" id="npSummary"></div>
+    <a class="np-review-link" href="#price-review">Ask Joe about these prices</a>
     <p class="np-note" id="npBasisNote"></p>
     <div class="np-table-wrap" id="blockTableWrap" role="region" aria-label="Your block's sold prices" tabindex="0"></div>
     <div id="npAlert" hidden></div>
     <div class="np-table-wrap" id="streetTableWrap" role="region" aria-label="Other blocks on your street" tabindex="0"></div>
     <p class="np-note">Prices are the actual amounts registered with HDB. $psf is computed from the recorded floor area. Storey shown as a range to protect seller privacy — HDB publishes it that way.</p>
-    <div class="np-cta">
-      <h2>So… what could <em>your</em> unit fetch today?</h2>
-      <p>These are your neighbours' numbers. Your floor, renovation, and timing change yours. I'll WhatsApp you a straight answer — what your unit is realistically worth right now, and whether it's a good time to move.</p>
+    <div class="np-cta" id="price-review" tabindex="-1">
+      <h2>What could your flat sell for?</h2>
+      <p>Tell me your flat type and floor. I’ll compare similar sales and explain how the remaining lease and condition could affect your price range.</p>
       <div class="np-cta-btns">
         <a class="np-wa" id="npWa" href="https://wa.me/6581881488" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-          WhatsApp Joe my block
+          Ask Joe on WhatsApp
         </a>
         <a class="np-val" href="/valuation.html#valForm" referrerpolicy="origin">Get a written valuation</a>
       </div>
@@ -298,8 +323,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <p>The April and June flats both measured 91 m² and were on storeys 4–6. One sold for <strong>$40,000 more</strong>. The records don’t show either flat’s facing or condition. Check those details before using either sale to set your price.</p>
     <p>For your own block, compare the same flat type first. The tool checks 12 months of block sales, then 24. If it still finds fewer than three, it checks the street over the same two periods. It shows a median only when at least three sales qualify. Check the period and location beside each result.</p>
-    <p>These are past sales. For a purchase, see <a href="/buy/#offer-budget">how to compare two offers</a>. For a sale, <a href="/valuation.html?propType=HDB">ask Joe for an indicative price range</a>. Only HDB can determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">official resale value</a>.</p>
-    <p>Source data from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>, checked 23 Dec 2026. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
+    <h3 id="block-median">Can I pay the block median and still owe cash over valuation?</h3>
+    <p>Yes. Suppose you agree to pay the $560,000 median above and HDB values the flat at $550,000. You would need <strong>$10,000 in cash</strong> for the difference. The <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">official HDB value</a> can differ from recent sale prices. <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/3-differences-between-hdb-loan-and-bank-loan" rel="noopener">CPF savings and housing loans cannot cover that gap</a>.</p>
+    <p>Buying? Try the <a href="/insights/hdb-valuation-explained.html#cov-calculator">cash over valuation calculator</a> or <a href="/buy/#offer-budget">compare two offers</a>. Selling? <a href="/valuation.html?propType=HDB">Ask Joe for an indicative price range</a>.</p>
+    <p>The six sales come from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
+    <p class="np-source">Tool provided by <a href="/about-joe/">Joe Tay</a>, ERA Realty Network · CEA R009618D. Tool updated and example checked <time datetime="2026-12-24">24 Dec 2026</time>.</p>
   </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
@@ -594,12 +622,15 @@ function buildTable(captionText, records, cap, showBlock){
 
   var thead = document.createElement('thead');
   var hr = document.createElement('tr');
-  (showBlock
-    ? ['Sold','Blk','Flat type','Storey','Size (sqm)','Price','$psf']
-    : ['Sold','Flat type','Storey','Size (sqm)','Price','$psf']).forEach(function(h){
+  // On small screens keep three columns and put the other fields below them.
+  var columns = ['Sold','Flat type','Storey','Size (sqm)','Price','$psf'];
+  if(showBlock) columns.splice(1, 0, 'Blk');
+  var compact = ['Sold','Flat type','Price'];
+  columns.forEach(function(h){
     var th = document.createElement('th');
     th.scope = 'col';
     th.textContent = h;
+    if(!compact.includes(h)) th.className = 'np-wide';
     hr.appendChild(th);
   });
   thead.appendChild(hr);
@@ -609,21 +640,33 @@ function buildTable(captionText, records, cap, showBlock){
   records.slice(0, cap).forEach(function(rec){
     var tr = document.createElement('tr');
     var p = psf(rec);
-    var cells = [
-      fmtMonth(rec.month),
-      String(rec.flat_type || '—'),
-      fmtStorey(rec.storey_range),
-      (isFinite(Number(rec.floor_area_sqm)) ? String(Number(rec.floor_area_sqm)) : '—'),
-      fmtPrice(rec.resale_price),
-      p ? '$' + Math.round(p).toLocaleString('en-SG') : '—'
-    ];
-    if(showBlock) cells.splice(1, 0, String(rec.block || '—'));
-    var priceIdx = showBlock ? 5 : 4;
-    cells.forEach(function(text, i){
+    var area = Number(rec.floor_area_sqm);
+    var cells = {
+      Sold: fmtMonth(rec.month),
+      Blk: String(rec.block || '—'),
+      'Flat type': String(rec.flat_type || '—'),
+      Storey: fmtStorey(rec.storey_range) || '—',
+      'Size (sqm)': Number.isFinite(area) && area > 0 ? String(area) : '—',
+      Price: fmtPrice(rec.resale_price),
+      '$psf': p ? '$' + Math.round(p).toLocaleString('en-SG') : '—'
+    };
+    var details = {
+      Sold: showBlock ? ['Blk ' + cells.Blk, 'Storeys ' + cells.Storey] : ['Storeys ' + cells.Storey],
+      'Flat type': [cells['Size (sqm)'] + ' m²'],
+      Price: [cells['$psf'] + ' psf']
+    };
+    columns.forEach(function(h){
       var td = document.createElement('td');
-      td.textContent = text;
-      if(i === priceIdx) td.className = 'price';
-      if(i === priceIdx + 1) td.className = 'psf';
+      td.textContent = cells[h];
+      if(!compact.includes(h)) td.className = 'np-wide';
+      if(h === 'Price') td.className = 'price';
+      if(h === '$psf') td.className += ' psf';
+      (details[h] || []).forEach(function(text){
+        var detail = document.createElement('span');
+        detail.className = 'np-detail';
+        detail.textContent = text;
+        td.appendChild(detail);
+      });
       tr.appendChild(td);
     });
     tbody.appendChild(tr);
@@ -644,7 +687,10 @@ function buildSummary(blockRecs, streetRecs, road, now){
     b.textContent = t + ': ';
     item.appendChild(b);
     if(summary.range){
-      item.appendChild(document.createTextNode(MEDIAN_ROUNDING_LABEL + ' ' + fmtPrice(summary.range.median)));
+      item.appendChild(document.createTextNode(MEDIAN_ROUNDING_LABEL + ' '));
+      var amount = document.createElement('strong');
+      amount.textContent = fmtPrice(summary.range.median);
+      item.appendChild(amount);
       var basis = document.createElement('p');
       basis.textContent = sampleLabel(summary.range, road);
       item.appendChild(basis);
@@ -703,7 +749,7 @@ function render(addr, sales, code){
     }, { source: 'neighbour-prices' });
   }
   resultsHead.focus({preventScroll: true});
-  resultsHead.scrollIntoView({behavior: 'smooth', block: 'start'});
+  resultsHead.scrollIntoView({block: 'start'});
 }
 
 

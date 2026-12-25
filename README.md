@@ -133,7 +133,16 @@ Function endpoint is `http://localhost:8888/.netlify/functions/submit-lead`.
 The `Weekly Search Console growth report` GitHub Actions workflow runs every
 Monday at **10:15 Asia/Singapore** and can also be started manually. It reads
 finalized Google web-search data for two adjacent 28-day windows, ending three
-days before the run date.
+days before the Singapore run date. Search Console uses Pacific Time for each
+reporting day.
+
+**Check the dates before comparing positions.** The report makes a separate
+[unfiltered request grouped by date](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+across the property. Compare the number of dates Google returned for each
+period. Missing dates can reflect reporting lag or days with no activity.
+The JSON field `dateCoverage` lists missing dates and the latest date returned
+for each window. The check leaves the requested windows and scores unchanged.
+It cannot establish whether Google reported every Singapore query or AI result.
 
 **Priority Singapore searches** tracks ten non-branded searches selected from
 21 November to 18 December 2026 for buyer and seller enquiries. It uses Google's
@@ -278,6 +287,8 @@ Run the fixture-only local checks without Google credentials:
 npm run test:search-growth
 npm run check
 ```
+
+`npm run check:fast` runs the same checks four at a time; CI uses it.
 
 ---
 

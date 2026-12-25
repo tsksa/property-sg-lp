@@ -66,6 +66,5 @@ The one structural weakness left: **74-way duplication with no templating.** Mea
 
 - `#22` privacy-policy legal wording — needs Joe's review
 - `#70` service worker — unblocked (404 page exists) but parked pending a decision on offline behavior
-- Google Business Profile — not created; biggest remaining local-SEO lever
 - CSP header — report-only proposal pending
 - Tour assets on the NAS — CDN/object-storage migration if Joe wants them first-party

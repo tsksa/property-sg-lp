@@ -19,6 +19,31 @@ permissions:
   contents: read
 
 jobs:
+  # Proves the image gate still fails a bad page. Separate, so the homepage
+  # audit does not wait for it.
+  calibration:
+    name: Verify image-audit calibration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Verify image-audit calibration
+        run: node scripts/check-lighthouse-calibration.mjs "$RUNNER_TEMP/lighthouse-calibration"
+
+      - name: Preserve calibration reports even when it fails
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-calibration
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/lighthouse-calibration/
+
   audit:
     name: Audit ${{ matrix.page }}
     runs-on: ubuntu-latest
@@ -47,10 +72,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-
-      - name: Verify image-audit calibration
-        if: matrix.page == 'homepage'
-        run: node scripts/check-lighthouse-calibration.mjs "$RUNNER_TEMP/lighthouse-calibration"
 
       - name: Run Lighthouse mobile audit
         # v12: Lighthouse 12.6.1, matching the calibration runner.
@@ -85,4 +106,3 @@ jobs:
             .lighthouseci/*.md
             ./*.trace.json
             ./*.devtoolslog.json
-            ${{ runner.temp }}/lighthouse-calibration/
