@@ -235,13 +235,19 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
   assert.ok(start >= 0 && end > start, 'the existing hero view helper is present');
   const h = harness();
   const heroForm = { hidden: true };
-  const heroEstimate = { hidden: false };
+  let method = 'heroBlock';
+  const heroEstimate = { hidden: false, querySelector(selector) {
+    assert.equal(selector, '.jte-form input:enabled');
+    return elements[method];
+  } };
   const clicks = {};
   let focused = null;
   const elements = {
     heroEstimate,
     'hero-name': { focus() { focused = 'hero-name'; } },
     heroPostal: { focus() { focused = 'heroPostal'; } },
+    heroBlock: { focus() { focused = 'heroBlock'; } },
+    heroModePostal: { click() { method = 'heroPostal'; } },
     heroTalkLink: { addEventListener(name, fn) { clicks.talk = fn; } },
     heroBackToEstimate: { addEventListener(name, fn) { clicks.back = fn; } },
   };
@@ -255,6 +261,9 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
   assert.equal(heroForm.hidden, false);
   assert.equal(heroEstimate.hidden, true);
   assert.equal(focused, 'hero-name');
+  clicks.back();
+  assert.equal(focused, 'heroBlock', 'ordinary back keeps the chosen search method');
+  clicks.talk();
   h.click();
   h.video.currentTime = 12;
   h.nodes['[data-motion-lookup]'].emit('click');

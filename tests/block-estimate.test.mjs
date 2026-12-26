@@ -615,3 +615,70 @@ test('block search needs no postal API and cannot reuse an earlier postal code',
   assert.equal(h.nodes.get('resultsSub').textContent,'1 sale in this block.');
   assert.equal(h.link.href, '/valuation.html?propType=HDB#valForm');
 });
+
+test('the two-method lookup keeps its active fields and ignores a late reply from an earlier method', async () => {
+  const block = {value:'640', setAttribute(){}};
+  const street = {value:'Ang Mo Kio Avenue 6', setAttribute(){}};
+  const postal = {id:'heroPostal', value:'', setAttribute(){}};
+  const blockFields = {dataset:{jteFields:'block'}, disabled:true};
+  const postalFields = {dataset:{jteFields:'postal'}};
+  const mode = {value:'block'};
+  const button = {}, error = {scrollIntoView(){}}, status = {}, result = {}, link = {};
+  const methods = {
+    querySelector: () => mode,
+    addEventListener(name, fn) { this[name] = fn; },
+  };
+  const form = {
+    querySelector(selector) {
+      if (selector === 'input:enabled') return blockFields.disabled ? postal : block;
+      if (selector === '.jte-street:enabled') return blockFields.disabled ? null : street;
+      return { 'button[type="submit"]':button, '.jte-error':error, '.jte-status':status }[selector];
+    },
+    querySelectorAll: () => [blockFields, postalFields],
+    addEventListener(name, fn) { this[name] = fn; },
+  };
+  const root = {
+    dataset:{}, classList:{remove(){}},
+    querySelector: key => ({'.jte-form':form, '[data-jte-methods]':methods, '.jte-result':result, '[data-jte-fallback]':link})[key],
+  };
+  let answerPostal, answerSales;
+  const calls = [];
+  const context = {
+    ...core, document:{querySelectorAll:()=>[]}, window:{}, location:{hash:''},
+    mockPostal: code => new Promise(resolve => { calls.push(code); answerPostal = resolve; }),
+    fetchSales: addr => new Promise(resolve => { calls.push(addr.block); answerSales = resolve; }),
+  };
+  const js = read('assets/block-estimate.js').replace(/^import[\s\S]*?from ['"][^'"]+['"];\s*/gm, '');
+  vm.runInNewContext(js + '\nlookupAddress = mockPostal; globalThis.install = mount;', context);
+  context.install(root);
+  const submit = () => form.submit({preventDefault(){}});
+  assert.equal(methods.hidden, false);
+  assert.equal(link.hidden, true);
+  assert.equal(blockFields.disabled, false);
+  assert.equal(postalFields.disabled, true);
+  mode.value = 'postal';
+  methods.change();
+  assert.equal(blockFields.hidden, true);
+  assert.equal(postalFields.hidden, false);
+  postal.value = '560640';
+  const first = submit();
+  assert.equal(postal.readOnly, true);
+  mode.value = 'block';
+  methods.change();
+  assert.equal(postal.readOnly, false);
+  assert.equal(button.disabled, false);
+  const second = submit();
+  answerPostal({block:'OLD', road:'OTHER ROAD'});
+  await first;
+  assert.deepEqual(calls, ['560640','640']);
+  assert.equal(button.disabled, true);
+  assert.equal(street.readOnly, true);
+  assert.match(status.textContent, /Looking up/);
+  answerSales({block:[],street:[]});
+  await second;
+  assert.match(error.textContent, /No matching HDB sales/);
+  assert.equal(result.hidden, true);
+  assert.equal(button.disabled, false);
+  assert.equal(street.readOnly, false);
+  assert.equal(status.textContent, '');
+});
