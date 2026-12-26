@@ -619,6 +619,67 @@ test('shared project form exposes persistent validation and an announced, focuse
 // Project pages submit through one of two handlers: the shared project-page-form.js,
 // or an inline script on the hand-built pages. Both must satisfy the same contract,
 // so resolve whichever a page uses and assert against that.
+test('floating project controls leave the enquiry card clear while it is on screen', () => {
+  const js = read('new-launches/new-launches.js');
+  const block = js.slice(js.indexOf('var enquiryCard = '), js.indexOf('var io = new IntersectionObserver'));
+  const card = {};
+  let callback, hidden;
+  const document = {
+    querySelector(selector) { return selector === '.project-form-card' ? card : null; },
+    body: { classList: { toggle(name, flag) { assert.equal(name, 'nl-enquiry-visible'); hidden = flag; } } },
+  };
+  class IntersectionObserver {
+    constructor(fn) { callback = fn; }
+    observe(element) { assert.equal(element, card); }
+  }
+  vm.runInNewContext(block, { document, toTop: {}, IntersectionObserver });
+  callback([{isIntersecting:false}, {isIntersecting:true}]);
+  assert.equal(hidden, true);
+  callback([{isIntersecting:false}]);
+  assert.equal(hidden, false);
+  assert.match(read('new-launches/new-launches.css'), /\.nl-enquiry-visible \.nl-to-top,\.nl-enquiry-visible \.nl-wa-float\{visibility:hidden;pointer-events:none\}/);
+});
+
+test('each project offers direct contact before any personal fields become usable', () => {
+  for (const slug of MANIFEST.slugs) {
+    const project = DATA.projects.find(item => item.slug === slug);
+    const html = pageFor(project);
+    const form = html.match(/<form\b[^>]*id="projectForm"[\s\S]*?<\/form>/)?.[0];
+    assert.ok(form, slug);
+    assert.match(form, /^<form [^>]*method="post"[^>]*>\s*<fieldset disabled hidden>/, slug);
+    const [fields, fallback] = form.split('</fieldset>');
+    const labels = [...fields.matchAll(/<label class="(?:project-pilot|pf)-field"><span>([^<]+)<\/span><(?:input|select) [^>]*name="([^"]+)"[^>]*required[^>]*>/g)];
+    assert.deepEqual(labels.map(m => [m[1], m[2]]), [
+      ['Your name', 'name'], ['Phone number', 'phone'], ['Email address', 'email'], ['Bedroom preference', 'interest'],
+    ], slug);
+    assert.match(fields, /href="\/privacy-policy.html"/, slug);
+    assert.match(fields, /<button type="submit">/, slug);
+    assert.match(fields, /class="pf-hp" aria-hidden="true"/, slug);
+    assert.doesNotMatch(fallback, /<input|<select|<button|<noscript/, slug);
+    assert.match(fallback, /<div class="pf-direct">/, slug);
+    assert.match(fallback, /href="tel:\+6581881488"/, slug);
+    const link = fallback.match(/href="(https:\/\/wa\.me\/6581881488\?text=[^"]+)"/)?.[1];
+    assert.ok(link, slug);
+    assert.equal(new URL(link).searchParams.get('text'), `Hi Joe, I have a question about ${project.name}.`, slug);
+  }
+});
+
+test('generated pages recognise local and international numbers before submission', () => {
+  for (const slug of MANIFEST.slugs) {
+    const html = pageFor(DATA.projects.find(item => item.slug === slug));
+    if (!html.includes('project-page-form.js')) continue;
+    const pattern = html.match(/<input type="tel" name="phone" [^>]*pattern="([^"]+)"/)?.[1];
+    assert.ok(pattern, slug);
+    const phone = new RegExp(`^(?:${pattern})$`, 'v');
+    for (const number of ['9123 4567', '+65 6123-4567', ' 81234567 ', '+60 12-345-6789', '+44 7700 900123']) {
+      assert.match(number, phone, slug);
+    }
+    for (const number of [' ', '123', '11234567', '+65 1234 5678', '+65 9123 45678', '+1 123', 'a91234567']) {
+      assert.doesNotMatch(number, phone, slug);
+    }
+  }
+});
+
 test('every project page with an enquiry form satisfies the submit-lead contract', () => {
   const shared = read('new-launches/project-page-form.js');
   for (const slug of MANIFEST.slugs) {

@@ -177,6 +177,29 @@ body[data-catalog-page="sold-out"] .nl-grid{grid-template-columns:minmax(0,380px
 .project-form-trust-item svg{width:13px;height:13px;stroke:var(--emerald);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .pf-row{display:flex;gap:10px;margin-bottom:10px}
 .pf-row>*{flex:1}
+/* Anchor the card while the direct links give way to the enquiry fields. */
+@media(min-width:901px){.project-hero .project-form-card{align-self:start}}
+.project-form-card fieldset{min-width:0;border:0}
+.project-form-card .pf-required{font-size:.82rem;color:var(--ink-soft);margin:0 0 12px}
+.project-form-card .pf-required a,.project-form-card .pf-direct a{color:var(--emerald-text);text-decoration:underline;text-underline-offset:3px}
+.project-form-card .pf-direct{text-align:center}
+.project-form-card .pf-direct a{display:block;padding:12px 8px;font-weight:700;line-height:1.5}
+.project-form-card .pf-direct a:first-child{background:var(--emerald-aa);color:#fff;border-radius:10px;text-decoration:none}
+.project-form-card .pf-direct a:first-child:hover{background:var(--emerald-aa-dark)}
+.pf-field{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:.85rem;font-weight:600;color:var(--navy)}
+.pf-field :is(input,select){min-width:0;font-weight:400}
+.project-form-card .pf :is(input,select){border-color:#798594;scroll-margin-bottom:100px}
+.project-form-card .pf [aria-invalid="true"]{border-color:#b91c1c}
+.project-form-card .pf :focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.project-form-card [data-jt-form-recovery]{scroll-margin-bottom:100px}
+html.jt-theme-dark .project-form-card :is(.pf-required,.pf-field){color:#e8ecf3}
+html.jt-theme-dark .project-form-card .pf :is(input,select){border-color:#94a3b8}
+html.jt-theme-dark .project-form-card .pf [aria-invalid="true"]{border-color:#fca5a5}
+html.jt-theme-dark .project-form-card .pf :focus-visible{outline-color:#6ee7c1}
+html.jt-theme-dark .project-form-card .pf-required a,html.jt-theme-dark .project-form-card .pf-direct a:last-child{color:#6ee7c1}
+html.jt-theme-dark .project-form-card [data-jt-field-error]{color:#fecaca!important}
+html.jt-theme-dark .project-form-card [data-jt-form-wait]{color:#e8ecf3!important}
+html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-validation-summary]){background:#fff1f2!important}
 .pf input,.pf select{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid #e1e3e8;font-family:inherit;font-size:0.92rem;outline:none;transition:border .15s,box-shadow .15s;background:#fff;color:#111}
 .pf input:focus,.pf select:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.12)}
 .pf select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
@@ -543,6 +566,7 @@ body.nl-modal-open{overflow:hidden}
 /* ── Back to top ── */
 .nl-to-top{position:fixed;bottom:92px;right:24px;z-index:98;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(11,30,63,0.32);border:none;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s,background .25s}
 .nl-to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.nl-enquiry-visible .nl-to-top,.nl-enquiry-visible .nl-wa-float{visibility:hidden;pointer-events:none}
 .nl-to-top:hover{background:var(--emerald);transform:translateY(-2px)}
 .nl-to-top svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 

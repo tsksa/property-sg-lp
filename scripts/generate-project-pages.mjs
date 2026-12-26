@@ -1168,16 +1168,31 @@ function formCard(project) {
       ? 'No balance-unit count is available yet. Ask for confirmed launch dates, floor plans and the first official unit release.'
     : 'The latest unit list and floor plans will be confirmed by WhatsApp. This form is the secondary contact option.';
   const button = soldOut ? 'Request alternatives →' : 'Send enquiry →';
+  const message = encodeURIComponent(`Hi Joe, I have a question about ${project.name}.`);
   return `<div class="project-form-card">
   <h2>${heading}</h2>
   <p class="sub">${sub}</p>
-  <form id="projectForm" class="pf" novalidate data-project="${esc(project.name)}" data-landing-page="${esc(new URL(project.canonicalUrl).pathname)}">
-    <div class="pf-row"><input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name"><input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required aria-label="Phone number"></div>
-    <div class="pf-row"><input type="email" name="email" placeholder="Email address" autocomplete="email" required aria-label="Email address"></div>
-    <div class="pf-row"><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Bedroom preference</option><option>1 BR</option><option>2 BR</option><option>3 BR</option><option>4 BR +</option><option>Just exploring</option></select></div>
-    <div class="pf-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
-    <button type="submit">${button}</button>
-    <p class="pf-micro">CEA R009618D · ERA Division Director · No obligation</p>
+  <form id="projectForm" class="pf" method="post" novalidate data-inline-errors data-project="${esc(project.name)}" data-landing-page="${esc(new URL(project.canonicalUrl).pathname)}">
+    <fieldset disabled hidden>
+      <p class="pf-required">All fields required. <a href="/privacy-policy.html">Privacy Policy</a></p>
+      <div class="pf-row">
+        <label class="pf-field"><span>Your name</span><input type="text" name="name" autocomplete="name" required pattern=".*\\S.*" aria-label="Your name"></label>
+        <label class="pf-field"><span>Phone number</span><input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="\\s*(?:(?:\\+65[\\s\\-]*)?[689](?:[\\s\\-]*\\d){7}|\\+(?!65)(?:[\\s\\-]*\\d){8,15})\\s*" title="Singapore number or overseas number with country code" aria-label="Phone number"></label>
+      </div>
+      <div class="pf-row">
+        <label class="pf-field"><span>Email address</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address"></label>
+      </div>
+      <div class="pf-row">
+        <label class="pf-field"><span>Bedroom preference</span><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Select an option</option><option>1 BR</option><option>2 BR</option><option>3 BR</option><option>4 BR +</option><option>Just exploring</option></select></label>
+      </div>
+      <div class="pf-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
+      <button type="submit">${button}</button>
+      <p class="pf-micro">CEA R009618D · ERA Division Director · No obligation</p>
+    </fieldset>
+    <div class="pf-direct">
+      <a href="https://wa.me/6581881488?text=${message}">WhatsApp Joe Tay</a>
+      <a href="tel:+6581881488">Call +65 8188 1488</a>
+    </div>
   </form>
 </div>`;
 }
@@ -1315,14 +1330,11 @@ function pilotForm(form, project) {
   const types = eraFor(project)?.unitTypes || [];
   if (types.length) {
     const options = [...new Set(types.map(({ type }) => type.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())))];
-    form = form.replace(/(<select\b[^>]*name="interest"[^>]*>)[\s\S]*?<\/select>/, (_, open) => `${open}<option value="" disabled selected>Bedroom preference</option>${options.map((type) => `<option>${esc(type)}</option>`).join('')}<option>Just exploring</option></select>`);
+    form = form.replace(/(<select\b[^>]*name="interest"[^>]*>)[\s\S]*?<\/select>/, (_, open) => `${open}<option value="" disabled selected>Select an option</option>${options.map((type) => `<option>${esc(type)}</option>`).join('')}<option>Just exploring</option></select>`);
   }
   if (!form.includes('data-pilot-labels')) {
-    for (const [name, label] of [['name', 'Your name'], ['phone', 'Phone number'], ['email', 'Email address'], ['interest', 'Bedroom preference']]) {
-      const field = new RegExp(`<input\\b[^>]*name="${name}"[^>]*>|<select\\b[^>]*name="${name}"[^>]*>[\\s\\S]*?<\\/select>`);
-      form = form.replace(field, (control) => `<label class="project-pilot-field"><span>${label}</span>${control}</label>`);
-    }
-    form = form.replace('<form ', '<p class="project-pilot-required">All fields are required.</p>\n      <form data-pilot-labels ');
+    form = form.replaceAll('class="pf-field"', 'class="project-pilot-field"')
+      .replace('<form ', '<form data-pilot-labels ');
   }
   return form;
 }

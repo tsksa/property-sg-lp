@@ -41,6 +41,8 @@ function harness(slug, { sharedHelper = true } = {}) {
   const analytics = [];
   const nodes = [];
   const listeners = new Map();
+  const group = {disabled:true, hidden:true};
+  const direct = {hidden:false};
   class ClockDate extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
     static now() { return now; }
@@ -67,16 +69,21 @@ function harness(slug, { sharedHelper = true } = {}) {
     },
     reportValidity() { validations += 1; return valid; },
     querySelector(selector) {
+      if (selector === 'fieldset') return group;
+      if (selector === '.pf-direct') return direct;
       if (selector.startsWith('button[')) return this.innerHTML ? null : submit;
       if (selector === '[data-jt-form-wait]') return nodes.find((node) => 'data-jt-form-wait' in node.attrs) || null;
       if (selector.includes('h3') && this.innerHTML.includes('<h3')) return { focus() { focused += 1; } };
       return null;
     },
     appendChild(node) { nodes.push(node); },
-    addEventListener(type, listener) { listeners.set(type, listener); },
+    addEventListener(type, listener) {
+      if (type === 'submit') assert.ok(group.disabled && group.hidden && !direct.hidden);
+      listeners.set(type, listener);
+    },
   };
   if (sharedForm) {
-    const tag = html.match(/<form id="projectForm"[^>]*>/)[0];
+    const tag = html.match(/<form\b[^>]*id="projectForm"[^>]*>/)[0];
     const attributes = Object.fromEntries([...tag.matchAll(/(data-[\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
     Object.assign(form, {
       elements: fields,
@@ -121,6 +128,7 @@ function harness(slug, { sharedHelper = true } = {}) {
   if (sharedHelper) vm.runInContext(waitHelper, context);
   vm.runInContext(script, context);
   assert.equal(typeof listeners.get('submit'), 'function', 'form wires its submit handler');
+  assert.ok(!group.disabled && !group.hidden && direct.hidden, 'show the form only after installing the listener');
 
   const settle = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
   return {
