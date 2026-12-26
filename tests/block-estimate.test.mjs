@@ -244,6 +244,35 @@ function renderHarness(salesLookup = fetchSales) {
   return { nodes, link, handoffs, runLookup:neighbour.runLookup, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
 }
 
+test('manual HDB sales filters accept block suffixes and exclude unit numbers and postcodes', () => {
+  assert.deepEqual(core.blockAddress(' 123a ', ' Ang  Mo Kio Avenue 6 '), {
+    block: '123A', road: 'ANG MO KIO AVENUE 6', building: '',
+  });
+  for (const block of ['', '12345', '1X1', '560640']) {
+    assert.equal(core.blockAddress(block, 'Ang Mo Kio Avenue 6').field, 'block');
+  }
+  for (const street of ['', 'Rowell Road #01-01', 'Rowell Road 02-123', 'Rowell Road 200640',
+    'Rowell Road 200 640', 'Rowell Road unit 123', 'Road?x=2']) {
+    assert.equal(core.blockAddress('640', street).field, 'street');
+  }
+});
+
+test('a manual result labels street-only figures and links to a clean HDB valuation form', () => {
+  const h = renderHarness();
+  const root = new RenderNode(), result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  const sales = {block: [], street: [500000, 535000, 540000].map(n => sale('2026-08', n))};
+  h.widget(root, {addr: {block: '125', road: 'TEST ROAD'}, sales, flatType: '4 ROOM', postal: '', now: NOW});
+  assert.match(result.textContent, /No sales matched this block/);
+  assert.match(result.textContent, /along Test Road/);
+  assert.match(result.textContent, /Search another block/);
+  const links = descend(result).filter(n => n.tagName === 'a').map(n => n.attributes.href);
+  assert.ok(links.includes('/valuation.html?propType=HDB#valForm'));
+  assert.ok(links.includes('/neighbour-prices/#block-search'));
+  assert.doesNotMatch(links.join(' '), /postal=|125|TEST/);
+});
+
 test('written valuation receives the rendered result code even when the lookup input has changed', () => {
   const h = renderHarness();
   h.nodes.get('npPostal').value = '999999';
@@ -487,6 +516,7 @@ function contrast(fg, bg) {
 
 test('widget colour tokens meet WCAG AA in both themes', () => {
   const css = read('assets/block-estimate.css');
+  assert.match(css, /\.jte-result\[hidden\]\{display:none\}/);
   const tokens = (selector) => Object.fromEntries(
     [...(css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`))?.[1] || '').matchAll(/--jte-([a-z-]+):(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
   );

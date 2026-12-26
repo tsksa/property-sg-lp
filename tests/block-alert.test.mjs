@@ -30,8 +30,8 @@ test('the estimate widget offers the alert, with the looked-up block', () => {
   const widget = read('assets/block-estimate.js');
   assert.match(widget, /text: 'Tell me when the next flat sells'/);
   assert.match(widget, /window\.jtBlockAlert\.mount\(alertHost, \{ postal_code: postal, block: addr\.block, street_name: addr\.road, town \}/);
-  // No component on the page means no button, rather than a button that fails.
-  assert.match(widget, /const alertBtn = window\.jtBlockAlert \?/);
+  // Alerts need both a verified postal code and the alert component.
+  assert.match(widget, /const alertBtn = postal && window\.jtBlockAlert \?/);
   assert.match(widget, /'aria-expanded': 'false', 'aria-controls': `\$\{idPrefix\}-alert`/);
 });
 

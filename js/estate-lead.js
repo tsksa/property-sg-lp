@@ -14,7 +14,8 @@
   // module requests. Loading them with the page cost about 0.3s of LCP on a
   // throttled phone, so fetch them when the block is nearly in view or is first
   // touched. Keep its CSS in the page head so the button never moves on focus.
-  var lookup = document.querySelector('.est-sell [data-jt-estimate]');
+  // The valuation guide uses the same lazy lookup, without the town lead form.
+  var lookup = document.querySelector('.est-sell [data-jt-estimate], #guide-estimate[data-jt-estimate]');
   if (lookup) {
     var lookupModule;
     var loadLookup = function () {
@@ -43,7 +44,11 @@
         button.disabled = false;
         status.textContent = '';
         if (lookup.dataset.jteReady === 'true') lookupForm.requestSubmit();
-        else lookupForm.submit();
+        else {
+          // The input may have changed during a slow download. submit()
+          // bypasses validation, so recheck forms with native constraints.
+          if (lookupForm.noValidate || lookupForm.reportValidity()) lookupForm.submit();
+        }
       };
       var timer = setTimeout(finish, 5000);
       loadLookup().then(finish);
