@@ -81,16 +81,34 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .article-byline strong{color:var(--navy);font-weight:600}
 
 /* ── Article body ── */
-/* "On this page" section map (scripts/lib/article-toc.mjs). Numbered because
-   guides are written to be read in order; two columns so 9–14 entries stay
-   under a screen on desktop. */
-.article-toc{margin:0 0 32px;padding:18px 22px 16px;background:var(--cream);border:1px solid rgba(11,30,63,.08);border-radius:12px}
-.article-toc-title{margin:0 0 10px;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
-.article-toc ol{margin:0;padding:0 0 0 1.3em;columns:2;column-gap:32px;font-size:.92rem;line-height:1.45}
-.article-toc li{break-inside:avoid;margin:0 0 7px;padding-left:.15em}
-.article-toc a{color:var(--navy);text-decoration:underline;text-underline-offset:.15em}
-.article-toc a:hover{color:#047857}
-@media(max-width:680px){.article-toc{padding:16px 18px 12px}.article-toc ol{columns:1}}
+/* The article and its section links stay in the HTML. Only the section
+   list folds, so a long menu never pushes the answer off the screen. */
+.article-toc{margin:0 0 24px;background:var(--cream);border:1px solid rgba(11,30,63,.14);border-radius:12px}
+.article-toc-title{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 18px;cursor:pointer;list-style:none;border-radius:12px;font-size:1rem;line-height:1.4;font-weight:700;color:var(--navy)}
+.article-toc-title::-webkit-details-marker{display:none}
+.article-toc-title span{margin-left:auto;font-size:.875rem;font-weight:500;color:#526072}
+.article-toc-title::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.article-toc details[open] .article-toc-title::after{transform:translateY(2px) rotate(225deg)}
+.article-body .article-toc ol{margin:0 18px;padding:6px 0 12px 1.65em;border-top:1px solid rgba(115,128,148,.35);columns:2;column-gap:52px;font-size:.96rem;line-height:1.45}
+.article-body .article-toc li{break-inside:avoid;margin:0;padding:0}
+.article-body .article-toc a{display:flex;align-items:center;min-height:44px;padding:7px 0;border:0;color:var(--navy);text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px}
+.article-body .article-toc a:hover{color:#047857}
+/* Keep keyboard focus between the sticky header and the mobile contact bar. */
+html:has(.article-toc :focus-visible){scroll-padding-block:80px calc(80px + env(safe-area-inset-bottom))}
+.article-toc :is(summary,a):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+html.jt-theme-dark #main .article:has(.article-toc){background:transparent}
+@media screen and (max-width:680px){
+  .blog-main:has(.article-toc){padding-top:20px}
+  .article:has(.article-toc) .article-breadcrumb{margin-bottom:16px}
+  .article:has(.article-toc) .article-header{margin-bottom:20px;padding-bottom:0;border-bottom:0}
+  .article:has(.article-toc) .article-meta-top{flex-wrap:wrap;line-height:1.4;gap:4px 8px;margin-bottom:12px}
+  .article:has(.article-toc) .article-meta-top .dot~.dot{display:none}
+  .article:has(.article-toc) .article-meta-top>:is(time,span:has(time)){flex-basis:100%}
+  .article:has(.article-toc) .article-lede{margin-bottom:16px}
+  .article:has(.article-toc) .article-cover{margin:0 0 16px}
+  .article-toc{margin-bottom:16px}
+  .article-body .article-toc ol{columns:1}
+}
 .article-body{font-size:1.02rem;line-height:1.72;color:#2a2a2a}
 .article-body h2{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;font-weight:600;color:var(--navy);letter-spacing:-0.3px;margin:48px 0 16px;line-height:1.2}
 .article-body h2[id]{scroll-margin-top:96px}
@@ -179,6 +197,7 @@ html.jt-theme-dark .article-cta a{color:#fff}
 @media print {
   /* Hide site chrome and CTAs that have no meaning on paper */
   .blog-footer,
+  .article-toc,
   .article-cta,
   .cta-block {
     display: none !important;

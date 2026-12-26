@@ -88,6 +88,7 @@ test('injectToc adds ids only where missing, keeps existing ids, and is idempote
   const html = wrap('<h2>First step</h2><p>a</p><h2 id="keep-me">Second</h2><p>b</p><h2>First step</h2><p>c</p>');
   const once = injectToc(html);
   assert.match(once, /<nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">/);
+  assert.match(once, /<details>\s*<summary class="article-toc-title" id="article-toc-title">On this page <span>3 sections<\/span><\/summary>\s*<ol>/);
   assert.match(once, /<h2 id="first-step">First step<\/h2>/);
   assert.match(once, /<h2 id="keep-me">Second<\/h2>/);
   assert.match(once, /<h2 id="first-step-2">First step<\/h2>/);
@@ -102,16 +103,24 @@ test('injectToc leaves short articles and non-articles alone', () => {
   assert.equal(injectToc('<html><body><h2>No article body</h2></body></html>'), '<html><body><h2>No article body</h2></body></html>');
 });
 
-test('every insight article carries a TOC whose links resolve to its own H2 ids', () => {
-  for (const file of fs.readdirSync(INSIGHTS)) {
-    if (!file.endsWith('.html') || file === 'index.html') continue;
-    const html = fs.readFileSync(path.join(INSIGHTS, file), 'utf8');
+test('each guide has a native section menu with an accurate count and working H2 links', () => {
+  const guides = fs.readdirSync(INSIGHTS)
+    .filter(file => file.endsWith('.html') && file !== 'index.html')
+    .map(file => `insights/${file}`);
+  for (const file of [...guides, 'zh/insights/ec-vs-private-condo-2027.html', 'zh/insights/hdb-valuation-explained.html', 'zh/new-launches/index.html']) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const toc = html.match(/<nav class="article-toc"[\s\S]*?<\/nav>/)?.[0];
     assert.ok(toc, `${file}: missing TOC`);
+    assert.match(toc, /aria-labelledby="article-toc-title">\s*<details>\s*<summary class="article-toc-title" id="article-toc-title">/);
+    assert.match(toc, /<\/summary>\s*<ol>[\s\S]*<\/ol>\s*<\/details>\s*<\/nav>/);
     const links = [...toc.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
     assert.ok(links.length >= 3, `${file}: TOC too short`);
+    assert.equal(new Set(links).size, links.length, `${file}: duplicate target`);
+    const chinese = file.startsWith('zh/');
+    const count = chinese ? `共 ${links.length} 节` : `${links.length} sections`;
+    assert.ok(toc.includes(`<span>${count}</span></summary>`), `${file}: wrong section count`);
     for (const id of links) assert.ok(html.includes(`<h2 id="${id}"`), `${file}: TOC link #${id} has no H2`);
-    assert.equal(injectToc(html), html, `${file}: TOC is stale — run npm run apply:article-toc`);
+    if (!chinese) assert.equal(injectToc(html), html, `${file}: TOC is stale — run npm run apply:article-toc`);
   }
 });
 

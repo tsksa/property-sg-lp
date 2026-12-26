@@ -110,7 +110,7 @@ function lastCommitDate(file) {
  * articles would have bumped all ten.
  */
 function declaredDateModified(file) {
-  if (!/^insights\/[^/]+\.html$/.test(file)) return null;
+  if (!/^(?:zh\/)?insights\/[^/]+\.html$/.test(file)) return null;
   const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     let data;

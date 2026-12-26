@@ -86,10 +86,10 @@ test('no lastmod is dated in the future', () => {
 // a one-entry sitemap) so the live sitemap is never touched. A preload module
 // pins Date to a fixed instant, which is how the SGT/UTC boundary is exercised.
 
-function makeFixture({ dateModified, lastmod }) {
+function makeFixture({ dateModified, lastmod, folder = 'insights' }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sitemap-lastmod-'));
   fs.mkdirSync(path.join(dir, 'scripts'));
-  fs.mkdirSync(path.join(dir, 'insights'));
+  fs.mkdirSync(path.join(dir, folder), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, 'scripts', 'refresh-sitemap-lastmod.mjs'));
   const article = {
     '@context': 'https://schema.org',
@@ -99,13 +99,13 @@ function makeFixture({ dateModified, lastmod }) {
     dateModified,
   };
   fs.writeFileSync(
-    path.join(dir, 'insights', 'fixture.html'),
+    path.join(dir, folder, 'fixture.html'),
     `<!doctype html><script type="application/ld+json">${JSON.stringify(article)}</script>\n`,
   );
   fs.writeFileSync(
     path.join(dir, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      '  <url>\n    <loc>https://joetay.com/insights/fixture.html</loc>\n' +
+      `  <url>\n    <loc>https://joetay.com/${folder}/fixture.html</loc>\n` +
       `    <lastmod>${lastmod}</lastmod>\n  </url>\n</urlset>\n`,
   );
   const git = (...args) =>
@@ -150,6 +150,17 @@ function runIn(dir, args, { clock } = {}) {
 
 const fixtureLastmod = (dir) =>
   fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+
+test('a navigation change preserves the Chinese article date in the sitemap', (t) => {
+  const folder = 'zh/insights';
+  const dir = makeFixture({ folder, dateModified: '2026-09-15', lastmod: '2026-09-15' });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.appendFileSync(path.join(dir, folder, 'fixture.html'), '<nav><details><summary>本文目录</summary></details></nav>');
+  const clock = '2026-10-30T04:00:00Z';
+  assert.equal(runIn(dir, ['--check'], { clock }).code, 0);
+  assert.equal(runIn(dir, [], { clock }).code, 0);
+  assert.equal(fixtureLastmod(dir), '2026-09-15');
+});
 
 test('a lastmod newer than the declared dateModified is lowered to it', (t) => {
   const dir = makeFixture({ dateModified: '2026-09-15', lastmod: '2026-10-01' });

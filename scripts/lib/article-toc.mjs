@@ -118,10 +118,12 @@ export function injectToc(html) {
   if (entries.length < 3) return html.slice(0, start) + body + html.slice(end);
 
   const toc = `<nav class="article-toc" ${TOC_MARKER} aria-labelledby="article-toc-title">
-  <p class="article-toc-title" id="article-toc-title">On this page</p>
+  <details>
+    <summary class="article-toc-title" id="article-toc-title">On this page <span>${entries.length} sections</span></summary>
   <ol>
 ${entries.map(({ id, text }) => `    <li><a href="#${id}">${esc(text)}</a></li>`).join('\n')}
   </ol>
+  </details>
 </nav>
 `;
   return html.slice(0, start) + toc + body + html.slice(end);
