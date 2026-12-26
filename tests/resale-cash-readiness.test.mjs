@@ -14,6 +14,23 @@ test('calculator choices and downpayment guide link to the focusable cash breakd
   assert.match(guide, /href="\/calculator\/#resaleCashPanel"[^>]*data-calculator="resale_cash_readiness"[^>]*data-entry-point="downpayment_guide"[^>]*>Check resale cash needed<\/a>/);
 });
 
+test('the valuation guide example counts COV and the paid deposit only once', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  const sample = html.split('id="cash-after-deposit"')[1].split('</section>')[0];
+  const input = { price: 600000, valuation: 588000, loan: 420000, cpf: 150000, deposit: 5000, reserve: 10000, cash: 30000 };
+  const result = resaleCashReadiness(input);
+  const dollars = n => `S$${n.toLocaleString('en-SG')}`;
+  assert.ok(sample.includes('href="/insights/hdb-valuation-explained.html#a-worked-example"'));
+  assert.ok(sample.includes(`${dollars(input.price)} flat valued at ${dollars(input.valuation)}`));
+  assert.ok(sample.includes(`includes ${dollars(result.cov / 100)} of COV`));
+  assert.ok(sample.includes(`loan of ${dollars(input.loan)}, ${dollars(input.cpf)} from CPF and a ${dollars(input.deposit)} deposit`));
+  assert.ok(sample.includes(`<strong>${dollars(result.cashForPrice / 100)} in cash</strong>`));
+  assert.ok(sample.includes(`another ${dollars(input.reserve)} for unpaid costs`));
+  assert.ok(sample.includes(`<strong>${dollars(result.cashRequired / 100)} from now</strong>`));
+  assert.ok(sample.includes(`With ${dollars(input.cash)} on hand after paying the deposit, the shortfall is <strong>${dollars(result.shortfall / 100)}</strong>`));
+  assert.ok(sample.includes('href="#resaleCashPanel"'));
+});
+
 test('purchase funds reconcile and stamp-duty reserve exposes the shortfall', () => {
   const r = resaleCashReadiness(example);
   assert.equal(r.cashForPrice, 2000000);
