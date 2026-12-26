@@ -359,6 +359,29 @@ test('Bukit Batok compares two through five rooms and keeps annual links when re
     latestFullMonth: window12[0], models: [] }), null);
 });
 
+test('Yishun counts the lease left on recent 3-room sales within budget and keeps maisonettes separate', () => {
+  const rows = [2, 3, 4, 5].flatMap(size => Array.from({ length: 11 }, (_, i) =>
+    sale({ month: window12[0], flat_type: `${size} ROOM`, resale_price: i === 10 ? '400001' : '400000',
+      remaining_lease: i < 4 ? '59 years 11 months' : '60 years 00 months' })));
+  rows.push(sale({ month: window12[3], flat_type: '3 ROOM', resale_price: '390000' }));
+  const render = () => buyerPriceTable({ t: 'Yishun', types: typeStats(rows), window12 });
+  assert.match(render(), /<strong>10 of 11<\/strong> 3-room flats in Yishun sold for \$400,000 or less\. Of those, 6 had at least 60 years left on the lease\./);
+  assert.match(render(), /href="#2-room"/);
+  assert.match(render(), /href="#for-sale"/);
+  const copy = buyerSearchCopy({ t: 'Yishun', types: typeStats(rows), n: rows.length, latestFullMonth: window12[0],
+    models: [{ model: 'Maisonette', tx: Array.from({ length: 5 }, () => sale({ resale_price: '910000' })) }] });
+  assert.match(copy.desc, /2-room \$400k, 3-room \$400k, 4-room \$400k, 5-room \$400k\. Maisonette \$910k/);
+  const first = rows.find(row => row.flat_type === '3 ROOM');
+  first.remaining_lease = '';
+  assert.match(render(), /10 of 11/);
+  assert.doesNotMatch(render(), /years left/);
+  first.resale_price = '400001';
+  assert.doesNotMatch(render(), /or less/);
+  assert.match(render(), /Median prices/);
+  rows[0].month = rows[1].month = window12[3];
+  assert.equal(render(), '');
+});
+
 test('the first price comparison links to each flat type and repeats its published annual figures', () => {
   let compared = 0;
   for (const town of townDirs()) {
@@ -368,14 +391,14 @@ test('the first price comparison links to each flat type and repeats its publish
       assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
       continue;
     }
-    assert.ok(['bukit-batok', 'jurong-west', 'queenstown'].includes(town));
+    assert.ok(['bukit-batok', 'jurong-west', 'queenstown', 'yishun'].includes(town));
     compared++;
     assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
     const rows = [...summary.matchAll(/<a href="#([^"]+)">([^<]+)<\/a><\/th><td><b>\$[\d,]+<\/b><br>(\d+) sales<\/td><td><b>(\$[\d,]+)<\/b><br>(\d+) sales/g)];
-    const sizes = town === 'bukit-batok' ? ['2-room', '3-room', '4-room', '5-room'] : ['3-room', '4-room', '5-room'];
+    const sizes = ['bukit-batok', 'yishun'].includes(town) ? ['2-room', '3-room', '4-room', '5-room'] : ['3-room', '4-room', '5-room'];
     assert.deepEqual(rows.map(r => r[1]), sizes);
     for (const [, id, label, recent, med, n] of rows) {
       assert.equal(label, id);
@@ -573,7 +596,9 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
         sembawang: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
-        yishun: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
+        yishun: html.includes('id="2-room"') && html.includes('id="3-room"')
+          ? 'Yishun 2- to 5-Room HDB and Maisonette Prices | PropertySG'
+          : 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
       };
       assert.equal(title, titles[town]);
       const medians = new Map([...html.matchAll(/<section data-est="type" id="([^"]+)">[\s\S]*?<strong>\$([\d,]+)<\/strong>/g)]
@@ -870,7 +895,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
       .map(([,id,price]) => ({id, label: id, med: Number(price.replaceAll(',', ''))}));
     // The "Executive (incl. maisonette)" row label is not a maisonette section.
     const hasMaisonette = /<td>(?![^<]*incl\.)[^<]*maisonette/i.test(html);
-    const compareFourSizes = t === 'Bukit Batok' && html.includes('id="medians"');
+    const compareFourSizes = ['Bukit Batok', 'Yishun'].includes(t) && html.includes('id="medians"');
     const guide = buyerGuide({t, types, hasMaisonette, compareFourSizes, nearStations: html.includes('id="sembawang-mrt"'), esc});
     assert.ok(guide && html.includes(guide), t);
     assert.ok(html.includes(BUYER_GUIDE_CSS));
