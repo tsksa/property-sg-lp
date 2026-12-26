@@ -9,6 +9,21 @@ const html = read('calculator/index.html');
 const css = read('assets/decision-tools.css');
 const js = read('assets/repayment-calculator.mjs');
 
+test('the loan choices reserve their space and the short result links to the existing breakdown', () => {
+  const choices = html.match(/<fieldset[^>]*id="calculatorModes"[^>]*>/)[0];
+  assert.match(choices, /disabled/);
+  assert.doesNotMatch(choices, /hidden/);
+  assert.ok(html.includes('href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden'));
+  assert.match(html, /id="repaymentOutput" tabindex="-1" hidden/);
+  assert.match(html, /#repaymentOutput\{scroll-margin-top:\d+px/);
+  assert.match(html, /id="repaymentFallback"[^>]*>.*href="#worked-example-title"/);
+  assert.match(html, /<noscript><style>[^<]*#calculatorModes[^<]*#repaymentForm[^<]*display:none/);
+  assert.match(html, /<button type="submit" id="repaymentSubmit" disabled/);
+  const links = html.split('<nav class="calc-other-tools"')[1].split('</nav>')[0];
+  assert.ok(links.includes('href="#home-loan-rate-change"'));
+  assert.ok(links.includes('href="#resaleCashPanel"'));
+});
+
 test('both HDB loan calculator tools put the inputs and the result side by side', () => {
   for (const [panel, form, output] of [
     ['repaymentPanel', 'repaymentForm', 'repaymentOutput'],

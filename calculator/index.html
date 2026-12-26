@@ -280,9 +280,9 @@ a:hover{text-decoration:underline}
 .calc-tools a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid #cfe9dd;border-radius:999px;background:#f3faf6;color:#047857;font-weight:600;line-height:1.2}
 html.jt-theme-dark .calc-tools-label{color:#c1cad8}
 html.jt-theme-dark .calc-tools a{color:#6ee7c1;background:transparent;border-color:rgba(110,231,193,.4)}
-.calc-other-tools summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--emerald-aa);font-weight:600;font-size:.9rem}
-.calc-other-tools summary:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:3px}
-html.jt-theme-dark .calc-other-tools summary{color:#6ee7c1;outline-color:#6ee7c1}
+.calc-other-tools{display:flex;align-items:stretch;justify-content:center;gap:8px 16px;margin:6px auto 0;max-width:480px}
+.calc-other-tools a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;line-height:1.35;text-decoration:underline;text-underline-offset:.2em;text-wrap:balance;font-weight:600;font-size:.9rem}
+html.jt-theme-dark .calc-other-tools a{color:#6ee7c1;outline-color:#6ee7c1}
 
 /* Main wrapper */
 .calc-main{max-width:1000px;margin:0 auto;padding:32px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px 36px}
@@ -387,8 +387,59 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 .back-to-top:hover{background:rgba(11,30,63,1)}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
-@media(max-width:600px){.calc-hero{padding:24px 20px 18px}.calc-hero .eyebrow{display:none}.calc-hero h1{font-size:1.8rem}.calc-main{padding-top:20px;gap:16px}.decision-modes legend{margin-bottom:4px}.decision-modes label{font-size:.9rem}}
+#calculatorModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#calculatorModes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#calculatorModes label{display:flex;justify-content:center;padding:8px 12px;min-height:48px;border:1px solid #6c7989;border-radius:10px;background:#fff;color:var(--navy);line-height:1.25;font-weight:600;text-wrap:balance}
+#calculatorModes input{flex:none}
+#calculatorModes label:has(:checked){background:#e6f8f0;color:var(--emerald-dark);border-color:var(--emerald-aa);box-shadow:inset 0 0 0 1px var(--emerald-aa)}
+#calculatorModes label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
+#repaymentTitle{font-size:1.35rem;line-height:1.3}
+#repaymentPanel .repayment-intro{margin-top:6px;line-height:1.45}
+#repaymentForm .decision-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#repaymentForm .decision-field{display:flex;flex-direction:column}
+#repaymentForm .decision-field label{line-height:1.4}
+#repaymentPrincipal,#repaymentYears{margin-top:auto}
+#repaymentYearsHelp,#repaymentYearsHelp ~ .decision-field{grid-column:1/-1}
+#repaymentYearsHelp{margin:-6px 0 0}
+#repaymentForm input{border-color:#6c7989;scroll-margin-block:92px}
+#repaymentForm input[aria-invalid="true"]{border-color:#a21d28}
+#useHdbRate{align-self:flex-start}
+#repaymentOutput{scroll-margin-top:96px}
+.repayment-quick{display:none}
+@media(max-width:899px){
+  .repayment-quick{display:block;margin:4px 0 8px;min-height:48px}
+  .repayment-quick a{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;justify-content:space-between;min-height:48px;color:var(--emerald-dark);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+  #repaymentJump{text-decoration:none}
+  #repaymentJump:not([hidden]) + a{display:none}
+  #repaymentJump span:last-child{text-decoration:underline;text-underline-offset:.2em}
+  #repaymentQuick{font:600 1.45rem/1.35 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums;color:var(--navy);overflow-wrap:anywhere}
+  html.jt-theme-dark #repaymentJump #repaymentQuick{color:#f8fafc}
+  html.jt-theme-dark #repaymentJump span:last-child{color:#6ee7c1}
+}
+html.jt-theme-dark #calculatorModes label{background:#102447;color:#e8ecf3;border-color:#93a0b4}
+html.jt-theme-dark #calculatorModes label:has(:checked){background:#083933;border-color:#6ee7c1;color:#fff;box-shadow:inset 0 0 0 1px #6ee7c1}
+html.jt-theme-dark #calculatorModes label:has(:focus-visible),html.jt-theme-dark #repaymentPanel :focus-visible{outline-color:#6ee7c1}
+html.jt-theme-dark #repaymentForm input{border-color:#93a0b4}
+html.jt-theme-dark #repaymentForm input[aria-invalid="true"]{border-color:#fca5a5}
+@media(max-width:600px){
+  .calc-hero{padding:20px 20px 10px}.calc-hero .eyebrow{display:none}.calc-hero h1{font-size:1.8rem;text-wrap:balance}
+  .calc-hero p{line-height:1.45}
+  .calc-main{padding-top:16px;gap:14px}
+  #calculatorModes label{font-size:.9rem;padding:8px 6px;gap:6px}
+  #repaymentForm .decision-grid{gap:14px 10px}
+  #repaymentForm .decision-field label{font-size:.875rem}
+  #repaymentPanel .repayment-intro{font-size:.94rem}
+}
+@media(max-width:370px){
+  .calc-hero h1{font-size:1.55rem}
+  #repaymentTitle{font-size:1.18rem}
+  #repaymentQuick{font-size:1.25rem}
+}
+@media(max-width:319px){
+  #calculatorModes,#repaymentForm .decision-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style>
+<noscript><style>#calculatorModes,#repaymentForm,#repaymentPanel .repayment-intro,#repaymentPanel .decision-placeholder{display:none}</style></noscript>
 <style>
 /* WCAG 2.3.3 — respect user's reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
@@ -469,22 +520,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="calc-hero-inner">
     <div class="eyebrow">HDB Loan Calculator Singapore</div>
     <h1 id="page-hero-title">Home loan calculator for HDB and bank loans</h1>
-    <p>A S$300,000 loan at a constant 2.6% over 25 years costs about S$1,361 a month. Compare two quotes or <a href="#home-loan-rate-change">see what happens when a fixed rate ends</a>. For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 23 December 2026</a>.</p>
-    <details class="calc-other-tools">
-      <summary>Buying a resale flat?</summary>
-  <p class="decision-help"><a href="#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="calculator_choices" style="display:inline-block;min-height:44px;padding:10px 0;text-decoration:underline">Check resale cash needed</a> — use your confirmed loan, usable CPF and cost reserves.</p>
-    </details>
+    <p>A S$300,000 loan at a constant 2.6% over 25 years costs about S$1,361 a month.</p>
+    <nav class="calc-other-tools" aria-label="Related calculations">
+      <a href="#home-loan-rate-change">When rates change</a>
+      <a href="#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="calculator_choices">Check resale cash needed</a>
+    </nav>
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
-  <fieldset class="decision-modes" id="calculatorModes" hidden>
+  <fieldset class="decision-modes" id="calculatorModes" disabled>
     <legend>What would you like to calculate?</legend>
     <label><input type="radio" name="calculatorMode" value="repayment" checked> Monthly repayment</label>
     <label><input type="radio" name="calculatorMode" value="affordability"> How much can I afford?</label>
   </fieldset>
   <section class="decision-tool" id="repaymentPanel" aria-labelledby="repaymentTitle" tabindex="-1">
-    <h2 id="repaymentTitle">Calculate your home loan or compare two mortgage quotes</h2>
-    <p>Enter your loan amount, not the property price. No contact details needed.</p>
+    <h2 id="repaymentTitle">Monthly loan repayment</h2>
+    <div class="repayment-quick">
+      <a href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden><span id="repaymentQuick"></span><span>Breakdown ↓</span></a>
+      <a href="#worked-example-title">See a worked example ↓</a>
+    </div>
+    <p class="repayment-intro">Enter what you’ll borrow. No contact details needed.</p>
     <div class="decision-layout">
     <div class="decision-inputs">
     <form id="repaymentForm" novalidate>
@@ -496,13 +551,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div class="decision-field">
           <label for="repaymentYears">Loan term (years)</label>
           <input type="number" id="repaymentYears" min="1" max="30" step="1" value="25" inputmode="numeric" required aria-describedby="repaymentYearsHelp repaymentError">
-          <p class="decision-help" id="repaymentYearsHelp">HDB loan: up to 25 years, or less if you are older or the lease is shorter. Bank loan: up to 30 years on an HDB flat, but past 25 years the bank lends at most 55%. This tool goes up to 30 years.</p>
         </div>
+        <p class="decision-help" id="repaymentYearsHelp">HDB loan: up to 25 years, or less if you are older or the lease is shorter. Bank loan: up to 30 years on an HDB flat, but past 25 years the bank lends at most 55%. This tool goes up to 30 years.</p>
         <div class="decision-field">
           <label for="repaymentRate">Annual interest rate (%)</label>
           <input type="number" id="repaymentRate" min="0" max="100" step="0.0001" value="2.6" inputmode="decimal" required aria-describedby="repaymentRateHelp repaymentError">
           <p class="decision-help" id="repaymentRateHelp">Use your quoted rate for a bank loan. The HDB preset is 2.6% for October–December 2026 and January–March 2027. HDB reviews it quarterly, so it is not guaranteed for the whole term. <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027">CPF rate announcement</a>.</p>
-          <button type="button" id="useHdbRate">Use HDB rate: 2.6%</button>
+          <button type="button" id="useHdbRate" disabled>Use HDB rate: 2.6%</button>
         </div>
         <div class="decision-field">
           <label for="comparisonRate">Second annual rate (%) <span>(optional)</span></label>
@@ -511,12 +566,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
-      <button type="submit">Calculate repayment</button>
+      <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
+      <p id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</p>
     </form>
     <noscript><p>Enable JavaScript to use the interactive calculator. The worked examples and methodology below remain available.</p></noscript>
     </div>
     <div class="decision-result">
-    <div id="repaymentOutput" hidden>
+    <div id="repaymentOutput" tabindex="-1" hidden role="region" aria-label="Home loan repayment breakdown">
       <div class="decision-summary" aria-live="polite" aria-atomic="true">
         <dl>
           <dt>Regular monthly repayment</dt><dd id="repaymentMonthly"></dd>
@@ -589,6 +645,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <h3>What does a S$300,000 home loan cost per month?</h3>
     <p>At a constant 2.6% a year, the monthly payment is about <strong>S$1,361 over 25 years</strong> or <strong>S$1,604 over 20 years</strong>. The shorter loan costs about S$243 more each month and saves interest overall. Try both terms using the rate in your own quote.</p>
+    <p class="decision-help">For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 23 December 2026</a>.</p>
     <nav class="decision-help repayment-guides" aria-label="Home loan and resale guides">
       <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today" data-cta-location="repayment_compare" data-lead-type="buyer_financing">Compare HDB and bank loan rates →</a>
       <a href="/buy/#hdb-steps" data-cta-location="repayment_buy" data-lead-type="hdb_buyer">Check the resale buying steps →</a>

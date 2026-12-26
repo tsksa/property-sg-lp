@@ -146,7 +146,7 @@ const cases = [
     background: ['html.jt-theme-dark .val-address-error', 'background'],
   },
   { name: 'dark optional valuation lookup', file: 'valuation.html', foreground: ['html.jt-theme-dark .val-lookup summary', 'color'], background: '#030a1a' },
-  { name: 'dark other calculator disclosure', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-other-tools summary', 'color'], background: '#030a1a' },
+  { name: 'dark related calculations', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-other-tools a', 'color'], background: '#030a1a' },
   { name: 'other calculator chips', file: 'calculator/index.html', foreground: ['.calc-tools a', 'color'], background: ['.calc-tools a', 'background'] },
   { name: 'dark other calculator chips', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-tools a', 'color'], background: '#030a1a' },
   { name: 'dark other calculator label', file: 'calculator/index.html', foreground: ['html.jt-theme-dark .calc-tools-label', 'color'], background: '#030a1a' },
