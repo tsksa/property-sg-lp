@@ -351,6 +351,9 @@ test('Bukit Batok compares two through five rooms and keeps annual links when re
   const copy = buyerSearchCopy({ ...input, n: rows.length, latestFullMonth: window12[0], models: [] });
   assert.match(copy.desc, /2-room \$300k, 3-room \$400k, 4-room \$500k, 5-room \$600k/);
   rows[0].month = window12[3];
+  assert.match(buyerPriceTable({ ...input, types: typeStats(rows) }), /Fewer than<br>10 sales<\/td><td><b>\$300,000<\/b><br>10 sales/);
+  assert.equal(buyerPriceTable({ ...input, types: typeStats(rows.slice(1)) }), '');
+  rows[10].month = window12[3];
   const sparse = { ...input, types: typeStats(rows) };
   assert.equal(buyerPriceTable(sparse), '');
   assert.match(buyerGuide(sparse), /href="#2-room"/);
@@ -384,9 +387,10 @@ test('Hougang separates recent 3-room budgets from annual sales on the two named
   rows.at(-1).street_name = '';
   assert.doesNotMatch(flatTypeSections(input()), /HOUGANG CTRL/);
   rows[0].month = window12[3];
-  assert.equal(buyerPriceTable(input()), '');
-  assert.match(buyerGuide(input()), /href="#2-room"/);
-  assert.doesNotMatch(buyerGuide(input()), /href="#medians"/);
+  const quiet = buyerPriceTable(input());
+  assert.match(quiet, /href="#2-room">2-room<\/a><\/th><td>Fewer than<br>10 sales/);
+  assert.match(quiet, /11 of 12<\/strong> 3-room flats in Hougang/);
+  assert.match(buyerGuide({ ...input(), compareFourSizes: Boolean(quiet) }), /href="#medians"/);
 });
 
 test('Yishun counts the lease left on recent 3-room sales within budget and keeps maisonettes separate', () => {
@@ -409,6 +413,10 @@ test('Yishun counts the lease left on recent 3-room sales within budget and keep
   assert.doesNotMatch(render(), /or less/);
   assert.match(render(), /Median prices/);
   rows[0].month = rows[1].month = window12[3];
+  assert.match(render(), /Fewer than<br>10 sales/);
+  for (const row of rows.filter(r => r.flat_type === '2 ROOM')) row.month = window12[3];
+  assert.match(render(), /Fewer than<br>10 sales<\/td><td><b>\$400,000<\/b><br>11 sales/);
+  rows[0].resale_price = '';
   assert.equal(render(), '');
 });
 
@@ -505,12 +513,14 @@ test('the first price comparison links to each flat type and repeats its publish
       assert.match(html, /href="#for-sale">Check an asking price<\/a>/);
       assert.equal(html.split('id="for-sale"').length, 2);
     }
-    const rows = [...summary.matchAll(/<a href="#([^"]+)">([^<]+)<\/a><\/th><td><b>\$[\d,]+<\/b><br>(\d+) sales<\/td><td><b>(\$[\d,]+)<\/b><br>(\d+) sales/g)];
+    const rows = [...summary.matchAll(/<a href="#([^"]+)">([^<]+)<\/a><\/th><td>(?:<b>\$[\d,]+<\/b><br>(\d+) sales|Fewer than<br>10 sales)<\/td><td><b>(\$[\d,]+)<\/b><br>(\d+) sales/g)];
     const sizes = ['bukit-batok', 'hougang', 'yishun'].includes(town) ? ['2-room', '3-room', '4-room', '5-room'] : ['3-room', '4-room', '5-room'];
     assert.deepEqual(rows.map(r => r[1]), sizes);
     for (const [, id, label, recent, med, n] of rows) {
       assert.equal(label, id);
-      assert.ok(Number(recent) >= MIN_TYPE_SALES && Number(recent) <= Number(n));
+      assert.ok(Number(n) >= MIN_TYPE_SALES);
+      if (recent === undefined) assert.equal(id, '2-room');
+      else assert.ok(Number(recent) >= MIN_TYPE_SALES && Number(recent) <= Number(n));
       const section = html.split(`<section data-est="type" id="${id}">`)[1].split('</section>')[0];
       assert.ok(section.includes(`median <strong>${med}</strong>`) && section.includes(`${Number(n).toLocaleString('en-SG')} sales,`), town + ' ' + id);
     }

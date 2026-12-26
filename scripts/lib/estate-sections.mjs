@@ -176,8 +176,13 @@ export function buyerPriceTable({ t, types, window12, inWin = [] }) {
     const type = types.find(s => s.id === id);
     if (!type || type.tx.some(r => !(priceOf(r) > 0))) return '';
     const recent = recentSalesFor(type);
-    if (recent.length < MIN_TYPE_SALES) return '';
-    rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${cell(median(recent.map(priceOf)), recent.length)}${cell(type.med, type.n)}</tr>`);
+    // A quiet quarter for 2-room flats need not hide their annual median
+    // or the three larger sizes. typeStats already checks the annual count.
+    if (recent.length < MIN_TYPE_SALES && id !== '2-room') return '';
+    const quarter = recent.length < MIN_TYPE_SALES
+      ? `<td>Fewer than<br>${MIN_TYPE_SALES} sales</td>`
+      : cell(median(recent.map(priceOf)), recent.length);
+    rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${quarter}${cell(type.med, type.n)}</tr>`);
     if (id === focus) {
       if (t === 'Tampines') {
         example = tampinesUnderBudget(inWin, window12);
