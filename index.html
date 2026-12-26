@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>PropertySG | Joe Tay, Singapore Property Agent at ERA</title>
-<meta name="description" content="Check HDB resale prices by postal code. Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate before you sell or rent out your home.">
+<meta name="description" content="Check HDB resale prices by block and street. Selling or renting out your home? Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -142,7 +142,7 @@
       "name": "How can I estimate my HDB flat’s value before selling?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Enter your postal code and choose your flat type to see recent sales in your block. Compare floor area, storey and remaining lease. At Block 640 Ang Mo Kio Avenue 6, two sales of 91 m² four-room flats were registered at $528,000 in June 2026 and $560,000 in October 2026. That $32,000 gap is why I check several sales before suggesting an asking price."
+        "text": "Search by block and street for recent sales of your flat type. Compare floor area and storey, then check the remaining lease and condition. At Block 640 Ang Mo Kio Avenue 6, two sales of 91 m² four-room flats were registered at $528,000 in June 2026 and $560,000 in October 2026. That $32,000 gap is why I check several sales before suggesting an asking price."
       }
     },
     {
@@ -199,7 +199,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="PropertySG | Joe Tay, Singapore Property Agent at ERA">
-<meta property="og:description" content="Check HDB resale prices by postal code. Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate before you sell or rent out your home.">
+<meta property="og:description" content="Check HDB resale prices by block and street. Selling or renting out your home? Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate.">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
@@ -208,7 +208,7 @@
 <meta property="og:locale" content="en_SG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PropertySG | Joe Tay, Singapore Property Agent at ERA">
-<meta name="twitter:description" content="Check HDB resale prices by postal code. Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate before you sell or rent out your home.">
+<meta name="twitter:description" content="Check HDB resale prices by block and street. Selling or renting out your home? Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <!-- Consent-aware GA4 + Meta loader; queues conversions before vendor download. -->
 <script src="/assets/analytics-loader.js" defer></script>
@@ -451,7 +451,8 @@ body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
    viewport (the narrowest supported width) — see the FAQ_ANSWER_MAX_CHARS guard in
    check-consistency.mjs, which fails CI before a longer answer can silently clip here. */
 .faq-item.open .faq-answer{max-height:460px;padding-bottom:28px}
-.faq-answer p{font-size:0.9rem;color:#777;line-height:1.7}
+.faq-answer p{font-size:0.9rem;color:#4b5568;line-height:1.7}
+.faq-answer a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:3px}
 
 /* ── Final CTA (centered consultation form) ── */
 .final-cta{background:#fff;border-top:1px solid #eee}
@@ -509,7 +510,8 @@ body.dark-mode .faq{background:#030a1a}
 body.dark-mode .faq-item{border-color:rgba(255,255,255,0.08)}
 body.dark-mode .faq-question{color:#fff}
 body.dark-mode .faq-question .faq-icon{color:var(--emerald)}
-body.dark-mode .faq-answer p{color:rgba(232,236,243,0.7)}
+body.dark-mode .faq-more,body.dark-mode .faq-answer p{color:rgba(232,236,243,0.7)}
+body.dark-mode .faq-more a,body.dark-mode .faq-answer a{color:#6ee7c1}
 body.dark-mode .final-cta{background:var(--navy);border-color:rgba(255,255,255,0.05)}
 body.dark-mode .final-cta-centered h2{color:#fff}
 body.dark-mode .final-cta-sub{color:rgba(232,236,243,0.72)}
@@ -1092,7 +1094,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="hero-form hero-card" id="heroCard">
       <div class="jte" data-jt-estimate data-context="home" id="heroEstimate">
         <h2 class="jte-heading" id="heroEstimateTitle">What did flats in your block sell for?</h2>
-        <p class="jte-intro">Enter your postal code for real sales and an indicative range in seconds. No name or phone needed.</p>
+        <p class="jte-intro"><a class="jte-link" href="/neighbour-prices/#block-search">Search by block and street</a> or enter your postal code. No name or phone needed.</p>
         <form class="jte-form" action="/neighbour-prices/" method="get" novalidate aria-labelledby="heroEstimateTitle">
           <label class="jte-label" for="heroPostal">Your postal code</label>
           <div class="jte-row">
@@ -1465,7 +1467,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="faq-list">
       <div class="faq-item reveal">
         <button type="button" class="faq-question" id="faq-question-7" aria-controls="faq-answer-7" aria-expanded="false">How can I estimate my HDB flat’s value before selling?<span class="faq-icon">+</span></button>
-        <div class="faq-answer" id="faq-answer-7" role="region" aria-labelledby="faq-question-7"><p>Enter your postal code and choose your flat type to see recent sales in your block. Compare floor area, storey and remaining lease. At Block 640 Ang Mo Kio Avenue 6, two sales of 91 m² four-room flats were registered at $528,000 in June 2026 and $560,000 in October 2026. That $32,000 gap is why I check several sales before suggesting an asking price. <a href="#block-sales-example">See the HDB sales example</a>, <a href="/neighbour-prices/">check your block</a> or <a href="/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built">see how I estimate a flat’s value</a>.</p></div>
+        <div class="faq-answer" id="faq-answer-7" role="region" aria-labelledby="faq-question-7"><p><a href="/neighbour-prices/#block-search">Search by block and street</a> for recent sales of your flat type. Compare floor area and storey, then check the remaining lease and condition. At Block 640 Ang Mo Kio Avenue 6, two sales of 91 m² four-room flats were registered at $528,000 in June 2026 and $560,000 in October 2026. That $32,000 gap is why I check several sales before suggesting an asking price. <a href="#block-sales-example">See the HDB sales example</a> or <a href="/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built">see how I estimate a flat’s value</a>.</p></div>
       </div>
       <div class="faq-item reveal">
         <button type="button" class="faq-question" id="faq-question-6" aria-controls="faq-answer-6" aria-expanded="false">Is a free home valuation the same as HDB’s Request for Value?<span class="faq-icon">+</span></button>

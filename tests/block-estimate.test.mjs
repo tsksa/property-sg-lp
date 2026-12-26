@@ -465,11 +465,23 @@ test('the homepage and valuation page carry the widget with a no-JavaScript fall
   for (const [rel, context] of [['index.html', 'home'], ['valuation.html', 'valuation']]) {
     const html = read(rel);
     assert.match(html, new RegExp(`data-jt-estimate data-context="${context}"`), rel);
+    const intro = html.split(`data-jt-estimate data-context="${context}"`)[1].split('<form')[0];
+    assert.match(intro, /href="\/neighbour-prices\/#block-search">Search by block and street<\/a>/, rel + ': no postal lookup required');
     assert.match(html, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/, `${rel}: fallback form`);
     assert.match(html, /<script type="module" src="\/assets\/block-estimate\.js"><\/script>/, rel);
     assert.match(html, /<link rel="stylesheet" href="\/assets\/block-estimate\.css">/, rel);
     assert.match(html, /addEventListener\('jte:valuation'/, `${rel}: valuation handoff`);
   }
+});
+
+test('block search has a real target and gives visitors without JavaScript a way to compare sales', () => {
+  const html = read('neighbour-prices/index.html');
+  const form = html.match(/<form id="block-search"[\s\S]*?<\/form>/)?.[0];
+  assert.match(form, /id="npBlock"/);
+  assert.match(form, /id="npStreet"/);
+  assert.match(form, /<noscript>.*href="#block-example".*href="\/hdb-prices\/".*<\/noscript>/);
+  assert.match(html, /id="block-example"/);
+  assert.match(html, /<noscript><style>[\s\S]*?#block-search \.np-row,#block-search \.np-hint,#npForm\{display:none\}/);
 });
 
 test('the widget renders API data as text, keeps its figures labelled and tracks the funnel', () => {

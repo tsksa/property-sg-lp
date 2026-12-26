@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { sellerBlockHtml } from '../scripts/lib/estate-lead-capture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -45,6 +46,10 @@ test('every town page has the seller block under the price card, with a lazily l
     assert.ok(block, `${town}: no seller block`);
     assert.ok(html.indexOf('class="est-sell"') < html.indexOf('<h2>Median price by flat type'), `${town}: seller block is not above the flat-type table`);
     assert.match(block, /<h2 id="est-sell-h">Selling your HDB flat in [^<]+\?<\/h2>/, town);
+    const salesLink = 'href="/neighbour-prices/#block-search"';
+    assert.ok(block.split('<form')[0].includes(salesLink), town + ': block and street lookup before postal entry');
+    const name = block.match(/Selling your HDB flat in ([^<]+)\?<\/h2>/)[1];
+    assert.equal(block, sellerBlockHtml(name, String).trim(), town + ': match the monthly generator');
     const css = '<link rel="stylesheet" href="/assets/block-estimate.css">';
     assert.ok(html.split('</head>')[0].includes(css), town + ': button styling must be ready before the first tap');
     assert.match(block, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/, `${town}: lookup form needs its no-JS fallback`);
