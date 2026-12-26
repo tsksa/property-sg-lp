@@ -65,6 +65,7 @@ test('singular and plural terms find the same title, summary and leading phrase'
   for (const [single, plural, first] of [
     ['home loan', 'home loans', 1],
     ['monthly payment', 'monthly payments', 1],
+    ['month pay', 'months pay', 1],
     ['valuation fee', 'valuation fees', 2],
     ['stamp duty', 'stamp duties', 3],
     ['EC launch', 'ECs launches', 4],
@@ -74,6 +75,23 @@ test('singular and plural terms find the same title, summary and leading phrase'
     assert.deepEqual(findGuides(entries, single), findGuides(entries, plural), single);
   }
   assert.deepEqual(findGuides(entries, 'Tampines loan'), []);
+  assert.deepEqual(findGuides(entries, 'news'), []);
+  assert.deepEqual(findGuides(entries, 'loans loan'), findGuides(entries, 'loan'));
+});
+
+test('prefix matching allows partial plurals while keeping place names and other words intact', () => {
+  const entries = [
+    { title: 'Monthly instalments', kind: 'Tool', detail: 'Bank payments' },
+    { title: 'Buyer duties', kind: 'Guide', detail: 'Stamp duties and monthly fees' },
+    { title: 'Raffles Place', kind: 'Condo prices', detail: 'New launch' },
+    { title: 'Newspaper coverage', kind: 'Guide', detail: 'Market reports' },
+  ];
+  assert.deepEqual(findGuides(entries, 'months'), entries.slice(0, 2));
+  assert.deepEqual(findGuides(entries, 'duti'), [entries[1]]);
+  assert.deepEqual(findGuides(entries, 'news'), [entries[3]]);
+  assert.deepEqual(findGuides(entries, 'Raffles Place'), [entries[2]]);
+  assert.deepEqual(findGuides(entries, 'news launch'), []);
+  assert.deepEqual(findGuides(entries, 'buyers duty'), [entries[1]]);
 });
 
 test('district numbers are unambiguous and location matches distinguish HDB and condo prices', () => {

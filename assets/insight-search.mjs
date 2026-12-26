@@ -2,39 +2,43 @@
 function words(value) {
   return value.toLowerCase()
     .replace(/\bamk\b/g, 'ang mo kio')
-    .replace(/\bdown payment\b/g, 'downpayment')
+    .replace(/\bdown payments?\b/g, 'downpayment')
     .replace(/\b(?:district|d)\s*0?(\d{1,2})\b/g, (_, n) => 'd' + n.padStart(2, '0'))
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-// Compare both ways so "duty" also finds "duties". Avoid stripping the
-// last letter from places like Tampines or treating district codes as words.
-function sameWord(a, b) {
-  if (a === b) return true;
-  if (a.length === b.length || Math.abs(a.length - b.length) > 2) return false;
-  const [one, many] = a.length < b.length ? [a, b] : [b, a];
-  if (one !== 'ec' && !/^[a-z]{3,}$/.test(one)) return false;
-  if (/[^aeiou]y$/.test(one)) return many === one.slice(0, -1) + 'ies';
-  return many === one + (/(?:[sxz]|[cs]h)$/.test(one) ? 'es' : 's');
-}
+// Normalize directory topics only. A trailing "s" can be part of the
+// word (news) or a place name (Tampines, Woodlands).
+const regular = `agent agreement amount application balance bank block budget buyer calculator cap caveat ceiling
+  change commission comparison condition condo condominium cost date day deadline debt developer district document
+  downpayment ec example expense fee figure flat grant guide home instalment installment landlord lawyer lease lender
+  letter limit listing loan median month owner payment period plan price project rate refund rent rental report
+  request requirement room rule sale seller service step street submission tenant tool town unit update upgrader
+  valuation week year yield`;
+const singular = new Map([
+  ...regular.split(/\s+/).map(word => [word + 's', word]),
+  ['duties', 'duty'], ['families', 'family'], ['launches', 'launch'],
+  ['policies', 'policy'], ['properties', 'property'], ['taxes', 'tax'],
+]);
+const topic = word => singular.get(word) ?? word;
 
 const filler = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'how', 'do', 'does', 'i', 'my', 'can', 'is', 'get', 'what', 'singapore']);
 export function findGuides(entries, value) {
-  const terms = [...new Set(words(value))].filter(word => !filler.has(word));
+  const terms = [...new Set(words(value).map(topic))].filter(word => !filler.has(word));
   if (!terms.length) return [];
   const matches = [];
   for (const entry of entries) {
     const title = words(entry.title);
     const description = words(entry.kind + ' ' + entry.detail);
     const scores = terms.map(term => {
-      if (title.some(word => sameWord(word, term))) return 4;
+      if (title.some(word => topic(word) === term)) return 4;
       if (term.length >= 3 && title.some(word => word.startsWith(term))) return 3;
-      if (description.some(word => sameWord(word, term))) return 2;
+      if (description.some(word => topic(word) === term)) return 2;
       if (term.length >= 3 && description.some(word => word.startsWith(term))) return 1;
       return 0;
     });
     if (scores.every(Boolean)) {
-      const startsWithQuery = terms.length <= title.length && terms.every((term, i) => sameWord(term, title[i]));
+      const startsWithQuery = terms.length <= title.length && terms.every((term, i) => term === topic(title[i]));
       matches.push({ entry, score: scores.reduce((a, b) => a + b, startsWithQuery ? 2 : 0) });
     }
   }
