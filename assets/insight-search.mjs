@@ -7,6 +7,17 @@ function words(value) {
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
+// Compare both ways so "duty" also finds "duties". Avoid stripping the
+// last letter from places like Tampines or treating district codes as words.
+function sameWord(a, b) {
+  if (a === b) return true;
+  if (a.length === b.length || Math.abs(a.length - b.length) > 2) return false;
+  const [one, many] = a.length < b.length ? [a, b] : [b, a];
+  if (one !== 'ec' && !/^[a-z]{3,}$/.test(one)) return false;
+  if (/[^aeiou]y$/.test(one)) return many === one.slice(0, -1) + 'ies';
+  return many === one + (/(?:[sxz]|[cs]h)$/.test(one) ? 'es' : 's');
+}
+
 const filler = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'how', 'do', 'does', 'i', 'my', 'can', 'is', 'get', 'what', 'singapore']);
 export function findGuides(entries, value) {
   const terms = [...new Set(words(value))].filter(word => !filler.has(word));
@@ -16,14 +27,14 @@ export function findGuides(entries, value) {
     const title = words(entry.title);
     const description = words(entry.kind + ' ' + entry.detail);
     const scores = terms.map(term => {
-      if (title.includes(term)) return 4;
+      if (title.some(word => sameWord(word, term))) return 4;
       if (term.length >= 3 && title.some(word => word.startsWith(term))) return 3;
-      if (description.includes(term)) return 2;
+      if (description.some(word => sameWord(word, term))) return 2;
       if (term.length >= 3 && description.some(word => word.startsWith(term))) return 1;
       return 0;
     });
     if (scores.every(Boolean)) {
-      const startsWithQuery = terms.every((term, i) => term === title[i]);
+      const startsWithQuery = terms.length <= title.length && terms.every((term, i) => sameWord(term, title[i]));
       matches.push({ entry, score: scores.reduce((a, b) => a + b, startsWithQuery ? 2 : 0) });
     }
   }

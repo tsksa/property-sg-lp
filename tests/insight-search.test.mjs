@@ -53,6 +53,29 @@ test('a title starting with the requested phrase ranks ahead of summary and late
   assert.deepEqual(results('?.'), []);
 });
 
+test('singular and plural terms find the same title, summary and leading phrase', () => {
+  const entries = [
+    { title: 'Compare home loans', kind: 'Guide', detail: 'Loan rules' },
+    { title: 'Home loan calculator', kind: 'Tool', detail: 'Monthly payments' },
+    { title: 'HDB valuation', kind: 'Guide', detail: 'Valuation fee' },
+    { title: 'Stamp duty calculator', kind: 'Tool', detail: 'Duties on a sale' },
+    { title: 'New launches', kind: 'Guide', detail: 'ECs and condos' },
+    { title: 'Tampines', kind: 'HDB resale prices', detail: 'Flats' },
+  ];
+  for (const [single, plural, first] of [
+    ['home loan', 'home loans', 1],
+    ['monthly payment', 'monthly payments', 1],
+    ['valuation fee', 'valuation fees', 2],
+    ['stamp duty', 'stamp duties', 3],
+    ['EC launch', 'ECs launches', 4],
+    ['Tampines price', 'Tampines prices', 5],
+  ]) {
+    assert.equal(findGuides(entries, plural)[0], entries[first], plural);
+    assert.deepEqual(findGuides(entries, single), findGuides(entries, plural), single);
+  }
+  assert.deepEqual(findGuides(entries, 'Tampines loan'), []);
+});
+
 test('district numbers are unambiguous and location matches distinguish HDB and condo prices', () => {
   const entries = [
     { title: 'D19 Hougang, Punggol', kind: 'Condo resale prices', detail: 'district' },
