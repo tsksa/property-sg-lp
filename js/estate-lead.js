@@ -156,8 +156,9 @@
     link.rel = 'noopener';
     link.setAttribute('data-cta-location', 'estate_form_recovery');
     link.setAttribute('data-lead-type', 'valuation');
-    link.textContent = 'WhatsApp Joe on +65 8188 1488';
+    link.textContent = 'WhatsApp Joe';
     box.appendChild(link);
+    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   form.addEventListener('submit', function (event) {
@@ -186,11 +187,26 @@
       return;
     }
 
-    if (window.jtWaitForSpamFloor && !window.jtWaitForSpamFloor(form, loadedAt, 3000, function () {
-      form.requestSubmit();
-    })) return;
-    if (Date.now() - loadedAt < 3000) return;
+    if (window.jtWaitForSpamFloor) {
+      if (!window.jtWaitForSpamFloor(form, loadedAt, 3000, function () {
+        form.requestSubmit();
+      })) return;
+    } else if (Date.now() - loadedAt < 3000) {
+      // If the deferred helper is unavailable, a quick autofill still gets
+      // one attempt. Re-read the fields and the honeypot when the wait ends.
+      var label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = 'Please wait…';
+      setTimeout(function () {
+        submit.disabled = false;
+        submit.textContent = label;
+        form.requestSubmit();
+      }, 3000 - (Date.now() - loadedAt));
+      return;
+    }
 
+    var previousError = form.querySelector('.est-form-err');
+    if (previousError) previousError.remove();
     trackStage('submit_attempt');
     var originalLabel = submit.textContent;
     submit.disabled = true;
@@ -250,4 +266,11 @@
         showError('Could not send that just now.');
       });
   });
+
+  // If this script does not load the only options are a call or WhatsApp.
+  var fields = form.querySelector('fieldset');
+  if (fields) {
+    fields.disabled = false;
+    fields.hidden = false;
+  }
 })();

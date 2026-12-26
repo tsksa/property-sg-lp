@@ -94,19 +94,26 @@ html.jt-theme-dark .vc-svg .vc-dot{fill:#34d399;stroke:#102447}
 h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);letter-spacing:-0.3px;margin:34px 0 14px}
 .tbl{overflow-x:auto;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:14px}
 .faq{margin-top:8px}
-.est-lead{margin-top:14px;display:grid;gap:10px;max-width:520px}
-.est-lead-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.est-lead{margin-top:14px;max-width:520px}
+.est-lead fieldset{min-width:0;border:0}
+.est-lead fieldset:not([hidden]){display:grid;gap:10px}
+.est-lead-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.9rem}
+.est-lead label{min-width:0}
 @media(max-width:600px){.est-lead-row{grid-template-columns:1fr}}
-.est-lead input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(11,30,63,0.18);font-family:inherit;font-size:16px;background:#fff;color:#111}
-.est-lead input:focus-visible{outline:2px solid var(--emerald);outline-offset:1px;border-color:var(--emerald)}
-.est-lead button{padding:13px 20px;border:0;border-radius:10px;background:var(--emerald-aa);color:#fff;font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer}
-.est-lead button:hover{background:var(--navy)}
-.est-lead button:disabled{opacity:.65;cursor:default}
-.est-lead-note{font-size:0.8rem;color:#5a6473;margin:0}
-.est-form-err{margin:0;font-size:0.86rem;color:#b42318}
-.est-form-err a{color:#b42318;font-weight:600;text-decoration:underline}
-.est-form-done{margin-top:14px;padding:14px 16px;border-radius:10px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.35);font-weight:600;color:var(--navy)}
-.est-wa{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:600;color:var(--emerald-text)}
+.est-lead input{width:100%;margin-top:4px;padding:12px 14px;border-radius:10px;border:0;outline:1px solid #94a3b8;font:inherit;font-size:16px;background:#fff;color:#111}
+.est-lead :focus-visible{outline:2px solid #6ee7c1;outline-offset:2px}
+.est-lead button{padding:13px 20px;border:0;border-radius:10px;background:var(--emerald-aa);color:#fff;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.est-lead button:hover{background:#065f46}
+.est-lead button:disabled{opacity:.7}
+.est-lead [data-jt-form-wait]{color:#fff!important}
+.est-lead .est-lead-note{font-size:.84rem;margin:0}
+.est-lead a{text-decoration:underline}
+.est-lead [href^=tel]{display:inline-block;line-height:44px}
+.est-form-err a{color:#6ee7c1}
+.est-form-err{scroll-margin-bottom:90px}
+.est-lead:has(.est-form-err)+.est-wa{display:none}
+.est-form-done{margin-top:14px;padding:14px;border-radius:10px;background:#065f46;font-weight:600;color:#fff}
+.est-wa{display:inline-block;line-height:44px;font-weight:600;color:var(--emerald-text)}
 .cta .est-wa,.cta .est-lead-note a{color:#6ee7c1}
 
 .est-sell{margin:8px 0 34px;padding:24px 26px;background:#fff;border:1px solid rgba(11,30,63,0.1);border-radius:18px}
@@ -617,17 +624,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="secondary" href="/neighbour-prices/">Check your block's sold prices</a>
       <a class="primary" href="/stamp-duty-calculator/">Work out your stamp duty →</a>
     </div>
-  <form id="estateLeadForm" class="est-lead" data-town="Yishun" novalidate>
-    <p class="est-lead-note">Tell me your block and I'll price it against the actual Yishun sales above — not a town-wide median.</p>
-    <div class="est-lead-row">
-      <input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
-      <input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile number" aria-label="Your mobile number">
-    </div>
-    <button type="submit">Get my Yishun valuation →</button>
-    <p class="est-lead-note">Free, no obligation — the reply comes from me, not an auto-responder.</p>
-    <noscript><p class="est-lead-note">JavaScript is off — <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20what's%20my%20flat%20in%20Yishun%20worth%20right%20now%3F">WhatsApp Joe on +65 8188 1488</a> instead.</p></noscript>
+  <form id="estateLeadForm" class="est-lead" data-town="Yishun" method="post" novalidate>
+    <fieldset disabled hidden>
+      <p class="est-lead-note">Joe Tay will ask for your block to compare recent Yishun sales.</p>
+      <div class="est-lead-row">
+        <label>Your name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Phone number<input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore phone number"></label>
+      </div>
+      <button type="submit">Get my Yishun valuation →</button>
+      <p class="est-lead-note">Free, no obligation. <a href="/privacy-policy.html">Privacy Policy</a></p>
+    </fieldset>
+    <p class="est-lead-note"><a href="tel:+6581881488">Call Joe on +65 8188 1488</a></p>
   </form>
-  <a class="est-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20what's%20my%20flat%20in%20Yishun%20worth%20right%20now%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-page',town:'Yishun'});">Or WhatsApp me directly →</a>
+  <a class="est-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20what's%20my%20flat%20in%20Yishun%20worth%20right%20now%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-page',town:'Yishun'});">WhatsApp Joe Tay →</a>
   </div>
 </main>
 <footer>

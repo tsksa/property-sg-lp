@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { sellerBlockHtml, TOWN_LINK_GUARD } from '../scripts/lib/estate-lead-capture.mjs';
+import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, TOWN_LINK_GUARD } from '../scripts/lib/estate-lead-capture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -23,14 +23,109 @@ test("estate-lead.js never lets a submit through before submit-lead.js's time-on
   assert.ok(serverFloor, 'could not find the server time-on-form floor to compare against');
 
   const client = read('js/estate-lead.js');
-  const clientGate = client.match(/Date\.now\(\)\s*-\s*loadedAt\s*<\s*(\d+)\)\s*return;/);
+  const clientGate = client.match(/Date\.now\(\)\s*-\s*loadedAt\s*<\s*(\d+)\)\s*\{/);
   assert.ok(clientGate, 'could not find a client time-on-form gate in js/estate-lead.js');
+  const sharedGate = client.match(/jtWaitForSpamFloor\(form, loadedAt, (\d+)/);
+  assert.ok(sharedGate && Number(sharedGate[1]) >= Number(serverFloor[1]), 'shared wait must respect the server floor');
 
   assert.ok(
     Number(clientGate[1]) >= Number(serverFloor[1]),
     `client allows submit at ${clientGate[1]}ms but the server floor is ${serverFloor[1]}ms — ` +
       'a real submission in that gap gets shown "Got it" while the lead is silently dropped',
   );
+});
+
+test('all town pages keep contact details disabled until the handler is attached', () => {
+  const dir = path.join(ROOT, 'hdb-prices');
+  let checked = 0;
+  for (const town of fs.readdirSync(dir, {withFileTypes:true}).filter(entry => entry.isDirectory())) {
+    const html = read(`hdb-prices/${town.name}/index.html`);
+    const name = html.match(/id="estateLeadForm"[^>]*data-town="([^"]+)"/)?.[1];
+    assert.ok(name, town.name);
+    const contact = leadCaptureHtml(name, String);
+    assert.ok(html.includes(contact) && html.includes(LEAD_CAPTURE_CSS), name + ' matches next refresh');
+    assert.match(contact, /<form [^>]*method="post"[^>]*>\s*<fieldset disabled hidden>/);
+    const [fields, direct] = contact.split('</fieldset>');
+    assert.match(fields, /<label>Your name<input [^>]*name="name"[^>]*required><\/label>/);
+    assert.match(fields, /<label>Phone number<input type="tel" name="phone" [^>]*required/);
+    assert.match(fields, /<button type="submit">/);
+    assert.match(fields, /href="\/privacy-policy.html"/);
+    assert.doesNotMatch(direct, /<input|<button/);
+    assert.match(direct, /href="tel:\+6581881488"/);
+    assert.match(direct, /href="https:\/\/wa.me\/6581881488\?text=/);
+    checked++;
+  }
+  assert.ok(checked >= 26);
+});
+
+test('with the shared helper blocked, a quick enquiry waits once and rechecks current values', async () => {
+  for (const change of ['edited', 'invalid', 'trapped']) {
+    let now = 10, timer, submit, trap = '';
+    const calls = [];
+    const button = {disabled:false, textContent:'Get my valuation'};
+    const group = {disabled:true, hidden:true};
+    const form = {
+      elements: {name:{value:'Test'}, phone:{value:'88880000'}},
+      getAttribute() { return 'Hougang'; },
+      addEventListener(event, fn) {
+        assert.equal(event, 'submit');
+        assert.ok(group.disabled && group.hidden);
+        submit = fn;
+      },
+      querySelector(selector) {
+        if (selector === 'fieldset') return group;
+        if (selector === 'button[type="submit"]') return button;
+        if (selector === '[name="website_url"]') return {value:trap};
+        return null;
+      },
+      checkValidity() { return !!this.elements.name.value; },
+      reportValidity() { this.reported = true; },
+      requestSubmit() {
+        let prevented = false;
+        submit({preventDefault() { prevented = true; }});
+        assert.ok(prevented);
+      },
+    };
+    const document = {
+      addEventListener() {},
+      querySelector() { return null; },
+      getElementById() { return form; },
+    };
+    vm.runInNewContext(read('js/estate-lead.js'), {
+      window:{location:{pathname:'/hdb-prices/hougang/'}}, document,
+      Date: class extends Date { static now() { return now; } },
+      setTimeout(callback, delay) {
+        assert.equal(timer, undefined);
+        timer = {callback, delay};
+      },
+      fetch(url, options) {
+        assert.equal(url, '/.netlify/functions/submit-lead');
+        assert.equal(options.method, 'POST');
+        calls.push(JSON.parse(options.body));
+        return new Promise(() => {});
+      },
+    });
+    assert.ok(!group.hidden && !group.disabled);
+    now += 150;
+    form.requestSubmit();
+    form.requestSubmit();
+    assert.ok(button.disabled && !calls.length);
+    assert.equal(timer.delay, 2850);
+    now += timer.delay;
+    form.elements.name.value = change === 'invalid' ? '   ' : 'Edited';
+    if (change === 'trapped') trap = 'filled';
+    timer.callback();
+    await new Promise(resolve => setImmediate(resolve));
+    if (change === 'edited') {
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].full_name, 'Edited');
+      assert.equal(calls[0].time_on_form_ms, 3000);
+    } else {
+      assert.equal(calls.length, 0);
+      assert.equal(button.disabled, false);
+      if (change === 'invalid') assert.ok(form.reported);
+    }
+  }
 });
 
 // AUDIT.md S1/U6/C2: every town page carries the seller block directly under
@@ -161,7 +256,7 @@ async function linkedTown({ top = -114, hash = '#rent', type = 'navigate', early
     getBoundingClientRect: () => ({ top }),
     scrollIntoView: options => calls.push([options.block, options.behavior]),
   };
-  const form = { addEventListener() {}, getAttribute() { return 'Toa Payoh'; } };
+  const form = { addEventListener() {}, querySelector() { return null; }, getAttribute() { return 'Toa Payoh'; } };
   const document = {
     fonts: { ready: fonts.promise },
     addEventListener() {},
