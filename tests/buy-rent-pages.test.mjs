@@ -71,7 +71,8 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.match(steps, /about 8 weeks after HDB accepts the application/);
   assert.doesNotMatch(steps, /14 days after signing/);
   assert.match(html, /href="#hdb-option-calculator"/);
-  assert.match(steps, /6 May expires at 4pm on 27 May.*S\$800.*S\$4,200/);
+  assert.match(steps, /31 December 2026.*Monday 4 January 2027.*expires at 4pm on 21 January 2027/);
+  assert.match(steps, /S\$800.*S\$4,200/);
   assert.match(steps, /id="hdb-option-tool" hidden/);
   assert.match(steps, /src="\/assets\/hdb-option\.js" defer/);
   const [, contact] = steps.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer"/);
@@ -80,7 +81,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-24');
+  assert.equal(page.dateModified, '2026-12-27');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -109,6 +110,7 @@ test('the option deadline counts 21 calendar days across weekends, leap days and
   const result = fields['otp-expiry'];
   for (const [date, end] of [
     ['2026-05-06', '27 May 2026'], ['2026-12-24', '14 January 2027'],
+    ['2026-12-31', '21 January 2027'],
     ['2028-02-08', '29 February 2028'], ['2027-02-08', '1 March 2027'],
   ]) {
     input.value = date;
@@ -135,8 +137,11 @@ test('buyers can read both rules without scripts and verify the holiday calendar
   const html = read('buy/index.html');
   const section = html.split('id="hdb-option-calculator"')[1].split('<h2 id="resale-listings">')[0];
   const intro = section.split('id="hdb-option-tool"')[0];
-  assert.match(intro, /CPF or a housing loan.*next working day.*Skip weekends and Singapore public holidays/);
-  assert.match(intro, /21 calendar days.*including weekends and public holidays/);
+  assert.match(intro, /CPF or a housing loan.*Request for Value.*next working day.*Option Date.*expires at 4pm on the 21st day.*Singapore time/);
+  assert.equal((intro.match(/<p>/g) || []).length, 1, 'one short answer before the date field');
+  const rules = section.split('<script src="/assets/hdb-option.js" defer></script>')[1];
+  assert.match(rules, /Skip weekends and Singapore public holidays.*valuation request/);
+  assert.match(rules, /21 calendar days.*including weekends and public holidays.*does not restart/);
   assert.ok(!intro.includes('href='), 'let keyboard users tab directly from the section link to the date');
   assert.ok(section.includes('href="/sell/guide/#hdb-valuation-request"'));
   assert.match(section, /id="otp-date"[^>]*aria-describedby="otp-dates"/);
