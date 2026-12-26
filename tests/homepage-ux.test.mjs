@@ -216,6 +216,34 @@ test('homepage and sell-page FAQ structured data match their visible questions a
   assert.match(read('sell/index.html'), /<th scope="row">After OTP signed<\/th>/);
 });
 
+test('homepage valuation and rental answers are readable in HTML and link to the relevant tools', () => {
+  const html = read('index.html');
+  const hero = html.match(/<div class="hero-copy">([\s\S]*?)<nav/)[1];
+  assert.match(textOf(hero), /Sell or rent out your property in Singapore/i);
+  assert.match(textOf(hero), /Joe Tay.*ERA/);
+
+  const faq = schemasOf(html).find((s) => s['@type'] === 'FAQPage');
+  const profile = schemasOf(read('about-joe/index.html')).find((s) => s['@type'] === 'ProfilePage');
+  assert.equal(faq.author['@id'], profile.mainEntity['@id']);
+  const items = html.match(/<div class="faq-item reveal">[\s\S]*?<\/div>\s*<\/div>/g);
+  assert.equal(items.length, faq.mainEntity.length);
+  for (const entry of faq.mainEntity) {
+    const item = items.find((block) => textOf(block).includes(entry.name));
+    assert.ok(item && textOf(item).includes(entry.acceptedAnswer.text), entry.name);
+  }
+
+  const transcript = html.match(/<details id="next-move-transcript">[\s\S]*?<\/details>/)[0];
+  assert.ok(transcript.includes('<p id="block-sales-example">'));
+  for (const [question, links] of [
+    [/estimate my HDB flat/, ['#block-sales-example', '/neighbour-prices/', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
+    [/Request for Value/, ['/sell/guide/#valuation-request-details', '/insights/hdb-valuation-explained.html#cov-calculator']],
+    [/asking rent/, ['/insights/renting-out-hdb-condo-singapore.html']],
+  ]) {
+    const item = items.find((block) => question.test(block));
+    for (const href of links) assert.ok(item?.includes('href="' + href + '"'), href);
+  }
+});
+
 test('the Calendly calendar loads only after the visitor asks for it', () => {
   const homepage = read('index.html');
   assert.match(homepage, /<button type="button" class="calendly-show" id="calendlyShow" aria-controls="calendlyInline" aria-expanded="false">/);
