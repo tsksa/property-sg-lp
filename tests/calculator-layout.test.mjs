@@ -16,7 +16,9 @@ test('the loan choices reserve their space and the short result links to the exi
   assert.ok(html.includes('href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden'));
   assert.match(html, /id="repaymentOutput" tabindex="-1" hidden/);
   assert.match(html, /#repaymentOutput\{scroll-margin-top:\d+px/);
-  assert.match(html, /id="repaymentFallback"[^>]*>.*href="#worked-example-title"/);
+  assert.match(html, /<p class="decision-placeholder">.*id="repaymentFallback"[^>]*>.*href="#worked-example-title"/);
+  assert.doesNotMatch(html.match(/<form id="repaymentForm"[\s\S]*?<\/form>/)[0], /id="repaymentFallback"/);
+  assert.match(html, /id="repaymentHint"><a href="#worked-example-title"/);
   assert.match(html, /<noscript><style>[^<]*#calculatorModes[^<]*#repaymentForm[^<]*display:none/);
   assert.match(html, /<button type="submit" id="repaymentSubmit" disabled/);
   const links = html.split('<nav class="calc-other-tools"')[1].split('</nav>')[0];

@@ -410,7 +410,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .repayment-quick{display:block;margin:4px 0 8px;min-height:48px}
   .repayment-quick a{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;justify-content:space-between;min-height:48px;color:var(--emerald-dark);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
   #repaymentJump{text-decoration:none}
-  #repaymentJump:not([hidden]) + a{display:none}
+  #repaymentHint{display:flex;align-items:center;min-height:48px;font-size:.94rem;font-weight:600}
   #repaymentJump span:last-child{text-decoration:underline;text-underline-offset:.2em}
   #repaymentQuick{font:600 1.45rem/1.35 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums;color:var(--navy);overflow-wrap:anywhere}
   html.jt-theme-dark #repaymentJump #repaymentQuick{color:#f8fafc}
@@ -537,7 +537,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h2 id="repaymentTitle">Monthly loan repayment</h2>
     <div class="repayment-quick">
       <a href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden><span id="repaymentQuick"></span><span>Breakdown ↓</span></a>
-      <a href="#worked-example-title">See a worked example ↓</a>
+      <span id="repaymentHint"><a href="#worked-example-title">See a worked example ↓</a></span>
     </div>
     <p class="repayment-intro">Enter what you’ll borrow. No contact details needed.</p>
     <div class="decision-layout">
@@ -567,7 +567,6 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
       <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
-      <p id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</p>
     </form>
     <noscript><p>Enable JavaScript to use the interactive calculator. The worked examples and methodology below remain available.</p></noscript>
     </div>
@@ -640,7 +639,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <p class="repayment-next-guide">Still checking eligibility? <a href="/insights/hdb-loan-eligibility-singapore.html">Read the HDB eligibility guide</a> before deciding what to borrow.</p>
       </div>
     </div>
-    <p class="decision-placeholder">Enter a loan amount, term and rate to see your monthly repayment here.</p>
+    <p class="decision-placeholder">Enter a loan amount, term and rate to see your monthly repayment here. <span id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</span></p>
     </div>
     </div>
     <h3>What does a S$300,000 home loan cost per month?</h3>

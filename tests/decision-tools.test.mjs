@@ -172,7 +172,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const fields = {};
   const get = id => fields[id] ??= element();
   const set = (id, value, valid = true) => Object.assign(get(id), {
-    value: String(value), valueAsNumber: Number(value), validity:{valid}, required:id !== 'comparisonRate',
+    id, value: String(value), valueAsNumber: Number(value), validity:{valid}, required:id !== 'comparisonRate',
   });
   const inputs = [set('repaymentPrincipal', 300000), set('repaymentYears', 25),
     set('repaymentRate', 2.6), set('comparisonRate', '')];
@@ -198,6 +198,22 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentFallback').hidden, true);
   assert.equal(get('repaymentQuick').textContent, 'S$1,361.01');
   assert.equal(get('repaymentJump').hidden, false);
+  assert.equal(get('repaymentHint').hidden, true);
+  for (const [field, previous, label] of [
+    ['repaymentPrincipal', 300000, /loan amount/],
+    ['repaymentYears', 25, /whole years/],
+    ['repaymentRate', 2.6, /annual rate/],
+  ]) {
+    set(field, '');
+    assert.equal(vm.runInContext('calculate(false, { quiet: true })', context), false);
+    assert.equal(get('repaymentHint').hidden, false);
+    assert.match(get('repaymentHint').textContent, label);
+    assert.equal(get('repaymentError').textContent, '');
+    assert.equal(get('repaymentJump').hidden, true);
+    set(field, previous);
+    assert.equal(vm.runInContext('calculate()', context), true);
+    assert.equal(get('repaymentHint').hidden, true);
+  }
   assert.ok(get('rateComparison').hidden);
   assert.ok(get('rateChange').hidden);
   assert.ok(get('feeComparison').hidden);
@@ -236,6 +252,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.ok(get('repaymentOutput').hidden);
   assert.ok(get('repaymentJump').hidden);
   assert.equal(get('repaymentQuick').textContent, '');
+  assert.match(get('repaymentHint').textContent, /second rate/);
   assert.match(get('repaymentError').textContent, /second rate/);
   assert.ok(compare(''));
   assert.ok(get('rateComparison').hidden);
