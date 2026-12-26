@@ -448,10 +448,16 @@
       "checkedAt": "2026-12-23"
     },
     "ura-chuan-grove-reserve-site": {
-      "name": "URA — separate Chuan Grove Reserve List site",
+      "name": "URA — October 2026 Reserve List release",
       "category": "government",
       "url": "https://www.ura.gov.sg/news/media/pr26-75/",
       "checkedAt": "2026-12-23"
+    },
+    "ura-chuan-grove-confirmed-list": {
+      "name": "URA — 1H 2027 Confirmed List, Appendix 1, site 5",
+      "category": "government",
+      "url": "https://www.ura.gov.sg/news/media/pr26-86/",
+      "checkedAt": "2026-12-26"
     },
     "cdl-construction-progress": {
       "name": "CDL construction progress — Lucerne Grand TOP and vacant possession",
@@ -1320,13 +1326,14 @@
       "verifiedAt": "2026-12-23",
       "seoTitle": "One Chuan Grove Balance Units & Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-23",
+        "asOf": "2026-12-26",
         "sourceIds": [
           "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
           "sing-holdings-chuan-grove-launch-2027",
           "edgeprop-one-chuan-grove-launch",
-          "ura-chuan-grove-reserve-site"
+          "ura-chuan-grove-reserve-site",
+          "ura-chuan-grove-confirmed-list"
         ],
         "steps": [
           {
@@ -1345,7 +1352,13 @@
             "date": "2026-10-27",
             "status": "confirmed",
             "label": "URA released a separate site nearby",
-            "detail": "The estimate of about 930 homes relates to a Reserve List site at Chuan Grove. It does not change the apartment count at One Chuan Grove."
+            "detail": "URA made a third Chuan Grove plot available to developers through the Reserve List. One Chuan Grove occupies the first two plots awarded in 2025."
+          },
+          {
+            "date": "2026-12-02",
+            "status": "confirmed",
+            "label": "URA moved the third plot to the Confirmed List",
+            "detail": "URA estimates the land sale will open to developers in March 2027. The third plot could yield about 930 homes. Buyers still need a separate booking date from Sing Holdings for One Chuan Grove."
           },
           {
             "date": "2026-12-23",
