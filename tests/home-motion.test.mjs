@@ -256,14 +256,25 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
     assert.equal(selector, '[data-motion-lookup]');
     return h.nodes[selector];
   };
-  vm.runInNewContext(html.slice(start, end), { document: h.document, heroForm });
+  let insertions = 0;
+  const heroContactFields = {
+    isConnected: true, content: {},
+    replaceWith(fragment) {
+      assert.equal(fragment, this.content);
+      this.isConnected = false;
+      insertions++;
+    },
+  };
+  vm.runInNewContext(html.slice(start, end), { document: h.document, heroForm, heroContactFields });
   clicks.talk();
+  assert.equal(insertions, 1);
   assert.equal(heroForm.hidden, false);
   assert.equal(heroEstimate.hidden, true);
   assert.equal(focused, 'hero-name');
   clicks.back();
   assert.equal(focused, 'heroBlock', 'ordinary back keeps the chosen search method');
   clicks.talk();
+  assert.equal(insertions, 1, 'reopening preserves the fields and their listeners');
   h.click();
   h.video.currentTime = 12;
   h.nodes['[data-motion-lookup]'].emit('click');

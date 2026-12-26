@@ -1184,6 +1184,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <form class="hero-consult" id="heroForm" aria-labelledby="heroFormTitle" novalidate hidden>
         <h2 id="heroFormTitle" class="hero-form-heading">Plan your next property move</h2>
         <p class="hero-form-intro">Tell me where you are now. I’ll reply personally with a practical next step.</p>
+        <template id="heroContactFields">
         <div class="hero-form-row">
           <div class="hero-field">
             <label for="hero-name" class="sr-only">Your name</label>
@@ -1210,6 +1211,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           </div>
         </div>
         <label class="newsletter-optin"><input type="checkbox" name="newsletter_opt_in" value="1"><span>Send me the monthly Singapore property update.</span></label>
+        </template>
         <div class="hero-validation-summary" id="heroValidation" role="alert" aria-live="assertive" tabindex="-1" hidden>Please correct the highlighted fields.</div>
         <button type="submit" class="cta-submit">Get Free Consultation <span class="arrow">→</span></button>
         <noscript>
@@ -2100,10 +2102,18 @@ if(mobileContactBar&&heroSection){
   }
 }
 
+// Keep the form ready for spam protection and tracking. As in the valuation
+// popup, attach validation to the actual inputs before moving them into view.
+const heroContactFields=document.getElementById('heroContactFields');
+const heroField=(id,valid)=>({
+  field:heroContactFields.content.getElementById(id),
+  error:heroContactFields.content.getElementById(id+'-error'),
+  valid
+});
 const heroValidationFields=[
-  {field:heroForm.elements.name,error:document.getElementById('hero-name-error'),valid:field=>field.value.trim().length>0},
-  {field:heroForm.elements.phone,error:document.getElementById('hero-phone-error'),valid:field=>field.value.trim().length>0&&field.validity.valid},
-  {field:heroForm.elements.propType,error:document.getElementById('hero-proptype-error'),valid:field=>field.value.length>0}
+  heroField('hero-name',field=>field.value.trim().length>0),
+  heroField('hero-phone',field=>field.value.trim().length>0&&field.validity.valid),
+  heroField('hero-proptype',field=>field.value.length>0)
 ];
 
 function renderHeroValidation(focusFirst=false){
@@ -2148,13 +2158,13 @@ heroForm.addEventListener('submit',e=>{
   "I'll WhatsApp you within 24 hours. No spam, no cold calls.");
 });
 
-// Estimate-first hero (JOE-392): the postal-code widget is the default view;
-// the consultation form is one click away and hands back to it.
+// Return to the chosen method unless the postal walkthrough opens the tool.
 const heroEstimate=document.getElementById('heroEstimate');
 function showHeroConsult(show,postal=false){
   heroForm.hidden=!show;
   heroEstimate.hidden=show;
   if(show){
+    if(heroContactFields.isConnected) heroContactFields.replaceWith(heroContactFields.content);
     document.getElementById('hero-name').focus();
     return;
   }
