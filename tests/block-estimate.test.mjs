@@ -217,6 +217,7 @@ class RenderNode {
   append(...children) { this.children.push(...children); }
   appendChild(child) { this.append(child); return child; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
   addEventListener() {}
   focus() {}
   scrollIntoView() {}
@@ -241,6 +242,7 @@ function renderHarness(salesLookup = fetchSales) {
   const neighbour = { ...context, fetchSales:salesLookup, window:{jtBindWrittenValuation:(...args)=>handoffs.push(args)} };
   const page = read('neighbour-prices/index.html').match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   vm.runInNewContext(page.replace(imports, '').replace(/\}\)\(\);\s*$/, 'globalThis.runLookup = startSearch; globalThis.renderNeighbour = render;\n})();'), neighbour);
+  for (const id of ['npBlock', 'npStreet']) nodes.get(id).parentElement = new RenderNode();
   return { nodes, link, handoffs, runLookup:neighbour.runLookup, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
 }
 
@@ -308,18 +310,47 @@ test('both actual renderers show identical per-type medians, periods and fallbac
     assert.equal(table.attributes['aria-describedby'], 'test-widget-p-table-hint');
   }
   assert.match(h.nodes.get('npBasisNote').textContent, /older sales within the stated periods may be missing/);
-  assert.match(h.nodes.get('resultsSub').textContent, /8 valid records loaded for this block; latest 8 shown/);
+  assert.equal(h.nodes.get('resultsSub').textContent, '8 sales in this block.');
+});
+
+test('result shortcuts, counts and HDB prefill follow the current block, even after a postal lookup', () => {
+  const h = renderHarness();
+  const addr = { block:'123', road:'TEST ROAD' };
+  const block = Array.from({length:34}, () => sale('2026-09', 600000));
+  const others = Array.from({length:20}, () => sale('2026-08', 515000, '4 ROOM', {block:'125'}));
+  const street = [...block, ...others];
+  h.neighbour(addr, {block,street}, '012345');
+  assert.equal(h.nodes.get('npEdit').href, '#npPostal');
+  assert.equal(h.nodes.get('npCompare').hidden, false);
+  assert.equal(h.link.href, '/valuation.html?propType=HDB#valForm');
+  assert.equal(h.nodes.get('resultsSub').textContent, '34 sales in this block. Showing the latest 30.');
+  assert.match(h.nodes.get('streetTableWrap').textContent, /Latest 15 of 20 sales/);
+  h.neighbour(addr, {block,street:block,blockTruncated:true}, '');
+  assert.equal(h.nodes.get('npEdit').href, '#npBlock');
+  assert.equal(h.nodes.get('npCompare').hidden, true);
+  assert.match(h.nodes.get('resultsSub').textContent, /30 recent sales.*Older sales may be missing/);
+  assert.equal(h.link.href, '/valuation.html?propType=HDB#valForm');
+  h.neighbour(addr, {block:[sale('2026-10', 740000)],street:others}, '');
+  assert.match(h.nodes.get('resultsSub').textContent, /No sales matched this block.*other blocks/);
+  assert.equal(h.nodes.get('npCompare').hidden, true);
+  assert.equal(h.nodes.get('blockTableWrap').style.display, 'none');
+  assert.equal(h.nodes.get('streetTableWrap').style.display, '');
+  assert.equal(h.link.href, '/valuation.html#valForm');
+  assert.deepEqual(h.handoffs.map(([,code])=>code), ['012345', '', '']);
 });
 
 test('the sold-prices renderer handles empty, thin and invalid samples without misleading medians', () => {
   const h = renderHarness();
   const addr = { block: '123', road: 'ANG MO KIO AVE 3' };
   h.neighbour(addr, { block: [], street: [] });
-  assert.match(h.nodes.get('resultsSub').textContent, /No valid records loaded/);
+  assert.match(h.nodes.get('resultsSub').textContent, /No HDB sales matched this block or street/);
+  assert.equal(h.nodes.get('npBasisNote').hidden, true);
+  assert.equal(h.link.href, '/valuation.html#valForm');
   assert.equal(h.nodes.get('npSummary').style.display, 'none');
   assert.equal(h.nodes.get('blockTableWrap').style.display, 'none');
   h.neighbour(addr, { block: [sale('2026-09', 600000), sale('2026-10', 900000), sale('2026-08', 'bogus')], street: [] });
-  assert.match(h.nodes.get('resultsSub').textContent, /1 valid record loaded/);
+  assert.equal(h.nodes.get('resultsSub').textContent, '1 sale in this block.');
+  assert.equal(h.nodes.get('npBasisNote').hidden, false);
   assert.match(h.nodes.get('npSummary').textContent, /Too few recent sales/);
   assert.doesNotMatch(h.nodes.get('npSummary').textContent, /Median/);
   assert.doesNotMatch(h.nodes.get('blockTableWrap').textContent, /900,000|NaN/);
@@ -356,7 +387,9 @@ test('block and street prices keep all sale details in the three phone columns',
 test('the lookup links to the existing valuation options before the long sales tables', () => {
   const page = read('neighbour-prices/index.html');
   assert.match(page, /id="npSummary"[\s\S]*href="#price-review"[\s\S]*id="blockTableWrap"[\s\S]*id="price-review" tabindex="-1"[\s\S]*id="npWa"[\s\S]*class="np-val"/);
-  assert.match(page, /#resultsHead,#price-review\{scroll-margin-top:\d+px/);
+  assert.match(page, /#resultsHead,#price-review,#streetTableWrap\{scroll-margin-top:\d+px/);
+  assert.match(page, /href="#streetTableWrap" id="npCompare" hidden[\s\S]*href="#npBlock" id="npEdit"[\s\S]*id="blockTableWrap"/);
+  assert.match(page, /id="resultsHead" tabindex="-1" aria-describedby="resultsSub"/);
   assert.match(page, /@media\(max-width:\d+px\)[^{]*\{[^@]*#results \.np-wide\{display:none\}[^@]*\.np-detail\{display:block/);
 });
 
@@ -566,11 +599,19 @@ test('block search needs no postal API and cannot reuse an earlier postal code',
   h.nodes.get('npStreet').value = 'Test Road #04-23';
   await submit();
   assert.equal(requests.length,0);
+  const street = h.nodes.get('npStreet');
+  assert.equal(street.attributes['aria-invalid'], 'true');
+  assert.equal(street.attributes['aria-describedby'], 'npError');
+  assert.ok(street.parentElement.children.includes(h.nodes.get('npError')));
   h.nodes.get('npStreet').value = '  Test   Road  ';
   await submit();
+  assert.equal(street.attributes['aria-invalid'], undefined);
+  assert.equal(street.attributes['aria-describedby'], 'npStreetHint');
+  assert.equal(h.nodes.get('npError').textContent, '');
   assert.deepEqual(requests,[['123','TEST ROAD']]);
   assert.deepEqual(h.handoffs,[[h.link,'']]);
   assert.equal(h.nodes.get('npAlert').hidden,true);
   assert.equal(h.nodes.get('npManualGo').disabled,false);
-  assert.match(h.nodes.get('resultsSub').textContent,/1 valid record/);
+  assert.equal(h.nodes.get('resultsSub').textContent,'1 sale in this block.');
+  assert.equal(h.link.href, '/valuation.html?propType=HDB#valForm');
 });

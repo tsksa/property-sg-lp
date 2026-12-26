@@ -100,24 +100,33 @@ h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);fon
 
 .np-card{background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px -24px rgba(11,30,63,0.18),0 3px 10px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);max-width:560px}
 .np-card label{display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:0.2px}
-#block-search{scroll-margin-top:100px;border-bottom:1px solid #94a3b8;margin-bottom:20px;padding-bottom:20px}
+#block-search{scroll-margin-top:100px;border-bottom:1px solid #d3dae3;margin-bottom:20px;padding-bottom:20px}
+#block-search .np-row{gap:14px}
+#block-search .np-field{flex:1 1 230px;min-width:0}
+#block-search .np-field:first-child{flex:1 1 114px}
 #block-search .np-row input{width:100%;letter-spacing:normal}
-#block-search .np-row label{flex:1 1 210px;margin:0}
-#block-search .np-row label:first-child{flex:1 1 90px}
-#block-search input{margin-top:6px}
-#block-search button{background:#047857;min-height:44px}
+#block-search button{flex-basis:100%;background:#047857;min-height:48px}
 #block-search button:hover{background:#065f46}
-#block-search .np-hint{color:inherit}
-html.jt-theme-dark #block-search label{color:#e8ecf3}
+#npForm #npGo{background:transparent;color:#04664d;border:1.5px solid #047857}
+#npForm #npGo:hover:not(:disabled){background:#e7f8f1;color:#065f46}
+html.jt-theme-dark #npForm #npGo{color:#6ee7c1;border-color:#6ee7c1}
+html.jt-theme-dark #npForm #npGo:hover:not(:disabled){background:#0b3b3a}
+html.jt-theme-dark .np-card :is(label,.np-addr,.np-addr strong){color:#e8ecf3}
+html.jt-theme-dark .np-card :is(.np-hint,.np-loading){color:#c1cad8}
 .np-row{display:flex;gap:10px;flex-wrap:wrap}
 .np-row input{flex:1 1 200px;min-width:0;max-width:100%;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1.05rem;font-family:inherit;color:var(--navy);letter-spacing:1px;transition:border-color .2s}
-.np-row input:focus{border-color:var(--emerald)}
+.np-card input{scroll-margin-top:128px}
+.np-row input:focus{border-color:#047857}
+.np-card .np-row input[aria-invalid="true"]{border-color:#b91c1c;outline-color:#b91c1c}
+html.jt-theme-dark .np-card .np-row input[aria-invalid="true"]{border-color:#fca5a5;outline-color:#fca5a5}
 .np-row button{flex:0 0 auto;padding:14px 24px;border:none;border-radius:10px;background:var(--emerald);color:#fff;font-weight:700;font-size:0.95rem;font-family:inherit;cursor:pointer;transition:background .2s;min-height:44px}
 .np-row button:hover:not(:disabled){background:var(--emerald-dark)}
 .np-row button:disabled{opacity:0.6;cursor:not-allowed}
-.np-hint{font-size:0.78rem;color:#767676;margin-top:10px}
+.np-hint{font-size:0.82rem;color:#545f70;margin-top:10px}
 .np-error{display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.88rem}
 .np-error.show{display:block}
+.np-field .np-error{margin-top:8px}
+#block-search>.np-error:first-child{margin:0 0 12px}
 .np-addr{display:none;margin-top:14px;padding:12px 16px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);font-size:0.88rem;color:#333}
 .np-addr.show{display:block}
 .np-addr strong{display:block;color:var(--navy);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:2px}
@@ -127,13 +136,16 @@ html.jt-theme-dark #block-search label{color:#e8ecf3}
 
 #results{margin-top:44px;display:none}
 #results.show{display:block}
-#resultsHead,#price-review{scroll-margin-top:84px}
+#resultsHead,#price-review,#streetTableWrap{scroll-margin-top:96px}
 .np-results-head{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600;color:var(--navy);letter-spacing:-0.3px;margin-bottom:4px}
 .np-results-sub{font-size:0.88rem;color:#545f70;margin-bottom:16px}
 .np-summary{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 20px;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;margin-bottom:6px;font-size:0.92rem;color:#333}
 .np-summary :is(b,strong){color:var(--navy)}
-.np-summary strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.np-summary strong{display:block;font-size:1.55rem;line-height:1.35;margin:4px 0;font-variant-numeric:tabular-nums}
+.np-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin-bottom:8px}
 .np-review-link{display:inline-flex;align-items:center;min-height:44px;color:#047857;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.np-review-link[hidden]{display:none}
+.np-actions a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 .np-table-wrap{overflow-x:auto;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:14px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:560px}
@@ -189,6 +201,9 @@ footer .creds{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:4px}
 
 @media(max-width:520px){
   .np-card{padding:24px 20px}
+  .np-card .np-row button{width:100%}
+  .np-actions{justify-content:space-between;gap:0 12px}
+  .np-actions a:first-child{flex-basis:100%}
   .np-cta{padding:24px 18px}
   #price-review a:is(.np-wa,.np-val){width:100%;justify-content:center;text-align:center;padding-inline:10px}
 }
@@ -267,14 +282,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="np-lede">What did your neighbours sell for? Enter your block and street or six-digit postal code. Compare registered sales by flat type, size, storey and month.</p>
   <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
   <div class="np-card">
-    <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off">
+    <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off" novalidate>
       <noscript><p>Turn on JavaScript to look up a block. You can still <a href="#block-example">compare six sales in Ang Mo Kio</a> or <a href="/hdb-prices/">check HDB resale prices by town</a>.</p></noscript>
       <div class="np-row">
-        <label for="npBlock">Block number<input id="npBlock" type="text" maxlength="6" required placeholder="640"></label>
-        <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Ang Mo Kio Avenue 6"></label>
+        <div class="np-field">
+          <label for="npBlock">Block number</label>
+          <input id="npBlock" type="text" maxlength="6" required placeholder="e.g. 640">
+        </div>
+        <div class="np-field">
+          <label for="npStreet">Street name</label>
+          <input id="npStreet" type="text" maxlength="64" required placeholder="e.g. Ang Mo Kio Ave 6" aria-describedby="npStreetHint">
+        </div>
         <button type="submit" id="npManualGo">Find HDB sales</button>
       </div>
-      <p class="np-hint">Use the street name only. Leave out your unit number.</p>
+      <p class="np-hint" id="npStreetHint">Leave out your unit number.</p>
     </form>
     <form id="npForm" novalidate>
       <label for="npPostal">Or enter your postal code</label>
@@ -288,11 +309,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="np-loading" id="npLoading" role="status">Pulling official transaction records…</p>
     </form>
   </div>
-  <section id="results" aria-live="polite">
-    <h2 class="np-results-head" id="resultsHead" tabindex="-1"></h2>
+  <section id="results" aria-labelledby="resultsHead">
+    <h2 class="np-results-head" id="resultsHead" tabindex="-1" aria-describedby="resultsSub"></h2>
     <p class="np-results-sub" id="resultsSub"></p>
     <div class="np-summary" id="npSummary"></div>
-    <a class="np-review-link" href="#price-review">Ask Joe about these prices</a>
+    <div class="np-actions">
+      <a class="np-review-link" href="#price-review">Ask Joe about these prices</a>
+      <a class="np-review-link" href="#streetTableWrap" id="npCompare" hidden>Other blocks</a>
+      <a class="np-review-link" href="#npBlock" id="npEdit">Edit search</a>
+    </div>
     <p class="np-note" id="npBasisNote"></p>
     <div class="np-table-wrap" id="blockTableWrap" role="region" aria-label="Your block's sold prices" tabindex="0"></div>
     <div id="npAlert" hidden></div>
@@ -552,6 +577,7 @@ var postalInput = document.getElementById('npPostal');
 var goBtn = document.getElementById('npGo');
 var addrBox = document.getElementById('npAddr');
 var errBox = document.getElementById('npError');
+var invalidField;
 var loading = document.getElementById('npLoading');
 var results = document.getElementById('results');
 var resultsHead = document.getElementById('resultsHead');
@@ -563,11 +589,24 @@ var streetWrap = document.getElementById('streetTableWrap');
 var waBtn = document.getElementById('npWa');
 var writtenLink = results.querySelector('.np-val');
 
-function setError(msg){
+function setError(msg, field){
+  if(field){
+    invalidField = field;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', 'npError');
+    if(field !== postalInput) field.parentElement.append(errBox);
+  }
   errBox.textContent = msg;
   errBox.classList.add('show');
+  if(field) field.focus();
 }
 function clearError(){
+  if(invalidField){
+    invalidField.removeAttribute('aria-invalid');
+    if(invalidField === streetInput) invalidField.setAttribute('aria-describedby', 'npStreetHint');
+    else invalidField.removeAttribute('aria-describedby');
+    invalidField = null;
+  }
   errBox.textContent = '';
   errBox.classList.remove('show');
 }
@@ -711,13 +750,25 @@ function render(addr, sales, code){
   var now = new Date();
   var blockRecs = validSalesRecords(sales.block, now);
   var streetRecs = validSalesRecords(sales.street, now);
+  var others = streetRecs.filter(function(r){ return String(r.block).trim() !== addr.block; });
   resultsHead.textContent = 'Blk ' + addr.block + ' ' + addr.road;
-  resultsSub.textContent = blockRecs.length
-    ? blockRecs.length + ' valid record' + (blockRecs.length === 1 ? '' : 's') + ' loaded for this block; latest ' + Math.min(blockRecs.length, 30) + ' shown.'
-    : 'No valid records loaded for this block. Any available sales from other blocks on your street are below.';
+  if(!blockRecs.length){
+    resultsSub.textContent = others.length
+      ? 'No sales matched this block. The figures below cover other blocks on the same street.'
+      : 'No HDB sales matched this block or street. Check the address or try another search.';
+  } else if(sales.blockTruncated){
+    resultsSub.textContent = 'Showing ' + Math.min(blockRecs.length, 30) + ' recent sales in this block. Older sales may be missing.';
+  } else {
+    resultsSub.textContent = blockRecs.length + (blockRecs.length === 1 ? ' sale' : ' sales') + ' in this block.' +
+      (blockRecs.length > 30 ? ' Showing the latest 30.' : '');
+  }
+  document.getElementById('npCompare').hidden = !blockRecs.length || !others.length;
+  document.getElementById('npEdit').href = code ? '#npPostal' : '#npBlock';
 
   buildSummary(blockRecs, streetRecs, addr.road, now);
-  basisNote.textContent = 'Each median uses at least 3 valid sales of the stated flat type and period. Street summaries include this block.';
+  basisNote.textContent = 'Each median needs at least 3 sales of the same flat type in the period shown.';
+  if(blockRecs.length && streetRecs.length) basisNote.textContent += ' Street medians can include your block.';
+  basisNote.hidden = !blockRecs.length && !streetRecs.length;
   if(sales.blockTruncated || sales.streetTruncated){
     basisNote.textContent += ' These summaries use the latest loaded sales; older sales within the stated periods may be missing.';
   }
@@ -730,10 +781,11 @@ function render(addr, sales, code){
     blockWrap.style.display = 'none';
   }
 
-  var others = streetRecs.filter(function(r){ return String(r.block).trim() !== addr.block; });
   streetWrap.textContent = '';
   if(others.length){
-    streetWrap.appendChild(buildTable('Other blocks along ' + addr.road + ' — ' + others.length + ' valid records loaded; latest ' + Math.min(others.length, 15) + ' shown', others, 15, true));
+    var caption = 'Other blocks along ' + addr.road;
+    if(others.length > 15) caption += ' · Latest 15' + (sales.streetTruncated ? ' sales' : ' of ' + others.length + ' sales');
+    streetWrap.appendChild(buildTable(caption, others, 15, true));
     streetWrap.style.display = '';
   } else {
     streetWrap.style.display = 'none';
@@ -742,6 +794,8 @@ function render(addr, sales, code){
   var msg = 'Hi Joe, I was checking sold prices for Blk ' + addr.block + ' ' + addr.road +
     ' on your site. What would my unit be worth today?';
   waBtn.href = 'https://wa.me/6581881488?text=' + encodeURIComponent(msg);
+  // A street match alone says nothing about the property at this address.
+  writtenLink.href = blockRecs.length ? '/valuation.html?propType=HDB#valForm' : '/valuation.html#valForm';
   window.jtBindWrittenValuation?.(writtenLink, code);
 
   results.classList.add('show');
@@ -766,23 +820,22 @@ function startSearch(e){
   addrBox.classList.remove('show');
   results.classList.remove('show');
   var byBlock = e.currentTarget === manual;
+  e.currentTarget.append(errBox, loading);
   var code = byBlock ? '' : postalInput.value.replace(/\D/g, '');
   var manualAddress = byBlock && blockAddress(blockInput.value, streetInput.value);
   if(manualAddress && manualAddress.error){
-    setError(manualAddress.error);
-    (manualAddress.field === 'block' ? blockInput : streetInput).focus();
+    setError(manualAddress.error, manualAddress.field === 'block' ? blockInput : streetInput);
     return;
   }
   if(!byBlock && code.length !== 6){
-    setError('Please enter a valid 6-digit Singapore postal code.');
-    postalInput.focus();
+    setError('Please enter a valid 6-digit Singapore postal code.', postalInput);
     return;
   }
   setBusy(true);
   var addr;
   var search = byBlock ? Promise.resolve(manualAddress) : lookupAddress(code);
   return search.then(function(a){
-      if(!a) throw {user:'Postal code not found. Try the block number and street above.'};
+      if(!a) throw {user:'Postal code not found. Check the digits or use the block and street search.'};
       addr = a;
       addrBox.textContent = '';
       var lbl = document.createElement('strong');
@@ -803,10 +856,12 @@ function startSearch(e){
     })
     .catch(function(err){
       setBusy(false);
-      if(err && err.user){ setError(err.user); return; }
+      if(err && err.user){ setError(err.user, !byBlock && !addr ? postalInput : null); return; }
       if(!byBlock && !addr){
-        setError('Postal lookup is unavailable. Enter your block number and street above.');
-        blockInput.focus();
+        manual.prepend(errBox);
+        setError('Postal lookup is unavailable. Enter your block number and street below.');
+        blockInput.focus({preventScroll:true});
+        manual.scrollIntoView({block:'start'});
         return;
       }
       var timeout = err.name === 'TimeoutError' || err.name === 'AbortError' || err.message === 'timeout';
@@ -819,6 +874,8 @@ function startSearch(e){
 }
 form.addEventListener('submit', startSearch);
 manual.addEventListener('submit', startSearch);
+form.addEventListener('input', clearError);
+manual.addEventListener('input', clearError);
 
 })();
 </script>
