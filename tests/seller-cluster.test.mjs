@@ -150,21 +150,35 @@ test('seller guide links to buying and rental help from the next-move step', () 
   for (const href of ['/buy/', '/rent/']) assert.ok(links.includes(href));
 });
 
+test('the seller guide opens with the request fee, deadline and distinct buyer and seller routes', () => {
+  const html = read(HUB.path);
+  const intro = html.split('<header class="article-header">')[1].split('</header>')[0];
+  assert.match(HUB.headline, /^HDB valuation request.*selling steps/);
+  assert.ok(intro.includes(`<h1 id="article-title">${HUB.headline}</h1>`));
+  assert.ok(html.includes(`<meta property="og:title" content="${HUB.headline}">`));
+  assert.match(intro, /CPF or a loan.*buyer pays HDB.*\$120 including GST.*next working day after the Option Date/);
+  assert.ok(intro.includes('<a href="/buy/#hdb-option-calculator">OTP deadlines</a>'));
+  assert.ok(intro.includes('<a href="#step-1">Selling steps</a>'));
+  assert.match(html, /<h2 id="step-1">.*Know what your home is worth/);
+});
+
 test('the seller guide routes buyer valuation requests to HDB before the selling steps', () => {
   const html = read(HUB.path);
   const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
   assert.match(HUB.title, /HDB Valuation Request/);
   assert.match(answer, /buyer or their appointed salesperson/);
+  assert.match(answer, /pay entirely in cash, without CPF or a loan/);
   assert.match(answer, /next working day after the Option Date/);
   assert.ok(answer.includes('$120 including GST'));
   assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
   assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
   assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
-  // HDB, Request for Value page (last updated 28 Apr 2026), checked 22 Dec 2026.
+  // HDB, Request for Value and resale terms, clause 4.6 (6 Feb 2026), checked 27 Dec.
   const details = html.split('id="valuation-request-details"')[1].split('id="questions"')[0];
   assert.match(details, /typically ready within 10 working days/);
   assert.match(details, /3 months from the day it appears in My Flat Dashboard/);
   assert.match(details, /paying entirely in cash.*does not need to submit/);
+  assert.match(details, /seller must allow access within .*3 working days after HDB notifies them of the assigned valuer.*clause 4\.6/);
   assert.match(details, /21 calendar days/);
   assert.ok(answer.includes('href="#valuation-request-details"'));
   assert.match(answer, /<h2 id="request-heading">How to submit an HDB valuation request/);
@@ -176,6 +190,7 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
 test('the request answer connects the HDB login guide, the two deadlines and the result', () => {
   const html = read(HUB.path);
   const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  assert.equal(answer.split('<ol>')[1].split('</ol>')[0].match(/<li>/g).length, 3);
   assert.match(answer, /HDB Flat Portal with Singpass.*My Flat Dashboard/);
   assert.ok(answer.includes('href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2"'));
   assert.ok(answer.includes('href="/buy/#hdb-option-calculator"'));
@@ -183,8 +198,9 @@ test('the request answer connects the HDB login guide, the two deadlines and the
   assert.match(answer, /HDB emails the buyer.*10 working days.*My Flat Dashboard.*before exercising the OTP/);
   const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
-  assert.equal(hub.dateModified, '2026-12-24');
-  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 24, 2026</time>`));
+  assert.equal(hub.name, HUB.headline);
+  assert.equal(hub.dateModified, '2026-12-27');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 27, 2026</time>`));
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {

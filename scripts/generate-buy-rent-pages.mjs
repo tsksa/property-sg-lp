@@ -69,7 +69,7 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-24',
+    modified: '2026-12-27',
     citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     title: 'Buy a Resale HDB Flat or Condo with Joe Tay | PropertySG',
@@ -80,14 +80,19 @@ export const PAGES = [
     leadType: 'buyer',
     ctaLocation: 'buy_page',
     extraCss: `
-.otp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-top:1rem}
+html.jt-theme-dark #main .article{background:transparent}
+.article-body #hdb-option-calculator{scroll-margin-top:112px;line-height:1.25;margin-bottom:12px;text-wrap:balance}
+.article-body #hdb-option-calculator + p{line-height:1.55;margin-bottom:16px}
+.article-body #hdb-option-tool{margin-top:16px}
+.otp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-top:.5rem}
 .otp-fields label{display:block;font-weight:600}
 .otp-fields input{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px;font:inherit;font-size:1rem;color:inherit;background:transparent}
 .otp-fields input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .otp-fields output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
 .otp-fields output span{display:block}
 .otp-fields #otp-request:not(:empty){margin-bottom:.6rem}
-html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
+html.jt-theme-dark .otp-fields input{color-scheme:dark;border-color:#93a0b4}
+html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
     body: `
 <div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a> and <a href="#hdb-option-calculator">calculate the valuation deadline, option expiry and maximum exercise fee</a>.</p></div>
@@ -118,9 +123,8 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
   <li><strong>Prepare for completion.</strong> Endorse the documents and ${src('hdbApproval', 'make the payments HDB requests by its deadline')}. Confirm stamp duty arrangements with HDB or your lawyer. ${src('hdbCompletion', 'Resale completion')} is about 8 weeks after HDB accepts the application.</li>
 </ol>
 
-<h2 id="hdb-option-calculator">What are the HDB valuation request and OTP deadlines?</h2>
-<p><strong>Request for Value.</strong> If you use CPF or a housing loan, submit by the next working day after the Option Date. Skip weekends and Singapore public holidays.</p>
-<p><strong>Option to Purchase.</strong> Count 21 calendar days from the Option Date, including weekends and public holidays. The option expires at 4pm on the 21st day after that date, Singapore time. Waiting for the valuation does not restart the 21 days.</p>
+<h2 id="hdb-option-calculator">HDB valuation request and OTP deadlines</h2>
+<p>Using CPF or a housing loan? Submit the Request for Value by the <strong>next working day</strong> after the Option Date. The OTP expires at 4pm on the 21st day after that date, Singapore time.</p>
 <div class="callout" id="hdb-option-tool" hidden>
   <strong>HDB resale option calculator</strong>
   <div class="otp-fields">
@@ -137,7 +141,9 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
   </div>
 </div>
 <script src="/assets/hdb-option.js" defer></script>
-<p><strong>Example.</strong> An option granted on 6 May expires at 4pm on 27 May. If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
+<p><strong>Which days count?</strong> Skip weekends and Singapore public holidays for the valuation request. To exercise the OTP, count 21 calendar days, including weekends and public holidays. Waiting for the valuation does not restart the 21 days.</p>
+<p><strong>Example.</strong> For an Option Date of 31 December 2026, submit the valuation request by Monday 4 January 2027. New Year’s Day falls on Friday. The OTP expires at 4pm on 21 January 2027.</p>
+<p>If you paid S$800 for the option, the maximum exercise fee is S$4,200. The agreed fee can be lower.</p>
 <p>The valuation deadline uses the Ministry of Manpower’s ${src('holidays2026', '2026')} and ${src('holidays2027', '2027')} public holidays, including replacement Mondays. Check with HDB if a holiday changes. <a href="/sell/guide/#hdb-valuation-request">See what to upload and where to find your result</a>.</p>
 <p>Check the expiry date and agreed fees on your signed OTP. These ${src('hdbOtp', 'HDB option rules')} apply to resale flats. <a href="#private">Private condo options</a> have their own terms.</p>
 <p>Selling your current home too? <a href="${whatsapp('Hi Joe, can you help me plan the timing of my sale and HDB resale purchase?')}" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer">Ask Joe to check how your sale and purchase dates fit together</a>.</p>
@@ -190,7 +196,7 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark}`,
       ['How much is the HDB Option Exercise Fee?', 'The buyer and seller agree the fee in the OTP. Subtract the Option Fee already paid from S$5,000 to find the maximum exercise fee. For example, paying S$800 for the option leaves a maximum of S$4,200. Both fees count towards the purchase price.'],
       ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
     ],
-    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked the listing service and CPF lease guidance on 23 Dec 2026. Rechecked the option, valuation request, resale application and completion steps against HDB’s buyer guidance on 24 Dec 2026.`,
+    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked the listing service and CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026.`,
   },
   {
     path: 'rent/index.html',

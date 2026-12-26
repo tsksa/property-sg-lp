@@ -345,9 +345,9 @@ export const ARTICLES = [
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  modified: '2026-12-24',
+  modified: '2026-12-27',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
-  headline: 'How to sell an HDB flat or condo in Singapore',
+  headline: 'HDB valuation request and selling steps',
   description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
   steps: [
     {
@@ -556,13 +556,33 @@ ${step.links.map(([href, label, note]) => `  <li><a href="${href}">${esc(label)}
     title: HUB.title, description: HUB.description, url: HUB.url, ogType: 'website', ogTitle: HUB.headline,
     schemas, stylesheet: '/insights/blog.css',
     extraCss: `
+.blog-main{padding-top:28px}
+.article-breadcrumb{margin-bottom:16px}
+.article-header{margin-bottom:24px;padding-bottom:0;border:0}
+.article h1{margin-bottom:14px;text-wrap:balance}
+.article-lede{margin-bottom:16px}
+.sg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.sg-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border:1px solid currentColor;border-radius:10px;font-size:.94rem;line-height:1.35;font-weight:700;text-align:center}
+.sg-actions a:first-child{color:#fff;background:var(--emerald-aa);border-color:var(--emerald-aa)}
+.sg-actions a:first-child:hover{background:var(--emerald-dark);border-color:var(--emerald-dark)}
+.sg-actions a:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+html.jt-theme-dark #main .article{background:transparent}
+html.jt-theme-dark .sg-actions a:first-child{color:#fff;border-color:#6ee7c1}
+html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
+@media(max-width:480px){.sg-actions a{flex:1 1 118px;padding:9px 7px}}
+@media print{.sg-actions{display:none}}
 .article-body ul.sg-links{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:12px}
 .article-body ul.sg-links li{margin:0;padding:16px 18px;border:1px solid rgba(11,30,63,.14);border-radius:12px;background:#fff}
 .article-body ul.sg-links a{display:inline-block;font-weight:700;margin-bottom:4px}
 .article-body ul.sg-links span{display:block;font-size:.93rem;line-height:1.5;color:#4a5872}
 @media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
 .article-body h2[id]{scroll-margin-top:84px}
+.article-body #hdb-valuation-request{scroll-margin-top:88px;margin-top:0;font-size:1rem}
 .article-body #request-heading{font-size:1.3rem;line-height:1.35;margin:0 0 10px}
+.article-body .callout li::marker{color:var(--emerald-aa);font-weight:700}
+.article-body .callout li{margin-bottom:14px}
+.article-body .callout p:last-child{margin:0}
+html.jt-theme-dark .article-body .callout li::marker{color:#6ee7c1}
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}`,
   })}
@@ -572,16 +592,23 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">Seller’s guide</span></div>
 <header class="article-header">
-<h1 id="article-title">${esc(HUB.headline)}</h1><p class="article-lede">Start with <a href="#step-1">recent sale prices</a> and work out what you’ll keep after costs. For an HDB sale, check who submits the valuation request and when.</p>
+<h1 id="article-title">${esc(HUB.headline)}</h1>
+<p class="article-lede">Buying a resale flat with CPF or a loan? The buyer pays HDB <b>$120 including GST</b> and must apply by the <b>next working day after the Option Date</b>.</p>
+<nav class="sg-actions" aria-label="Buying or selling">
+  <a href="/buy/#hdb-option-calculator">OTP deadlines</a>
+  <a href="#step-1">Selling steps</a>
+</nav>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
-<aside class="callout" id="hdb-valuation-request" style="scroll-margin-top:88px" aria-labelledby="request-heading">
+<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
 <h2 id="request-heading">How to submit an HDB valuation request</h2>
-<p>Using CPF or a housing loan? The buyer or their appointed salesperson must submit the Request for Value by the <b>next working day after the Option Date</b> on the Option to Purchase (OTP).</p>
-<p>If you’re the buyer, sign in to the HDB Flat Portal with Singpass and open My Flat Dashboard. Confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2" rel="noopener">HDB’s sign-in guide (PDF, page 2)</a>.</p>
-<p>If your Option Date is Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a> for this deadline. The 21 days to exercise the OTP include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</p>
-<p>HDB emails the buyer when the result is ready, usually within 10 working days of submission. Check My Flat Dashboard for the outcome before exercising the OTP.</p>
-<p><a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Open HDB’s submission instructions</a> · <a href="#valuation-request-details">Fee, deadline and waiting time</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
+<p>The buyer or their appointed salesperson submits the <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Request for Value to HDB</a>. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<ol>
+  <li><b>Check the Option to Purchase (OTP).</b> Apply by the next working day after the Option Date. If it’s Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a>.</li>
+  <li><b>Sign in to the HDB Flat Portal with Singpass.</b> Open My Flat Dashboard, confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2" rel="noopener">HDB’s sign-in guide (PDF, page 2)</a>.</li>
+  <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</li>
+</ol>
+<p><a href="#valuation-request-details">Fee, inspection and validity</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
 ${steps}
 <h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
@@ -599,8 +626,8 @@ ${steps}
 </div>
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
-<h3>Does a valuer visit the flat?</h3>
-<p>If HDB needs a valuation, the appointed valuer contacts the seller to arrange an inspection. Respond promptly. The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
+<h3>When must the seller let the valuer in?</h3>
+<p>If HDB requires an inspection, the appointed valuer contacts the seller. The seller must allow access within <b>3 working days after HDB notifies them of the assigned valuer</b> (HDB resale terms, clause 4.6). The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
 <h3>What do I do when the result is ready?</h3>
 <p><a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">Check the value in My Flat Dashboard</a> and compare it with the price on the OTP. If the price is higher, <a href="/insights/hdb-valuation-explained.html#a-worked-example">work out the cash difference</a> before deciding whether to exercise. Follow the <a href="/buy/#hdb-steps">resale buyer’s steps through completion</a>.</p>
 <h3>What if the 3 months run out?</h3>
