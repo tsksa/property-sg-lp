@@ -131,8 +131,10 @@ const PRICE_TABLE_FOCUS = new Map([
   ['Bukit Batok', '3-room'],
   ['Bukit Panjang', '4-room'],
   ['Hougang', '3-room'],
+  ['Jurong East', '3-room'],
   ['Queenstown', '4-room'],
   ['Jurong West', '5-room'],
+  ['Sembawang', '4-room'],
   ['Sengkang', '4-room'],
   ['Tampines', '4-room'],
   ['Woodlands', '5-room'],
@@ -140,7 +142,7 @@ const PRICE_TABLE_FOCUS = new Map([
 ]);
 
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
-const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Sengkang', 'Tampines']);
+const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Jurong East', 'Sembawang', 'Sengkang', 'Tampines']);
 export const linkToAskingPrice = t => compareSmallFlats(t) || BUYER_PRICE_TOWNS.has(t);
 
 // "Below $500k" excludes sales at exactly $500k. A zero count needs the
@@ -162,7 +164,7 @@ function tampinesUnderBudget(inWin, window12) {
 
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
-export function buyerPriceTable({ t, types, window12, inWin = [] }) {
+export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
   const includeTwo = compareSmallFlats(t);
@@ -206,15 +208,17 @@ export function buyerPriceTable({ t, types, window12, inWin = [] }) {
       const years = matches.map(remainingYears);
       let lease = '';
       if (years.every(y => y !== null && y >= 0)) {
-        if (t === 'Ang Mo Kio') {
+        if (t === 'Ang Mo Kio' || t === 'Jurong East') {
           const low = Math.min(...years), high = Math.max(...years);
           lease = ` Those flats had ${low === high ? low : low + ' to ' + high} whole years left on the lease at sale.`;
         } else if (['Yishun', 'Hougang', 'Bukit Panjang'].includes(t)) {
           lease = ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.`;
         }
       }
+      const stations = t === 'Sembawang' && nearStations
+        ? ' <a href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT</a>.' : '';
       example = `
-  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}</p>`;
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}${stations}</p>`;
     }
   }
   const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';

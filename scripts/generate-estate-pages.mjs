@@ -425,7 +425,7 @@ for (const town of towns) {
     flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin });
+  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });

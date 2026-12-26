@@ -481,6 +481,27 @@ test('Ang Mo Kio and Bukit Panjang compare lease years for recent sales within b
   assert.match(render('Ang Mo Kio'), /11 of 12/);
 });
 
+test('Jurong East and Sembawang distinguish recent budgets from annual prices near MRT stations', () => {
+  const rows = [3, 4, 5].flatMap(size => Array.from({ length: 12 }, (_, i) =>
+    sale({ flat_type: `${size} ROOM`, month: i === 11 ? window12[3] : window12[i % 3],
+      resale_price: String((size === 3 ? 400000 : 550000) + (i === 10 ? 1 : 0)),
+      remaining_lease: `${45 + i} years 11 months` })));
+  const render = (t, nearStations = false) => buyerPriceTable({ t, types: typeStats(rows), window12, nearStations });
+  const east = render('Jurong East');
+  assert.match(east, /10 of 11<\/strong> 3-room flats in Jurong East sold for \$400,000 or less\. Those flats had 45 to 54 whole years/);
+  assert.match(east, /href="#for-sale"/);
+  assert.doesNotMatch(east, /sembawang-mrt/);
+  const north = render('Sembawang', true);
+  assert.match(north, /10 of 11<\/strong> 4-room flats in Sembawang sold for \$550,000 or less/);
+  assert.match(north, /href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT/);
+  assert.doesNotMatch(render('Sembawang'), /sembawang-mrt/);
+  rows[0].remaining_lease = '';
+  assert.doesNotMatch(render('Jurong East'), /whole years/);
+  rows.find(row => row.flat_type === '4 ROOM').resale_price = '550001';
+  assert.doesNotMatch(render('Sembawang', true), /sold for \$550,000/);
+  assert.match(render('Sembawang', true), /href="#for-sale"/);
+});
+
 test('Woodlands checks the raw register before reporting zero 1-room resales', () => {
   const rows = window12.map(month => sale({ month, town: 'WOODLANDS', flat_type: '2 ROOM' }));
   const render = (inWin) => flatTypeSections({ t: 'Woodlands', inWin, types: typeStats(inWin), window12, esc });
@@ -500,16 +521,20 @@ test('the first price comparison links to each flat type and repeats its publish
       assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
       continue;
     }
-    assert.ok(['ang-mo-kio', 'bukit-batok', 'bukit-panjang', 'hougang', 'jurong-west', 'queenstown',
-      'sengkang', 'tampines', 'woodlands', 'yishun'].includes(town));
+    assert.ok(['ang-mo-kio', 'bukit-batok', 'bukit-panjang', 'hougang', 'jurong-east', 'jurong-west',
+      'queenstown', 'sembawang', 'sengkang', 'tampines', 'woodlands', 'yishun'].includes(town));
     compared++;
     assert.ok(html.includes('#medians{scroll-margin-top:72px}'), `${town}: direct links must clear the fixed header`);
     assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
-    if (['ang-mo-kio', 'bukit-panjang', 'sengkang', 'tampines'].includes(town)) {
-      assert.match(html, /<title>[^<]+ 3- to 5-Room HDB Resale Prices \| PropertySG<\/title>/);
+    if (['ang-mo-kio', 'bukit-panjang', 'jurong-east', 'sembawang', 'sengkang', 'tampines'].includes(town)) {
+      if (town === 'sembawang' && html.includes('id="sembawang-mrt"')) {
+        assert.match(html, /<title>Sembawang HDB Resale Prices by Type and MRT \| PropertySG<\/title>/);
+      } else {
+        assert.match(html, /<title>[^<]+ 3- to 5-Room HDB Resale Prices \| PropertySG<\/title>/);
+      }
       assert.match(html, /href="#for-sale">Check an asking price<\/a>/);
       assert.equal(html.split('id="for-sale"').length, 2);
     }
@@ -714,9 +739,11 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         'bukit-batok': 'Bukit Batok 2- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-panjang': 'Bukit Panjang 3- to 5-Room HDB Resale Prices | PropertySG',
         hougang: 'Hougang 2- to 5-Room HDB Resale Prices | PropertySG',
+        'jurong-east': 'Jurong East 3- to 5-Room HDB Resale Prices | PropertySG',
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
-        sembawang: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
+        sembawang: html.includes('id="sembawang-mrt"') ? 'Sembawang HDB Resale Prices by Type and MRT | PropertySG'
+          : 'Sembawang 3- to 5-Room HDB Resale Prices | PropertySG',
         sengkang: 'Sengkang 3- to 5-Room HDB Resale Prices | PropertySG',
         tampines: 'Tampines 3- to 5-Room HDB Resale Prices | PropertySG',
         woodlands: 'Woodlands 3- to 5-Room HDB Resale Prices | PropertySG',
