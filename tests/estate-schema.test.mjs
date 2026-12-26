@@ -429,6 +429,48 @@ test('Woodlands compares 4-room and 5-room sales at the same budget over three c
   assert.equal(buyerPriceTable({ ...input(), types: input().types.filter(s => s.id !== '4-room') }), '');
 });
 
+test('Tampines reports sales strictly below $500k only from a complete register', () => {
+  const rows = [3, 4, 5].flatMap(size => window12.flatMap(month =>
+    Array.from({ length: 4 }, () => sale({ town: 'TAMPINES', flat_type: `${size} ROOM`, month }))));
+  const render = (inWin = rows) => buyerPriceTable({ t: 'Tampines', window12, types: typeStats(inWin), inWin });
+  rows[0].resale_price = '499999';
+  assert.match(render(), /From Aug 2025 to Jul 2026, <strong>0 of 48<\/strong> 4-room flats in Tampines sold below \$500,000\. The lowest 4-room price was \$500,000\. For 3-room flats, <strong>1 of 48<\/strong>/);
+  rows.find(r => r.flat_type === '4 ROOM' && r.month === window12[11]).resale_price = '475000';
+  assert.match(render(), /1 of 48<\/strong> 4-room flats in Tampines sold below \$500,000\. The lowest 4-room price was \$475,000/);
+  for (const incomplete of [
+    rows.filter(r => r.month !== window12[11]),
+    [...rows, sale({ town: 'TAMPINES', flat_type: 'UNKNOWN' })],
+    [...rows, sale({ town: 'TAMPINES', resale_price: 'missing' })],
+    [...rows, sale({ town: 'SENGKANG', resale_price: '499999' })],
+  ]) {
+    assert.doesNotMatch(render(incomplete), /sold below/);
+  }
+});
+
+test('Sengkang compares 3- and 4-room sales at the same inclusive $550k cap', () => {
+  const rows = [3, 4, 5].flatMap(size => Array.from({ length: 14 }, (_, i) =>
+    sale({ town: 'SENGKANG', flat_type: `${size} ROOM`, month: window12[i % 3],
+      resale_price: i < size + 7 ? '550000' : '550001' })));
+  rows.push(sale({ month: window12[3], flat_type: '4 ROOM' }));
+  const render = () => buyerPriceTable({ t: 'Sengkang', types: typeStats(rows), window12 });
+  assert.match(render(), /From May 2026 to Jul 2026, <strong>10 of 14<\/strong> 3-room flats and <strong>11 of 14<\/strong> 4-room flats in Sengkang sold for \$550,000 or less/);
+  rows[0].resale_price = '550001';
+  assert.doesNotMatch(render(), /or less/);
+  assert.match(render(), /Median prices/);
+});
+
+test('Ang Mo Kio and Bukit Panjang compare lease years for recent sales within budget only', () => {
+  const rows = [3, 4, 5].flatMap(size => Array.from({ length: 12 }, (_, i) =>
+    sale({ flat_type: `${size} ROOM`, month: window12[i % 3], remaining_lease: `${49 + i} years 11 months`,
+      resale_price: size === 3 ? (i === 11 ? '400001' : '400000') : '550000' })));
+  const render = t => buyerPriceTable({ t, types: typeStats(rows), window12 });
+  assert.match(render('Ang Mo Kio'), /11 of 12<\/strong> 3-room flats in Ang Mo Kio sold for \$400,000 or less\. Those flats had 49 to 59 whole years/);
+  assert.match(render('Bukit Panjang'), /12 of 12<\/strong> 4-room flats in Bukit Panjang sold for \$550,000 or less\. Of those, 1 had at least 60 years/);
+  rows[0].remaining_lease = '';
+  assert.doesNotMatch(render('Ang Mo Kio'), /whole years/);
+  assert.match(render('Ang Mo Kio'), /11 of 12/);
+});
+
 test('Woodlands checks the raw register before reporting zero 1-room resales', () => {
   const rows = window12.map(month => sale({ month, town: 'WOODLANDS', flat_type: '2 ROOM' }));
   const render = (inWin) => flatTypeSections({ t: 'Woodlands', inWin, types: typeStats(inWin), window12, esc });
@@ -448,13 +490,19 @@ test('the first price comparison links to each flat type and repeats its publish
       assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
       continue;
     }
-    assert.ok(['bukit-batok', 'hougang', 'jurong-west', 'queenstown', 'woodlands', 'yishun'].includes(town));
+    assert.ok(['ang-mo-kio', 'bukit-batok', 'bukit-panjang', 'hougang', 'jurong-west', 'queenstown',
+      'sengkang', 'tampines', 'woodlands', 'yishun'].includes(town));
     compared++;
     assert.ok(html.includes('#medians{scroll-margin-top:72px}'), `${town}: direct links must clear the fixed header`);
     assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
+    if (['ang-mo-kio', 'bukit-panjang', 'sengkang', 'tampines'].includes(town)) {
+      assert.match(html, /<title>[^<]+ 3- to 5-Room HDB Resale Prices \| PropertySG<\/title>/);
+      assert.match(html, /href="#for-sale">Check an asking price<\/a>/);
+      assert.equal(html.split('id="for-sale"').length, 2);
+    }
     const rows = [...summary.matchAll(/<a href="#([^"]+)">([^<]+)<\/a><\/th><td><b>\$[\d,]+<\/b><br>(\d+) sales<\/td><td><b>(\$[\d,]+)<\/b><br>(\d+) sales/g)];
     const sizes = ['bukit-batok', 'hougang', 'yishun'].includes(town) ? ['2-room', '3-room', '4-room', '5-room'] : ['3-room', '4-room', '5-room'];
     assert.deepEqual(rows.map(r => r[1]), sizes);
@@ -650,11 +698,15 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
     const standard = /HDB Resale Prices (\d{4} )?by Flat Type \| PropertySG$/;
     if (!standard.test(title)) {
       const titles = {
+        'ang-mo-kio': 'Ang Mo Kio 3- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-batok': 'Bukit Batok 2- to 5-Room HDB Resale Prices | PropertySG',
+        'bukit-panjang': 'Bukit Panjang 3- to 5-Room HDB Resale Prices | PropertySG',
         hougang: 'Hougang 2- to 5-Room HDB Resale Prices | PropertySG',
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
         sembawang: 'Sembawang HDB Resale Prices by Type and MRT | PropertySG',
+        sengkang: 'Sengkang 3- to 5-Room HDB Resale Prices | PropertySG',
+        tampines: 'Tampines 3- to 5-Room HDB Resale Prices | PropertySG',
         woodlands: 'Woodlands 3- to 5-Room HDB Resale Prices | PropertySG',
         yishun: html.includes('id="2-room"') && html.includes('id="3-room"')
           ? 'Yishun 2- to 5-Room HDB and Maisonette Prices | PropertySG'

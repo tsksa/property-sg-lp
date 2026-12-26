@@ -31,7 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  buyerPriceTable, compareSmallFlats, BUYER_PRICE_CSS,
+  buyerPriceTable, compareSmallFlats, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -425,7 +425,7 @@ for (const town of towns) {
     flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const priceTable = buyerPriceTable({ t, types, window12 });
+  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
@@ -496,12 +496,12 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     leadScripts: true,
     leadCapture: leadCaptureHtml(t, esc),
-    buyerGuideCss: guide ? BUYER_GUIDE_CSS
+    buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
-      + (compareFourSizes ? `
+      + (priceTable && linkToAskingPrice(t) ? `
 #medians~a.est-sell-alt{text-decoration:underline}
-@media(max-height:620px){main{padding-top:12px}}` : '') : '',
+@media(max-height:620px){main{padding-top:12px}}` : ''),
   }));
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
