@@ -167,7 +167,7 @@
 ## Tools
 
 - [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
-- [Renovation Loan Calculator 2026: HDB & Condo](https://joetay.com/renovation-loan-calculator/)
+- [Renovation Loan Calculator for HDB & Condos](https://joetay.com/renovation-loan-calculator/)
 - [Free Property Valuation Singapore: HDB & Condo](https://joetay.com/valuation.html)
 - [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
 - [Home Loan Calculator Singapore – Repayments](https://joetay.com/calculator/)
