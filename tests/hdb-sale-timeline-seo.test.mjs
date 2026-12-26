@@ -181,3 +181,40 @@ test('how-to-sell guide tables and FAQ stay legible on phones and in dark mode',
   assert.match(css, /html\.jt-theme-dark \.article-body :is\(th,td\)\{color:#e8ecf3/);
   assert.match(css, /html\.jt-theme-dark \.article-body th\{color:#a3adba;background:#0b1e3f\}/);
 });
+
+for (const [file, language] of [['sell-hdb/singapore/index.html', 'en-SG'], ['zh/sell-hdb/index.html', 'zh-Hans']]) {
+  const seller = read(file);
+  const body = seller.split('<body')[1].split('<!-- Final CTA')[0];
+  const data = [...seller.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+
+  test(`${language} seller guidance separates owner registration, option expiry and the two submission deadlines`, () => {
+    const service = data.find(item => item['@type'] === 'Service');
+    assert.match(service.description, /owner registers|屋主本人登记/);
+    assert.doesNotMatch(body, /We register your Intent|我们会在建屋局转售平台|全程代办/);
+    for (const pattern of [/owner must register personally|屋主也须亲自登记/, /12 months|12 个月/,
+      /at least 7 days after registering|登记后至少要等 7 天/, /4pm, 21 calendar days|21 个日历日下午 4 点/,
+      /Clause 12|第 12 条/, /7 calendar days of the first submission|一方提交后，另一方须在 7 个日历日内/,
+      /8 weeks from acceptance|受理转售申请后，通常还需约 8 周/]) assert.match(body, pattern);
+    for (const suffix of ['intent-to-sell', 'option-to-purchase', 'resale-flat-application/application-process-for-sale-of-flat', 'resale-flat-completion']) {
+      assert.ok(body.includes(`href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/${suffix}"`));
+    }
+    for (const [url, target] of [['/buy/', 'hdb-option-calculator'], ['/insights/selling-hdb-after-mop-singapore.html', 'hdb-sale-proceeds-calculator']]) {
+      assert.ok(body.includes(`href="${url}#${target}"`));
+      assert.ok(read(url.slice(1) + (url.endsWith('/') ? 'index.html' : '')).includes(`id="${target}"`));
+    }
+  });
+
+  test(`${language} seller FAQ matches all four visible answers and the source check date`, () => {
+    const faq = data.filter(item => item['@type'] === 'FAQPage');
+    assert.equal(faq.length, 1);
+    assert.equal(faq[0].inLanguage, language);
+    assert.ok(body.includes(`<time datetime="${faq[0].dateModified}">`));
+    const cards = [...body.matchAll(/<div class="lp-objection" id="([^"]+)">\s*<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/g)];
+    assert.equal(cards.length, 4);
+    assert.equal(new Set(cards.map(card => card[1])).size, 4);
+    assert.deepEqual(faq[0].mainEntity, cards.map(([, , name, answer]) => ({
+      '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: answer.replace(/<[^>]+>/g, '') },
+    })));
+  });
+}
