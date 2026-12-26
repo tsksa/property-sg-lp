@@ -593,6 +593,9 @@ function contrast(fg, bg) {
 test('widget colour tokens meet WCAG AA in both themes', () => {
   const css = read('assets/block-estimate.css');
   assert.match(css, /\.jte-result\[hidden\]\{display:none\}/);
+  // The generic dark theme sets the colour of links in main to the button
+  // background. Manual searches render a link, unlike the postal button.
+  assert.match(css, /\.jte a\.jte-primary\{[^}]*color:var\(--jte-on-accent\)/);
   const tokens = (selector) => Object.fromEntries(
     [...(css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`))?.[1] || '').matchAll(/--jte-([a-z-]+):(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
   );
