@@ -27,7 +27,7 @@ import {
 
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
-import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS } from './lib/estate-lead-capture.mjs';
+import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -231,6 +231,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': extraSchema }, nu
 </script>
 ` : ''}<script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${leadScripts ? `
+${TOWN_LINK_GUARD}
 <link rel="stylesheet" href="/assets/block-estimate.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/estate-lead.js" defer></script>` : ''}

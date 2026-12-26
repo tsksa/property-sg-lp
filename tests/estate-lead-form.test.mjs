@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { sellerBlockHtml } from '../scripts/lib/estate-lead-capture.mjs';
+import { sellerBlockHtml, TOWN_LINK_GUARD } from '../scripts/lib/estate-lead-capture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -52,6 +52,9 @@ test('every town page has the seller block under the price card, with a lazily l
     assert.equal(block, sellerBlockHtml(name, String).trim(), town + ': match the monthly generator');
     const css = '<link rel="stylesheet" href="/assets/block-estimate.css">';
     assert.ok(html.split('</head>')[0].includes(css), town + ': button styling must be ready before the first tap');
+    const head = html.split('</head>')[0];
+    assert.equal(head.split(TOWN_LINK_GUARD).length, 2, town + ': capture input before the page can paint');
+    assert.ok(head.indexOf(TOWN_LINK_GUARD) < head.indexOf('<script src="/js/estate-lead.js" defer>'), town);
     assert.match(block, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/, `${town}: lookup form needs its no-JS fallback`);
     assert.match(block, /href="https:\/\/wa\.me\/6581881488\?text=/, `${town}: WhatsApp link`);
     assert.match(block, /href="#estateLeadForm"/, town);
@@ -142,9 +145,15 @@ test('every condo district page has the seller block under the price card', asyn
 
 // The seller checklist and web fonts can move an already linked price section
 // before the window finishes loading. Use the same offsets as the town pages.
-async function linkedTown({ top = -114, hash = '#rent', type = 'navigate', event, late, changed, target = true } = {}) {
+async function linkedTown({ top = -114, hash = '#rent', type = 'navigate', early, event, late, changed, target = true } = {}) {
   const window = new EventTarget();
   window.location = { hash };
+  window.AbortController = AbortController;
+  vm.runInNewContext(TOWN_LINK_GUARD.slice('<script>'.length, -'</script>'.length), {
+    window, location: window.location, AbortController,
+    addEventListener: window.addEventListener.bind(window),
+  });
+  if (early) window.dispatchEvent(new Event(early));
   const fonts = Promise.withResolvers();
   const frames = [];
   const calls = [];
@@ -188,6 +197,7 @@ test('town links respect navigation, user input and other targets', async () => 
     assert.deepEqual(await linkedTown(options), []);
   }
   for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange', 'pagehide']) {
+    assert.deepEqual(await linkedTown({ early: event }), [], 'before estate-lead.js ' + event);
     assert.deepEqual(await linkedTown({ event }), [], event);
     assert.deepEqual(await linkedTown({ late: event }), [], event);
   }

@@ -85,20 +85,16 @@
   // the seller checklist and fonts above it finish changing the page height.
   // As on the FAQ page, yield to user input and leave history restores alone.
   function settleTownLink() {
-    if (!document.fonts || !window.location.hash || typeof AbortController === 'undefined') return;
+    var guard = window.jtTownLink;
+    if (!guard || guard.signal.aborted) return;
     var navigation = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (!navigation || navigation.type !== 'navigate') return;
+    if (!document.fonts || !navigation || navigation.type !== 'navigate') return guard.abort();
     var fragment = window.location.hash;
-    var guard = new AbortController();
-    function stop() { guard.abort(); }
-    for (var event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
-      window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
-    }
     window.addEventListener('load', async function () {
       await document.fonts.ready;
       requestAnimationFrame(function () {
         if (guard.signal.aborted) return;
-        stop();
+        guard.abort();
         if (window.location.hash !== fragment) return;
         var target = document.querySelector('section[data-est]:target, #estateLeadForm:target');
         if (!target) return;
