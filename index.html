@@ -282,7 +282,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 #heroEstimate .jte-intro a{text-underline-offset:3px}
 /* Reserve the same row for the working HTML link and its two-method replacement. */
 #heroEstimate [data-jte-fallback]:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--jte-line);background:var(--jte-soft);border-radius:12px;font-weight:700;font-size:.9rem}
-#heroEstimate [data-jte-pulse][hidden]{display:block;visibility:hidden;min-height:2.9em}
+@media(scripting:enabled){
+  #heroEstimate [data-jte-pulse][hidden]{display:block;visibility:hidden;min-height:2.9em}
+}
 @media(max-width:19.99em){#heroBlockFields:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 .hero-card .hero-talk{align-self:flex-start;font-size:.85rem}
 .hero-form-heading{font-family:'Fraunces',Georgia,serif;font-size:1.45rem;line-height:1.2;color:#fff;margin-bottom:2px}
@@ -607,7 +609,7 @@ footer{padding:48px 24px 28px}
 .footer-newsletter-form{display:flex;gap:8px;flex-shrink:0}
 @media(scripting:none){
   .footer-newsletter-form{flex-shrink:1;flex-wrap:wrap}
-  #heroEstimate [data-jte-pulse],#heroTalkLink{display:none}
+  #heroTalkLink{display:none}
 }
 .footer-newsletter-form input[type=email]{padding:12px 14px;border:1px solid rgba(11,30,63,0.14);border-radius:8px;font-family:inherit;font-size:0.88rem;min-width:260px;background:#fff;color:var(--navy);outline:none;transition:border-color .2s,box-shadow .2s}
 .footer-newsletter-form input[type=email]:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,30,63,0.08)}
