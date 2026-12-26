@@ -31,7 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  buyerPriceTable, compareSmallFlats, linkToAskingPrice, BUYER_PRICE_CSS,
+  buyerPriceTable, compareSmallFlats, compareFourRoomLeases, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -427,6 +427,7 @@ for (const town of towns) {
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
+  const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
   const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
   const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) + (guide ? BUYER_GUIDE_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + buyer + guide);
@@ -486,7 +487,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     h1: `${t} HDB resale prices`,
     priceTable,
     // Keep the price comparison within the page budget without dropping block sales.
-    schemaIndent: compareFourSizes || (t === 'Woodlands' && priceTable) ? 0 : 1,
+    schemaIndent: compareFourSizes || compareLeases || (t === 'Woodlands' && priceTable) ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
     srcLine: priceTable
       ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last 3 months are part of that total.`
@@ -499,6 +500,11 @@ ${faqHtml(extraSchema[1], esc)}`;
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
+      + (compareLeases ? `
+.lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}
+.lease-split caption{padding:8px;text-wrap:balance}
+.lease-split tbody th{font:inherit;text-transform:none;letter-spacing:0}
+.lease-split p{margin:6px 0;font-size:.875rem}` : '')
       + (priceTable && linkToAskingPrice(t) ? `
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}` : ''),

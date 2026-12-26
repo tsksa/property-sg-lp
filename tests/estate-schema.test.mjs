@@ -502,6 +502,36 @@ test('Jurong East and Sembawang distinguish recent budgets from annual prices ne
   assert.match(render('Sembawang', true), /href="#for-sale"/);
 });
 
+test('the lease split includes every recent 4-room sale, even above the example budget', () => {
+  for (const [t, cap] of [['Bedok', 550000], ['Bishan', 800000], ['Serangoon', 650000]]) {
+    const rows = [3, 4, 5].flatMap(size => Array.from({length: 21}, (_, i) => sale({
+      town: t.toUpperCase(), flat_type: `${size} ROOM`, month: window12[i === 20 ? 3 : i % 3],
+      remaining_lease: i < 10 ? '59 years 11 months' : '60 years',
+      resale_price: String(i === 20 ? 300000 : i < 11 ? cap : cap + 1),
+    })));
+    const render = () => buyerPriceTable({ t, types: typeStats(rows), window12 });
+    const html = render();
+    const amount = price => '$' + price.toLocaleString('en-SG');
+    assert.ok(html.includes(`11 of 20</strong> 4-room flats in ${t} sold for ${amount(cap)} or less. Of those, 1 had at least 60 years`));
+    assert.ok(html.includes(`All 20 4-room sales in ${t}, May 2026 to Jul 2026`));
+    assert.ok(html.includes(`Under 60</th><td>${amount(cap)}</td><td>10</td>`));
+    assert.ok(html.includes(`60 or more</th><td>${amount(cap + 1)}</td><td>10</td>`));
+    assert.match(html, /href="#for-sale"/);
+    const four = rows.filter(r => r.flat_type === '4 ROOM');
+    four[0].remaining_lease = '';
+    assert.doesNotMatch(render(), /lease-split|at least 60/);
+    assert.match(render(), /11 of 20/);
+    four[0].remaining_lease = '60 years';
+    assert.doesNotMatch(render(), /lease-split/);
+    four[0].remaining_lease = '59 years';
+    four[1].resale_price = four[2].resale_price = String(cap + 1);
+    assert.doesNotMatch(render(), /or less/);
+    assert.match(render(), /lease-split/);
+    for (const r of four.slice(0, 11)) r.month = window12[3];
+    assert.equal(render(), '');
+  }
+});
+
 test('Woodlands checks the raw register before reporting zero 1-room resales', () => {
   const rows = window12.map(month => sale({ month, town: 'WOODLANDS', flat_type: '2 ROOM' }));
   const render = (inWin) => flatTypeSections({ t: 'Woodlands', inWin, types: typeStats(inWin), window12, esc });
@@ -521,15 +551,15 @@ test('the first price comparison links to each flat type and repeats its publish
       assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
       continue;
     }
-    assert.ok(['ang-mo-kio', 'bukit-batok', 'bukit-panjang', 'hougang', 'jurong-east', 'jurong-west',
-      'queenstown', 'sembawang', 'sengkang', 'tampines', 'woodlands', 'yishun'].includes(town));
+    assert.ok(['ang-mo-kio', 'bedok', 'bishan', 'bukit-batok', 'bukit-panjang', 'hougang', 'jurong-east', 'jurong-west',
+      'queenstown', 'sembawang', 'sengkang', 'serangoon', 'tampines', 'woodlands', 'yishun'].includes(town));
     compared++;
     assert.ok(html.includes('#medians{scroll-margin-top:72px}'), `${town}: direct links must clear the fixed header`);
     assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
-    if (['ang-mo-kio', 'bukit-panjang', 'jurong-east', 'sembawang', 'sengkang', 'tampines'].includes(town)) {
+    if (['ang-mo-kio', 'bedok', 'bishan', 'bukit-panjang', 'jurong-east', 'sembawang', 'sengkang', 'serangoon', 'tampines'].includes(town)) {
       if (town === 'sembawang' && html.includes('id="sembawang-mrt"')) {
         assert.match(html, /<title>Sembawang HDB Resale Prices by Type and MRT \| PropertySG<\/title>/);
       } else {
@@ -736,6 +766,8 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
     if (!standard.test(title)) {
       const titles = {
         'ang-mo-kio': 'Ang Mo Kio 3- to 5-Room HDB Resale Prices | PropertySG',
+        bedok: 'Bedok 3- to 5-Room HDB Resale Prices | PropertySG',
+        bishan: 'Bishan 3- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-batok': 'Bukit Batok 2- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-panjang': 'Bukit Panjang 3- to 5-Room HDB Resale Prices | PropertySG',
         hougang: 'Hougang 2- to 5-Room HDB Resale Prices | PropertySG',
@@ -745,6 +777,7 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         sembawang: html.includes('id="sembawang-mrt"') ? 'Sembawang HDB Resale Prices by Type and MRT | PropertySG'
           : 'Sembawang 3- to 5-Room HDB Resale Prices | PropertySG',
         sengkang: 'Sengkang 3- to 5-Room HDB Resale Prices | PropertySG',
+        serangoon: 'Serangoon 3- to 5-Room HDB Resale Prices | PropertySG',
         tampines: 'Tampines 3- to 5-Room HDB Resale Prices | PropertySG',
         woodlands: 'Woodlands 3- to 5-Room HDB Resale Prices | PropertySG',
         yishun: html.includes('id="2-room"') && html.includes('id="3-room"')
@@ -1038,7 +1071,7 @@ test('the price checks link buyers to official listings and use the sale period 
 });
 
 test('buyer shortcuts match the same town sales and only link to published sections', () => {
-  const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands', 'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang',
+  const towns = ['Jurong West', 'Yishun', 'Queenstown', 'Woodlands', 'Bedok', 'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang',
     'Jurong East', 'Sembawang', 'Sengkang', 'Serangoon'];
   for (const t of towns) {
     const html = readTown(t.toLowerCase().replace(' ', '-'));
