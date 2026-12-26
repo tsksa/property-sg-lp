@@ -51,7 +51,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .blog-hero p{font-size:1.08rem;color:#555;line-height:1.55;max-width:580px;margin:0 auto}
 
 /* ── Post grid ── */
-.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;margin-top:48px;list-style:none}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px;margin-top:48px;list-style:none}
 .blog-grid > li{display:flex}
 .blog-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:32px 28px;transition:transform .2s,box-shadow .2s,border-color .2s;text-decoration:none;display:flex;flex-direction:column;color:inherit;width:100%}
 .blog-card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(11,30,63,0.08);border-color:rgba(16,185,129,0.3);text-decoration:none}

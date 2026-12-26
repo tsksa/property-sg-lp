@@ -57,6 +57,12 @@ test('without scripting the inline links scroll inside the nav on small screens'
   assert.match(css, /@media\(max-width:1024px\) and \(scripting:none\)\{\s*\.jt-sh \.jt-sh-nav\{overflow-x:auto/);
 });
 
+test('direct answer links clear the sticky header without overriding local offsets', () => {
+  // Zero specificity lets the existing calculator, guide and form offsets win.
+  const fallback = css.match(/:where\(\.jt-sh ~ main\[id\],\.jt-sh ~ main :is\(section,h2,h3,form\)\[id\]\)\{scroll-margin-top:(\d+)px\}/);
+  assert.ok(fallback && Number(fallback[1]) >= 72, 'leave space above the linked answer');
+});
+
 test('mobile controls and destinations retain comfortable touch targets', () => {
   assert.match(css, /\.jt-mh-toggle\{[^}]*width:44px;height:44px/);
   assert.match(css, /\.jt-mh-context-cta\{[^}]*min-height:44px!important/);
