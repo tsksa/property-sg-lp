@@ -222,6 +222,7 @@ function projectJson(project) {
 function webPageJson(project) {
   const citation = (project.factsReview?.sources || []).map(({ sourceId }) => sourcesById.get(sourceId).url);
   if (project.completion) citation.push(sourcesById.get(project.completion.sourceId).url);
+  for (const id of project.launchTimeline?.sourceIds || []) citation.push(sourcesById.get(id).url);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -229,7 +230,7 @@ function webPageJson(project) {
     url: project.canonicalUrl,
     name: project.name,
     inLanguage: 'en-SG',
-    dateModified: [project.verifiedAt, project.factsReview?.checkedAt, project.completion?.asOf].filter(Boolean).sort().at(-1),
+    dateModified: [project.verifiedAt, project.factsReview?.checkedAt, project.completion?.asOf, project.launchTimeline?.asOf].filter(Boolean).sort().at(-1),
     ...(citation.length ? { citation: [...new Set(citation)] } : {}),
     author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/' },
     publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
@@ -262,8 +263,8 @@ function availabilityFaqEntries(project) {
         `No official balance-unit count has been published as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} homes include all planned apartments. Ask for the first release list by bedroom type, stack and floor to see what you can book.`,
       ],
       [
-        'Are the 930 homes mentioned by URA part of One Chuan Grove?',
-        `No. URA’s October 2026 announcement refers to a separate Reserve List site nearby. One Chuan Grove covers the two parcels awarded in 2025 and has ${homes} apartments across ${project.massing}.`,
+        'What does URA’s March 2027 date mean for One Chuan Grove?',
+        `March 2027 is URA’s estimate for a separate land sale to developers. That site could yield about 930 homes. One Chuan Grove’s booking date remains unconfirmed. Its ${homes} apartments are spread across ${project.massing}.`,
       ],
     ];
   }

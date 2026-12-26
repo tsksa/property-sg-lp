@@ -347,6 +347,22 @@ test('Hougang Central keeps the nearby One Chuan Grove comparison after the rena
   assert.match(html.slice(chuan.index, html.indexOf('</a>', chuan.index)), /One Chuan Grove/);
 });
 
+test('launch pages cite the visible timeline sources and reflect the latest dated review', () => {
+  for (const project of DATA.projects.filter(row => row.launchTimeline)) {
+    const { slug, launchTimeline, verifiedAt, factsReview, completion } = project;
+    const html = pageFor(project);
+    const timeline = html.split(`id="timeline-${slug}"`)[1].split('</section>')[0];
+    const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
+    assert.equal(page.dateModified, [verifiedAt, factsReview?.checkedAt, completion?.asOf, launchTimeline.asOf].filter(Boolean).sort().at(-1), slug);
+    for (const id of launchTimeline.sourceIds) {
+      const { url } = DATA.sources[id];
+      assert.ok(timeline.includes(`href="${url.replaceAll('&', '&amp;')}"`), id);
+      assert.equal(page.citation.filter(link => link === url).length, 1, id);
+    }
+  }
+});
+
 test('Chuan Grove answers balance-unit intent without inventing pre-launch inventory', () => {
   const project = DATA.projects.find(({ slug }) => slug === 'chuan-grove');
   const html = pageFor(project);
@@ -380,8 +396,13 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.previewDate, null);
   assert.equal(project.bookingDate, null);
   assert.match(availability, /EdgeProp reported February 2027 as an estimate/);
-  assert.match(availability, /930 homes.*separate Reserve List site/);
-  for (const id of ['edgeprop-one-chuan-grove-launch', 'ura-chuan-grove-reserve-site', 'sing-holdings-chuan-grove-launch-2027']) {
+  assert.match(availability, /March 2027 is URA’s estimate for a separate land sale.*930 homes.*booking date remains unconfirmed/);
+  const timeline = html.split('id="timeline-chuan-grove"')[1].split('</section>')[0];
+  assert.match(timeline, /datetime="2026-10-27".*Reserve List/);
+  assert.match(timeline, /datetime="2026-12-02".*third plot to the Confirmed List.*March 2027.*930 homes/);
+  assert.doesNotMatch(timeline, /datetime="2027-03/);
+  assert.equal(DATA.sources['ura-chuan-grove-confirmed-list'].url, 'https://www.ura.gov.sg/news/media/pr26-86/');
+  for (const id of ['edgeprop-one-chuan-grove-launch', 'ura-chuan-grove-reserve-site', 'ura-chuan-grove-confirmed-list', 'sing-holdings-chuan-grove-launch-2027']) {
     assert.ok(html.includes(DATA.sources[id].url.replaceAll('&', '&amp;')));
   }
   assert.match(html, /Chuan Grove launch date: what is confirmed, what is not\./);
