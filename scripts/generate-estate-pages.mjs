@@ -428,9 +428,13 @@ for (const town of towns) {
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
-  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, esc });
+  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, compareLeases, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
-  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) + (guide ? BUYER_GUIDE_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + buyer + guide);
+  // A shorter guide leaves room for the lease comparison. Keep the same
+  // block threshold as the original buyer note unless the guide costs more.
+  const buyerBytes = guide ? Buffer.byteLength(guide) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
+  const reserved = compareLeases ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc }))) : buyerBytes;
+  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });

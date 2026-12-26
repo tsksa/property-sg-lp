@@ -127,7 +127,10 @@ export const BUYER_PRICE_CSS = `
 #medians+.lede strong{white-space:nowrap}`;
 
 // Compare a round budget with all recent 4-room sales in the same town.
-const FOUR_ROOM_BUDGETS = new Map([['Bedok', 550000], ['Bishan', 800000], ['Serangoon', 650000]]);
+const FOUR_ROOM_BUDGETS = new Map([
+  ['Bedok', 550000], ['Bishan', 800000], ['Serangoon', 650000],
+  ['Bukit Merah', 800000], ['Clementi', 800000], ['Geylang', 800000], ['Kallang/Whampoa', 800000], ['Toa Payoh', 800000],
+]);
 export const compareFourRoomLeases = t => FOUR_ROOM_BUDGETS.has(t);
 const PRICE_TABLE_FOCUS = new Map([
   ...Array.from(FOUR_ROOM_BUDGETS.keys(), t => [t, '4-room']),
@@ -237,7 +240,10 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
           const low = Math.min(...years), high = Math.max(...years);
           lease = ` Those flats had ${low === high ? low : low + ' to ' + high} whole years left on the lease at sale.`;
         } else if (compareFourRoomLeases(t) || ['Yishun', 'Hougang', 'Bukit Panjang'].includes(t)) {
-          lease = ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.`;
+          const longer = years.filter(y => y >= 60).length;
+          lease = longer
+            ? ` Of those, ${longer} had at least 60 years left on the lease.`
+            : ` All ${matches.length} had under 60 years left on the lease.`;
         }
       }
       const stations = t === 'Sembawang' && nearStations
@@ -600,8 +606,8 @@ ${streets.join('\n')}
 
 // The second row was added 22 Dec 2026: Search Console (21 Nov–18 Dec) showed
 // "<town> hdb for sale" and "N-room resale flat <town>" at positions 20–30.
-const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun', 'Bedok',
-  'Bishan', 'Bukit Batok', 'Bukit Merah', 'Hougang', 'Jurong East', 'Sembawang', 'Sengkang', 'Serangoon']);
+const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun',
+  'Bukit Batok', 'Hougang', 'Jurong East', 'Sembawang', 'Sengkang', ...FOUR_ROOM_BUDGETS.keys()]);
 
 export const BUYER_GUIDE_CSS = `
 section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
@@ -611,18 +617,19 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}`;
 
 // Keep the shortcuts tied to sections that qualified in this month's data.
-export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, esc }) {
+export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, compareLeases, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
   const showTwo = compareSmallFlats(t) || t === 'Woodlands';
-  // Link back to the full four-size comparison instead of repeating its annual column.
-  const links = compareFourSizes
-    ? ['<a class="est-sell-alt" href="#medians">Compare 2- to 5-room prices</a>']
+  // The price table already shows the 12-month medians above this section.
+  const hasComparison = compareFourSizes || compareLeases;
+  const links = hasComparison
+    ? [`<a class="est-sell-alt" href="#medians">Compare ${compareFourSizes ? 2 : 3}- to 5-room prices</a>`]
     : types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id) || (showTwo && s.id === '2-room'))
       .map(s => `<a class="est-sell-alt" href="#${s.id}">${s.label} · ${money(s.med)}</a>`);
   if (hasMaisonette) links.push('<a class="est-sell-alt" href="#maisonettes">Maisonettes</a>');
   if (nearStations) links.push('<a class="est-sell-alt" href="#sembawang-mrt">4-room near MRT</a>');
   const shortcuts = `<div class="est-sell-actions">${links.join('')}</div>`;
-  const prices = compareFourSizes ? shortcuts
+  const prices = hasComparison ? shortcuts
     : `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong>${shortcuts}</div>`;
   const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);
   return `  <section data-est="buyer" id="for-sale">
