@@ -196,6 +196,29 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   assert.equal(address.style.display, 'none');
 });
 
+test('a manual sales check can suggest HDB without replacing a valuation draft or inferring the flat type', () => {
+  const code = read('valuation.html').match(/const HDB_TYPE_VALUE=[\s\S]*?(?=const detectPostalAddress)/)[0];
+  for (const [selected, postcode, match, expected] of [
+    [false, '', true, true], [false, '', false, false], [true, '', true, false], [false, '123456', true, false],
+  ]) {
+    const box = new EventTarget(), type = new EventTarget(), postalEl = {value:postcode};
+    let changes = 0;
+    type.addEventListener('change', () => changes++);
+    vm.runInNewContext(code,{Event,postalEl,document:{
+      getElementById: id => id === 'valEstimate' ? box : null,
+      querySelector: selector => {
+        if (selector === '[name="propType"]:checked') return selected ? {value:'Condo / Apartment'} : null;
+        assert.equal(selector, '[name="propType"][value="HDB"]');
+        return type;
+      },
+    }});
+    box.dispatchEvent(new CustomEvent('jte:valuation',{detail:{manual:true,propType:match?'HDB':''}}));
+    assert.equal(!!type.checked,expected);
+    assert.equal(changes,Number(expected));
+    assert.equal(postalEl.value,postcode);
+  }
+});
+
 import postalService from '../netlify/functions/postal-address.js';
 
 const request = {httpMethod:'POST', headers:{'content-type':'application/json'}, body:'{"postal":"012345"}'};

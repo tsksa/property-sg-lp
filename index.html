@@ -255,37 +255,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-consult{display:flex;flex-direction:column;gap:12px}
 .hero-consult[hidden]{display:none}
 #heroEstimate[hidden]{display:none}
-#heroEstimate :is(fieldset,.jte-input){min-width:0}
-#heroEstimate fieldset{margin:0;padding:0;border:0}
-#heroEstimate .hero-methods:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--jte-soft);border:1px solid var(--jte-line);border-radius:12px;padding:3px}
-#heroEstimate .hero-methods label{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:9px;padding:6px;font-size:.88rem;line-height:1.3;font-weight:700;color:var(--jte-muted);text-align:center;cursor:pointer}
-#heroEstimate .hero-methods input:checked+label{background:var(--jte-ink);color:var(--jte-surface)}
-#heroEstimate .hero-methods input:focus-visible+label{outline:2px solid var(--jte-accent);outline-offset:2px}
-#heroBlockFields:not([hidden]){display:grid;grid-template-columns:minmax(5.25rem,27%) minmax(0,1fr);gap:10px}
-#heroEstimate .jte-label{display:block;min-width:0}
-#heroEstimate .jte-input{width:100%;margin-top:6px;padding-inline:10px;scroll-margin-top:168px;font-weight:400;letter-spacing:normal}
-#heroEstimate .jte-input::placeholder{color:var(--jte-muted);opacity:1}
-#heroEstimate .jte-input[aria-invalid="true"]{border-color:var(--jte-error);outline-color:var(--jte-error)}
-#heroEstimate .jte-form{gap:12px}
-#heroEstimate .jte-result{container:hero-sales / inline-size}
-#heroEstimate a.jte-primary{display:flex;justify-content:center;align-items:center;text-align:center}
-#heroEstimate .jte-type{min-height:44px}
-#heroEstimate .jte-table :is(th,td){padding:8px 6px;vertical-align:top;line-height:1.4}
-#heroEstimate .jte-table th{font-size:.78rem;text-transform:none;letter-spacing:normal}
-#heroEstimate .jte-table :is(th,td):not(:last-child){white-space:normal}
-@container hero-sales (max-width:350px){
-  #heroEstimate .jte-stats>div:nth-child(3){grid-column:1/-1}
-  #heroEstimate .jte-table :is(th,td){padding:8px 4px}
-}
-#heroEstimate .jte-error :is(a,button){color:inherit;text-decoration:underline;text-underline-offset:3px}
-#heroEstimate .jte-error button{display:block;min-height:44px;margin:8px 0;padding:8px 14px;border:1px solid;border-radius:10px;text-decoration:none}
-#heroEstimate .jte-intro a{text-underline-offset:3px}
 /* Reserve the same row for the working HTML link and its two-method replacement. */
 #heroEstimate [data-jte-fallback]:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--jte-line);background:var(--jte-soft);border-radius:12px;font-weight:700;font-size:.9rem}
 @media(scripting:enabled){
   #heroEstimate [data-jte-pulse][hidden]{display:block;visibility:hidden;min-height:2.9em}
 }
-@media(max-width:19.99em){#heroBlockFields:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 .hero-card .hero-talk{align-self:flex-start;font-size:.85rem}
 .hero-form-heading{font-family:'Fraunces',Georgia,serif;font-size:1.45rem;line-height:1.2;color:#fff;margin-bottom:2px}
 .hero-form-intro{font-size:.82rem;line-height:1.5;color:rgba(255,255,255,.68);margin-bottom:6px}
@@ -1152,7 +1126,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <p class="jte-intro">Free <a class="jte-link" href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB resale data</a>. No sign-up.</p>
         <a class="jte-link" data-jte-fallback href="/neighbour-prices/#block-search">Search by block and street</a>
         <noscript><p class="jte-intro">Live searches need JavaScript. You can still <a class="jte-link" href="/neighbour-prices/#block-example">compare six 4-room sales in Ang Mo Kio</a>.</p></noscript>
-        <fieldset class="hero-methods" data-jte-methods hidden>
+        <fieldset data-jte-methods hidden>
           <legend class="jte-sr">Search HDB sales by</legend>
           <input type="radio" class="jte-sr" name="heroMethod" id="heroModeBlock" value="block" aria-controls="heroBlockFields" autocomplete="off" checked>
           <label for="heroModeBlock">Block &amp; street</label>

@@ -399,7 +399,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <summary>Prefer to check recent HDB sales first? (optional)</summary>
     <div class="val-estimate jte" data-jt-estimate data-context="valuation" id="valEstimate">
       <h2 class="jte-heading" id="valEstimateTitle">Check your block's recent sales first</h2>
-      <p class="jte-intro"><a class="jte-link" href="/neighbour-prices/#block-search">Search by block and street</a> or enter your postal code. No name or phone needed.</p>
+      <p class="jte-intro"><span data-jte-fallback><a class="jte-link" href="/neighbour-prices/#block-search">Search by block and street</a> or enter your postal code. </span>No name or phone needed.</p>
       <form class="jte-form" action="/neighbour-prices/" method="get" novalidate aria-labelledby="valEstimateTitle">
         <label class="jte-label" for="valEstimatePostal">Your postal code</label>
         <div class="jte-row">
@@ -925,6 +925,15 @@ const addrBox = document.getElementById('addrDetected');
 const HDB_TYPE_VALUE={'2 ROOM':'2-room','3 ROOM':'3-room','4 ROOM':'4-room','5 ROOM':'5-room','EXECUTIVE':'Executive'};
 document.getElementById('valEstimate')?.addEventListener('jte:valuation',e=>{
   const d=e.detail||{};
+  // The in-page link can suggest HDB on a blank form. Keep any draft intact.
+  if(d.manual){
+    if(d.propType==='HDB' && !postalEl.value && !document.querySelector('[name="propType"]:checked')){
+      const hdb=document.querySelector('[name="propType"][value="HDB"]');
+      hdb.checked=true;
+      hdb.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    return;
+  }
   postalEl.value=d.postal||'';
   postalEl.dispatchEvent(new Event('input',{bubbles:true}));
   const type=d.propType==='HDB' && document.querySelector('[name="propType"][value="HDB"]');

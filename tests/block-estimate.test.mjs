@@ -259,7 +259,7 @@ test('manual HDB sales filters accept block suffixes and exclude unit numbers an
   }
 });
 
-test('a manual result labels street-only figures and links to a clean HDB valuation form', () => {
+test('a street-only result labels its scope and does not assume the property is an HDB', () => {
   const h = renderHarness();
   const root = new RenderNode(), result = new RenderNode();
   result.className = 'jte-result';
@@ -269,10 +269,38 @@ test('a manual result labels street-only figures and links to a clean HDB valuat
   assert.match(result.textContent, /No sales matched this block/);
   assert.match(result.textContent, /along Test Road/);
   assert.match(result.textContent, /Search another block/);
+  const table = result.querySelector('.jte-table');
+  assert.match(table.querySelector('caption').textContent, /3 .*sales along Test Road/);
+  assert.match(table.textContent, /Blk 123/);
+  assert.doesNotMatch(table.textContent, /Blk 125/);
   const links = descend(result).filter(n => n.tagName === 'a').map(n => n.attributes.href);
-  assert.ok(links.includes('/valuation.html?propType=HDB#valForm'));
+  assert.ok(links.includes('/valuation.html#valForm'));
   assert.ok(links.includes('/neighbour-prices/#block-search'));
-  assert.doesNotMatch(links.join(' '), /postal=|125|TEST/);
+  assert.doesNotMatch(links.join(' '), /propType=|postal=|125|TEST/);
+});
+
+test('a block match links to HDB without the address and keeps valuation visitors on their current form', () => {
+  const h = renderHarness();
+  for (const context of ['home', 'estate-page', 'valuation']) {
+    const root = new RenderNode(), result = new RenderNode();
+    root.dataset = {context};
+    result.className = 'jte-result';
+    root.append(result);
+    h.widget(root, {addr:{block:'125',road:'TEST ROAD'}, sales:{block:[sale('2026-08',515000)], street:[]},
+      flatType:'4 ROOM', postal:'', now:NOW});
+    assert.equal(result.querySelector('.jte-primary').attributes.href,
+      context === 'valuation' ? '#valForm' : '/valuation.html?propType=HDB#valForm');
+  }
+});
+
+test('one sale shows a single caption and skips an unavailable floor area', () => {
+  const root = new RenderNode(), result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  renderHarness().widget(root, {addr:{block:'123', road:'TEST ROAD'}, flatType:'4 ROOM', postal:'', now:NOW,
+    sales:{block:[sale('2026-07',600000,'4 ROOM',{floor_area_sqm:'N/A'})], street:[]}});
+  assert.equal(result.querySelector('caption').textContent, 'Latest 4-room sale in your block');
+  assert.deepEqual(descend(result).filter(n=>n.tagName==='td').map(n=>n.textContent), ['Jul 2026','07–09','—','$600,000']);
 });
 
 test('written valuation receives the rendered result code even when the lookup input has changed', () => {
@@ -308,6 +336,9 @@ test('both actual renderers show identical per-type medians, periods and fallbac
     assert.equal(table.attributes.tabindex, '0');
     assert.equal(table.attributes.role, 'region');
     assert.equal(table.attributes['aria-describedby'], 'test-widget-p-table-hint');
+    assert.deepEqual(descend(table).filter(n => n.tagName === 'th').map(n => n.textContent), ['Sold', 'Storey', 'Size', 'Price']);
+    assert.match(table.textContent, /93 m²/);
+    if (scope === 'in your block') assert.doesNotMatch(table.textContent, /Blk 123/);
   }
   assert.match(h.nodes.get('npBasisNote').textContent, /older sales within the stated periods may be missing/);
   assert.equal(h.nodes.get('resultsSub').textContent, '8 sales in this block.');
@@ -614,6 +645,54 @@ test('block search needs no postal API and cannot reuse an earlier postal code',
   assert.equal(h.nodes.get('npManualGo').disabled,false);
   assert.equal(h.nodes.get('resultsSub').textContent,'1 sale in this block.');
   assert.equal(h.link.href, '/valuation.html?propType=HDB#valForm');
+});
+
+test('the added method labels each control and keeps manual fields out of the fallback GET', () => {
+  const js = read('assets/block-estimate.js').replace(/^import[\s\S]*?from ['"][^'"]+['"];\s*/gm, '');
+  const context = {document:{createElement: tag=>{
+    const node = new RenderNode(tag);
+    node.addEventListener = (name, listener) => { node[name] = listener; };
+    return node;
+  }, querySelectorAll:()=>[]}};
+  vm.runInNewContext(js + '\nglobalThis.enhance=addBlockMethod;', context);
+  for (const id of ['estSellPostal','valEstimatePostal']) {
+    const form = new RenderNode('form'), label = new RenderNode('label');
+    label.className = 'jte-label';
+    label.dataset = {};
+    const postal = Object.assign(new RenderNode('input'), {id,dataset:{},value:'560640'});
+    form.append(label, postal);
+    const placement = [];
+    form.before = () => placement.push('before');
+    form.after = () => placement.push('after');
+    form.prepend = n => form.children.unshift(n);
+    const error = {};
+    const alreadyTyping = id === 'estSellPostal';
+    const modes = context.enhance(form, postal, error, alreadyTyping);
+    if (alreadyTyping) {
+      assert.deepEqual(placement,['after']);
+      modes.change({target:{focus(){}}});
+      assert.deepEqual(placement,['after','before']);
+    } else {
+      assert.deepEqual(placement,['before']);
+    }
+    assert.equal(postal.value,'560640');
+    assert.equal(postal.dataset.jteFields, 'postal');
+    assert.equal(label.dataset.jteFields, 'postal');
+    assert.equal(postal.attributes['aria-describedby'], error.id);
+    const radios = descend(modes).filter(n => n.tagName === 'input');
+    const manual = form.querySelector('fieldset');
+    assert.deepEqual(radios.map(n=>n.attributes['aria-controls']), [manual.attributes.id, id]);
+    assert.ok('checked' in radios[0].attributes && !('checked' in radios[1].attributes));
+    assert.ok('disabled' in manual.attributes && 'hidden' in manual.attributes);
+    const inputs = descend(manual).filter(n=>n.tagName==='input');
+    assert.equal(inputs.length,2);
+    assert.ok(inputs.every(n=>!n.attributes.name && n.attributes['aria-describedby']===error.id));
+    for(const group of [modes,manual]){
+      const nodes = descend(group);
+      assert.deepEqual(nodes.filter(n=>n.tagName==='label').map(n=>n.attributes.for),
+        nodes.filter(n=>n.tagName==='input').map(n=>n.attributes.id));
+    }
+  }
 });
 
 test('the two-method lookup keeps its active fields and ignores a late reply from an earlier method', async () => {
