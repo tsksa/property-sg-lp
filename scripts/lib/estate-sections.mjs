@@ -127,19 +127,42 @@ export const BUYER_PRICE_CSS = `
 #medians+.lede strong{white-space:nowrap}`;
 
 const PRICE_TABLE_FOCUS = new Map([
+  ['Ang Mo Kio', '3-room'],
   ['Bukit Batok', '3-room'],
+  ['Bukit Panjang', '4-room'],
   ['Hougang', '3-room'],
   ['Queenstown', '4-room'],
   ['Jurong West', '5-room'],
+  ['Sengkang', '4-room'],
+  ['Tampines', '4-room'],
   ['Woodlands', '5-room'],
   ['Yishun', '3-room'],
 ]);
 
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
+const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Sengkang', 'Tampines']);
+export const linkToAskingPrice = t => compareSmallFlats(t) || BUYER_PRICE_TOWNS.has(t);
+
+// "Below $500k" excludes sales at exactly $500k. A zero count needs the
+// complete register, including any rows omitted from the published medians.
+function tampinesUnderBudget(inWin, window12) {
+  // A valid 1-room sale has no published flat-type section.
+  const registeredTypes = new Set(['1 ROOM', ...FLAT_TYPES]);
+  if (!window12.every(month => inWin.some(r => r.month === month))
+    || inWin.some(r => r.town !== 'TAMPINES' || !registeredTypes.has(r.flat_type) || !window12.includes(r.month)
+      || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const three = inWin.filter(r => r.flat_type === '3 ROOM');
+  const four = inWin.filter(r => r.flat_type === '4 ROOM');
+  if (Math.min(three.length, four.length) < MIN_TYPE_SALES) return '';
+  const below = rows => rows.filter(r => priceOf(r) < 500000).length;
+  const lowest = Math.min(...four.map(priceOf));
+  return `
+  <p class="lede">From ${monthLabel(window12[11])} to ${monthLabel(window12[0])}, <strong>${below(four)} of ${four.length}</strong> 4-room flats in Tampines sold below $500,000. The lowest 4-room price was ${money(lowest)}. For 3-room flats, <strong>${below(three)} of ${three.length}</strong> sold below $500,000.</p>`;
+}
 
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
-export function buyerPriceTable({ t, types, window12 }) {
+export function buyerPriceTable({ t, types, window12, inWin = [] }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
   const includeTwo = compareSmallFlats(t);
@@ -156,28 +179,40 @@ export function buyerPriceTable({ t, types, window12 }) {
     if (recent.length < MIN_TYPE_SALES) return '';
     rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${cell(median(recent.map(priceOf)), recent.length)}${cell(type.med, type.n)}</tr>`);
     if (id === focus) {
-      if (t === 'Woodlands') {
-        // Keep the annual comparison of smaller flats at $400k intact.
-        const budget = 600000;
-        const four = recentSalesFor(types.find(s => s.id === '4-room'));
-        const smaller = salesWithinBudget(four, budget);
+      if (t === 'Tampines') {
+        example = tampinesUnderBudget(inWin, window12);
+        continue;
+      }
+      if (t === 'Woodlands' || t === 'Sengkang') {
+        // Woodlands has a separate $400k annual example for smaller flats.
+        const budget = t === 'Woodlands' ? 600000 : BUYER_BUDGETS[t][id];
+        const other = t === 'Woodlands' ? '4-room' : '3-room';
+        const sales = recentSalesFor(types.find(s => s.id === other));
+        const smaller = salesWithinBudget(sales, budget);
         const larger = salesWithinBudget(recent, budget);
         if (Math.min(smaller.length, larger.length) < MIN_TYPE_SALES) continue;
         example = `
-  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${smaller.length} of ${four.length}</strong> 4-room flats and <strong>${larger.length} of ${recent.length}</strong> 5-room flats in Woodlands sold for ${money(budget)} or less.</p>`;
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${smaller.length} of ${sales.length}</strong> ${other} flats and <strong>${larger.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.</p>`;
         continue;
       }
       const budget = BUYER_BUDGETS[t][id];
       const matches = salesWithinBudget(recent, budget);
       if (matches.length < MIN_TYPE_SALES) continue;
       const years = matches.map(remainingYears);
-      const lease = (t === 'Yishun' || t === 'Hougang') && years.every(y => y !== null && y >= 0)
-        ? ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.` : '';
+      let lease = '';
+      if (years.every(y => y !== null && y >= 0)) {
+        if (t === 'Ang Mo Kio') {
+          const low = Math.min(...years), high = Math.max(...years);
+          lease = ` Those flats had ${low === high ? low : low + ' to ' + high} whole years left on the lease at sale.`;
+        } else if (['Yishun', 'Hougang', 'Bukit Panjang'].includes(t)) {
+          lease = ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.`;
+        }
+      }
       example = `
   <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}</p>`;
     }
   }
-  const check = includeTwo ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
+  const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to ${monthLabel(months[0])}</caption>
     <thead><tr><th scope="col">Flat type</th><th scope="col">3 months</th><th scope="col">12 months</th></tr></thead>
@@ -209,7 +244,7 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
       desc: `Sembawang HDB medians ${period}. 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare prices near Sembawang and Canberra MRT.`,
     };
   }
-  if ((t === 'Jurong West' || t === 'Woodlands') && three && four && five) {
+  if ((t === 'Jurong West' || t === 'Woodlands' || BUYER_PRICE_TOWNS.has(t)) && three && four && five) {
     return {
       title: `${t} 3- to 5-Room HDB Resale Prices | PropertySG`,
       desc: `${t} HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare recent sales by block.`,
@@ -264,7 +299,9 @@ export function priceCheck(t, id) {
 // Round example budgets, not asking prices or affordability limits. Count
 // from the same rolling window and flat type as the median just above.
 const BUYER_BUDGETS = {
+  'Ang Mo Kio': { '3-room': 400000 },
   'Bukit Batok': { '2-room': 350000, '3-room': 400000 },
+  'Bukit Panjang': { '4-room': 550000 },
   Hougang: { '3-room': 450000 },
   'Jurong East': { '3-room': 400000 },
   'Jurong West': { '3-room': 400000, '5-room': 600000 },
