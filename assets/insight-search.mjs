@@ -3,6 +3,7 @@ function words(value) {
   return value.toLowerCase()
     .replace(/\bamk\b/g, 'ang mo kio')
     .replace(/\bdown payments?\b/g, 'downpayment')
+    .replace(/\block[ -]?ins?\b/g, 'lockin')
     .replace(/\b(?:district|d)\s*0?(\d{1,2})\b/g, (_, n) => 'd' + n.padStart(2, '0'))
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 }
@@ -18,9 +19,11 @@ function topic(word) {
   return word.slice(0, -1);
 }
 
-const filler = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'how', 'do', 'does', 'i', 'my', 'can', 'is', 'get', 'what', 'singapore']);
+const filler = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'how', 'do', 'does', 'i', 'my', 'can', 'is', 'get', 'what', 'who', 'singapore']);
 export function findGuides(entries, value) {
-  const terms = [...new Set(words(value).filter(word => !filler.has(word)).map(topic))];
+  // Keep "does" out before normalization and "gets" out after it.
+  const useful = word => !filler.has(word);
+  const terms = [...new Set(words(value).filter(useful).map(topic).filter(useful))];
   if (!terms.length) return [];
   const matches = [];
   for (const entry of entries) {

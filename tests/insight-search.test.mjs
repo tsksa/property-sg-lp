@@ -108,6 +108,19 @@ test('plural subjects work across guide and tool vocabulary without a topic list
   ]) assert.deepEqual(findGuides(entries, query), [entries[index]], query);
 });
 
+test('question words drop out before and after normalizing a search', () => {
+  const entries = [
+    { title: 'HDB resale grants', kind: 'Guide', detail: 'A family home' },
+    { title: 'Home loans', kind: 'Guide', detail: 'Bank lock-ins' },
+  ];
+  for (const q of ['Who gets HDB grants?', 'Does my family get a grant?', 'what grants can I get']) {
+    assert.deepEqual(findGuides(entries, q), [entries[0]], q);
+  }
+  assert.deepEqual(findGuides(entries, 'who gets'), []);
+  assert.deepEqual(findGuides(entries, 'bank lock-in'), [entries[1]]);
+  assert.deepEqual(findGuides(entries, 'lock-ins'), [entries[1]]);
+});
+
 test('district numbers are unambiguous and location matches distinguish HDB and condo prices', () => {
   const entries = [
     { title: 'D19 Hougang, Punggol', kind: 'Condo resale prices', detail: 'district' },
