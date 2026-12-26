@@ -29,6 +29,25 @@ test('the homepage loads the below-the-fold motion styles without blocking the f
   assert.ok(html.indexOf('data-home-motion') > html.indexOf('id="main"'), 'motion section stays below the hero');
 });
 
+test('the four service links keep their rows while the mobile lookup and fonts load', () => {
+  const home = read('index.html');
+  const css = home.split('</head>')[0];
+  const paths = home.match(/<nav class="hero-paths"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const urls = [...paths.matchAll(/href="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+  assert.deepEqual(urls, ['/sell/', '/new-launches/', '/rent-out/', 'https://wa.me/6581881488']);
+  assert.match(css, /@media\(max-width:960px\)\{[^}]*\.hero\{align-items:flex-start\}/);
+  assert.match(css, /@media\(max-width:960px\)\{\s*\.hero-paths\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.hero-paths a\{[^}]*min-height:44px/);
+});
+
+test('homepage contact links fit enlarged text and the newsletter fallback can wrap', () => {
+  const css = read('index.html').split('</head>')[0];
+  assert.match(css, /\.jt-sh \.jt-sh-logo\{flex-shrink:1;flex-wrap:wrap;row-gap:0\}/);
+  assert.doesNotMatch(css, /\.advisor-cta\{[^}]*white-space:nowrap/);
+  assert.match(css, /body\.dark-mode \.advisor-cta\{background:var\(--emerald\);color:#04231a\}/);
+  assert.match(css, /@media\(scripting:none\)\{\s*\.footer-newsletter-form\{flex-shrink:1;flex-wrap:wrap\}/);
+});
+
 test('switching to the consultation form hides the sold-price widget despite its flex layout', () => {
   const html = read('index.html');
   assert.match(html, /#heroEstimate\[hidden\]\{display:none\}/);

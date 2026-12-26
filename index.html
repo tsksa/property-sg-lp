@@ -575,6 +575,9 @@ footer{padding:48px 24px 28px}
 .footer-newsletter-text strong{display:block;color:var(--navy);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.08rem;letter-spacing:-0.3px;margin-bottom:4px}
 .footer-newsletter-text span{color:#666;font-size:0.84rem;line-height:1.55;display:block}
 .footer-newsletter-form{display:flex;gap:8px;flex-shrink:0}
+@media(scripting:none){
+  .footer-newsletter-form{flex-shrink:1;flex-wrap:wrap}
+}
 .footer-newsletter-form input[type=email]{padding:12px 14px;border:1px solid rgba(11,30,63,0.14);border-radius:8px;font-family:inherit;font-size:0.88rem;min-width:260px;background:#fff;color:var(--navy);outline:none;transition:border-color .2s,box-shadow .2s}
 .footer-newsletter-form input[type=email]:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,30,63,0.08)}
 .footer-newsletter-form button{padding:12px 20px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:background .2s,transform .2s}
@@ -751,6 +754,8 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
 
 /* ── Mobile ── */
 @media(max-width:960px){
+  /* Keep the first links still as the lookup, market figures and consent load. */
+  .hero{align-items:flex-start}
   .hero-inner{grid-template-columns:minmax(0,1fr);max-width:680px;gap:34px;text-align:center}
   .hero-copy{max-width:none}
   .hero .hero-desc{margin:0 auto 28px}
@@ -878,13 +883,13 @@ body.dark-mode .testimonials::before{background:linear-gradient(180deg,rgba(3,10
 
 /* Advisor section — Calendly CTA button */
 .advisor-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px;padding-top:26px;border-top:1px solid #eee}
-.advisor-cta{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:14px 24px;border-radius:100px;font-size:0.92rem;font-weight:600;transition:all .25s;box-shadow:0 8px 24px -8px rgba(11,30,63,0.4);white-space:nowrap}
-.advisor-cta:hover{background:var(--emerald);transform:translateY(-2px);box-shadow:0 12px 32px -8px rgba(16,185,129,0.45);color:#fff}
+.advisor-cta{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:14px 24px;border-radius:100px;font-size:0.92rem;font-weight:600;transition:all .25s;box-shadow:0 8px 24px -8px rgba(11,30,63,0.4);text-wrap:balance}
+.advisor-cta:hover{background:var(--emerald);transform:translateY(-2px);box-shadow:0 12px 32px -8px rgba(16,185,129,0.45);color:#04231a}
 .advisor-cta svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
 .advisor-cta-note{font-size:0.78rem;color:#888}
 .advisor-cta-note strong{color:var(--navy);font-weight:600}
 body.dark-mode .advisor-cta-row{border-top-color:rgba(255,255,255,0.08)}
-body.dark-mode .advisor-cta{background:var(--emerald)}
+body.dark-mode .advisor-cta{background:var(--emerald);color:#04231a}
 body.dark-mode .advisor-cta:hover{background:#0ea371}
 body.dark-mode .advisor-cta-note{color:rgba(232,236,243,0.6)}
 body.dark-mode .advisor-cta-note strong{color:#fff}
@@ -981,6 +986,15 @@ body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0
   .hero-paths a{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid rgba(255,255,255,.65);border-radius:8px;color:#fff;background:#0b1e3f;font-size:.86rem;font-weight:600;text-decoration:none}
   .hero-paths a:hover{text-decoration:underline}
   .hero-paths a.hero-paths-wa{background:#047857;border-color:#047857}
+  /* Fix the row count before the web fonts arrive on the single-column layout. */
+  @media(max-width:960px){
+    .hero-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px;margin-inline:auto}
+    .hero-paths a{justify-content:center;padding-inline:6px}
+  }
+  /* Let the brand sit below Joe's name when large text needs both lines. */
+  @media(max-width:768px) and (scripting:enabled){
+    .jt-sh .jt-sh-logo{flex-shrink:1;flex-wrap:wrap;row-gap:0}
+  }
   .jte .hero-walkthrough-link{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;line-height:1.5;text-underline-offset:3px}
 </style>
 <!-- reCAPTCHA v3 helper — token capture for submit-lead -->
