@@ -7,24 +7,20 @@ function words(value) {
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-// Normalize directory topics only. A trailing "s" can be part of the
-// word (news) or a place name (Tampines, Woodlands).
-const regular = `agent agreement amount application balance bank block budget buyer calculator cap caveat ceiling
-  change commission comparison condition condo condominium cost date day deadline debt developer district document
-  downpayment ec example expense fee figure flat grant guide home instalment installment landlord lawyer lease lender
-  letter limit listing loan median month owner payment period plan price project rate refund rent rental report
-  request requirement room rule sale seller service step street submission tenant tool town unit update upgrader
-  valuation week year yield`;
-const singular = new Map([
-  ...regular.split(/\s+/).map(word => [word + 's', word]),
-  ['duties', 'duty'], ['families', 'family'], ['launches', 'launch'],
-  ['policies', 'policy'], ['properties', 'property'], ['taxes', 'tax'],
-]);
-const topic = word => singular.get(word) ?? word;
+// Normalize both sides before scoring, without a fixed list of guide
+// topics. Keep local names and words whose last letter belongs to the stem.
+const keepS = new Set(['news', 'means', 'proceeds', 'tampines', 'raffles', 'woodlands', 'eunos', 'tuas']);
+function topic(word) {
+  if (word === 'ecs') return 'ec';
+  if (!/^[a-z]{3,}s$/.test(word) || keepS.has(word) || /(?:ss|is|us)$/.test(word)) return word;
+  if (/[^aeiou]ies$/.test(word)) return word.slice(0, -3) + 'y';
+  if (/(?:ss|[xz]|[cs]h)es$/.test(word)) return word.slice(0, -2);
+  return word.slice(0, -1);
+}
 
 const filler = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'how', 'do', 'does', 'i', 'my', 'can', 'is', 'get', 'what', 'singapore']);
 export function findGuides(entries, value) {
-  const terms = [...new Set(words(value).map(topic))].filter(word => !filler.has(word));
+  const terms = [...new Set(words(value).filter(word => !filler.has(word)).map(topic))];
   if (!terms.length) return [];
   const matches = [];
   for (const entry of entries) {

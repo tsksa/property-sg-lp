@@ -94,6 +94,20 @@ test('prefix matching allows partial plurals while keeping place names and other
   assert.deepEqual(findGuides(entries, 'buyers duty'), [entries[1]]);
 });
 
+test('plural subjects work across guide and tool vocabulary without a topic list', () => {
+  const entries = [
+    { title: 'BTO calendar', kind: 'Guide', detail: 'Upgrade timeline and option fee' },
+    { title: 'HDB renovation loan', kind: 'Tool', detail: 'Resale flat and lease' },
+    { title: 'Buyer stamp duty', kind: 'Guide', detail: 'Property tax and address' },
+    { title: 'New launches', kind: 'Guide', detail: 'House keys for families' },
+  ];
+  for (const [query, index] of [
+    ['BTOs upgrades', 0], ['timelines options', 0], ['renovations resales', 1], ['leases', 1],
+    ['properties taxes', 2], ['addresses', 2], ['houses key', 3], ['family launch', 3],
+    ['How does my family get house keys', 3],
+  ]) assert.deepEqual(findGuides(entries, query), [entries[index]], query);
+});
+
 test('district numbers are unambiguous and location matches distinguish HDB and condo prices', () => {
   const entries = [
     { title: 'D19 Hougang, Punggol', kind: 'Condo resale prices', detail: 'district' },
