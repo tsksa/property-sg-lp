@@ -289,6 +289,43 @@ test('the Calendly calendar loads only after the visitor asks for it', () => {
   assert.doesNotMatch(homepage, /<script[^>]+src="https:\/\/assets\.calendly\.com/, 'Calendly script must not be in the page source');
 });
 
+test('the homepage keeps personal details out of navigation and offers direct contact before scripts run', () => {
+  const html = read('index.html');
+  assert.match(html, /<a href="#cta-final" [^>]*id="heroTalkLink">/);
+  assert.match(html, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/);
+  for (const id of ['heroForm','valPopupForm','exitForm','finalForm','footerNewsletter']) {
+    const form = html.match(new RegExp(`<form[^>]*id="${id}"[\\s\\S]*?</form>`))[0];
+    assert.match(form, /^<form[^>]*method="post"/, id);
+    if (!['finalForm','footerNewsletter'].includes(id)) continue;
+    const [fields,direct] = form.split('</fieldset>');
+    assert.match(fields, /<fieldset disabled hidden>/);
+    assert.match(fields, /<button type="submit">/);
+    assert.match(direct, /class="home-direct"/);
+    assert.doesNotMatch(direct, /<noscript|<button|<input|<select/);
+    if (id === 'finalForm') {
+      assert.match(direct, /href="tel:\+6581881488"/);
+      assert.match(direct, /href="https:\/\/wa.me\/6581881488\?text=/);
+    } else {
+      assert.match(direct, /href="mailto:joe@joetay.com\?subject=/);
+      assert.match(direct, /href="\/insights\/"/);
+    }
+    const onSubmit = html.indexOf(`document.getElementById('${id}').addEventListener('submit'`);
+    assert.ok(onSubmit > 0 && html.indexOf('fields.disabled=false;') > onSubmit);
+  }
+  assert.match(html, /fields\.hidden=false;\s*form\.querySelector\('\.home-direct'\)\.hidden=true;/);
+  assert.doesNotMatch(html, /^\.reveal\{opacity:0/m);
+  assert.match(html, /\.jt-motion-stage img\{max-width:100%\}/);
+});
+
+test('homepage fields have persistent visible labels and a native validation fallback', () => {
+  const html = read('index.html');
+  for (const id of ['hero-name','hero-phone','hero-proptype','final-name','final-phone','final-proptype','footer-email','exit-name','exit-email']) {
+    assert.ok(html.includes(`<label for="${id}" class="home-label">`), id);
+  }
+  assert.match(html, /return form\.reportValidity\(\)/);
+  assert.equal((html.match(/if\(!validHomeFields\(f,\[/g)||[]).length,2);
+});
+
 test('the final consultation form asks for the same three fields as the hero form', () => {
   const homepage = read('index.html');
   const fields = (id) => {
@@ -303,7 +340,7 @@ test('the final consultation form asks for the same three fields as the hero for
   const phone = homepage.match(/<input id="final-phone"[^>]*>/)[0];
   const pattern = new RegExp(`^(?:${phone.match(/pattern="([^"]+)"/)[1]})$`, 'v');
   for (const ok of ['91234567', '+65 9123 4567', '9123-4567', '+60 12 345 6789', '+44 7700 900123']) assert.ok(pattern.test(ok), `${ok} should pass`);
-  for (const bad of ['1234567', '51234567', '+65 1234 5678', 'abc']) assert.ok(!pattern.test(bad), `${bad} should fail`);
+  for (const bad of ['1234567', '51234567', '+65 1234 5678', 'abc', '+1       2', '+1234567890123456']) assert.ok(!pattern.test(bad), `${bad} should fail`);
 });
 
 test('the footer newsletter button and site links stay readable and tappable', () => {

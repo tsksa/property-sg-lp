@@ -161,6 +161,30 @@ const cases = [
   { name: 'catalog eyebrow on white', file: 'new-launches/new-launches.css', foreground: ['.nl-controls-eyebrow', 'color'], background: '#ffffff' },
   { name: 'catalog archive link', file: 'new-launches/new-launches.css', foreground: ['.nl-archive-link', 'color'], background: '#faf6ec' },
   {
+    name: 'homepage hero consultation confirmation',
+    file: 'index.html',
+    foreground: ['.hero-form .form-success h3', 'color'],
+    background: '#f0f0f0',
+  },
+  {
+    name: 'homepage hero consultation next step',
+    file: 'index.html',
+    foreground: ['.hero-form .form-success p', 'color'],
+    background: '#f0f0f0',
+  },
+  {
+    name: 'dark newsletter recovery link on the light error notice',
+    file: 'index.html',
+    foreground: ['body.dark-mode footer .form-error-banner a', 'color'],
+    background: ['.form-error-banner', 'background'],
+  },
+  {
+    name: 'dark homepage consultation submit',
+    file: 'index.html',
+    foreground: ['body.dark-mode .consult-form button', 'color'],
+    background: ['body.dark-mode .consult-form button', 'background'],
+  },
+  {
     name: 'light hero reassurance text',
     file: 'assets/site-theme.css',
     foreground: ['html:not(.jt-theme-dark) .hero-form .hero-response', 'color'],

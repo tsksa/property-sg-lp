@@ -260,7 +260,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(scripting:enabled){
   #heroEstimate [data-jte-pulse][hidden]{display:block;visibility:hidden;min-height:2.9em}
 }
-.hero-card .hero-talk{align-self:flex-start;font-size:.85rem}
+.hero-card .hero-talk{align-self:flex-start;font-size:.85rem;line-height:1.5;text-underline-offset:3px}
+.home-label{font-size:.87rem;font-weight:600;text-align:left;line-height:1.4}
+.hero-form .home-label{color:#fff}
+html:not(.jt-theme-dark) .hero-form .home-label{color:#0b1e3f}
+html:not(.jt-theme-dark) .hero-consult .hero-field :is(input,select){border-color:#798594}
+html:not(.jt-theme-dark) .hero-consult .hero-field :is(input,select)[aria-invalid="true"]{border-color:#b91c1c}
+html:not(.jt-theme-dark) .hero-consult input::placeholder{color:#536174}
+html.jt-theme-dark .hero-consult .hero-field :is(input,select):not([aria-invalid="true"]){border-color:#94a3b8}
+html.jt-theme-dark .hero-consult input::placeholder{color:#cbd5e1}
 .hero-form-heading{font-family:'Fraunces',Georgia,serif;font-size:1.45rem;line-height:1.2;color:#fff;margin-bottom:2px}
 .hero-form-intro{font-size:.82rem;line-height:1.5;color:rgba(255,255,255,.68);margin-bottom:6px}
 .hero-form-row{display:flex;gap:12px}
@@ -468,18 +476,28 @@ body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
 
 .consult-form{display:flex;flex-direction:column;gap:14px;text-align:left}
 .consult-form .honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.consult-field{display:flex;flex-direction:column}
-.consult-form input,.consult-form select{width:100%;padding:18px 20px;border:1.5px solid #d7dae0;border-radius:8px;font-size:1rem;font-family:inherit;color:var(--navy);background:#fff;transition:border-color .2s,box-shadow .2s}
-.consult-form input::placeholder{color:#9aa0a6}
-.consult-form select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23333' stroke-width='1.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 20px center;padding-right:48px;cursor:pointer;color:#9aa0a6}
+.consult-form fieldset,.footer-newsletter-form fieldset{min-width:0;border:0}
+.consult-form fieldset:not([hidden]){display:flex;flex-direction:column;gap:14px}
+.consult-field{display:flex;flex-direction:column;gap:5px}
+.consult-required{font-size:.91rem;line-height:1.5}
+.home-direct:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center}
+.home-direct a{display:inline-flex;align-items:center;min-height:46px;font-size:.95rem;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.home-direct a:first-child{padding:10px 18px;border-radius:8px;background:#047857;color:white;text-decoration:none}
+.home-direct a:first-child:hover{background:#065f46}
+body.dark-mode .home-direct a{color:#fff}
+.consult-form .newsletter-optin{color:#545f70;font-size:.86rem}
+body.dark-mode .consult-form .newsletter-optin{color:#cbd5e1}
+.consult-form input,.consult-form select{width:100%;padding:18px 20px;border:1.5px solid #798594;border-radius:8px;font-size:1rem;font-family:inherit;color:var(--navy);background:#fff;transition:border-color .2s,box-shadow .2s}
+.consult-form input::placeholder,.footer-newsletter-form input::placeholder{color:#536174}
+.consult-form select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23333' stroke-width='1.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 20px center;padding-right:48px;cursor:pointer;color:#536174}
 .consult-form select:valid{color:var(--navy)}
 .consult-form select option{color:var(--navy)}
 .consult-form input:focus,.consult-form select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,30,63,0.10)}
 
 
 .consult-form button{width:100%;background:var(--navy);color:#fff;padding:20px;border:none;border-radius:8px;font-size:1.02rem;font-weight:600;cursor:pointer;transition:all .25s;margin-top:10px;font-family:inherit;letter-spacing:0.1px}
-.consult-form button:hover{background:var(--emerald);transform:translateY(-1px);box-shadow:0 10px 28px rgba(16,185,129,0.32)}
-.consult-note{font-size:0.78rem;color:#767676;margin-top:6px;text-align:center;line-height:1.5}
+.consult-form button:hover{background:#047857;transform:translateY(-1px);box-shadow:0 10px 28px rgba(16,185,129,0.32)}
+.consult-note{font-size:0.82rem;color:#555;margin-top:6px;text-align:center;line-height:1.5}
 .consult-note a{color:#666;text-decoration:underline}
 
 @media(max-width:560px){
@@ -521,14 +539,14 @@ body.dark-mode .faq-more a,body.dark-mode .faq-answer a{color:#6ee7c1}
 body.dark-mode .final-cta{background:var(--navy);border-color:rgba(255,255,255,0.05)}
 body.dark-mode .final-cta-centered h2{color:#fff}
 body.dark-mode .final-cta-sub{color:rgba(232,236,243,0.72)}
-body.dark-mode .consult-form input,body.dark-mode .consult-form select{background-color:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.14);color:#fff}
-body.dark-mode .consult-form input::placeholder{color:rgba(232,236,243,0.45)}
-body.dark-mode .consult-form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 20px center;color:rgba(232,236,243,0.5)}
+body.dark-mode .consult-form input,body.dark-mode .consult-form select{background-color:rgba(255,255,255,0.04);border-color:#94a3b8;color:#fff}
+body.dark-mode .consult-form input::placeholder{color:#cbd5e1}
+body.dark-mode .consult-form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 20px center;color:#cbd5e1}
 body.dark-mode .consult-form select:valid{color:#fff}
 body.dark-mode .consult-form input:focus,body.dark-mode .consult-form select:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.14)}
-body.dark-mode .consult-form button{background:var(--emerald)}
+body.dark-mode .consult-form button{background:var(--emerald);color:#04231a}
 body.dark-mode .consult-form button:hover{background:#0ea371}
-body.dark-mode .consult-note{color:rgba(232,236,243,0.55)}
+body.dark-mode .consult-note{color:#cbd5e1}
 body.dark-mode .consult-note a{color:rgba(232,236,243,0.75)}
 body.dark-mode footer{background:var(--navy);border-color:rgba(255,255,255,0.05);color:rgba(232,236,243,0.7)}
 body.dark-mode footer a{color:rgba(232,236,243,0.75)}
@@ -580,23 +598,27 @@ footer{padding:48px 24px 28px}
 .footer-newsletter-text{max-width:420px}
 .footer-newsletter-text strong{display:block;color:var(--navy);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.08rem;letter-spacing:-0.3px;margin-bottom:4px}
 .footer-newsletter-text span{color:#666;font-size:0.84rem;line-height:1.55;display:block}
-.footer-newsletter-form{display:flex;gap:8px;flex-shrink:0}
+.footer-newsletter-form{display:flex;gap:8px;flex-shrink:0;max-width:100%}
+.footer-newsletter-form fieldset:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}
+.footer-newsletter-form fieldset>:not(input,button){grid-column:1/-1}
+.footer-newsletter-form fieldset button{grid-area:2/2}
+.footer-newsletter-form .home-label{color:var(--navy)}
+body.dark-mode .footer-newsletter-form .home-label{color:#fff}
 @media(scripting:none){
   .footer-newsletter-form{flex-shrink:1;flex-wrap:wrap}
-  #heroTalkLink{display:none}
 }
-.footer-newsletter-form input[type=email]{padding:12px 14px;border:1px solid rgba(11,30,63,0.14);border-radius:8px;font-family:inherit;font-size:0.88rem;min-width:260px;background:#fff;color:var(--navy);outline:none;transition:border-color .2s,box-shadow .2s}
+.footer-newsletter-form input[type=email]{padding:12px 14px;border:1px solid #798594;border-radius:8px;font-family:inherit;font-size:0.88rem;min-width:260px;background:#fff;color:var(--navy);outline:none;transition:border-color .2s,box-shadow .2s}
 .footer-newsletter-form input[type=email]:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,30,63,0.08)}
 .footer-newsletter-form button{padding:12px 20px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:background .2s,transform .2s}
-.footer-newsletter-form button:hover{background:var(--emerald);transform:translateY(-1px)}
+.footer-newsletter-form button:hover{background:#047857;transform:translateY(-1px)}
 .footer-newsletter-status{font-size:0.78rem;color:var(--emerald);margin-top:4px;min-height:1em;display:block}
 .footer-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:0.78rem;color:#666}
 body.dark-mode .footer-newsletter{border-bottom-color:rgba(255,255,255,0.1)}
 body.dark-mode .footer-newsletter-text strong{color:#fff}
 body.dark-mode .footer-newsletter-text span{color:rgba(255,255,255,0.65)}
 body.dark-mode .footer-bottom{color:rgba(232,236,243,0.75)}
-body.dark-mode .footer-newsletter-form input[type=email]{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.14);color:#fff}
-body.dark-mode .footer-newsletter-form input[type=email]::placeholder{color:rgba(255,255,255,0.4)}
+body.dark-mode .footer-newsletter-form input[type=email]{background:rgba(255,255,255,0.04);border-color:#94a3b8;color:#fff}
+body.dark-mode .footer-newsletter-form input[type=email]::placeholder{color:#cbd5e1}
 body.dark-mode .footer-newsletter-form input[type=email]:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.14)}
 /* Dark label on the bright emerald, as on the header CTA: white on #10b981
    measured 2.54:1 here (13 Nov 2026), failing WCAG AA. #04231a gives 6.5:1. */
@@ -606,6 +628,7 @@ body.dark-mode .footer-newsletter-form button:hover{background:#0ea371;color:#04
   footer{padding:36px 20px 24px}
   .footer-newsletter{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:22px}
   .footer-newsletter-form{width:100%;flex-direction:column}
+  .footer-newsletter-form fieldset:not([hidden]){display:flex;flex-direction:column}
   .footer-newsletter-form input[type=email]{min-width:0;width:100%}
   .footer-newsletter-form button{width:100%;padding:14px}
   .footer-bottom{flex-direction:column;gap:6px;font-size:0.74rem}
@@ -624,41 +647,51 @@ body.dark-mode .mobile-bar{background:var(--navy);border-top-color:rgba(255,255,
 
 /* ── Inline form success state (shared across hero / final CTA / exit popup) ── */
 .form-success{text-align:center;padding:28px 16px;animation:formPop .35s cubic-bezier(.34,1.56,.64,1)}
-.form-error-banner{background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.28);color:#991b1b;padding:10px 14px;border-radius:8px;margin-top:12px;font-size:0.86rem;line-height:1.5}
+.form-error-banner{background:#fff1f2;scroll-margin-bottom:90px;border:1px solid rgba(220,38,38,0.28);color:#991b1b;padding:10px 14px;border-radius:8px;margin-top:12px;font-size:0.86rem;line-height:1.5}
 .form-error-banner a{color:#991b1b;text-decoration:underline;font-weight:600}
-.form-success-icon{width:56px;height:56px;background:var(--emerald);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px;box-shadow:0 8px 24px rgba(16,185,129,0.32)}
+.form-success-icon{width:56px;height:56px;background:#047857;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px;box-shadow:0 8px 24px rgba(16,185,129,0.32)}
 .form-success h3{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;letter-spacing:-0.3px;color:var(--navy);margin-bottom:8px;line-height:1.25}
 .form-success p{font-size:0.92rem;color:#555;line-height:1.6;max-width:320px;margin:0 auto}
 @keyframes formPop{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
-/* Dark/glass hero form — flip text colours */
-.hero-form .form-success h3{color:#fff}
-.hero-form .form-success p{color:rgba(255,255,255,0.75)}
+.hero-form .form-success h3{color:#0b1e3f}
+.hero-form .form-success p{color:#46546a}
 body.dark-mode .form-success h3{color:#fff}
 body.dark-mode .form-success p{color:rgba(232,236,243,0.72)}
 .footer-newsletter-form .form-success{padding:4px 0;text-align:left;animation:none}
 .footer-newsletter-form .form-success-icon{width:32px;height:32px;font-size:1.05rem;margin:0 0 6px;box-shadow:none}
 .footer-newsletter-form .form-success h3{font-size:0.98rem;margin-bottom:2px}
 .footer-newsletter-form .form-success p{font-size:0.82rem;max-width:none;margin:0}
+:is(.footer-newsletter-form,.consult-form) fieldset :is(input,select)[aria-invalid=true]{border-color:#b91c1c}
+body.dark-mode :is(.footer-newsletter-form,.consult-form) fieldset :is(input,select)[aria-invalid=true]{border-color:#fca5a5}
+form:is(.footer-newsletter-form,.consult-form,.hero-consult) :focus-visible{outline:2px solid #0b1e3f;outline-offset:2px}
+body.dark-mode form:is(.footer-newsletter-form,.consult-form,.hero-consult) :focus-visible{outline-color:#6ee7c1}
+body.dark-mode form [data-jt-field-error]{color:#fecaca!important}
+body.dark-mode form [data-jt-form-wait]{color:#e8ecf3!important}
+body.dark-mode form [data-jt-validation-summary]{background:#fff1f2!important}
+body.dark-mode footer .form-error-banner a{color:#991b1b}
+@media(max-width:768px){
+  form:is(.hero-consult,.consult-form,.footer-newsletter-form,.exit-popup-form) :is(input:not([type=checkbox]),select){font-size:16px;scroll-margin-block:84px}
+}
 
 /* ── Exit Intent Popup ── */
 .exit-popup{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s}
 .exit-popup.show{display:flex;opacity:1}
-.exit-popup-inner{background:#fff;border-radius:20px;padding:48px 40px;max-width:440px;text-align:center;position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.15)}
+.exit-popup-inner{background:#fff;border-radius:20px;padding:48px 40px;max-width:440px;max-height:95vh;overflow:auto;text-align:center;position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.15)}
 body.dark-mode .exit-popup-inner{background:#13294d;color:#e8ecf3;box-shadow:0 24px 80px rgba(0,0,0,0.5)}
 .exit-popup-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:none;background:#f5f5f5;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;color:#767676}
 body.dark-mode .exit-popup-close{background:rgba(255,255,255,0.08);color:rgba(232,236,243,0.7)}
 .exit-popup h3{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:700;letter-spacing:-0.5px;margin-bottom:12px}
-.exit-popup p{font-size:0.9rem;color:#888;margin-bottom:24px;line-height:1.6}
+.exit-popup p{font-size:0.9rem;color:#536174;margin-bottom:24px;line-height:1.6}
 body.dark-mode .exit-popup p{color:rgba(232,236,243,0.7)}
 body.dark-mode .exit-popup p a{color:var(--emerald)}
 .exit-popup-form{display:flex;flex-direction:column;gap:10px}
-.exit-popup-form input{width:100%;padding:12px 16px;border-radius:10px;border:1px solid #ddd;font-family:inherit;font-size:0.9rem;outline:none;transition:border .2s}
+.exit-popup-form input{width:100%;padding:12px 16px;border-radius:10px;border:1px solid #798594;font-family:inherit;font-size:0.9rem;outline:none;transition:border .2s}
 .exit-popup-form input:focus{border-color:#111}
-body.dark-mode .exit-popup-form input{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);color:#fff}
+body.dark-mode .exit-popup-form input{background:rgba(255,255,255,0.06);border-color:#94a3b8;color:#fff}
 body.dark-mode .exit-popup-form input::placeholder{color:rgba(232,236,243,0.4)}
 body.dark-mode .exit-popup-form input:focus{border-color:var(--emerald)}
-.exit-popup-form button{width:100%;padding:14px;border-radius:10px;background:var(--emerald);color:#fff;font-weight:700;font-size:0.95rem;border:none;cursor:pointer;transition:all .25s}
-.exit-popup-form button:hover{background:var(--emerald-dark)}
+.exit-popup-form button{width:100%;padding:14px;border-radius:10px;background:#047857;color:#fff;font-weight:700;font-size:0.95rem;border:none;cursor:pointer;transition:all .25s}
+.exit-popup-form button:hover{background:#065f46}
 
 /* ── Valuation Popup (from hero form "Get valuation" intent) ── */
 .val-popup{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s;padding:20px;overflow-y:auto}
@@ -753,8 +786,11 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
 }
 
 /* ── Scroll Animations ── */
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:translateY(0)}
+/* Only hide off-screen content once its observer is running. */
+.watch-reveals .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.watch-reveals .reveal.visible,.watch-reveals .reveal:focus-within{opacity:1;transform:translateY(0)}
+/* Constrain the poster even when the deferred motion stylesheet is blocked. */
+.jt-motion-stage img{max-width:100%}
 .reveal-delay-1{transition-delay:.1s}
 .reveal-delay-2{transition-delay:.2s}
 .reveal-delay-3{transition-delay:.3s}
@@ -1155,29 +1191,29 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <a class="jte-link hero-walkthrough-link" href="#next-move">See how to compare sold prices</a>
         <p class="jte-pulse" data-jte-pulse hidden></p>
         <section class="jte-result" hidden aria-label="Sold prices for your block"></section>
-        <button type="button" class="jte-link hero-talk" id="heroTalkLink">Rather talk to Joe first? Leave your number</button>
+        <a href="#cta-final" class="jte-link hero-talk" id="heroTalkLink">Rather talk to Joe first? Leave your number</a>
       </div>
-      <form class="hero-consult" id="heroForm" aria-labelledby="heroFormTitle" novalidate hidden>
+      <form class="hero-consult" id="heroForm" method="post" aria-labelledby="heroFormTitle" novalidate hidden>
         <h2 id="heroFormTitle" class="hero-form-heading">Plan your next property move</h2>
         <p class="hero-form-intro">Tell me where you are now. I’ll reply personally with a practical next step.</p>
         <template id="heroContactFields">
         <div class="hero-form-row">
           <div class="hero-field">
-            <label for="hero-name" class="sr-only">Your name</label>
-            <input id="hero-name" type="text" name="name" placeholder="Your name" autocomplete="name" required autocapitalize="words" aria-describedby="hero-name-error">
+            <label for="hero-name" class="home-label">Your name</label>
+            <input id="hero-name" type="text" name="name" autocomplete="name" required autocapitalize="words" aria-describedby="hero-name-error">
             <p class="hero-field-error" id="hero-name-error" hidden>Please enter your name.</p>
           </div>
           <div class="hero-field">
-            <label for="hero-phone" class="sr-only">Phone number</label>
+            <label for="hero-phone" class="home-label">Phone number</label>
             <input id="hero-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" autocapitalize="off" aria-describedby="hero-phone-error">
             <p class="hero-field-error" id="hero-phone-error" hidden>Enter an 8-digit Singapore phone number starting with 6, 8, or 9.</p>
           </div>
         </div>
         <div class="hero-form-row">
           <div class="hero-field">
-            <label for="hero-proptype" class="sr-only">Property type</label>
+            <label for="hero-proptype" class="home-label">Property type</label>
             <select id="hero-proptype" name="propType" required aria-describedby="hero-proptype-error">
-              <option value="" disabled selected>Property type</option>
+              <option value="" disabled selected>Choose a property type</option>
               <option>HDB</option>
               <option>Condo</option>
               <option>Landed</option>
@@ -1696,39 +1732,38 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
 <section class="section final-cta" id="cta-final" aria-labelledby="cta-final-title">
   <div class="final-cta-centered">
     <h2 id="cta-final-title" class="reveal">Get a Free Consultation</h2>
-    <p class="final-cta-sub reveal">Have questions? Leave your details below and get a call back.</p>
-    <form id="finalForm" class="consult-form reveal reveal-delay-1" aria-labelledby="finalFormTitle">
+    <p class="final-cta-sub reveal">Ask Joe Tay about selling, buying or renting a home in Singapore.</p>
+    <form id="finalForm" method="post" data-inline-errors novalidate class="consult-form reveal reveal-delay-1" aria-labelledby="finalFormTitle">
       <h3 id="finalFormTitle" class="sr-only">Get a free consultation</h3>
-      <input type="text" name="company_website" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true">
-      <div class="consult-field">
-        <label for="final-name" class="sr-only">Your name</label>
-        <input id="final-name" type="text" name="name" placeholder="Your name*" autocomplete="name" required autocapitalize="words">
-      </div>
-      <div class="consult-field">
-        <label for="final-phone" class="sr-only">Phone number</label>
-        <input id="final-phone" type="tel" name="phone" placeholder="Phone, e.g. 9123 4567*" autocomplete="tel" required pattern="(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}|\+(?!65)[\d\s\-]{8,18}" title="Singapore mobile (8 digits, starts with 6, 8 or 9), or an overseas number with its +country code" autocapitalize="off">
-      </div>
-      <div class="consult-field">
-        <label for="final-proptype" class="sr-only">Property type</label>
-        <select id="final-proptype" name="propType" required>
-          <option value="" disabled selected>Property type*</option>
-          <option>HDB</option>
-          <option>Condo</option>
-          <option>Landed</option>
-          <option>Commercial</option>
-        </select>
-      </div>
-      <label class="newsletter-optin"><input type="checkbox" name="newsletter_opt_in" value="1"><span>Also send me the free monthly Singapore property market update.</span></label>
-      <button type="submit">Get a Free Consultation</button>
-      <noscript>
-        <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-          <strong>JavaScript is required for this form.</strong> Enable JS, or contact Joe directly:
-          <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-          ·
-          <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call</a>
+      <fieldset disabled hidden>
+        <p class="consult-required">Leave your name, phone number and property type for a call back.</p>
+        <input type="text" name="company_website" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true">
+        <div class="consult-field">
+          <label for="final-name" class="home-label">Your name</label>
+          <input id="final-name" type="text" name="name" pattern=".*\S.*" autocomplete="name" required autocapitalize="words">
         </div>
-      </noscript>
-      <p class="consult-note">By submitting you agree to my <a href="privacy-policy.html">Privacy Policy</a>.</p>
+        <div class="consult-field">
+          <label for="final-phone" class="home-label">Phone number</label>
+          <input id="final-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="\s*(?:(?:\+65[\s\-]*)?[689](?:[\s\-]*\d){7}|\+(?!65)(?:[\s\-]*\d){8,15})\s*" title="Singapore mobile (8 digits, starts with 6, 8 or 9), or an overseas number with its +country code" autocapitalize="off">
+        </div>
+        <div class="consult-field">
+          <label for="final-proptype" class="home-label">Property type</label>
+          <select id="final-proptype" name="propType" required>
+            <option value="" disabled selected>Choose a property type</option>
+            <option>HDB</option>
+            <option>Condo</option>
+            <option>Landed</option>
+            <option>Commercial</option>
+          </select>
+        </div>
+        <label class="newsletter-optin"><input type="checkbox" name="newsletter_opt_in" value="1"><span>Also send me the free monthly Singapore property market update (optional).</span></label>
+        <button type="submit">Get a Free Consultation</button>
+        <p class="consult-note">By submitting you agree to my <a href="privacy-policy.html">Privacy Policy</a>.</p>
+      </fieldset>
+      <div class="home-direct">
+        <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20can%20we%20arrange%20a%20property%20consultation%3F">WhatsApp Joe Tay</a>
+        <a href="tel:+6581881488">Call +65 8188 1488</a>
+      </div>
     </form>
   </div>
 </section>
@@ -1822,15 +1857,16 @@ footer:has(> .jt-sf) > span{display:block}
         <strong>Stay ahead of the Singapore market</strong>
         <span>Monthly insights on URA price movements, new launches, and cooling-measure changes. One email a month. Unsubscribe anytime.</span>
       </div>
-      <form class="footer-newsletter-form" id="footerNewsletter" aria-label="Newsletter signup">
-        <label for="footer-email" class="sr-only">Email address</label>
-        <input id="footer-email" type="email" name="email" placeholder="Your email address" autocomplete="email" required autocapitalize="off" autocorrect="off">
-        <button type="submit">Subscribe</button>
-        <noscript>
-          <div style="margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:6px;font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5">
-            <strong>JavaScript needed.</strong> Email Joe at <a href="mailto:joe@joetay.com" style="color:#10b981;font-weight:600;text-decoration:underline">joe@joetay.com</a> to subscribe manually.
-          </div>
-        </noscript>
+      <form class="footer-newsletter-form" id="footerNewsletter" method="post" data-inline-errors novalidate aria-label="Newsletter signup">
+        <fieldset disabled hidden>
+          <label for="footer-email" class="home-label">Email address</label>
+          <input id="footer-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required autocapitalize="off" autocorrect="off">
+          <button type="submit">Subscribe</button>
+        </fieldset>
+        <div class="home-direct">
+          <a href="mailto:joe@joetay.com?subject=Monthly%20Singapore%20property%20update">Email Joe to subscribe</a>
+          <a href="/insights/">Read property guides</a>
+        </div>
       </form>
     </div>
     <div class="footer-sitelinks" role="navigation" aria-label="About Joe and property resources" style="display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:18px;font-size:0.85rem">
@@ -1882,7 +1918,7 @@ footer:has(> .jt-sf) > span{display:block}
     <button type="button" class="val-popup-close" id="valPopupClose" aria-label="Close"><span aria-hidden="true">✕</span></button>
     <h3 id="valPopupTitle">Get your free valuation</h3>
     <p class="val-popup-sub" id="valPopupSub">I'll WhatsApp you a detailed valuation within 24 hours, backed by real transacted prices in your area.</p>
-    <form class="val-popup-form" id="valPopupForm" novalidate>
+    <form class="val-popup-form" id="valPopupForm" method="post" novalidate>
       <template id="valFields">
       <div id="valContactWrap" style="display:none">
         <div class="val-popup-row">
@@ -1959,11 +1995,11 @@ footer:has(> .jt-sf) > span{display:block}
     <button class="exit-popup-close" id="exitClose" type="button" aria-label="Close"><span aria-hidden="true">✕</span></button>
     <h3 id="exitFormTitle">Before you go — grab the 2026 Seller's Checklist</h3>
     <p>One-page PDF covering every HDB document, fee, and deadline — MOP check, CPF refund, OTP fees, online endorsement, Resale Completion. Current for the April 2026 HDB process. Plus one market update email per month (unsubscribe anytime).</p>
-    <form class="exit-popup-form" id="exitForm" aria-labelledby="exitFormTitle">
-      <label for="exit-name" class="sr-only">Your name</label>
-      <input id="exit-name" type="text" name="name" placeholder="Your name" autocomplete="name" required autocapitalize="words">
-      <label for="exit-email" class="sr-only">Email address</label>
-      <input id="exit-email" type="email" name="email" placeholder="Email address" autocomplete="email" required autocapitalize="off" autocorrect="off">
+    <form class="exit-popup-form" id="exitForm" method="post" aria-labelledby="exitFormTitle">
+      <label for="exit-name" class="home-label">Your name</label>
+      <input id="exit-name" type="text" name="name" pattern=".*\S.*" autocomplete="name" required autocapitalize="words">
+      <label for="exit-email" class="home-label">Email address</label>
+      <input id="exit-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required autocapitalize="off" autocorrect="off">
       <button type="submit">Get the checklist (free)</button>
       <noscript>
         <div style="margin-top:12px;padding:10px 12px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:6px;font-size:0.84rem;color:#991b1b;line-height:1.5">
@@ -1995,13 +2031,22 @@ function showFormSuccess(form,title,body,data){
   if(typeof jtTrackLeadFormStage==='function') jtTrackLeadFormStage(form,'success',{
     lead_type:data?.lead_type||'consultation'
   });
+  const backToPrices=form.id==='heroForm'&&form.querySelector('#heroBackToEstimate');
+  const titleId=form.id==='heroForm'||form.id==='finalForm'?form.getAttribute('aria-labelledby'):null;
+  if(form.id==='valPopupForm'){
+    // The lookup can open a second valuation. Keep the original inputs and listeners.
+    form.reset();
+    completedValuationFields=Array.from(form.childNodes);
+  }
   form.innerHTML=`<div class="form-success" role="status"><div class="form-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">${title}</h3><p>${body}</p></div>`;
+  if(backToPrices) form.appendChild(backToPrices);
   // Move focus to the success heading so keyboard / screen-reader users
   // aren't dropped to <body> when the submit button gets detached.
   // tabindex="-1" makes the h3 programmatically focusable without putting
   // it into the natural tab sequence (Tab moves on to the next interactive
   // control after).
   const successHeading=form.querySelector('.form-success h3');
+  if(titleId) successHeading.id=titleId;
   if(successHeading) successHeading.focus();
   const leadType=data?.lead_type||'consultation';
   const propType=data?.property_type||'';
@@ -2029,23 +2074,42 @@ function showFormError(btn,originalHTML){
     banner.setAttribute('role','alert');
     btn.parentNode.insertBefore(banner,btn.nextSibling);
   }
-  banner.innerHTML='Sorry, something went wrong. Please try again or <a href="https://wa.me/6581881488" target="_blank" rel="noopener">WhatsApp Joe directly</a>.';
+  banner.innerHTML='We couldn’t confirm your request. Your details are still here. Try again or <a href="https://wa.me/6581881488" target="_blank" rel="noopener">WhatsApp Joe directly</a>.';
+  banner.scrollIntoView({block:'nearest',behavior:'instant'});
 }
 
 async function handleFormSubmit(form,data,successTitle,successBody){
+  const btn=form.querySelector('button[type=submit]');
+  if(!btn||btn.disabled||form.elements.company_website?.value||form.elements.website_url?.value) return;
+  form.querySelector('.form-error-banner')?.remove();
+
+  // Re-read the fields and consent when the server's minimum time is up.
+  // A closed popup or hidden consultation should never submit in the background.
+  function retry(){
+    const dialog=form.closest('[role=dialog]');
+    if(form.hidden||(dialog&&!dialog.classList.contains('show'))) return;
+    form.requestSubmit();
+  }
+  if(typeof jtWaitForSpamFloor==='function'){
+    if(!jtWaitForSpamFloor(form,_pageLoadedAt,3000,retry)) return;
+  }else{
+    const remaining=3000-(Date.now()-_pageLoadedAt);
+    if(remaining>0){
+      const label=btn.innerHTML;
+      btn.disabled=true;
+      btn.textContent='Please wait…';
+      setTimeout(()=>{
+        btn.disabled=false;
+        btn.innerHTML=label;
+        retry();
+      },remaining);
+      return;
+    }
+  }
   if(typeof jtTrackLeadFormStage==='function'){
     jtTrackLeadFormStage(form,'start',{lead_type:data?.lead_type||'consultation'});
     jtTrackLeadFormStage(form,'submit_attempt',{lead_type:data?.lead_type||'consultation'});
   }
-  // Must be >= submit-lead.js's time-on-form floor (currently 3000ms). The server
-  // returns a silent HTTP 200 for anything under it — indistinguishable from a real
-  // success — so with no client-side gate at all, a real visitor whose autofill fills
-  // name+phone in well under a second gets shown success while the lead is dropped.
-  // Covers all four forms routed through this function: hero, valuation popup, exit
-  // popup, footer newsletter. tests/homepage-lead-timing.test.mjs pins this against
-  // the server floor.
-  if(Date.now()-_pageLoadedAt<3000) return;
-  const btn=form.querySelector('button[type=submit]');
   const originalHTML=btn.innerHTML;
   btn.disabled=true;
   btn.textContent='Submitting...';
@@ -2141,13 +2205,14 @@ function showHeroConsult(show,postal=false){
   heroEstimate.hidden=show;
   if(show){
     if(heroContactFields.isConnected) heroContactFields.replaceWith(heroContactFields.content);
-    document.getElementById('hero-name').focus();
+    (document.getElementById('hero-name')||heroForm.querySelector('.form-success h3')).focus();
     return;
   }
   if(postal) document.getElementById('heroModePostal').click();
   heroEstimate.querySelector('.jte-form input:enabled').focus();
 }
-document.getElementById('heroTalkLink').addEventListener('click',()=>{
+document.getElementById('heroTalkLink').addEventListener('click',e=>{
+  e.preventDefault();
   try{if(typeof gtag==='function')gtag('event','estimate_cta',{cta:'talk'});}catch(_e){}
   showHeroConsult(true);
 });
@@ -2158,7 +2223,7 @@ document.querySelector('[data-motion-lookup]').addEventListener('click',()=>show
 const HDB_TYPE_OPTION={'2 ROOM':'2-room','3 ROOM':'3-room','4 ROOM':'4-room','5 ROOM':'5-room','EXECUTIVE':'Executive'};
 heroEstimate.addEventListener('jte:valuation',e=>{
   const d=e.detail||{};
-  openValPopup('','',d.propType==='HDB'?'HDB':'',0);
+  if(!openValPopup('','',d.propType==='HDB'?'HDB':'',0)) return;
   valPostalInput.value=d.postal||'';
   valPostalInput.dispatchEvent(new Event('input',{bubbles:true}));
   const hdbType=document.getElementById('valHdbType');
@@ -2168,6 +2233,7 @@ heroEstimate.addEventListener('jte:valuation',e=>{
 // ── Valuation Popup (from hero form "Get valuation") ──
 const valPopup=document.getElementById('valPopup');
 const valPopupForm=document.getElementById('valPopupForm');
+let completedValuationFields=null;
 // Keep the actual form, spam checks and submit listeners ready. Only its fields
 // are inert until requested. Moving the fragment preserves the listeners below.
 const valFields=document.getElementById('valFields');
@@ -2202,6 +2268,17 @@ function isPlausiblePhone(p){
   return /^[689]\d{7}$/.test(c.replace(/^\+65/,''));
 }
 function openValPopup(fullName,mobile,propType,newsletter){
+  if(completedValuationFields){
+    valPopupForm.replaceChildren(...completedValuationFields);
+    completedValuationFields=null;
+  }else if(valPopupForm.querySelector('button[type=submit]').disabled){
+    // Return to the same pending request without replacing its details.
+    valPopup._returnFocusEl=document.activeElement;
+    valPopup.classList.add('show');
+    document.body.style.overflow='hidden';
+    document.getElementById('valPopupClose').focus();
+    return false;
+  }
   valContext={fullName,mobile,propType,newsletter_opt_in:newsletter||0};
   if(valFields.isConnected) valFields.replaceWith(valFields.content);
   valPopupForm.reset();
@@ -2229,7 +2306,10 @@ function openValPopup(fullName,mobile,propType,newsletter){
   document.body.style.overflow='hidden';
   // Remember the element that opened the popup so we can return focus on close
   valPopup._returnFocusEl=document.activeElement;
-  setTimeout(()=>{(haveContact?valPostalInput:valPopupForm.contact_name).focus()},120);
+  setTimeout(()=>{
+    if(valPopup.classList.contains('show')) (haveContact?valPostalInput:valPopupForm.contact_name)?.focus();
+  },120);
+  return true;
 }
 valFields.content.getElementById('valContactPropType').addEventListener('change',e=>updateValConditionals(e.target.value));
 function closeValPopup(){
@@ -2349,10 +2429,18 @@ document.getElementById('exitForm').addEventListener('submit',e=>{
   `<a href="/downloads/seller-checklist-2026.html" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:underline;font-weight:700">Open the 2026 Seller's Checklist →</a><br><span style="font-size:0.85rem;color:#888;margin-top:10px;display:inline-block;line-height:1.5">I'll also email you the link for reference. First market update arrives next month.</span>`);
 });
 
+function validHomeFields(form,fields){
+  if(typeof jtValidateLeadForm==='function') return jtValidateLeadForm(form,fields);
+  return form.reportValidity();
+}
+
 // ── Footer newsletter signup ──
 document.getElementById('footerNewsletter').addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target;
+  if(!validHomeFields(f,[
+    {name:'email',message:'Enter an email address such as name@example.com.'}
+  ])) return;
   handleFormSubmit(f,{
     lead_type:'newsletter_signup',
     source_widget:'footer',
@@ -2367,6 +2455,11 @@ document.getElementById('footerNewsletter').addEventListener('submit',e=>{
 document.getElementById('finalForm').addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target;
+  if(!validHomeFields(f,[
+    {name:'name',message:'Please enter your name.'},
+    {name:'phone',message:'Use 8 digits starting with 6, 8 or 9, or include + and your country code for an overseas number.'},
+    {name:'propType',message:'Please choose a property type.'}
+  ])) return;
   // Same three fields as the hero form (name, phone, property type).
   handleFormSubmit(f,{
     lead_type:'final_cta_consultation',
@@ -2378,6 +2471,15 @@ document.getElementById('finalForm').addEventListener('submit',e=>{
   "Thanks — your consultation request is in.",
   "I'll call you back shortly.");
 });
+
+// Keep direct contact available until the handlers above intercept submission.
+for(const id of ['footerNewsletter','finalForm']){
+  const form=document.getElementById(id);
+  const fields=form.querySelector('fieldset');
+  fields.disabled=false;
+  fields.hidden=false;
+  form.querySelector('.home-direct').hidden=true;
+}
 
 // Start events come from the first real input/change, not focus, so opening a
 // modal or tabbing through the page does not inflate the funnel.
@@ -2405,11 +2507,13 @@ if(_backToTop){
 }
 
 // Scroll reveal
-const reveals=document.querySelectorAll('.reveal');
-const observer=new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}});
-},{threshold:0.15});
-reveals.forEach(el=>observer.observe(el));
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}});
+  });
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+  document.body.classList.add('watch-reveals');
+}
 
 // FAQ accordion
 document.querySelectorAll('.faq-question').forEach(btn=>{
