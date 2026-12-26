@@ -680,6 +680,8 @@ for (const [name, selector, background] of [
   ['WhatsApp link', '.est-wa', '#fdfbf6'],
   ['WhatsApp link on the navy CTA', '.cta .est-wa,.cta .est-lead-note a', '#0b1e3f'],
   ['lead form button', '.est-lead button', ['.est-lead button', 'background']],
+  ['valuation confirmation', '.est-form-done', ['.est-form-done', 'background']],
+  ['valuation retry link', '.est-form-err a', '#0b1e3f'],
 ]) {
   cases.push({ name: `HDB town page ${name}`, file: 'hdb-prices/yishun/index.html', foreground: [selector, 'color'], background });
 }
