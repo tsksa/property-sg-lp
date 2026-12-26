@@ -130,14 +130,17 @@ const PRICE_TABLE_FOCUS = new Map([
   ['Bukit Batok', '3-room'],
   ['Queenstown', '4-room'],
   ['Jurong West', '5-room'],
+  ['Yishun', '3-room'],
 ]);
+
+export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Yishun';
 
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
 export function buyerPriceTable({ t, types, window12 }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
-  const includeTwo = t === 'Bukit Batok';
+  const includeTwo = compareSmallFlats(t);
   const months = window12.slice(0, 3);
   const cell = (med, n) => `<td><b>${money(med)}</b><br>${n} sales</td>`;
   const rows = [];
@@ -151,9 +154,13 @@ export function buyerPriceTable({ t, types, window12 }) {
     rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${cell(median(recent.map(priceOf)), recent.length)}${cell(type.med, type.n)}</tr>`);
     if (id === focus) {
       const budget = BUYER_BUDGETS[t][id];
-      const count = salesWithinBudget(recent, budget).length;
-      if (count >= MIN_TYPE_SALES) example = `
-  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${count} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.</p>`;
+      const matches = salesWithinBudget(recent, budget);
+      if (matches.length < MIN_TYPE_SALES) continue;
+      const years = matches.map(remainingYears);
+      const lease = t === 'Yishun' && years.every(y => y !== null && y >= 0)
+        ? ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.` : '';
+      example = `
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}</p>`;
     }
   }
   const check = includeTwo ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
@@ -203,6 +210,12 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
   const model = models.find(row => row.model === 'Maisonette');
   if (t === 'Yishun' && four && five && model) {
     const price = median(model.tx.map(priceOf));
+    if (two && three) {
+      return {
+        title: 'Yishun 2- to 5-Room HDB and Maisonette Prices | PropertySG',
+        desc: `Yishun HDB medians ${period}. 2-room ${shortPrice(two)}, 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Maisonette ${shortPrice(price)}.`,
+      };
+    }
     return {
       title: 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
       desc: `Yishun HDB medians ${period}. Maisonette ${shortPrice(price)}, 5-room ${shortPrice(five)}, 4-room ${shortPrice(four)}. Compare recent sales by block.`,
