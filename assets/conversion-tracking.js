@@ -333,6 +333,23 @@
     }, true);
   };
 
+  function isChinesePage(){
+    var root = document.documentElement;
+    var lang = String((root && root.getAttribute && root.getAttribute('lang')) || '').toLowerCase();
+    return lang.indexOf('zh') === 0;
+  }
+
+  function usesInlineErrors(form){
+    return form.hasAttribute && form.hasAttribute('data-inline-errors');
+  }
+
+  function focusFormFeedback(form, node){
+    try{node.focus({preventScroll:true});}catch(e){node.focus();}
+    if(usesInlineErrors(form) && node.scrollIntoView){
+      node.scrollIntoView({block:'nearest', behavior:'instant'});
+    }
+  }
+
   window.jtShowFormRecovery = function(form, options){
     if(!form || typeof form.querySelector !== 'function') return null;
     options = options || {};
@@ -351,12 +368,13 @@
 
     banner.textContent = '';
     banner.style.cssText = 'margin-top:12px;padding:11px 13px;border:1px solid rgba(185,28,28,.3);border-radius:8px;background:rgba(254,226,226,.72);color:#991b1b;font-size:.86rem;line-height:1.5;';
-    banner.appendChild(document.createTextNode(
-      (options.message || 'We could not send this enquiry just now. Your details are still here.') + ' '
-    ));
+    var zh = isChinesePage();
+    var message = zh ? '您的咨询暂时无法发送，已填写的资料仍保留在此页面。'
+      : 'We could not send this enquiry just now. Your details are still here.';
+    banner.appendChild(document.createTextNode((options.message || message) + ' '));
 
     var retry = document.createElement('span');
-    retry.textContent = 'Try again, or ';
+    retry.textContent = zh ? '请重试，或' : 'Try again, or ';
     banner.appendChild(retry);
 
     var link = document.createElement('a');
@@ -364,20 +382,22 @@
     link.href = 'https://wa.me/6581881488?text=' + encodeURIComponent(whatsappText);
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = 'WhatsApp Joe directly';
+    link.textContent = zh ? '通过 WhatsApp 直接联系 Joe' : 'WhatsApp Joe directly';
     link.style.cssText = 'color:#991b1b;font-weight:700;text-decoration:underline;';
     link.setAttribute('data-cta-location', options.ctaLocation || 'form_recovery');
     if(options.leadType) link.setAttribute('data-lead-type', options.leadType);
     banner.appendChild(link);
-    banner.appendChild(document.createTextNode('.'));
+    banner.appendChild(document.createTextNode(zh ? '。' : '.'));
 
-    try{banner.focus({preventScroll:true});}catch(e){banner.focus();}
+    focusFormFeedback(form, banner);
     return banner;
   };
 
   window.jtValidateLeadForm = function(form, fields){
     if(!form || !form.elements) return false;
     fields = fields || [];
+    var inline = usesInlineErrors(form);
+    var zh = isChinesePage();
 
     var submit = form.querySelector && form.querySelector('button[type="submit"]');
     var summary = form.querySelector && form.querySelector('[data-jt-validation-summary]');
@@ -406,28 +426,45 @@
         error.id = errorId;
         error.setAttribute('data-jt-field-error', spec.name);
         error.hidden = true;
-        error.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        if(inline){
+          error.style.cssText = 'margin:5px 0 0;color:#991b1b;font-size:.86rem;line-height:1.4;';
+          field.addEventListener('input', function(){
+            // Reading validity avoids dispatching a second invalid event while typing.
+            if(error.hidden || !field.validity.valid) return;
+            clearError();
+            if(!form.querySelector('[aria-invalid="true"]')) summary.hidden = true;
+          });
+        } else {
+          error.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        }
         if(field.parentNode) field.parentNode.insertBefore(error, field.nextSibling);
       }
 
-      var valid = typeof field.checkValidity === 'function' ? field.checkValidity() : !!field.value;
-      var describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
-      describedBy = describedBy.filter(function(id){ return id !== errorId; });
-      if(valid){
+      function describe(invalid){
+        var ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(function(id){ return id && id !== errorId; });
+        if(invalid) ids.push(errorId);
+        if(ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+        else field.removeAttribute('aria-describedby');
+      }
+      function clearError(){
         field.removeAttribute('aria-invalid');
         error.hidden = true;
         error.textContent = '';
+        describe(false);
+      }
+
+      var valid = typeof field.checkValidity === 'function' ? field.checkValidity() : !!field.value;
+      if(valid){
+        clearError();
       } else {
         errorCount += 1;
         if(!firstInvalid) firstInvalid = field;
         field.setAttribute('aria-invalid', 'true');
-        describedBy.push(errorId);
+        describe(true);
         error.textContent = spec.message || field.validationMessage || 'Please check this field.';
         messages.push(error.textContent);
         error.hidden = false;
       }
-      if(describedBy.length) field.setAttribute('aria-describedby', describedBy.join(' '));
-      else field.removeAttribute('aria-describedby');
     });
 
     if(!errorCount){
@@ -439,9 +476,12 @@
     var summaryLead = errorCount === 1
       ? 'Please correct the highlighted field.'
       : 'Please correct the ' + errorCount + ' highlighted fields.';
-    summary.textContent = summaryLead + ' ' + messages.join(' ');
+    if(zh) summaryLead = '请更正标出的资料。';
+    summary.textContent = inline
+      ? (zh ? summaryLead : 'Please check the highlighted details above.')
+      : summaryLead + ' ' + messages.join(' ');
     summary.hidden = false;
-    try{firstInvalid.focus({preventScroll:true});}catch(e){firstInvalid.focus();}
+    focusFormFeedback(form, firstInvalid);
     return false;
   };
 
@@ -452,9 +492,7 @@
   var EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function emailFormatMessage(){
-    var root = document.documentElement;
-    var lang = String((root && root.getAttribute && root.getAttribute('lang')) || '').toLowerCase();
-    return lang.indexOf('zh') === 0
+    return isChinesePage()
       ? '请输入完整的电子邮件地址，例如 name@gmail.com。'
       : 'Please enter your full email address, e.g. name@gmail.com.';
   }
@@ -492,12 +530,12 @@
       else form.appendChild(status);
     }
     status.hidden = false;
-    status.textContent = 'Securing your enquiry…';
+    status.textContent = isChinesePage() ? '正在处理您的咨询…' : 'Securing your enquiry…';
 
     var original = submit ? submit.innerHTML : '';
     if(submit){
       submit.disabled = true;
-      submit.textContent = 'Please wait…';
+      submit.textContent = isChinesePage() ? '请稍候…' : 'Please wait…';
     }
     form._jtSpamFloorTimer = setTimeout(function(){
       form._jtSpamFloorTimer = null;
