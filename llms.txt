@@ -53,7 +53,7 @@
 - [Choa Chu Kang HDB Resale Prices by Flat Type](https://joetay.com/hdb-prices/choa-chu-kang/)
 - [Clementi HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/clementi/)
 - [Geylang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/geylang/)
-- [Hougang HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/hougang/)
+- [Hougang 2- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/hougang/)
 - [Jurong East HDB Resale Prices 2026 by Flat Type](https://joetay.com/hdb-prices/jurong-east/)
 - [Jurong West 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/jurong-west/)
 - [Kallang/Whampoa HDB Resale Prices by Flat Type](https://joetay.com/hdb-prices/kallang-whampoa/)
