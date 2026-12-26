@@ -62,6 +62,21 @@ test('valuation page presents the promised three short sections', () => {
   assert.match(html, /Step <span id="stepNum">1<\/span> of 3/);
 });
 
+test('the valuation page exposes direct contact until the POST handler and steps are available', () => {
+  const section = html.match(/<form id="valForm"[\s\S]*?<\/form>/)[0];
+  assert.match(section,/^<form [^>]*method="post"[^>]*data-inline-errors/);
+  const [fallback,fields] = section.split('<fieldset id="valFields" disabled hidden>');
+  assert.match(fallback,/class="val-direct"[\s\S]*href="https:\/\/wa\.me\/6581881488\?text=[^"]+"[\s\S]*href="tel:\+6581881488"/);
+  assert.doesNotMatch(fallback,/<input|<button|<select/);
+  assert.match(fields,/name="postalCode"[\s\S]*name="fullName"[\s\S]*name="consent"[\s\S]*<\/fieldset>/);
+  const activate = html.indexOf('fields.disabled=false;');
+  for (const listener of ["document.querySelectorAll('[data-next]')", "document.getElementById('valForm').addEventListener('submit'"]) {
+    const start = html.indexOf(listener);
+    assert.ok(start>0 && start<activate);
+  }
+  assert.match(html.slice(activate),/fields.hidden=false;[\s\S]*form\.querySelector\('\.val-direct'\).hidden=true;/);
+});
+
 test('property, contact, and consent fields are split into focused steps', () => {
   const property = step(1);
   const contact = step(2);
@@ -93,11 +108,77 @@ test('step changes are accessible and funnel tracking stays privacy-safe', () =>
   assert.doesNotMatch(trackingPayload, /fullName|mobile|email|postal|address/);
 });
 
-test('fast valid submissions wait for the spam floor instead of appearing stuck', () => {
-  assert.match(
-    html,
-    /jtWaitForSpamFloor\(form,PAGE_LOADED_AT,3000,\(\)=>form\.requestSubmit\(\)\)/,
-  );
+test('a fast valuation retries only on the same review, even without the shared helper', () => {
+  const wait = html.match(/function readyToSend\(\)\{[\s\S]*?\n\}/)[0];
+  for (const shared of [true, false]) {
+    for (const destination of ['same', 'edit', 'reopened']) {
+      const button = {disabled:false,textContent:'Send'};
+      let queued, count = 0;
+      const ctx = vm.createContext({
+        PAGE_LOADED_AT:0, Date:{now:()=>750}, current:2, reviewVersion:1,
+        submitButton:button, form:{requestSubmit(){count++;}}, steps:[{},{},{}],
+        setTimeout(fn,ms){ assert.equal(ms,2250); queued=fn; }, window:{},
+      });
+      if(shared) ctx.window.jtWaitForSpamFloor = (_form,started,floor,fn)=>{
+        assert.equal(started,0);
+        assert.equal(floor,3000);
+        queued=fn;
+        return false;
+      };
+      vm.runInContext(wait,ctx);
+      assert.equal(ctx.readyToSend(),false);
+      if(!shared) assert.equal(button.disabled,true);
+      if(destination==='edit') ctx.current=1;
+      if(destination==='reopened') ctx.reviewVersion++;
+      assert.equal(count,0);
+      queued();
+      assert.equal(button.disabled,false);
+      assert.equal(button.textContent,'Send');
+      assert.equal(count,destination==='same'?1:0);
+    }
+  }
+});
+
+test('valuation submit rechecks consent, blocks duplicate sends and recovers from an unconfirmed response', async () => {
+  const handler = html.match(/document\.getElementById\('valForm'\)\.addEventListener\('submit',[\s\S]*?\n\}\);/)[0];
+  const field = value => ({value});
+  const review = {textContent:'Original'};
+  const previous = {}, submitButton = {}, retryNotice = {hidden:true,focus(){},scrollIntoView(){}};
+  let submit, finish, sent = 0, confirmed = 0;
+  const form = {
+    _honeypot:field(''), elements:{website_url:field('')}, consent:{checked:true}, propType:field('Condo / Apartment'),
+    fullName:field('Test'), mobile:field('81234567'), email:field(''), postalCode:field('012345'), unitNumber:field(''),
+    querySelector:()=>review, addEventListener(_type,listener){ submit=()=>listener({preventDefault(){},target:form}); },
+  };
+  const checks = [];
+  vm.runInNewContext(handler, {
+    window:{}, document:{getElementById:()=>form}, location:{pathname:'/valuation.html'}, PAGE_LOADED_AT:0,
+    steps:[{},{},{querySelector:()=>previous}], current:2, submitButton, retryNotice, detectedAddress:'',
+    clearDeliveryError(){retryNotice.hidden=true;}, updateReview(){review.textContent='Changed';}, readyToSend:()=>true,
+    validateStep(index){checks.push(index); return index<2 || form.consent.checked;},
+    FORM_ENDPOINT:'/test', fetch(){sent++;return new Promise(resolve=>{finish=resolve;});},
+    showSuccess(){confirmed++;},
+  });
+  await submit();
+  assert.deepEqual(checks,[0,1,2]);
+  assert.equal(form.consent.checked,false);
+  assert.equal(sent,0);
+  form.consent.checked=true;
+  const pending = submit();
+  await submit();
+  assert.equal(sent,1);
+  for (const control of [previous,form.consent,submitButton]) assert.equal(control.disabled,true);
+  finish({ok:true,json:async()=>({})});
+  await pending;
+  assert.equal(confirmed,0);
+  assert.equal(retryNotice.hidden,false);
+  for (const control of [previous,form.consent,submitButton]) assert.equal(control.disabled,false);
+  const retry = submit();
+  assert.equal(sent,2);
+  assert.equal(retryNotice.hidden,true);
+  finish({ok:true,json:async()=>({ok:true})});
+  await retry;
+  assert.equal(confirmed,1);
 });
 
 test('standalone contact validation accepts blank backup email and rejects a malformed supplied address', () => {
@@ -119,16 +200,18 @@ test('standalone contact validation accepts blank backup email and rejects a mal
 test('review shows only the current property type and retains the unit after address lookup', () => {
   const review = html.match(/function updateReview\(\)\{([\s\S]*?)\n\}/)?.[1];
   assert.ok(review);
-  for (const [type, address, unit, expectedProperty, expectedLocation] of [
+  for (const [type, address, unit, expectedProperty, expectedLocation, year='1998'] of [
     ['HDB', '1 TEST ROAD, Singapore 123456', '#12-34', 'HDB · 4-room', '1 TEST ROAD, Singapore 123456 · #12-34'],
     ['Condo / Apartment', '1 TEST ROAD, Singapore 123456', '#12-34', 'Condo / Apartment', '1 TEST ROAD, Singapore 123456 · #12-34'],
-    ['Landed', '', '', 'Landed', '123456'],
+    ['Landed', '', '', 'Landed', '123456', ''],
+    ['Landed', '', '', 'Landed · Built in 1998', '123456'],
     ['HDB', '', '#12-34', 'HDB · 4-room', '123456 · #12-34'],
   ]) {
     const outputs = {};
     const field = value => ({value});
     vm.runInNewContext(review, {
-      form: {propType:field(type), postalCode:field('123456'), unitNumber:field(unit), fullName:field('Test'), mobile:field('81234567'), email:field(''), querySelector:()=>field('4-room')},
+      form: {propType:field(type), postalCode:field('123456'), unitNumber:field(unit), yearBuilt:field(year),
+        fullName:field('Test'), mobile:field('81234567'), email:field(''), querySelector:()=>field('4-room')},
       detectedAddress: address,
       document:{getElementById:id=>(outputs[id] ||= {})},
     });
@@ -166,7 +249,7 @@ test('the MOP price check opens the HDB form or a separate seller conversation',
 
 test('industrial details appear on review and only travel with an industrial request', () => {
   const review = html.match(/function updateReview\(\)\{([\s\S]*?)\n\}/)[1];
-  const build = html.slice(html.indexOf('const propType = f.propType.value;'), html.indexOf("const btn = document.getElementById('submitBtn')"));
+  const build = html.slice(html.indexOf('const propType = f.propType.value;'), html.indexOf('const previousButton=steps[current]'));
   const field = value => ({value});
   const form = {propType:field('Industrial'), postalCode:field('012345'), unitNumber:field(''),
     fullName:field('Test'), mobile:field('81234567'), email:field('')};
