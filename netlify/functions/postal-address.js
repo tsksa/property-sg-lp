@@ -7,7 +7,16 @@ const reply = (statusCode, data) => ({
   body: JSON.stringify(data),
 });
 
-function createHandler(request, env) {
+// Log only fixed failure categories. Never include the input, provider response,
+// credentials, token, request URL or exception text in diagnostics.
+function failureKind(status) {
+  if (status === 401 || status === 403) return 'denied';
+  if (status === 404) return 'not-found';
+  if (status === 429) return 'rate-limit';
+  return status >= 500 ? 'provider' : 'rejected';
+}
+
+function createHandler(request, env, report = () => {}) {
   let cached, pending;
   async function renew() {
     const res = await request(api + 'auth/post/getToken', {
@@ -15,10 +24,12 @@ function createHandler(request, env) {
       body: JSON.stringify({email:env.ONEMAP_EMAIL, password:env.ONEMAP_PASSWORD}),
       signal: AbortSignal.timeout(3500), redirect:'error',
     });
-    if (!res.ok) throw Error('Authentication unavailable');
+    if (!res.ok) return {failure:'token-' + failureKind(res.status)};
     const data = await res.json();
-    const expires = Number(data.expiry_timestamp) * 1000;
-    if (!data.access_token || !Number.isFinite(expires) || expires <= Date.now()) throw Error('Invalid token');
+    if (data?.error) return {failure:'token-error'};
+    const expires = Number(data?.expiry_timestamp) * 1000;
+    if (!data?.access_token || !Number.isFinite(expires)) return {failure:'token-format'};
+    if (expires <= Date.now()) return {failure:'token-expired'};
     cached = {token:data.access_token, expires};
     return cached;
   }
@@ -33,31 +44,40 @@ function createHandler(request, env) {
     let postal;
     try { postal = JSON.parse(event.body).postal; } catch { /* invalid request */ }
     if (typeof postal !== 'string' || !/^\d{6}$/.test(postal)) return reply(400, {error:'postal'});
-    const unavailable = () => reply(503, {error:'unavailable'});
-    if (!env.ONEMAP_EMAIL || !env.ONEMAP_PASSWORD) return unavailable();
+    const unavailable = (reason, timeout = false) => {
+      try { report(reason); } catch { /* Logging must not break the fallback. */ }
+      return timeout ? reply(504, {error:'timeout'}) : reply(503, {error:'unavailable'});
+    };
+    if (!env.ONEMAP_EMAIL || !env.ONEMAP_PASSWORD) return unavailable('configuration');
     const url = api + 'common/elastic/search?searchVal=' + postal + '&returnGeom=N&getAddrDetails=Y&pageNum=1';
+    let phase;
     try {
       for (let attempt = 0; attempt < 2; attempt++) {
+        phase = 'token';
         const auth = await session();
+        if (auth.failure) return unavailable(auth.failure);
+        phase = 'search';
         const res = await request(url, {headers:{Authorization:auth.token}, redirect:'error', signal:AbortSignal.timeout(3500)});
         if (res.status === 401 || res.status === 403) {
           if (cached === auth) cached = null;
           continue;
         }
-        if (!res.ok) return unavailable();
+        if (!res.ok) return unavailable('search-' + failureKind(res.status));
         const data = await res.json();
-        if (data.error || !Array.isArray(data.results)) return unavailable();
+        if (data?.error) return unavailable('search-error');
+        if (!Array.isArray(data?.results)) return unavailable('search-format');
         if (!data.results.length && Number(data.found) === 0) return reply(200, {results:[]});
         const row = data.results.find(r => r.POSTAL === postal && r.ROAD_NAME);
-        if (!row) return unavailable();
+        if (!row) return unavailable('search-mismatch');
         const {BLK_NO, ROAD_NAME, BUILDING, POSTAL} = row;
         return reply(200, {results:[{BLK_NO, ROAD_NAME, BUILDING, POSTAL}]});
       }
-      return unavailable();
+      return unavailable('search-denied');
     } catch (err) {
-      return err.name === 'TimeoutError' ? reply(504, {error:'timeout'}) : unavailable();
+      if (err?.name === 'TimeoutError') return unavailable(phase + '-timeout', true);
+      return unavailable(phase + (err instanceof SyntaxError ? '-json' : '-request'));
     }
   };
 }
 exports.createHandler = createHandler;
-exports.handler = createHandler(fetch, process.env);
+exports.handler = createHandler(fetch, process.env, reason => console.warn('postal-address unavailable', reason));

@@ -219,19 +219,71 @@ test('address service validates input and keeps provider errors separate from no
   assert.equal((await timeout(request)).statusCode,504);
 });
 
+test('postal service diagnostics distinguish failures without logging a query or provider content', async () => {
+  const detail = '012345 test@example.org private token do-not-print';
+  const status = n => new Response(detail,{status:n});
+  for (const [stage, provider, reason] of [
+    ['token', () => status(401), 'token-denied'],
+    ['token', () => status(404), 'token-not-found'],
+    ['token', () => Response.json({error:detail}), 'token-error'],
+    ['token', () => status(429), 'token-rate-limit'],
+    ['token', () => Response.json({message:detail}), 'token-format'],
+    ['token', () => Response.json({access_token:detail,expiry_timestamp:1}), 'token-expired'],
+    ['token', () => { throw Error(detail); }, 'token-request'],
+    ['token', () => { throw new DOMException(detail,'TimeoutError'); }, 'token-timeout'],
+    ['search', () => status(403), 'search-denied'],
+    ['search', () => status(503), 'search-provider'],
+    ['search', () => status(400), 'search-rejected'],
+    ['search', () => status(200), 'search-json'],
+    ['search', () => Response.json({error:detail}), 'search-error'],
+    ['search', () => Response.json({results:detail}), 'search-format'],
+    ['search', () => Response.json({results:[{POSTAL:'654321',ROAD_NAME:detail}]}), 'search-mismatch'],
+    ['search', () => { throw new DOMException(detail,'TimeoutError'); }, 'search-timeout'],
+  ]) {
+    const logs = [];
+    const send = async url => stage === 'search' && url.endsWith('getToken') ? token(detail) : provider();
+    const result = await postalService.createHandler(send, account, (...args) => logs.push(args))(request);
+    assert.deepEqual(logs, [[reason]]);
+    const timedOut = reason.endsWith('-timeout');
+    assert.equal(result.statusCode, timedOut ? 504 : 503);
+    assert.deepEqual(JSON.parse(result.body), {error:timedOut?'timeout':'unavailable'});
+    assert.equal(result.headers['Cache-Control'],'no-store');
+  }
+});
+
+test('a failed token is never cached and diagnostics leave validation, successful and empty searches alone', async () => {
+  let attempt = 0;
+  const logs = [];
+  const service = postalService.createHandler(async url => {
+    if (url.endsWith('getToken')) return ++attempt === 1 ? new Response(null,{status:401}) : token('ok');
+    return Response.json({results:[],found:0});
+  }, account, reason => logs.push(reason));
+  assert.equal((await service({...request,body:'bad'})).statusCode,400);
+  assert.equal((await service(request)).statusCode,503);
+  assert.equal((await service(request)).statusCode,200);
+  assert.equal((await service(request)).statusCode,200);
+  assert.equal(attempt,2);
+  assert.deepEqual(logs,['token-denied']);
+  const absent = postalService.createHandler(null, {}, reason => { logs.push(reason); throw Error('offline'); });
+  assert.equal((await absent(request)).statusCode,503);
+  assert.deepEqual(logs,['token-denied','configuration']);
+});
+
 test('parallel lookups share renewal, retry expired credentials once and return only address fields', async () => {
   let count = 0;
+  const logs = [];
   const lookup = postalService.createHandler(async (url, options) => {
     if (url.endsWith('getToken')) return token('key'+(++count));
     if (options.headers.Authorization === 'key1') return new Response(null,{status:401});
     assert.equal(options.headers.Authorization,'key2');
     return Response.json({results:[{POSTAL:'012345',BLK_NO:'3',ROAD_NAME:'Test Road',extra:'omit'}]});
-  }, account);
+  }, account, reason => logs.push(reason));
   for (const result of await Promise.all([lookup(request),lookup(request)])) {
     assert.equal(result.headers['Cache-Control'],'no-store');
     assert.deepEqual(JSON.parse(result.body),{results:[{POSTAL:'012345',BLK_NO:'3',ROAD_NAME:'Test Road'}]});
   }
   assert.equal(count,2);
+  assert.deepEqual(logs,[]);
 });
 
 test('all postal lookup clients use the server route, including the homepage popup', () => {
