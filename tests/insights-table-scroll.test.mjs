@@ -16,6 +16,11 @@ function firstRowColumns(table) {
   return (row.match(/<t[hd][\s>]/g) || []).length;
 }
 
+test('the insights index fits a single guide card inside a narrow phone', () => {
+  const css = fs.readFileSync(new URL('insights/blog.css', root), 'utf8');
+  assert.match(css, /\.blog-grid\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(min\(320px,100%\),1fr\)\)/);
+});
+
 test('insights tables with four or more columns scroll inside their own region', () => {
   const unwrapped = [];
   for (const page of pages) {
