@@ -113,7 +113,7 @@
     "test:site-footer-links": "node --test tests/site-footer-links.test.mjs",
     "test:hdb-sale-timeline-seo": "node --test tests/hdb-sale-timeline-seo.test.mjs",
     "test:hdb-valuation-seo": "node --test tests/hdb-valuation-seo.test.mjs",
-    "test:insights-feed": "node --test tests/insights-feed-integrity.test.mjs",
+    "test:insights-feed": "node --test tests/insights-feed-integrity.test.mjs tests/insight-search.test.mjs",
     "test:insights-table-scroll": "node --test tests/insights-table-scroll.test.mjs",
     "test:hdb-resale-quarterly": "node --test tests/hdb-resale-quarterly.test.mjs",
     "test:refresh-workflow": "node --test tests/refresh-workflow.test.mjs",
