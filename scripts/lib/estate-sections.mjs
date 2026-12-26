@@ -128,12 +128,13 @@ export const BUYER_PRICE_CSS = `
 
 const PRICE_TABLE_FOCUS = new Map([
   ['Bukit Batok', '3-room'],
+  ['Hougang', '3-room'],
   ['Queenstown', '4-room'],
   ['Jurong West', '5-room'],
   ['Yishun', '3-room'],
 ]);
 
-export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Yishun';
+export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
 
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
@@ -157,7 +158,7 @@ export function buyerPriceTable({ t, types, window12 }) {
       const matches = salesWithinBudget(recent, budget);
       if (matches.length < MIN_TYPE_SALES) continue;
       const years = matches.map(remainingYears);
-      const lease = t === 'Yishun' && years.every(y => y !== null && y >= 0)
+      const lease = (t === 'Yishun' || t === 'Hougang') && years.every(y => y !== null && y >= 0)
         ? ` Of those, ${years.filter(y => y >= 60).length} had at least 60 years left on the lease.` : '';
       example = `
   <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}</p>`;
@@ -183,10 +184,10 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
   const three = byId.get('3-room');
   const four = byId.get('4-room');
   const five = byId.get('5-room');
-  if (t === 'Bukit Batok' && two && three && four && five) {
+  if ((t === 'Bukit Batok' || t === 'Hougang') && two && three && four && five) {
     return {
-      title: 'Bukit Batok 2- to 5-Room HDB Resale Prices | PropertySG',
-      desc: `Bukit Batok HDB medians ${period}. 2-room ${shortPrice(two)}, 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}.`,
+      title: `${t} 2- to 5-Room HDB Resale Prices | PropertySG`,
+      desc: `${t} HDB medians ${period}. 2-room ${shortPrice(two)}, 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}.`,
     };
   }
   if (t === 'Sembawang' && four && five && nearStations) {
@@ -251,6 +252,7 @@ export function priceCheck(t, id) {
 // from the same rolling window and flat type as the median just above.
 const BUYER_BUDGETS = {
   'Bukit Batok': { '2-room': 350000, '3-room': 400000 },
+  Hougang: { '3-room': 450000 },
   'Jurong East': { '3-room': 400000 },
   'Jurong West': { '3-room': 400000, '5-room': 600000 },
   Queenstown: { '3-room': 500000, '4-room': 1000000 },
@@ -371,6 +373,17 @@ export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
   <p>${paragraphs.join('</p>\n  <p>')} <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>`;
 }
 
+// Hougang Central is a street in the register. Its 3-room sample can be
+// too small for a median, so show the number of sales on each street.
+function hougangStreetCounts(sales) {
+  if (sales.some(s => !s.street_name)) return '';
+  const central = sales.filter(s => s.street_name === 'HOUGANG CTRL').length;
+  const avenue = sales.filter(s => s.street_name === 'HOUGANG AVE 8').length;
+  if (avenue < MIN_TYPE_SALES) return '';
+  return `
+  <p>HDB recorded ${central} of these sales on Hougang Central (HOUGANG CTRL) and ${avenue} on Hougang Ave 8.</p>`;
+}
+
 /**
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
@@ -385,7 +398,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .join('\n      ');
     return `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${budgetExample(t, s, window12[0], esc, types)}
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
   <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
@@ -510,7 +523,7 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 // Keep the shortcuts tied to sections that qualified in this month's data.
 export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
-  const showTwo = ['Bukit Batok', 'Yishun', 'Woodlands'].includes(t);
+  const showTwo = compareSmallFlats(t) || t === 'Woodlands';
   // Link back to the full four-size comparison instead of repeating its annual column.
   const links = compareFourSizes
     ? ['<a class="est-sell-alt" href="#medians">Compare 2- to 5-room prices</a>']
