@@ -131,6 +131,7 @@ const PRICE_TABLE_FOCUS = new Map([
   ['Hougang', '3-room'],
   ['Queenstown', '4-room'],
   ['Jurong West', '5-room'],
+  ['Woodlands', '5-room'],
   ['Yishun', '3-room'],
 ]);
 
@@ -143,6 +144,7 @@ export function buyerPriceTable({ t, types, window12 }) {
   if (!focus || window12.length !== 12) return '';
   const includeTwo = compareSmallFlats(t);
   const months = window12.slice(0, 3);
+  const recentSalesFor = (type) => type.tx.filter(r => months.includes(r.month));
   const cell = (med, n) => `<td><b>${money(med)}</b><br>${n} sales</td>`;
   const rows = [];
   let example = '';
@@ -150,10 +152,21 @@ export function buyerPriceTable({ t, types, window12 }) {
   for (const id of sizes) {
     const type = types.find(s => s.id === id);
     if (!type || type.tx.some(r => !(priceOf(r) > 0))) return '';
-    const recent = type.tx.filter(r => months.includes(r.month));
+    const recent = recentSalesFor(type);
     if (recent.length < MIN_TYPE_SALES) return '';
     rows.push(`<tr><th scope="row"><a href="#${id}">${id}</a></th>${cell(median(recent.map(priceOf)), recent.length)}${cell(type.med, type.n)}</tr>`);
     if (id === focus) {
+      if (t === 'Woodlands') {
+        // Keep the annual comparison of smaller flats at $400k intact.
+        const budget = 600000;
+        const four = recentSalesFor(types.find(s => s.id === '4-room'));
+        const smaller = salesWithinBudget(four, budget);
+        const larger = salesWithinBudget(recent, budget);
+        if (Math.min(smaller.length, larger.length) < MIN_TYPE_SALES) continue;
+        example = `
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${smaller.length} of ${four.length}</strong> 4-room flats and <strong>${larger.length} of ${recent.length}</strong> 5-room flats in Woodlands sold for ${money(budget)} or less.</p>`;
+        continue;
+      }
       const budget = BUYER_BUDGETS[t][id];
       const matches = salesWithinBudget(recent, budget);
       if (matches.length < MIN_TYPE_SALES) continue;
@@ -196,10 +209,10 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
       desc: `Sembawang HDB medians ${period}. 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare prices near Sembawang and Canberra MRT.`,
     };
   }
-  if (t === 'Jurong West' && three && four && five) {
+  if ((t === 'Jurong West' || t === 'Woodlands') && three && four && five) {
     return {
-      title: 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
-      desc: `Jurong West HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare recent sales by block.`,
+      title: `${t} 3- to 5-Room HDB Resale Prices | PropertySG`,
+      desc: `${t} HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare recent sales by block.`,
     };
   }
   if (t === 'Queenstown' && four && three) {
@@ -388,8 +401,14 @@ function hougangStreetCounts(sales) {
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
-export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {} }) {
+export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [] }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
+  // typeStats omits 1-room flats and thin samples. Only raw records can
+  // establish that the full year had no 1-room sales.
+  const smallFlatNote = t === 'Woodlands' && window12.length === 12
+    && window12.every(month => inWin.some(r => r.month === month))
+    && inWin.every(r => r.flat_type !== '1 ROOM' && FLAT_TYPES.includes(r.flat_type))
+    ? `<p>HDB recorded no 1-room resales in Woodlands from ${monthLabel(window12[11])} to ${monthLabel(window12[0])}. The smallest flat type sold was a 2-room flat.</p>\n  ` : '';
   return types.map((s) => {
     const latest = [...s.tx]
       .sort((a, b) => b.month.localeCompare(a.month))
@@ -399,7 +418,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     return `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
   <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
-  <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
+  ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
     <tbody>

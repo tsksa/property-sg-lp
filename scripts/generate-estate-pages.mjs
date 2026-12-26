@@ -420,7 +420,7 @@ for (const town of towns) {
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const detail = [
-    flatTypeSections({ t, types, window12, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {} }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {} }),
     flatModelBlock({ t, rows: models, esc }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
@@ -484,8 +484,8 @@ ${faqHtml(extraSchema[1], esc)}`;
     desc: esc(desc),
     h1: `${t} HDB resale prices`,
     priceTable,
-    // Keep the four-row comparison within the page budget without dropping block sales.
-    schemaIndent: compareFourSizes ? 0 : 1,
+    // Keep the price comparison within the page budget without dropping block sales.
+    schemaIndent: compareFourSizes || (t === 'Woodlands' && priceTable) ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
     srcLine: priceTable
       ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last 3 months are part of that total.`
@@ -497,8 +497,8 @@ ${faqHtml(extraSchema[1], esc)}`;
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: guide ? BUYER_GUIDE_CSS
       + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
+      + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareFourSizes ? `
-#medians{scroll-margin-top:72px}
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}` : '') : '',
   }));
