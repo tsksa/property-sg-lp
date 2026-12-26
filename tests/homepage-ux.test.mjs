@@ -154,13 +154,26 @@ test('the hero leads with the sold-prices lookup and keeps the consultation one 
   const card = homepage.match(/<div class="hero-form hero-card" id="heroCard">[\s\S]*?<\/form>\n    <\/div>/)?.[0] ?? '';
   assert.ok(card, 'hero card missing');
 
-  // Estimate first: a postal-code form that works without JavaScript by
-  // falling back to the full sold-prices page, and no contact field before it.
+  // The postal GET and block link remain available until both modes work.
   assert.match(card, /data-jt-estimate data-context="home"/);
   assert.match(card, /<h2 class="jte-heading" id="heroEstimateTitle">What did flats in your block sell for\?<\/h2>/);
   assert.match(card, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/);
   assert.match(card, /id="heroPostal" name="postal"[^>]*inputmode="numeric"[^>]*autocomplete="postal-code"/);
   assert.ok(card.indexOf('id="heroPostal"') < card.indexOf('id="hero-name"'), 'postal code must come before the name field');
+  assert.match(card, /<a [^>]*href="https:\/\/data\.gov\.sg\/datasets\/d_8b84c4ee58e3cfc0ece0d773c8ca6abc\/view"[^>]*>HDB resale data<\/a>/);
+  assert.match(card, /data-jte-methods hidden>[\s\S]*type="radio"[^>]+name="heroMethod"[^>]+value="block"[^>]+checked>[\s\S]*type="radio"[^>]+name="heroMethod"[^>]+value="postal"/);
+  const lookup = card.match(/<form class="jte-form"[\s\S]*?<\/form>/)[0];
+  assert.match(lookup, /id="heroBlockFields" data-jte-fields="block" disabled hidden>/);
+  assert.match(lookup, /id="heroPostalFields" data-jte-fields="postal">/);
+  for (const field of ['heroBlock', 'heroStreet', 'heroPostal']) {
+    assert.ok(lookup.includes(`for="${field}"`));
+    assert.ok(lookup.includes(`id="${field}"`));
+  }
+  assert.deepEqual([...lookup.matchAll(/<input [^>]*name="([^"]+)"/g)].map(m => m[1]), ['postal'], 'no block, street or contact fields in GET data');
+  assert.match(lookup, /id="heroSearchError" class="jte-error" role="alert"/);
+  assert.match(homepage, /#heroEstimate \.hero-methods label\{[^}]*min-height:44px/);
+  assert.match(homepage, /#heroEstimate \.hero-methods input:focus-visible\+label\{outline:/);
+  assert.match(homepage, /@media\(scripting:enabled\)\{\s*#heroEstimate \[data-jte-pulse\]\[hidden\]\{display:block;visibility:hidden;/, 'reserve the incoming market update only when it can load');
 
   // Consultation: still the same tracked form, hidden until asked for.
   assert.match(card, /<form class="hero-consult" id="heroForm"[^>]*hidden>/);

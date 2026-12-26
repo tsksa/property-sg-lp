@@ -80,7 +80,7 @@ function salesTable(records, label, hintId) {
     el('td', { class: 'jte-num', text: money(Number(r.resale_price)) }),
   ));
   return el('div', {},
-    el('p', { class: 'jte-table-hint', id: hintId, text: 'Scroll sideways to see every column. Keyboard: use the left and right arrow keys.' }),
+    el('p', { class: 'jte-table-hint', id: hintId, text: 'If a column is out of view, scroll sideways or use the left and right arrow keys.' }),
     el('div', { class: 'jte-table-wrap', role: 'region', 'aria-label': label, 'aria-describedby': hintId, tabindex: '0' },
       el('table', { class: 'jte-table' }, el('caption', { class: 'jte-sr', text: label }), el('thead', {}, head), el('tbody', {}, rows))));
 }
@@ -293,14 +293,18 @@ function renderPrivate(root, { addr, postal }) {
   return heading;
 }
 
-function reset(root) {
+function clearResult(root) {
   const result = root.querySelector('.jte-result');
   result.hidden = true;
   result.textContent = '';
   root.classList.remove('has-result');
-  const input = root.querySelector('.jte-form input');
+}
+
+function reset(root) {
+  clearResult(root);
+  const input = root.querySelector('.jte-form input:enabled');
   input.value = '';
-  const street = root.querySelector('.jte-street');
+  const street = root.querySelector('.jte-street:enabled');
   if (street) street.value = '';
   input.focus();
 }
@@ -320,31 +324,68 @@ function mount(root) {
   if (root.dataset.jteReady === 'true') return;
   root.dataset.jteReady = 'true';
   const form = root.querySelector('.jte-form');
-  const input = form.querySelector('input');
-  const street = form.querySelector('.jte-street');
+  let input = form.querySelector('input:enabled');
+  let street = form.querySelector('.jte-street:enabled');
   const button = form.querySelector('button[type="submit"]');
   const error = form.querySelector('.jte-error');
   const status = form.querySelector('.jte-status');
   const alignStart = root.dataset.scrollOnResult === 'start';
+  const methods = root.querySelector('[data-jte-methods]');
+  let generation = 0;
   const setError = (msg, invalid = false) => {
     error.textContent = msg;
     error.hidden = !msg;
     input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
     if (street) street.setAttribute('aria-invalid', 'false');
-    if (msg && alignStart) error.scrollIntoView({ block: 'center' });
+    if (msg && alignStart && !root.hidden) error.scrollIntoView({ block: 'center' });
   };
+
+  const unlock = () => {
+    button.disabled = false;
+    input.readOnly = false;
+    if (street) street.readOnly = false;
+    status.textContent = '';
+  };
+
+  // A single-method embed keeps its existing form. The homepage starts as a
+  // usable postal GET form and only enables block entry once this module runs.
+  if (methods) {
+    const choose = () => {
+      const mode = methods.querySelector('input:checked').value;
+      // Let visitors switch while the postal provider is slow. A response
+      // from the old method must never update or unlock the new search.
+      generation++;
+      unlock();
+      setError('');
+      clearResult(root);
+      for (const fields of form.querySelectorAll('[data-jte-fields]')) {
+        fields.disabled = fields.hidden = fields.dataset.jteFields !== mode;
+      }
+      input = form.querySelector('input:enabled');
+      street = form.querySelector('.jte-street:enabled');
+    };
+    if (location.hash === '#' + input.id || input.value || document.activeElement === input) {
+      methods.querySelector('[value="postal"]').checked = true;
+    }
+    methods.addEventListener('change', choose);
+    choose();
+    methods.hidden = false;
+    root.querySelector('[data-jte-fallback]').hidden = true;
+    form.addEventListener('input', () => {
+      if (!error.hidden) setError('');
+      if (root.classList.contains('has-result')) clearResult(root);
+    });
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.disabled) return;
+    const current = ++generation;
     const postal = street ? '' : normalisePostal(input.value);
     const manual = street && blockAddress(input.value, street.value);
     setError('');
     // A new search replaces the last answer; never leave another block's figures on screen.
-    const previous = root.querySelector('.jte-result');
-    previous.hidden = true;
-    previous.textContent = '';
-    root.classList.remove('has-result');
+    clearResult(root);
     if (manual?.error) {
       const field = manual.field === 'block' ? input : street;
       setError(manual.error);
@@ -354,14 +395,19 @@ function mount(root) {
     }
     if (!manual && !postal) { setError('Enter a 6-digit Singapore postal code.', true); input.focus(); return; }
     if (manual) input.readOnly = street.readOnly = true;
-    else input.value = postal;
+    else {
+      input.value = postal;
+      if (methods) input.readOnly = true;
+    }
     button.disabled = true;
     status.textContent = 'Looking up official sales…';
     track('estimate_search', { context: root.dataset.context || '' });
     try {
       const addr = manual || await lookupAddress(postal);
+      if (current !== generation) return;
       if (!addr) { track('estimate_error', {reason:'not_found'}); setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
       const fetched = await fetchSales(addr, fetchJSON);
+      if (current !== generation) return;
       const now = new Date();
       const sales = { ...fetched, block: validSalesRecords(fetched.block, now), street: validSalesRecords(fetched.street, now) };
       let heading;
@@ -378,23 +424,31 @@ function mount(root) {
         track('estimate_shown', { found: true, scope: sales.block.length ? 'block' : 'street', flat_type: types[0] });
       }
       status.textContent = '';
+      if (root.hidden) return;
       heading.focus({ preventScroll: true });
       if (root.dataset.scrollOnResult !== 'false') {
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         heading.scrollIntoView({ block: alignStart ? 'start' : 'nearest', behavior: reduceMotion ? 'instant' : 'smooth' });
       }
     } catch (err) {
+      if (current !== generation) return;
       const timeout = ['TimeoutError','AbortError'].includes(err.name) || err.message === 'timeout';
       const reason = timeout ? 'timeout' : err.message === 'address' ? 'address_unavailable' : 'sales_unavailable';
       track('estimate_error', { reason, context: root.dataset.context || '' });
-      setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
-      if (!manual) error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ');
+      if (!manual && methods) {
+        setError(timeout ? 'The lookup took too long.' : 'This lookup is temporarily unavailable.');
+        error.append(el('button', {
+          type: 'button', class: 'jte-link', text: 'Search by block and street',
+          onclick: () => { methods.querySelector('[value="block"]').click(); input.focus(); },
+        }), 'Or ');
+      } else {
+        setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
+        if (!manual) error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ');
+      }
       error.append(el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
         el('a', {href:'https://wa.me/6581881488', text:'WhatsApp Joe'}), '.');
     } finally {
-      button.disabled = false;
-      if (manual) input.readOnly = street.readOnly = false;
-      if (status.textContent.startsWith('Looking')) status.textContent = '';
+      if (current === generation) unlock();
     }
   });
 
@@ -403,7 +457,7 @@ function mount(root) {
   form.noValidate = true;
   renderPulse(root);
   const preset = normalisePostal(root.dataset.postal || '');
-  if (preset) { input.value = preset; form.requestSubmit(); }
+  if (preset && !street) { input.value = preset; form.requestSubmit(); }
 }
 
 document.querySelectorAll('[data-jt-estimate]').forEach(mount);

@@ -235,13 +235,19 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
   assert.ok(start >= 0 && end > start, 'the existing hero view helper is present');
   const h = harness();
   const heroForm = { hidden: true };
-  const heroEstimate = { hidden: false };
+  let method = 'heroBlock';
+  const heroEstimate = { hidden: false, querySelector(selector) {
+    assert.equal(selector, '.jte-form input:enabled');
+    return elements[method];
+  } };
   const clicks = {};
   let focused = null;
   const elements = {
     heroEstimate,
     'hero-name': { focus() { focused = 'hero-name'; } },
     heroPostal: { focus() { focused = 'heroPostal'; } },
+    heroBlock: { focus() { focused = 'heroBlock'; } },
+    heroModePostal: { click() { method = 'heroPostal'; } },
     heroTalkLink: { addEventListener(name, fn) { clicks.talk = fn; } },
     heroBackToEstimate: { addEventListener(name, fn) { clicks.back = fn; } },
   };
@@ -250,11 +256,25 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
     assert.equal(selector, '[data-motion-lookup]');
     return h.nodes[selector];
   };
-  vm.runInNewContext(html.slice(start, end), { document: h.document, heroForm });
+  let insertions = 0;
+  const heroContactFields = {
+    isConnected: true, content: {},
+    replaceWith(fragment) {
+      assert.equal(fragment, this.content);
+      this.isConnected = false;
+      insertions++;
+    },
+  };
+  vm.runInNewContext(html.slice(start, end), { document: h.document, heroForm, heroContactFields });
   clicks.talk();
+  assert.equal(insertions, 1);
   assert.equal(heroForm.hidden, false);
   assert.equal(heroEstimate.hidden, true);
   assert.equal(focused, 'hero-name');
+  clicks.back();
+  assert.equal(focused, 'heroBlock', 'ordinary back keeps the chosen search method');
+  clicks.talk();
+  assert.equal(insertions, 1, 'reopening preserves the fields and their listeners');
   h.click();
   h.video.currentTime = 12;
   h.nodes['[data-motion-lookup]'].emit('click');
