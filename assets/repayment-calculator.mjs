@@ -3,6 +3,15 @@ import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.m
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
 const output = document.getElementById('repaymentOutput');
+const quick = document.getElementById('repaymentQuick');
+const jump = document.getElementById('repaymentJump');
+const hint = document.getElementById('repaymentHint');
+const fieldHints = {
+  repaymentPrincipal: 'Check the loan amount.',
+  repaymentYears: 'Use 1 to 30 whole years.',
+  repaymentRate: 'Check the annual rate.',
+  comparisonRate: 'Check or clear the second rate.',
+};
 const error = document.getElementById('repaymentError');
 const fields = [...form.querySelectorAll('input')];
 const comparisonRate = document.getElementById('comparisonRate');
@@ -100,8 +109,12 @@ function calculate(trackResult = false, { quiet = false } = {}) {
   const invalid = fields.find(field => !field.validity.valid ||
     (field.required && field.value.trim() === '') ||
     (field.value !== '' && !Number.isFinite(field.valueAsNumber)));
+  hint.hidden = !invalid;
   if (invalid) {
     output.hidden = true;
+    jump.hidden = true;
+    quick.textContent = '';
+    hint.textContent = fieldHints[invalid.id];
     if (quiet) return false;
     error.textContent = invalid === comparisonRate
       ? 'Enter a second rate from 0% to 100% with up to four decimal places, or leave it blank.'
@@ -115,7 +128,9 @@ function calculate(trackResult = false, { quiet = false } = {}) {
   const years = document.getElementById('repaymentYears').valueAsNumber;
   const result = repaymentEstimate({ principal, annualRatePercent, years });
   error.textContent = '';
-  document.getElementById('repaymentMonthly').textContent = money(result.paymentCents);
+  const monthly = money(result.paymentCents);
+  document.getElementById('repaymentMonthly').textContent = monthly;
+  quick.textContent = monthly;
   document.getElementById('repaymentInterest').textContent = money(result.interestCents);
   document.getElementById('repaymentTotal').textContent = money(result.totalPaidCents);
   document.getElementById('repaymentFinal').textContent = money(result.finalPaymentCents);
@@ -149,6 +164,7 @@ function calculate(trackResult = false, { quiet = false } = {}) {
     copyStatus.textContent = '';
   }
   output.hidden = false;
+  jump.hidden = false;
   if (trackResult && typeof window.jtTrackCalculator === 'function') {
     window.jtTrackCalculator('repayment', 'result');
   }
@@ -225,6 +241,9 @@ for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], 
     changeMode();
   });
 }
-modes.hidden = false;
+modes.disabled = false;
+document.getElementById('repaymentSubmit').disabled = false;
+document.getElementById('useHdbRate').disabled = false;
+document.getElementById('repaymentFallback').hidden = true;
 changeMode();
 calculate();

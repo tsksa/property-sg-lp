@@ -172,7 +172,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const fields = {};
   const get = id => fields[id] ??= element();
   const set = (id, value, valid = true) => Object.assign(get(id), {
-    value: String(value), valueAsNumber: Number(value), validity:{valid}, required:id !== 'comparisonRate',
+    id, value: String(value), valueAsNumber: Number(value), validity:{valid}, required:id !== 'comparisonRate',
   });
   const inputs = [set('repaymentPrincipal', 300000), set('repaymentYears', 25),
     set('repaymentRate', 2.6), set('comparisonRate', '')];
@@ -192,6 +192,28 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   }});
   vm.runInContext(js.replace(/^import .*$/m, ''), context);
   const originalLink = get('repaymentWhatsapp').href;
+  assert.equal(get('calculatorModes').disabled, false);
+  assert.equal(get('repaymentSubmit').disabled, false);
+  assert.equal(get('useHdbRate').disabled, false);
+  assert.equal(get('repaymentFallback').hidden, true);
+  assert.equal(get('repaymentQuick').textContent, 'S$1,361.01');
+  assert.equal(get('repaymentJump').hidden, false);
+  assert.equal(get('repaymentHint').hidden, true);
+  for (const [field, previous, label] of [
+    ['repaymentPrincipal', 300000, /loan amount/],
+    ['repaymentYears', 25, /whole years/],
+    ['repaymentRate', 2.6, /annual rate/],
+  ]) {
+    set(field, '');
+    assert.equal(vm.runInContext('calculate(false, { quiet: true })', context), false);
+    assert.equal(get('repaymentHint').hidden, false);
+    assert.match(get('repaymentHint').textContent, label);
+    assert.equal(get('repaymentError').textContent, '');
+    assert.equal(get('repaymentJump').hidden, true);
+    set(field, previous);
+    assert.equal(vm.runInContext('calculate()', context), true);
+    assert.equal(get('repaymentHint').hidden, true);
+  }
   assert.ok(get('rateComparison').hidden);
   assert.ok(get('rateChange').hidden);
   assert.ok(get('feeComparison').hidden);
@@ -228,6 +250,9 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentWhatsapp').href, originalLink);
   assert.equal(compare(101, false), false);
   assert.ok(get('repaymentOutput').hidden);
+  assert.ok(get('repaymentJump').hidden);
+  assert.equal(get('repaymentQuick').textContent, '');
+  assert.match(get('repaymentHint').textContent, /second rate/);
   assert.match(get('repaymentError').textContent, /second rate/);
   assert.ok(compare(''));
   assert.ok(get('rateComparison').hidden);
@@ -236,6 +261,9 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentOutput').hidden, false);
   set('repaymentYears', 2);
   assert.ok(compare(3));
+  assert.equal(get('repaymentJump').hidden, false);
+  assert.notEqual(get('repaymentQuick').textContent, 'S$1,361.01');
+  assert.equal(get('repaymentQuick').textContent, get('repaymentMonthly').textContent);
   assert.equal(firstPeriod.value, '1');
   assert.equal(compareYears.value, '2');
   assert.match(get('rateChangePayment').textContent, /remaining 1 year,/);
