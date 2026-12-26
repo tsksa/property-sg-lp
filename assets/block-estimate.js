@@ -6,7 +6,8 @@
 // via OneMap, then fetches HDB resale transactions from data.gov.sg.
 //
 // Postal searches dispatch a bubbling `jte:valuation` event to the host page.
-// A manual search links to the HDB valuation form without passing any address.
+// A manual search only suggests HDB when the block matches. No address passes
+// to the valuation form, including when the visitor is already on that page.
 //
 // All API data is rendered with textContent and createElement; no response is
 // ever parsed as HTML.
@@ -71,18 +72,26 @@ async function lookupAddress(code) {
   return { block: String(r.BLK_NO || '').trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING && r.BUILDING !== 'NIL' ? String(r.BUILDING) : '' };
 }
 
-function salesTable(records, label, hintId) {
-  const head = el('tr', {}, ...['Sold', 'Flat', 'Storey', 'Price'].map((h) => el('th', { scope: 'col', text: h })));
-  const rows = records.map((r) => el('tr', {},
-    el('td', { text: fmtMonth(r.month) }),
-    el('td', { text: flatLabel(r.flat_type) }),
-    el('td', { text: String(r.storey_range || '').replace(/\s*TO\s*/i, '–') }),
-    el('td', { class: 'jte-num', text: money(Number(r.resale_price)) }),
-  ));
+function salesTable({ recent, recentScope, flatType }, road, hintId) {
+  // Every row is for one flat type. Name it once so floor area fits on a phone.
+  const street = recentScope === 'street';
+  const scope = street ? `along ${road}` : 'in your block';
+  const type = flatLabel(flatType).toLowerCase();
+  const label = recent.length === 1 ? `Latest ${type} sale ${scope}` : `${recent.length} most recent ${type} sales ${scope}`;
+  const head = el('tr', {}, ...['Sold', 'Storey', 'Size', 'Price'].map((h) => el('th', { scope: 'col', text: h })));
+  const rows = recent.map((r) => {
+    const sqm = Number(r.floor_area_sqm);
+    return el('tr', {},
+      el('td', { text: fmtMonth(r.month) }, street && r.block && el('span', { class: 'jte-block', text: `Blk ${r.block}` })),
+      el('td', { text: String(r.storey_range || '—').replace(/\s*TO\s*/i, '–') }),
+      el('td', { text: Number.isFinite(sqm) && sqm > 0 ? `${sqm} m²` : '—' }),
+      el('td', { class: 'jte-num', text: money(Number(r.resale_price)) }),
+    );
+  });
   return el('div', {},
     el('p', { class: 'jte-table-hint', id: hintId, text: 'If a column is out of view, scroll sideways or use the left and right arrow keys.' }),
     el('div', { class: 'jte-table-wrap', role: 'region', 'aria-label': label, 'aria-describedby': hintId, tabindex: '0' },
-      el('table', { class: 'jte-table' }, el('caption', { class: 'jte-sr', text: label }), el('thead', {}, head), el('tbody', {}, rows))));
+      el('table', { class: 'jte-table' }, el('caption', { text: label }), el('thead', {}, head), el('tbody', {}, rows))));
 }
 
 function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
@@ -216,8 +225,10 @@ function renderResult(root, state) {
   if (s.change !== null) stat('Street change (12 months)', `${s.change > 0 ? '+' : ''}${s.change}%`);
   if (s.latest) stat('Latest sale', `${money(Number(s.latest.resale_price))} · ${fmtMonth(s.latest.month)}`);
   if (stats.childElementCount) result.append(stats);
-  if (s.recent.length) result.append(salesTable(s.recent, `Most recent ${flatLabel(flatType)} sales ${s.recentScope === 'block' ? 'in your block' : `along ${roadLabel}`}`, `${idPrefix}-table-hint`));
+  if (s.recent.length) result.append(salesTable(s, roadLabel, `${idPrefix}-table-hint`));
 
+  const onValuation = root.dataset?.context === 'valuation';
+  const matchedBlock = sales.block.length > 0;
   const valuationBtn = postal ? el('button', {
     type: 'button', class: 'jte-primary', text: "Get Joe's valuation",
     onclick: () => {
@@ -225,8 +236,14 @@ function renderResult(root, state) {
       root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType, propType: 'HDB', range: s.range } }));
     },
   }) : el('a', {
-    class: 'jte-primary', href: '/valuation.html?propType=HDB#valForm', text: "Get Joe's valuation",
-    onclick: () => track('estimate_cta', { cta: 'valuation', flat_type: flatType }),
+    class: 'jte-primary', text: "Get Joe's valuation",
+    href: onValuation ? '#valForm' : matchedBlock ? '/valuation.html?propType=HDB#valForm' : '/valuation.html#valForm',
+    onclick: () => {
+      track('estimate_cta', { cta: 'valuation', flat_type: flatType });
+      if (onValuation) root.dispatchEvent(new CustomEvent('jte:valuation', {
+        bubbles: true, detail: { manual: true, propType: matchedBlock ? 'HDB' : '' },
+      }));
+    },
   });
   let panel = null;
   const proceedsBtn = el('button', {
@@ -320,17 +337,60 @@ async function renderPulse(root) {
   } catch { /* the line is a nicety; the widget works without it */ }
 }
 
+// The 26 town pages and the optional valuation lookup ship a small postal
+// form. Add the second method without replacing the original input or button.
+// A visitor may be typing, or have submitted, while the module is loading.
+function addBlockMethod(form, postal, error, inUse) {
+  const id = postal.id;
+  const choice = (value, text, controls) => [
+    el('input', { type: 'radio', class: 'jte-sr', id: id + '-' + value, name: id + '-method',
+      value, checked: value === 'block', 'aria-controls': controls, autocomplete: 'off' }),
+    el('label', { for: id + '-' + value, text }),
+  ];
+  const methods = el('fieldset', { 'data-jte-methods': true, hidden: true },
+    el('legend', { class: 'jte-sr', text: 'Search HDB sales by' }),
+    choice('block', 'Block & street', id + '-fields'), choice('postal', 'Postal code', id));
+  const field = (key, text, example, limit) => el('label', { class: 'jte-label', for: id + '-' + key, text },
+    el('input', { class: key === 'street' ? 'jte-input jte-street' : 'jte-input', type: 'text',
+      id: id + '-' + key, maxlength: limit, autocomplete: 'off', placeholder: example,
+      'aria-describedby': id + '-error', required: true }));
+  const fields = el('fieldset', { id: id + '-fields', 'data-jte-fields': 'block', disabled: true, hidden: true },
+    el('legend', { class: 'jte-sr', text: 'Block and street' }),
+    field('number', 'Block', 'e.g. 640', 6), field('street', 'Street name', 'e.g. Ang Mo Kio Ave 6', 64));
+  form.querySelector('.jte-label').dataset.jteFields = 'postal';
+  postal.dataset.jteFields = 'postal';
+  error.id = id + '-error';
+  postal.setAttribute('aria-describedby', error.id);
+  // Don't move the field or button under a visitor’s finger during a slow load.
+  // Restore the usual tab order when they explicitly change methods.
+  if (inUse) {
+    form.after(methods);
+    methods.addEventListener('change', (event) => {
+      form.before(methods);
+      event.target.focus({ preventScroll: true });
+    }, { once: true });
+  } else {
+    form.before(methods);
+  }
+  form.prepend(fields);
+  return methods;
+}
+
 function mount(root) {
   if (root.dataset.jteReady === 'true') return;
-  root.dataset.jteReady = 'true';
   const form = root.querySelector('.jte-form');
   let input = form.querySelector('input:enabled');
   let street = form.querySelector('.jte-street:enabled');
   const button = form.querySelector('button[type="submit"]');
   const error = form.querySelector('.jte-error');
   const status = form.querySelector('.jte-status');
-  const alignStart = root.dataset.scrollOnResult === 'start';
-  const methods = root.querySelector('[data-jte-methods]');
+  const inUse = button.disabled || document.activeElement === input || document.activeElement === button ||
+    input.matches?.(':active') || button.matches?.(':active');
+  let methods = root.querySelector('[data-jte-methods]');
+  if (!methods && ['valuation', 'estate-page'].includes(root.dataset.context) && input.name === 'postal') {
+    methods = addBlockMethod(form, input, error, inUse);
+  }
+  const alignStart = !!methods || root.dataset.scrollOnResult === 'start';
   let generation = 0;
   const setError = (msg, invalid = false) => {
     error.textContent = msg;
@@ -347,8 +407,7 @@ function mount(root) {
     status.textContent = '';
   };
 
-  // A single-method embed keeps its existing form. The homepage starts as a
-  // usable postal GET form and only enables block entry once this module runs.
+  // Keep the original postal GET form available until switching is ready.
   if (methods) {
     const choose = () => {
       const mode = methods.querySelector('input:checked').value;
@@ -364,13 +423,14 @@ function mount(root) {
       input = form.querySelector('input:enabled');
       street = form.querySelector('.jte-street:enabled');
     };
-    if (location.hash === '#' + input.id || input.value || document.activeElement === input) {
+    if (inUse || location.hash === '#' + input.id || input.value || root.dataset.postal) {
       methods.querySelector('[value="postal"]').checked = true;
     }
     methods.addEventListener('change', choose);
     choose();
     methods.hidden = false;
-    root.querySelector('[data-jte-fallback]').hidden = true;
+    const fallback = root.querySelector('[data-jte-fallback]');
+    if (fallback && (!inUse || root.dataset.context === 'home')) fallback.hidden = true;
     form.addEventListener('input', () => {
       if (!error.hidden) setError('');
       if (root.classList.contains('has-result')) clearResult(root);
@@ -455,6 +515,7 @@ function mount(root) {
   // Keep native validation for the GET fallback until this handler can clear
   // previous results and explain invalid entries itself.
   form.noValidate = true;
+  root.dataset.jteReady = 'true';
   renderPulse(root);
   const preset = normalisePostal(root.dataset.postal || '');
   if (preset && !street) { input.value = preset; form.requestSubmit(); }

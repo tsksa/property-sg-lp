@@ -171,8 +171,9 @@ test('the hero leads with the sold-prices lookup and keeps the consultation one 
   }
   assert.deepEqual([...lookup.matchAll(/<input [^>]*name="([^"]+)"/g)].map(m => m[1]), ['postal'], 'no block, street or contact fields in GET data');
   assert.match(lookup, /id="heroSearchError" class="jte-error" role="alert"/);
-  assert.match(homepage, /#heroEstimate \.hero-methods label\{[^}]*min-height:44px/);
-  assert.match(homepage, /#heroEstimate \.hero-methods input:focus-visible\+label\{outline:/);
+  const styles = read('assets/block-estimate.css');
+  assert.match(styles, /\.jte \[data-jte-methods\] label\{[^}]*min-height:44px/);
+  assert.match(styles, /\.jte \[data-jte-methods\] input:focus-visible\+label\{outline:/);
   assert.match(homepage, /@media\(scripting:enabled\)\{\s*#heroEstimate \[data-jte-pulse\]\[hidden\]\{display:block;visibility:hidden;/, 'reserve the incoming market update only when it can load');
 
   // Consultation: still the same tracked form, hidden until asked for.
