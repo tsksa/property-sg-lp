@@ -12,6 +12,28 @@
     history.replaceState(history.state, '', url);
   }
 
+  function remember(postal){
+    try{
+      sessionStorage.setItem(key, JSON.stringify({postal, expiresAt:Date.now() + lifetime}));
+    }catch{ /* The form still works when storage is blocked. */ }
+  }
+
+  const guide = document.getElementById('guide-estimate');
+  if(guide){
+    // The shared lead helper adds this field to every form. This GET search
+    // only needs the postal code, even when the interactive lookup fails.
+    guide.addEventListener('formdata', function(event){
+      event.formData.delete('website_url');
+    });
+    guide.addEventListener('jte:valuation', function(event){
+      const detail = event.detail;
+      if(!isPostal(detail?.postal)) return;
+      remember(detail.postal);
+      location.assign(detail.propType === 'HDB' ? '/valuation.html?propType=HDB#valForm' : '/valuation.html#valForm');
+    });
+    return;
+  }
+
   const lookup = document.getElementById('npForm');
   if(lookup){
     window.jtBindWrittenValuation = function(link, postal){
@@ -19,9 +41,7 @@
       link.onclick = function(event){
         if(!isPostal(postal) || event.defaultPrevented || event.button !== 0 ||
            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        try{
-          sessionStorage.setItem(key, JSON.stringify({postal, expiresAt:Date.now() + lifetime}));
-        }catch{ /* A plain link still works when storage is blocked. */ }
+        remember(postal);
       };
     };
     if(isPostal(preset)){

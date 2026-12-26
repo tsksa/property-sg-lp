@@ -135,30 +135,63 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-23');
+  assert.equal(article.dateModified, '2026-12-26');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-23">Updated Dec 23, 2026</time>'));
-  assert.match(visible, /Reviewed 23 Dec 2026/);
+  assert.ok(visible.includes('<time datetime="2026-12-26">Updated Dec 26, 2026</time>'));
+  assert.match(visible, /Reviewed 26 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-23"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-26"'));
   const card = read('insights/index.html').split('<a href="hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-23T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-26T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-23T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-26T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
     .map(match => Date.parse(match[1].match(/<updated>([^<]+)<\/updated>/)[1]));
   assert.ok(Number.isFinite(feedUpdated) && entryUpdates.every(Number.isFinite));
   assert.ok(feedUpdated >= Math.max(...entryUpdates), 'feed timestamp must cover its newest entry');
+});
+
+test('sellers can check block sales directly from the valuation guide', () => {
+  assert.match(html, /class="article-lede"[^>]*>.*href="#home-valuation"/);
+  const start = html.indexOf('<section id="home-valuation"');
+  const end = html.indexOf('<h2 id="a-worked-example"', start);
+  assert.ok(start > 0 && end > start);
+  const section = html.slice(start, end);
+  assert.match(section, /How can I check my home valuation before selling an HDB flat\?/);
+  const amounts = [...section.matchAll(/\$([\d,]+)/g)].slice(0, 3).map(([,n]) => Number(n.replaceAll(',', '')));
+  assert.deepEqual(amounts, [568000, 528000, 40000]);
+  assert.equal(amounts[0] - amounts[1], amounts[2]);
+  assert.match(section, /id="guide-estimate" data-jt-estimate data-context="hdb-valuation-guide"/);
+  assert.match(section, /data-scroll-on-result="start"/);
+  assert.match(section, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/);
+  assert.doesNotMatch(section, /<form[^>]+novalidate/i);
+  assert.match(read('assets/block-estimate.js'), /form\.noValidate = true/);
+  assert.match(section, /for="guide-postal"/);
+  assert.match(section, /id="guide-postal" name="postal"[^>]+maxlength="6"[^>]+required/);
+  assert.match(section, /class="jte-status" role="status" aria-live="polite"/);
+  assert.match(section, /class="jte-result" hidden/);
+  assert.match(section, /middle half of matching/);
+  assert.match(section, /at least three sales to show a range/);
+  assert.match(section, /Only HDB can confirm the official value/);
+  assert.match(section, /href="\/neighbour-prices\/#block-example"/);
+  assert.match(section, /href="https:\/\/data\.gov\.sg\/datasets\//);
+  assert.doesNotMatch(section, /type="(?:email|tel)"/);
+  const prefill = html.indexOf('src="/assets/valuation-postal.js"');
+  assert.ok(prefill > 0 && prefill < html.indexOf('src="/assets/analytics-loader.js"'));
+  assert.match(html, /src="\/js\/estate-lead\.js" defer/);
+  assert.match(read('js/estate-lead.js'), /#guide-estimate\[data-jt-estimate\]/);
+  assert.ok(html.includes('href="/assets/block-estimate.css"'));
+  assert.doesNotMatch(html, /src="\/assets\/block-estimate\.js"/);
 });
 
 test('valuation fee intent: title, answer box, fee section and sources', () => {

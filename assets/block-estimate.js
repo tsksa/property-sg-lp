@@ -316,7 +316,13 @@ function mount(root) {
   const button = form.querySelector('button[type="submit"]');
   const error = form.querySelector('.jte-error');
   const status = form.querySelector('.jte-status');
-  const setError = (msg, invalid = false) => { error.textContent = msg; error.hidden = !msg; input.setAttribute('aria-invalid', invalid ? 'true' : 'false'); };
+  const alignStart = root.dataset.scrollOnResult === 'start';
+  const setError = (msg, invalid = false) => {
+    error.textContent = msg;
+    error.hidden = !msg;
+    input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    if (msg && alignStart) error.scrollIntoView({ block: 'center' });
+  };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -349,7 +355,10 @@ function mount(root) {
       }
       status.textContent = '';
       heading.focus({ preventScroll: true });
-      if (root.dataset.scrollOnResult !== 'false') heading.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (root.dataset.scrollOnResult !== 'false') {
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        heading.scrollIntoView({ block: alignStart ? 'start' : 'nearest', behavior: reduceMotion ? 'instant' : 'smooth' });
+      }
     } catch (err) {
       const timeout = ['TimeoutError','AbortError'].includes(err.name) || err.message === 'timeout';
       const reason = timeout ? 'timeout' : err.message === 'address' ? 'address_unavailable' : 'sales_unavailable';
@@ -364,6 +373,9 @@ function mount(root) {
     }
   });
 
+  // Keep native validation for the GET fallback until this handler can clear
+  // previous results and explain invalid entries itself.
+  form.noValidate = true;
   renderPulse(root);
   const preset = normalisePostal(root.dataset.postal || '');
   if (preset) { input.value = preset; form.requestSubmit(); }

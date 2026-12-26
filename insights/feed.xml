@@ -5,7 +5,7 @@
   <link href="https://joetay.com/insights/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://joetay.com/insights/" rel="alternate" type="text/html" hreflang="en-SG"/>
   <id>https://joetay.com/insights/</id>
-  <updated>2026-12-24T00:00:00+08:00</updated>
+  <updated>2026-12-26T00:00:00+08:00</updated>
   <generator uri="https://joetay.com/">PropertySG Insights</generator>
   <author>
     <name>Joe Tay</name>
@@ -218,12 +218,12 @@
     <link href="https://joetay.com/insights/hdb-valuation-explained.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/hdb-valuation-explained.html</id>
     <published>2026-04-21T00:00:00+08:00</published>
-    <updated>2026-12-23T00:00:00+08:00</updated>
+    <updated>2026-12-26T00:00:00+08:00</updated>
     <author>
       <name>Joe Tay</name>
       <uri>https://joetay.com/about-joe/</uri>
     </author>
-    <summary type="text">Who pays the $120 HDB valuation fee? Use the COV calculator to see how a $600,000 purchase can leave a $12,000 cash gap, then try your own figures.</summary>
+    <summary type="text">Check sales by postal code, see who pays the $120 HDB valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.</summary>
   </entry>
   <entry>
     <title>How Long to Sell an HDB Flat in Singapore?</title>

@@ -60,11 +60,13 @@ test('every town page has the seller block under the price card, with a lazily l
 });
 
 test('a fast first search waits once for the lazy module and falls back on failure or timeout', async () => {
-  for (const outcome of ['loaded', 'failed', 'timeout']) {
+  for (const outcome of ['loaded', 'failed', 'timeout', 'edited-invalid']) {
     const load = Promise.withResolvers();
     const status = {}, button = {};
     let submit, timeout, inline = 0, fallback = 0;
     const form = {
+      noValidate: outcome === 'timeout',
+      reportValidity() { return outcome === 'failed'; },
       querySelector: selector => selector === '.jte-status' ? status : button,
       addEventListener: (name, listener) => { if (name === 'submit') submit = listener; },
       requestSubmit() {
@@ -89,13 +91,16 @@ test('a fast first search waits once for the lazy module and falls back on failu
     assert.match(status.textContent, /Loading/);
     assert.equal(inline + fallback, 0);
     if (outcome === 'timeout') timeout();
-    if (outcome === 'failed') load.reject(new Error('offline'));
+    if (outcome === 'failed' || outcome === 'edited-invalid') load.reject(new Error('offline'));
     else {
       root.dataset.jteReady = 'true';
       load.resolve();
     }
     await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual([inline, fallback], outcome === 'loaded' ? [1, 0] : [0, 1], outcome);
+    assert.deepEqual([inline, fallback], [
+      Number(outcome === 'loaded'),
+      Number(outcome === 'failed' || outcome === 'timeout'),
+    ], outcome);
     assert.equal(button.disabled, false);
     assert.equal(status.textContent, '');
   }
