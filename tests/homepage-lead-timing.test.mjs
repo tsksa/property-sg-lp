@@ -101,13 +101,11 @@ for (const shared of [true,false]) {
 
 test('valuation.html never lets a submit through before the server time-on-form floor', () => {
   const client = read('valuation.html');
-  const gate = client.match(/Date\.now\(\)\s*-\s*PAGE_LOADED_AT\s*<\s*(\d+)\)\s*return;/);
-  assert.ok(gate, 'could not find a client time-on-form gate in valuation.html');
-  assert.ok(
-    Number(gate[1]) >= serverFloor(),
-    `valuation.html allows submit at ${gate[1]}ms but the server floor is ${serverFloor()}ms — ` +
-      'a real submission in that gap gets shown success while the lead is silently dropped',
-  );
+  const gate = client.match(/jtWaitForSpamFloor\(form,PAGE_LOADED_AT,(\d+),retry\)/);
+  const fallback = client.match(/const remaining=(\d+)-\(Date.now\(\)-PAGE_LOADED_AT\)/);
+  assert.ok(Number(gate?.[1]) >= serverFloor(), 'shared wait must cover the server minimum');
+  assert.ok(Number(fallback?.[1]) >= serverFloor(), 'local wait must cover the server minimum');
+  assert.match(client, /if\(!validateStep\(current\) \|\| !readyToSend\(\)\) return;/);
 });
 
 test('new-launches.js registration modal never lets a submit through before the server time-on-form floor', () => {

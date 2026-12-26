@@ -113,6 +113,18 @@ function cssColour(file, selector, property, backdrop) {
 }
 
 const cases = [
+  ...['.val-chip:has(input:checked)', '.val-next'].flatMap(control =>
+    ['', 'html.jt-theme-dark #valForm '].map(prefix => {
+      const selector = prefix + control;
+      return {name:'valuation ' + selector, file:'valuation.html',
+        foreground:[selector, 'color'], background:[selector, 'background']};
+    })),
+  {
+    name: 'dark valuation retry text and fallback contact',
+    file: 'valuation.html',
+    foreground: ['html.jt-theme-dark #valForm :is(.val-retry,.val-retry a,[data-jt-form-recovery] span)', 'color'],
+    background: '#fff1f2',
+  },
   ...['.repayment-action-primary', '.repayment-action-secondary', '.repayment-copy'].map(control => {
     const selector = 'html.jt-theme-dark #repaymentOutput ' + control;
     return {name:'dark mortgage result ' + control, file:'assets/decision-tools.css',

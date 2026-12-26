@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { summarise } from '../assets/block-estimate-core.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, ROOT), 'utf8');
@@ -12,6 +13,40 @@ const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 const schemas = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
   .map(match => JSON.parse(match[1]));
 const text = value => value.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+
+test('the valuation comparison distinguishes the seller estimate from the official buyer fee', () => {
+  const page = read('valuation.html');
+  const guide = page.split('id="valuation-types"')[1].split('</section>')[0];
+  const rows = [...guide.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)].map(row => text(row[1]));
+  assert.equal(rows.length,3);
+  assert.match(rows[0],/^Agent’s estimateFree here/);
+  assert.match(rows[1],/^HDB Request for Value\$120 including GST.*buyer using CPF savings or a housing loan.*next working day after the Option Date/);
+  assert.match(rows[2],/^Bank valuationCheck the fee with your bank/);
+  assert.match(guide,/href="https:\/\/www.hdb.gov.sg\/[^"]+\/request-for-value"/);
+  assert.match(guide,/href="https:\/\/www.cpf.gov.sg\/[^"]+resale-flat-buyers"/);
+  assert.match(guide,/href="https:\/\/eservice.ura.gov.sg\/[^"]+TransactionSearch"/);
+  assert.match(guide,/href="https:\/\/data.gov.sg\/datasets\/d_8b84c4ee58e3cfc0ece0d773c8ca6abc\/view"/);
+  const date = guide.match(/<time datetime="([^"]+)"/)[1];
+  assert.ok(page.includes('"dateModified": "' + date + '"'));
+});
+
+test('the valuation example reproduces the calculator range from all six linked block sales', () => {
+  const example = read('neighbour-prices/index.html').split('id="block-example"')[1].split('</table>')[0];
+  const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const blockRecords = [...example.matchAll(/<tr><td>(\w+) (\d{4})<\/td>.*?<td class="price">\$([\d,]+)<\/td>/g)]
+    .map(([,m,y,price]) => ({
+      month:y+'-'+String(months.indexOf(m)+1).padStart(2,'0'), resale_price:price.replaceAll(',',''), flat_type:'4 ROOM',
+    }));
+  const {range} = summarise({blockRecords, streetRecords:[], flatType:'4 ROOM', now:new Date('2026-11-30T04:00:00Z')});
+  assert.equal(range.count,6);
+  const prices = blockRecords.map(record=>Number(record.resale_price));
+  const price = n => '$'+n.toLocaleString('en-SG');
+  const guide = read('valuation.html').split('id="valuation-types"')[1].split('</section>')[0];
+  assert.ok(guide.includes('href="/neighbour-prices/#block-example"'));
+  assert.ok(text(guide).includes(price(Math.min(...prices))+' to '+price(Math.max(...prices))));
+  assert.ok(text(guide).includes('median was '+price(range.median)));
+  assert.ok(text(guide).includes('middle 50% was '+price(range.low)+' to '+price(range.high)));
+});
 
 test('Chinese valuation guidance and FAQ preserve the corrected financing rules', () => {
   const zh = read('zh/insights/hdb-valuation-explained.html');

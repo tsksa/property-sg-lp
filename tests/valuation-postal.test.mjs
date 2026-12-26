@@ -164,9 +164,11 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   const address = {style:{}, appendChild() {}};
   const requests = new Map();
   let timer;
+  const location = {textContent:'345678 · #12-34'};
   const context = vm.createContext({
+    current:2, submitButton:{disabled:false},
     Event, document:{
-      getElementById:id => ({postalCode:input, addrDetected:address}[id] || null),
+      getElementById:id => ({postalCode:input, addrDetected:address, reviewLocation:location}[id] || null),
       createElement:() => ({}), createTextNode:s => s,
     },
     setTimeout:cb => {timer = cb; return 1;}, clearTimeout:() => {},
@@ -190,10 +192,41 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   requests.get('234567').reject(Error('network failure'));
   await secondLookup;
   assert.match(vm.runInContext('detectedAddress', context), /345678$/);
+  assert.equal(location.textContent,'9 TEST ROAD, Singapore 345678 · #12-34');
   assert.equal(address.style.display, 'block');
+  const mismatch = edit('456789');
+  requests.get('456789').resolve({ok:true, json:async()=>({results:[{POSTAL:'345678', ROAD_NAME:'TEST ROAD'}]})});
+  await mismatch;
+  assert.equal(vm.runInContext('detectedAddress', context), '');
+  assert.match(address.textContent,/still continue/);
+  assert.equal(location.textContent,'9 TEST ROAD, Singapore 345678 · #12-34');
   await edit('');
   assert.equal(vm.runInContext('detectedAddress', context), '');
   assert.equal(address.style.display, 'none');
+});
+
+test('switching the estimate to another building clears the previous unit and property details only', () => {
+  const source = read('valuation.html').match(/const HDB_TYPE_VALUE=[\s\S]*?(?=const detectPostalAddress)/)[0];
+  for (const [code,locked] of [['012345',false],['023456',false],['023456',true]]) {
+    const box = new EventTarget(), postalEl = Object.assign(new EventTarget(), {value:'012345'});
+    const field = value => ({value});
+    const radios = [{checked:true},{checked:true}];
+    const form = {unitNumber:field('#03-04'),yearBuilt:field('2001'),fullName:field('Test'),querySelectorAll:()=>radios};
+    const card = {scrollIntoView(){},querySelector:()=>null};
+    const ctx = {Event,postalEl,form,industrialBuilding:field('Vertex'),industrialSize:field('600'),industrialGoal:field('Sale price'),
+      current:2, steps:[{}], showStep(index){ctx.current=index;}, clearErrors(){}, updateConditionalFields(){},
+      submitButton:{disabled:locked},document:{getElementById:()=>box,querySelector:()=>card}};
+    vm.runInNewContext(source,ctx);
+    box.dispatchEvent(new CustomEvent('jte:valuation',{detail:{postal:code}}));
+    const changed = !locked && code!=='012345';
+    assert.equal(ctx.current,locked?2:0);
+    assert.equal(postalEl.value,locked?'012345':code);
+    assert.equal(form.fullName.value,'Test');
+    assert.equal(form.unitNumber.value,changed?'':'#03-04');
+    assert.equal(form.yearBuilt.value,changed?'':'2001');
+    assert.equal(ctx.industrialSize.value,changed?'':'600');
+    assert.ok(radios.every(r=>r.checked===!changed));
+  }
 });
 
 test('a manual sales check can suggest HDB without replacing a valuation draft or inferring the flat type', () => {

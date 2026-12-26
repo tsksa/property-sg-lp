@@ -38,6 +38,7 @@
  "name": "Free property valuation in Singapore",
  "url": "https://joetay.com/valuation.html",
  "description": "Get a free estimate for your HDB flat, condo, landed or commercial property. Joe Tay will compare recent sales and WhatsApp you a price range within 24 hours.",
+ "dateModified": "2026-12-27T07:18:00+08:00",
  "inLanguage": "en-SG",
  "isPartOf": {
   "@type": "WebSite",
@@ -117,7 +118,7 @@ main>*{min-width:0}
 .val-intro{grid-area:intro}
 .val-eyebrow{display:inline-block;background:rgba(16,185,129,0.12);color:var(--emerald-aa);padding:6px 14px;border-radius:100px;font-size:0.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
 .val-intro h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:600;letter-spacing:-0.5px;line-height:1.1;margin-bottom:16px;color:var(--navy);overflow-wrap:anywhere}
-.val-lede{font-size:1.05rem;color:#555;line-height:1.65;margin-bottom:28px;max-width:460px;overflow-wrap:break-word}
+.val-lede{font-size:1.05rem;color:#555;line-height:1.65;margin-bottom:12px;max-width:460px;overflow-wrap:break-word}
 .val-proof{grid-area:proof;max-width:460px}
 .val-seller-guide{font-size:.9rem;line-height:1.6;margin:0 0 20px}
 .val-seller-guide a{text-decoration:underline;text-underline-offset:.18em}
@@ -135,13 +136,13 @@ html.jt-theme-dark .val-group-label{color:#f8fafc !important}
 html.jt-theme-dark .val-eyebrow{color:#6ee7c1}
 html.jt-theme-dark .val-progress-text,html.jt-theme-dark .val-prev{color:#c1cad8}
 html.jt-theme-dark .val-prev:hover{color:#fff}
-.val-guide{grid-column:1/-1;min-width:0;margin-top:24px;color:#333;line-height:1.7}
+.val-guide{grid-column:1/-1;scroll-margin-top:88px;min-width:0;margin-top:24px;color:#333;line-height:1.7}
 .val-guide h2{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.4rem,2.8vw,1.9rem);font-weight:600;line-height:1.25;color:var(--navy);margin-bottom:12px}
 .val-guide h3{font-size:1.08rem;font-weight:600;color:var(--navy);margin:24px 0 6px}
 .val-guide p{max-width:760px}
 .val-guide a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:.18em}
-.val-guide-table{overflow-x:auto;margin:18px 0}
-.val-guide table{width:100%;min-width:600px;border-collapse:collapse;font-size:.92rem;text-align:left}
+.val-guide th:first-child{width:30%}
+.val-guide table{width:100%;max-width:800px;margin:18px 0;border-collapse:collapse;font-size:.92rem;text-align:left}
 .val-guide th,.val-guide td{padding:12px 14px;border-bottom:1px solid rgba(127,127,127,.28);vertical-align:top}
 .val-guide th{color:var(--navy);font-weight:600}
 .val-guide-src{font-size:.85rem;margin-top:20px}
@@ -161,14 +162,29 @@ html.jt-theme-dark .val-guide a{color:#6ee7c1}
 @media(max-width:500px){.val-card{padding:32px 24px}}
 
 #valForm{scroll-margin-top:90px}
+#valFields{min-width:0;border:0}
+.val-lede a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:3px}
+.val-direct{line-height:1.6}
+.val-direct :is(h2,p){margin:0 0 14px}
+.val-direct h2{font:600 1.45rem/1.25 'Fraunces',Georgia,serif;color:var(--navy)}
+.val-direct a{display:inline-block;padding:12px 14px;font-weight:600;text-decoration:underline}
+.val-direct a:first-of-type{background:var(--emerald-aa);color:#fff;border-radius:10px;text-decoration:none}
+.val-retry{margin-top:12px;border-radius:10px;padding:12px;font-size:.92rem;line-height:1.5}
+.val-retry a{text-decoration:underline;font-weight:700}
+#valForm .val-retry,#valForm [data-jt-form-recovery]{background:#fff1f2!important;color:#991b1b;scroll-margin-bottom:24px}
+#valForm .val-retry a,html.jt-theme-dark #valForm :is(.val-retry,.val-retry a,[data-jt-form-recovery] span){color:#991b1b}
+.val-nav :is([data-jt-form-recovery],[data-jt-form-wait]){flex-basis:100%}
+html.jt-theme-dark #valForm [data-jt-form-wait]{color:#e8ecf3!important}
+html.jt-theme-dark #valForm :is(.val-error-msg,.val-address-error strong){color:#fecaca}
+html.jt-theme-dark #valForm .val-address-detected:not(.val-address-error) strong{color:#6ee7c1}
 #industrialDetails{border-left:3px solid var(--emerald);padding-left:16px;margin-bottom:22px}
 #industrialDetails[hidden]{display:none}
 html.jt-theme-dark #industrialDetails select{color:#f8fafc;background:#15253a}
 /* Progress */
-.val-progress{margin-bottom:32px}
+.val-progress{margin-bottom:16px}
 .val-progress-bar{height:4px;background:#eee;border-radius:100px;overflow:hidden;margin-bottom:10px}
 .val-progress-fill{height:100%;background:var(--emerald);width:33.33%;transition:width .3s ease;border-radius:100px}
-.val-progress-text{font-size:0.78rem;color:#767676;font-weight:500;letter-spacing:0.5px}
+.val-progress-text{font-size:0.78rem;color:#555;font-weight:500;letter-spacing:0.5px}
 .val-progress-text span{color:var(--navy);font-weight:600}
 .val-progress[hidden]{display:none}
 
@@ -181,10 +197,15 @@ html.jt-theme-dark #industrialDetails select{color:#f8fafc;background:#15253a}
 .val-sub{font-size:0.85rem;color:#595959;margin:-2px 0 20px;line-height:1.55}
 
 /* Fields */
-.val-step input[type=text],.val-step input[type=tel],.val-step input[type=email],.val-step input[type=number],.val-step select{width:100%;padding:15px 18px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:1rem;font-family:inherit;color:var(--navy);background:#fff;transition:border-color .2s,box-shadow .2s;margin-top:8px}
+.val-step input[type=text],.val-step input[type=tel],.val-step input[type=email],.val-step input[type=number],.val-step select{width:100%;min-width:0;padding:13px 14px;border:1.5px solid #798594;border-radius:10px;font-size:1rem;font-family:inherit;color:var(--navy);background:#fff;transition:border-color .2s,box-shadow .2s;margin-top:8px}
 .val-step input:focus,.val-step select:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.14)}
-.val-step input::placeholder{color:#bbb}
-.val-step label:not(.sr-only):not(.val-radio):not(.val-consent){display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-top:16px;letter-spacing:0.2px}
+.val-step input::placeholder{color:#536174}
+#valForm :is(input,select,button,a):focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+#valForm :is(input,select)[aria-invalid=true]{border-color:#b91c1c}
+html.jt-theme-dark #valForm :is(input:not([type=radio],[type=checkbox]),select){background:#07172f;color:#f8fafc;border-color:#94a3b8}
+html.jt-theme-dark #valForm :is(input,select)[aria-invalid=true]{border-color:#fca5a5}
+html.jt-theme-dark #valForm :is(input,select,button,a):focus-visible{outline-color:#6ee7c1}
+.val-step label:not(.sr-only):not(.val-radio):not(.val-consent):not(.val-chip){display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-top:16px;letter-spacing:0.2px}
 
 /* Radios (full-tile, used for property type) */
 .val-radios{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
@@ -198,29 +219,33 @@ html.jt-theme-dark #industrialDetails select{color:#f8fafc;background:#15253a}
 
 /* Chip-pill radios (compact, tap-friendly) */
 .val-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.val-chip{display:inline-flex;align-items:center;padding:10px 16px;border:1.5px solid #e5e7eb;border-radius:100px;cursor:pointer;transition:all .2s;font-weight:500;color:#555;font-size:0.88rem;background:#fff;user-select:none;max-width:100%}
+.val-chip{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border:1.5px solid #798594;border-radius:100px;cursor:pointer;transition:all .2s;font-weight:600;color:var(--navy);font-size:0.86rem;background:#fff;user-select:none;max-width:100%}
 .val-chip:hover{border-color:var(--emerald);color:var(--navy);background:rgba(16,185,129,0.03)}
 .val-chip input{position:absolute;opacity:0;pointer-events:none}
 .val-chip:has(input:checked){border-color:var(--emerald-aa);background:var(--emerald-aa);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(16,185,129,0.25)}
 /* The radio itself is opacity:0 behind the chip, so without this a focused chip —
    including the one validation moves focus to — has no visible indicator at all. */
-.val-chip:has(input:focus-visible){outline:2px solid var(--emerald-aa);outline-offset:2px}
+.val-chip:has(input:focus-visible){outline:2px solid var(--navy);outline-offset:2px}
+html.jt-theme-dark #valForm .val-chip{border-color:#94a3b8}
+html.jt-theme-dark #valForm .val-chip:has(input:checked){background:#6ee7c1;color:#04231a;border-color:#6ee7c1}
+html.jt-theme-dark #valForm .val-chip:has(input:checked) span{color:inherit}
+html.jt-theme-dark #valForm .val-chip:has(input:focus-visible){outline-color:#6ee7c1}
 
 
 /* Chapter structure */
-.val-chapter-head{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #f0f0f0}
+.val-chapter-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #f0f0f0}
 .val-chapter-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(16,185,129,0.04));display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .val-chapter-icon svg{width:20px;height:20px;stroke:var(--emerald);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .val-chapter-title{flex:1;min-width:0}
-.val-chapter-title .num{font-size:0.7rem;color:#767676;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:2px;display:block}
 .val-chapter-title h2{margin:0 !important;font-size:clamp(1.3rem,2.5vw,1.55rem) !important}
 
-.val-group{margin-bottom:22px}
+.val-group{margin-bottom:16px}
 .val-group:last-child{margin-bottom:0}
-.val-group-label{display:block !important;font-size:0.8rem !important;font-weight:600 !important;color:var(--navy) !important;margin:0 0 8px !important;letter-spacing:0.2px;text-transform:none}
+.val-group-label{display:block !important;font-size:.88rem !important;font-weight:600 !important;color:var(--navy) !important;margin:0 0 8px !important;letter-spacing:0.2px;text-transform:none}
 
-.val-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0}
-@media(max-width:480px){.val-row{grid-template-columns:1fr}}
+.val-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:0}
+@media(max-width:480px){.val-row:not(.val-location){grid-template-columns:1fr}}
+@media(max-width:319px){.val-location{grid-template-columns:1fr}}
 .val-row .val-group{margin-bottom:0}
 
 .val-unit-suffix{position:relative}
@@ -239,20 +264,24 @@ html.jt-theme-dark #industrialDetails select{color:#f8fafc;background:#15253a}
 .val-consent a{color:var(--navy);text-decoration:underline}
 
 /* Navigation */
-.val-nav{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+.val-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:22px}
 .val-nav:has(.val-prev){justify-content:space-between}
 .val-nav:not(:has(.val-prev)){justify-content:flex-end}
+#hdbTypeGroup,#yearBuiltGroup{margin-top:16px}
 .val-prev,.val-next,.val-submit{padding:14px 28px;border:none;border-radius:10px;font-size:0.95rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .25s}
 .val-prev{background:transparent;color:#595959;padding-left:4px;padding-right:4px}
 .val-prev:hover{color:var(--navy)}
 .val-next{background:var(--navy);color:#fff;box-shadow:0 4px 16px rgba(11,30,63,0.15)}
-.val-next:hover{background:var(--emerald);transform:translateY(-1px);box-shadow:0 8px 24px rgba(16,185,129,0.3)}
+.val-next:hover{background:var(--emerald-aa);transform:translateY(-1px);box-shadow:0 8px 24px rgba(16,185,129,0.3)}
 .val-submit{background:var(--emerald-aa);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,0.25);padding:16px 32px}
-.val-submit:hover{background:var(--emerald-dark);transform:translateY(-1px);box-shadow:0 8px 28px rgba(16,185,129,0.4)}
+.val-submit:hover{background:#065f46;transform:translateY(-1px);box-shadow:0 8px 28px rgba(16,185,129,0.4)}
 .val-submit:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+html.jt-theme-dark #valForm .val-next{background:#6ee7c1;color:#04231a}
+html.jt-theme-dark #valForm .val-next:hover{background:#a7f3d0}
+html.jt-theme-dark #valForm .val-back-home:hover{color:#fff}
 
 /* Error state */
-.val-error-msg{color:#dc2626;font-size:0.85rem;margin-top:8px;display:none}
+.val-error-msg{color:#991b1b;font-size:0.85rem;margin-top:8px;display:none}
 .val-wa-alt{font-size:0.88rem;color:#4b5563;margin-top:12px;line-height:1.5}
 .val-wa-alt a{color:#047857;font-weight:600;text-decoration:underline}
 html.jt-theme-dark .val-wa-alt{color:#c1cad8}
@@ -266,7 +295,7 @@ html.jt-theme-dark .val-wa-alt a{color:#6ee7c1}
 .val-success h2{text-align:center;margin-bottom:12px}
 .val-success p{color:#555;font-size:1rem;max-width:380px;margin:0 auto 24px;line-height:1.65}
 .val-back-home{display:inline-block;padding:12px 24px;border-radius:100px;background:var(--navy);color:#fff;font-weight:600;font-size:0.9rem;transition:all .25s}
-.val-back-home:hover{background:var(--emerald);text-decoration:none;transform:translateY(-1px)}
+.val-back-home:hover{background:var(--emerald-aa);text-decoration:none;transform:translateY(-1px)}
 
 /* Honeypot */
 .val-honey{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -274,7 +303,7 @@ html.jt-theme-dark .val-wa-alt a{color:#6ee7c1}
 /* Final review */
 .val-review{display:grid;gap:10px;margin:0 0 24px;padding:16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px}
 .val-review-row{display:flex;justify-content:space-between;gap:18px;font-size:.88rem;line-height:1.45}
-.val-review-row span{color:#64748b}
+.val-review-row span{color:#536174}
 .val-review-row strong{color:var(--navy);font-weight:600;text-align:right;overflow-wrap:anywhere}
 
 /* Focus */
@@ -295,10 +324,15 @@ footer > span a{text-decoration:underline;text-underline-offset:0.18em}
   .val-lede{font-size:1rem;max-width:100%}
   .val-benefits,.val-cea{max-width:100%}
   .val-cea{align-items:flex-start;padding:14px 16px}
-  .val-card{padding:28px 20px;border-radius:16px}
+  .val-card{padding:22px 20px;border-radius:16px}
+  .val-location :is(input[type=text],select){padding-inline:10px}
+  .val-guide th,.val-guide td{padding:12px 5px;font-size:.88rem;overflow-wrap:anywhere}
+  .val-guide th:first-child{width:32%}
+  .val-nav{gap:6px;margin-top:16px}
+  .val-chip{padding-inline:10px}
+  .val-wa-alt{margin-top:18px}
   .val-chips{gap:8px}
   .val-chip{white-space:normal}
-  .val-nav{flex-wrap:wrap}
   .val-nav button{white-space:normal;padding-inline:12px}
   .val-next,.val-submit{flex:1 1 100%}
   .val-review-row{display:block}
@@ -310,6 +344,12 @@ footer > span a{text-decoration:underline;text-underline-offset:0.18em}
   .topbar{padding-left:14px;padding-right:14px}
   main{padding-left:16px;padding-right:16px}
   .val-card{padding-left:18px;padding-right:18px}
+  .val-chips{gap:6px}
+  .val-chip{padding-inline:7px;font-size:.83rem}
+  .val-location{gap:8px}
+  .val-location .val-group-label,.val-location .val-optional{font-size:.8rem!important}
+  .val-location input[type=text]{padding-inline:8px}
+  .val-chapter-head{margin-bottom:12px;padding-bottom:10px}
 }
 </style>
 <script src="/assets/valuation-postal.js" defer></script>
@@ -394,9 +434,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="val-intro">
     <div class="val-eyebrow">Free · No obligation · 2 min</div>
     <h1>Free property valuation in Singapore</h1>
-    <p class="val-lede">Joe Tay will compare recent sales and WhatsApp you an estimated price range within 24 hours. Start with your property type and postal code. Your unit number is optional.</p>
+    <p class="val-lede">Joe Tay compares recent sales and sends you a free <a href="#valuation-types">price estimate</a> on WhatsApp within 24 hours. Start with your property type and postal code.</p>
     <details class="val-lookup">
-      <summary>Prefer to check recent HDB sales first? (optional)</summary>
+      <summary>Check HDB sales first (optional)</summary>
     <div class="val-estimate jte" data-jt-estimate data-context="valuation" id="valEstimate">
       <h2 class="jte-heading" id="valEstimateTitle">Check your block's recent sales first</h2>
       <p class="jte-intro"><span data-jte-fallback><a class="jte-link" href="/neighbour-prices/#block-search">Search by block and street</a> or enter your postal code. </span>No name or phone needed.</p>
@@ -415,7 +455,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </details>
   </div>
   <div class="val-card">
-    <form id="valForm" novalidate aria-label="Free property valuation form" data-lead-type="valuation">
+    <form id="valForm" method="post" novalidate aria-label="Free property valuation form" data-lead-type="valuation" data-inline-errors>
+      <div class="val-direct">
+        <h2>Ask Joe Tay for a free estimate</h2>
+        <p>Share your property type and postal code. Your unit number is optional.</p>
+        <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20could%20you%20estimate%20my%20property%27s%20value%3F" data-lead-type="valuation" data-cta-location="valuation_direct">WhatsApp Joe</a>
+        <a href="tel:+6581881488" data-lead-type="valuation" data-cta-location="valuation_direct">Call +65 8188 1488</a>
+      </div>
+      <fieldset id="valFields" disabled hidden>
       <div class="val-progress" id="valProgress">
         <div class="val-progress-bar" id="valProgressBar" role="progressbar" aria-label="Valuation request progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Step 1 of 3: Property details">
           <div class="val-progress-fill" id="progFill"></div>
@@ -425,8 +472,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <section class="val-step active" data-step="1" data-step-name="Property details" aria-labelledby="valStep1Title">
         <div class="val-chapter-head">
           <div class="val-chapter-title">
-            <span class="num">Property details</span>
-            <h2 id="valStep1Title" tabindex="-1">Tell me about the property</h2>
+            <h2 id="valStep1Title" tabindex="-1">Which property?</h2>
           </div>
         </div>
         <div class="val-group">
@@ -465,7 +511,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
             <p class="val-error-msg" data-error-for="industrialSize">Enter a whole number between 1 and 9,999,999 or leave it blank.</p>
           </div>
         </div>
-        <div class="val-row">
+        <div class="val-row val-location">
           <div class="val-group">
             <label class="val-group-label" for="postalCode">Postal code</label>
             <input id="postalCode" name="postalCode" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="e.g. 238859" maxlength="6" autocomplete="postal-code" required spellcheck="false">
@@ -475,11 +521,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
             <input id="unitNumber" name="unitNumber" type="text" placeholder="e.g. #12-34">
           </div>
         </div>
-        <div class="val-address-detected" id="addrDetected" style="display:none"></div>
+        <div class="val-address-detected" id="addrDetected" role="status" aria-live="polite" style="display:none"></div>
         <p class="val-error-msg" data-error-for="postalCode">Please enter a valid 6-digit postal code.</p>
-        <p class="val-wa-alt">Prefer to message instead? <a id="valWaAlt" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%27d%20like%20a%20free%20valuation.%20My%20postal%20code%20is%20" target="_blank" rel="noopener" data-cta-location="valuation_step1" data-lead-type="valuation">WhatsApp Joe your postal code</a>.</p>
         <div class="val-group" id="hdbTypeGroup" style="display:none">
-          <span class="val-group-label" id="hdbTypeLabel">HDB flat type</span>
+          <span class="val-group-label" id="hdbTypeLabel">HDB flat type <span class="val-optional">(optional)</span></span>
           <div class="val-chips" role="radiogroup" aria-labelledby="hdbTypeLabel">
             <label class="val-chip"><input type="radio" name="hdbType" value="2-room"><span>2-room</span></label>
             <label class="val-chip"><input type="radio" name="hdbType" value="3-room"><span>3-room</span></label>
@@ -490,21 +535,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           </div>
         </div>
         <div class="val-group" id="yearBuiltGroup" style="display:none">
-          <label class="val-group-label" for="yearBuilt">Year built</label>
+          <label class="val-group-label" for="yearBuilt">Year built <span class="val-optional">(optional)</span></label>
           <input id="yearBuilt" name="yearBuilt" type="number" inputmode="numeric" min="1900" max="2030" placeholder="e.g. 1995">
+          <p class="val-error-msg" data-error-for="yearBuilt">Enter a year from 1900 to 2030 or leave it blank.</p>
         </div>
         <div class="val-nav">
-          <button type="button" class="val-next" data-next>Continue to contact details →</button>
+          <button type="button" class="val-next" data-next>Add contact details →</button>
         </div>
+        <p class="val-wa-alt">Or <a id="valWaAlt" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%27d%20like%20a%20free%20valuation.%20My%20postal%20code%20is%20" target="_blank" rel="noopener" data-cta-location="valuation_step1" data-lead-type="valuation">WhatsApp Joe your postal code</a>.</p>
       </section>
       <section class="val-step" data-step="2" data-step-name="Contact details" aria-labelledby="valStep2Title">
         <div class="val-chapter-head">
           <div class="val-chapter-title">
-            <span class="num">Contact details</span>
-            <h2 id="valStep2Title" tabindex="-1">Where should I send the valuation?</h2>
+            <h2 id="valStep2Title" tabindex="-1">How can Joe reach you?</h2>
           </div>
         </div>
-        <p class="val-sub">I’ll reply personally on WhatsApp. Your email is used as a backup copy.</p>
+        <p class="val-sub">Joe will reply on WhatsApp. Your email is used as a backup copy.</p>
         <div class="val-group">
           <label class="val-group-label" for="fullName">Full name</label>
           <input id="fullName" name="fullName" type="text" placeholder="Your full name" autocomplete="name" required autocapitalize="words">
@@ -513,8 +559,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div class="val-row">
           <div class="val-group">
             <label class="val-group-label" for="mobile">Mobile</label>
-            <input id="mobile" name="mobile" type="tel" pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" placeholder="e.g. 9123 4567" autocomplete="tel" required autocapitalize="off">
-            <p class="val-error-msg" data-error-for="mobile">Please enter a valid mobile number.</p>
+            <input id="mobile" name="mobile" type="tel" pattern="\s*(?:(?:\+65[\s\-]*)?[689](?:[\s\-]*\d){7}|\+(?!65)(?:[\s\-]*\d){8,15})\s*" title="Singapore number or overseas number with country code" placeholder="e.g. 9123 4567" autocomplete="tel" required autocapitalize="off">
+            <p class="val-error-msg" data-error-for="mobile">Use 8 digits starting with 6, 8 or 9, or include + and your country code for an overseas number.</p>
           </div>
           <div class="val-group">
             <label class="val-group-label" for="email">Email <span class="val-optional">(optional)</span></label>
@@ -530,8 +576,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <section class="val-step" data-step="3" data-step-name="Review and send" aria-labelledby="valStep3Title">
         <div class="val-chapter-head">
           <div class="val-chapter-title">
-            <span class="num">Review and send</span>
-            <h2 id="valStep3Title" tabindex="-1">Confirm your request</h2>
+            <h2 id="valStep3Title" tabindex="-1">Check your request</h2>
           </div>
         </div>
         <div class="val-review" aria-label="Valuation request summary">
@@ -549,21 +594,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <button type="button" class="val-prev" data-prev>← Contact details</button>
           <button type="submit" class="val-submit" id="submitBtn">Get My Free Valuation →</button>
         </div>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS in your browser, or message Joe directly:
-            <a href="https://wa.me/6581881488?text=I%27d%20like%20a%20free%20property%20valuation" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp +65 8188 1488</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call</a>
-          </div>
-        </noscript>
+        <p class="val-retry" id="valRetry" role="alert" tabindex="-1" hidden>We couldn’t confirm your request. Your details are still here. Try again or <a href="https://wa.me/6581881488" data-cta-location="valuation_form_recovery" data-lead-type="valuation">WhatsApp Joe directly</a>.</p>
       </section>
       <section class="val-step val-success" data-step="success" role="status" aria-live="polite">
         <div class="val-success-icon" aria-hidden="true">✓</div>
-        <h2 tabindex="-1">I'm on it.</h2>
-        <p>Your valuation request is in. I'll WhatsApp you within 24 hours with a detailed valuation and a summary of recent transactions in your area.</p>
+        <h2 tabindex="-1">Valuation request received</h2>
+        <p>Joe Tay will send your price estimate and a summary of recent sales by WhatsApp within 24 hours.</p>
         <a href="/" class="val-back-home">← Back to home</a>
       </section>
+      </fieldset>
     </form>
   </div>
   <div class="val-proof" aria-label="Why request a valuation from Joe Tay">
@@ -581,26 +620,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
   </div>
 <section class="val-guide" id="valuation-types" aria-labelledby="valuation-types-title">
-  <h2 id="valuation-types-title">Property valuation in Singapore: which one do you need?</h2>
-  <p>“Valuation” can mean three different things. The free estimate on this page helps you set an asking price. It does not replace the HDB or bank valuation that comes later in the sale.</p>
-  <div class="val-guide-table" role="region" aria-label="Types of property valuation" tabindex="0">
+  <h2 id="valuation-types-title">Which property valuation do I need in Singapore?</h2>
+  <p>If you’re setting an asking price, start with an agent’s estimate based on recent sales. For a resale HDB purchase or a mortgage, you may need a separate valuation.</p>
   <table>
-    <thead><tr><th scope="col">Type</th><th scope="col">What it is for</th><th scope="col">Who arranges it</th><th scope="col">Cost</th></tr></thead>
+    <thead><tr><th scope="col">Valuation</th><th scope="col">When to use it and what it costs</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Agent’s price estimate</th><td>Deciding whether to sell and what to ask</td><td>You, before listing</td><td>Free here</td></tr>
-      <tr><th scope="row">HDB Request for Value</th><td>The value used for the buyer’s CPF and home loan on a resale flat</td><td>The buyer, after the Option to Purchase is granted</td><td>$120 including GST, paid to HDB</td></tr>
-      <tr><th scope="row">Bank valuation</th><td>How much a bank will lend on a condo or landed home</td><td>The buyer’s bank, or your own bank if you refinance</td><td>Ask the bank</td></tr>
+      <tr><th scope="row">Agent’s estimate</th><td><strong>Free here.</strong> Before listing, <a href="#valForm">request a selling range</a> and the sales behind it from <a href="/about-joe/">Joe Tay</a>.</td></tr>
+      <tr><th scope="row">HDB Request for Value</th><td><strong>$120 including GST.</strong> A resale flat buyer using CPF savings or a housing loan applies to HDB by the next working day after the Option Date. The buyer pays HDB directly.</td></tr>
+      <tr><th scope="row">Bank valuation</th><td><strong>Check the fee with your bank.</strong> When buying or refinancing a private home, the lender uses its valuation to assess the loan.</td></tr>
     </tbody>
   </table>
-  </div>
-  <h3>How does Joe estimate my home’s value?</h3>
-  <p><a href="/about-joe/">Joe Tay</a> checks recent sales of the same flat type in your block or street, then compares size, floor and remaining lease. For a condo, he starts with similar units in the same project and considers facing and condition.</p>
-  <p>Why a range? At Block 640 Ang Mo Kio Avenue 6, two 91 m² flats on storeys 4–6 sold for $568,000 in April and $528,000 in June 2026. <a href="/neighbour-prices/#block-example">Compare all six 4-room sales in the example</a> to see how much the choice of a comparable can change the estimate.</p>
-  <h3>Can I check the value of my house or flat online?</h3>
-  <p>Yes, as a first look. See <a href="/neighbour-prices/">sold prices for your HDB block</a>, <a href="/hdb-prices/">HDB resale prices by town</a> or <a href="/condo-prices/">condo prices by district</a>. These show what other homes sold for. They cannot see your renovation, facing or condition, which is what the request form above is for.</p>
-  <h3>What if a buyer’s valuation comes in below my price?</h3>
-  <p>The loan is based on the lower of the price and the valuation, so the buyer must cover the difference in cash. For HDB flats this is called cash over valuation. <a href="/insights/hdb-valuation-explained.html#cov-calculator">Work out the cash gap with the COV calculator</a>, or read <a href="/sell/guide/#valuation-request-details">how the HDB valuation request works</a>.</p>
-  <p class="val-guide-src">HDB fee and rules checked 22 Dec 2026 on <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s Request for Value page</a>.</p>
+  <h3>How accurate is an online home valuation?</h3>
+  <p>An online estimate is most useful when similar homes nearby have sold recently. It gives you a starting range. A buyer may pay more or less for your unit’s view, layout or condition.</p>
+  <p>For an HDB flat, check <a href="/neighbour-prices/#block-search">sold prices in your block</a> for the same flat type. Compare floor area, storey and remaining lease. If sales are scarce, widen the search to your street before using a <a href="/hdb-prices/">town median</a>.</p>
+  <p>For a condo, look up <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch">URA’s private home transactions</a> for your project. Start with units of a similar size and floor level. Use <a href="/condo-prices/">district prices</a> for context.</p>
+  <h3>Why does the estimate show a narrower range than the sales?</h3>
+  <p>Six 4-room flats at Block 640 Ang Mo Kio Avenue 6 sold for <strong>$500,000 to $568,000</strong> from December 2025 to November 2026. The median was <strong>$560,000</strong>. The calculator’s middle 50% was <strong>$536,000 to $566,000</strong>. Those endpoints are calculated from the six prices, so they can fall between actual sales.</p>
+  <p>Two 91 m² flats on storeys 4–6 sold for $568,000 in April and $528,000 in June 2026. <a href="/neighbour-prices/#block-example">Compare the six sales</a> before choosing one as the basis for your asking price.</p>
+  <h3>What if HDB values the flat below the agreed price?</h3>
+  <p>The buyer pays the difference in cash. For example, a $570,000 purchase with an HDB value of $550,000 means $20,000 in cash over valuation. <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate the cash gap</a> or <a href="/sell/guide/#valuation-request-details">check the HDB valuation request steps</a>.</p>
+  <p class="val-guide-src">Checked <time datetime="2026-12-27T07:18:00+08:00">27 Dec 2026</time> against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value">HDB’s Request for Value rules</a>, <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers">CPF’s resale buyer guide</a> and <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB resale records</a>.</p>
 </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
@@ -824,7 +863,7 @@ const industrialGoal = document.getElementById('industrialGoal');
 const industrialBuilding = document.getElementById('industrialBuilding');
 const industrialSize = document.getElementById('industrialSize');
 const valuationIntro = document.querySelector('.val-lede');
-const defaultIntro = valuationIntro.textContent;
+const defaultIntro = Array.from(valuationIntro.childNodes);
 const defaultTitle = document.getElementById('valStep1Title').textContent;
 if(params.get('propType') === 'Industrial'){
   const building = params.get('building');
@@ -838,9 +877,11 @@ function updateConditionalFields(){
   industrialGoal.required = industrial;
   for(const field of [industrialBuilding, industrialGoal, industrialSize]) field.disabled = !industrial;
   document.getElementById('valStep1Title').textContent = industrial ? 'Request an industrial price or rent estimate' : defaultTitle;
-  valuationIntro.textContent = industrial ? 'Choose a sale price, monthly rent or both. Joe will review comparable units and reply on WhatsApp. You can leave out your unit number.' : defaultIntro;
+  if(industrial) valuationIntro.textContent = 'Choose a sale price, monthly rent or both. Joe will review comparable units and reply on WhatsApp. You can leave out your unit number.';
+  else valuationIntro.replaceChildren(...defaultIntro);
   hdbTypeGroup.style.display = v === 'HDB' ? 'block' : 'none';
   yearBuiltGroup.style.display = v === 'Landed' ? 'block' : 'none';
+  document.getElementById('yearBuilt').disabled = v !== 'Landed';
 }
 document.querySelectorAll('[name="propType"]').forEach(r=>{
   r.addEventListener('change', updateConditionalFields);
@@ -849,6 +890,8 @@ updateConditionalFields(); // run once for pre-filled state
 
 // ── Three-step funnel ──
 const form = document.getElementById('valForm');
+const submitButton = document.getElementById('submitBtn');
+const retryNotice = document.getElementById('valRetry');
 const steps = [...form.querySelectorAll('.val-step[data-step]')].filter(step=>step.dataset.step!=='success');
 const progress = document.getElementById('valProgress');
 const progressBar = document.getElementById('valProgressBar');
@@ -857,6 +900,7 @@ const stepNum = document.getElementById('stepNum');
 const stepName = document.getElementById('stepName');
 const trackedSteps = new Set();
 let current = 0;
+let reviewVersion = 0;
 
 function trackStep(index){
   if(trackedSteps.has(index) || typeof window.jtTrackConversion !== 'function') return;
@@ -873,6 +917,9 @@ function updateReview(){
   const propType=form.propType.value || 'Not selected';
   const hdbType=propType==='HDB' ? form.querySelector('[name="hdbType"]:checked')?.value : '';
   document.getElementById('reviewProperty').textContent=hdbType ? `${propType} · ${hdbType}` : propType;
+  if(propType==='Landed' && form.yearBuilt.value){
+    document.getElementById('reviewProperty').textContent='Landed · Built in '+form.yearBuilt.value;
+  }
   if(propType==='Industrial'){
     document.getElementById('reviewProperty').textContent = [
       industrialBuilding.value === 'Other' ? 'Industrial' : industrialBuilding.value,
@@ -887,6 +934,13 @@ function updateReview(){
 }
 
 function showStep(index, focusHeading=true){
+  // Returning to earlier details cancels any queued send and requires fresh consent.
+  if(index<steps.length-1){
+    reviewVersion++;
+    form.consent.checked=false;
+    clearErrors(steps[steps.length-1]);
+    clearDeliveryError();
+  }
   current=Math.max(0,Math.min(index,steps.length-1));
   steps.forEach((step,idx)=>{
     const active=idx===current;
@@ -934,6 +988,20 @@ document.getElementById('valEstimate')?.addEventListener('jte:valuation',e=>{
     }
     return;
   }
+  if(submitButton.disabled) return;
+  // An estimate chosen while checking a draft must go back through review.
+  if(current>0) showStep(0,false);
+  if(postalEl.value.trim() && postalEl.value.trim()!==d.postal){
+    // A different building may have a different unit, type and floor area.
+    clearErrors(steps[0]);
+    form.unitNumber.value='';
+    form.yearBuilt.value='';
+    industrialBuilding.value='Other';
+    industrialGoal.value='';
+    industrialSize.value='';
+    for(const radio of form.querySelectorAll('[name="propType"],[name="hdbType"]')) radio.checked=false;
+    updateConditionalFields();
+  }
   postalEl.value=d.postal||'';
   postalEl.dispatchEvent(new Event('input',{bubbles:true}));
   const type=d.propType==='HDB' && document.querySelector('[name="propType"][value="HDB"]');
@@ -956,6 +1024,7 @@ const detectPostalAddress = debounce(async code=>{
     if(postalEl.value.trim() !== code) return;
     if(data.results && data.results.length > 0){
       const r = data.results[0];
+      if(String(r.POSTAL)!==code || !r.ROAD_NAME) throw Error('Address mismatch');
       detectedAddress = `${r.BLK_NO ? r.BLK_NO + ' ' : ''}${r.ROAD_NAME}, Singapore ${r.POSTAL}`.trim();
       addrBox.className = 'val-address-detected';
       addrBox.textContent = '';
@@ -963,6 +1032,13 @@ const detectPostalAddress = debounce(async code=>{
       addrBox.appendChild(lbl);
       addrBox.appendChild(document.createTextNode(detectedAddress));
       addrBox.style.display = 'block';
+      if(current===2 && !submitButton.disabled){
+        // Expand just the reviewed postal code. Leave any edits for revalidation.
+        const location=document.getElementById('reviewLocation');
+        if(location.textContent.startsWith(code)){
+          location.textContent=detectedAddress+location.textContent.slice(code.length);
+        }
+      }
     } else {
       addrBox.className = 'val-address-detected val-address-error';
       addrBox.textContent = '';
@@ -1006,7 +1082,16 @@ function clearErrors(scope=form){
   scope.querySelectorAll('.val-error-msg').forEach(e=>e.classList.remove('show'));
   scope.querySelectorAll('[aria-invalid]').forEach(f=>{f.removeAttribute('aria-invalid');f.removeAttribute('aria-describedby');});
 }
+form.addEventListener('input',event=>{
+  const field=event.target;
+  if(!field.hasAttribute('aria-invalid') || !field.validity.valid || !field.value.trim()) return;
+  const group=field.type==='radio'?form.querySelectorAll(`[name="${field.name}"]`):[field];
+  group.forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');});
+  form.querySelector(`[data-error-for="${field.name}"]`)?.classList.remove('show');
+});
 function showFieldError(form, field){
+  const index=steps.indexOf(field.closest('.val-step'));
+  if(index>=0 && index!==current) showStep(index,false);
   const msg=form.querySelector(`[data-error-for="${field.name}"]`);
   if(!msg) return;
   if(!msg.id) msg.id='err-'+field.name;
@@ -1026,7 +1111,7 @@ function showFieldError(form, field){
 function validateStep(index){
   const step=steps[index];
   clearErrors(step);
-  const fields = step.querySelectorAll('[required], input[type="email"], #industrialSize:enabled');
+  const fields = step.querySelectorAll('[required], input[type="email"], #industrialSize:enabled, #yearBuilt:enabled');
   for(const field of fields){
     if(field.type === 'radio'){
       const group = form.querySelectorAll(`[name="${field.name}"]`);
@@ -1069,25 +1154,53 @@ function showSuccess(data){
   // (the submit button they were on is gone). role=status above
   // announces the heading + body via aria-live.
   const successHeading=successStep.querySelector('h2');
-  if(successHeading) successHeading.focus();
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(successHeading) successHeading.focus({preventScroll:true});
+  document.querySelector('.val-card').scrollIntoView({block:'start',behavior:'instant'});
 }
 
 // ── Submit ──
+function clearDeliveryError(){
+  retryNotice.hidden=true;
+  form.querySelector('[data-jt-form-recovery]')?.remove();
+}
+
+function readyToSend(){
+  const version=reviewVersion;
+  function retry(){
+    if(current===steps.length-1 && version===reviewVersion) form.requestSubmit();
+  }
+  if(typeof window.jtWaitForSpamFloor === 'function'){
+    return window.jtWaitForSpamFloor(form,PAGE_LOADED_AT,3000,retry);
+  }
+  const remaining=3000-(Date.now()-PAGE_LOADED_AT);
+  if(remaining<=0) return true;
+  const label=submitButton.textContent;
+  submitButton.disabled=true;
+  submitButton.textContent='Please wait…';
+  setTimeout(()=>{
+    submitButton.disabled=false;
+    submitButton.textContent=label;
+    retry();
+  },remaining);
+  return false;
+}
+
 document.getElementById('valForm').addEventListener('submit', async e=>{
   e.preventDefault();
+  if(submitButton.disabled) return;
   if(current < steps.length-1){
     if(validateStep(current)) showStep(current+1);
     return;
   }
-  if(!validateStep(current)) return;
   const f = e.target;
-  if(f._honeypot.value) return; // honeypot
-  // Must be >= submit-lead.js's time-on-form floor (currently 3000ms) — see
-  // tests/homepage-lead-timing.test.mjs. Without this, a fast/autofilled submit is
-  // shown success while the server silently drops it as spam.
-  if(typeof window.jtWaitForSpamFloor === 'function' && !window.jtWaitForSpamFloor(form,PAGE_LOADED_AT,3000,()=>form.requestSubmit())) return;
-  if(typeof window.jtWaitForSpamFloor !== 'function' && Date.now() - PAGE_LOADED_AT < 3000) return;
+  if(f._honeypot.value || f.elements.website_url?.value) return;
+  clearDeliveryError();
+  if(!validateStep(0) || !validateStep(1)) return;
+  const review=f.querySelector('.val-review');
+  const previous=review.textContent;
+  updateReview();
+  if(previous!==review.textContent) f.consent.checked=false;
+  if(!validateStep(current) || !readyToSend()) return;
 
   if(typeof window.jtTrackLeadFormStage==='function') window.jtTrackLeadFormStage(form,'submit_attempt');
 
@@ -1121,9 +1234,11 @@ document.getElementById('valForm').addEventListener('submit', async e=>{
     if(yb) data.year_built = yb;
   }
 
-  const btn = document.getElementById('submitBtn');
-  btn.disabled = true;
-  btn.textContent = 'Submitting...';
+  const previousButton=steps[current].querySelector('[data-prev]');
+  previousButton.disabled=true;
+  f.consent.disabled=true;
+  submitButton.disabled = true;
+  submitButton.textContent = 'Submitting...';
 
   try {
     const res = await fetch(FORM_ENDPOINT, {
@@ -1135,16 +1250,30 @@ document.getElementById('valForm').addEventListener('submit', async e=>{
     if(!res.ok || result?.ok !== true) throw new Error('submit failed');
     showSuccess(data);
   } catch(err){
-    btn.disabled = false;
-    btn.textContent = 'Get My Free Valuation →';
-    if(typeof window.jtShowFormRecovery === 'function') window.jtShowFormRecovery(f, {
-      submit: btn,
-      leadType: 'valuation',
-      ctaLocation: 'valuation_form_recovery',
-      whatsappText: 'Hi Joe, I tried to request a property valuation on joetay.com but the form did not go through. Can you help?'
-    });
+    previousButton.disabled=false;
+    f.consent.disabled=false;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Get My Free Valuation →';
+    if(typeof window.jtShowFormRecovery === 'function'){
+      window.jtShowFormRecovery(f, {
+        submit: submitButton,
+        leadType: 'valuation',
+        ctaLocation: 'valuation_form_recovery',
+        whatsappText: 'Hi Joe, I tried to request a property valuation on joetay.com but the form did not go through. Can you help?'
+      });
+    }else{
+      retryNotice.hidden=false;
+      retryNotice.focus({preventScroll:true});
+      retryNotice.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
   }
 });
+
+// Keep personal fields unavailable until the form and its step controls work.
+const fields=document.getElementById('valFields');
+fields.disabled=false;
+fields.hidden=false;
+form.querySelector('.val-direct').hidden=true;
 
 document.addEventListener('DOMContentLoaded',()=>{
   if(typeof window.jtObserveLeadForm==='function') window.jtObserveLeadForm(form,{leadType:'valuation'});
