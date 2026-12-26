@@ -206,44 +206,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="lp-form-card">
       <h2 id="sect-hero-form">预约免费组屋咨询</h2>
-      <p class="sub">四个简单问题。1 小时内回复。无任何义务。</p>
-      <form id="sellHdbForm" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="您的姓名" autocomplete="name" required aria-label="您的姓名">
-          <input type="tel" name="phone" placeholder="例如 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="新加坡手机号码（8 位数，以 6、8 或 9 开头）" aria-label="手机号码">
-        </div>
-        <div class="lp-form-row">
-          <select name="hdbOwner" required aria-label="您是否拥有要出售的组屋？">
-            <option value="" disabled selected>您是否拥有要出售的组屋？</option>
-            <option value="owner">是 —— 我是屋主或共同屋主</option>
-            <option value="planning">还没有 —— 提前规划或帮家人了解</option>
-            <option value="hdb_agency">不是 —— 我要找的是建屋发展局（HDB 政府机构）</option>
-          </select>
-        </div>
-        <div class="lp-form-row">
-          <select name="timeline" required aria-label="您打算什么时候出售？">
-            <option value="" disabled selected>您打算什么时候出售？</option>
-            <option value="Within 3 months">3 个月内</option>
-            <option value="3–6 months">3–6 个月</option>
-            <option value="6–12 months">6–12 个月</option>
-            <option value="Just exploring">只是先了解</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>同时订阅免费的每月新加坡房产资讯</span>
-        </label>
-        <div class="lp-hp"><label>请留空<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta" id="sellHdbSubmit">预约我的免费组屋咨询 →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>此表格需要启用 JavaScript。</strong>请在浏览器中启用 JS，或直接联系 Joe：
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">致电 +65 8188 1488</a>
+      <p class="sub">上午 9 点至晚上 9 点通常一小时内回复。无任何义务。</p>
+      <form id="sellHdbForm" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-name">您的姓名</label>
+              <input id="sell-hdb-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-hdb-phone">手机号码</label>
+              <input id="sell-hdb-phone" type="tel" name="phone" placeholder="例如 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="新加坡手机号码（8 位数，以 6、8 或 9 开头）">
+            </div>
           </div>
-        </noscript>
-        <p class="lp-form-micro">免费<span class="dot">·</span>无任何义务<span class="dot">·</span>提交即表示您同意<a href="/privacy-policy.html">《隐私政策》</a>（英文）</p>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-hdbOwner">您是否拥有要出售的组屋？</label>
+              <select id="sell-hdb-hdbOwner" name="hdbOwner" required>
+                <option value="" disabled selected>请选择</option>
+                <option value="owner">屋主或共同屋主</option>
+                <option value="planning">提前规划或帮家人了解</option>
+                <option value="hdb_agency">我需要建屋局服务</option>
+              </select>
+            </div>
+          </div>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-timeline">您打算什么时候出售？</label>
+              <select id="sell-hdb-timeline" name="timeline" required>
+                <option value="" disabled selected>请选择</option>
+                <option value="Within 3 months">3 个月内</option>
+                <option value="3–6 months">3–6 个月</option>
+                <option value="6–12 months">6–12 个月</option>
+                <option value="Just exploring">只是先了解</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>同时订阅免费的每月新加坡房产资讯</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>请留空<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta" id="sellHdbSubmit">预约我的免费组屋咨询 →</button>
+          <p class="lp-form-micro">免费<span class="dot">·</span>无任何义务<span class="dot">·</span>提交即表示您同意<a href="/privacy-policy.html">《隐私政策》（英文）</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>请直接联系 Joe Tay 预约咨询。</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">通过 WhatsApp 联系 Joe</a>
+          <a class="lp-call" href="tel:+6581881488">致电 +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">隐私政策（英文）</a></p>
+        </div>
       </form>
     </div>
   </div>
@@ -363,43 +375,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="lp-final-form">
     <div class="lp-form-card">
       <h2>预约免费组屋咨询</h2>
-      <p class="sub">1 小时内回复。无任何义务。</p>
-      <form id="sellHdbFormFinal" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="您的姓名" autocomplete="name" required aria-label="您的姓名">
-          <input type="tel" name="phone" placeholder="例如 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="新加坡手机号码（8 位数，以 6、8 或 9 开头）" aria-label="手机号码">
-        </div>
-        <div class="lp-form-row">
-          <select name="hdbOwner" required aria-label="您是否拥有要出售的组屋？">
-            <option value="" disabled selected>您是否拥有要出售的组屋？</option>
-            <option value="owner">是 —— 我是屋主或共同屋主</option>
-            <option value="planning">还没有 —— 提前规划或帮家人了解</option>
-            <option value="hdb_agency">不是 —— 我要找的是建屋发展局（HDB 政府机构）</option>
-          </select>
-        </div>
-        <div class="lp-form-row">
-          <select name="timeline" required aria-label="您打算什么时候出售？">
-            <option value="" disabled selected>您打算什么时候出售？</option>
-            <option value="Within 3 months">3 个月内</option>
-            <option value="3–6 months">3–6 个月</option>
-            <option value="6–12 months">6–12 个月</option>
-            <option value="Just exploring">只是先了解</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>同时订阅免费的每月新加坡房产资讯</span>
-        </label>
-        <div class="lp-hp"><label>请留空<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta">预约我的免费组屋咨询 →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>此表格需要启用 JavaScript。</strong>请在浏览器中启用 JS，或直接联系 Joe：
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">致电 +65 8188 1488</a>
+      <p class="sub">上午 9 点至晚上 9 点通常一小时内回复。无任何义务。</p>
+      <form id="sellHdbFormFinal" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-name">您的姓名</label>
+              <input id="sell-hdb-final-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-hdb-final-phone">手机号码</label>
+              <input id="sell-hdb-final-phone" type="tel" name="phone" placeholder="例如 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="新加坡手机号码（8 位数，以 6、8 或 9 开头）">
+            </div>
           </div>
-        </noscript>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-hdbOwner">您是否拥有要出售的组屋？</label>
+              <select id="sell-hdb-final-hdbOwner" name="hdbOwner" required>
+                <option value="" disabled selected>请选择</option>
+                <option value="owner">屋主或共同屋主</option>
+                <option value="planning">提前规划或帮家人了解</option>
+                <option value="hdb_agency">我需要建屋局服务</option>
+              </select>
+            </div>
+          </div>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-timeline">您打算什么时候出售？</label>
+              <select id="sell-hdb-final-timeline" name="timeline" required>
+                <option value="" disabled selected>请选择</option>
+                <option value="Within 3 months">3 个月内</option>
+                <option value="3–6 months">3–6 个月</option>
+                <option value="6–12 months">6–12 个月</option>
+                <option value="Just exploring">只是先了解</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>同时订阅免费的每月新加坡房产资讯</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>请留空<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta">预约我的免费组屋咨询 →</button>
+          <p class="lp-form-micro">免费<span class="dot">·</span>无任何义务<span class="dot">·</span>提交即表示您同意<a href="/privacy-policy.html">《隐私政策》（英文）</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>请直接联系 Joe Tay 预约咨询。</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">通过 WhatsApp 联系 Joe</a>
+          <a class="lp-call" href="tel:+6581881488">致电 +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">隐私政策（英文）</a></p>
+        </div>
       </form>
     </div>
   </div>
@@ -614,14 +639,20 @@ async function handleSubmit(form){
       submit: btn,
       leadType: 'seller_consult',
       ctaLocation: 'zh_sell_hdb_form_recovery',
-      whatsappText: 'Hi Joe, I tried to request an HDB selling consultation on joetay.com/zh but the form did not go through. Can you help?'
+      whatsappText: '您好 Joe，我在 joetay.com 提交组屋出售咨询时遇到了问题，可以帮忙吗？'
     });
   }
 }
 
 ['sellHdbForm','sellHdbFormFinal'].forEach(id => {
   const f = document.getElementById(id);
-  if(f) f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  if(!f) return;
+  f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  // Only accept details once the handler can prevent a native submission.
+  const fields = f.querySelector('fieldset');
+  fields.disabled = false;
+  fields.hidden = false;
+  f.querySelector('.lp-form-fallback').hidden = true;
 });
 </script>
 <script src="/assets/conversion-tracking.js" defer></script>

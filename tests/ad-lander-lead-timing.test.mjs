@@ -15,9 +15,17 @@ function serverFloor() {
   return Number(match[1]);
 }
 
-for (const page of ['sell/index.html', 'sell-hdb/singapore/index.html', 'rent-out/index.html']) {
+const landers = [
+  ['sell', 'sellForm', ['name', 'phone', 'propType']],
+  ['rent-out', 'rentForm', ['name', 'phone', 'propType']],
+  ['sell-hdb/singapore', 'sellHdbForm', ['name', 'phone', 'hdbOwner', 'timeline']],
+  ['zh/sell-hdb', 'sellHdbForm', ['name', 'phone', 'hdbOwner', 'timeline']],
+];
+
+for (const [dir, firstId, fields] of landers) {
+  const page = dir + '/index.html';
+  const html = read(page);
   test(`${page} never submits before submit-lead.js's time-on-form floor`, () => {
-    const html = read(page);
     const match = html.match(/jtWaitForSpamFloor\(form,\s*_pageLoadedAt,\s*(\d+)/);
     assert.ok(match, `${page} has no queued client-side time-on-form gate`);
     assert.ok(
@@ -25,25 +33,65 @@ for (const page of ['sell/index.html', 'sell-hdb/singapore/index.html', 'rent-ou
       `${page} allows submission at ${match[1]}ms, before the server accepts it`,
     );
   });
-}
 
-for (const formId of ['rentForm', 'rentFormFinal']) {
-  test(`rent-out ${formId} keeps required fields visibly labelled and privacy accessible`, () => {
-    const html = read('rent-out/index.html');
-    const form = html.match(new RegExp(`<form id="${formId}"[\\s\\S]*?</form>`))?.[0];
-    assert.ok(form, `missing ${formId}`);
-    for (const name of ['name', 'phone', 'propType']) {
-      const field = form.match(new RegExp(`<(?:input|select)[^>]*name="${name}"[^>]*>`))?.[0];
-      assert.ok(field, `missing ${name}`);
-      const id = field.match(/id="([^"]+)"/)?.[1];
-      assert.ok(id, `${name} needs a stable label target`);
-      assert.match(form, new RegExp(`<label for="${id}">[^<]+</label>`));
-      assert.equal(html.split(`id="${id}"`).length - 1, 1, 'label target must be unique across both forms');
-      assert.match(field, /\brequired\b/);
+  const ids = [firstId, firstId + 'Final'];
+  for (const formId of ids) {
+    test(`${dir} ${formId} has labels, privacy information and direct contact before initialisation`, () => {
+      const form = html.match(new RegExp(`<form id="${formId}"[\\s\\S]*?</form>`))?.[0];
+      assert.ok(form, `missing ${formId}`);
+      assert.match(form, /^<form [^>]*method="post"/);
+      assert.match(form, /^<form [^>]*data-inline-errors/);
+      const inputs = form.match(/<fieldset disabled hidden>([\s\S]+?)<\/fieldset>/)?.[1];
+      assert.ok(inputs, 'do not accept details before the submit listener is attached');
+      assert.match(inputs, /<button type="submit"/);
+      for (const name of fields) {
+        const field = inputs.match(new RegExp(`<(?:input|select)[^>]*name="${name}"[^>]*>`))?.[0];
+        assert.ok(field, `missing ${name}`);
+        const id = field.match(/id="([^"]+)"/)?.[1];
+        assert.ok(id, `${name} needs a stable label target`);
+        assert.match(inputs, new RegExp(`<label for="${id}">[^<]+</label>`));
+        assert.equal(html.split(`id="${id}"`).length - 1, 1, 'label target must be unique across both forms');
+        assert.match(field, /\brequired\b/);
+      }
+      assert.match(inputs, /class="lp-form-micro"[\s\S]*href="\/privacy-policy.html"/);
+      assert.match(inputs, /class="lp-hp" aria-hidden="true"/);
+      assert.match(inputs, /name="newsletter_opt_in"/);
+      assert.doesNotMatch(inputs.match(/<input[^>]*name="newsletter_opt_in"[^>]*>/)[0], /\bchecked\b/);
+      const fallback = form.split('</fieldset>')[1];
+      assert.doesNotMatch(fallback, /<input|<button|<noscript/);
+      assert.match(fallback, /<div class="lp-form-fallback">/);
+      assert.match(fallback, /href="https:\/\/wa\.me\/6581881488"/);
+      assert.match(fallback, /href="tel:\+6581881488"/);
+    });
+  }
+
+  test(`${dir} activates each form only after intercepting native submission`, () => {
+    const start = html.indexOf(`['${firstId}','${firstId}Final'].forEach`);
+    assert.ok(start >= 0);
+    const script = html.slice(start, html.indexOf('</script>', start));
+    const calls = [];
+    const forms = ids.map(id => {
+      const group = { hidden: true, disabled: true };
+      const fallback = { hidden: false };
+      return {
+        id, group, fallback,
+        querySelector(selector) { return { fieldset: group, '.lp-form-fallback': fallback }[selector]; },
+        addEventListener(type, fn) {
+          assert.equal(type, 'submit');
+          assert.ok(group.hidden && group.disabled && !fallback.hidden);
+          this.submit = fn;
+        },
+      };
+    });
+    vm.runInNewContext(script, {
+      document: { getElementById(id) { return forms.find(form => form.id === id); } },
+      handleSubmit(form) { calls.push(form.id); },
+    });
+    for (const form of forms) {
+      assert.ok(!form.group.hidden && !form.group.disabled && form.fallback.hidden);
+      form.submit({ target: form, preventDefault() { calls.push('prevent'); } });
     }
-    assert.match(form, /class="lp-form-micro"[\s\S]*href="\/privacy-policy.html"/);
-    assert.match(form, /name="newsletter_opt_in"/);
-    assert.doesNotMatch(form.match(/<input[^>]*name="newsletter_opt_in"[^>]*>/)[0], /\bchecked\b/);
+    assert.deepEqual(calls, ['prevent', ids[0], 'prevent', ids[1]]);
   });
 }
 

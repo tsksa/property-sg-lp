@@ -358,6 +358,13 @@ test('form recovery keeps fields in place and exposes a tracked WhatsApp fallbac
   h.contact(link.href, link.attrs);
   assert.equal(h.events[0][2].cta_location, 'valuation_form_recovery');
   assert.equal(h.events[0][2].lead_type, 'valuation');
+
+  h.context.document.documentElement = { getAttribute: () => 'zh-Hans-SG' };
+  const previous = banner.children.length;
+  h.context.jtShowFormRecovery(form, { whatsappText: '您好 Joe' });
+  const chinese = banner.children.slice(previous).map(part => part.textContent).join('');
+  assert.match(chinese, /无法发送.*请重试.*WhatsApp 直接联系 Joe/);
+  assert.doesNotMatch(chinese, /Try again/);
 });
 
 test('shared lead validation persists field errors and moves focus to the first invalid field', () => {
@@ -412,6 +419,54 @@ test('shared lead validation persists field errors and moves focus to the first 
   assert.equal(summary.hidden, true);
 });
 
+test('inline feedback follows the first invalid control and clears only its own description on correction', () => {
+  const h = harness();
+  const nodes = [];
+  const attrs = { 'aria-describedby':'phone-hint' };
+  const parentNode = { insertBefore(node) { nodes.push(node); } };
+  let onInput, scrolled;
+  const field = {
+    parentNode, validity: { valid: false },
+    addEventListener(type, fn) { assert.equal(type, 'input'); assert.equal(onInput, undefined); onInput = fn; },
+    checkValidity() { return this.validity.valid; },
+    getAttribute(key) { return attrs[key]; },
+    setAttribute(key, value) { attrs[key] = value; },
+    removeAttribute(key) { delete attrs[key]; },
+    focus() {},
+    scrollIntoView(options) { scrolled = options.block; },
+  };
+  const form = {
+    id: 'sellHdbForm', elements: { phone:field },
+    hasAttribute(key) { return key === 'data-inline-errors'; },
+    querySelector(selector) {
+      if(selector === 'button[type="submit"]') return { parentNode };
+      if(selector === '[aria-invalid="true"]') return attrs['aria-invalid'] ? field : null;
+      if(selector === '[data-jt-validation-summary]') return nodes[0];
+      if(selector === '[data-jt-field-error="phone"]') return nodes[1];
+    },
+  };
+  h.context.document.documentElement = { getAttribute: () => 'zh-Hans-SG' };
+  h.context.document.createElement = () => ({ style: {}, setAttribute() {} });
+  const fields = [{name:'phone', message:'请输入手机号码。'}];
+  for(let attempt = 0; attempt < 2; attempt++){
+    assert.equal(h.context.jtValidateLeadForm(form, fields), false);
+    assert.equal(nodes.length, 2);
+    assert.equal(attrs['aria-describedby'], 'phone-hint sellHdbForm-phone-error');
+    assert.equal(nodes[1].textContent, fields[0].message);
+    assert.doesNotMatch(nodes[1].style.cssText, /clip:|position:absolute/);
+    assert.equal(nodes[0].textContent, '请更正标出的资料。');
+    assert.equal(scrolled, 'nearest');
+    onInput();
+    assert.equal(nodes[1].hidden, false);
+    field.validity.valid = true;
+    onInput();
+    assert.equal(attrs['aria-describedby'], 'phone-hint');
+    assert.equal(attrs['aria-invalid'], undefined);
+    assert.ok(nodes[0].hidden && nodes[1].hidden);
+    field.validity.valid = false;
+  }
+});
+
 test('shared spam-floor wait preserves a valid fast submission instead of dropping its click', () => {
   const h = harness({now: 1000000});
   let timer = null;
@@ -442,6 +497,12 @@ test('shared spam-floor wait preserves a valid fast submission instead of droppi
   assert.equal(retries, 1);
   assert.equal(submit.disabled, false);
   assert.equal(nodes[0].hidden, true);
+  h.context.document.documentElement = { getAttribute: () => 'zh-Hans-SG' };
+  assert.equal(h.context.jtWaitForSpamFloor(form, 999900, 3000, () => { retries += 1; }), false);
+  assert.equal(nodes[0].textContent, '正在处理您的咨询…');
+  assert.equal(submit.textContent, '请稍候…');
+  timer();
+  assert.equal(retries, 2);
 });
 
 test('high-intent form failures use the shared non-blocking recovery UI', () => {

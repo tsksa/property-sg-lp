@@ -188,44 +188,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="lp-form-card">
       <h2 id="sect-hero-form">Get a free HDB consult</h2>
-      <p class="sub">Four quick fields. Typical reply within 1 hour, 9am–9pm. No obligation.</p>
-      <form id="sellHdbForm" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
-          <input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number">
-        </div>
-        <div class="lp-form-row">
-          <select name="hdbOwner" required aria-label="Do you own the HDB flat you are selling?">
-            <option value="" disabled selected>Do you own the HDB flat you're selling?</option>
-            <option value="owner">Yes — I'm the owner or co-owner</option>
-            <option value="planning">Not yet — planning ahead or helping family</option>
-            <option value="hdb_agency">No — I'm looking for HDB (the government agency)</option>
-          </select>
-        </div>
-        <div class="lp-form-row">
-          <select name="timeline" required aria-label="When are you looking to sell?">
-            <option value="" disabled selected>When are you looking to sell?</option>
-            <option>Within 3 months</option>
-            <option>3–6 months</option>
-            <option>6–12 months</option>
-            <option>Just exploring</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>Also send me the free monthly Singapore property update</span>
-        </label>
-        <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta" id="sellHdbSubmit">Get My Free HDB Consult →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS in your browser, or contact Joe directly:
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call +65 8188 1488</a>
+      <p class="sub">Typical reply within 1 hour, 9am–9pm. No obligation.</p>
+      <form id="sellHdbForm" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-name">Your name</label>
+              <input id="sell-hdb-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-hdb-phone">Phone number</label>
+              <input id="sell-hdb-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)">
+            </div>
           </div>
-        </noscript>
-        <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-hdbOwner">Do you own this HDB flat?</label>
+              <select id="sell-hdb-hdbOwner" name="hdbOwner" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="owner">Owner or co-owner</option>
+                <option value="planning">Planning or helping</option>
+                <option value="hdb_agency">I need HDB services</option>
+              </select>
+            </div>
+          </div>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-timeline">When might you sell?</label>
+              <select id="sell-hdb-timeline" name="timeline" required>
+                <option value="" disabled selected>Select an option</option>
+                <option>Within 3 months</option>
+                <option>3–6 months</option>
+                <option>6–12 months</option>
+                <option>Just exploring</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>Also send me the free monthly Singapore property update</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta" id="sellHdbSubmit">Get My Free HDB Consult →</button>
+          <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>Contact Joe Tay directly for a free consultation.</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">WhatsApp Joe</a>
+          <a class="lp-call" href="tel:+6581881488">Call +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">Privacy Policy</a></p>
+        </div>
       </form>
     </div>
   </div>
@@ -348,42 +360,55 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="lp-form-card">
       <h2>Book a free HDB consult</h2>
       <p class="sub">Typical reply within 1 hour, 9am–9pm. No obligation.</p>
-      <form id="sellHdbFormFinal" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
-          <input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number">
-        </div>
-        <div class="lp-form-row">
-          <select name="hdbOwner" required aria-label="Do you own the HDB flat you are selling?">
-            <option value="" disabled selected>Do you own the HDB flat you're selling?</option>
-            <option value="owner">Yes — I'm the owner or co-owner</option>
-            <option value="planning">Not yet — planning ahead or helping family</option>
-            <option value="hdb_agency">No — I'm looking for HDB (the government agency)</option>
-          </select>
-        </div>
-        <div class="lp-form-row">
-          <select name="timeline" required aria-label="When are you looking to sell?">
-            <option value="" disabled selected>When are you looking to sell?</option>
-            <option>Within 3 months</option>
-            <option>3–6 months</option>
-            <option>6–12 months</option>
-            <option>Just exploring</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>Also send me the free monthly Singapore property update</span>
-        </label>
-        <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta">Get My Free HDB Consult →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS in your browser, or contact Joe directly:
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call +65 8188 1488</a>
+      <form id="sellHdbFormFinal" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-name">Your name</label>
+              <input id="sell-hdb-final-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-hdb-final-phone">Phone number</label>
+              <input id="sell-hdb-final-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)">
+            </div>
           </div>
-        </noscript>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-hdbOwner">Do you own this HDB flat?</label>
+              <select id="sell-hdb-final-hdbOwner" name="hdbOwner" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="owner">Owner or co-owner</option>
+                <option value="planning">Planning or helping</option>
+                <option value="hdb_agency">I need HDB services</option>
+              </select>
+            </div>
+          </div>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-hdb-final-timeline">When might you sell?</label>
+              <select id="sell-hdb-final-timeline" name="timeline" required>
+                <option value="" disabled selected>Select an option</option>
+                <option>Within 3 months</option>
+                <option>3–6 months</option>
+                <option>6–12 months</option>
+                <option>Just exploring</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>Also send me the free monthly Singapore property update</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta">Get My Free HDB Consult →</button>
+          <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>Contact Joe Tay directly for a free consultation.</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">WhatsApp Joe</a>
+          <a class="lp-call" href="tel:+6581881488">Call +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">Privacy Policy</a></p>
+        </div>
       </form>
     </div>
   </div>
@@ -526,7 +551,13 @@ async function handleSubmit(form){
 
 ['sellHdbForm','sellHdbFormFinal'].forEach(id => {
   const f = document.getElementById(id);
-  if(f) f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  if(!f) return;
+  f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  // Only accept details once the handler can prevent a native submission.
+  const fields = f.querySelector('fieldset');
+  fields.disabled = false;
+  fields.hidden = false;
+  f.querySelector('.lp-form-fallback').hidden = true;
 });
 </script>
 <script src="/assets/conversion-tracking.js" defer></script>

@@ -172,36 +172,45 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="lp-form-card">
       <h2 id="sect-get-a-free-consult-3399">Get a free consult</h2>
-      <p class="sub">3 fields. Typically reply within 1 hour during 9am–9pm. No obligation.</p>
-      <form id="sellForm" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
-          <input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number">
-        </div>
-        <div class="lp-form-row">
-          <select name="propType" required aria-label="Property type">
-            <option value="" disabled selected>Property type</option>
-            <option>HDB</option>
-            <option>Condo</option>
-            <option>Landed</option>
-            <option>Commercial</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>Also send me the free monthly Singapore property update</span>
-        </label>
-        <div class="lp-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta" id="sellSubmit">Get My Free Consult →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS in your browser, or contact Joe directly:
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call +65 8188 1488</a>
+      <p class="sub">Typically reply within 1 hour during 9am–9pm. No obligation.</p>
+      <form id="sellForm" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-name">Your name</label>
+              <input id="sell-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-phone">Phone number</label>
+              <input id="sell-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)">
+            </div>
           </div>
-        </noscript>
-        <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-propType">Property type</label>
+              <select id="sell-propType" name="propType" required>
+                <option value="" disabled selected>Select an option</option>
+                <option>HDB</option>
+                <option>Condo</option>
+                <option>Landed</option>
+                <option>Commercial</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>Also send me the free monthly Singapore property update</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta" id="sellSubmit">Get My Free Consult →</button>
+          <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>Contact Joe Tay directly for a free consultation.</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">WhatsApp Joe</a>
+          <a class="lp-call" href="tel:+6581881488">Call +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">Privacy Policy</a></p>
+        </div>
       </form>
       <p class="lp-note" style="margin-top:14px;font-size:.88rem;color:#555">Selling an HDB flat? There is an <a href="/sell-hdb/singapore/" style="text-decoration:underline">HDB-specific page</a> with the questions that matter for HDB owners.</p>
     </div>
@@ -372,34 +381,44 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="lp-form-card">
       <h2>Book a free consult</h2>
       <p class="sub">Typically reply within 1 hour during 9am–9pm. No obligation.</p>
-      <form id="sellFormFinal" class="lp-form" novalidate>
-        <div class="lp-form-row">
-          <input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name">
-          <input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number">
-        </div>
-        <div class="lp-form-row">
-          <select name="propType" required aria-label="Property type">
-            <option value="" disabled selected>Property type</option>
-            <option>HDB</option>
-            <option>Condo</option>
-            <option>Landed</option>
-            <option>Commercial</option>
-          </select>
-        </div>
-        <label class="lp-newsletter-opt">
-          <input type="checkbox" name="newsletter_opt_in" value="1">
-          <span>Also send me the free monthly Singapore property update</span>
-        </label>
-        <div class="lp-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit" class="lp-cta">Get My Free Consult →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS in your browser, or contact Joe directly:
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call +65 8188 1488</a>
+      <form id="sellFormFinal" class="lp-form" method="post" novalidate data-inline-errors>
+        <fieldset disabled hidden>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-final-name">Your name</label>
+              <input id="sell-final-name" type="text" name="name" autocomplete="name" required>
+            </div>
+            <div class="lp-field">
+              <label for="sell-final-phone">Phone number</label>
+              <input id="sell-final-phone" type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)">
+            </div>
           </div>
-        </noscript>
+          <div class="lp-form-row">
+            <div class="lp-field">
+              <label for="sell-final-propType">Property type</label>
+              <select id="sell-final-propType" name="propType" required>
+                <option value="" disabled selected>Select an option</option>
+                <option>HDB</option>
+                <option>Condo</option>
+                <option>Landed</option>
+                <option>Commercial</option>
+              </select>
+            </div>
+          </div>
+          <label class="lp-newsletter-opt">
+            <input type="checkbox" name="newsletter_opt_in" value="1">
+            <span>Also send me the free monthly Singapore property update</span>
+          </label>
+          <div class="lp-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="lp-cta">Get My Free Consult →</button>
+          <p class="lp-form-micro">Free<span class="dot">·</span>No obligation<span class="dot">·</span>By submitting you agree to the <a href="/privacy-policy.html">Privacy Policy</a></p>
+        </fieldset>
+        <div class="lp-form-fallback">
+          <p>Contact Joe Tay directly for a free consultation.</p>
+          <a class="lp-cta" href="https://wa.me/6581881488">WhatsApp Joe</a>
+          <a class="lp-call" href="tel:+6581881488">Call +65 8188 1488</a>
+          <p class="lp-form-micro"><a href="/privacy-policy.html">Privacy Policy</a></p>
+        </div>
       </form>
     </div>
   </div>
@@ -495,7 +514,13 @@ async function handleSubmit(form){
 
 ['sellForm','sellFormFinal'].forEach(id => {
   const f = document.getElementById(id);
-  if(f) f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  if(!f) return;
+  f.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+  // Only accept details once the handler can prevent a native submission.
+  const fields = f.querySelector('fieldset');
+  fields.disabled = false;
+  fields.hidden = false;
+  f.querySelector('.lp-form-fallback').hidden = true;
 });
 </script>
 <script src="/assets/conversion-tracking.js" defer></script>

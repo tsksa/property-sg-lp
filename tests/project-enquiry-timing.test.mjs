@@ -13,12 +13,14 @@ const projects = [
   ['newport-residences', 'Newport Residences', 'the virtual tour link.'],
 ];
 
-// Execute the real helper without booting unrelated tracking/DOM listeners.
+// Execute the real wait helper and its language check without booting tracking/DOM listeners.
 const tracking = read('assets/conversion-tracking.js');
+const language = tracking.match(/  function isChinesePage\(\)\{[\s\S]*?\n  \}/)?.[0];
+assert.ok(language, 'missing language check for the timing message');
 const helperStart = tracking.indexOf('  window.jtWaitForSpamFloor = function(');
 const helperEnd = tracking.indexOf('\n  function classifyLink(', helperStart);
 assert.ok(helperStart >= 0 && helperEnd > helperStart, 'shared timing helper extraction failed');
-const waitHelper = tracking.slice(helperStart, helperEnd);
+const waitHelper = language + '\n' + tracking.slice(helperStart, helperEnd);
 
 function harness(slug, { sharedHelper = true } = {}) {
   const html = read(`new-launches/${slug}.html`);
