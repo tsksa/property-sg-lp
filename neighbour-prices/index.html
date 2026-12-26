@@ -199,6 +199,11 @@ footer .creds{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:4px}
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/block-alert.css">
+<noscript><style>
+#block-search .np-row,#block-search .np-hint,#npForm{display:none}
+#block-search{border:0;margin:0;padding:0}
+#block-search a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+</style></noscript>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
 <script src="/assets/mobile-header.js" defer data-jt-mobile-header-assets></script>
 </head>
@@ -263,6 +268,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
   <div class="np-card">
     <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off">
+      <noscript><p>Turn on JavaScript to look up a block. You can still <a href="#block-example">compare six sales in Ang Mo Kio</a> or <a href="/hdb-prices/">check HDB resale prices by town</a>.</p></noscript>
       <div class="np-row">
         <label for="npBlock">Block number<input id="npBlock" type="text" maxlength="6" required placeholder="640"></label>
         <label for="npStreet">Street name<input id="npStreet" type="text" maxlength="64" required placeholder="Ang Mo Kio Avenue 6"></label>

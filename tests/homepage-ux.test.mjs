@@ -218,6 +218,7 @@ test('homepage and sell-page FAQ structured data match their visible questions a
 
 test('homepage valuation and rental answers are readable in HTML and link to the relevant tools', () => {
   const html = read('index.html');
+  assert.match(html, /\.faq-answer a\{[^}]*text-decoration:underline/);
   const hero = html.match(/<div class="hero-copy">([\s\S]*?)<nav/)[1];
   assert.match(textOf(hero), /Sell or rent out your property in Singapore/i);
   assert.match(textOf(hero), /Joe Tay.*ERA/);
@@ -235,7 +236,7 @@ test('homepage valuation and rental answers are readable in HTML and link to the
   const transcript = html.match(/<details id="next-move-transcript">[\s\S]*?<\/details>/)[0];
   assert.ok(transcript.includes('<p id="block-sales-example">'));
   for (const [question, links] of [
-    [/estimate my HDB flat/, ['#block-sales-example', '/neighbour-prices/', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
+    [/estimate my HDB flat/, ['#block-sales-example', '/neighbour-prices/#block-search', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
     [/Request for Value/, ['/sell/guide/#valuation-request-details', '/insights/hdb-valuation-explained.html#cov-calculator']],
     [/asking rent/, ['/insights/renting-out-hdb-condo-singapore.html']],
   ]) {
