@@ -156,7 +156,7 @@ test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => 
     .map((match) => JSON.parse(match[1]));
   const page = schemas.find((schema) => schema['@type'] === 'WebPage');
   assert.equal(page.name, decoded);
-  assert.equal(page.dateModified, '2026-12-23');
+  assert.equal(page.dateModified, '2026-12-26');
   assert.equal(page.breadcrumb.itemListElement[1].name, 'Home Loan Calculator');
   assert.doesNotMatch(html, /\| Joe Tay"/);
 });
@@ -180,6 +180,7 @@ test('worked example figures come from the calculator\'s own maths (JOE-470)', a
     assert.equal(interest, money(result.interestCents), `total interest at ${rate}%`);
   }
   const hdb = at(2.6);
+  assert.ok(visible.includes(`A S$450,000 loan costs ${money(hdb.paymentCents)} a month over 25 years if the annual interest rate stays at 2.6%`));
   assert.ok(visible.includes(`you still owe ${money(hdb.schedule[4].balanceCents)} after 5 years and ${money(hdb.schedule[9].balanceCents)} after 10`));
   assert.ok(visible.includes(`you would pay ${money(at(4).paymentCents - hdb.paymentCents)} more each month`));
 
@@ -189,6 +190,16 @@ test('worked example figures come from the calculator\'s own maths (JOE-470)', a
     assert.ok(income * 0.3 * 100 >= cents && (income - 1) * 0.3 * 100 < cents, `S$${income} is the smallest whole-dollar income at ${rate}%`);
     assert.ok(visible.includes(`about S$${income.toLocaleString('en-SG')} a month`));
   }
+});
+
+test('direct links to loan and resale answers clear the sticky header and receive focus', () => {
+  const html = read('calculator/index.html');
+  const targets = html.match(/([#\w,-]+)\{scroll-margin-top:96px\}/)[1].split(',');
+  for (const id of ['main', 'resaleCashPanel', 'resaleCashTitle', 'worked-example-title', 'cash-after-deposit']) {
+    assert.ok(targets.includes(`#${id}`), id);
+    assert.match(html, new RegExp(`id="${id}"[^>]*tabindex="-1"`));
+  }
+  assert.ok(html.includes('href="#cash-after-deposit"'));
 });
 
 test('worked example affordability results match the affordability script (JOE-470)', async () => {
