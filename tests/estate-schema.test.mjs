@@ -437,6 +437,8 @@ test('Tampines reports sales strictly below $500k only from a complete register'
   assert.match(render(), /From Aug 2025 to Jul 2026, <strong>0 of 48<\/strong> 4-room flats in Tampines sold below \$500,000\. The lowest 4-room price was \$500,000\. For 3-room flats, <strong>1 of 48<\/strong>/);
   rows.find(r => r.flat_type === '4 ROOM' && r.month === window12[11]).resale_price = '475000';
   assert.match(render(), /1 of 48<\/strong> 4-room flats in Tampines sold below \$500,000\. The lowest 4-room price was \$475,000/);
+  const oneRoom = sale({ town: 'TAMPINES', flat_type: '1 ROOM', resale_price: '250000' });
+  assert.equal(render([...rows, oneRoom]), render(), 'a valid 1-room sale leaves the comparison intact');
   for (const incomplete of [
     rows.filter(r => r.month !== window12[11]),
     [...rows, sale({ town: 'TAMPINES', flat_type: 'UNKNOWN' })],

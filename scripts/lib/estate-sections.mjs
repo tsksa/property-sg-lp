@@ -146,8 +146,10 @@ export const linkToAskingPrice = t => compareSmallFlats(t) || BUYER_PRICE_TOWNS.
 // "Below $500k" excludes sales at exactly $500k. A zero count needs the
 // complete register, including any rows omitted from the published medians.
 function tampinesUnderBudget(inWin, window12) {
+  // A valid 1-room sale has no published flat-type section.
+  const registeredTypes = new Set(['1 ROOM', ...FLAT_TYPES]);
   if (!window12.every(month => inWin.some(r => r.month === month))
-    || inWin.some(r => r.town !== 'TAMPINES' || !FLAT_TYPES.includes(r.flat_type) || !window12.includes(r.month)
+    || inWin.some(r => r.town !== 'TAMPINES' || !registeredTypes.has(r.flat_type) || !window12.includes(r.month)
       || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
   const three = inWin.filter(r => r.flat_type === '3 ROOM');
   const four = inWin.filter(r => r.flat_type === '4 ROOM');
