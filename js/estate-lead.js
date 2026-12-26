@@ -81,6 +81,33 @@
   var form = document.getElementById('estateLeadForm');
   if (!form) return;
 
+  // On a direct visit the browser can follow #rent or a flat type before
+  // the seller checklist and fonts above it finish changing the page height.
+  // As on the FAQ page, yield to user input and leave history restores alone.
+  function settleTownLink() {
+    var guard = window.jtTownLink;
+    if (!guard || guard.signal.aborted) return;
+    var navigation = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!document.fonts || !navigation || navigation.type !== 'navigate') return guard.abort();
+    var fragment = window.location.hash;
+    window.addEventListener('load', async function () {
+      await document.fonts.ready;
+      requestAnimationFrame(function () {
+        if (guard.signal.aborted) return;
+        guard.abort();
+        if (window.location.hash !== fragment) return;
+        var target = document.querySelector('section[data-est]:target, #estateLeadForm:target');
+        if (!target) return;
+        var top = target.getBoundingClientRect().top;
+        var offset = parseFloat(getComputedStyle(target).scrollMarginTop);
+        if (top < offset - 16 || top > offset + 64) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
+    }, { once: true, signal: guard.signal });
+  }
+  settleTownLink();
+
   // The seller block's sold-price lookup (assets/block-estimate.js) fires
   // jte:valuation from its "Get Joe's valuation" button; on town pages that
   // means this form.

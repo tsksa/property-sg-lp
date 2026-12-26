@@ -31,6 +31,13 @@
 </script>
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 
+<script>
+if(location.hash&&window.AbortController){
+  const g=window.jtTownLink=new AbortController();
+  for(const e of ['pointerdown','touchstart','wheel','keydown','pagehide','hashchange'])
+    addEventListener(e,()=>g.abort(),{passive:true,signal:g.signal});
+}
+</script>
 <link rel="stylesheet" href="/assets/block-estimate.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/estate-lead.js" defer></script>

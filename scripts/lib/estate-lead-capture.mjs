@@ -6,6 +6,16 @@
 // The submit handler lives in /js/estate-lead.js so it is not duplicated 26
 // times; the honeypot is injected by /js/recaptcha-helper.js.
 
+// Watch from first paint, even while estate-lead.js is waiting on a slow
+// deferred script. Keep the head snippet small for the town page byte limit.
+export const TOWN_LINK_GUARD = `<script>
+if(location.hash&&window.AbortController){
+  const g=window.jtTownLink=new AbortController();
+  for(const e of ['pointerdown','touchstart','wheel','keydown','pagehide','hashchange'])
+    addEventListener(e,()=>g.abort(),{passive:true,signal:g.signal});
+}
+</script>`;
+
 export const LEAD_CAPTURE_CSS = `
 .est-lead{margin-top:14px;display:grid;gap:10px;max-width:520px}
 .est-lead-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
