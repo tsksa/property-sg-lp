@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,16 +25,79 @@ function serverFloor() {
   return Number(match[1]);
 }
 
-test('index.html never lets a lead form submit through before the server time-on-form floor', () => {
+test('the homepage shares the server minimum with its form helper and fallback', () => {
   const client = read('index.html');
-  const gate = client.match(/Date\.now\(\)-_pageLoadedAt<(\d+)\)\s*return;/);
-  assert.ok(gate, 'could not find a client time-on-form gate in handleFormSubmit (index.html)');
-  assert.ok(
-    Number(gate[1]) >= serverFloor(),
-    `index.html allows submit at ${gate[1]}ms but the server floor is ${serverFloor()}ms — ` +
-      'a real submission in that gap gets shown success while the lead is silently dropped',
-  );
+  const gate = client.match(/jtWaitForSpamFloor\(form,_pageLoadedAt,(\d+),retry\)/);
+  assert.ok(Number(gate?.[1]) >= serverFloor());
+  const local = client.match(/const remaining=(\d+)-\(Date.now\(\)-_pageLoadedAt\)/);
+  assert.ok(Number(local?.[1]) >= serverFloor());
 });
+
+function homeSubmit(shared) {
+  const client = read('index.html');
+  const handler = client.slice(client.indexOf('async function handleFormSubmit('), client.indexOf('// ── Hero form'));
+  const button = {disabled:false,innerHTML:'Send'};
+  const timers = [], sent = [], tracks = [];
+  let now = 520;
+  const form = {
+    hidden:false, elements:{website_url:{value:''}}, value:'initial',
+    closest(){ return this.dialog; },
+    querySelector(selector){ return selector.startsWith('button') ? button : null; },
+    requestSubmit(){ return context.handleFormSubmit(form,{full_name:form.value}); },
+  };
+  const context = vm.createContext({
+    _pageLoadedAt:0, Date:{now:()=>now},
+    setTimeout(fn,ms){ timers.push({fn,ms}); },
+    jtTrackLeadFormStage(_form,stage){ tracks.push(stage); },
+    submitLead(data){ sent.push([now,data.full_name]); },
+    showFormSuccess(){},
+    showFormError(){ assert.fail('Unexpected error'); },
+  });
+  if (shared) context.jtWaitForSpamFloor = (target,start,floor,retry) => {
+    assert.equal(target, form);
+    if (now-start >= floor) return true;
+    button.disabled = true;
+    context.setTimeout(()=>{ button.disabled=false; retry(); },floor-(now-start));
+    return false;
+  };
+  vm.runInContext(handler,context);
+  return { form, button, sent, timers, tracks, tick(){
+    const {fn,ms}=timers.shift();
+    now+=ms;
+    fn();
+  }};
+}
+
+for (const shared of [true,false]) {
+  const helper = shared ? 'with' : 'without';
+  test(`a fast homepage double tap ${helper} the shared helper queues one revalidated request`, async () => {
+    const h = homeSubmit(shared);
+    await h.form.requestSubmit();
+    await h.form.requestSubmit();
+    assert.equal(h.button.disabled,true);
+    assert.equal(h.timers.length,1);
+    assert.deepEqual(h.sent,[]);
+    assert.deepEqual(h.tracks,[]);
+    h.form.value='edited';
+    h.tick();
+    assert.deepEqual(h.sent,[[serverFloor(),'edited']]);
+    assert.deepEqual(h.tracks,['start','submit_attempt']);
+  });
+  test(`a homepage retry ${helper} the shared helper respects dismissal and honeypots`, async () => {
+    for (const cancel of [
+      f=>f.hidden=true, f=>f.dialog={classList:{contains:()=>false}},
+      f=>f.elements.website_url.value='filled', f=>f.elements.company_website={value:'filled'},
+    ]) {
+      const h = homeSubmit(shared);
+      await h.form.requestSubmit();
+      cancel(h.form);
+      h.tick();
+      assert.equal(h.button.disabled,false);
+      assert.deepEqual(h.sent,[]);
+      assert.deepEqual(h.tracks,[]);
+    }
+  });
+}
 
 test('valuation.html never lets a submit through before the server time-on-form floor', () => {
   const client = read('valuation.html');

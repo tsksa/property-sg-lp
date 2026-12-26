@@ -266,14 +266,16 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
     },
   };
   vm.runInNewContext(html.slice(start, end), { document: h.document, heroForm, heroContactFields });
-  clicks.talk();
+  let intercepted = false;
+  clicks.talk({ preventDefault() { intercepted = true; } });
+  assert.equal(intercepted, true, 'the working form takes over the contact link');
   assert.equal(insertions, 1);
   assert.equal(heroForm.hidden, false);
   assert.equal(heroEstimate.hidden, true);
   assert.equal(focused, 'hero-name');
   clicks.back();
   assert.equal(focused, 'heroBlock', 'ordinary back keeps the chosen search method');
-  clicks.talk();
+  clicks.talk({ preventDefault() {} });
   assert.equal(insertions, 1, 'reopening preserves the fields and their listeners');
   h.click();
   h.video.currentTime = 12;
