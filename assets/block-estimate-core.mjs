@@ -31,6 +31,21 @@ export function normalisePostal(value) {
   return /^\d{6}$/.test(digits) ? digits : null;
 }
 
+// Both manual searches must reject unit numbers and postcodes before sending
+// the block and street filters to the public HDB dataset.
+export function blockAddress(blockValue, streetValue) {
+  const block = blockValue.trim().toUpperCase();
+  const road = streetValue.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (!/^\d{1,4}[A-Z]?$/.test(block)) {
+    return { field: 'block', error: 'Enter a block number, for example 640 or 123A.' };
+  }
+  const privateDetails = /\d{3} ?\d{3}|\d{1,2} ?- ?\d{1,4}\b|\b(?:UNIT|FLOOR) ?\d/;
+  if (!/^[A-Z][A-Z0-9 .’'-]{1,63}$/.test(road) || privateDetails.test(road)) {
+    return { field: 'street', error: 'Enter the street name only, for example Ang Mo Kio Avenue 6.' };
+  }
+  return { block, road, building: '' };
+}
+
 export function median(values) {
   const s = values.filter(Number.isFinite).sort((a, b) => a - b);
   if (!s.length) return null;

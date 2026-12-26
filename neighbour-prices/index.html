@@ -530,7 +530,7 @@ footer:has(> .jt-sf) > span{display:block}
   <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
 </footer>
 <script type="module">
-import { summarise, flatTypesByVolume, psf, sampleLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
+import { blockAddress, summarise, flatTypesByVolume, psf, sampleLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
 import { fetchSales } from '/assets/block-sales-data.mjs';
 
 (function(){
@@ -761,16 +761,10 @@ function startSearch(e){
   results.classList.remove('show');
   var byBlock = e.currentTarget === manual;
   var code = byBlock ? '' : postalInput.value.replace(/\D/g, '');
-  var block = blockInput.value.trim().toUpperCase();
-  var road = streetInput.value.trim().replace(/\s+/g,' ').toUpperCase();
-  if(byBlock && !/^\d{1,4}[A-Z]?$/.test(block)){
-    setError('Enter a block number, for example 640 or 123A.');
-    blockInput.focus();
-    return;
-  }
-  if(byBlock && (!/^[A-Z][A-Z0-9 .’'-]{1,63}$/.test(road) || /\d{6}/.test(road))){
-    setError('Enter the street name only, for example Rowell Road.');
-    streetInput.focus();
+  var manualAddress = byBlock && blockAddress(blockInput.value, streetInput.value);
+  if(manualAddress && manualAddress.error){
+    setError(manualAddress.error);
+    (manualAddress.field === 'block' ? blockInput : streetInput).focus();
     return;
   }
   if(!byBlock && code.length !== 6){
@@ -780,7 +774,7 @@ function startSearch(e){
   }
   setBusy(true);
   var addr;
-  var search = byBlock ? Promise.resolve({block:block, road:road, building:''}) : lookupAddress(code);
+  var search = byBlock ? Promise.resolve(manualAddress) : lookupAddress(code);
   return search.then(function(a){
       if(!a) throw {user:'Postal code not found. Try the block number and street above.'};
       addr = a;

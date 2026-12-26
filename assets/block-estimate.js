@@ -1,19 +1,18 @@
 // "What did flats in your block sell for?" — the estimate-first widget (JOE-392).
 //
 // Progressive enhancement over a plain GET form to /neighbour-prices/: without
-// JavaScript the visitor still reaches the full sold-prices page. With it, every
-// `[data-jt-estimate]` root looks the postal code up on OneMap, pulls the block's
-// and street's HDB resale transactions from data.gov.sg and
-// shows an indicative range on the page, before any contact details are asked.
+// JavaScript the visitor still reaches the full sold-prices page. With it,
+// each widget takes a block and street directly or resolves a postal code
+// via OneMap, then fetches HDB resale transactions from data.gov.sg.
 //
-// The host page decides what "Get Joe's valuation" does: the widget dispatches a
-// bubbling `jte:valuation` CustomEvent with the lookup context.
+// Postal searches dispatch a bubbling `jte:valuation` event to the host page.
+// A manual search links to the HDB valuation form without passing any address.
 //
 // All API data is rendered with textContent and createElement; no response is
 // ever parsed as HTML.
 
 import {
-  normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
@@ -189,6 +188,9 @@ function renderResult(root, state) {
   result.append(heading);
   const town = (sales.block[0] || sales.street[0])?.town;
   if (town) result.append(el('p', { class: 'jte-town', text: titleCase(town) }));
+  if (!postal && !sales.block.length) {
+    result.append(el('p', { class: 'jte-help', text: 'No sales matched this block. Check the block number. The figures below cover the street.' }));
+  }
 
   if (types.length > 1) {
     result.append(el('div', { class: 'jte-types', role: 'group', 'aria-label': 'Flat type' },
@@ -216,12 +218,15 @@ function renderResult(root, state) {
   if (stats.childElementCount) result.append(stats);
   if (s.recent.length) result.append(salesTable(s.recent, `Most recent ${flatLabel(flatType)} sales ${s.recentScope === 'block' ? 'in your block' : `along ${roadLabel}`}`, `${idPrefix}-table-hint`));
 
-  const valuationBtn = el('button', {
+  const valuationBtn = postal ? el('button', {
     type: 'button', class: 'jte-primary', text: "Get Joe's valuation",
     onclick: () => {
       track('estimate_cta', { cta: 'valuation', flat_type: flatType });
       root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType, propType: 'HDB', range: s.range } }));
     },
+  }) : el('a', {
+    class: 'jte-primary', href: '/valuation.html?propType=HDB#valForm', text: "Get Joe's valuation",
+    onclick: () => track('estimate_cta', { cta: 'valuation', flat_type: flatType }),
   });
   let panel = null;
   const proceedsBtn = el('button', {
@@ -242,7 +247,7 @@ function renderResult(root, state) {
   // looked this block up. The card is the shared component in
   // assets/block-alert.js; without it the button is not rendered at all.
   const alertHost = el('div', { class: 'jte-alert', id: `${idPrefix}-alert`, hidden: true });
-  const alertBtn = window.jtBlockAlert ? el('button', {
+  const alertBtn = postal && window.jtBlockAlert ? el('button', {
     type: 'button', class: 'jte-secondary', 'aria-expanded': 'false', 'aria-controls': `${idPrefix}-alert`,
     text: 'Tell me when the next flat sells',
     onclick: () => {
@@ -258,8 +263,9 @@ function renderResult(root, state) {
   result.append(el('div', { class: 'jte-actions' }, valuationBtn, proceedsBtn, alertBtn));
   result.append(alertHost);
   result.append(el('p', { class: 'jte-foot' },
-    el('a', { href: `/neighbour-prices/?postal=${postal}`, text: 'See more sales in this block and street' }), ' · ',
-    el('button', { type: 'button', class: 'jte-link', text: 'Search another postal code', onclick: () => reset(root) })));
+    postal ? el('a', { href: `/neighbour-prices/?postal=${postal}`, text: 'See more sales in this block and street' })
+      : el('a', { href: '/neighbour-prices/#block-search', text: 'Compare other blocks on Sold Prices' }), ' · ',
+    el('button', { type: 'button', class: 'jte-link', text: postal ? 'Search another postal code' : 'Search another block', onclick: () => reset(root) })));
   result.append(el('p', { class: 'jte-source', text: 'Source: HDB resale flat prices via data.gov.sg, official records updated monthly.' }));
   result.hidden = false;
   root.classList.add('has-result');
@@ -294,6 +300,8 @@ function reset(root) {
   root.classList.remove('has-result');
   const input = root.querySelector('.jte-form input');
   input.value = '';
+  const street = root.querySelector('.jte-street');
+  if (street) street.value = '';
   input.focus();
 }
 
@@ -313,6 +321,7 @@ function mount(root) {
   root.dataset.jteReady = 'true';
   const form = root.querySelector('.jte-form');
   const input = form.querySelector('input');
+  const street = form.querySelector('.jte-street');
   const button = form.querySelector('button[type="submit"]');
   const error = form.querySelector('.jte-error');
   const status = form.querySelector('.jte-status');
@@ -321,33 +330,48 @@ function mount(root) {
     error.textContent = msg;
     error.hidden = !msg;
     input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    if (street) street.setAttribute('aria-invalid', 'false');
     if (msg && alignStart) error.scrollIntoView({ block: 'center' });
   };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const postal = normalisePostal(input.value);
+    if (button.disabled) return;
+    const postal = street ? '' : normalisePostal(input.value);
+    const manual = street && blockAddress(input.value, street.value);
     setError('');
     // A new search replaces the last answer; never leave another block's figures on screen.
     const previous = root.querySelector('.jte-result');
     previous.hidden = true;
     previous.textContent = '';
     root.classList.remove('has-result');
-    if (!postal) { setError('Enter a 6-digit Singapore postal code.', true); input.focus(); return; }
-    input.value = postal;
+    if (manual?.error) {
+      const field = manual.field === 'block' ? input : street;
+      setError(manual.error);
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+      return;
+    }
+    if (!manual && !postal) { setError('Enter a 6-digit Singapore postal code.', true); input.focus(); return; }
+    if (manual) input.readOnly = street.readOnly = true;
+    else input.value = postal;
     button.disabled = true;
     status.textContent = 'Looking up official sales…';
     track('estimate_search', { context: root.dataset.context || '' });
     try {
-      const addr = await lookupAddress(postal);
+      const addr = manual || await lookupAddress(postal);
       if (!addr) { track('estimate_error', {reason:'not_found'}); setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
       const fetched = await fetchSales(addr, fetchJSON);
       const now = new Date();
       const sales = { ...fetched, block: validSalesRecords(fetched.block, now), street: validSalesRecords(fetched.street, now) };
       let heading;
       if (!sales.block.length && !sales.street.length) {
-        heading = renderPrivate(root, { addr, postal });
         track('estimate_shown', { found: false, scope: 'none' });
+        if (manual) {
+          setError('No matching HDB sales found. Check the block and street, or try the HDB street abbreviation.');
+          return;
+        }
+        heading = renderPrivate(root, { addr, postal });
       } else {
         const types = flatTypesByVolume(sales.block.length ? sales.block : sales.street, now);
         heading = renderResult(root, { addr, sales, flatType: types[0], postal, now });
@@ -364,11 +388,12 @@ function mount(root) {
       const reason = timeout ? 'timeout' : err.message === 'address' ? 'address_unavailable' : 'sales_unavailable';
       track('estimate_error', { reason, context: root.dataset.context || '' });
       setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
-      error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ',
-        el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
+      if (!manual) error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ');
+      error.append(el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
         el('a', {href:'https://wa.me/6581881488', text:'WhatsApp Joe'}), '.');
     } finally {
       button.disabled = false;
+      if (manual) input.readOnly = street.readOnly = false;
       if (status.textContent.startsWith('Looking')) status.textContent = '';
     }
   });

@@ -13,19 +13,14 @@ const initialTime = 1_800_000_000_000;
 function visit(path, store = new Map(), options = {}) {
   const location = new URL(path, origin), document = new EventTarget();
   const onLookup = location.pathname === '/neighbour-prices/';
-  const guide = location.pathname === '/insights/hdb-valuation-explained.html' ? new EventTarget() : null;
-  location.assign = value => { location.href = new URL(value, location).href; };
   const input = Object.assign(new EventTarget(), {value: '', readOnly: false, disabled: false});
   const form = new EventTarget(), events = [], analytics = [];
   input.addEventListener('input', () => events.push('input'));
   form.addEventListener('submit', e => {e.preventDefault(); events.push('lookup');});
   form.requestSubmit = () => form.dispatchEvent(new Event('submit', {cancelable: true}));
   document.readyState = 'interactive';
-  document.getElementById = id => {
-    if (guide) return id === 'guide-estimate' ? guide : null;
-    if (onLookup) return { npForm: form, npPostal: input }[id] || null;
-    return id === 'postalCode' ? input : null;
-  };
+  document.getElementById = id => onLookup
+    ? ({npForm:form, npPostal:input}[id] || null) : (id === 'postalCode' ? input : null);
   const history = {state: null, replaceState(state, _title, url) {
     this.state = state;
     location.href = new URL(url, location).href;
@@ -45,41 +40,8 @@ function visit(path, store = new Map(), options = {}) {
   vm.runInNewContext(script, context);
   const beforeReady = location.href;
   document.dispatchEvent(new Event('DOMContentLoaded'));
-  return {context, location, beforeReady, input, events, analytics, store, guide};
+  return {context, location, beforeReady, input, events, analytics, store};
 }
-
-test('the guide search fallback carries only the postal field to Sold Prices', () => {
-  const source = visit('/insights/hdb-valuation-explained.html');
-  const formData = new URLSearchParams('postal=012345&website_url=');
-  source.guide.dispatchEvent(Object.assign(new Event('formdata'), {formData}));
-  assert.equal(formData.toString(), 'postal=012345');
-  assert.equal(source.store.size, 0);
-});
-
-test('the valuation guide passes only a requested result to the valuation form, once per tab', () => {
-  const path = '/insights/hdb-valuation-explained.html';
-  for (const blocked of [true, false]) {
-    for (const propType of ['HDB', '']) {
-      const source = visit(path, new Map(), { blocked });
-      const send = detail => source.guide.dispatchEvent(Object.assign(new Event('jte:valuation'), {detail}));
-      send(null);
-      send({postal: '12345x', propType});
-      assert.equal(source.location.href, origin + path);
-      assert.equal(source.store.size, 0);
-      source.input.value = '999999';
-      send({postal:'012345', propType, range: {median:500000}, block:'123'});
-      const expected = origin + (propType ? '/valuation.html?propType=HDB#valForm' : destination);
-      assert.equal(source.location.href, expected);
-      assert.equal(source.store.size, blocked ? 0 : 1);
-      if (!blocked) assert.deepEqual(JSON.parse([...source.store.values()][0]), {postal:'012345', expiresAt:initialTime + 60000});
-      const next = visit(expected, source.store, {blocked});
-      assert.equal(next.input.value, blocked ? '' : '012345');
-      assert.equal(next.store.size, 0);
-      assert.equal(visit(expected, next.store).input.value, '');
-      assert.deepEqual([...source.analytics, ...source.context.dataLayer, ...next.analytics], []);
-    }
-  }
-});
 
 function linkOnPage(source, code) {
   const link = Object.assign(new EventTarget(), {href: origin + destination, target:'', dataset:{}});

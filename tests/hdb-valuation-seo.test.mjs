@@ -168,16 +168,19 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.ok(start > 0 && end > start);
   const section = html.slice(start, end);
   assert.match(section, /How can I check my home valuation before selling an HDB flat\?/);
-  const amounts = [...section.matchAll(/\$([\d,]+)/g)].slice(0, 3).map(([,n]) => Number(n.replaceAll(',', '')));
+  const amounts = [...section.matchAll(/\$([\d,]+)/g)].slice(0, 3).map(([, n]) => Number(n.replaceAll(',', '')));
   assert.deepEqual(amounts, [568000, 528000, 40000]);
   assert.equal(amounts[0] - amounts[1], amounts[2]);
   assert.match(section, /id="guide-estimate" data-jt-estimate data-context="hdb-valuation-guide"/);
   assert.match(section, /data-scroll-on-result="start"/);
-  assert.match(section, /<form class="jte-form" action="\/neighbour-prices\/" method="get"/);
+  assert.match(section, /<form class="jte-form" action="\/neighbour-prices\/#block-search" method="get"/);
   assert.doesNotMatch(section, /<form[^>]+novalidate/i);
   assert.match(read('assets/block-estimate.js'), /form\.noValidate = true/);
-  assert.match(section, /for="guide-postal"/);
-  assert.match(section, /id="guide-postal" name="postal"[^>]+maxlength="6"[^>]+required/);
+  for (const field of ['block', 'street']) {
+    assert.ok(section.includes(`for="guide-${field}"`));
+    assert.match(section, new RegExp(`id="guide-${field}"[^>]+required`));
+  }
+  assert.doesNotMatch(section, /<input[^>]+name=/, 'keep typed addresses out of fallback URLs');
   assert.match(section, /class="jte-status" role="status" aria-live="polite"/);
   assert.match(section, /class="jte-result" hidden/);
   assert.match(section, /middle half of matching/);
@@ -186,12 +189,34 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.match(section, /href="\/neighbour-prices\/#block-example"/);
   assert.match(section, /href="https:\/\/data\.gov\.sg\/datasets\//);
   assert.doesNotMatch(section, /type="(?:email|tel)"/);
-  const prefill = html.indexOf('src="/assets/valuation-postal.js"');
-  assert.ok(prefill > 0 && prefill < html.indexOf('src="/assets/analytics-loader.js"'));
   assert.match(html, /src="\/js\/estate-lead\.js" defer/);
   assert.match(read('js/estate-lead.js'), /#guide-estimate\[data-jt-estimate\]/);
   assert.ok(html.includes('href="/assets/block-estimate.css"'));
   assert.doesNotMatch(html, /src="\/assets\/block-estimate\.js"/);
+});
+
+test('the sales lookup skips reCAPTCHA but the checklist form still loads it on intent', () => {
+  const handlers = {}, scripts = [], fields = [];
+  const form = (isSearch) => ({
+    matches: selector => selector === 'form.jte-form[method="get"]' && isSearch,
+    querySelector: () => null,
+    appendChild: () => fields.push(isSearch ? 'search' : 'lead'),
+  });
+  const search = form(true), lead = form(false);
+  const document = {
+    readyState: 'interactive',
+    querySelectorAll: () => [search, lead],
+    createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
+    head: { appendChild: script => scripts.push(script.src) },
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+  };
+  vm.runInNewContext(read('js/recaptcha-helper.js'), { document, window: {} });
+  assert.deepEqual(fields, ['lead']);
+  for (const type of ['focusin', 'touchstart']) handlers[type]({target: {closest: () => search}});
+  assert.equal(scripts.length, 0);
+  for (const type of ['touchstart', 'focusin']) handlers[type]({target: {closest: () => lead}});
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /recaptcha\/api\.js/);
 });
 
 test('valuation fee intent: title, answer box, fee section and sources', () => {

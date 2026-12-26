@@ -2,7 +2,7 @@
  *
  * Loaded on every form page. Two responsibilities:
  *
- *   (a) Inject a `website_url` honeypot field into every <form> on the page
+ *   (a) Inject a `website_url` honeypot field into lead forms
  *       (off-screen, aria-hidden, tabindex=-1). Bots that fill every field
  *       trip this and the backend silently rejects.
  *
@@ -15,14 +15,18 @@
 (function () {
   var SITE_KEY = '6LcIxO8sAAAAAKcaeJOtScQGH8zWW6ttbAt9hRxm';
 
+  // Sold-price GET forms never submit leads. Keep both the honeypot and
+  // the reCAPTCHA download out of these searches.
+  function isPriceSearch(form) {
+    return form.matches('form.jte-form[method="get"]');
+  }
+
   // ───── Honeypot injection ─────
-  // Adds a hidden `website_url` field to every <form> on the page that
-  // doesn't already have one. Runs as soon as the DOM is ready.
   function injectHoneypot() {
     var forms = document.querySelectorAll('form');
     for (var i = 0; i < forms.length; i++) {
       var form = forms[i];
-      if (form.querySelector('input[name="website_url"]')) continue;
+      if (isPriceSearch(form) || form.querySelector('input[name="website_url"]')) continue;
       var wrap = document.createElement('div');
       wrap.setAttribute('aria-hidden', 'true');
       wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden';
@@ -68,7 +72,7 @@
   // ───── Real wiring ─────
   // The Google api.js bundle is ~375KB — by far the heaviest resource on the
   // site — and is only needed at form-submit time. Load it on the first
-  // interaction with any form (focus/tap) instead of at page load; that still
+  // interaction with a lead form (focus/tap) instead of at page load; that still
   // leaves seconds of headroom before a human can finish typing, and the
   // backend fails open (review-flag, not drop) if the token isn't ready.
   var recaptchaRequested = false;
@@ -81,12 +85,12 @@
     script.defer = true;
     document.head.appendChild(script);
   }
-  document.addEventListener('focusin', function (e) {
-    if (e.target && e.target.form !== undefined && e.target.closest && e.target.closest('form')) loadRecaptchaApi();
-  }, { passive: true, capture: true });
-  document.addEventListener('touchstart', function (e) {
-    if (e.target && e.target.closest && e.target.closest('form')) loadRecaptchaApi();
-  }, { passive: true, capture: true });
+  function warmOnInteraction(e) {
+    var form = e.target && e.target.closest && e.target.closest('form');
+    if (form && !isPriceSearch(form)) loadRecaptchaApi();
+  }
+  document.addEventListener('focusin', warmOnInteraction, { passive: true, capture: true });
+  document.addEventListener('touchstart', warmOnInteraction, { passive: true, capture: true });
 
   function waitForGrecaptcha() {
     return new Promise(function (resolve) {

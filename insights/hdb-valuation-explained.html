@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HDB Property Valuation Fee and COV Calculator | PropertySG</title>
-<meta name="description" content="Check sales by postal code, see who pays the $120 HDB valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
+<meta name="description" content="Check sales by HDB block and street, see who pays the $120 valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
-<meta property="og:description" content="Check sales by postal code, see who pays the $120 HDB valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
+<meta property="og:description" content="Check sales by HDB block and street, see who pays the $120 valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
 <meta property="og:url" content="https://joetay.com/insights/hdb-valuation-explained.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB Property Valuation Fee and COV Calculator | PropertySG">
-<meta name="twitter:description" content="Check sales by postal code, see who pays the $120 HDB valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
+<meta name="twitter:description" content="Check sales by HDB block and street, see who pays the $120 valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/hdb-valuation-explained.jpg">
 <meta name="twitter:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta property="article:author" content="Joe Tay">
@@ -39,7 +39,7 @@
  "@context": "https://schema.org",
  "@type": "Article",
  "headline": "How HDB property valuation affects your cash payment",
- "description": "Check sales by postal code, see who pays the $120 HDB valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.",
+ "description": "Check sales by HDB block and street, see who pays the $120 valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.",
  "image": "https://joetay.com/img/insights/hdb-valuation-explained.jpg",
  "datePublished": "2026-04-21",
  "dateModified": "2026-12-26",
@@ -141,7 +141,6 @@
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
 <link rel="stylesheet" href="/assets/block-estimate.css">
-<script src="/assets/valuation-postal.js" defer></script>
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
@@ -177,7 +176,10 @@
 #home-valuation{scroll-margin-top:96px}
 #guide-estimate{margin:18px 0;padding:clamp(14px,3vw,24px);background:var(--jte-soft);border:1px solid var(--jte-line);border-radius:12px}
 #guide-estimate :is(p,h3,table){margin:0}
-#guide-estimate .jte-result[hidden]{display:none}
+#guide-estimate .jte-row label{flex:1 1 104px}
+#guide-estimate .jte-row label:last-child{flex:3 1 260px}
+#guide-estimate .jte-row input{display:block;width:100%;margin-top:4px;font-weight:400}
+#guide-estimate .jte-primary{display:flex;align-items:center;justify-content:center;color:var(--jte-on-accent);text-decoration:none}
 #guide-estimate .jte-address{scroll-margin-top:clamp(96px,20vh,180px)}
 #guide-estimate :is(input,button){scroll-margin-block:80px 100px}
 #guide-estimate .jte-range-value{color:var(--jte-ink);margin:4px 0}
@@ -263,7 +265,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <time datetime="2026-12-26">Updated Dec 26, 2026</time>
   </div>
   <h1 id="article-title">How HDB property valuation affects your cash payment</h1>
-  <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="#home-valuation">Check recent sales by postal code</a> for an estimate. Only HDB can confirm the official value.</p>
+  <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="#home-valuation">Check recent sales in your block</a> for an estimate. Only HDB can confirm the official value.</p>
   <div class="article-byline">
     <picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture>
     <div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div>
@@ -429,12 +431,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="check-the-transaction-data-yourself-before-you-accept-a-pric">How can I check my home valuation before selling an HDB flat?</h2>
 <p>Start with recent sales of your flat type in the same block. Compare floor area, storey and remaining lease. At <a href="/neighbour-prices/#block-example">Block 640 Ang Mo Kio Avenue 6</a>, two 91 m² 4-room flats on storeys 4 to 6 sold for $568,000 in April 2026 and $528,000 in June. That $40,000 difference is a reason to check several sales before setting an asking price.</p>
 <div class="jte" id="guide-estimate" data-jt-estimate data-context="hdb-valuation-guide" data-scroll-on-result="start">
-  <form class="jte-form" action="/neighbour-prices/" method="get" aria-label="Check HDB sales by postal code">
-    <label class="jte-label" for="guide-postal">Your block’s six-digit postal code</label>
+  <form class="jte-form" action="/neighbour-prices/#block-search" method="get" autocomplete="off" aria-label="Check HDB sales by block and street">
     <div class="jte-row">
-      <input class="jte-input" id="guide-postal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="e.g. 560640" required>
-      <button type="submit" class="jte-go">Show sold prices</button>
+      <label class="jte-label" for="guide-block">Block number
+        <input class="jte-input" id="guide-block" type="text" maxlength="5" pattern="[0-9]{1,4}[a-zA-Z]?" placeholder="640" aria-describedby="guide-help" required>
+      </label>
+      <label class="jte-label" for="guide-street">Street name
+        <input class="jte-input jte-street" id="guide-street" type="text" maxlength="64" placeholder="Ang Mo Kio Avenue 6" aria-describedby="guide-help" required>
+      </label>
     </div>
+    <p class="jte-help" id="guide-help">Leave out your unit number and postal code.</p>
+    <button type="submit" class="jte-go">Show sold prices</button>
     <p class="jte-error" role="alert" hidden></p>
     <p class="jte-status" role="status" aria-live="polite"></p>
   </form>
@@ -442,7 +449,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </div>
 <p>The price range covers the middle half of matching <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">registered HDB sales</a>. If your block has fewer than three sales of that flat type in 12 months, the tool checks 24 months, then the same street. It needs at least three sales to show a range. Only HDB can confirm the official value.</p>
 </section>
-<p>You can also compare prices without a postal code.</p>
+<p>For a wider comparison, check the full transaction tables and town medians.</p>
 <ul>
   <li><a href="/neighbour-prices/">Your block&rsquo;s sold prices</a> &mdash; recent registered sales in your block and street, with flat type, storey range, floor area and price. This is the evidence an indicative valuation should be built from.</li>
   <li><a href="/hdb-prices/">HDB resale prices by town</a> &mdash; the 12-month median, median $psf and transaction count for all 26 towns, so you can see whether your estate is moving before you set an asking price.</li>

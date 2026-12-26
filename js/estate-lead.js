@@ -44,9 +44,11 @@
         button.disabled = false;
         status.textContent = '';
         if (lookup.dataset.jteReady === 'true') lookupForm.requestSubmit();
-        // A visitor can edit the postal code during a slow download. submit()
-        // bypasses validation, so recheck forms with native constraints here.
-        else if (lookupForm.noValidate || lookupForm.reportValidity()) lookupForm.submit();
+        else {
+          // The input may have changed during a slow download. submit()
+          // bypasses validation, so recheck forms with native constraints.
+          if (lookupForm.noValidate || lookupForm.reportValidity()) lookupForm.submit();
+        }
       };
       var timer = setTimeout(finish, 5000);
       loadLookup().then(finish);
