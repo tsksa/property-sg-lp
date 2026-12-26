@@ -17,7 +17,7 @@
     if(honeypot && honeypot.value) return;
     if(typeof window.jtValidateLeadForm === 'function' && !window.jtValidateLeadForm(form, [
       {name:'name',message:'Please enter your name.'},
-      {name:'phone',message:'Enter an 8-digit Singapore phone number starting with 6, 8, or 9.'},
+      {name:'phone',message:'Use 8 digits starting with 6, 8 or 9, or include + and the country code for an overseas number.'},
       {name:'email',message:'Enter a valid email address.'},
       {name:'interest',message:'Select your bedroom preference.'}
     ])) return;
@@ -103,4 +103,12 @@
       });
     });
   });
+
+  // Keep direct contact available until native submission is intercepted.
+  var fields = form.querySelector('fieldset');
+  if(fields){
+    fields.disabled = false;
+    fields.hidden = false;
+    form.querySelector('.pf-direct').hidden = true;
+  }
 })();

@@ -256,21 +256,27 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="project-form-card">
       <h2>Ask about River Modern</h2>
       <p class="sub">The latest unit list and floor plans will be confirmed by WhatsApp. This form is the secondary contact option.</p>
-      <form id="projectForm" class="pf" novalidate>
-        <div class="pf-row"><input type="text" name="name" placeholder="Your name" autocomplete="name" required aria-label="Your name"><input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number"></div>
-        <div class="pf-row"><input type="email" name="email" placeholder="Email address" autocomplete="email" required aria-label="Email address"></div>
-        <div class="pf-row"><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Bedroom preference</option><option>2 BR / 2 BR Plus</option><option>3 BR / 3 BR Flex / 3 BR Plus</option><option>4 BR / 4 BR Plus</option><option>Just exploring</option></select></div>
-        <div class="pf-hp"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <button type="submit">Send enquiry →</button>
-        <noscript>
-          <div style="margin-top:14px;padding:12px 14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);border-radius:8px;font-size:0.86rem;color:#991b1b;line-height:1.5">
-            <strong>JavaScript is required for this form.</strong> Enable JS, or contact Joe directly:
-            <a href="https://wa.me/6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">WhatsApp</a>
-            ·
-            <a href="tel:+6581881488" style="color:#10b981;font-weight:600;text-decoration:underline">Call +65 8188 1488</a>
+      <form id="projectForm" class="pf" method="post" novalidate>
+        <fieldset disabled hidden>
+          <p class="pf-required">All fields required. <a href="/privacy-policy.html">Privacy Policy</a></p>
+          <div class="pf-row">
+            <label class="pf-field"><span>Your name</span><input type="text" name="name" autocomplete="name" required pattern=".*\S.*" aria-label="Your name"></label>
+            <label class="pf-field"><span>Phone number</span><input type="tel" name="phone" placeholder="e.g. 9123 4567" autocomplete="tel" required pattern="^(\+65[\s\-]?)?[689]\d{3}[\s\-]?\d{4}$" title="Singapore mobile (8 digits, starts with 6, 8, or 9)" aria-label="Phone number"></label>
           </div>
-        </noscript>
-        <p class="pf-micro">Free · No obligation · I'll share pricing + 4 virtual tours</p>
+          <div class="pf-row">
+            <label class="pf-field"><span>Email address</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address"></label>
+          </div>
+          <div class="pf-row">
+            <label class="pf-field"><span>Bedroom preference</span><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Select an option</option><option>2 BR / 2 BR Plus</option><option>3 BR / 3 BR Flex / 3 BR Plus</option><option>4 BR / 4 BR Plus</option><option>Just exploring</option></select></label>
+          </div>
+          <div class="pf-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
+          <button type="submit">Send enquiry →</button>
+          <p class="pf-micro">Free · No obligation · I'll share pricing + 4 virtual tours</p>
+        </fieldset>
+        <div class="pf-direct">
+          <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20have%20a%20question%20about%20River%20Modern.">WhatsApp Joe Tay</a>
+          <a href="tel:+6581881488">Call +65 8188 1488</a>
+        </div>
       </form>
     </div>
   </div>
@@ -646,7 +652,12 @@ async function handleSubmit(form){
   }
   form._jtSubmitting = true;
 btn.disabled=true;btn.textContent='Submitting...';const data={lead_type:'new_launch_registration',request_type:'interest',project:PROJECT_NAME,full_name:form.name.value.trim(),mobile_number:form.phone.value.trim(),email:form.email.value.trim(),interest:form.interest.value,source_site:'joetay.com',landing_page:LANDING_PAGE,submitted_at:new Date().toISOString(),time_on_form_ms:Date.now()-_pageLoadedAt,...utm};try{const res=await fetch(ENDPOINT,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(data)});const r=await res.json();if(!res.ok||r.ok!==true)throw new Error('submit failed');showSuccess(form);}catch(e){form._jtSubmitting=false;btn.disabled=false;btn.innerHTML=o;if(typeof window.jtShowFormRecovery==='function')window.jtShowFormRecovery(form,{submit:btn,leadType:'new_launch_registration',ctaLocation:'project_form_recovery',whatsappText:'Hi Joe, I tried to enquire about '+PROJECT_NAME+' on joetay.com but the form did not go through. Can you help?'});}}
-document.getElementById('projectForm').addEventListener('submit',e=>{e.preventDefault();handleSubmit(e.target);});
+const projectEnquiry = document.getElementById('projectForm');
+projectEnquiry.addEventListener('submit', e => { e.preventDefault(); handleSubmit(e.target); });
+const projectFields = projectEnquiry.querySelector('fieldset');
+projectFields.disabled = false;
+projectFields.hidden = false;
+projectEnquiry.querySelector('.pf-direct').hidden = true;
 </script>
 <script src="/assets/conversion-tracking.js" defer></script>
 <div class="jt-cb" data-jt-consent-banner id="jtConsentBanner" role="region" aria-labelledby="jtConsentBannerHeading">
