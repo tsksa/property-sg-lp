@@ -327,7 +327,8 @@ function renderResult(root, state) {
 function renderPrivate(root, { addr, postal }) {
   const result = root.querySelector('.jte-result');
   result.textContent = '';
-  const heading = el('h3', { class: 'jte-address', tabindex: '-1', text: addr.building ? titleCase(addr.building) : `${addr.block ? `${addr.block} ` : ''}${titleCase(addr.road)}` });
+  const address = addr.building ? titleCase(addr.building) : `${addr.block ? addr.block + ' ' : ''}${titleCase(addr.road)}`;
+  const heading = el('h3', { class: 'jte-address', tabindex: '-1', text: address });
   result.append(heading,
     el('p', { class: 'jte-help', text: 'No matching HDB resale records were found. This can happen for newer blocks or private properties. Check the address or ask Joe to review it.' }),
     el('div', { class: 'jte-actions' },

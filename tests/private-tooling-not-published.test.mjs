@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, stripLineComments } from '../scripts/build-publish-dir.mjs';
+import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, compactBlockEstimate, stripLineComments } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -153,7 +153,27 @@ test('only the built homepage embeds the four original first-paint assets in ord
   } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
 });
 
-test('published scripts lose whole-line comments and nothing else', () => {
+test('block estimate compaction preserves template text, imports and line numbers', () => {
+  const lines = [
+    '// setup',
+    "import { foo } from './foo.mjs';",
+    '  // comment with `example`',
+    '  const label = `  // ${foo}  `;',
+    "  const url = 'https://example.org/'; // inline",
+    '  export { label, url };',
+  ];
+  assert.equal(compactBlockEstimate(lines.join('\n')), [
+    '', lines[1], '', lines[3].trimStart(), lines[4].trimStart(), lines[5].trimStart(),
+  ].join('\n'));
+  for (const source of [
+    'const label = `first\n  // part of a literal\nlast`;',
+    "const text = 'a\\\n  // continued';",
+    '/* comment\n// end */ const n = 2;',
+  ]) assert.throws(() => compactBlockEstimate(source), /block-estimate\.js/);
+  assert.throws(() => compactBlockEstimate('export const = ;'));
+});
+
+test('published scripts lose whole-line comments without changing general template handling', () => {
   assert.equal(stripLineComments("// note\nvar a = 'https://x.sg'; // kept\n  // gone\nvar b = 1;\n"),
     "var a = 'https://x.sg'; // kept\nvar b = 1;\n");
   const template = 'var a = `\n// text\n`;\n';
@@ -165,5 +185,11 @@ test('published scripts lose whole-line comments and nothing else', () => {
     const built = fs.readFileSync(path.join(tmp, 'assets/conversion-tracking.js'), 'utf8');
     assert.doesNotMatch(built, /^\s*\/\//m);
     assert.ok(built.length < fs.readFileSync(path.join(ROOT, 'assets/conversion-tracking.js'), 'utf8').length - 2048);
+    const rel = 'assets/block-estimate.js';
+    const original = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const module = fs.readFileSync(path.join(tmp, rel), 'utf8');
+    assert.ok(Buffer.byteLength(original) - Buffer.byteLength(module) > 3000);
+    assert.deepEqual(module.split('\n'), original.split(/\r?\n/).map(line =>
+      line.trimStart().startsWith('//') ? '' : line.trimStart()));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
