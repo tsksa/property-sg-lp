@@ -11,7 +11,7 @@
 // contract — so the two clusters stay maintainable as one pattern.
 
 import { projectComparison } from './lib/local-comparisons.mjs';
-import { projectRecord, projectIndex, projectHighlights } from './lib/condo-directory.mjs';
+import { projectRecord, projectIndex, projectHighlights, districtSizes } from './lib/condo-directory.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtBreakdown, recentDistrictSales } from './lib/condo-projects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ import { buildDistrictSchema } from './lib/condo-schema.mjs';
 import { DISTRICTS } from './lib/condo-districts.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import {
-  isCondoResale, toYearMonth, windowStats, median, psf, bandFor, SIZE_BANDS, SQM_TO_SQFT,
+  isCondoResale, toYearMonth, windowStats, sizeGroups, psf, bandFor, SIZE_BANDS, SQM_TO_SQFT,
   projectRows, minProjectSales, tenureSplit, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary,
 } from './lib/condo-stats.mjs';
 import { hdbTownsForDistrict } from './lib/district-town-map.mjs';
@@ -34,6 +34,7 @@ const OUT = 'condo-prices';
 const SITE = 'https://joetay.com';
 const MONTHS_FETCHED = 26; // same sizing rationale as the estate generator
 const MIN_TX_12M = 30;     // districts under this get no page (D06 today)
+const MIN_SIZE_SALES = 5;
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -161,8 +162,53 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
 @media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
-.tbl.fit table{min-width:0}
-@media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}`;
+.tbl.fit,.size-compare{container-type:inline-size}
+.tbl.fit table{min-width:0;font-variant-numeric:tabular-nums}
+.tbl.fit tbody th{font-size:inherit;text-transform:none;letter-spacing:normal;color:inherit}
+.tbl.fit tbody tr:last-child th{border-bottom:0}
+html.jt-theme-dark .tbl.fit tbody th{background:transparent;color:#f8fafc}
+.tbl.fit td{white-space:nowrap}
+@container(max-width:34rem){
+  .tbl.fit :is(table,tbody){display:block}
+  .tbl.fit thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tbl.fit tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:12px 14px;align-items:end}
+  .tbl.fit tbody tr+tr{border-top:1px solid rgba(122,137,153,.32)}
+  .tbl.fit tbody :is(th,td){padding:0;border:0;line-height:1.4;background:none}
+  .tbl.fit tbody th,.tbl.fit td:nth-child(2){font-size:1rem;font-weight:700}
+  .tbl.fit td:nth-child(3){text-align:left}
+  .tbl.fit td::before{content:attr(data-label);content:attr(data-label) / "";display:block;white-space:normal;color:var(--muted);font-size:.8rem;font-weight:400}
+}
+@container(max-width:16rem){
+  .tbl.fit tbody tr{grid-template-columns:1fr}
+  .tbl.fit tbody td{text-align:left}
+}
+.size-compare{margin-top:24px;line-height:1.48}
+.size-compare :is(h3,summary,a){scroll-margin-block:100px}
+.size-compare h3{font-size:1.12rem}
+.size-compare p{max-width:46rem;margin:8px 0 14px;font-size:.95rem}
+.size-compare .src{font-size:.85rem;margin-top:14px}
+.size-compare details{border-top:1px solid rgba(122,137,153,.4)}
+.size-compare details:last-of-type{border-bottom:1px solid rgba(122,137,153,.4)}
+.size-compare summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:48px}
+.size-compare summary::marker{color:var(--emerald-text)}
+.size-compare summary span{display:inline-block;color:var(--muted);font-size:.88rem;font-weight:400;margin-left:.45rem}
+.size-compare :is(summary,a):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.size-compare ul{list-style:none;font-variant-numeric:tabular-nums}
+.size-compare li a{display:grid;align-items:center;grid-template-columns:1fr 8rem 12rem;gap:4px 14px;padding:13px 0;font-size:.93rem;border-top:1px solid rgba(122,137,153,.26)}
+.size-compare li a:hover{text-decoration:none;background:rgba(16,185,129,.06)}
+.size-compare li span{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.size-compare li strong{color:var(--navy);text-align:right}
+html.jt-theme-dark .size-compare li strong{color:#f8fafc}
+.size-compare li small{font-size:.88rem;text-align:right;color:var(--muted)}
+.sizes-back{display:inline-flex;align-items:center;min-height:46px;text-decoration:underline}
+@container(max-width:41rem){
+  .size-compare li a{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .size-compare li small{grid-column:1/-1;text-align:left}
+}
+@container(max-width:18rem){
+  .size-compare li a{grid-template-columns:1fr}
+  .size-compare li strong{text-align:left}
+}`;
 
 // Text colours (JOE-472): --emerald (#10b981) is only 2.5:1 on the cream page, so
 // links and the eyebrow use --emerald-text (#047857 light, #6ee7c1 dark, the
@@ -337,11 +383,8 @@ for (const [d, cur] of live) {
   const dn = Number(d);
   const canonical = `${SITE}/condo-prices/d${d}/`;
 
-  const bandRows = SIZE_BANDS.map((band) => {
-    const tx = cur.inWin.filter((r) => bandFor(r) === band);
-    if (tx.length < 5) return null;
-    return [band.label, money(median(tx.map((r) => Number(r.price)))), psfMoney(median(tx.map(psf))), tx.length];
-  }).filter(Boolean);
+  const sizes = sizeGroups(cur.inWin, MIN_SIZE_SALES);
+  const bandRows = sizes.map(g => [g.label, money(g.med), psfMoney(g.psf), g.n]);
 
   const latest = cur.inWin
     .sort((a, b) => toYearMonth(b.contractDate).localeCompare(toYearMonth(a.contractDate)) || Number(b.price) - Number(a.price))
@@ -432,7 +475,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     extraSchema,
     waMessage: `Hi Joe, I'm looking at District ${dn} (${areaName.split(',')[0]}) condos — can you share your read on the market?`,
   }));
-  indexRows.push({ d, dn, areaName, med: cur.med, psf: cur.psf, n: cur.n });
+  indexRows.push({ d, dn, areaName, med: cur.med, psf: cur.psf, n: cur.n, sizes });
 }
 
 // ── Hub ──
@@ -467,10 +510,10 @@ const sgCard = valueCardHtml({
   series: rollingPsfSeries(window12, rows, { ...sgLikeForLike, level: sg.psf }),
   mixNote: 'Weighted to the year’s mix of regions, unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.',
 });
-const summaryTable = (firstHeading, groups) => `<div class="tbl fit"><table>
-    <thead><tr><th>${firstHeading}</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-${groups.map((g) => `      <tr><td>${esc(g.label)}</td><td>${money(g.med)}</td><td>${psfMoney(g.psf)}</td><td>${g.n.toLocaleString('en-SG')}</td></tr>`).join('\n')}
+const summaryTable = (firstHeading, groups, headingId) => `<div class="tbl fit"><table role="table" aria-labelledby="${headingId}">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${firstHeading}</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+${groups.map((g) => `      <tr role="row"><th role="rowheader" scope="row">${esc(g.label)}</th><td role="cell" data-label="Median price">${money(g.med)}</td><td role="cell" data-label="Median per sq ft">${psfMoney(g.psf)}</td><td role="cell" data-label="Sales">${g.n.toLocaleString('en-SG')}</td></tr>`).join('\n')}
     </tbody>
   </table></div>`;
 const byMedian = [...indexRows].sort((a, b) => b.med - a.med);
@@ -523,9 +566,9 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
   lede: `A resale condo in Singapore sold for a median ${money(sg.med)} in the 12 months to ${monthLabel(generatedAt)}. The median price per square foot (psf) was ${psfMoney(sg.psf)} across ${sg.n.toLocaleString('en-SG')} condo and apartment resales.`,
   body: `${sgCard}
   <h2 id="sizes" tabindex="-1">Condo prices by size</h2>
-  ${summaryTable('Size', sg.sizes)}
+  ${summaryTable('Size', sg.sizes, 'sizes')}${districtSizes({ districts: indexRows, national: sg, month: monthLabel(generatedAt), minimum: MIN_TX_12M, perSize: MIN_SIZE_SALES, esc })}
   <h2 id="regions" tabindex="-1">Condo prices by region</h2>
-  ${summaryTable('Region', sg.regions)}
+  ${summaryTable('Region', sg.regions, 'regions')}
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
   <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the ${indexRows.length} districts with at least ${MIN_TX_12M} resales in the 12 months to ${monthLabel(generatedAt)}, ${comparison}</p>

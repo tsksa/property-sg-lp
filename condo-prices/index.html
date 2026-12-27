@@ -215,8 +215,53 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
 @media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
-.tbl.fit table{min-width:0}
-@media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}
+.tbl.fit,.size-compare{container-type:inline-size}
+.tbl.fit table{min-width:0;font-variant-numeric:tabular-nums}
+.tbl.fit tbody th{font-size:inherit;text-transform:none;letter-spacing:normal;color:inherit}
+.tbl.fit tbody tr:last-child th{border-bottom:0}
+html.jt-theme-dark .tbl.fit tbody th{background:transparent;color:#f8fafc}
+.tbl.fit td{white-space:nowrap}
+@container(max-width:34rem){
+  .tbl.fit :is(table,tbody){display:block}
+  .tbl.fit thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tbl.fit tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:12px 14px;align-items:end}
+  .tbl.fit tbody tr+tr{border-top:1px solid rgba(122,137,153,.32)}
+  .tbl.fit tbody :is(th,td){padding:0;border:0;line-height:1.4;background:none}
+  .tbl.fit tbody th,.tbl.fit td:nth-child(2){font-size:1rem;font-weight:700}
+  .tbl.fit td:nth-child(3){text-align:left}
+  .tbl.fit td::before{content:attr(data-label);content:attr(data-label) / "";display:block;white-space:normal;color:var(--muted);font-size:.8rem;font-weight:400}
+}
+@container(max-width:16rem){
+  .tbl.fit tbody tr{grid-template-columns:1fr}
+  .tbl.fit tbody td{text-align:left}
+}
+.size-compare{margin-top:24px;line-height:1.48}
+.size-compare :is(h3,summary,a){scroll-margin-block:100px}
+.size-compare h3{font-size:1.12rem}
+.size-compare p{max-width:46rem;margin:8px 0 14px;font-size:.95rem}
+.size-compare .src{font-size:.85rem;margin-top:14px}
+.size-compare details{border-top:1px solid rgba(122,137,153,.4)}
+.size-compare details:last-of-type{border-bottom:1px solid rgba(122,137,153,.4)}
+.size-compare summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:48px}
+.size-compare summary::marker{color:var(--emerald-text)}
+.size-compare summary span{display:inline-block;color:var(--muted);font-size:.88rem;font-weight:400;margin-left:.45rem}
+.size-compare :is(summary,a):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.size-compare ul{list-style:none;font-variant-numeric:tabular-nums}
+.size-compare li a{display:grid;align-items:center;grid-template-columns:1fr 8rem 12rem;gap:4px 14px;padding:13px 0;font-size:.93rem;border-top:1px solid rgba(122,137,153,.26)}
+.size-compare li a:hover{text-decoration:none;background:rgba(16,185,129,.06)}
+.size-compare li span{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.size-compare li strong{color:var(--navy);text-align:right}
+html.jt-theme-dark .size-compare li strong{color:#f8fafc}
+.size-compare li small{font-size:.88rem;text-align:right;color:var(--muted)}
+.sizes-back{display:inline-flex;align-items:center;min-height:46px;text-decoration:underline}
+@container(max-width:41rem){
+  .size-compare li a{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .size-compare li small{grid-column:1/-1;text-align:left}
+}
+@container(max-width:18rem){
+  .size-compare li a{grid-template-columns:1fr}
+  .size-compare li strong{text-align:left}
+}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
 th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
 td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
@@ -348,22 +393,160 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </figure>
   </section>
   <h2 id="sizes" tabindex="-1">Condo prices by size</h2>
-  <div class="tbl fit"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$1,000,000</td><td>$1,825</td><td>2,621</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,520,000</td><td>$1,808</td><td>2,908</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$2,029,444</td><td>$1,706</td><td>3,898</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$3,100,000</td><td>$1,767</td><td>2,402</td></tr>
+  <div class="tbl fit"><table role="table" aria-labelledby="sizes">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Size</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">Up to 700 sqft</th><td role="cell" data-label="Median price">$1,000,000</td><td role="cell" data-label="Median per sq ft">$1,825</td><td role="cell" data-label="Sales">2,621</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,520,000</td><td role="cell" data-label="Median per sq ft">$1,808</td><td role="cell" data-label="Sales">2,908</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$2,029,444</td><td role="cell" data-label="Median per sq ft">$1,706</td><td role="cell" data-label="Sales">3,898</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Above 1,400 sqft</th><td role="cell" data-label="Median price">$3,100,000</td><td role="cell" data-label="Median per sq ft">$1,767</td><td role="cell" data-label="Sales">2,402</td></tr>
     </tbody>
   </table></div>
+  <section class="size-compare" aria-labelledby="compare-sizes">
+    <h3 id="compare-sizes" tabindex="-1">Compare condo prices by size and district</h3>
+    <p>For homes of 1,001–1,400 sqft, the median resale price was <strong>$1,860,000</strong> in District 19 (469 sales) and <strong>$2,310,000</strong> in District 15 (375 sales). These districts had the most sales in that size range.</p>
+    <p>Choose a size to see the lowest median prices first. Open a district to check its projects.</p>
+    <details>
+      <summary>Up to 700 sqft <span>26 districts</span></summary>
+      <p class="src">Median resale price and median price per sq ft for the 12 months to Nov 2026. Check the sale count before comparing.</p>
+      <ul role="list">
+        <li><a href="/condo-prices/d25/#district-sizes"><span>D25 · Kranji, Woodlands, Admiralty</span><strong>$668,000</strong><small>$1,376 psf · 17 sales</small></a></li>
+        <li><a href="/condo-prices/d17/#district-sizes"><span>D17 · Changi, Loyang, Flora</span><strong>$719,000</strong><small>$1,392 psf · 46 sales</small></a></li>
+        <li><a href="/condo-prices/d23/#district-sizes"><span>D23 · Bukit Batok, Choa Chu Kang, Hillview</span><strong>$845,000</strong><small>$1,581 psf · 129 sales</small></a></li>
+        <li><a href="/condo-prices/d27/#district-sizes"><span>D27 · Yishun, Sembawang, Admiralty</span><strong>$903,000</strong><small>$1,466 psf · 30 sales</small></a></li>
+        <li><a href="/condo-prices/d12/#district-sizes"><span>D12 · Balestier, Toa Payoh, Serangoon Road</span><strong>$904,000</strong><small>$1,783 psf · 134 sales</small></a></li>
+        <li><a href="/condo-prices/d19/#district-sizes"><span>D19 · Serangoon, Hougang, Punggol, Sengkang</span><strong>$908,000</strong><small>$1,705 psf · 403 sales</small></a></li>
+        <li><a href="/condo-prices/d16/#district-sizes"><span>D16 · Bedok, Upper East Coast, Siglap</span><strong>$909,444</strong><small>$1,652 psf · 104 sales</small></a></li>
+        <li><a href="/condo-prices/d14/#district-sizes"><span>D14 · Geylang, Eunos, Paya Lebar</span><strong>$920,000</strong><small>$1,800 psf · 242 sales</small></a></li>
+        <li><a href="/condo-prices/d28/#district-sizes"><span>D28 · Seletar, Yio Chu Kang</span><strong>$931,000</strong><small>$1,621 psf · 58 sales</small></a></li>
+        <li><a href="/condo-prices/d18/#district-sizes"><span>D18 · Tampines, Pasir Ris, Simei</span><strong>$960,000</strong><small>$1,652 psf · 183 sales</small></a></li>
+        <li><a href="/condo-prices/d26/#district-sizes"><span>D26 · Upper Thomson, Springleaf, Mandai</span><strong>$975,000</strong><small>$1,544 psf · 7 sales</small></a></li>
+        <li><a href="/condo-prices/d21/#district-sizes"><span>D21 · Upper Bukit Timah, Clementi Park, Ulu Pandan</span><strong>$986,400</strong><small>$1,903 psf · 58 sales</small></a></li>
+        <li><a href="/condo-prices/d05/#district-sizes"><span>D05 · Buona Vista, Clementi, Pasir Panjang</span><strong>$1,049,000</strong><small>$1,904 psf · 194 sales</small></a></li>
+        <li><a href="/condo-prices/d08/#district-sizes"><span>D08 · Little India, Farrer Park</span><strong>$1,050,000</strong><small>$1,898 psf · 50 sales</small></a></li>
+        <li><a href="/condo-prices/d15/#district-sizes"><span>D15 · East Coast, Marine Parade, Katong</span><strong>$1,050,000</strong><small>$1,854 psf · 146 sales</small></a></li>
+        <li><a href="/condo-prices/d20/#district-sizes"><span>D20 · Bishan, Ang Mo Kio, Thomson</span><strong>$1,050,000</strong><small>$2,000 psf · 52 sales</small></a></li>
+        <li><a href="/condo-prices/d22/#district-sizes"><span>D22 · Jurong, Boon Lay, Tuas</span><strong>$1,060,000</strong><small>$1,993 psf · 39 sales</small></a></li>
+        <li><a href="/condo-prices/d13/#district-sizes"><span>D13 · Macpherson, Potong Pasir, Braddell</span><strong>$1,115,000</strong><small>$2,005 psf · 119 sales</small></a></li>
+        <li><a href="/condo-prices/d01/#district-sizes"><span>D01 · Raffles Place, Marina, Cecil</span><strong>$1,155,000</strong><small>$1,878 psf · 27 sales</small></a></li>
+        <li><a href="/condo-prices/d04/#district-sizes"><span>D04 · Harbourfront, Telok Blangah, Sentosa</span><strong>$1,175,000</strong><small>$2,285 psf · 10 sales</small></a></li>
+        <li><a href="/condo-prices/d02/#district-sizes"><span>D02 · Tanjong Pagar, Chinatown</span><strong>$1,176,250</strong><small>$2,087 psf · 76 sales</small></a></li>
+        <li><a href="/condo-prices/d11/#district-sizes"><span>D11 · Newton, Novena, Thomson</span><strong>$1,199,444</strong><small>$2,050 psf · 48 sales</small></a></li>
+        <li><a href="/condo-prices/d09/#district-sizes"><span>D09 · Orchard, River Valley</span><strong>$1,225,000</strong><small>$2,186 psf · 141 sales</small></a></li>
+        <li><a href="/condo-prices/d10/#district-sizes"><span>D10 · Bukit Timah, Holland, Tanglin</span><strong>$1,262,944</strong><small>$2,140 psf · 98 sales</small></a></li>
+        <li><a href="/condo-prices/d03/#district-sizes"><span>D03 · Queenstown, Tiong Bahru, Alexandra</span><strong>$1,280,000</strong><small>$2,265 psf · 185 sales</small></a></li>
+        <li><a href="/condo-prices/d07/#district-sizes"><span>D07 · Bugis, Beach Road, Rochor</span><strong>$1,282,000</strong><small>$2,245 psf · 25 sales</small></a></li>
+      </ul>
+      <a class="sizes-back" href="#compare-sizes">Back to sizes</a>
+    </details>
+    <details>
+      <summary>701–1,000 sqft <span>26 districts</span></summary>
+      <p class="src">Median resale price and median price per sq ft for the 12 months to Nov 2026. Check the sale count before comparing.</p>
+      <ul role="list">
+        <li><a href="/condo-prices/d25/#district-sizes"><span>D25 · Kranji, Woodlands, Admiralty</span><strong>$996,000</strong><small>$1,129 psf · 5 sales</small></a></li>
+        <li><a href="/condo-prices/d17/#district-sizes"><span>D17 · Changi, Loyang, Flora</span><strong>$1,092,500</strong><small>$1,260 psf · 78 sales</small></a></li>
+        <li><a href="/condo-prices/d27/#district-sizes"><span>D27 · Yishun, Sembawang, Admiralty</span><strong>$1,140,000</strong><small>$1,323 psf · 101 sales</small></a></li>
+        <li><a href="/condo-prices/d18/#district-sizes"><span>D18 · Tampines, Pasir Ris, Simei</span><strong>$1,250,000</strong><small>$1,499 psf · 235 sales</small></a></li>
+        <li><a href="/condo-prices/d26/#district-sizes"><span>D26 · Upper Thomson, Springleaf, Mandai</span><strong>$1,260,000</strong><small>$1,446 psf · 17 sales</small></a></li>
+        <li><a href="/condo-prices/d28/#district-sizes"><span>D28 · Seletar, Yio Chu Kang</span><strong>$1,300,000</strong><small>$1,536 psf · 71 sales</small></a></li>
+        <li><a href="/condo-prices/d23/#district-sizes"><span>D23 · Bukit Batok, Choa Chu Kang, Hillview</span><strong>$1,316,888</strong><small>$1,603 psf · 143 sales</small></a></li>
+        <li><a href="/condo-prices/d16/#district-sizes"><span>D16 · Bedok, Upper East Coast, Siglap</span><strong>$1,350,000</strong><small>$1,532 psf · 151 sales</small></a></li>
+        <li><a href="/condo-prices/d19/#district-sizes"><span>D19 · Serangoon, Hougang, Punggol, Sengkang</span><strong>$1,420,000</strong><small>$1,749 psf · 421 sales</small></a></li>
+        <li><a href="/condo-prices/d22/#district-sizes"><span>D22 · Jurong, Boon Lay, Tuas</span><strong>$1,480,000</strong><small>$1,857 psf · 75 sales</small></a></li>
+        <li><a href="/condo-prices/d12/#district-sizes"><span>D12 · Balestier, Toa Payoh, Serangoon Road</span><strong>$1,517,500</strong><small>$1,752 psf · 86 sales</small></a></li>
+        <li><a href="/condo-prices/d01/#district-sizes"><span>D01 · Raffles Place, Marina, Cecil</span><strong>$1,520,000</strong><small>$1,858 psf · 51 sales</small></a></li>
+        <li><a href="/condo-prices/d02/#district-sizes"><span>D02 · Tanjong Pagar, Chinatown</span><strong>$1,584,050</strong><small>$1,869 psf · 38 sales</small></a></li>
+        <li><a href="/condo-prices/d13/#district-sizes"><span>D13 · Macpherson, Potong Pasir, Braddell</span><strong>$1,590,000</strong><small>$2,019 psf · 97 sales</small></a></li>
+        <li><a href="/condo-prices/d14/#district-sizes"><span>D14 · Geylang, Eunos, Paya Lebar</span><strong>$1,590,000</strong><small>$1,879 psf · 139 sales</small></a></li>
+        <li><a href="/condo-prices/d21/#district-sizes"><span>D21 · Upper Bukit Timah, Clementi Park, Ulu Pandan</span><strong>$1,600,000</strong><small>$1,961 psf · 100 sales</small></a></li>
+        <li><a href="/condo-prices/d05/#district-sizes"><span>D05 · Buona Vista, Clementi, Pasir Panjang</span><strong>$1,610,000</strong><small>$2,004 psf · 251 sales</small></a></li>
+        <li><a href="/condo-prices/d15/#district-sizes"><span>D15 · East Coast, Marine Parade, Katong</span><strong>$1,650,000</strong><small>$1,926 psf · 184 sales</small></a></li>
+        <li><a href="/condo-prices/d08/#district-sizes"><span>D08 · Little India, Farrer Park</span><strong>$1,655,000</strong><small>$1,854 psf · 44 sales</small></a></li>
+        <li><a href="/condo-prices/d20/#district-sizes"><span>D20 · Bishan, Ang Mo Kio, Thomson</span><strong>$1,669,444</strong><small>$2,075 psf · 88 sales</small></a></li>
+        <li><a href="/condo-prices/d04/#district-sizes"><span>D04 · Harbourfront, Telok Blangah, Sentosa</span><strong>$1,780,000</strong><small>$2,023 psf · 27 sales</small></a></li>
+        <li><a href="/condo-prices/d07/#district-sizes"><span>D07 · Bugis, Beach Road, Rochor</span><strong>$1,790,000</strong><small>$2,107 psf · 46 sales</small></a></li>
+        <li><a href="/condo-prices/d03/#district-sizes"><span>D03 · Queenstown, Tiong Bahru, Alexandra</span><strong>$1,812,888</strong><small>$2,289 psf · 161 sales</small></a></li>
+        <li><a href="/condo-prices/d11/#district-sizes"><span>D11 · Newton, Novena, Thomson</span><strong>$1,850,000</strong><small>$2,045 psf · 86 sales</small></a></li>
+        <li><a href="/condo-prices/d10/#district-sizes"><span>D10 · Bukit Timah, Holland, Tanglin</span><strong>$1,905,970</strong><small>$2,193 psf · 86 sales</small></a></li>
+        <li><a href="/condo-prices/d09/#district-sizes"><span>D09 · Orchard, River Valley</span><strong>$2,080,000</strong><small>$2,398 psf · 127 sales</small></a></li>
+      </ul>
+      <a class="sizes-back" href="#compare-sizes">Back to sizes</a>
+    </details>
+    <details>
+      <summary>1,001–1,400 sqft <span>26 districts</span></summary>
+      <p class="src">Median resale price and median price per sq ft for the 12 months to Nov 2026. Check the sale count before comparing.</p>
+      <ul role="list">
+        <li><a href="/condo-prices/d25/#district-sizes"><span>D25 · Kranji, Woodlands, Admiralty</span><strong>$1,320,000</strong><small>$1,144 psf · 43 sales</small></a></li>
+        <li><a href="/condo-prices/d27/#district-sizes"><span>D27 · Yishun, Sembawang, Admiralty</span><strong>$1,430,000</strong><small>$1,207 psf · 125 sales</small></a></li>
+        <li><a href="/condo-prices/d17/#district-sizes"><span>D17 · Changi, Loyang, Flora</span><strong>$1,450,000</strong><small>$1,244 psf · 85 sales</small></a></li>
+        <li><a href="/condo-prices/d23/#district-sizes"><span>D23 · Bukit Batok, Choa Chu Kang, Hillview</span><strong>$1,520,000</strong><small>$1,244 psf · 265 sales</small></a></li>
+        <li><a href="/condo-prices/d28/#district-sizes"><span>D28 · Seletar, Yio Chu Kang</span><strong>$1,689,000</strong><small>$1,502 psf · 66 sales</small></a></li>
+        <li><a href="/condo-prices/d22/#district-sizes"><span>D22 · Jurong, Boon Lay, Tuas</span><strong>$1,705,000</strong><small>$1,533 psf · 126 sales</small></a></li>
+        <li><a href="/condo-prices/d26/#district-sizes"><span>D26 · Upper Thomson, Springleaf, Mandai</span><strong>$1,725,000</strong><small>$1,428 psf · 34 sales</small></a></li>
+        <li><a href="/condo-prices/d18/#district-sizes"><span>D18 · Tampines, Pasir Ris, Simei</span><strong>$1,770,000</strong><small>$1,496 psf · 309 sales</small></a></li>
+        <li><a href="/condo-prices/d16/#district-sizes"><span>D16 · Bedok, Upper East Coast, Siglap</span><strong>$1,784,500</strong><small>$1,443 psf · 220 sales</small></a></li>
+        <li><a href="/condo-prices/d14/#district-sizes"><span>D14 · Geylang, Eunos, Paya Lebar</span><strong>$1,800,000</strong><small>$1,529 psf · 193 sales</small></a></li>
+        <li><a href="/condo-prices/d19/#district-sizes"><span>D19 · Serangoon, Hougang, Punggol, Sengkang</span><strong>$1,860,000</strong><small>$1,622 psf · 469 sales</small></a></li>
+        <li><a href="/condo-prices/d12/#district-sizes"><span>D12 · Balestier, Toa Payoh, Serangoon Road</span><strong>$2,000,000</strong><small>$1,727 psf · 95 sales</small></a></li>
+        <li><a href="/condo-prices/d08/#district-sizes"><span>D08 · Little India, Farrer Park</span><strong>$2,110,000</strong><small>$1,753 psf · 73 sales</small></a></li>
+        <li><a href="/condo-prices/d02/#district-sizes"><span>D02 · Tanjong Pagar, Chinatown</span><strong>$2,184,444</strong><small>$1,978 psf · 24 sales</small></a></li>
+        <li><a href="/condo-prices/d05/#district-sizes"><span>D05 · Buona Vista, Clementi, Pasir Panjang</span><strong>$2,200,000</strong><small>$1,826 psf · 250 sales</small></a></li>
+        <li><a href="/condo-prices/d21/#district-sizes"><span>D21 · Upper Bukit Timah, Clementi Park, Ulu Pandan</span><strong>$2,211,500</strong><small>$1,780 psf · 152 sales</small></a></li>
+        <li><a href="/condo-prices/d04/#district-sizes"><span>D04 · Harbourfront, Telok Blangah, Sentosa</span><strong>$2,225,000</strong><small>$1,810 psf · 86 sales</small></a></li>
+        <li><a href="/condo-prices/d07/#district-sizes"><span>D07 · Bugis, Beach Road, Rochor</span><strong>$2,262,500</strong><small>$2,081 psf · 28 sales</small></a></li>
+        <li><a href="/condo-prices/d01/#district-sizes"><span>D01 · Raffles Place, Marina, Cecil</span><strong>$2,288,000</strong><small>$2,013 psf · 45 sales</small></a></li>
+        <li><a href="/condo-prices/d20/#district-sizes"><span>D20 · Bishan, Ang Mo Kio, Thomson</span><strong>$2,309,000</strong><small>$2,038 psf · 170 sales</small></a></li>
+        <li><a href="/condo-prices/d15/#district-sizes"><span>D15 · East Coast, Marine Parade, Katong</span><strong>$2,310,000</strong><small>$1,915 psf · 375 sales</small></a></li>
+        <li><a href="/condo-prices/d13/#district-sizes"><span>D13 · Macpherson, Potong Pasir, Braddell</span><strong>$2,365,000</strong><small>$2,041 psf · 74 sales</small></a></li>
+        <li><a href="/condo-prices/d03/#district-sizes"><span>D03 · Queenstown, Tiong Bahru, Alexandra</span><strong>$2,580,000</strong><small>$2,298 psf · 141 sales</small></a></li>
+        <li><a href="/condo-prices/d11/#district-sizes"><span>D11 · Newton, Novena, Thomson</span><strong>$2,600,000</strong><small>$2,098 psf · 91 sales</small></a></li>
+        <li><a href="/condo-prices/d10/#district-sizes"><span>D10 · Bukit Timah, Holland, Tanglin</span><strong>$2,690,000</strong><small>$2,220 psf · 211 sales</small></a></li>
+        <li><a href="/condo-prices/d09/#district-sizes"><span>D09 · Orchard, River Valley</span><strong>$2,880,000</strong><small>$2,467 psf · 148 sales</small></a></li>
+      </ul>
+      <a class="sizes-back" href="#compare-sizes">Back to sizes</a>
+    </details>
+    <details>
+      <summary>Above 1,400 sqft <span>26 districts</span></summary>
+      <p class="src">Median resale price and median price per sq ft for the 12 months to Nov 2026. Check the sale count before comparing.</p>
+      <ul role="list">
+        <li><a href="/condo-prices/d25/#district-sizes"><span>D25 · Kranji, Woodlands, Admiralty</span><strong>$1,665,000</strong><small>$930 psf · 14 sales</small></a></li>
+        <li><a href="/condo-prices/d17/#district-sizes"><span>D17 · Changi, Loyang, Flora</span><strong>$1,905,000</strong><small>$1,214 psf · 30 sales</small></a></li>
+        <li><a href="/condo-prices/d27/#district-sizes"><span>D27 · Yishun, Sembawang, Admiralty</span><strong>$1,944,000</strong><small>$1,192 psf · 32 sales</small></a></li>
+        <li><a href="/condo-prices/d22/#district-sizes"><span>D22 · Jurong, Boon Lay, Tuas</span><strong>$1,950,000</strong><small>$1,214 psf · 46 sales</small></a></li>
+        <li><a href="/condo-prices/d18/#district-sizes"><span>D18 · Tampines, Pasir Ris, Simei</span><strong>$2,184,444</strong><small>$1,352 psf · 100 sales</small></a></li>
+        <li><a href="/condo-prices/d28/#district-sizes"><span>D28 · Seletar, Yio Chu Kang</span><strong>$2,190,000</strong><small>$1,176 psf · 35 sales</small></a></li>
+        <li><a href="/condo-prices/d20/#district-sizes"><span>D20 · Bishan, Ang Mo Kio, Thomson</span><strong>$2,359,031</strong><small>$1,471 psf · 97 sales</small></a></li>
+        <li><a href="/condo-prices/d23/#district-sizes"><span>D23 · Bukit Batok, Choa Chu Kang, Hillview</span><strong>$2,468,000</strong><small>$1,461 psf · 79 sales</small></a></li>
+        <li><a href="/condo-prices/d14/#district-sizes"><span>D14 · Geylang, Eunos, Paya Lebar</span><strong>$2,524,400</strong><small>$1,391 psf · 46 sales</small></a></li>
+        <li><a href="/condo-prices/d16/#district-sizes"><span>D16 · Bedok, Upper East Coast, Siglap</span><strong>$2,565,000</strong><small>$1,375 psf · 110 sales</small></a></li>
+        <li><a href="/condo-prices/d08/#district-sizes"><span>D08 · Little India, Farrer Park</span><strong>$2,600,000</strong><small>$1,743 psf · 13 sales</small></a></li>
+        <li><a href="/condo-prices/d19/#district-sizes"><span>D19 · Serangoon, Hougang, Punggol, Sengkang</span><strong>$2,620,000</strong><small>$1,555 psf · 139 sales</small></a></li>
+        <li><a href="/condo-prices/d26/#district-sizes"><span>D26 · Upper Thomson, Springleaf, Mandai</span><strong>$2,820,000</strong><small>$1,550 psf · 24 sales</small></a></li>
+        <li><a href="/condo-prices/d05/#district-sizes"><span>D05 · Buona Vista, Clementi, Pasir Panjang</span><strong>$2,850,000</strong><small>$1,620 psf · 109 sales</small></a></li>
+        <li><a href="/condo-prices/d12/#district-sizes"><span>D12 · Balestier, Toa Payoh, Serangoon Road</span><strong>$2,980,000</strong><small>$1,605 psf · 39 sales</small></a></li>
+        <li><a href="/condo-prices/d15/#district-sizes"><span>D15 · East Coast, Marine Parade, Katong</span><strong>$3,030,000</strong><small>$1,706 psf · 349 sales</small></a></li>
+        <li><a href="/condo-prices/d21/#district-sizes"><span>D21 · Upper Bukit Timah, Clementi Park, Ulu Pandan</span><strong>$3,050,000</strong><small>$1,722 psf · 109 sales</small></a></li>
+        <li><a href="/condo-prices/d07/#district-sizes"><span>D07 · Bugis, Beach Road, Rochor</span><strong>$3,100,000</strong><small>$1,940 psf · 16 sales</small></a></li>
+        <li><a href="/condo-prices/d04/#district-sizes"><span>D04 · Harbourfront, Telok Blangah, Sentosa</span><strong>$3,150,000</strong><small>$1,666 psf · 159 sales</small></a></li>
+        <li><a href="/condo-prices/d01/#district-sizes"><span>D01 · Raffles Place, Marina, Cecil</span><strong>$3,266,750</strong><small>$2,026 psf · 26 sales</small></a></li>
+        <li><a href="/condo-prices/d13/#district-sizes"><span>D13 · Macpherson, Potong Pasir, Braddell</span><strong>$3,304,000</strong><small>$1,867 psf · 16 sales</small></a></li>
+        <li><a href="/condo-prices/d03/#district-sizes"><span>D03 · Queenstown, Tiong Bahru, Alexandra</span><strong>$3,320,000</strong><small>$2,012 psf · 50 sales</small></a></li>
+        <li><a href="/condo-prices/d11/#district-sizes"><span>D11 · Newton, Novena, Thomson</span><strong>$3,525,000</strong><small>$1,944 psf · 106 sales</small></a></li>
+        <li><a href="/condo-prices/d02/#district-sizes"><span>D02 · Tanjong Pagar, Chinatown</span><strong>$3,582,501</strong><small>$2,295 psf · 7 sales</small></a></li>
+        <li><a href="/condo-prices/d09/#district-sizes"><span>D09 · Orchard, River Valley</span><strong>$4,500,000</strong><small>$2,473 psf · 227 sales</small></a></li>
+        <li><a href="/condo-prices/d10/#district-sizes"><span>D10 · Bukit Timah, Holland, Tanglin</span><strong>$4,500,000</strong><small>$2,294 psf · 423 sales</small></a></li>
+      </ul>
+      <a class="sizes-back" href="#compare-sizes">Back to sizes</a>
+    </details>
+    <p class="src">11,828 of 11,829 Singapore resales in the 12 months to Nov 2026. We include districts with at least 30 sales and show sizes with at least 5 sales there. Small samples can vary widely. Age, tenure and floor also affect prices.</p>
+  </section>
   <h2 id="regions" tabindex="-1">Condo prices by region</h2>
-  <div class="tbl fit"><table>
-    <thead><tr><th>Region</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Core Central Region</td><td>$2,700,000</td><td>$2,180</td><td>2,188</td></tr>
-      <tr><td>Rest of Central Region</td><td>$1,830,000</td><td>$1,964</td><td>3,690</td></tr>
-      <tr><td>Outside Central Region</td><td>$1,530,000</td><td>$1,572</td><td>5,951</td></tr>
+  <div class="tbl fit"><table role="table" aria-labelledby="regions">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Region</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">Core Central Region</th><td role="cell" data-label="Median price">$2,700,000</td><td role="cell" data-label="Median per sq ft">$2,180</td><td role="cell" data-label="Sales">2,188</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Rest of Central Region</th><td role="cell" data-label="Median price">$1,830,000</td><td role="cell" data-label="Median per sq ft">$1,964</td><td role="cell" data-label="Sales">3,690</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Outside Central Region</th><td role="cell" data-label="Median price">$1,530,000</td><td role="cell" data-label="Median per sq ft">$1,572</td><td role="cell" data-label="Sales">5,951</td></tr>
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
