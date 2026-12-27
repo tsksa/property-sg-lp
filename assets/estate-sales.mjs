@@ -135,6 +135,17 @@ function setup(panel, list) {
     price.addEventListener('keydown', keydown);
     for (const control of [size, lease]) control.addEventListener('change', update);
     limits.hidden = false;
+    const budget = document.querySelector('[data-sale-budget]');
+    if (budget) {
+      budget.addEventListener('click', () => {
+        query.value = size.value = lease.value = '';
+        price.value = budget.dataset.saleBudget;
+        limits.open = true;
+        update();
+        showResults();
+      });
+      budget.hidden = false;
+    }
   }
   const sizes = limits ? [...document.querySelectorAll('[data-size-sales]')] : [];
   for (const span of [...streets, ...sizes]) {

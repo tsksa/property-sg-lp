@@ -8,12 +8,12 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { remainingYears, LEASE_BANDS } from './estate-sections.mjs';
+import { findListings, remainingYears, LEASE_BANDS } from './estate-sections.mjs';
 
 export const DETAIL_PAGES = [
-  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM' },
-  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM' },
-  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM' },
+  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
+  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
+  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000 },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -211,6 +211,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
   const links = `  <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>
     <a href="#by-street">Street prices</a>
+    <a href="#for-sale">Find flats for sale</a>
   </nav>`;
   const parts = [valueCard, links, flatCheckHtml({ page, t, st, esc })];
   const bands = page.model ? maisonetteSizes : sizes;
@@ -282,9 +283,23 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   </ul>
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
+  const withinBudget = tx.filter(r => priceOf(r) > 0 && priceOf(r) <= page.budget);
+  const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
+  const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
+    ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
+  const typeTip = page.model
+    ? 'Check the floor plan with the seller to confirm it’s a maisonette.'
+    : `Choose ${page.type} for the flat type.`;
+  const budgetButton = withinBudget.length
+    ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Show ${withinBudget.length} ${withinBudget.length === 1 ? 'sale' : 'sales'} up to ${money(page.budget)}</button>` : '';
   parts.push(`  <section id="for-sale">
-  <h2>Buying a ${esc(t)} ${page.noun}?</h2>
-  <p>These are registered sales, not flats for sale now. Use them to judge an asking price, then <a href="/calculator/">estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
+  <h2>Where can I find a ${esc(t)} ${page.noun} for sale?</h2>
+  <p>${findListings(esc(t))} ${typeTip}</p>
+  <p>These figures cover registered sales. Check HDB for current availability.</p>
+  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}</p>
+  ${budgetButton}
+  <p><a href="/buy/#compare-listings">Compare two asking prices</a> by floor area. Match the storey and lease against <a href="#all-sales">sales by block</a>.</p>
+  <p><a href="/calculator/">Estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
   ${REQUEST_FOR_VALUE}
   </section>`);
 
@@ -335,7 +350,7 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
 }
 
 export const DETAIL_CSS = `
-:is(#check-price,#all-sales,#by-street,#by-lease,#for-sale){scroll-margin-top:max(88px,3rem)}
+:is(#check-price,#all-sales,#by-street,#by-lease){scroll-margin-top:max(88px,3rem)}
 .tbl table.sales{min-width:0}
 .tbl table.sales :is(th,td){padding:9px 12px;white-space:nowrap}
 .tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
@@ -352,6 +367,13 @@ main .lede+.src{margin-bottom:18px}
 .sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
 .sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
 .sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+#for-sale{scroll-margin-top:max(112px,4rem)}
+#for-sale h2{text-wrap:balance}
+#for-sale p+p{margin-top:12px}
+#for-sale a{text-decoration:underline;text-underline-offset:3px}
+#for-sale [data-sale-budget]{cursor:pointer;max-width:100%;min-height:46px;padding:10px 16px;margin:14px 0;background:#075c4d;border:1px solid #075c4d;color:#fff;border-radius:10px;font:inherit;font-weight:700;line-height:1.4;scroll-margin-block:100px}
+#for-sale [data-sale-budget]:hover{text-decoration:underline}
+#for-sale :focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
 #sales-filter{margin-bottom:14px;scroll-margin-top:max(88px,3rem)}
 .filter-label{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
 .filter-label label{font-weight:700}

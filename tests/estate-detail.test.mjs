@@ -46,6 +46,40 @@ test('the printed sale count matches the rows a visitor can look up, once each',
   }
 });
 
+test('the listing shortcut separates available homes from sales within the example budget', () => {
+  for (const { html, page, dir } of pages) {
+    const buyer = html.split('<section id="for-sale">')[1].split('</section>')[0];
+    const limit = page.model ? 900000 : 400000;
+    const town = page.town.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    assert.ok(buyer.includes('href="https://homes.hdb.gov.sg/home/finding-a-flat"'), dir);
+    assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town}.`));
+    assert.ok(buyer.includes('href="/buy/#compare-listings"'));
+    assert.match(buyer, /registered sales.*current availability/);
+    const prices = [...html.matchAll(/<tr data-b=.*?data-label="Price">([^<]+)</g)].map(m => priceCents(m[1]));
+    assert.ok(prices.length && prices.every(cents => cents > 0));
+    const total = prices.filter(cents => cents <= 100 * limit).length;
+    assert.ok(buyer.includes(`<strong>${total} of ${prices.length} ${town}`), dir);
+    assert.ok(buyer.includes(`sold for $${limit.toLocaleString('en-SG')} or less`));
+    assert.equal(buyer.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records"`), total > 0);
+  }
+});
+
+test('budget examples include the endpoint and omit empty actions and thin medians', () => {
+  function render(prices) {
+    const tx = prices.map(resale_price => sale({ resale_price: String(resale_price) }));
+    return detailBody({ page: DETAIL_PAGES[0], t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
+      st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String })
+      .split('<section id="for-sale">')[1].split('</section>')[0];
+  }
+  const empty = render(Array(5).fill(400000.01));
+  assert.match(empty, /0 of 5 Bukit Batok/);
+  assert.doesNotMatch(empty, /data-sale-budget|median floor area/);
+  const one = render([400000, 400000.01, 410000, 420000, 430000]);
+  assert.match(one, /Show 1 sale up to \$400,000/);
+  assert.doesNotMatch(one, /median floor area/);
+  assert.match(render(Array(5).fill(400000)), /Their median floor area was 67 m²/);
+});
+
 test('contact fields stay disabled until the script is ready, with WhatsApp and phone outside them', () => {
   for (const html of [...pages.map((p) => p.html), read('insights/sell-hdb-first-or-buy-condo-first.html')]) {
     const form = html.match(/<form id="flatCheckForm"[\s\S]*?<\/form>/)[0];
@@ -244,7 +278,7 @@ test('the full list stays separate from the price request and every street can s
     }
     assert.doesNotMatch(filter, /\bname=|type="tel"|type="email"/);
     const shortcuts = html.match(/<nav class="sales-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
-    for (const id of ['all-sales', 'by-street']) assert.ok(shortcuts.includes('href="#' + id + '"'));
+    for (const id of ['all-sales', 'by-street', 'for-sale']) assert.ok(shortcuts.includes('href="#' + id + '"'));
     const labels = new Map([...html.matchAll(/data-street-sales="([^"]+)">([^<]+)<\/span>/g)].map(m => [m[1], m[2]]));
     const records = html.slice(html.indexOf('id="sale-records"'));
     assert.equal((records.match(/<tr data-b=/g) || []).length, (html.match(/<tr data-b=/g) || []).length);
