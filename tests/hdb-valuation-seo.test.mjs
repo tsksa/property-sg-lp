@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { ANSWER_LINK_SCRIPT } from '../scripts/lib/article-toc.mjs';
 import { summarise } from '../assets/block-estimate-core.mjs';
 
 const ROOT = new URL('../', import.meta.url);
@@ -286,6 +287,13 @@ test('valuation introduction distinguishes estimates from the official value and
   assert.ok(intro.includes('href="/neighbour-prices/"'));
   assert.ok(intro.includes('href="#a-worked-example"'));
   assert.ok(visible.includes('id="a-worked-example"'));
+});
+
+test('valuation result links on both guides use the shared heading correction after fonts load', () => {
+  for (const page of [html, read('zh/insights/hdb-valuation-explained.html')]) {
+    assert.ok(page.split('</head>')[0].includes(ANSWER_LINK_SCRIPT));
+    assert.equal(page.split('data-jt-answer-link').length, 2);
+  }
 });
 
 test('buyers can locate their result and distinguish the three deadlines in both languages', () => {
