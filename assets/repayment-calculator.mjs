@@ -232,14 +232,23 @@ function changeMode() {
   document.getElementById('repaymentPanel').hidden = !repayment;
   for (const id of ['affordabilityForm', 'affordabilityResults', 'affordabilityDisclaimer']) document.getElementById(id).hidden = repayment;
 }
+// A cash example or a loan rule can be viewed with either calculator open.
+// Remember the selected tool on that history entry, never the input values.
+function saveMode() {
+  const mode = document.querySelector('[name="calculatorMode"]:checked').value;
+  try {
+    if (modeForHash(window.location.hash)) {
+      const hash = mode === 'affordability' ? '#hdb-budget' : '#repaymentPanel';
+      window.history.replaceState(window.history.state, '', hash);
+    } else {
+      window.history.replaceState({ ...window.history.state, jtLoanMode: mode }, '');
+    }
+  } catch { /* History may be restricted. Switching tools still works. */ }
+}
+
 modes.addEventListener('change', () => {
   changeMode();
-  // If someone switches tools after following a direct link, keep the URL
-  // pointing at the visible tool without creating a history entry or scrolling.
-  if (modeForHash(window.location.hash) && window.history) {
-    const hash = document.getElementById('repaymentPanel').hidden ? '#hdb-budget' : '#repaymentPanel';
-    try { window.history.replaceState(window.history.state, '', hash); } catch { /* Navigation can be restricted. */ }
-  }
+  saveMode();
 });
 
 function modeForHash(hash) {
@@ -261,21 +270,22 @@ for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], 
     revealMode(link.hash);
   });
 }
-window.addEventListener('hashchange', event => {
+function restoreMode(event) {
   const hash = window.location.hash;
-  // Back from the budget link to a plain calculator URL can stay in the
-  // same document. Restore the default panel without overriding scroll history.
-  if (!hash && event.oldURL?.endsWith('#hdb-budget')) {
-    revealMode('#repaymentPanel');
+  if (!modeForHash(hash)) {
+    const saved = window.history?.state?.jtLoanMode;
+    if (saved === 'affordability') revealMode('#hdb-budget');
+    else if (saved === 'repayment' || (!hash && event?.oldURL?.endsWith('#hdb-budget'))) revealMode('#repaymentPanel');
+    else saveMode();
     return;
   }
-  if (!modeForHash(hash)) return;
   const target = document.getElementById(hash.slice(1));
-  const hidden = !target.getClientRects().length;
+  const hidden = event && !target.getClientRects().length;
   revealMode(hash);
   if (hidden) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-});
-revealMode(window.location.hash);
+}
+window.addEventListener('hashchange', restoreMode);
+restoreMode();
 modes.disabled = false;
 document.getElementById('repaymentSubmit').disabled = false;
 document.getElementById('useHdbRate').disabled = false;
