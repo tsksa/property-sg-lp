@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { ANSWER_LINK_SCRIPT } from '../scripts/lib/article-toc.mjs';
 import { siteHeaderHtml, currentSection, HEADER_LINKS, HEADER_CTA, SITE_HEADER_MARKER, SITE_THEME_ASSETS_HTML } from '../scripts/lib/site-header.mjs';
 import { applySiteHeader, EXCLUDED, pagePathFor } from '../scripts/apply-site-header.mjs';
 import { MOBILE_HEADER_MARKER } from '../scripts/lib/mobile-header.mjs';
@@ -129,10 +130,14 @@ test('the shared assets enhance the shared header, not the retired variants', ()
 
 test('glossary quick-jump targets reserve space below the sticky header', () => {
   const html = read('glossary/index.html');
+  // Use the same input and history guards exercised in article-toc.test.mjs.
+  const script = ANSWER_LINK_SCRIPT.replace('.article-body h2:target, .article-body h3:target', '.g-term:target');
+  assert.ok(html.split('</head>')[0].includes(script), 'a late font can move the requested definition');
   const toc = html.match(/<ul class="g-toc-grid"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(toc, 'glossary quick-jump list is present');
   const targets = [...toc.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(targets.length, 20);
+  assert.equal(targets.length, 24);
+  for (const term of ['csc', 'ecf', 'psf', 'ssd']) assert.ok(targets.includes(term));
   assert.ok(targets.includes('bto') && targets.includes('mop'));
   for (const id of targets) {
     assert.ok(html.includes(`<div class="g-term" id="${id}">`), `#${id} must inherit the term scroll offset`);
