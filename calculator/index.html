@@ -33,7 +33,7 @@
   }, { once: true, signal: guard.signal });
 })();
 </script>
-<meta name="description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
+<meta name="description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -44,7 +44,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Home Loan Calculator Singapore – Repayments | PropertySG">
-<meta property="og:description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
+<meta property="og:description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta property="og:url" content="https://joetay.com/calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -53,7 +53,7 @@
 <meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Home Loan Calculator Singapore – Repayments | PropertySG">
-<meta name="twitter:description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
+<meta name="twitter:description" content="Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -66,7 +66,7 @@
   "@type": "WebPage",
   "name": "Home Loan Calculator Singapore – Repayments | PropertySG",
   "url": "https://joetay.com/calculator/",
-  "description": "Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
+  "description": "Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
   "dateModified": "2026-12-27",
   "author": {"@id": "https://joetay.com/about-joe/#joe-tay"},
   "inLanguage": "en-SG",
@@ -499,6 +499,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 #repaymentForm input{border-color:#6c7989;scroll-margin-block:92px}
 #repaymentForm input[aria-invalid="true"]{border-color:#a21d28}
 #useHdbRate{align-self:flex-start}
+#repaymentForm .decision-grid{margin-bottom:4px}
+.repayment-controls{display:flex;flex-wrap:wrap;gap:10px}
+.repayment-controls:has(#showQuoteFees:not([hidden])) button{flex:1 1 auto;padding:10px 9px;font-size:.95rem}
+#showQuoteFees{color:var(--navy);background:#fff;border:1px solid #467b71}
+#feeComparison,#feeComparison :is(input,select,summary){scroll-margin-block:96px}
+#feeComparison :is(input,select){border-color:#6c7989;font-size:1rem}
+#feeComparison input[aria-invalid="true"]{border-color:#a21d28}
+#feeHelp{margin:12px 0}
+.quote-fees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.85rem),1fr));gap:10px}
+.quote-fees>div{display:flex;flex-direction:column;min-width:0}
+.quote-fees label{line-height:1.45}
+.quote-fees label span{display:block}
+.quote-fees input{margin-top:auto}
+#quoteCosts{background:#f0f8f6;color:#0b1e3f;padding:12px 14px;margin:14px 0;border-radius:10px;font-size:.92rem;line-height:1.5}
+#quoteCosts strong{font-size:1rem}
+#quoteCosts dl{margin:8px 0}
+#quoteCosts dl div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:6px 0;border-bottom:1px solid #a9c6c0}
+#quoteCosts dd{font-weight:700;margin:0}
+#feeMessage{font-weight:600}
+html.jt-theme-dark #quoteCosts{background:#07172f;color:#f8fafc}
+html.jt-theme-dark #quoteCosts :is(dd,span){color:inherit}
+html.jt-theme-dark #feeComparison :is(input,select){border-color:#93a0b4}
+html.jt-theme-dark #feeComparison input[aria-invalid="true"]{border-color:#fca5a5}
+html.jt-theme-dark #showQuoteFees{background:#102447;color:#f8fafc;border-color:#6ee7c1}
 #repaymentOutput{scroll-margin-top:96px}
 .repayment-quick{display:none}
 @media(max-width:899px){
@@ -660,11 +684,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div class="decision-field">
           <label for="comparisonRate">Second annual rate (%) <span>(optional)</span></label>
           <input type="number" id="comparisonRate" min="0" max="100" step="0.0001" inputmode="decimal" aria-describedby="comparisonHelp repaymentError">
-          <p class="decision-help" id="comparisonHelp">Enter a second rate to compare interest savings with fees. For a loan of at least two years, you can also test a change from the first rate to the second.</p>
+          <p class="decision-help" id="comparisonHelp">Enter a second rate to compare quotes after fees. For loans of two years or more, you can also test a rate change.</p>
         </div>
       </div>
       <p id="repaymentError" class="decision-error" role="alert"></p>
-      <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
+      <div class="repayment-controls">
+        <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
+        <button type="button" id="showQuoteFees" aria-controls="feeComparison" hidden>Compare fees</button>
+      </div>
     </form>
     <noscript><p>Enable JavaScript to use the interactive calculator. The worked examples and methodology below remain available.</p></noscript>
     </div>
@@ -697,14 +724,36 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </details>
       <details id="feeComparison" hidden>
         <summary>Will the interest savings cover my fees?</summary>
-        <p class="decision-help" id="feeComparisonHelp">Compare two separate quotes from the start of the loan. Pick a period when both rates stay constant. If you are refinancing, use the balance and years left.</p>
+        <p class="decision-help" id="feeComparisonHelp">Use two quotes for the same balance and term. Choose a period when both rates stay fixed. For refinancing, use the balance and years left.</p>
         <label for="compareYears">Period to compare</label>
         <select id="compareYears" aria-describedby="feeComparisonHelp"></select>
+        <div id="quoteFees" hidden>
+          <p id="feeHelp" class="decision-help">Enter each quote’s fees paid separately in S$, or 0 for none. Include any penalties or subsidies you must repay.</p>
+          <div class="quote-fees">
+            <div>
+              <label for="firstFees">Quote 1 fees <span id="firstFeesRate"></span></label>
+              <input id="firstFees" type="text" inputmode="decimal" autocomplete="off" aria-describedby="feeHelp feeMessage">
+            </div>
+            <div>
+              <label for="secondFees">Quote 2 fees <span id="secondFeesRate"></span></label>
+              <input id="secondFees" type="text" inputmode="decimal" autocomplete="off" aria-describedby="feeHelp feeMessage">
+            </div>
+          </div>
+        </div>
         <div aria-live="polite" aria-atomic="true">
+          <p id="feeMessage" hidden></p>
+          <div id="quoteCosts" hidden>
+            <strong id="feeOutcome"></strong>
+            <dl>
+              <div><dt>Quote 1 interest + fees</dt><dd id="firstCost"></dd></div>
+              <div><dt>Quote 2 interest + fees</dt><dd id="secondCost"></dd></div>
+            </dl>
+            <span id="feeRecovery"></span>
+          </div>
           <p id="periodInterest"></p>
           <p><strong id="feeThreshold"></strong></p>
         </div>
-        <p class="decision-help">Check the difference in fees, including any penalties or subsidies you must repay. This comparison excludes fees and later rate changes. <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">See an example with fees included</a>.</p>
+        <p class="decision-help">Excludes later rate changes and fees added to the loan. <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">See how fees affect the choice</a>.</p>
       </details>
       <details>
         <summary>View annual repayment schedule</summary>
@@ -751,7 +800,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>Use the balance you still owe and the time left on the loan. For example, a S$300,000 loan over 25 years at 2% costs S$1,271.56 a month. After two years the balance is S$281,123.26. If the rate rises to 3.5% for the remaining 23 years, the payment becomes S$1,484.36 a month, an increase of S$212.80.</p>
     <p class="decision-help">These rates are hypothetical. To try your own figures, enter the initial and later rates under <a href="#repaymentPanel">Monthly repayment</a>. Open “What if my rate changes during the loan?” and choose how long the first rate lasts. Check the reset date, fees and pricing formula on your bank’s <a href="https://www.moneysense.gov.sg/how-home-loans-work/">property loan fact sheet</a>.</p>
     <h3 id="refinancing-savings" tabindex="-1">How much could I save by refinancing my home loan?</h3>
-    <p>Compare interest over the same period, then subtract the extra fees. On a hypothetical S$300,000 balance with 20 years left, 2.25% saves S$1,456.65 in interest over the first two years compared with 2.5%. With S$1,700 in extra fees, switching would cost S$243.35 more. See the <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">HDB refinancing cost comparison</a>.</p>
+    <p>Compare interest over the same period, then subtract the extra fees. On a hypothetical S$300,000 balance with 20 years left, 2.25% saves S$1,456.65 in interest over the first two years compared with 2.5%. With S$1,700 in extra fees, switching would cost S$243.35 more. To check it, enter 2.5% and 2.25% under <a href="#repaymentPanel">Monthly repayment</a>. Choose <strong>Compare fees</strong> and enter S$500 and S$2,200 for a two-year comparison. See the <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs">HDB refinancing cost comparison</a>.</p>
     <h3>How this repayment estimate works</h3>
     <p>For a constant rate, the monthly instalment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the loan amount, r is the annual rate divided by 12 and n is the number of months. At 0% interest, divide P by n.</p>
     <p class="decision-help">This is an independent planning estimate. The schedule rounds monthly interest and payments to cents and adjusts the last payment to clear the balance. The schedule assumes payments at month-end and an unchanged rate. The separate rate change example recalculates the instalment once, after a whole number of years. It excludes fees, insurance, missed payments, early repayment and future rate changes. Your lender's rounding and payment dates may differ. This mode does not assess MSR, TDSR, CPF usage or loan approval.</p>
@@ -966,7 +1015,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>For a BTO or resale purchase, use the <a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment guide</a> to separate the purchase price, loan and upfront funds. Keep <a href="/insights/property-agent-commission-singapore.html#buyer-agent-fees">any separately agreed buyer-agent fee</a> and moving-in costs outside the housing-loan estimate.</p>
     <h3>Using it as a home loan calculator for a bank loan</h3>
     <p><strong>Monthly repayment</strong> works for any home loan: enter the loan amount, the tenure (up to 30 years in this tool) and the rate your bank quoted, instead of the HDB preset, to see the instalment, total interest and balance over time.</p>
-    <p><strong>How do I compare two mortgage quotes?</strong> Enter the loan amount and term once, then enter both annual rates in the <a href="#repaymentPanel">home loan calculator</a>. Compare the monthly instalments and total interest. Each estimate assumes a constant rate for the full term. Check the fees, lock-in period and rate after any promotion in each offer. See <a href="https://www.moneysense.gov.sg/how-home-loans-work/">MoneySense on home loans</a>.</p>
+    <p><strong>How do I compare two mortgage quotes?</strong> Enter the loan amount and term once, then enter both annual rates in the <a href="#repaymentPanel">home loan calculator</a>. Start with the monthly repayments and total interest. Each estimate assumes a constant rate for the full term and excludes fees.</p>
+    <p>Choose <strong>Compare fees</strong> for a period when both rates stay fixed. Enter each offer’s fees paid separately, or 0 for none. The calculator adds interest and fees and shows when interest savings cover any extra fee. Check the fees, lock-in period and rate after any promotion in each offer. See <a href="https://www.moneysense.gov.sg/how-home-loans-work/">MoneySense on home loans</a>.</p>
     <p><strong>HDB flat budget</strong> with <strong>Bank loan</strong> selected models a first housing loan on an HDB flat. It uses the 4% MAS floor, the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. If your bank’s highest non-promotional rate is above 4%, enter it in Bank assessment rate. This can reduce the loan amount. For a condo or other private home, the 30% MSR does not apply. Ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
     <div class="calc-guide-block">
       <h3 id="worked-example-title" tabindex="-1">How much is the monthly instalment on a S$450,000 HDB loan?</h3>

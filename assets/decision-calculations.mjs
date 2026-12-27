@@ -20,6 +20,11 @@ export function repaymentEstimate({ principal, annualRatePercent, years }) {
   const principalCents = cents(principal);
   const months = years * 12;
   const rate = annualRatePercent / 1200;
+  // The form accepts rates to four decimal places. Divide only after the
+  // multiplication so half a cent rounds up (5.75 / 1200 drifts below it).
+  const rateUnits = Math.round(annualRatePercent * 10000);
+  const divisor = 1200 * 10000;
+  const exactRate = rateUnits / 10000 === annualRatePercent;
   const paymentCents = Math.round(rate === 0
     ? principalCents / months
     : principalCents * rate / -Math.expm1(-months * Math.log1p(rate)));
@@ -28,13 +33,22 @@ export function repaymentEstimate({ principal, annualRatePercent, years }) {
   let totalPaidCents = 0;
   let finalPaymentCents = 0;
   const schedule = [];
+  // Month-end totals let the quote comparison use this same rounding when
+  // checking when a lower rate covers an upfront fee.
+  const cumulativeInterestCents = [];
   for (let month = 1; month <= months; month++) {
-    const interest = Math.round(balanceCents * rate);
+    // Split off the whole units to keep the product within safe integers
+    // even at the largest loan and rate. Preserve higher-precision callers.
+    const interest = exactRate
+      ? Math.floor(balanceCents / divisor) * rateUnits +
+        Math.round((balanceCents % divisor) * rateUnits / divisor)
+      : Math.round(balanceCents * rate);
     const payment = month === months
       ? balanceCents + interest
       : Math.min(paymentCents, balanceCents + interest);
     balanceCents -= payment - interest;
     interestCents += interest;
+    cumulativeInterestCents.push(interestCents);
     totalPaidCents += payment;
     finalPaymentCents = payment;
     if (month % 12 === 1) schedule.push({ year: Math.ceil(month / 12), paidCents: 0, interestCents: 0, principalCents: 0, balanceCents: 0 });
@@ -44,7 +58,7 @@ export function repaymentEstimate({ principal, annualRatePercent, years }) {
     year.principalCents += payment - interest;
     year.balanceCents = balanceCents;
   }
-  return { principalCents, paymentCents, finalPaymentCents, interestCents, totalPaidCents, schedule };
+  return { principalCents, paymentCents, finalPaymentCents, interestCents, totalPaidCents, schedule, cumulativeInterestCents };
 }
 
 // A single rate change at a year boundary, keeping the original payoff date.

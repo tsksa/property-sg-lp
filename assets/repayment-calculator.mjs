@@ -1,4 +1,5 @@
 import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
+import { priceCents } from './property-amount.mjs';
 
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
@@ -20,6 +21,11 @@ const rateChange = document.getElementById('rateChange');
 const firstPeriod = document.getElementById('changeAfterYears');
 const feeComparison = document.getElementById('feeComparison');
 const compareYears = document.getElementById('compareYears');
+const quoteFees = document.getElementById('quoteFees');
+const firstFees = document.getElementById('firstFees');
+const secondFees = document.getElementById('secondFees');
+const showQuoteFees = document.getElementById('showQuoteFees');
+let quotes = null;
 const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
 
 function periodYears(select, maximum) {
@@ -51,6 +57,74 @@ function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
   rateChange.hidden = false;
 }
 
+function readFee(field) {
+  const raw = field.value.trim();
+  // Zero is meaningful for a fee. The shared price parser is positive-only.
+  const cents = /^(?:S?\$|SGD)?\s*0+(?:\.0{1,2})?$/i.test(raw) ? 0 : priceCents(raw);
+  const bad = raw !== '' && (cents === null || cents > 100000000 * 100);
+  field.setAttribute('aria-invalid', String(bad));
+  return bad ? null : cents;
+}
+
+function compareCosts(first, second, months, fee1, fee2) {
+  const cost1 = first[months - 1] + fee1;
+  const cost2 = second[months - 1] + fee2;
+  // Count only a break-even point that holds through the selected period.
+  // Compare cumulative interest, not instalments that also repay principal.
+  let covered = null;
+  if (fee1 !== fee2) {
+    for (let i = months - 1; i >= 0; i--) {
+      const a = first[i] + fee1;
+      const b = second[i] + fee2;
+      if (fee1 > fee2 ? a > b : b > a) break;
+      covered = i + 1;
+    }
+  }
+  return { cost1, cost2, covered };
+}
+
+function renderFees() {
+  if (!quotes) return;
+  const { first, second, months } = quotes;
+  const a = readFee(firstFees);
+  const b = readFee(secondFees);
+  const entered = firstFees.value.trim() !== '' || secondFees.value.trim() !== '';
+  const complete = a !== null && b !== null;
+  const message = document.getElementById('feeMessage');
+  document.getElementById('quoteCosts').hidden = !complete;
+  document.getElementById('feeThreshold').hidden = entered;
+  message.hidden = !entered || complete;
+  if (!complete) {
+    const bad = (a === null && firstFees.value.trim()) || (b === null && secondFees.value.trim());
+    message.textContent = bad
+      ? 'Use a fee from S$0 to S$100,000,000, such as 500 or 2,200.50.'
+      : 'Enter both fees to compare costs. Use 0 if a quote has no fees.';
+    return;
+  }
+  message.textContent = '';
+  const { cost1, cost2, covered } = compareCosts(first, second, months, a, b);
+  document.getElementById('firstCost').textContent = money(cost1);
+  document.getElementById('secondCost').textContent = money(cost2);
+  document.getElementById('feeOutcome').textContent = cost1 === cost2
+    ? `Both quotes cost the same over ${months} months.`
+    : `Quote ${cost1 < cost2 ? 1 : 2} costs ${money(Math.abs(cost2 - cost1))} less over ${months} months.`;
+  const higher = a > b ? 1 : 2;
+  const extra = money(Math.abs(a - b));
+  document.getElementById('feeRecovery').textContent = a === b
+    ? 'Both quotes have the same fees.'
+    : covered === null
+      ? `Interest savings do not cover the extra ${extra} in fees for quote ${higher} in this period.`
+      : `Interest savings cover the extra ${extra} in fees for quote ${higher} from month ${covered}.`;
+}
+
+for (const field of [firstFees, secondFees]) field?.addEventListener('input', renderFees);
+showQuoteFees?.addEventListener('click', () => {
+  if (!quotes || feeComparison.hidden) return;
+  feeComparison.open = true;
+  feeComparison.querySelector('summary').focus({ preventScroll: true });
+  feeComparison.scrollIntoView({ block: 'start' });
+});
+
 function showFeeComparison(first, second, rate, otherRate) {
   if (first.principalCents === 0) return;
   const years = periodYears(compareYears, first.schedule.length);
@@ -65,11 +139,22 @@ function showFeeComparison(first, second, rate, otherRate) {
     : 'The ' + (a < b ? rate : otherRate) + '% quote saves ' + money(Math.abs(a - b)) +
       ' in interest. If its extra fees exceed those savings, it costs more over this period.';
   feeComparison.hidden = false;
+  // Keep the interest-only comparison if a cached page or loan module
+  // predates the fee inputs or the monthly totals.
+  if (!quoteFees || !first.cumulativeInterestCents || !second.cumulativeInterestCents) return;
+  quotes = { first: first.cumulativeInterestCents, second: second.cumulativeInterestCents, months: 12 * years };
+  document.getElementById('firstFeesRate').textContent = 'at ' + rate + '%';
+  document.getElementById('secondFeesRate').textContent = 'at ' + otherRate + '%';
+  quoteFees.hidden = false;
+  showQuoteFees.hidden = false;
+  renderFees();
 }
 
 function showComparison(principal, years, rate, first) {
   rateChange.hidden = true;
   feeComparison.hidden = true;
+  quotes = null;
+  if (showQuoteFees) showQuoteFees.hidden = true;
   comparison.hidden = comparisonRate.value === '';
   if (comparison.hidden) return;
   const otherRate = comparisonRate.valueAsNumber;
@@ -93,6 +178,8 @@ function resetResultActions() {
   comparison.hidden = true;
   rateChange.hidden = true;
   feeComparison.hidden = true;
+  quotes = null;
+  if (showQuoteFees) showQuoteFees.hidden = true;
   lastSummaryText = '';
   if (whatsapp) whatsapp.href = 'https://wa.me/6581881488';
   if (copyStatus) {
