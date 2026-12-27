@@ -13,7 +13,7 @@
 // ever parsed as HTML.
 
 import {
-  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, salePriceLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
@@ -86,7 +86,7 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
       el('td', { text: fmtMonth(r.month) }, street && r.block && el('span', { class: 'jte-block', text: `Blk ${r.block}` })),
       el('td', { text: String(r.storey_range || '—').replace(/\s*TO\s*/i, '–') }),
       el('td', { text: Number.isFinite(sqm) && sqm > 0 ? `${sqm} m²` : '—' }),
-      el('td', { class: 'jte-num', text: money(Number(r.resale_price)) }),
+      el('td', { class: 'jte-num', text: salePriceLabel(r.resale_price) }),
     );
   });
   return el('div', {},
@@ -220,6 +220,27 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   return panel;
 }
 
+function rangeDetails({ range, sample }) {
+  const prices = el('dl');
+  const row = (label, text) => prices.append(el('div', {}, el('dt', { text: label }), el('dd', { text })));
+  const middle = sample.middle.map(salePriceLabel);
+  row('Lowest sale', salePriceLabel(sample.lowest));
+  row(middle.length === 1 ? 'Middle sale' : 'Two middle sales',
+    middle[0] === middle[1] ? middle[0] + ' each' : middle.join(' and '));
+  row('Highest sale', salePriceLabel(sample.highest));
+  const bounds = range.count === 3
+    ? 'With three sales, we use the lowest and highest prices.'
+    : 'The range runs from the 25th to the 75th percentile. These limits can fall between actual sale prices.';
+  const median = sample.middle.length === 1
+    ? 'The median is the middle price.'
+    : 'The median is the average of the two middle prices.';
+  return el('details', { class: 'jte-basis' },
+    el('summary', { text: 'How we calculated this range' }),
+    prices,
+    el('p', { class: 'jte-help', text: bounds + ' ' + median }),
+    el('p', { class: 'jte-help', text: 'Check the storey, condition and remaining lease before comparing flats.' }));
+}
+
 function renderResult(root, state) {
   const { addr, sales, flatType, postal, now = new Date() } = state;
   const result = root.querySelector('.jte-result');
@@ -249,7 +270,8 @@ function renderResult(root, state) {
     result.append(el('div', { class: 'jte-range' },
       el('p', { class: 'jte-range-label', text: `Indicative range, ${flatLabel(flatType)}` }),
       el('p', { class: 'jte-range-value', text: `${money(s.range.low)} – ${money(s.range.high)}` }),
-      el('p', { class: 'jte-help', text: `${basisLabel(s.range, roadLabel)} Not a valuation: floor, condition and remaining lease move the price.` })));
+      el('p', { class: 'jte-help', text: `${basisLabel(s.range, roadLabel)} Rounded to the nearest $1,000. Not a valuation.` }),
+      rangeDetails(s)));
   } else {
     result.append(el('p', { class: 'jte-help', text: `Too few recent ${flatLabel(flatType)} sales here for a fair range. The latest sales are below, and Joe can value it from wider comparisons.` }));
   }
@@ -259,7 +281,7 @@ function renderResult(root, state) {
   const stat = (k, v) => stats.append(el('div', {}, el('dt', { text: k }), el('dd', { text: v })));
   if (s.range) stat(MEDIAN_ROUNDING_LABEL, money(s.range.median));
   if (s.change !== null) stat('Street change (12 months)', `${s.change > 0 ? '+' : ''}${s.change}%`);
-  if (s.latest) stat('Latest sale', `${money(Number(s.latest.resale_price))} · ${fmtMonth(s.latest.month)}`);
+  if (s.latest) stat('Latest sale', `${salePriceLabel(s.latest.resale_price)} · ${fmtMonth(s.latest.month)}`);
   if (stats.childElementCount) result.append(stats);
   if (s.recent.length) result.append(salesTable(s, roadLabel, `${idPrefix}-table-hint`));
 

@@ -170,24 +170,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-26');
+  assert.equal(article.dateModified, '2026-12-27');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-26">Updated Dec 26, 2026</time>'));
+  assert.ok(visible.includes('<time datetime="2026-12-27">Updated Dec 27, 2026</time>'));
   assert.match(visible, /Reviewed 26 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-26"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-27"'));
   const card = read('insights/index.html').split('<a href="hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-26T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-27T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-26T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-27T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -218,7 +218,11 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.doesNotMatch(section, /<input[^>]+name=/, 'keep typed addresses out of fallback URLs');
   assert.match(section, /class="jte-status" role="status" aria-live="polite"/);
   assert.match(section, /class="jte-result" hidden/);
-  assert.match(section, /middle half of matching/);
+  assert.match(section, /<strong>three sales<\/strong>, the calculator uses the lowest and highest prices/);
+  assert.match(section, /<strong>four or more<\/strong>, it uses the 25th and 75th percentiles/);
+  assert.match(section, /rounds the range and median to the nearest \$1,000/);
+  assert.match(section, /12 months, then 24 months/);
+  assert.match(section, /same periods along your street/);
   assert.match(section, /at least three sales to show a range/);
   assert.match(section, /Only HDB can confirm the official value/);
   assert.match(section, /href="\/neighbour-prices\/#block-example"/);
