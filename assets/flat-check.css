@@ -1,0 +1,29 @@
+/* The flat check form: /hdb-prices/<town>/<flat>/ and the sell-first guide. */
+.fc{margin:8px 0 34px;padding:24px 26px;background:#fff;border:1px solid rgba(11,30,63,.14);border-radius:18px;color:#1a1a1a;scroll-margin-top:88px}
+.fc>:is(h2,h3){margin:0 0 8px;font-size:1.35rem}
+.fc p{margin:0 0 12px}
+.fc fieldset{min-width:0;border:0;padding:0;margin:0 0 14px}
+.fc legend{font-weight:700;padding:0;margin-bottom:10px}
+.fc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.fc label{display:block;min-width:0;font-size:.9rem;font-weight:600}
+.fc :is(input,select){display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid #64748b;border-radius:10px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:400}
+.fc :focus-visible{outline:2px solid #047857;outline-offset:2px}
+.fc button{min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:#047857;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.fc button:hover{background:#065f46}
+.fc button:disabled{opacity:.7;cursor:default}
+.fc .fc-note{font-size:.88rem;margin:8px 0 0}
+.fc a{color:#047857;text-decoration:underline}
+.fc [data-matches]{margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#f1f5f2}
+.fc [data-matches] ul{margin:0 0 8px;padding-left:20px}
+.fc .fc-err{margin-top:12px;font-weight:600;color:#b42318}
+.fc .fc-done{padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
+@media(max-width:600px){.fc{padding:20px 16px}.fc-row{grid-template-columns:1fr}.fc button{width:100%}}
+html.jt-theme-dark .fc{background:#102447;border-color:rgba(255,255,255,.18);color:#e2e8f0}
+html.jt-theme-dark .fc :is(h2,h3,legend,label){color:#f8fafc}
+html.jt-theme-dark .fc p{color:#e2e8f0}
+html.jt-theme-dark .fc a{color:#6ee7c1}
+html.jt-theme-dark .fc [data-matches]{background:#0b1e3f}
+html.jt-theme-dark .fc :focus-visible{outline-color:#6ee7c1}
+html.jt-theme-dark .fc .fc-err{color:#fca5a5}
+.fc select{appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23334155' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+html.jt-theme-dark .fc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23e2e8f0' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}

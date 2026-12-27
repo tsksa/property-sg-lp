@@ -1,0 +1,251 @@
+// Single-topic price pages under a town: /hdb-prices/<town>/<slug>/.
+//
+// Why: the town pages answer every flat type at once and sit around position
+// 30. These three answer one search each ("bukit batok 3 room resale price"),
+// from the same 12-month rows, so the monthly refresh keeps them current.
+// Add a row to DETAIL_PAGES only after the first three have been measured.
+
+import { monthLabel, quantile } from './value-card.mjs';
+import { titleCase } from './estate-schema.mjs';
+import { remainingYears, LEASE_BANDS } from './estate-sections.mjs';
+
+export const DETAIL_PAGES = [
+  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM' },
+  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM' },
+  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM' },
+];
+export const MIN_BAND_SALES = 5;
+const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
+
+const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
+const k1000 = (n) => money(Math.round(n / 1000) * 1000);
+const shortK = (n) => `$${Math.floor(n / 1000)}k`;
+const priceOf = (r) => Number(r.resale_price);
+const median = (a) => quantile(a, 0.5);
+const storeys = (s) => s.toLowerCase().replace(/\b0(\d)/g, '$1');
+const floorOf = (r) => Number(r.storey_range.slice(0, 2));
+
+const WORDS = {
+  BT: 'Bukit', ST: 'Street', AVE: 'Avenue', CTRL: 'Central', DR: 'Drive', RD: 'Road', PL: 'Place', NTH: 'North', STH: 'South',
+  CRES: 'Crescent', CL: 'Close', TER: 'Terrace', LOR: 'Lorong', JLN: 'Jalan', UPP: 'Upper', PK: 'Park',
+};
+/** "BT BATOK WEST AVE 9" -> "Bukit Batok West Avenue 9", the way people write it. */
+export const streetName = (s) => s.split(' ').map((w) => WORDS[w] || titleCase(w)).join(' ');
+
+/** What the page breaks prices down by. Yishun's maisonettes are all of one age. */
+export const splits = (page) => (page.model ? 'floor and street' : 'lease, floor and street');
+export const detailPath = (page, townSlug) => `/hdb-prices/${townSlug}/${page.slug}/`;
+export const matches = (page) => (r) => (page.model ? page.model.test(r.flat_model) : r.flat_type === page.ft);
+
+const FLOORS = [
+  ['1 to 3', 1, 3], ['4 to 6', 4, 6], ['7 to 9', 7, 9], ['10 to 12', 10, 12], ['13 and above', 13, 99],
+];
+
+const table = (heads, rows, cls = 'mini') => `  <div class="tbl"><table class="${cls}">
+    <thead><tr>${heads.map((h, i) => `<th${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${rows.join('\n      ')}
+    </tbody>
+  </table></div>`;
+
+const band = (label, tx) => ({ label, n: tx.length, med: tx.length >= MIN_BAND_SALES ? median(tx.map(priceOf)) : null });
+const bandRow = (b) => `<tr><td class="l">${b.label}</td><td>${b.med === null ? '–' : money(b.med)}</td><td>${b.n}</td></tr>`;
+
+/** Every figure the page prints, from the 12-month rows. */
+export function detailStats(tx) {
+  const prices = tx.map(priceOf);
+  const byPrice = [...tx].sort((a, b) => priceOf(a) - priceOf(b));
+  const lease = LEASE_BANDS.map((l) => band(l.label, tx.filter((r) => remainingYears(r) !== null && l.test(remainingYears(r))))).filter((b) => b.n);
+  const floors = FLOORS.map(([label, lo, hi]) => band(label, tx.filter((r) => floorOf(r) >= lo && floorOf(r) <= hi))).filter((b) => b.n);
+  const streets = new Map();
+  for (const r of tx) streets.set(r.street_name, [...(streets.get(r.street_name) || []), r]);
+  return {
+    n: tx.length, med: median(prices), p25: quantile(prices, 0.25), p75: quantile(prices, 0.75),
+    sqm: median(tx.map((r) => Number(r.floor_area_sqm))), psf: median(tx.map((r) => priceOf(r) / (Number(r.floor_area_sqm) * 10.7639))),
+    lowest: byPrice[0], highest: byPrice[byPrice.length - 1], lease, floors, prices,
+    streets: [...streets].map(([raw, rows]) => ({ raw, name: streetName(raw), rows })).sort((a, b) => b.rows.length - a.rows.length || a.raw.localeCompare(b.raw)),
+  };
+}
+
+const saleText = (r) => `${money(priceOf(r))} for Blk ${r.block} ${streetName(r.street_name)}, storeys ${storeys(r.storey_range)}, in ${monthLabel(r.month)}`;
+
+export function detailCopy({ page, t, st, latestFullMonth }) {
+  const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
+  const lower = `${t} ${page.model ? 'maisonettes' : `${page.type} flats`}`;
+  return {
+    title: `${subject} Prices: ${shortK(st.med)} Median | PropertySG`,
+    desc: `${lower} sold for a median ${money(st.med)} (${st.n} sales, 12 months to ${monthLabel(latestFullMonth)}). See prices by ${splits(page)}, and check yours.`,
+    h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
+    lower,
+  };
+}
+
+/** Two steps: the flat first, which shows matching sales; contact details second. */
+export function flatCheckHtml({ page, t, st, esc }) {
+  const wa = encodeURIComponent(`Hi Joe, I own a ${page.noun} in ${t}. Can you check my price against recent sales? My block is `);
+  return `  <section class="fc" id="check-price" aria-labelledby="fc-h">
+    <h2 id="fc-h">Own a ${esc(t)} ${page.noun}? Compare it with recent sales</h2>
+    <form id="flatCheckForm" class="fc-form" data-town="${esc(t)}" data-hdb-type="${page.type}" data-noun="${page.noun}" method="post" novalidate>
+      <fieldset data-step="1" disabled hidden>
+        <legend>Step 1 of 2: your flat</legend>
+        <div class="fc-row">
+          <label>Block<input name="block" type="text" autocomplete="off" maxlength="6" placeholder="e.g. ${esc(st.streets[0].rows[0].block)}" required pattern="\\s*\\d{1,4}[A-Za-z]?\\s*" title="Block number, such as 123 or 123A"></label>
+          <label>Street<select name="street" required><option value="">Choose your street</option>${[...st.streets].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((s) => `<option value="${esc(s.raw)}">${esc(s.name)}</option>`).join('')}<option value="other">Another street in ${esc(t)}</option></select></label>
+          <label>Floor<select name="storey" required><option value="">Choose a floor range</option>${FLOORS.map(([label, lo]) => `<option value="${lo}">${label}</option>`).join('')}</select></label>
+          <label>I am<select name="intent" required><option>Selling</option><option>Buying</option><option>Just checking</option></select></label>
+        </div>
+        <button type="submit" data-show>Show matching sales</button>
+      </fieldset>
+      <div data-matches role="status" tabindex="-1" hidden></div>
+      <fieldset data-step="2" disabled hidden>
+        <legend>Step 2 of 2: your price check</legend>
+        <p>Joe Tay compares your flat with these sales, then contacts you about a realistic price range. Free, with no obligation to sell.</p>
+        <div class="fc-row">
+          <label>Your name<input name="name" type="text" autocomplete="name" required></label>
+          <label>Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="e.g. 9123 4567" required pattern="^(\\+65[\\s\\-]?)?[689]\\d{3}[\\s\\-]?\\d{4}$" title="Singapore phone number"></label>
+          <label>When might you sell?<select name="selling_timeline" required><option value="">Choose one</option><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Not decided yet</option></select></label>
+        </div>
+        <button type="submit" data-send>Ask Joe to check my price</button>
+        <p class="fc-note"><a href="/privacy-policy.html">Privacy Policy</a></p>
+      </fieldset>
+      <p class="fc-note">Prefer to talk? <a href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-flat-check" data-cta-location="flat_check" data-lead-type="valuation">WhatsApp Joe</a> or <a href="tel:+6581881488">call +65 8188 1488</a>.</p>
+    </form>
+  </section>`;
+}
+
+const saleRow = (r, first) => `<tr data-b="${r.block}" data-s="${r.street_name}" data-f="${floorOf(r)}"><td class="l">${first}</td><td>${storeys(r.storey_range)}</td><td>${remainingYears(r) ?? '–'} yrs</td><td>${money(priceOf(r))}</td><td>${r.month}</td></tr>`;
+const newest = (a, b) => b.month.localeCompare(a.month) || a.street_name.localeCompare(b.street_name) || priceOf(b) - priceOf(a);
+const SALE_HEADS = ['Floor', 'Lease', 'Price', 'Month'];
+
+/** The 12 months in four quarters, oldest first; null medians under MIN_BAND_SALES. */
+function quarterRows(tx, window12) {
+  const months = [...window12].sort();
+  return [0, 3, 6, 9].map((i) => {
+    const span = months.slice(i, i + 3);
+    return band(`${monthLabel(span[0])} to ${monthLabel(span[2])}`, tx.filter((r) => span.includes(r.month)));
+  }).reverse();
+}
+
+/**
+ * @param {Array<{name:string,href:string,med:number,n:number}>} compare  the same flat in other towns
+ * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
+ * @param {{med:number,n:number}|null} other  12-month median of page.compare in this town
+ */
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc }) {
+  const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
+  const plural = page.model ? 'maisonettes' : `${page.type} flats`;
+  const known = st.lease.filter((b) => b.med !== null);
+  const [shortest, longest] = [known[0], known[known.length - 1]];
+  const lowFloor = st.floors.find((b) => b.med !== null);
+  const highFloor = [...st.floors].reverse().find((b) => b.med !== null);
+  const years = tx.map(remainingYears).filter((y) => y !== null);
+  const parts = [valueCard, flatCheckHtml({ page, t, st, esc })];
+
+  if (tx.length > LIST_ALL_UP_TO) {
+    parts.push(`  <h2>Latest ${esc(t)} ${page.type} sales</h2>
+${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).slice(0, 12).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`).replace(/^<tr[^>]*>/, '<tr>')), 'sales')}
+  <p><a href="#all-sales">See all ${st.n} sales by street</a></p>`);
+  } else {
+    parts.push(`  <h2 id="all-sales">All ${st.n} ${esc(t)} ${page.noun} sales, ${span}</h2>
+${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`)), 'sales')}`);
+  }
+
+  const gap = known.length > 1 ? longest.med - shortest.med : 0;
+  const leaseText = known.length > 1
+    ? `${esc(t)} ${plural} with ${longest.label.toLowerCase()} left sold for a median ${money(longest.med)}, ${k1000(Math.abs(gap))} ${gap >= 0 ? 'more' : 'less'} than those with ${shortest.label.toLowerCase()} left. Newer flats are often on different streets, so lease is not the only reason for the gap.`
+    : `Every one of these ${plural} had between ${Math.min(...years)} and ${Math.max(...years)} years left when it sold, so lease explains little of the price difference between them. Compare the floor, street and condition first.`;
+  parts.push(`  <h2 id="by-lease">Prices by remaining lease</h2>
+  <p>${leaseText}</p>${known.length > 1 ? `\n${table(['Lease left at sale', 'Median', 'Sales'], st.lease.map(bandRow))}` : ''}`);
+
+  const floorCounts = st.floors.map((b) => b.n);
+  parts.push(`  <h2 id="by-floor">Prices by floor</h2>
+  <p>${page.model ? `Each range had only ${Math.min(...floorCounts)} to ${Math.max(...floorCounts)} sales, so one unusual flat can move its median. Compare flats in your own block first.` : lowFloor && highFloor && lowFloor !== highFloor ? `Floors ${highFloor.label} sold for a median ${money(highFloor.med)}, against ${money(lowFloor.med)} for floors ${lowFloor.label}. Part of that comes from taller, newer blocks, so compare floors within your own block where you can.` : 'Compare floors within your own block where you can.'}</p>
+${table(['Floor', 'Median', 'Sales'], st.floors.map(bandRow))}`);
+
+  parts.push(`  <h2 id="by-street">Prices by street</h2>
+${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(esc(s.name), s.rows))))}
+  <p class="src">A dash means fewer than ${MIN_BAND_SALES} sales, too few for a fair median.</p>`);
+
+  parts.push(`  <h2 id="by-quarter">Prices over the last 12 months</h2>
+${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
+  <p class="src">These medians move with which flats happened to sell, not only with the market.</p>`);
+
+  if (compare.length) {
+    parts.push(`  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>
+${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => `<tr><td class="l">${c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`}</td><td>${money(c.med)}</td><td>${c.n}</td></tr>`))}`);
+  }
+
+  const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>.</li>`];
+  if (rent) {
+    choices.push(`<li><strong>Rent it out:</strong> ${page.model ? `Executive flats in ${esc(t)}, the group that includes most maisonettes, rented` : `${page.type} flats in ${esc(t)} rented`} for a median ${money(rent.med)} a month (${rent.n} rentals approved by HDB, ${span}). That is before tax, upkeep and empty months. You need to have met your Minimum Occupation Period and to get HDB's approval first. <a href="/rent-out/">See how renting out works</a>.</li>`);
+  }
+  if (other) {
+    const diff = other.med - st.med;
+    choices.push(diff > 0
+      ? `<li><strong>Move to a bigger flat:</strong> the median ${esc(t)} 4-room flat sold for ${money(other.med)}, ${k1000(diff)} more than the median ${page.noun}. <a href="/hdb-prices/${townSlug}/#4-room">See 4-room sales</a>.</li>`
+      : `<li><strong>Move to a smaller flat:</strong> the median ${esc(t)} 4-room flat sold for ${money(other.med)}, ${k1000(-diff)} less than the median ${page.noun}. <a href="/hdb-prices/${townSlug}/#4-room">See 4-room sales</a>.</li>`);
+  }
+  choices.push('<li><strong>Buy a condo:</strong> the order you sell and buy changes the cash you need. <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Compare selling first with buying first</a>.</li>');
+  parts.push(`  <h2 id="options">Sell, rent out or move?</h2>
+  <ul class="link-list">
+    ${choices.join('\n    ')}
+  </ul>
+  <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
+
+  parts.push(`  <section id="for-sale">
+  <h2>Buying a ${esc(t)} ${page.noun}?</h2>
+  <p>These are registered sales, not flats for sale now. Use them to judge an asking price, then <a href="/calculator/">estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
+  </section>`);
+
+  if (tx.length > LIST_ALL_UP_TO) {
+    parts.push(`  <h2 id="all-sales">All ${st.n} sales by street</h2>
+${[...st.streets].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((s) => `  <details class="blk"><summary>${esc(s.name)} (${s.rows.length})</summary>
+${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r, esc(r.block))), 'sales')}
+  </details>`).join('\n')}`);
+  }
+  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
+  return parts.join('\n');
+}
+
+/** Dataset and FAQPage nodes; the FAQ is rendered on the page from the same node. */
+export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET }) {
+  const plural = page.model ? 'maisonettes' : `${page.type} HDB flats`;
+  const to = monthLabel(window12[0]);
+  const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
+  const busiest = st.streets[0];
+  const [a, b] = [st.lease.find((l) => l.med !== null), [...st.lease].reverse().find((l) => l.med !== null)];
+  const questions = [
+    q(page.model ? `How much does a maisonette in ${t} cost?` : `What is the median price of a ${page.type} flat in ${t}?`,
+      `${money(st.med)}, from ${st.n} resale transactions in the 12 months to ${to}. Half sold between ${k1000(st.p25)} and ${k1000(st.p75)}.`),
+    q(`What were the lowest and highest prices for ${t} ${plural}?`, `In the 12 months to ${to}, the lowest was ${saleText(st.lowest)}. The highest was ${saleText(st.highest)}.`),
+    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`, `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}.`),
+  ];
+  if (a && b && a !== b) {
+    questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
+  }
+  return [{
+    '@type': 'Dataset',
+    name: `${t} ${page.model ? 'maisonette' : `${page.type} HDB`} resale prices, 12 months to ${to}`,
+    description: `Median price, price per square foot and sales by lease, floor and street for ${t} ${plural}, calculated from registered resale transactions.`,
+    url: canonical, license: 'https://data.gov.sg/open-data-licence', isAccessibleForFree: true, dateModified,
+    temporalCoverage: `${window12[window12.length - 1]}/${window12[0]}`,
+    spatialCoverage: { '@type': 'Place', name: `${t}, Singapore` },
+    creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
+    isBasedOn: `https://data.gov.sg/datasets/${DATASET}/view`,
+    variableMeasured: [
+      { '@type': 'PropertyValue', name: 'Median resale price', value: Math.round(st.med), unitText: 'SGD' },
+      { '@type': 'PropertyValue', name: 'Median price per square foot', value: Math.round(st.psf), unitText: 'SGD per sq ft' },
+      { '@type': 'PropertyValue', name: 'Sales', value: st.n, unitText: 'count' },
+    ],
+  }, { '@type': 'FAQPage', mainEntity: questions }];
+}
+
+export const DETAIL_CSS = `
+:is(#check-price,#all-sales,#by-lease,#for-sale){scroll-margin-top:88px}
+.tbl table.sales{min-width:0}
+.tbl table.sales :is(th,td){padding:9px 12px;white-space:nowrap}
+.tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
+details.blk .sales :is(th,td):nth-child(4){text-align:right}
+@media(max-width:600px){.tbl table.sales{font-size:.8rem}.tbl table.sales :is(th,td){padding:8px 5px}.tbl table.sales td.l{min-width:74px}details.blk .tbl table.sales :is(th,td){padding:8px 4px;min-width:0}.tbl table.sales th{letter-spacing:.2px}}
+main .vc{grid-template-columns:1fr}
+main .link-list a{text-decoration:underline}`;
