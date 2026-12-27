@@ -9,6 +9,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(ROOT, 'valuation.html'), 'utf8');
 const homepage = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
+test('slow mobile fonts do not rewrap the heading over an active valuation form', () => {
+  assert.match(html, /data-jt-fonts="optional"/);
+  assert.doesNotMatch(html, /font-display:swap/);
+  const localFaces = homepage.match(/^@font-face\{font-family:'DM Sans Fallback'.+$/m)?.[0];
+  assert.ok(localFaces && html.includes(localFaces), 'same local fallbacks as the homepage');
+  assert.ok(html.includes("body{font-family:'DM Sans','DM Sans Fallback','DM Sans Fallback Android',sans-serif;"));
+  assert.ok(html.includes(".val-intro h1{font-family:'Fraunces','Fraunces Display Fallback','Fraunces Display Fallback Linux','Fraunces Display Fallback Android',Georgia,serif;"));
+});
+
 test('both valuation entry points allow optional unit number and backup email', () => {
   for (const [source, unitId, emailId] of [[homepage, 'valUnitNumber', 'valEmail'], [html, 'unitNumber', 'email']]) {
     const unit = source.match(new RegExp(`<input[^>]*id="${unitId}"[^>]*>`))?.[0];

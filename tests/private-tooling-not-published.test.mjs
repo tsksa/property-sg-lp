@@ -134,22 +134,33 @@ test('no site file links to or loads an internal path', () => {
   assert.deepEqual(offenders, []);
 });
 
-test('only the built homepage embeds the four original first-paint assets in order', () => {
+test('the built homepage and valuation page embed only their first-paint assets in order', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'home-paint-'));
   try {
     buildPublishDir(tmp,ROOT);
     const html = fs.readFileSync(path.join(tmp,'index.html'),'utf8');
-    let last = 0;
-    for (const asset of ['block-estimate.css','site-theme.css','site-theme.js','mobile-header.css']) {
-      const start = html.indexOf('data-home-asset="' + asset + '">');
-      assert.ok(start > last && start < html.indexOf('</head>'), asset);
-      assert.ok(html.slice(start).includes(fs.readFileSync(path.join(ROOT,'assets',asset),'utf8')));
-      assert.ok(!html.includes('="/assets/' + asset + '"'));
-      last = start;
+    const valuation = fs.readFileSync(path.join(tmp, 'valuation.html'), 'utf8');
+    const shared = ['site-theme.css', 'site-theme.js', 'mobile-header.css'];
+    for (const [page, marker, assets] of [
+      [html, 'home', ['block-estimate.css', ...shared]],
+      [valuation, 'valuation', ['block-estimate.css', 'block-alert.css', ...shared]],
+    ]) {
+      const embed = /<(style|script) data-(home|valuation)-asset="([^"]+)">([\s\S]*?)<\/\1>/g;
+      const found = [...page.split('</head>')[0].matchAll(embed)];
+      assert.deepEqual(found.map(match => match[3]), assets);
+      for (const [, tag, name, file, content] of found) {
+        assert.equal(name, marker);
+        assert.equal(tag, file.endsWith('.js') ? 'script' : 'style');
+        assert.equal(content, fs.readFileSync(path.join(tmp, 'assets', file), 'utf8'));
+        assert.ok(!page.includes(`="/assets/${file}"`), file);
+      }
     }
     assert.match(html, /<template id="valFields">[\s\S]*?id="valPostalCode"[\s\S]*?<\/template>/);
     assert.match(html, /if\(valFields.isConnected\) valFields.replaceWith\(valFields.content\);\s*valPopupForm.reset/);
-    assert.match(fs.readFileSync(path.join(tmp,'valuation.html'),'utf8'),/src="\/assets\/site-theme.js"/);
+    const alert = '<script src="/assets/block-alert.js" defer></script>';
+    const estimate = '<script type="module" src="/assets/block-estimate.js"></script>';
+    assert.ok(valuation.includes(alert) && valuation.indexOf(alert) < valuation.indexOf(estimate));
+    assert.match(fs.readFileSync(path.join(tmp, 'glossary/index.html'), 'utf8'), /src="\/assets\/site-theme.js"/);
   } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
 });
 
