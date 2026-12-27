@@ -66,3 +66,11 @@ test('the shared footer links the seller and landlord service pages', () => {
     );
   }
 });
+
+test('the HDB flat budget and monthly repayment links open different calculations', () => {
+  const links = [...html.matchAll(/<a href="(\/calculator\/[^"]*)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([, href, label]) => [href, label]), [
+    ['/calculator/#hdb-budget', 'HDB flat budget calculator'],
+    ['/calculator/', 'HDB loan calculator'],
+  ]);
+});
