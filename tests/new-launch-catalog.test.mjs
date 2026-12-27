@@ -180,6 +180,14 @@ test('buyers can combine district, location, developer, date and home type in ei
   assert.deepEqual(found('5 private condo'), found('D05'));
   assert.deepEqual(found('Drive 17 EC'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('Plot 6'), ['keppel-bay-plot-6']);
+  assert.deepEqual(found('land 6'), ['keppel-bay-plot-6']);
+  assert.deepEqual(found('6 land'), ['keppel-bay-plot-6']);
+  assert.deepEqual(found('6'), []);
+  assert.deepEqual(found('D25 17'), ['woodlands-drive-17-ec']);
+  const landed = [{ ...pages.active.find(p => p.slug === 'keppel-bay-plot-6'), propertyType: 'landed' }];
+  assert.equal(filterProjects(landed, { query: 'land 6' }).length, 1);
+  assert.equal(filterProjects(landed, { query: 'landed 6' }).length, 0);
+  assert.equal(filterProjects(landed, { query: 'landed 4' }).length, 1);
   assert.deepEqual(found('7 Bassein Road'), ['the-serra-residences']);
   assert.deepEqual(found('Hougang Avenue 10'), ['hougang-central-residences']);
   assert.deepEqual(found('2027'), pages.active.filter(p => [p.previewDate, p.bookingDate, p.launchWindow].some(d => d?.startsWith('2027'))).map(p => p.slug).sort());

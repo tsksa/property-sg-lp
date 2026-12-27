@@ -109,26 +109,30 @@ function launchTerms(date) {
 
 // Include the terms a buyer can read on the card and common Singapore
 // abbreviations. Years come from the dates shown, not inventory imports.
-function searchText(project) {
+function searchFields(project) {
+  const normalise = values => values.join(' ').toLowerCase().replace(/[^\p{L}0-9]+/gu, ' ').trim();
   const d = Number(project.district.slice(1));
   const dates = [project.previewDate, project.bookingDate];
   if (!dates.some(Boolean)) dates.push(project.launchWindow);
-  return [
+  const names = normalise([
     project.name, project.formerName, project.developer, project.location,
+    /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
+  ]);
+  const filters = normalise([
     project.district, `D${d}`,
     project.region, PROPERTY_TYPE_LABELS[project.propertyType],
     project.propertyType === 'executive-condominium' ? 'EC ECs' : '',
     project.propertyType === 'condominium' ? 'private condo condos' : '',
     TENURE_LABELS[project.tenure], STATUS_LABELS[project.status],
-    /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
     ...dates.filter(Boolean).map(launchTerms),
-  ].join(' ').toLowerCase().replace(/[^\p{L}0-9]+/gu, ' ').trim();
+  ]);
+  return { names, filters };
 }
 
 export function filterProjects(projects, filters = {}) {
   const terms = searchTokens(filters.query);
   return projects.filter((project) => (
-    matchesSearch(searchText(project), terms) &&
+    matchesSearch(searchFields(project), terms) &&
     (!filters.status || project.status === filters.status) &&
     (!filters.region || project.region === filters.region) &&
     (!filters.propertyType || project.propertyType === filters.propertyType) &&
@@ -242,13 +246,13 @@ const cardImage = (project) => {
 };
 
 function cardHtml(project, index, alternative = false) {
-  const search = searchText(project);
+  const search = searchFields(project);
   const image = cardImage(project);
   const loading = !alternative && index === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
   const launchDate = dateKey(project) || '';
   const price = project.priceFrom.value ?? '';
   const dynamic = dynamicCopy(project);
-  return `    <li class="nl-card-item"${alternative ? '' : ' data-catalog-item'} data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}" data-price="${esc(price)}" data-default-order="${index}">
+  return `    <li class="nl-card-item"${alternative ? '' : ' data-catalog-item'} data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search.names)}" data-search-filters="${esc(search.filters)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}" data-price="${esc(price)}" data-default-order="${index}">
       <a href="${esc(localCanonicalPath(project))}" class="nl-card">
         <div class="nl-card-img${image ? '' : ' nl-card-img-data'}">
           ${image

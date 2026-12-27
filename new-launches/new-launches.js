@@ -4,7 +4,7 @@
   // Use the same token rules for the static generator's filterProjects and
   // the browser. Never let D1 match D10 or EC match a word like "sector".
   function searchTokens(query){
-    var terms = String(query || '').toLowerCase()
+    return String(query || '').toLowerCase()
       .replace(/[^\p{L}0-9]+/gu, ' ')
       .replace(/\b(?:d|district)\s*0?([1-9]\d?)\b/g, 'd$1')
       .replace(/\b(?:executive|exec)\s+condo(?:minium)?s?\b/g, 'ec')
@@ -12,28 +12,27 @@
       .replace(/\b(q[1-4]) *(20\d\d)\b/g, '$2$1')
       .replace(/\b(20\d\d) +(q[1-4])\b/g, '$1$2')
       .trim().split(/\s+/).filter(Boolean);
-    // A district number may stand alone or accompany a type, date or
-    // filter. Keep numbers literal in names and addresses like Plot 6,
-    // 7 Bassein Road and Woodlands Drive 17 EC.
-    // Keep the district stable as buyers type prefixes such as "17 ex",
-    // "17 exec" and "17 executive". Complete EC phrases normalise above.
-    var filters = ['ecs', 'condos', 'condominium', 'private', 'executive', 'landed',
-      'ccr', 'ocr', 'rcr', 'freehold', 'leasehold', 'year', 'upcoming', 'sales', 'opened'];
-    var filtersOnly = terms.every(function(term){
-      return /^(?:\d+|(?:20\d\d)?q[1-4])$/.test(term) ||
-        filters.some(function(filter){ return filter.startsWith(term); });
-    });
-    if(!filtersOnly) return terms;
-    return terms.map(function(term){
-      return /^(?:0?[1-9]|1\d|2[0-8])$/.test(term) ? 'd' + Number(term) : term;
-    });
   }
 
-  function matchesSearch(text, terms){
-    var words = text.split(' ');
+  function matchesWord(words, term){
+    if(/^(?:d?\d+|ecs?|condos?)$/.test(term)) return words.includes(term);
+    return words.some(function(word){ return word.startsWith(term); });
+  }
+
+  // A number alone or with filters such as "17 EC" means a district.
+  // When the query names a project, developer or street, keep its numbers
+  // literal. A full name word like "Land" beats a prefix of "landed".
+  function matchesSearch(fields, terms){
+    var names = fields.names.split(' ');
+    var filters = fields.filters.split(' ');
+    var hasName = terms.some(function(term){
+      if(/^d\d+$/.test(term)) return true;
+      if(/^\d+$/.test(term) || filters.includes(term)) return false;
+      return names.includes(term) || !matchesWord(filters, term);
+    });
     return terms.every(function(term){
-      if(/^(?:d?\d+|ecs?|condos?)$/.test(term)) return words.includes(term);
-      return words.some(function(word){ return word.startsWith(term); });
+      if(!hasName && /^(?:0?[1-9]|1\d|2[0-8])$/.test(term)) return filters.includes('d' + Number(term));
+      return matchesWord(names, term) || matchesWord(filters, term);
     });
   }
 
@@ -159,7 +158,10 @@
       }
       cards.forEach(function(card){
         var visible =
-          matchesSearch(card.getAttribute('data-search'), terms) &&
+          matchesSearch({
+            names: card.getAttribute('data-search'),
+            filters: card.getAttribute('data-search-filters') || '',
+          }, terms) &&
           (!statusFilter.value || card.getAttribute('data-status') === statusFilter.value) &&
           (!regionFilter.value || card.getAttribute('data-region') === regionFilter.value) &&
           (!typeFilter.value || card.getAttribute('data-property-type') === typeFilter.value) &&
