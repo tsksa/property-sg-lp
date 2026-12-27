@@ -29,6 +29,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="ads-landing.css">
+<link rel="stylesheet" href="/assets/landing-questions.css">
 <!-- Optional analytics load only after consent. -->
 <script src="/assets/analytics-loader.js" defer></script>
 
@@ -36,13 +37,30 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "dateModified": "2026-12-27",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I price my condo for sale in Singapore?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with recent sales in your development. Compare units with a similar size, floor level and layout. A district average can help you check the range, but the view, condition and tenancy can change what a buyer will offer. Share your condo name, unit size and floor range with Joe Tay for a closer comparison."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will I pay Seller’s Stamp Duty if I sell my condo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For a residential property bought on or after 4 July 2025, Seller’s Stamp Duty (SSD) generally applies if you sell within four years. For purchases from 11 March 2017 to 3 July 2025, the period is three years. IRAS uses the higher of the sale price or market value. For example, selling a condo after 18 months under the four-year rules at a price and market value of $1.5 million would mean 12% SSD, or $180,000, before any relief."
+      }
+    },
     {
       "@type": "Question",
       "name": "How do I sell my HDB in Singapore?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "After confirming MOP has cleared, the sequence is: get an indicative valuation, list across PropertyGuru/99.co/SRX/EdgeProp, conduct viewings, negotiate an Option to Purchase (OTP), then 10 weeks of HDB resale paperwork through the single Resale Completion Appointment. End-to-end typically takes 3-4 months."
+        "text": "Check your Minimum Occupation Period (MOP) and selling eligibility. One owner must register the Intent to Sell personally. Wait at least 7 days after registration before granting an Option to Purchase (OTP) to a buyer with a valid HDB Flat Eligibility (HFE) letter. If the buyer exercises the OTP, both sides must submit by the agreed deadline. Once one side submits, the other has 7 calendar days to do so. Completion is usually about 8 weeks after HDB accepts the application."
       }
     },
     {
@@ -71,18 +89,18 @@
     },
     {
       "@type": "Question",
-      "name": "How much deposit do I need for OTP?",
+      "name": "How much does the buyer pay me for an HDB Option to Purchase?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The Option Fee is negotiable between S$1 and S$1,000. The Option Exercise Fee (when the buyer exercises within 21 days) is also negotiable, but the combined total of Option Fee + Exercise Fee cannot exceed S$5,000. This is flat-capped regardless of property price — very different from private property where deposits are percentage-based."
+        "text": "The buyer pays you an agreed Option Fee of S$1 to S$1,000 when you grant the OTP. The OTP expires at 4pm on the 21st calendar day after the option date, including weekends and public holidays. If the buyer exercises the OTP, the Option Fee and Option Exercise Fee together cannot exceed S$5,000. Both count towards the sale price."
       }
     },
     {
       "@type": "Question",
-      "name": "Do I need to prepare anything before listing?",
+      "name": "What should I prepare before listing my HDB flat?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "I handle professional photography, staging advice, and listing copy. Just provide access to the property — I take care of the rest to make your listing stand out from day one."
+        "text": "Check your outstanding loan and CPF refund amount so you can estimate how much cash you will keep. Decide when you can hand over the keys and which fixtures will stay. I can then help with pricing, photos, staging advice and the listing."
       }
     }
   ]
@@ -212,7 +230,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <p class="lp-form-micro"><a href="/privacy-policy.html">Privacy Policy</a></p>
         </div>
       </form>
-      <p class="lp-note" style="margin-top:14px;font-size:.88rem;color:#555">Selling an HDB flat? There is an <a href="/sell-hdb/singapore/" style="text-decoration:underline">HDB-specific page</a> with the questions that matter for HDB owners.</p>
+      <a class="lp-question-link" href="#seller-questions">Check condo and HDB sale rules <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
@@ -330,7 +348,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <div class="lp-objection">
         <h3>"How long does it usually take?"</h3>
-        <p>Listing to OTP: 4–8 weeks typical. OTP to key handover: ~10 weeks of HDB/bank/legal process. End-to-end: 3–4 months. I'll give you a specific range for your flat at the free consult.</p>
+        <p>Allow roughly 4–8 weeks from listing to granting an OTP and 3–4 months for the full sale. For an HDB flat, the buyer still has to exercise the OTP and both parties must apply. HDB usually completes the sale about 8 weeks after accepting the application. I’ll estimate your timeline at the free consult.</p>
       </div>
       <div class="lp-objection">
         <h3>"How do I know you're not just another pushy agent?"</h3>
@@ -342,32 +360,69 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <!-- Seller questions (moved from the homepage FAQ, JOE-393) -->
 <section class="lp-section" id="seller-questions" aria-labelledby="sect-seller-questions">
   <div class="lp-section-inner">
-    <div class="lp-eyebrow">Selling an HDB flat</div>
-    <h2 id="sect-seller-questions">Step-by-step seller questions.</h2>
+    <div class="lp-eyebrow">Before you sell</div>
+    <h2 id="sect-seller-questions">Selling a condo or HDB flat</h2>
+    <p class="lp-rule-date">HDB and IRAS rules checked <time datetime="2026-12-27">27 Dec 2026</time></p>
     <div class="lp-faq">
       <details class="lp-faq-item">
+        <summary>How do I price my condo for sale in Singapore?</summary>
+        <p>Start with recent sales in your development. Compare units with a similar size, floor level and layout. A district average can help you check the range, but the view, condition and tenancy can change what a buyer will offer. Share your condo name, unit size and floor range with Joe Tay for a closer comparison.</p>
+        <div class="lp-answer-links">
+          <a href="/condo-prices/#districts">Compare condo resale prices by district</a>
+          <a href="/valuation.html">Request a price estimate</a>
+        </div>
+      </details>
+      <details class="lp-faq-item">
+        <summary>Will I pay Seller’s Stamp Duty if I sell my condo?</summary>
+        <p>For a residential property bought on or after 4 July 2025, Seller’s Stamp Duty (SSD) generally applies if you sell within four years. For purchases from 11 March 2017 to 3 July 2025, the period is three years. IRAS uses the higher of the sale price or market value. For example, selling a condo after 18 months under the four-year rules at a price and market value of $1.5 million would mean 12% SSD, or $180,000, before any relief.</p>
+        <div class="lp-answer-links">
+          <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller%27s-stamp-duty-%28ssd%29-for-residential-property">Check IRAS dates, rates and exemptions</a>
+        </div>
+      </details>
+      <details class="lp-faq-item">
         <summary>How do I sell my HDB in Singapore?</summary>
-        <p>After confirming MOP has cleared, the sequence is: get an indicative valuation, list across PropertyGuru/99.co/SRX/EdgeProp, conduct viewings, negotiate an Option to Purchase (OTP), then 10 weeks of HDB resale paperwork through the single Resale Completion Appointment. End-to-end typically takes 3-4 months.</p>
+        <p>Check your Minimum Occupation Period (MOP) and selling eligibility. One owner must register the Intent to Sell personally. Wait at least 7 days after registration before granting an Option to Purchase (OTP) to a buyer with a valid HDB Flat Eligibility (HFE) letter. If the buyer exercises the OTP, both sides must submit by the agreed deadline. Once one side submits, the other has 7 calendar days to do so. Completion is usually about 8 weeks after HDB accepts the application.</p>
+        <div class="lp-answer-links">
+          <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell">How to register an Intent to Sell</a>
+          <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/application-process">HDB resale application deadlines</a>
+        </div>
       </details>
       <details class="lp-faq-item">
         <summary>When can I sell my HDB after MOP?</summary>
-        <p>The MOP is generally 5 years for Standard or unclassified flats and 10 years for Plus and Prime flats, including PLH flats. It starts when the flat purchase is legally completed and excludes periods of non-occupation. Special schemes can differ. Check your recorded MOP and the <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/eligibility" target="_blank" rel="noopener">other selling requirements with HDB</a> before committing to a sale.</p>
+        <p>The MOP is generally 5 years for Standard or unclassified flats and 10 years for Plus and Prime flats, including PLH flats. It starts when the flat purchase is legally completed and excludes periods of non-occupation. Special schemes can differ. Check your recorded MOP and the <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/eligibility" rel="noopener" target="_blank">other selling requirements with HDB</a> before committing to a sale.</p>
+        <div class="lp-answer-links">
+          <a href="/sell-hdb/singapore/">HDB seller services</a>
+        </div>
       </details>
       <details class="lp-faq-item">
         <summary>What is Cash Over Valuation (COV)?</summary>
         <p>COV is the amount a buyer pays above HDB's formal valuation. Since HDB loan and CPF only cover up to the valuation, any amount above must be paid in cash. For example, if you sell at $580k and HDB values it at $570k, the buyer pays $10k COV in cash.</p>
+        <div class="lp-answer-links">
+          <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate cash over valuation</a>
+        </div>
       </details>
       <details class="lp-faq-item">
         <summary>Do I need an agent to sell my HDB?</summary>
         <p>No. HDB allows owners to manage the sale themselves. If you appoint an agent, compare the agreed fee with the written scope, including pricing, marketing, buyer screening, viewings, negotiation and transaction coordination.</p>
+        <div class="lp-answer-links">
+          <a href="/insights/property-agent-commission-singapore.html#commissionToolTitle">Compare commission quotes</a>
+        </div>
       </details>
       <details class="lp-faq-item">
-        <summary>How much deposit do I need for OTP?</summary>
-        <p>The Option Fee is negotiable between S$1 and S$1,000. The Option Exercise Fee (when the buyer exercises within 21 days) is also negotiable, but the combined total of Option Fee + Exercise Fee cannot exceed S$5,000. This is flat-capped regardless of property price — very different from private property where deposits are percentage-based.</p>
+        <summary>How much does the buyer pay me for an HDB Option to Purchase?</summary>
+        <p>The buyer pays you an agreed Option Fee of S$1 to S$1,000 when you grant the OTP. The OTP expires at 4pm on the 21st calendar day after the option date, including weekends and public holidays. If the buyer exercises the OTP, the Option Fee and Option Exercise Fee together cannot exceed S$5,000. Both count towards the sale price.</p>
+        <div class="lp-answer-links">
+          <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/option-to-purchase">HDB option fees and terms</a>
+          <a href="/buy/#hdb-option-calculator">Calculate the OTP deadline</a>
+        </div>
       </details>
       <details class="lp-faq-item">
-        <summary>Do I need to prepare anything before listing?</summary>
-        <p>I handle professional photography, staging advice, and listing copy. Just provide access to the property — I take care of the rest to make your listing stand out from day one.</p>
+        <summary>What should I prepare before listing my HDB flat?</summary>
+        <p>Check your outstanding loan and CPF refund amount so you can estimate how much cash you will keep. Decide when you can hand over the keys and which fixtures will stay. I can then help with pricing, photos, staging advice and the listing.</p>
+        <div class="lp-answer-links">
+          <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">Estimate your HDB sale proceeds</a>
+          <a href="/sell/guide/">Read the seller’s guide</a>
+        </div>
       </details>
     </div>
     <p>See how Joe compares industrial units at <a href="/industrial/tradehub-21/">Tradehub 21 on Boon Lay Way</a> and <a href="/industrial/vertex/">Vertex in Ubi</a>.</p>

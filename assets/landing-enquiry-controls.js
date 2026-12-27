@@ -1,4 +1,4 @@
-// Leave the form and its disclosures unobstructed on smaller screens.
+// Keep forms, answers and their links unobstructed on smaller screens.
 (function(){
   if(!('IntersectionObserver' in window)) return;
   var visibleCards=new Set();
@@ -9,5 +9,5 @@
     });
     document.body.classList.toggle('lp-enquiry-visible',visibleCards.size>0);
   });
-  document.querySelectorAll('.lp-form-card').forEach(function(card){observer.observe(card);});
+  document.querySelectorAll('.lp-form-card, .lp-faq').forEach(function(card){observer.observe(card);});
 })();

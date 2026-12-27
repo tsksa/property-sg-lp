@@ -111,15 +111,15 @@ test('the service pages keep the WhatsApp and back-to-top buttons separate', () 
   }
 });
 
-test('floating controls stay clear until both enquiry cards leave the viewport', () => {
+test('floating controls stay clear until the enquiry cards and answers leave the viewport', () => {
   const script = read('assets/landing-enquiry-controls.js');
-  const cards = [{}, {}];
+  const cards = [{}, {}, {}];
   const observed = [];
   let callback;
   let hidden;
   const document = {
     body: { classList: { toggle(name, value) { assert.equal(name, 'lp-enquiry-visible'); hidden = value; } } },
-    querySelectorAll(selector) { assert.equal(selector, '.lp-form-card'); return cards; },
+    querySelectorAll(selector) { assert.equal(selector, '.lp-form-card, .lp-faq'); return cards; },
   };
   class IntersectionObserver {
     constructor(fn) { callback = fn; }
@@ -131,7 +131,9 @@ test('floating controls stay clear until both enquiry cards leave the viewport',
   assert.equal(hidden, true);
   callback([{ target: cards[1], isIntersecting: true }, { target: cards[0], isIntersecting: false }]);
   assert.equal(hidden, true);
-  callback([{ target: cards[1], isIntersecting: false }]);
+  callback([{ target: cards[2], isIntersecting: true }, { target: cards[1], isIntersecting: false }]);
+  assert.equal(hidden, true);
+  callback([{ target: cards[2], isIntersecting: false }]);
   assert.equal(hidden, false);
   assert.doesNotThrow(() => vm.runInNewContext(script, { window: {} }));
 });
