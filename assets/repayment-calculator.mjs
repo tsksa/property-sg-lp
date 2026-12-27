@@ -255,14 +255,20 @@ function revealMode(hash) {
 }
 
 // Reveal the target before native fragment navigation scrolls to it.
-for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"], a[href="#refinancing-savings"], a[href="#hdb-budget"]')) {
+for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"], a[href="#refinancing-savings"], a[href="#hdb-budget"], a[href="/calculator/#hdb-budget"], a[href="/calculator/#repaymentPanel"]')) {
   link.addEventListener('click', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
     revealMode(link.hash);
   });
 }
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', event => {
   const hash = window.location.hash;
+  // Back from the budget link to a plain calculator URL can stay in the
+  // same document. Restore the default panel without overriding scroll history.
+  if (!hash && event.oldURL?.endsWith('#hdb-budget')) {
+    revealMode('#repaymentPanel');
+    return;
+  }
   if (!modeForHash(hash)) return;
   const target = document.getElementById(hash.slice(1));
   const hidden = !target.getClientRects().length;

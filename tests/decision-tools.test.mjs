@@ -307,6 +307,17 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   win.hashchange();
   assert.equal(scrolls, 1);
   assert.equal(get('affordabilityForm').hidden, true);
+  jump.click({});
+  assert.equal(panel.hidden, true);
+  win.location.hash = '';
+  win.hashchange({ oldURL: 'https://joetay.com/calculator/#hdb-budget' });
+  assert.equal(panel.hidden, false);
+  assert.equal(scrolls, 1);
+  assert.equal(get('affordabilityForm').hidden, true);
+  jump.click({});
+  jump.hash = '#repaymentPanel';
+  jump.click({});
+  assert.equal(panel.hidden, false);
 });
 
 test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {
