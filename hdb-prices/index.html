@@ -303,7 +303,7 @@ details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
 .hub-tbl table{min-width:760px;font-size:.875rem;font-variant-numeric:tabular-nums}
 .hub-tbl th,.hub-tbl td{padding:0 7px;height:48px}
 .hub-tbl th{font-size:.8125rem;letter-spacing:normal;text-transform:none}
-.hub-tbl :is(th,td):first-child{position:sticky;left:0;z-index:1;background:white;box-shadow:1px 0 0 #e5e7eb}
+.hub-tbl:where(:not(.town-compact)) :is(th,td):first-child{position:sticky;left:0;z-index:1;background:white;box-shadow:1px 0 0 #e5e7eb}
 .hub-tbl tfoot td{font-weight:700;border-top:1px solid rgba(11,30,63,0.12)}
 .hub-tbl a{display:inline-flex;align-items:center;min-height:44px;line-height:1.35;text-decoration:underline;text-underline-offset:.17em}
 .hub-tbl th button{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:44px;cursor:pointer;text-align:inherit}
@@ -565,6 +565,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
     // On Back, some browsers restore the select but not the table it controls.
     function remember() {
+      chosen = true;
       var sorted = table.querySelector('th[aria-sort]');
       var state = { view: applied, sort: sorted.cellIndex, asc: sorted.getAttribute('aria-sort') === 'ascending' };
       try {
@@ -577,7 +578,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     view.parentElement.hidden = false;
     document.querySelector('.town-help span').hidden = false;
     // Keep an explicit selection, including a request to scroll the full table.
-    view.addEventListener('change', function () { chosen = true; showView(); remember(); });
+    view.addEventListener('change', function () { showView(); remember(); });
     showView();
     if (chosen && Number.isInteger(saved.sort) && heads[saved.sort] && !heads[saved.sort].hidden) {
       sortBy(saved.sort, saved.asc);

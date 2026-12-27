@@ -1223,6 +1223,11 @@ test('the price selector links only published samples and pairs each median with
   assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
   assert.ok(hub.includes('<select id="town-view" aria-controls="town-table">'));
   assert.ok(hub.includes('class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns"'));
+  // Compact cells inherit the shared theme. Only sticky cells get a solid background.
+  assert.match(hub, /\.hub-tbl:where\(:not\(\.town-compact\)\) :is\(th,td\):first-child\{position:sticky/);
+  // Sorting on desktop is an explicit choice too, even if fonts finish loading later.
+  assert.match(hub, /sortBy\(col, th\.getAttribute\('aria-sort'\) !== 'ascending'\);\s*remember\(\);/);
+  assert.match(hub, /function remember\(\) \{\s*chosen = true;/);
   const table = hub.split('<table id="town-table">')[1].split('</table>')[0];
   const columns = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m => m[1]);
   const choices = [...hub.split('<select id="town-view"')[1].split('</select>')[0]
