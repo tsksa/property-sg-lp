@@ -16,9 +16,11 @@
   var SITE_KEY = '6LcIxO8sAAAAAKcaeJOtScQGH8zWW6ttbAt9hRxm';
 
   // These tools never submit leads. Other forms on the same page still need
-  // the honeypot and reCAPTCHA when a visitor asks for the seller checklist.
+  // the honeypot and reCAPTCHA. Adding a second text field to the launch
+  // search would also stop Enter from taking buyers to their first match.
   function isLocalTool(form) {
-    return form.id === 'commissionForm' || form.matches('form.jte-form[method="get"]');
+    return form.id === 'commissionForm' || form.id === 'nlCatalogControls' ||
+      form.matches('form.jte-form[method="get"]');
   }
 
   // ───── Honeypot injection ─────

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { buildCatalogPages, dateKey, filterProjects, sortProjects, alternativesFor } from '../scripts/generate-new-launch-index.mjs';
@@ -37,6 +38,29 @@ test('secondary filters use a keyboard-accessible disclosure without hiding sear
   assert.match(js, /activeFilters\.textContent = selectedCount/);
 });
 
+test('typing in the directory uses one search field and leaves bot protection for lead forms', () => {
+  const controls = pages.index.match(/<form id="nlCatalogControls"[\s\S]*?<\/form>/)[0];
+  assert.doesNotMatch(controls, /<input[^>]+name=|action=|method="post"/);
+  assert.equal(controls.match(/<input /g).length, 1);
+  const handlers = {}, injected = [], scripts = [];
+  const form = id => ({ id, matches: () => false, querySelector: () => null, appendChild: () => injected.push(id) });
+  const search = form('nlCatalogControls'), lead = form('projectForm');
+  const document = {
+    readyState: 'interactive',
+    querySelectorAll: () => [search, lead],
+    createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
+    head: { appendChild: script => scripts.push(script.src) },
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/recaptcha-helper.js'), 'utf8'), { document, window: {} });
+  assert.deepEqual(injected, ['projectForm']);
+  for (const type of ['focusin', 'touchstart']) handlers[type]({target: {closest: () => search}});
+  assert.equal(scripts.length, 0);
+  for (const type of ['touchstart', 'focusin']) handlers[type]({target: {closest: () => lead}});
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /recaptcha\/api\.js/);
+});
+
 test('all active projects render statically and sold-out projects use the archive', () => {
   assert.equal(pages.active.length, 26);
   assert.equal(pages.soldOutProjects.length, 1);
@@ -52,7 +76,7 @@ test('all active projects render statically and sold-out projects use the archiv
 });
 
 test('a single archive entry uses singular wording and only promises a documented sales record', () => {
-  assert.match(pages.soldOut, /<strong>1<\/strong> sold-out project<\/div>/);
+  assert.match(pages.soldOut, /<strong id="nlResultCount">1<\/strong> <span id="nlResultUnit">project<\/span>/);
   assert.match(pages.soldOut, /id="nlResultUnit">project<\/span>/);
   assert.match(pages.index, /id="nlResultUnit">projects<\/span>/);
   assert.match(pages.soldOut, /See the sales record and compare other projects/);
@@ -63,7 +87,7 @@ test('a single archive entry uses singular wording and only promises a documente
   assert.match(archive, /Compare other projects\./);
 });
 
-test('the sold-out archive pairs every sold-out project with alternatives still selling', () => {
+test('the sold-out archive pairs every sold-out project with launched or upcoming alternatives', () => {
   const section = pages.soldOut.match(/<section class="nl-alternatives[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'sold-out page has no alternatives section');
   assert.doesNotMatch(section, /data-catalog-item/, 'alternatives must not join the archive count');
@@ -104,6 +128,86 @@ test('search and each requested filter operate on the canonical data', () => {
   });
   assert.ok(combined.some(({ slug }) => slug === example.slug));
   assert.deepEqual(filterProjects(active, { query: 'not-a-real-project-xyz' }), []);
+});
+
+test('buyers can combine district, location, developer, date and home type in either order', () => {
+  const found = query => filterProjects(pages.active, { query }).map(p => p.slug).sort();
+  assert.equal(found('EC').length, 5);
+  assert.deepEqual(found('EC'), found('executive condo'));
+  assert.deepEqual(found('EC'), found('ECs'));
+  assert.deepEqual(found('EC'), found('executive condominium'));
+  assert.deepEqual(found('D19'), ['chuan-grove', 'hougang-central-residences']);
+  assert.deepEqual(found('District 19'), found('D19'));
+  assert.deepEqual(found('D19 2027'), found('D19'));
+  assert.deepEqual(found('D19  2027 Grove'), ['chuan-grove']);
+  assert.deepEqual(found('D5'), ['faber-residence', 'hudson-place-residences']);
+  assert.deepEqual(found('D05'), found('D5'));
+  assert.deepEqual(found('district   05'), found('D5'));
+  assert.deepEqual(found('d1'), ['w-residences-marina-view']);
+  assert.deepEqual(found('d18 - EC'), ['rivelle-tampines']);
+  assert.deepEqual(found('Sim Lian Tampines'), ['rivelle-tampines']);
+  assert.deepEqual(found('D20 condo'), ['thomson-reserve']);
+  assert.deepEqual(found('D29'), []);
+  assert.deepEqual(found('新公寓'), []);
+  assert.deepEqual(found('condominium'), found('condo'));
+  assert.equal(found('condo').length, pages.active.filter(p => p.propertyType === 'condominium').length);
+  assert.deepEqual(found('Q1 2027 EC'), ['sembawang-road-ec', 'senja-close-ec', 'woodlands-drive-17-ec']);
+  assert.deepEqual(found('Q1 2027'), found('2027 Q1'));
+  assert.deepEqual(found('CDL 2027 Q1'), ['senja-close-ec', 'woodlands-drive-17-ec']);
+  assert.deepEqual(found('Q4 2027'), ['hougang-central-residences']);
+  assert.deepEqual(found('Woodlands 2027 EC'), ['woodlands-drive-17-ec']);
+  assert.deepEqual(found('D25 EC 2026'), ['woodlands-drive-17-ec']);
+  assert.deepEqual(found('freehold D2'), ['newport-residences']);
+  assert.deepEqual(found('D19 EC'), []);
+  assert.deepEqual(found('2027'), pages.active.filter(p => [p.previewDate, p.bookingDate, p.launchWindow].some(d => d?.startsWith('2027'))).map(p => p.slug).sort());
+  assert.equal(found('   ').length, pages.active.length);
+  for (const project of pages.active) {
+    for (const query of [project.name, project.location, project.developer, project.district]) {
+      assert.ok(found(query).includes(project.slug), query);
+    }
+  }
+});
+
+test('ties have a consistent order and sorting by price requires two prices', () => {
+  const [first, second] = pages.active;
+  const projects = ['Zulu', 'Alpha'].map((name, i) => ({
+    ...[first, second][i], name, previewDate: '2026-12-10', priceFrom: { value: 10000000 },
+  }));
+  for (const mode of ['newest', 'name']) {
+    for (const input of [projects, [...projects].reverse()]) {
+      assert.deepEqual(sortProjects(input, mode).map(p => p.name), ['Alpha', 'Zulu']);
+    }
+  }
+  const withPrices = { ...DATA, projects };
+  const sample = buildCatalogPages(withPrices).index;
+  assert.match(sample, /<option value="price">/);
+  assert.match(sample, /From \$10m/);
+  assert.deepEqual(sortProjects(projects, 'price'), sortProjects(projects, 'default'));
+  projects[0].priceFrom.value = null;
+  assert.doesNotMatch(buildCatalogPages(withPrices).index, /<option value="price">/);
+  assert.doesNotMatch(pages.index, /<option value="price">/);
+  assert.match(pages.index, /<option value="name">/);
+});
+
+test('the directory exposes dated stages, linked sources and usable static results', () => {
+  const { index, soldOut } = pages;
+  assert.match(index, /<strong>17<\/strong> projects have launched and <strong>9<\/strong> are upcoming/);
+  assert.match(index, /E-applications 11 Dec 2026<\/span> <span>Booking 16 Jan 2027/);
+  assert.match(index, /id="nlCatalogControls"[^>]+hidden/);
+  assert.match(index, /id="nlSearchFallback">Browse all projects/);
+  for (const html of [index, soldOut]) {
+    const collection = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(collection.author['@id'], 'https://joetay.com/about-joe/#joe-tay');
+    assert.equal(collection.mainEntity.numberOfItems, (html.match(/data-catalog-item/g) || []).length);
+    const priority = html.match(/<img[^>]+fetchpriority="high"[^>]*>/g);
+    assert.equal(priority.length, 1);
+    assert.doesNotMatch(priority[0], /loading="lazy"/);
+    const main = html.match(/<main\b[\s\S]+?<\/main>/)[0];
+    assert.ok(main.includes('<a href="/about-joe/">Joe Tay</a>'));
+    for (const link of ['eservice.ura.gov.sg', 'www.hdb.gov.sg', '/insights/new-condo-launches-2026-2027-calendar.html']) assert.ok(main.includes(link));
+    assert.doesNotMatch(main, /Catalog reviewed|Selling now|still selling|nl-card-img[^>]+aria-hidden|class="[^"]*reveal/);
+    assert.match(main, /class="nl-card-badge[^"]*">Sales opened|class="nl-card-badge[^"]*">Sold out/);
+  }
 });
 
 test('default, newest and price sorts follow the catalog rules', () => {

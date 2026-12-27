@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import catalogSearch from '../new-launches/new-launches.js';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
@@ -10,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { priceDistricts } from './lib/price-links.mjs';
 
+const { searchTokens, matchesSearch } = catalogSearch;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_PATH = path.join(ROOT, 'new-launches', 'projects.json');
 const INDEX_PATH = path.join(ROOT, 'new-launches', 'index.html');
@@ -28,7 +30,7 @@ const TENURE_LABELS = {
 };
 
 const STATUS_LABELS = {
-  selling: 'Selling now',
+  selling: 'Sales opened',
   upcoming: 'Upcoming',
   'sold-out': 'Sold out',
 };
@@ -80,8 +82,8 @@ export function defaultCatalogSort(left, right) {
 export function newestCatalogSort(left, right) {
   const leftDate = dateKey(left);
   const rightDate = dateKey(right);
-  if (leftDate && rightDate && leftDate !== rightDate) {
-    return rightDate.localeCompare(leftDate);
+  if (leftDate && rightDate) {
+    return rightDate.localeCompare(leftDate) || left.name.localeCompare(right.name);
   }
   if (leftDate) return -1;
   if (rightDate) return 1;
@@ -91,31 +93,51 @@ export function newestCatalogSort(left, right) {
 export function priceCatalogSort(left, right) {
   const leftPrice = left.priceFrom?.value;
   const rightPrice = right.priceFrom?.value;
-  if (leftPrice != null && rightPrice != null && leftPrice !== rightPrice) {
-    return leftPrice - rightPrice;
+  if (leftPrice != null && rightPrice != null) {
+    return leftPrice - rightPrice || defaultCatalogSort(left, right);
   }
   if (leftPrice != null) return -1;
   if (rightPrice != null) return 1;
   return defaultCatalogSort(left, right);
 }
 
+function launchTerms(date) {
+  const [year, period] = date.split('-');
+  const quarter = period.startsWith('Q') ? period : `Q${Math.ceil(Number(period) / 3)}`;
+  return `${year} ${quarter} ${year}${quarter}`;
+}
+
+// Include the terms a buyer can read on the card and common Singapore
+// abbreviations. Years come from the dates shown, not inventory imports.
+function searchText(project) {
+  const d = Number(project.district.slice(1));
+  const dates = [project.previewDate, project.bookingDate];
+  if (!dates.some(Boolean)) dates.push(project.launchWindow);
+  return [
+    project.name, project.formerName, project.developer, project.location,
+    project.district, `D${d} District ${d} ${project.district.slice(1)}`,
+    project.region, PROPERTY_TYPE_LABELS[project.propertyType],
+    project.propertyType === 'executive-condominium' ? 'EC ECs' : '',
+    project.propertyType === 'condominium' ? 'condo condos' : '',
+    TENURE_LABELS[project.tenure], STATUS_LABELS[project.status],
+    /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
+    ...dates.filter(Boolean).map(launchTerms),
+  ].join(' ').toLowerCase().replace(/[^\p{L}0-9]+/gu, ' ').trim();
+}
+
 export function filterProjects(projects, filters = {}) {
-  const query = String(filters.query || '').trim().toLowerCase();
-  return projects.filter((project) => {
-    const searchable = [project.name, project.developer, project.location]
-      .join(' ')
-      .toLowerCase();
-    return (
-      (!query || searchable.includes(query)) &&
-      (!filters.status || project.status === filters.status) &&
-      (!filters.region || project.region === filters.region) &&
-      (!filters.propertyType || project.propertyType === filters.propertyType) &&
-      (!filters.tenure || project.tenure === filters.tenure)
-    );
-  });
+  const terms = searchTokens(filters.query);
+  return projects.filter((project) => (
+    matchesSearch(searchText(project), terms) &&
+    (!filters.status || project.status === filters.status) &&
+    (!filters.region || project.region === filters.region) &&
+    (!filters.propertyType || project.propertyType === filters.propertyType) &&
+    (!filters.tenure || project.tenure === filters.tenure)
+  ));
 }
 
 export function sortProjects(projects, mode = 'default') {
+  if (mode === 'name') return [...projects].sort((left, right) => left.name.localeCompare(right.name));
   const comparator =
     mode === 'newest'
       ? newestCatalogSort
@@ -143,9 +165,12 @@ function formatLaunchWindowLabel(value) {
   return value.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1');
 }
 
-function formatLaunchTiming(project) {
+function launchTimingHtml(project) {
   const parts = [];
-  if (project.previewDate) parts.push(`Preview ${formatDate(project.previewDate)}`);
+  if (project.previewDate) {
+    const applications = project.launchTimeline?.steps.some(step => step.date === project.previewDate && step.label === 'E-applications opened');
+    parts.push(`${applications ? 'E-applications' : 'Preview'} ${formatDate(project.previewDate)}`);
+  }
   if (project.bookingDate) parts.push(`Booking ${formatDate(project.bookingDate)}`);
   if (!parts.length && project.launchWindow) {
     const label = formatLaunchWindowLabel(project.launchWindow);
@@ -153,29 +178,24 @@ function formatLaunchTiming(project) {
       ? `Launched ${label}`
       : `Expected ${label}`);
   }
-  return parts.length ? parts.join(' · ') : 'Launch timing to be confirmed';
+  return parts.length ? parts.map(part => `<span>${esc(part)}</span>`).join(' ') : 'Launch timing to be confirmed';
 }
 
 function formatMoney(value) {
   if (value >= 1_000_000) {
     const millions = value / 1_000_000;
-    return `$${millions.toFixed(millions % 1 ? 3 : 0).replace(/0+$/, '').replace(/\.$/, '')}m`;
+    return `$${Number(millions.toFixed(3))}m`;
   }
   return `$${new Intl.NumberFormat('en-SG').format(value)}`;
 }
 
-function statusLabel(project) {
-  return project.salesPosition && project.status === 'selling' ? 'Sales opened' : STATUS_LABELS[project.status];
-}
-
 function priceCopy(project) {
-  if (project.status === 'selling' && project.salesPosition) return 'Check current availability';
+  if (project.status === 'sold-out') return 'Sold out';
   if (project.priceFrom.value != null) {
     return `From ${formatMoney(project.priceFrom.value)}`;
   }
   if (project.availabilityStatus?.state === 'pre-launch') return 'Price not released';
-  if (project.status === 'selling') return 'Selling now—check availability.';
-  if (project.status === 'sold-out') return 'Sold out';
+  if (project.status === 'selling') return 'Check current availability';
   return 'Ask for latest price';
 }
 
@@ -204,7 +224,7 @@ function marketVerificationCopy(project, hasDynamicFigures) {
   if (project.availabilityStatus?.state === 'pre-launch') {
     return 'No balance units published before launch.';
   }
-  return 'Contact Joe for current pricing and availability.';
+  return 'Ask Joe for the latest unit list and prices.';
 }
 
 function localCanonicalPath(project) {
@@ -221,34 +241,34 @@ const cardImage = (project) => {
   return hasMapThumb(project) ? `/new-launches/img/maps/${project.slug}-600.webp` : null;
 };
 
-function cardHtml(project, index) {
-  const search = [project.name, project.developer, project.location]
-    .join(' ')
-    .toLowerCase();
+function cardHtml(project, index, alternative = false) {
+  const search = searchText(project);
+  const image = cardImage(project);
+  const loading = !alternative && index === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
   const launchDate = dateKey(project) || '';
   const price = project.priceFrom.value ?? '';
   const dynamic = dynamicCopy(project);
-  return `    <li class="nl-card-item" data-catalog-item data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}" data-price="${esc(price)}" data-default-order="${index}">
+  return `    <li class="nl-card-item"${alternative ? '' : ' data-catalog-item'} data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}" data-price="${esc(price)}" data-default-order="${index}">
       <a href="${esc(localCanonicalPath(project))}" class="nl-card">
-        <div class="nl-card-img${cardImage(project) ? '' : ' nl-card-img-data'}" aria-hidden="true">
-          ${cardImage(project)
-            ? `<img src="${esc(cardImage(project))}" width="600" height="315" alt="" loading="lazy" decoding="async">`
-            : `<span class="nl-card-monogram">${esc(project.name.slice(0, 2).toUpperCase())}</span>`}
-          <span class="nl-card-badge ${project.status === 'upcoming' ? 'new' : ''}">${esc(statusLabel(project))}</span>
+        <div class="nl-card-img${image ? '' : ' nl-card-img-data'}">
+          ${image
+            ? `<img src="${esc(image)}" width="600" height="315" alt="" ${loading} decoding="async">`
+            : `<span class="nl-card-monogram" aria-hidden="true">${esc(project.name.slice(0, 2).toUpperCase())}</span>`}
+          <span class="nl-card-badge${project.status === 'upcoming' ? ' new' : ''}">${esc(STATUS_LABELS[project.status])}</span>
         </div>
         <div class="nl-card-body">
+          <h2>${esc(project.name)}</h2>
           <div class="nl-card-meta">
             <span class="district">${esc(project.district)} · ${esc(project.region)}</span>
             <span class="dot" aria-hidden="true">·</span>
             <span>${esc(PROPERTY_TYPE_LABELS[project.propertyType] || project.propertyType)}</span>
           </div>
-          <h2>${esc(project.name)}</h2>
           <p class="nl-card-location">${esc(project.location)} · ${esc(project.developer)}</p>
           <dl class="nl-card-facts">
             <div><dt>Tenure</dt><dd>${esc(TENURE_LABELS[project.tenure] || project.tenure)}</dd></div>
             <div><dt>Units</dt><dd>${new Intl.NumberFormat('en-SG').format(project.unitCount)}</dd></div>
-            <div class="wide"><dt>Launch</dt><dd>${esc(formatLaunchTiming(project))}</dd></div>
-            <div class="wide"><dt>Verified</dt><dd>${esc(formatDate(project.verifiedAt))}</dd></div>
+            <div class="wide"><dt>Launch</dt><dd>${launchTimingHtml(project)}</dd></div>
+            <div class="wide"><dt>Verified</dt><dd><time datetime="${esc(project.verifiedAt)}">${esc(formatDate(project.verifiedAt))}</time></dd></div>
           </dl>
           <div class="nl-card-market">
             <strong>${esc(priceCopy(project))}</strong>
@@ -268,11 +288,12 @@ function itemListJson(projects, pageUrl, pageName) {
     url: pageUrl,
     inLanguage: 'en-SG',
     dateModified: projects.map((project) => project.verifiedAt).sort().at(-1),
+    author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/' },
     publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: projects.length,
-      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListOrder: 'https://schema.org/ItemListOrderUnordered',
       itemListElement: projects.map((project, index) => ({
         '@type': 'ListItem',
         position: index + 1,
@@ -310,22 +331,20 @@ function controlsHtml(projects) {
   const regions = [...new Set(projects.map((project) => project.region))].sort();
   const propertyTypes = [...new Set(projects.map((project) => project.propertyType))].sort();
   const tenures = [...new Set(projects.map((project) => project.tenure))].sort();
-  return `<section id="catalog-search" class="nl-catalog-controls" aria-labelledby="catalog-controls-title">
+  const priced = projects.filter(project => project.priceFrom?.value != null);
+  return `<section id="catalog-search" class="nl-catalog-controls" aria-label="Find a project">
   <div class="nl-catalog-controls-inner">
-    <div class="nl-controls-heading">
-      <div><p class="nl-controls-eyebrow">Find your shortlist</p><h2 id="catalog-controls-title">Search and filter projects</h2></div>
-      <a href="/new-launches/sold-out.html" class="nl-archive-link">View sold-out archive →</a>
-    </div>
-    <form id="nlCatalogControls" class="nl-controls-form" role="search">
-      <label class="nl-search-field"><span>Search</span><input id="nlCatalogSearch" type="search" placeholder="Project, developer or location" autocomplete="off"></label>
+    <p id="nlSearchFallback">Browse all projects below or use Find on this page to look up a name, district or developer.</p>
+    <form id="nlCatalogControls" class="nl-controls-form" role="search" hidden>
+      <label class="nl-search-field"><span class="sr-only">Search by project, district, developer or location</span><input id="nlCatalogSearch" type="search" placeholder="Search by name, D19, EC…" autocomplete="off" enterkeyhint="search"></label>
       <details class="nl-secondary-filters">
       <summary>Filters and sort <span id="nlActiveFilters"></span></summary>
       <div class="nl-filter-fields">
       <label><span>Status</span><select id="nlStatusFilter"><option value="">All statuses</option>${options(statuses, STATUS_LABELS)}</select></label>
       <label><span>Region</span><select id="nlRegionFilter"><option value="">All regions</option>${options(regions, {})}</select></label>
-      <label><span>Property type</span><select id="nlTypeFilter"><option value="">All property types</option>${options(propertyTypes, PROPERTY_TYPE_LABELS)}</select></label>
+      <label><span>Property type</span><select id="nlTypeFilter"><option value="">All types</option>${options(propertyTypes, { condominium: 'Private condo', 'executive-condominium': 'Executive condo' })}</select></label>
       <label><span>Tenure</span><select id="nlTenureFilter"><option value="">All tenures</option>${options(tenures, TENURE_LABELS)}</select></label>
-      <label><span>Sort</span><select id="nlSort"><option value="default">Recommended</option><option value="newest">Newest launch</option><option value="price">Lowest verified entry price</option></select></label>
+      <label><span>Sort</span><select id="nlSort"><option value="default">Upcoming first</option><option value="newest">Latest dates first</option><option value="name">Project name A–Z</option>${priced.length > 1 ? '<option value="price">Lowest verified price</option>' : ''}</select></label>
       </div>
       </details>
       <button type="reset" class="nl-reset">Reset</button>
@@ -385,10 +404,7 @@ ${mobileHeaderAssetsHtml()}
 </head>`;
 }
 
-// Sold-out archive (7 Sep 2026 audit: the page listed the sold-out project
-// and stopped). A searcher landing here has already missed that launch, so
-// the page now answers the next question: what is still selling nearby.
-// Matched by district first, then region, then the rest of the catalog.
+// Match by district first, then region, then the rest of the catalog.
 export function alternativesFor(project, active, limit = 3) {
   const picks = [];
   const pools = [
@@ -409,10 +425,7 @@ function soldOutAlternativesHtml(soldOutProjects, active) {
   if (!soldOutProjects.length || !active.length) return '';
   const groups = soldOutProjects.map((project) => {
     const cards = alternativesFor(project, active)
-      .map(cardHtml)
-      // Not part of the archive's own filterable catalog: the result count
-      // and the catalog script must keep counting only sold-out items.
-      .map((card) => card.replace(' data-catalog-item', ''))
+      .map((candidate, index) => cardHtml(candidate, index, true))
       .join('\n\n');
     return `    <div class="nl-alternatives-group">
       <h3>Instead of ${esc(project.name)} (${esc(project.district)}, ${esc(project.region)})</h3>
@@ -421,10 +434,10 @@ ${cards}
       </ul>
     </div>`;
   }).join('\n');
-  return `  <section class="nl-alternatives reveal" aria-labelledby="nl-alternatives-title">
-    <p class="nl-controls-eyebrow">Still selling</p>
-    <h2 id="nl-alternatives-title">Missed it? Here is what is still selling nearby.</h2>
-    <p class="nl-alternatives-lede">Once a project sells out, the only way in is a resale or sub-sale unit from an owner, priced by that owner rather than by the developer. These are the closest verified alternatives in the catalog today, matched by district first, then region.</p>
+  return `  <section class="nl-alternatives" aria-labelledby="nl-alternatives-title">
+    <p class="nl-controls-eyebrow">Other launches</p>
+    <h2 id="nl-alternatives-title">Which projects could I compare instead?</h2>
+    <p class="nl-alternatives-lede">Projects in the same district come first, followed by those in the same region and then elsewhere in Singapore. Check the launch dates before shortlisting.</p>
 ${groups}
   </section>
 `;
@@ -452,32 +465,57 @@ ${items}
 }
 
 function bodyHtml(projects, { soldOut, alternativesPool = [] }) {
-  const title = soldOut ? 'Sold-out Singapore new launches.' : 'Singapore new launch projects, verified.';
+  const title = soldOut ? 'Sold-out new launches in Singapore' : 'New launch condos and ECs in Singapore';
+  const upcoming = projects.filter(project => project.status === 'upcoming').length;
+  const launched = projects.length - upcoming;
   const intro = soldOut
-    ? 'Projects marked sold out in the verified catalog, each paired with the closest launches still selling. For the full directory of selling and upcoming projects, return to the main catalog.'
-    : 'Search every verified selling and upcoming project by name, developer or location. Compare status, tenure, units, launch timing and current source-backed market data.';
+    ? 'These projects were listed as sold out at the last check shown on each card.'
+    : `<strong>${launched}</strong> ${launched === 1 ? 'project has' : 'projects have'} launched and <strong>${upcoming}</strong> ${upcoming === 1 ? 'is' : 'are'} upcoming.`;
   const breadcrumb = soldOut
     ? '<a href="/">Home</a><span class="sep">›</span><a href="/new-launches/">New Launches</a><span class="sep">›</span><span aria-current="page">Sold out</span>'
     : '<a href="/">Home</a><span class="sep">›</span><span aria-current="page">New Launches</span>';
   const projectNoun = projects.length === 1 ? 'project' : 'projects';
-  const cards = projects.map(cardHtml).join('\n\n');
+  const cards = projects.map((project, index) => cardHtml(project, index)).join('\n\n');
   return `<body data-catalog-page="${soldOut ? 'sold-out' : 'active'}">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="nl-progress" aria-hidden="true"></div>
 ${siteHeaderHtml({ pagePath: soldOut ? '/new-launches/sold-out.html' : '/new-launches/' })}
-<section class="nl-hero" aria-labelledby="nl-hero-title"><div class="nl-hero-inner"><div class="eyebrow">Catalog reviewed ${esc(formatDate(JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')).inventoryAsOf))}</div><h1 id="nl-hero-title">${esc(title)}</h1><p>${esc(intro)}</p>${soldOut ? '<a href="/new-launches/" class="nl-hero-cta">Browse current projects →</a>' : '<a href="#catalog-search" class="nl-hero-cta">Search projects →</a>'}</div></section>
+<main id="main" tabindex="-1">
+  <header class="nl-hero">
+    <div class="nl-hero-inner">
+      <div class="nl-hero-top">
+        <nav class="nl-breadcrumb" aria-label="Breadcrumb">${breadcrumb}</nav>
+        <p>By <a href="/about-joe/">Joe Tay</a></p>
+      </div>
+      <h1 id="nl-hero-title">${esc(title)}</h1>
+      <p class="nl-overview">${intro} See the <a href="/insights/new-condo-launches-2026-2027-calendar.html">launch calendar</a>.</p>
+    </div>
+  </header>
 ${soldOut ? '' : controlsHtml(projects)}
-<section class="nl-trust"><div class="nl-trust-inner" role="list" aria-label="Catalog summary"><div class="nl-trust-badge" role="listitem"><strong>${projects.length}</strong> ${soldOut ? 'sold-out' : 'active and upcoming'} ${projectNoun}</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>Source-backed</strong> project facts</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>7-day rule</strong> for dynamic figures</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>CEA R009618D</strong> · ERA Division Director</div></div></section>
-<nav class="nl-breadcrumb" aria-label="Breadcrumb">${breadcrumb}</nav>
-<main id="main" tabindex="-1" class="nl-main">
-  <div class="nl-results-head"><div><p class="nl-controls-eyebrow">${soldOut ? 'Archive' : 'Verified directory'}</p><h2>${soldOut ? 'Sold-out projects' : 'Selling and upcoming projects'}</h2></div><p id="nlResultSummary"><strong id="nlResultCount">${projects.length}</strong> <span id="nlResultUnit">${projectNoun}</span></p></div>
+  <div class="nl-main">
+  <div class="nl-results-head">
+    <p id="nlResultSummary"><strong id="nlResultCount">${projects.length}</strong> <span id="nlResultUnit">${projectNoun}</span></p>
+    ${soldOut ? '<a href="/new-launches/" class="nl-archive-link">Browse current projects →</a>' : '<a href="/new-launches/sold-out.html" class="nl-archive-link">Sold-out archive →</a>'}
+  </div>
   <p id="nlFilterStatus" class="sr-only" role="status" aria-live="polite"></p>
-  <div id="nlEmptyState" class="nl-empty" hidden><h2>No matching projects</h2><p>Try a broader search or reset the filters.</p><button type="button" id="nlEmptyReset">Reset filters</button></div>
+  <div id="nlEmptyState" class="nl-empty" tabindex="-1" hidden>
+    <h2>No matching projects</h2>
+    <p>Try a district like D19 or a shorter name. You can also check the <a href="/new-launches/sold-out.html">sold-out archive</a>.</p>
+    <button type="button" id="nlEmptyReset">Reset search and filters</button>
+  </div>
   <ul id="catalog" class="nl-grid" aria-label="${soldOut ? 'Sold-out Singapore projects' : 'Singapore new launch projects'}">
 ${cards}
   </ul>
-${soldOut ? soldOutAlternativesHtml(projects, alternativesPool) : ''}</main>
-<section class="nl-register-band reveal" id="register" aria-label="Talk to Joe about new launches"><div class="nl-register-band-inner"><h3>${soldOut ? 'Looking for a current alternative?' : 'Need the latest price list and floor plans?'}</h3><p>I’ll help you shortlist current launches against your budget, timeline and exit plan—with source-backed facts and a direct answer on availability.</p><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20please%20help%20me%20shortlist%20current%20new%20launch%20projects." target="_blank" rel="noopener">WhatsApp Joe →</a></div></section>
+${soldOut ? soldOutAlternativesHtml(projects, alternativesPool) : ''}  <section class="nl-sources" aria-labelledby="nl-sources-title">
+    <h2 id="nl-sources-title">${soldOut ? 'Can I still buy from the developer?' : 'Does “sales opened” mean I can book a unit?'}</h2>
+    <p>${soldOut
+      ? 'A sold-out listing means the developer had no unsold units at the last check. Ask whether any units have returned to the developer before making plans.'
+      : 'Sales have started, but the unit count is the size of the project. Ask for a dated list of available units and prices. For upcoming projects, a preview or an EC application can happen before booking opens.'}</p>
+    <p>Each project shows when its details were checked. Compare <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice">URA’s monthly developer sales</a> and <a href="https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/finding-an-ec">HDB’s executive condominium listings</a> with the latest developer update.</p>
+  </section>
+  </div>
+</main>
+<section class="nl-register-band" id="register" aria-label="Talk to Joe about new launches"><div class="nl-register-band-inner"><h3>${soldOut ? 'Looking for a current alternative?' : 'Need the latest price list and floor plans?'}</h3><p>Tell me your budget, preferred area and when you want to move. I’ll check prices and available units with the developer.</p><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20please%20help%20me%20shortlist%20current%20new%20launch%20projects." target="_blank" rel="noopener">WhatsApp Joe →</a></div></section>
 ${soldOut ? '' : `<div class="nl-prices-wrap">
 ${districtPricesHtml()}</div>
 `}<button type="button" class="nl-to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
@@ -499,10 +537,10 @@ export function buildCatalogPages(data) {
     data.projects.filter((project) => project.status === 'sold-out'),
     'newest',
   );
-  const activeTitle = 'New Launch Condos & ECs Singapore 2026 | PropertySG';
-  const activeDescription = 'Search verified selling and upcoming Singapore new launch condos, ECs and landed projects by status, region, tenure, developer and location.';
-  const soldTitle = 'Sold-out Singapore New Launch Projects | PropertySG';
-  const soldDescription = 'Browse the verified archive of sold-out Singapore new launch projects and return to the current catalog for active alternatives.';
+  const activeTitle = 'Singapore New Launch Condos & ECs 2026–2027 | PropertySG';
+  const activeDescription = 'Find new launch condos and executive condominiums in Singapore by district, developer or tenure. Compare project sizes, preview dates and booking windows.';
+  const soldTitle = 'Sold-out New Launch Condos & ECs in Singapore | PropertySG';
+  const soldDescription = 'Check which Singapore projects sold out, when each was reviewed and which other new launches to compare by district and region.';
   return {
     index: `${headHtml({ title: activeTitle, description: activeDescription, canonical: 'https://joetay.com/new-launches/', itemList: itemListJson(active, 'https://joetay.com/new-launches/', activeTitle), soldOut: false })}\n${bodyHtml(active, { soldOut: false })}`,
     soldOut: `${headHtml({ title: soldTitle, description: soldDescription, canonical: 'https://joetay.com/new-launches/sold-out.html', itemList: itemListJson(soldOut, 'https://joetay.com/new-launches/sold-out.html', soldTitle), soldOut: true })}\n${bodyHtml(soldOut, { soldOut: true, alternativesPool: active })}`,
