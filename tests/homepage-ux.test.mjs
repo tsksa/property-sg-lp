@@ -232,8 +232,8 @@ test('the homepage keeps proof near the top and drops the sections that repeated
   for (const id of ['heroForm', 'finalForm', 'valPopupForm', 'exitForm', 'footerNewsletter']) assert.match(homepage, new RegExp(`id="${id}"`), `lead form ${id} missing`);
 });
 
-test('homepage and sell-page FAQ structured data match their visible questions and answers', () => {
-  for (const [rel, count] of [['index.html', 7], ['sell/index.html', 6]]) {
+test('homepage, seller and landlord FAQ data match the visible questions and answers', () => {
+  for (const [rel, count] of [['index.html', 7], ['sell/index.html', 8], ['rent-out/index.html', 5]]) {
     const html = read(rel);
     const faq = schemasOf(html).find((s) => s['@type'] === 'FAQPage');
     assert.ok(faq, `${rel}: FAQPage missing`);
@@ -247,6 +247,63 @@ test('homepage and sell-page FAQ structured data match their visible questions a
   assert.match(read('index.html'), /href="\/sell\/#seller-questions"/);
   assert.match(read('sell/index.html'), /<section class="lp-section" id="seller-questions"/);
   assert.match(read('sell/index.html'), /<th scope="row">After OTP signed<\/th>/);
+});
+
+test('owner pages link to dated, sourced answers below the first form and before the last', () => {
+  for (const [page, target] of [['sell', 'seller-questions'], ['rent-out', 'rental-questions']]) {
+    const html = read(`${page}/index.html`);
+    assert.match(read(`${page}/ads-landing.css`), /\.lp-logo,\.lp-phone\{min-height:44px\}/);
+    const faq = schemasOf(html).filter((s) => s['@type'] === 'FAQPage');
+    assert.equal(faq.length, 1, page);
+    const link = html.indexOf(`href="#${target}"`);
+    const start = html.indexOf(`id="${target}"`);
+    assert.ok(html.indexOf('</form>') < link && link < html.indexOf('class="lp-trust-band"'), page);
+    assert.ok(start > link && start < html.lastIndexOf('<form '), page);
+    const section = html.slice(start, html.indexOf('</section>', start));
+    const day = section.match(/<time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
+    assert.ok(day, page);
+    assert.equal(faq[0].dateModified, day, page);
+    const items = [...section.matchAll(/<details class="lp-faq-item">\s*<summary>(.*?)<\/summary>\s*<p>(.*?)<\/p>([\s\S]*?)<\/details>/g)];
+    assert.equal(items.length, faq[0].mainEntity.length, page);
+    for (const [i, [, question, answer, links]] of items.entries()) {
+      const schema = faq[0].mainEntity[i];
+      assert.equal(textOf(question).trim(), schema.name);
+      assert.equal(textOf(answer).trim(), schema.acceptedAnswer.text, question);
+      assert.match(links, /<a href="/, question);
+    }
+    assert.match(section, /href="https:\/\/www\.hdb\.gov\.sg\//);
+    assert.match(html, /href="\/assets\/landing-questions\.css"/);
+  }
+});
+
+test('condo sellers get district sales and the correct SSD window for each purchase date', () => {
+  const section = read('sell/index.html').split('id="seller-questions"')[1].split('</section>')[0];
+  assert.match(section, /href="\/condo-prices\/#districts"/);
+  assert.match(section, /on or after 4 July 2025.*four years.*11 March 2017 to 3 July 2025.*three years/);
+  assert.match(section, /higher of the sale price or market value.*18 months.*\$1.5 million.*12% SSD.*\$180,000/);
+  assert.match(section, /href="https:\/\/www\.iras\.gov\.sg\/taxes\/stamp-duty\//);
+});
+
+test('seller dates keep the cooling period, exercise deadline, second filing and acceptance distinct', () => {
+  const section = read('sell/index.html').split('id="seller-questions"')[1].split('</section>')[0];
+  assert.match(section, /Intent to Sell personally.*at least 7 days after registration.*valid HDB Flat Eligibility/);
+  assert.match(section, /agreed deadline in Clause 12.*7 calendar days of the first submission.*whichever comes first.*8 weeks after HDB accepts/);
+  assert.match(section, /S\$1 to S\$1,000.*4pm on the 21st calendar day.*cannot exceed S\$5,000/);
+  assert.match(section, /href="\/buy\/#hdb-option-calculator"/);
+  assert.match(section, /#hdb-sale-proceeds-calculator"/);
+  assert.match(section, /#commissionToolTitle"/);
+});
+
+test('landlords can distinguish whole flats, bedrooms and private rentals', () => {
+  const section = read('rent-out/index.html').split('id="rental-questions"')[1].split('</section>')[0];
+  assert.match(section, /Singapore Citizen owner.*Plus or Prime.*approval before tenants move in/);
+  assert.match(section, /one bedroom in a 3-room flat.*two in a 4-room.*owners and authorised occupiers must keep living/);
+  assert.match(section, /\$18 per whole-flat application or \$9 per bedroom.*renewing/);
+  assert.match(section, /at least 6 months.*private condo.*at least 3 consecutive months/);
+  assert.match(section, /six unrelated occupants.*31 December 2028.*eight.*90 square metres.*register.*\$20/);
+  assert.match(section, /href="https:\/\/www\.ura\.gov\.sg\//);
+  assert.match(section, /#hdb-rental-quota"/);
+  assert.match(section, /#hdb-rental-limits"/);
 });
 
 test('homepage valuation and rental answers are readable in HTML and link to the relevant tools', () => {

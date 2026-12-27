@@ -9,11 +9,12 @@ a:hover{text-decoration:underline}
 img{max-width:100%;height:auto}
 
 /* ── Compact topbar ── */
-.lp-topbar{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.06);max-width:100%;overflow:hidden}
+.lp-topbar{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:9px 24px;border-bottom:1px solid rgba(255,255,255,0.06);max-width:100%;overflow:hidden}
 .lp-topbar-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;min-width:0}
 .lp-logo{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.18rem;letter-spacing:-0.5px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;min-width:0;flex-shrink:0}
 .lp-logo::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.18)}
 .lp-phone{color:rgba(255,255,255,0.85);font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap;min-width:0;flex-shrink:1}
+.lp-logo,.lp-phone{min-height:44px}
 .lp-phone:hover{color:#fff;text-decoration:none}
 .lp-phone svg{width:16px;height:16px;fill:currentColor}
 
@@ -135,13 +136,14 @@ img{max-width:100%;height:auto}
 
 /* ── Responsive polish ── */
 @media(max-width:640px){
-  .lp-topbar{padding:16px 18px}
+  .lp-topbar{padding:8px 18px}
   .lp-topbar-inner{gap:12px}
-  .lp-phone{font-size:0;gap:0;flex-shrink:0}
+  .lp-phone{font-size:0;gap:0;flex-shrink:0;padding-inline:10px;border:1px solid #7b8ba3;border-radius:10px}
   .lp-phone::after{content:"Call";font-size:0.82rem;margin-left:6px}
-  .lp-hero{padding:44px 18px 58px}
+  .lp-hero{padding:28px 18px 48px}
+  .lp-hero-inner{gap:24px}
   .lp-hero h1{font-size:clamp(1.85rem,8.4vw,2.35rem);letter-spacing:0}
-  .lp-hero-desc{font-size:1rem;max-width:100%}
+  .lp-hero-desc{font-size:1rem;max-width:100%;margin-bottom:16px}
   .lp-hero-trust{max-width:100%;white-space:normal;border-radius:18px}
   .lp-form-card{padding:26px 20px;border-radius:14px}
   .lp-section,.lp-case,.lp-final{padding:56px 20px}
