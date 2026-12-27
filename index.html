@@ -240,7 +240,13 @@
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+/* The homepage landmark uses the main role, outside mobile-header.css's main
+   selector. Add clearance only when the sticky header grows with text. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
+#main,#main > section[id]{scroll-margin-top:max(0px,3em - 88px)}
+#main{overflow-wrap:anywhere}
+#main .jt-pl-towns{grid-template-columns:repeat(auto-fill,minmax(min(100%,11.75rem),1fr))}
+#main .jt-pl-towns a{overflow-wrap:anywhere}
 :root{--navy:#0b1e3f;--navy-deep:#061430;--emerald:#10b981;--emerald-aa:#047857;--emerald-dark:#065f46;--cream:#faf6ec;--cream-warm:#f5efdf}
 /* Size-matched local fallbacks: this page does not preload the web fonts, so the hero text paints first in a local font scaled to DM Sans/Fraunces metrics and the swap moves nothing (scripts/lib/self-hosted-fonts.mjs). Arial/Georgia cover iOS, macOS and Windows; Liberation (Arial- and Times-compatible) covers Linux; Roboto/Noto Serif cover Android. */
 @font-face{font-family:'DM Sans Fallback';src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('LiberationSans'),local('Arimo');size-adjust:104.76%;ascent-override:94.69%;descent-override:29.59%;line-gap-override:0%}@font-face{font-family:'DM Sans Fallback Android';src:local('Roboto'),local('Roboto Regular'),local('Roboto-Regular');size-adjust:105.12%;ascent-override:94.37%;descent-override:29.49%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback';src:local('Georgia');size-adjust:87.03%;ascent-override:112.37%;descent-override:29.3%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Linux';src:local('Liberation Serif'),local('LiberationSerif'),local('Tinos');size-adjust:95.36%;ascent-override:102.56%;descent-override:26.74%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Android';src:local('Noto Serif'),local('NotoSerif'),local('NotoSerif-Regular');size-adjust:80.14%;ascent-override:122.03%;descent-override:31.82%;line-gap-override:0%}
@@ -619,7 +625,7 @@ body.dark-mode .newsletter-optin{color:rgba(255,255,255,0.6)}
 /* ── Footer newsletter signup ── */
 footer{padding:48px 24px 28px}
 .footer-inner{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-.footer-newsletter{display:flex;align-items:center;justify-content:space-between;gap:28px;padding-bottom:28px;border-bottom:1px solid rgba(11,30,63,0.08)}
+.footer-newsletter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding-bottom:28px;border-bottom:1px solid rgba(11,30,63,0.08)}
 .footer-newsletter-text{max-width:420px}
 .footer-newsletter-text strong{display:block;color:var(--navy);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.08rem;letter-spacing:-0.3px;margin-bottom:4px}
 .footer-newsletter-text span{color:#666;font-size:0.84rem;line-height:1.55;display:block}
