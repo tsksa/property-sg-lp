@@ -231,6 +231,9 @@ test('the homepage groups its content in one main landmark and links directly to
   assert.equal((html.match(/<main\b|role="main"/g) || []).length, 1);
   assert.match(html, /<div id="main" role="main" tabindex="-1">\s*<!-- Hero -->\s*<section class="hero"[\s\S]+<\/section>\s*<\/div>\s*<footer>/);
   assert.ok(html.includes('scroll-margin-top:max(0px,3em - 88px)'), 'reserve space for the sticky header at larger text sizes');
+  assert.match(html, /@media\(width > 600px\)\{\s*#main \.jt-pl-towns\{grid-template-columns:/);
+  assert.match(html, /@container home-prices \(width < 16\.5rem\)\{\s*#main \.jt-pl-towns\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /@media\(max-width:600px\)\{[^@]*\.jt-pl \.jt-pl-towns\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.ok(html.includes("const heroSection=document.querySelector('.hero');"), 'the contact bar only watches the hero');
   assert.ok(html.includes('mobileContactObserver.observe(heroSection)'));
   const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

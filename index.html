@@ -245,7 +245,17 @@
 html{scroll-behavior:smooth;scroll-padding-top:88px}
 #main,#main > section[id]{scroll-margin-top:max(0px,3em - 88px)}
 #main{overflow-wrap:anywhere}
-#main .jt-pl-towns{grid-template-columns:repeat(auto-fill,minmax(min(100%,11.75rem),1fr))}
+/* Above the two-column phone layout, let the 170px town columns grow with text. */
+@media(width > 600px){
+  #main .jt-pl-towns{grid-template-columns:repeat(auto-fill,minmax(min(100%,10.625rem),1fr))}
+}
+@media(max-width:600px){
+  #main .jt-pl-inner{container:home-prices / inline-size}
+  /* Keep the two columns unless enlarged type would split even short names. */
+  @container home-prices (width < 16.5rem){
+    #main .jt-pl-towns{grid-template-columns:minmax(0,1fr)}
+  }
+}
 #main .jt-pl-towns a{overflow-wrap:anywhere}
 :root{--navy:#0b1e3f;--navy-deep:#061430;--emerald:#10b981;--emerald-aa:#047857;--emerald-dark:#065f46;--cream:#faf6ec;--cream-warm:#f5efdf}
 /* Size-matched local fallbacks: this page does not preload the web fonts, so the hero text paints first in a local font scaled to DM Sans/Fraunces metrics and the swap moves nothing (scripts/lib/self-hosted-fonts.mjs). Arial/Georgia cover iOS, macOS and Windows; Liberation (Arial- and Times-compatible) covers Linux; Roboto/Noto Serif cover Android. */
