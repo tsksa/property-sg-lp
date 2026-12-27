@@ -342,6 +342,58 @@ test('parallel lookups share renewal, retry expired credentials once and return 
   assert.deepEqual(logs,[]);
 });
 
+test('a successful response reporting expiry cannot supply an address or evict a newer session', async () => {
+  let count = 0;
+  const logs = [];
+  const sessions = [];
+  let release;
+  const first = new Promise(resolve => { release = resolve; });
+  const expired = () => Response.json({
+    error:'Authentication token expired. Token is valid for 3 days.',
+    results:[{POSTAL:'012345', ROAD_NAME:'Discard Road'}],
+  });
+  const lookup = postalService.createHandler(async (url, options) => {
+    if (url.endsWith('getToken')) return token('key'+(++count));
+    const key = options.headers.Authorization;
+    sessions.push(key);
+    if (sessions.length === 1) return first;
+    if (key === 'key1') return expired();
+    return Response.json({results:[{POSTAL:'012345', ROAD_NAME:'Test Road'}]});
+  }, account, reason => logs.push(reason));
+  const slow = lookup(request);
+  const fresh = await lookup(request);
+  release(expired());
+  for (const response of [fresh, await slow, await lookup(request)]) {
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(JSON.parse(response.body), {results:[{POSTAL:'012345', ROAD_NAME:'Test Road'}]});
+  }
+  assert.equal(count, 2);
+  assert.deepEqual(sessions, ['key1','key1','key2','key2','key2']);
+  assert.deepEqual(logs, []);
+});
+
+test('only a documented expiry retries once, with no provider text in the error or log', async () => {
+  for (const [error, expected, reason] of [
+    ['Authentication token expired. Do not expose 012345', 2, 'search-expired'],
+    ['Invalid authentication token.', 1, 'search-error'],
+    ['Service unavailable.', 1, 'search-error'],
+    [{message:'Authentication token expired.'}, 1, 'search-error'],
+  ]) {
+    let count = 0;
+    const logs = [];
+    const lookup = postalService.createHandler(async url => {
+      if (url.endsWith('getToken')) return token('key'+(++count));
+      return Response.json({error, found:0, results:[]});
+    }, account, (...args) => logs.push(args));
+    const result = await lookup(request);
+    assert.equal(count, expected);
+    assert.deepEqual(logs, [[reason]]);
+    assert.equal(result.statusCode, 503);
+    assert.equal(result.headers['Cache-Control'], 'no-store');
+    assert.deepEqual(JSON.parse(result.body), {error:'unavailable'});
+  }
+});
+
 test('all postal lookup clients use the server route, including the homepage popup', () => {
   for (const path of ['index.html','assets/block-estimate.js','valuation.html','neighbour-prices/index.html']) {
     const html = read(path);

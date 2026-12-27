@@ -64,6 +64,14 @@ function createHandler(request, env, report = () => {}) {
         }
         if (!res.ok) return unavailable('search-' + failureKind(res.status));
         const data = await res.json();
+        // OneMap can report expiration in a successful response alongside
+        // results. Discard those results and share the existing single retry.
+        // https://www.onemap.gov.sg/apidocs/docs/verifyingsearchapitoken
+        if (typeof data?.error === 'string' && /^Authentication token expired(?:\.|$)/i.test(data.error.trim())) {
+          if (cached === auth) cached = null;
+          if (attempt === 1) return unavailable('search-expired');
+          continue;
+        }
         if (data?.error) return unavailable('search-error');
         if (!Array.isArray(data?.results)) return unavailable('search-format');
         if (!data.results.length && Number(data.found) === 0) return reply(200, {results:[]});
