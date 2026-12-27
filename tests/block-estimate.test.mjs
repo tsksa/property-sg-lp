@@ -53,6 +53,10 @@ test('the public block example reconciles to the six sales and the live summary 
   const { range } = summarise({ blockRecords: sales, streetRecords: [], flatType: '4 ROOM', now: new Date('2026-11-30T08:00:00Z') });
   const prices = rows.map(row => row[3]);
   const money = n => '$' + n.toLocaleString('en-SG');
+  const guide = read('insights/hdb-valuation-explained.html').split('id="block-price-range"')[1].split('</section>')[0];
+  assert.ok(guide.includes(money(Math.min(...prices)) + ' to ' + money(Math.max(...prices))));
+  assert.ok(guide.includes('both ' + money(range.median)));
+  assert.ok(guide.includes(money(range.low) + ' to ' + money(range.high)));
   assert.ok(example.includes(money(Math.min(...prices)) + ' to ' + money(Math.max(...prices))));
   assert.ok(example.includes('median was <strong>' + money(range.median)));
   assert.ok(example.includes(money(rows[4][3] - rows[1][3]) + ' more'));
@@ -87,6 +91,8 @@ test('the range comes from the block when it has three recent sales of the type'
   assert.equal(s.range.low, 615000);
   assert.equal(s.range.high, 645000);
   assert.equal(s.range.median, 630000);
+  assert.deepEqual(s.sample, {lowest:600000, middle:[620000,640000], highest:660000});
+  assert.equal('sample' in s.range, false);
   assert.equal(s.latest.month, '2026-08');
   assert.equal(s.recent.length, 5);
   assert.ok(s.recent.every((r) => r.flat_type === '4 ROOM'));
@@ -100,10 +106,12 @@ test('a thin block falls back to the street, and too few sales give no range', (
   assert.equal(s.range.count, 3);
   assert.equal(s.range.low, 580000);
   assert.equal(s.range.high, 600000);
+  assert.deepEqual(s.sample, {lowest:580000, middle:[590000], highest:600000});
   assert.equal(basisLabel(s.range, 'Ang Mo Kio Ave 3'), 'Lowest to highest of 3 4-room sales along Ang Mo Kio Ave 3, Oct 2025–Sep 2026 (12 registration months).');
-  assert.equal(basisLabel({ ...s.range, scope: 'block', count: 8 }, 'x'), 'Middle half of 8 4-room sales in your block, Oct 2025–Sep 2026 (12 registration months).');
+  assert.equal(basisLabel({ ...s.range, scope: 'block', count: 8 }, 'x'), 'Based on 8 4-room sales in your block, Oct 2025–Sep 2026 (12 registration months).');
   const none = summarise({ blockRecords: block, streetRecords: block, flatType: '4 ROOM', now: NOW });
   assert.equal(none.range, null);
+  assert.equal(none.sample, null);
   assert.equal(none.recent.length, 1);
 });
 
@@ -295,6 +303,46 @@ function renderHarness(salesLookup = fetchSales) {
   for (const id of ['npBlock', 'npStreet']) nodes.get(id).parentElement = new RenderNode();
   return { nodes, link, handoffs, runLookup:neighbour.runLookup, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
 }
+
+test('range details explain the actual sample, even if the table shows just one block sale', () => {
+  const { widget } = renderHarness();
+  const root = new RenderNode(), result = new RenderNode();
+  root.dataset = {context:'hdb-valuation-guide'};
+  result.className = 'jte-result';
+  root.append(result);
+  const block = [sale('2026-08', 543210.25)];
+  const street = [...block, sale('2026-03', 512555), sale('2025-02', 555123),
+    sale('2024-08', 888000), sale('2026-06', 750000, '5 ROOM')];
+  const render = records => widget(root, { addr:{block:'123', road:'TEST ROAD'}, flatType:'4 ROOM',
+    sales:{block, street:records}, postal:'', now:NOW });
+  render(street);
+  assert.match(result.textContent, /3 4-room sales along Test Road.*24 registration months/);
+  assert.match(result.querySelector('caption').textContent, /Latest 4-room sale in your block/);
+  const details = result.querySelector('details');
+  assert.equal(details.querySelector('summary').textContent, 'How we calculated this range');
+  assert.match(details.textContent, /lowest and highest prices/);
+  assert.match(details.textContent, /median is the middle price/);
+  const values = () => descend(result.querySelector('details')).filter(n=>n.tagName==='dd').map(n=>n.textContent);
+  assert.deepEqual(values(), ['$512,555', '$543,210.25', '$555,123']);
+  render([...street, sale('2025-04', 545000)]);
+  assert.deepEqual(values(), ['$512,555', '$543,210.25 and $545,000', '$555,123']);
+  assert.match(result.textContent, /25th to the 75th percentile/);
+  assert.match(result.textContent, /median is the average of the two middle prices/);
+  assert.match(result.querySelector('tbody').textContent, /\$543,210\.25/);
+  assert.match(result.querySelector('.jte-stats').textContent, /Latest sale\$543,210\.25/);
+  render([...street, sale('2025-04', 543210.25)]);
+  assert.equal(values()[1], '$543,210.25 each');
+  render(block);
+  assert.equal(result.querySelector('details'), null);
+});
+
+test('the sold prices table keeps recorded cents separate from estimated medians', () => {
+  const h = renderHarness();
+  const block = [sale('2026-08', 543210.5), sale('2026-07', 530000), sale('2026-06', 550000)];
+  h.neighbour({block:'123', road:'TEST ROAD'}, {block, street:block}, '');
+  assert.match(h.nodes.get('blockTableWrap').textContent, /\$543,210\.50/);
+  assert.match(h.nodes.get('npSummary').textContent, /Median \(nearest \$1,000\) \$543,000/);
+});
 
 test('manual HDB sales filters accept block suffixes and exclude unit numbers and postcodes', () => {
   assert.deepEqual(core.blockAddress(' 123a ', ' Ang  Mo Kio Avenue 6 '), {

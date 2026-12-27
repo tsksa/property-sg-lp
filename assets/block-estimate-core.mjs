@@ -2,15 +2,20 @@
 // (JOE-392). Browser-local, no network, no DOM: assets/block-estimate.js does
 // the fetching and rendering, tests/block-estimate.test.mjs pins this file.
 //
-// The figures describe transactions that already happened. The range is the
-// middle half of recent sales of one flat type in the visitor's block (or, when
-// the block is too thin, their street). It is labelled indicative everywhere it
-// appears and never presented as a valuation.
+// The range uses quartiles for four or more matching sales and both extremes
+// for exactly three. These are past transactions, not a valuation.
 
 const SQM_TO_SQFT = 10.7639;
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const singaporeMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
 export const MEDIAN_ROUNDING_LABEL = 'Median (nearest $1,000)';
+
+// A registered price can contain cents. Only round calculated estimates.
+export function salePriceLabel(value) {
+  const price = Number(value);
+  if (!Number.isFinite(price)) return '—';
+  return '$' + price.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(price) ? 0 : 2 });
+}
 
 // OneMap returns full road names ("ANG MO KIO AVENUE 3"); the HDB dataset
 // stores the abbreviated form ("ANG MO KIO AVE 3"). Same mapping the
@@ -140,7 +145,7 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
     { scope: 'street', months: 24, recs: within(street, 24) },
   ];
   const basis = bases.find((b) => b.recs.length >= MIN_FOR_RANGE) || null;
-  const prices = basis ? basis.recs.map((r) => Number(r.resale_price)) : [];
+  const prices = basis ? basis.recs.map((r) => Number(r.resale_price)).sort((a, b) => a - b) : [];
   const medianPsf = basis ? median(basis.recs.map(psf)) : null;
   const range = basis
     ? {
@@ -166,6 +171,14 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
   return {
     flatType,
     range,
+    // Use the same scope and months as the range. The five recent rows below
+    // can cover a different period or just the block. Keep these prices out
+    // of the range object passed to valuation forms.
+    sample: basis ? {
+      lowest: prices[0],
+      middle: prices.slice(Math.floor((prices.length - 1) / 2), Math.floor(prices.length / 2) + 1),
+      highest: prices[prices.length - 1],
+    } : null,
     change,
     latest: [...pool].sort(byNewest)[0] || null,
     recent: [...pool].sort(byNewest).slice(0, 5),
@@ -224,7 +237,7 @@ export function saleBudget({ deposit = 0, flatType, ...terms }) {
 export function basisLabel(range, road) {
   if (!range) return '';
   const where = range.scope === 'block' ? 'in your block' : `along ${road}`;
-  const spread = range.count >= 4 ? 'Middle half of' : 'Lowest to highest of';
+  const spread = range.count >= 4 ? 'Based on' : 'Lowest to highest of';
   return `${spread} ${range.count} ${flatTypeLabel(range.flatType)} sales ${where}, ${monthLabel(range.startMonth)}–${monthLabel(range.endMonth)} (${range.months} registration months).`;
 }
 

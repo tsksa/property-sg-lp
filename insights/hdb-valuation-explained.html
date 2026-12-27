@@ -30,7 +30,7 @@
 <meta name="twitter:image:alt" content="How your HDB flat really gets priced: $120 HDB valuation fee, GST included.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-27">
 <meta property="article:section" content="Valuation">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -42,7 +42,7 @@
  "description": "Check sales by HDB block and street, see who pays the $120 valuation fee and use the COV calculator to test a $600,000 purchase with a $12,000 cash gap.",
  "image": "https://joetay.com/img/insights/hdb-valuation-explained.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-12-26",
+ "dateModified": "2026-12-27",
  "inLanguage": "en-SG",
  "author": {
   "@type": "Person",
@@ -262,7 +262,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot">·</span>
     <time datetime="2026-04-21">Published Apr 21, 2026</time>
     <span class="dot" aria-hidden="true">·</span>
-    <time datetime="2026-12-26">Updated Dec 26, 2026</time>
+    <time datetime="2026-12-27">Updated Dec 27, 2026</time>
   </div>
   <h1 id="article-title">How HDB property valuation affects your cash payment</h1>
   <p class="article-lede">If you agree to pay $600,000 for a resale flat and HDB values it at $588,000, the $12,000 gap is <a href="#a-worked-example">cash over valuation (COV)</a>. The buyer also pays HDB a separate <a href="#hdb-valuation-fee">$120 fee</a>. Selling? <a href="#home-valuation">Check recent sales in your block</a> for an estimate. Only HDB can confirm the official value.</p>
@@ -449,7 +449,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </form>
   <section class="jte-result" hidden aria-label="Recent HDB sales"></section>
 </div>
-<p>The price range covers the middle half of matching <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">registered HDB sales</a>. If your block has fewer than three sales of that flat type in 12 months, the tool checks 24 months, then the same street. It needs at least three sales to show a range. Only HDB can confirm the official value.</p>
+<h3 id="block-price-range">How does the calculator turn sales into a price range?</h3>
+<p>With <strong>three sales</strong>, the calculator uses the lowest and highest prices. With <strong>four or more</strong>, it uses the 25th and 75th percentiles. These can fall between sale prices. The calculator rounds the range and median to the nearest $1,000.</p>
+<p>For example, <a href="/neighbour-prices/#block-example">six 4-room flats at Block 640</a> sold for $500,000 to $568,000 from December 2025 to November 2026. The two middle prices were both $560,000, so that was the median. The calculated range was <strong>$536,000 to $566,000</strong>.</p>
+<p>The calculator needs at least three sales to show a range. It checks <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">registered HDB sales</a> of your flat type in your block over 12 months, then 24 months. If there are still too few, it tries the same periods along your street. Only HDB can confirm the official value.</p>
 </section>
 <p>For a wider comparison, check the full transaction tables and town medians.</p>
 <ul>

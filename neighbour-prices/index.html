@@ -565,7 +565,7 @@ footer:has(> .jt-sf) > span{display:block}
   <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
 </footer>
 <script type="module">
-import { blockAddress, summarise, flatTypesByVolume, psf, sampleLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
+import { blockAddress, summarise, flatTypesByVolume, psf, sampleLabel, salePriceLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
 import { fetchSales } from '/assets/block-sales-data.mjs';
 
 (function(){
@@ -702,7 +702,7 @@ function buildTable(captionText, records, cap, showBlock){
       'Flat type': String(rec.flat_type || '—'),
       Storey: fmtStorey(rec.storey_range) || '—',
       'Size (sqm)': Number.isFinite(area) && area > 0 ? String(area) : '—',
-      Price: fmtPrice(rec.resale_price),
+      Price: salePriceLabel(rec.resale_price),
       '$psf': p ? '$' + Math.round(p).toLocaleString('en-SG') : '—'
     };
     var details = {
