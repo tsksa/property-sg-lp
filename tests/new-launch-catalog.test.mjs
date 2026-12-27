@@ -159,6 +159,20 @@ test('buyers can combine district, location, developer, date and home type in ei
   assert.deepEqual(found('D25 EC 2026'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('freehold D2'), ['newport-residences']);
   assert.deepEqual(found('D19 EC'), []);
+  for (let district = 1; district <= 28; district++) {
+    const code = 'D' + String(district).padStart(2, '0');
+    const expected = pages.active.filter(p => p.district === code).map(p => p.slug).sort();
+    for (const term of [district, code.slice(1), code, 'District ' + district]) {
+      assert.deepEqual(found(term), expected, String(term));
+    }
+  }
+  assert.deepEqual(found('10 condo'), ['amberwood-at-holland']);
+  assert.deepEqual(found('EC 17'), ['coastal-cabana']);
+  assert.deepEqual(found('5 private condo'), found('D05'));
+  assert.deepEqual(found('Drive 17 EC'), ['woodlands-drive-17-ec']);
+  assert.deepEqual(found('Plot 6'), ['keppel-bay-plot-6']);
+  assert.deepEqual(found('7 Bassein Road'), ['the-serra-residences']);
+  assert.deepEqual(found('Hougang Avenue 10'), ['hougang-central-residences']);
   assert.deepEqual(found('2027'), pages.active.filter(p => [p.previewDate, p.bookingDate, p.launchWindow].some(d => d?.startsWith('2027'))).map(p => p.slug).sort());
   assert.equal(found('   ').length, pages.active.length);
   for (const project of pages.active) {

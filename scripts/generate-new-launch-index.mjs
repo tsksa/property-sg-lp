@@ -115,10 +115,10 @@ function searchText(project) {
   if (!dates.some(Boolean)) dates.push(project.launchWindow);
   return [
     project.name, project.formerName, project.developer, project.location,
-    project.district, `D${d} District ${d} ${project.district.slice(1)}`,
+    project.district, `D${d}`,
     project.region, PROPERTY_TYPE_LABELS[project.propertyType],
     project.propertyType === 'executive-condominium' ? 'EC ECs' : '',
-    project.propertyType === 'condominium' ? 'condo condos' : '',
+    project.propertyType === 'condominium' ? 'private condo condos' : '',
     TENURE_LABELS[project.tenure], STATUS_LABELS[project.status],
     /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
     ...dates.filter(Boolean).map(launchTerms),

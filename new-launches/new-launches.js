@@ -4,7 +4,7 @@
   // Use the same token rules for the static generator's filterProjects and
   // the browser. Never let D1 match D10 or EC match a word like "sector".
   function searchTokens(query){
-    return String(query || '').toLowerCase()
+    var terms = String(query || '').toLowerCase()
       .replace(/[^\p{L}0-9]+/gu, ' ')
       .replace(/\b(?:d|district)\s*0?([1-9]\d?)\b/g, 'd$1')
       .replace(/\b(?:executive|exec)\s+condo(?:minium)?s?\b/g, 'ec')
@@ -12,6 +12,16 @@
       .replace(/\b(q[1-4]) *(20\d\d)\b/g, '$2$1')
       .replace(/\b(20\d\d) +(q[1-4])\b/g, '$1$2')
       .trim().split(/\s+/).filter(Boolean);
+    // A district number may stand alone or accompany a type, date or
+    // filter. Keep numbers literal in names and addresses like Plot 6,
+    // 7 Bassein Road and Woodlands Drive 17 EC.
+    var filtersOnly = terms.every(function(term){
+      return /^(?:\d+|ecs?|condos?|private|executive|landed|[cro]cr|freehold|leasehold|year|upcoming|sales|opened|(?:20\d\d)?q[1-4])$/.test(term);
+    });
+    if(!filtersOnly) return terms;
+    return terms.map(function(term){
+      return /^(?:0?[1-9]|1\d|2[0-8])$/.test(term) ? 'd' + Number(term) : term;
+    });
   }
 
   function matchesSearch(text, terms){
