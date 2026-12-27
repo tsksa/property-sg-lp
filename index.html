@@ -128,6 +128,30 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://joetay.com/#webpage",
+  "url": "https://joetay.com/",
+  "name": "PropertySG | Joe Tay, Singapore Property Agent at ERA",
+  "description": "Check HDB resale prices by block and street. Selling or renting out your home? Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate.",
+  "inLanguage": "en-SG",
+  "dateModified": "2026-12-27",
+  "author": {
+    "@id": "https://joetay.com/about-joe/#joe-tay"
+  },
+  "about": {
+    "@id": "https://joetay.com/#agent"
+  },
+  "isPartOf": {
+    "@id": "https://joetay.com/#website"
+  },
+  "hasPart": {
+    "@id": "https://joetay.com/#faq"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
   "@type": "FAQPage",
   "@id": "https://joetay.com/#faq",
   "isPartOf": {
@@ -1044,6 +1068,16 @@ body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0
     .hero-paths a{font-size:.82rem;padding-inline:4px}
     #heroEstimate .jte-input::placeholder{font-size:.875rem}
   }
+  /* Let text size determine when a full street name needs its own row. */
+  #heroEstimate input.jte-sr{width:1px;padding:0;border:0}
+  #heroEstimate .jte-form{container:home-address / inline-size}
+  @container home-address (max-width:16rem){
+    #heroBlockFields:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  }
+  .advisor-content,.testi-card,.process-step,.jt-motion-copy{min-width:0;overflow-wrap:anywhere}
+  .advisor-meta span,.advisor-cred,.advisor-badge,.testi-meta{flex-wrap:wrap}
+  .advisor-badge-item,.advisor-cred,.testi-verified{max-width:100%;overflow-wrap:anywhere}
+  .advisor-meta span,.advisor-badge-item,.testi-meta-text{min-width:0}
   /* Let the brand sit below Joe's name when large text needs both lines. */
   @media(max-width:768px) and (scripting:enabled){
     .jt-sh .jt-sh-logo{flex-shrink:1;flex-wrap:wrap;row-gap:0}
@@ -1137,7 +1171,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </style>
 </header>
 <!-- Hero -->
-<section class="hero" id="main" tabindex="-1" aria-label="Hero — free property valuation">
+<main id="main" tabindex="-1">
+<section class="hero" aria-label="Property services and HDB sold prices">
   <div class="hero-bg" role="img" aria-label="Staged Singapore home interior prepared for property sale or rental viewing"></div>
   <div class="hero-overlay" aria-hidden="true"></div>
   <div class="hero-grain" aria-hidden="true"></div>
@@ -1253,8 +1288,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="jt-motion-copy">
       <p class="section-eyebrow">HDB sellers · 30-second walkthrough</p>
       <h2 id="next-move-title">Before you choose an asking price.</h2>
-      <p>Check actual sales, compare similar flats and see why the details matter.</p>
-      <a class="jt-motion-cta" href="#heroPostal" data-motion-lookup>Check my block’s sold prices</a>
+      <p>Compare HDB sales by flat type, floor and month. You can skip the postal code shown in the video.</p>
+      <nav class="jt-motion-tools" aria-label="HDB resale price tools">
+        <a href="/neighbour-prices/#block-search" data-motion-lookup>Check sales by block and street<span aria-hidden="true">→</span></a>
+        <a href="/buy/#compare-listings">Compare two asking prices<span aria-hidden="true">→</span></a>
+        <a href="/hdb-prices/#resale-budgets">Find HDB sales within budget<span aria-hidden="true">→</span></a>
+      </nav>
       <p class="jt-motion-note">Includes AI-generated narration in Singapore English.</p>
       <details id="next-move-transcript"><summary>Read the narration and visual transcript</summary>
         <p><strong>Narration</strong></p>
@@ -1769,6 +1808,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     </form>
   </div>
 </section>
+</main>
 <footer>
 <nav class="jt-sf" data-jt-site-footer aria-label="Site sections">
   <div class="jt-sf-cols">
@@ -2200,9 +2240,9 @@ heroForm.addEventListener('submit',e=>{
   "I'll WhatsApp you within 24 hours. No spam, no cold calls.");
 });
 
-// Return to the chosen method unless the postal walkthrough opens the tool.
+// Returning from the contact form keeps the selected search method.
 const heroEstimate=document.getElementById('heroEstimate');
-function showHeroConsult(show,postal=false){
+function showHeroConsult(show){
   heroForm.hidden=!show;
   heroEstimate.hidden=show;
   if(show){
@@ -2210,7 +2250,6 @@ function showHeroConsult(show,postal=false){
     (document.getElementById('hero-name')||heroForm.querySelector('.form-success h3')).focus();
     return;
   }
-  if(postal) document.getElementById('heroModePostal').click();
   heroEstimate.querySelector('.jte-form input:enabled').focus();
 }
 document.getElementById('heroTalkLink').addEventListener('click',e=>{
@@ -2219,7 +2258,15 @@ document.getElementById('heroTalkLink').addEventListener('click',e=>{
   showHeroConsult(true);
 });
 document.getElementById('heroBackToEstimate').addEventListener('click',()=>showHeroConsult(false));
-document.querySelector('[data-motion-lookup]').addEventListener('click',()=>showHeroConsult(false,true));
+document.querySelector('[data-motion-lookup]').addEventListener('click',e=>{
+  // Until the switcher is ready, keep the link to the standalone search.
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  if(heroEstimate.querySelector('[data-jte-methods]').hidden) return;
+  e.preventDefault();
+  document.getElementById('heroModeBlock').click();
+  showHeroConsult(false);
+  heroEstimate.scrollIntoView({block:'start'});
+});
 // "Get Joe's valuation" from the estimate: open the valuation popup with the
 // postal code and flat type already filled, so the visitor only adds contact details.
 const HDB_TYPE_OPTION={'2 ROOM':'2-room','3 ROOM':'3-room','4 ROOM':'4-room','5 ROOM':'5-room','EXECUTIVE':'Executive'};

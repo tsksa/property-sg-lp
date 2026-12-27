@@ -9,7 +9,7 @@ function harness({ mobile = false, reduced = false } = {}) {
   function element(extra = {}) {
     const events = {};
     return Object.defineProperties({ hidden: false, textContent: '', addEventListener(name, fn) { (events[name] ||= []).push(fn); },
-      emit(name) { for (const fn of events[name] || []) fn(); } }, Object.getOwnPropertyDescriptors(extra));
+      emit(name, event) { for (const fn of events[name] || []) fn(event); } }, Object.getOwnPropertyDescriptors(extra));
   }
   let source = null;
   const loads = [];
@@ -214,7 +214,7 @@ test('the walkthrough example and transcript use matching sales from the selecte
   assert.match(transcript, /checked 22 October 2026\. Dates are registration months\./);
 });
 
-test('the HDB walkthrough follows the hero and links back to the lookup shown in the demo', () => {
+test('the homepage groups its content in one main landmark and links directly to all three resale tools', () => {
   const html = read('index.html');
   const section = html.match(/<section class="jt-motion"[\s\S]*?<\/section>/)[0];
   assert.equal((html.match(/data-home-motion/g) || []).length, 1);
@@ -225,18 +225,35 @@ test('the HDB walkthrough follows the hero and links back to the lookup shown in
   const hero = html.slice(html.indexOf('id="heroEstimate"'), html.indexOf('id="heroForm"'));
   assert.match(hero, /href="#next-move">See how to compare sold prices<\/a>/);
   assert.match(section, /id="next-move"/);
-  assert.match(section, /href="#heroPostal" data-motion-lookup>Check my block’s sold prices<\/a>/);
+  assert.match(html, /#heroEstimate \.jte-form\{container:home-address \/ inline-size\}/);
+  assert.match(html, /@container home-address \(max-width:16rem\)\{\s*#heroBlockFields:not\(\[hidden\]\)\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.equal((html.match(/<main\b/g) || []).length, 1);
+  assert.match(html, /<main id="main" tabindex="-1">\s*<section class="hero"[\s\S]+<\/main>\s*<footer>/);
+  const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
+  assert.equal(page.url, 'https://joetay.com/');
+  assert.equal(page.name, html.match(/<title>(.*?)<\/title>/)[1]);
+  assert.equal(page.hasPart['@id'], 'https://joetay.com/#faq');
+  assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(section, /href="\/neighbour-prices\/#block-search" data-motion-lookup>Check sales by block and street/);
+  for (const [path, target] of [['neighbour-prices', 'block-search'], ['buy', 'compare-listings'], ['hdb-prices', 'resale-budgets']]) {
+    assert.ok(section.includes('href="/' + path + '/#' + target + '"'));
+    assert.ok(read(path + '/index.html').includes('id="' + target + '"'));
+  }
 });
 
-test('the walkthrough CTA restores the postal lookup, focuses it and pauses playback', () => {
+test('the walkthrough opens block search, respects ordinary links and pauses playback', () => {
   const html = read('index.html');
   const start = html.indexOf("const heroEstimate=document.getElementById('heroEstimate');");
   const end = html.indexOf('// "Get Joe\'s valuation"', start);
   assert.ok(start >= 0 && end > start, 'the existing hero view helper is present');
   const h = harness();
   const heroForm = { hidden: true };
-  let method = 'heroBlock';
-  const heroEstimate = { hidden: false, querySelector(selector) {
+  let method = 'heroPostal';
+  const methods = { hidden: true };
+  let scrolled = false;
+  const heroEstimate = { hidden: false, scrollIntoView() { scrolled = true; }, querySelector(selector) {
+    if (selector === '[data-jte-methods]') return methods;
     assert.equal(selector, '.jte-form input:enabled');
     return elements[method];
   } };
@@ -247,7 +264,7 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
     'hero-name': { focus() { focused = 'hero-name'; } },
     heroPostal: { focus() { focused = 'heroPostal'; } },
     heroBlock: { focus() { focused = 'heroBlock'; } },
-    heroModePostal: { click() { method = 'heroPostal'; } },
+    heroModeBlock: { click() { method = 'heroBlock'; } },
     heroTalkLink: { addEventListener(name, fn) { clicks.talk = fn; } },
     heroBackToEstimate: { addEventListener(name, fn) { clicks.back = fn; } },
   };
@@ -274,15 +291,27 @@ test('the walkthrough CTA restores the postal lookup, focuses it and pauses play
   assert.equal(heroEstimate.hidden, true);
   assert.equal(focused, 'hero-name');
   clicks.back();
-  assert.equal(focused, 'heroBlock', 'ordinary back keeps the chosen search method');
+  assert.equal(focused, 'heroPostal', 'ordinary back keeps the chosen search method');
+  let handled = 0;
+  const lookup = extra => h.nodes['[data-motion-lookup]'].emit('click', {
+    button: 0, preventDefault() { handled++; }, ...extra,
+  });
+  lookup();
+  assert.equal(handled, 0, 'an uninitialised widget keeps the standalone link');
+  methods.hidden = false;
+  for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey', 'button', 'defaultPrevented']) lookup({ [key]: true });
+  assert.equal(handled, 0, 'modified clicks keep their browser behaviour');
+  assert.equal(method, 'heroPostal');
   clicks.talk({ preventDefault() {} });
   assert.equal(insertions, 1, 'reopening preserves the fields and their listeners');
   h.click();
   h.video.currentTime = 12;
-  h.nodes['[data-motion-lookup]'].emit('click');
+  lookup();
+  assert.equal(handled, 1);
+  assert.equal(scrolled, true);
   assert.equal(heroForm.hidden, true, 'the consultation form closes');
-  assert.equal(heroEstimate.hidden, false, 'the demonstrated postal lookup is restored');
-  assert.equal(focused, 'heroPostal');
+  assert.equal(heroEstimate.hidden, false, 'the lookup is restored');
+  assert.equal(focused, 'heroBlock');
   assert.equal(h.video.paused, true, 'narration stops when the visitor leaves the walkthrough');
   assert.equal(h.video.currentTime, 12, 'returning to the tool does not restart the film');
   assert.equal(h.loads.filter(Boolean).length, 1);
