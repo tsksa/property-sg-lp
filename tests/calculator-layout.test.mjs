@@ -3,11 +3,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const html = read('calculator/index.html');
 const css = read('assets/decision-tools.css');
 const js = read('assets/repayment-calculator.mjs');
+
+test('a guide link stays on the cash or repayment section after the initial result opens', async () => {
+  const script = html.match(/<script data-jt-loan-link>([\s\S]*?)<\/script>/)[1];
+  async function visit({hash = '#resaleCashPanel', y = 835, type = 'navigate', cancel, hidden} = {}) {
+    const window = new EventTarget();
+    window.location = { hash };
+    const calls = [];
+    const target = {
+      getClientRects: () => hidden ? [] : [{}],
+      getBoundingClientRect: () => ({ top: y }),
+      scrollIntoView: options => calls.push([options.block, options.behavior]),
+    };
+    const fonts = Promise.withResolvers();
+    runInNewContext(script, {
+      window, AbortController,
+      document: { fonts: { ready: fonts.promise }, getElementById: id => '#' + id === hash ? target : null },
+      performance: { getEntriesByType: () => [{ type }] },
+      getComputedStyle: () => ({ scrollMarginTop: '96px' }),
+      requestAnimationFrame: fn => fn(),
+    });
+    window.dispatchEvent(new Event('load'));
+    if (cancel) window.dispatchEvent(new Event(cancel));
+    assert.deepEqual(calls, []);
+    fonts.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    return calls;
+  }
+  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title']) {
+    assert.deepEqual(await visit({hash}), [['start', 'instant']]);
+  }
+  for (const cancel of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'pagehide', 'hashchange']) {
+    assert.deepEqual(await visit({cancel}), []);
+  }
+  for (const skip of [{type: 'reload'}, {type: 'back_forward'}, {hash: '#income'}, {hash: ''}, {hidden: true}, {y: 112}]) {
+    assert.deepEqual(await visit(skip), []);
+  }
+});
 
 test('the loan choices reserve their space and the short result links to the existing breakdown', () => {
   const choices = html.match(/<fieldset[^>]*id="calculatorModes"[^>]*>/)[0];

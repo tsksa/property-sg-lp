@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,7 +95,7 @@ test('the HDB-vs-bank guide answers the bank-rate and mortgage queries it ranks 
   assert.match(html, /<h2[^>]*>Bank loan for an HDB flat: what the bank will ask for<\/h2>/);
   assert.match(html, /<h3>Does the 30% MSR apply to a bank loan for an HDB flat\?<\/h3>/);
   assert.match(html, /<h3>What is the bank loan interest rate for an HDB flat\?<\/h3>/);
-  assert.match(html, /"dateModified": "2026-12-23"/);
+  assert.match(html, /"dateModified": "2026-12-27"/);
 });
 
 test('the refinancing example compares interest and fees for the same 24 months on both pages', async () => {
@@ -132,38 +133,121 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.match(title, /HDB Loan vs Bank Loan Interest Rate/);
   assert.match(html, /<h1 id="article-title">HDB loan vs bank loan in 2026: interest rates, cash and which costs less<\/h1>/);
-  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 22 Dec 2026\)<\/h2>/);
+  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 27 Dec 2026\)<\/h2>/);
 
   assert.doesNotMatch(html, /bank loan interest rates today|now advertise|1.97% today|SORA is 1.27% now/i);
   // Figures from the 30 Oct 2026 check must not survive a refresh.
   assert.doesNotMatch(html, /1\.2748%|1\.9748%|\$1,901\.83|\$25,850|\$43,742|\$136,568|\$10,492|about 1\.97%|October 2026 rates/);
   assert.match(html, /These examples use December 2026 rates/);
-  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 22 Dec 2026"[\s\S]*?<\/table>/)?.[0];
+  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 27 Dec 2026"[\s\S]*?<\/table>/)?.[0];
   assert.ok(rates, 'missing the dated rates table');
   assert.match(rates, /href="https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate"[^>]*>HDB housing loan<\/a><\/td><td>2\.60%/);
-  assert.match(rates, /href="https:\/\/www\.dbs\.com\.sg\/[^"]+"[^>]*>DBS[^<]*<\/a><\/td><td>1\.78% in years 1 to 3/);
+  assert.match(rates, /href="https:\/\/www\.dbs\.com\.sg\/[^"]+"[^>]*>DBS[^<]*<\/a><\/td><td>1\.88% in years 1 to 3/);
   assert.match(rates, /href="https:\/\/www\.uob\.com\.sg\/[^"]+"[^>]*>UOB[^<]*<\/a><\/td><td>SORA \+ 0\.70%/);
   for (const link of rates.matchAll(/href="https:\/\/([^/"]+)\//g)) {
     assert.match(link[1], /^www\.(?:hdb\.gov\.sg|dbs\.com\.sg|uob\.com\.sg)$/, `rates table cites a non-primary source: ${link[1]}`);
   }
   assert.doesNotMatch(html, /moneysmart|singsaver|roshi|propertyguru|dollarback|smartcalculator/i, 'no aggregator rates');
-  assert.match(html, /1\.4982%<\/strong> for 21 Dec 2026, published by <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
+  assert.match(html, /1\.5105%<\/strong> for 23 Dec 2026, published by the <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
 
   // Worked example: $450,000 over 25 years, standard amortisation.
-  for (const figure of ['$2,041.51', '$1,859.52', '$1,951.06', '$1,971.73', '$2,011.80', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
+  for (const figure of ['$2,041.51', '$1,881.16', '$1,953.80', '$1,974.48', '$2,014.59', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
     assert.ok(html.includes(figure), `missing worked figure ${figure}`);
   }
   const pmt = (loan, pct, years) => { const r = pct / 1200; return loan * r / (1 - (1 + r) ** -(years * 12)); };
   assert.equal(pmt(450000, 2.6, 25).toFixed(2), '2041.51');
-  assert.equal(pmt(450000, 1.78, 25).toFixed(2), '1859.52');
-  assert.equal(pmt(450000, 1.4982 + 0.7, 25).toFixed(2), '1951.06');
+  assert.equal(pmt(450000, 1.88, 25).toFixed(2), '1881.16');
+  assert.equal(pmt(450000, 1.5105 + 0.7, 25).toFixed(2), '1953.80');
   assert.equal(pmt(450000, 3, 25).toFixed(2), '2133.95');
   assert.equal(pmt(450000, 4, 25).toFixed(2), '2375.27');
   // Income needed is rounded up: the smallest whole-dollar income whose 30% covers the instalment.
   assert.equal(Math.ceil(pmt(450000, 3, 25) / 0.3), 7114);
   assert.equal(Math.ceil(pmt(450000, 4, 25) / 0.3), 7918);
   assert.match(html, /once SORA is above 1\.60%/);
-  assert.match(html, /75% if the tenure is 25 years or less and the loan ends by age 65; otherwise 55%/);
+  assert.match(html, /75% if the tenure is 25 years or less and the loan ends by age 65\. Otherwise 55%/);
+});
+
+test('the phone-sized comparison and later instalments follow each dated rate change', () => {
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const initial = guide.match(/<table class="loan-snapshot resale-compare">[\s\S]*?<\/table>/)?.[0];
+  assert.ok(initial?.includes('First payment on a $450,000 loan over 25 years'));
+  assert.ok(guide.indexOf(initial) < guide.indexOf('Compare two home loan rates'));
+  assert.ok(guide.indexOf('Compare two home loan rates') < guide.indexOf('HDB loan rate and bank-published'));
+  assert.match(guide, /href="\/calculator\/#resaleCashPanel"/);
+  assert.match(guide, /option fee and exercise fee are paid in cash/);
+  assert.match(guide, /Monetary Authority of Singapore<\/a> on 24 Dec 2026/);
+  assert.doesNotMatch(guide, /1\.78%|1\.4982%|2\.1982%|\$1,859\.52|\$1,951\.06|\$14,088|\$5,746|\$138,106|\$151,602/);
+  const money = (n, cents = false) => '$' + n.toLocaleString('en-SG', {
+    minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
+  });
+  const worked = guide.match(/<table aria-label="Monthly instalments and interest[^]*?<\/table>/)?.[0];
+  const rows = [...worked.matchAll(/<tr><td>(.*?)<\/tr>/g)].map(m => m[1]);
+  assert.equal(rows.length, 3);
+  const sora = 1.5105;
+  const cases = [
+    ['HDB', [[1, 2.60]]],
+    ['DBS', [[1, 1.88], [37, 2.20], [61, 2.40]]],
+    ['UOB', [[1, sora + 0.70], [25, sora + 0.80], [37, sora + 1.00]]],
+  ];
+  const starts = [...initial.matchAll(/<tr><th scope="row">(.*?)<\/tr>/g)].map(m => m[1]);
+  assert.equal(starts.length, cases.length);
+  let basePayment, baseInterest;
+  for (const [index, [name, stages]] of cases.entries()) {
+    let balance = 450000, interest = 0, monthly, rate;
+    assert.ok(starts[index].includes('>' + name + '</a>'));
+    assert.ok(rows[index].startsWith(name));
+    for (let month = 1; month <= 300; month++) {
+      const reset = stages.find(([first]) => month === first);
+      if (reset) {
+        rate = reset[1] / 1200;
+        const discount = Array.from({length: 301 - month}, (_, i) => (1 + rate) ** -(i + 1));
+        monthly = balance / discount.reduce((a, b) => a + b, 0);
+        assert.ok(rows[index].includes(money(monthly, true)), name + ' month ' + month);
+        if (month === 1) {
+          assert.ok(starts[index].includes(reset[1].toFixed(name === 'UOB' ? 4 : 2) + '%'));
+          assert.ok(starts[index].includes(money(monthly, true)));
+          // Compare the displayed first instalments to the cent. Interest below uses full precision.
+          const cents = Math.round(monthly * 100);
+          if (index === 0) basePayment = cents;
+          else assert.ok(guide.includes(money((basePayment - cents) / 100, true)));
+        }
+      }
+      interest += balance * rate;
+      balance += balance * rate - monthly;
+      if (month === 36 || month === 60) assert.ok(rows[index].includes(money(interest)));
+      if (month === 60) {
+        if (index === 0) baseInterest = interest;
+        else assert.ok(guide.includes(money(baseInterest - interest)));
+      }
+    }
+    assert.ok(Math.abs(balance) < 0.01);
+    assert.ok(guide.includes(money(interest)));
+  }
+});
+
+test('wide loan comparisons accept arrow keys without intercepting links or browser shortcuts', () => {
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  assert.equal((guide.match(/class="[^"]*loan-terms" role="region" aria-label="[^"]+" tabindex="0"/g) || []).length, 4);
+  const source = guide.match(/<script data-jt-loan-tables>([\s\S]*?)<\/script>/)[1];
+  const region = new EventTarget();
+  Object.assign(region, {scrollLeft: 0, clientWidth: 300, scrollWidth: 650});
+  runInNewContext(source, {document: {querySelectorAll: selector => {
+    assert.equal(selector, '.loan-terms');
+    return [region];
+  }}});
+  function dispatch(key, options) {
+    const e = Object.assign(new Event('keydown', {cancelable: true}), {key, ...options});
+    region.dispatchEvent(e);
+    return e.defaultPrevented;
+  }
+  assert.equal(dispatch('ArrowRight'), true);
+  assert.equal(region.scrollLeft, 150);
+  for (const option of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) assert.equal(dispatch('ArrowLeft', {[option]: true}), false);
+  assert.equal(dispatch('ArrowUp'), false);
+  assert.equal(dispatch('ArrowLeft'), true);
+  assert.equal(region.scrollLeft, 0);
+  region.clientWidth = 650;
+  assert.equal(dispatch('ArrowRight'), false);
 });
 
 test('loan guides carry at most two tracked CTAs', () => {
