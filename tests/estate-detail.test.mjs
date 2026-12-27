@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName } from '../scripts/lib/estate-detail.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const slug = (town) => town.toLowerCase().replaceAll(' ', '-');
+const pages = DETAIL_PAGES.map((page) => ({ page, dir: `hdb-prices/${slug(page.town)}/${page.slug}`, html: read(`hdb-prices/${slug(page.town)}/${page.slug}/index.html`) }));
+const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
+const sale = (extra) => ({
+  month: '2026-10', town: 'BUKIT BATOK', flat_type: '3 ROOM', block: '123', street_name: 'BT BATOK ST 11', storey_range: '04 TO 06',
+  floor_area_sqm: '67', flat_model: 'New Generation', lease_commence_date: '1985', remaining_lease: '58 years 02 months', resale_price: '400000', ...extra,
+});
+
+test('each detail page is linked from its town page, listed in the sitemap and has one breadcrumb trail', () => {
+  const sitemap = read('sitemap.xml');
+  for (const { page, dir, html } of pages) {
+    const url = `https://joetay.com/${dir}/`;
+    assert.ok(read(`hdb-prices/${slug(page.town)}/index.html`).includes(`href="/${dir}/"`), `${dir}: not linked from its town page`);
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${dir}: not in the sitemap`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), dir);
+    const nodes = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const trail = nodes.find((n) => n.breadcrumb).breadcrumb.itemListElement;
+    assert.deepEqual(trail.map((i) => i.position), [1, 2, 3, 4], dir);
+    assert.equal(trail[2].item, `https://joetay.com/hdb-prices/${slug(page.town)}/`);
+    assert.equal(trail[3].item, url);
+    assert.ok(html.split('</nav>').some((nav) => nav.includes('class="crumbs"') && nav.includes(`href="/hdb-prices/${slug(page.town)}/"`)), dir);
+  }
+});
+
+test('the printed sale count matches the rows a visitor can look up, once each', () => {
+  for (const { dir, html } of pages) {
+    const stated = Number(html.match(/Median of ([\d,]+) sales/)[1].replace(',', ''));
+    assert.equal((html.match(/<tr data-b="/g) || []).length, stated, dir);
+    const streets = new Set([...html.matchAll(/<option value="([^"]+)">/g)].map((m) => m[1]));
+    for (const [, street] of html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)"/g)) assert.ok(streets.has(street), `${dir}: ${street} cannot be chosen`);
+  }
+});
+
+test('contact fields stay disabled until the script is ready, with WhatsApp and phone outside them', () => {
+  for (const html of [...pages.map((p) => p.html), read('insights/sell-hdb-first-or-buy-condo-first.html')]) {
+    const form = html.match(/<form id="flatCheckForm"[\s\S]*?<\/form>/)[0];
+    assert.equal((form.match(/<fieldset/g) || []).length, (form.match(/<fieldset[^>]* disabled hidden>/g) || []).length);
+    const outside = form.replace(/<fieldset[\s\S]*?<\/fieldset>/g, '');
+    assert.doesNotMatch(outside, /<input|<select|<button/);
+    assert.match(outside, /href="https:\/\/wa\.me\/6581881488\?text=/);
+    assert.match(outside, /href="tel:\+6581881488"/);
+    assert.match(form, /href="\/privacy-policy\.html"/);
+    assert.ok(html.includes('<script src="/js/recaptcha-helper.js" defer></script>') && html.includes('<script src="/js/flat-check.js" defer></script>'));
+    assert.ok(html.includes('<link rel="stylesheet" href="/assets/flat-check.css">'));
+  }
+});
+
+test('thin groups show no median, and one lease band is described rather than compared', () => {
+  const page = DETAIL_PAGES[0];
+  const tx = [
+    ...Array.from({ length: 10 }, (_, i) => sale({ resale_price: String(400000 + i * 1000) })),
+    ...Array.from({ length: 4 }, () => sale({ street_name: 'BT BATOK CTRL', remaining_lease: '90 years', storey_range: '13 TO 15', resale_price: '600000' })),
+  ];
+  assert.equal(tx.filter(matches(page)).length, 14);
+  const st = detailStats(tx);
+  assert.equal(st.lease.find((b) => b.n === 4).med, null);
+  assert.equal(st.floors.find((b) => b.n === 4).med, null);
+  const html = detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st, window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  assert.match(html, /<td class="l">Bukit Batok Central<\/td><td>–<\/td><td>4<\/td>/);
+  assert.match(html, /between 58 and 90 years left when it sold/);
+  assert.doesNotMatch(html, /Rent it out|Move to a|undefined|NaN/);
+  const [, faq] = detailSchema({ page, t: 'Bukit Batok', st, canonical: 'https://joetay.com/x/', window12, dateModified: '2026-12-27', DATASET: 'd' });
+  assert.equal(faq.mainEntity.length, 3);
+  assert.ok(detailCopy({ page, t: 'Bukit Batok', st, latestFullMonth: '2026-11' }).title.length <= 60);
+  assert.equal(streetName('BT BATOK WEST AVE 9'), 'Bukit Batok West Avenue 9');
+  assert.ok(flatCheckHtml({ page, t: 'Bukit Batok', st, esc: String }).includes('data-hdb-type="3-room"'));
+});
+
+// Joe's alert prints only these fields, so the flat and the plan must be in them.
+test('the guide form sends the flat, plan and contact details, and never before the spam floor', async () => {
+  let now = 0; let timer; let submit;
+  const calls = [];
+  const field = (value) => ({ value });
+  const send = { disabled: false, textContent: 'Ask Joe to check my numbers' };
+  const group = { disabled: true, hidden: true };
+  const elements = {
+    address: field('Blk 123 Yishun Ring Road'), hdb_type: field('4-room'), condo_budget: field('$1.2m to $1.5m'), loan_left: field('$250,000'),
+    selling_timeline: field('Within 6 months'), name: field(' Test '), phone: field('91234567'),
+  };
+  const form = {
+    elements,
+    getAttribute: (name) => (name === 'data-intent' ? 'Selling to buy a condo' : null),
+    querySelector: (s) => (s === '[data-send]' ? send : s === 'fieldset' ? group : null),
+    addEventListener: (event, fn) => { submit = fn; },
+    checkValidity: () => true,
+    requestSubmit: () => submit({ preventDefault() {} }),
+  };
+  vm.runInNewContext(read('js/flat-check.js'), {
+    window: { location: { pathname: '/insights/sell-hdb-first-or-buy-condo-first.html' } },
+    document: { getElementById: () => form, addEventListener() {} },
+    Date: class extends Date { static now() { return now; } },
+    setTimeout: (callback, delay) => { timer = { callback, delay }; },
+    fetch: (url, options) => { calls.push([url, JSON.parse(options.body)]); return new Promise(() => {}); },
+  });
+  assert.ok(!group.disabled && !group.hidden);
+  now = 500;
+  form.requestSubmit();
+  form.requestSubmit();
+  assert.equal(calls.length, 0);
+  const serverFloor = Number(read('netlify/functions/submit-lead.js').match(/tOnForm\s*<\s*(\d+)/)[1]);
+  assert.ok(now + timer.delay >= serverFloor);
+  now += timer.delay;
+  timer.callback();
+  assert.equal(calls.length, 1);
+  const [url, body] = calls[0];
+  assert.equal(url, '/.netlify/functions/submit-lead');
+  assert.equal(body.lead_type, 'valuation');
+  assert.equal(body.full_name, 'Test');
+  assert.equal(body.hdb_type, '4-room');
+  assert.equal(body.detected_address, 'Blk 123 Yishun Ring Road');
+  assert.equal(body.selling_timeline, 'Within 6 months; condo budget $1.2m to $1.5m; loan left $250,000');
+  assert.equal(body.intent, 'Selling to buy a condo');
+  assert.ok(body.time_on_form_ms >= serverFloor);
+});

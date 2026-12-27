@@ -517,7 +517,7 @@ function hougangStreetCounts(sales) {
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
-export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [] }) {
+export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {} }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
   // typeStats omits 1-room flats and thin samples. Only raw records can
   // establish that the full year had no 1-room sales.
@@ -534,13 +534,14 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     return `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
   <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
-  ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${leaseTable(s.tx)}
+  ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
+  ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
     <tbody>
       ${latest}
     </tbody>
-  </table></div>${notes[s.id] || ''}${priceCheck(t, s.id)}
+  </table></div>`}${notes[s.id] || ''}${priceCheck(t, s.id)}
   </section>`;
   }).join('\n');
 }
@@ -570,7 +571,7 @@ export function qualifyingModels(inWin) {
 }
 
 /** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
-export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin) }) {
+export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '' }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
   const hasJumbo = rows.some((row) => row.model === 'Adjoined flat');
@@ -586,7 +587,8 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin) }
     <tbody>
       ${rows.map((row) => `<tr><td>${row.label}</td><td>${money(median(row.tx.map(priceOf)))}</td><td>${Math.round(median(row.tx.map((r) => Number(r.floor_area_sqm))))} sqm</td><td>${row.tx.length}</td></tr>`).join('\n      ')}
     </tbody>
-  </table></div>${hasMaisonette ? priceCheck(t, 'maisonette') : ''}
+  </table></div>${detailLink ? `
+  ${detailLink}` : ''}${hasMaisonette ? priceCheck(t, 'maisonette') : ''}
   </section>`;
 }
 
