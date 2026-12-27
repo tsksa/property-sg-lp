@@ -10,6 +10,16 @@ const html = read('calculator/index.html');
 const css = read('assets/decision-tools.css');
 const js = read('assets/repayment-calculator.mjs');
 
+test('large HDB and BTO amounts scale with the available result width', () => {
+  const bto = read('bto-calculator/index.html');
+  for (const page of [html, bto]) {
+    assert.match(page, /\.calc-result\{[^}]*container-type:inline-size/);
+    assert.match(page, /\.calc-result-value\.big\{[^}]*font-size:2\.3rem;font-size:min\(2\.3rem,16cqi\)/);
+  }
+  assert.match(html, /\.calc-result-value\{[^}]*font-size:1\.8rem;font-size:min\(1\.8rem,16cqi\)/);
+  assert.match(bto, /#btoBreakdown \.calc-result-value\{[^}]*font-size:min\(1\.48rem,16cqi\)[^}]*flex-shrink:0;max-width:100%/);
+});
+
 test('a guide link stays on the cash or repayment section after the initial result opens', async () => {
   const script = html.match(/<script data-jt-loan-link>([\s\S]*?)<\/script>/)[1];
   async function visit({hash = '#resaleCashPanel', y = 835, type = 'navigate', cancel, hidden} = {}) {
