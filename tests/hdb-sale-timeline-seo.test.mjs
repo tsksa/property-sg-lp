@@ -135,6 +135,8 @@ test('how-to-sell guide cites official sources and reconciles its worked example
   assert.ok(guide.includes(`<td>$${cash.toLocaleString('en-SG')}</td>`));
   const left = cash - 12000 - 1080 - legal - 59.95 - 80;
   assert.ok(guide.includes(`<td>$${left.toLocaleString('en-SG', { minimumFractionDigits: 2 })}</td>`));
+  const afterDeposit = left - 5000;
+  assert.ok(guide.includes(`<td>$${afterDeposit.toLocaleString('en-SG', { minimumFractionDigits: 2 })}</td>`));
   // Swapping HDB's fees for the MOP guide's $2,500 private-solicitor budget
   // reproduces that guide's total, so the two pages do not contradict.
   const mop = read('insights/selling-hdb-after-mop-singapore.html');
@@ -145,7 +147,7 @@ test('how-to-sell guide cites official sources and reconciles its worked example
   assert.ok(mop.includes('combined required CPF refund is $200,000'));
   assert.doesNotMatch(guide, /\$220,000|\$216,500/);
   // SSD is cited to IRAS (4-year holding period from 4 July 2025), not HDB.
-  assert.match(guide, /<th scope="row">Seller's Stamp Duty<\/th><td>Not normally payable on an HDB resale after MOP[^<]*<\/td><td><a href="https:\/\/www\.iras\.gov\.sg\/[^"]*seller's-stamp-duty/);
+  assert.match(guide, /<th scope="row">Seller's Stamp Duty<\/th><td>Not normally payable on an HDB resale after MOP[^<]*<a href="https:\/\/www\.iras\.gov\.sg\/[^"]*seller's-stamp-duty/);
   // CEA is cited only for "no fixed rate"; 2% is presented as Joe's quote.
   assert.match(guide, /CEA publishes no fixed rates or guidelines on commission amounts/);
   assert.doesNotMatch(guide, /CEA[^.]{0,80}2%/);
@@ -171,11 +173,53 @@ test('how-to-sell guide and the related seller pages link to each other', () => 
   }
 });
 
+test('sellers can reach the applicable deadlines, fees, prices and cash estimate before the cover', () => {
+  const mop = 'insights/selling-hdb-after-mop-singapore.html';
+  for (const [file, targets] of [
+    [GUIDE, ['#intent-to-sell', '#grant-otp', '#selling-costs', `/${mop}#hdb-sale-proceeds-calculator`]],
+    [mop, ['#hdb-sale-proceeds-calculator', '#step-1-confirm-mop-has-actually-cleared', '#step-2-work-out-your-net-proceeds-especially-cpf-refund', '/neighbour-prices/#block-search']],
+  ]) {
+    const guide = read(file);
+    const header = guide.split('<figure class="article-cover"')[0];
+    const nav = header.match(/<nav class="seller-jumps" aria-label="[^"]+">([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav, file);
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]), targets);
+    for (const href of [...targets, '/buy/#hdb-option-calculator']) {
+      const [page, id] = href.split('#');
+      assert.ok(guide.includes(`href="${href}"`));
+      const target = page ? read(page.slice(1) + (page.endsWith('/') ? 'index.html' : '')) : guide;
+      assert.ok(target.includes(`id="${id}"`), href);
+    }
+    assert.ok(header.includes('2026-12-27'));
+    assert.ok(guide.includes('"dateModified": "2026-12-27"'));
+  }
+  const guide = read(GUIDE);
+  const registration = guide.split('<h2 id="intent-to-sell">')[1].split('<h2')[0];
+  for (const fact of ['Singpass', 'free', '12 months', 'at least 7 days', 'preliminary', 'when you submit']) {
+    assert.ok(registration.includes(fact), fact);
+  }
+  const application = guide.split('<h2 id="resale-application">')[1].split('<h2')[0];
+  for (const fact of ['Clause 12', '7 calendar days of the first submission', '28 working days']) {
+    assert.ok(application.includes(fact), fact);
+  }
+  assert.match(read(mop), /Fresh Start Housing Scheme it is 20 years/);
+});
+
 test('how-to-sell guide tables and FAQ stay legible on phones and in dark mode', () => {
   const guide = read(GUIDE);
-  // Only 3+ column tables get a scroll width; two-column tables fit 375px.
-  assert.match(guide, /\.table-wrap table:has\(thead th:nth-child\(3\)\)\{min-width:480px\}/);
-  assert.doesNotMatch(guide, /\.table-wrap table\{min-width/);
+  // The amount and its source share a cell. Labels can wrap on small screens.
+  const tables = [...guide.matchAll(/<table aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/table>/g)];
+  assert.equal(tables.length, 4);
+  for (const [, label, table] of tables) {
+    assert.equal(table.match(/<th scope="col">/g).length, 2, label);
+    for (const [, row] of table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)) {
+      assert.equal(row.match(/<td>/g).length, 1, label);
+      if (label === 'Costs of selling an HDB flat') assert.match(row, /href="https:\/\/www\.(hdb|cea|iras)\.gov\.sg\//);
+    }
+  }
+  assert.equal(guide.match(/class="seller-fees"/g).length, 2);
+  assert.match(guide, /table:not\(\.seller-fees\) td\{white-space:nowrap\}/);
+  assert.doesNotMatch(guide, /\.table-wrap [^{}]*\{[^}]*min-width:/);
   assert.match(guide, /html\.jt-theme-dark \.sell-faq summary\{color:#f8fafc\}/);
   const css = read('insights/blog.css');
   assert.match(css, /html\.jt-theme-dark \.article-body :is\(th,td\)\{color:#e8ecf3/);
