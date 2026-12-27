@@ -75,6 +75,6 @@ test('every index card carries its cover thumbnail', () => {
   const index = read('insights/index.html');
   assert.equal((index.match(new RegExp(CARD_MARKER, 'g')) || []).length, covers.length);
   for (const c of covers) {
-    assert.match(index, new RegExp(`<a href="${c.slug}\\.html" class="blog-card">\\s*<picture class="blog-card-img" ${CARD_MARKER}>`), `${c.slug}: card thumbnail`);
+    assert.match(index, new RegExp(`<a href="/insights/${c.slug}\\.html" class="blog-card">\\s*<picture class="blog-card-img" ${CARD_MARKER}>`), `${c.slug}: card thumbnail`);
   }
 });

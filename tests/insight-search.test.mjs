@@ -11,7 +11,7 @@ test('the directory offers direct links, a static fallback and a local search', 
   const topics = html.match(/<nav class="guide-links"[\s\S]*?<\/nav>/)?.[0];
   assert.ok(topics);
   const links = [...topics.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
-  assert.ok(links.includes('hdb-valuation-explained.html') && links.includes('property-agent-commission-singapore.html'));
+  assert.ok(links.includes('/insights/hdb-valuation-explained.html') && links.includes('/insights/property-agent-commission-singapore.html'));
   for (const href of links) {
     if (href.startsWith('#')) assert.ok(html.includes(`id="${href.slice(1)}"`), href);
     else assert.ok(html.includes(`href="${href}" class="blog-card"`), href);

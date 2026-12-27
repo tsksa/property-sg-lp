@@ -282,7 +282,7 @@ test('every calculator and the hub link into the financing cluster from outside 
   assert.ok(guide, 'hub missing the #hdb-financing reading path');
   assert.equal((guide.match(/<li>/g) || []).length, 8);
   for (const slug of [...slugs.filter((s) => s !== 'hdb-income-ceiling-2026-ndr-changes'), 'hdb-downpayment-cash-cpf-grants', 'use-cpf-buy-hdb-flat-singapore', 'enhanced-cpf-housing-grant-singapore', 'hdb-resale-grants-singapore']) {
-    assert.ok(guide.includes(`href="${slug}.html"`), `reading path missing ${slug}`);
+    assert.ok(guide.includes(`href="/insights/${slug}.html"`), `reading path missing ${slug}`);
   }
 });
 

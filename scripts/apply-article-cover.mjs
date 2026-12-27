@@ -49,7 +49,7 @@ function applyToIndex() {
   const before = fs.readFileSync(file, 'utf8');
   let s = before.replace(new RegExp(`\\n\\s*<picture class="blog-card-img" ${CARD_MARKER}>[\\s\\S]*?</picture>`, 'g'), '');
   for (const cover of covers) {
-    const open = `<a href="${cover.slug}.html" class="blog-card">`;
+    const open = `<a href="/insights/${cover.slug}.html" class="blog-card">`;
     if (!s.includes(open)) { problems.push(`${file}: no card for ${cover.slug}`); continue; }
     s = s.replace(open, `${open}\n        ${cardImageHtml(cover)}`);
   }
