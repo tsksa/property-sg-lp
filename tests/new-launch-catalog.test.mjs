@@ -168,6 +168,15 @@ test('buyers can combine district, location, developer, date and home type in ei
   }
   assert.deepEqual(found('10 condo'), ['amberwood-at-holland']);
   assert.deepEqual(found('EC 17'), ['coastal-cabana']);
+  for (const query of ['exec 17', '17 exec', '17 exec condo', '17 executive', 'EXEC CONDOMINIUM 17', '17 ECs']) {
+    assert.deepEqual(found(query), found('EC 17'), query);
+  }
+  for (const term of ['executive', 'exec condo', 'executive condominium']) {
+    for (let end = 1; end <= term.length; end++) {
+      const query = '17 ' + term.slice(0, end);
+      assert.deepEqual(found(query), found('EC 17'), query);
+    }
+  }
   assert.deepEqual(found('5 private condo'), found('D05'));
   assert.deepEqual(found('Drive 17 EC'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('Plot 6'), ['keppel-bay-plot-6']);

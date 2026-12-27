@@ -15,8 +15,13 @@
     // A district number may stand alone or accompany a type, date or
     // filter. Keep numbers literal in names and addresses like Plot 6,
     // 7 Bassein Road and Woodlands Drive 17 EC.
+    // Keep the district stable as buyers type prefixes such as "17 ex",
+    // "17 exec" and "17 executive". Complete EC phrases normalise above.
+    var filters = ['ecs', 'condos', 'condominium', 'private', 'executive', 'landed',
+      'ccr', 'ocr', 'rcr', 'freehold', 'leasehold', 'year', 'upcoming', 'sales', 'opened'];
     var filtersOnly = terms.every(function(term){
-      return /^(?:\d+|ecs?|condos?|private|executive|landed|[cro]cr|freehold|leasehold|year|upcoming|sales|opened|(?:20\d\d)?q[1-4])$/.test(term);
+      return /^(?:\d+|(?:20\d\d)?q[1-4])$/.test(term) ||
+        filters.some(function(filter){ return filter.startsWith(term); });
     });
     if(!filtersOnly) return terms;
     return terms.map(function(term){
@@ -188,7 +193,11 @@
       var target = catalog.hidden ? emptyState : catalog.querySelector('li:not([hidden]) a');
       if(target){
         target.focus({ preventScroll:true });
-        target.scrollIntoView({ block:'start' });
+        // Firefox may scroll the search input back into view as the Enter
+        // key finishes. Position the result once the browser has settled.
+        window.requestAnimationFrame(function(){
+          if(document.activeElement === target) target.scrollIntoView({ block:'start' });
+        });
       }
     });
     catalogForm.addEventListener('reset', function(){
