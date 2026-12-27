@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { formatDate, launchWindowLabel, launchMilestones } from './lib/launch-timing.mjs';
 import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
 import catalogSearch from '../new-launches/new-launches.js';
 import { siteFooterHtml } from './lib/site-footer.mjs';
@@ -50,15 +51,11 @@ export function dateKey(project) {
   if (project.previewDate) return project.previewDate;
   if (project.bookingDate) return project.bookingDate;
   if (!project.launchWindow) return null;
-  if (/^\d{4}-\d{2}$/.test(project.launchWindow)) {
-    return `${project.launchWindow}-01`;
-  }
-  const quarter = project.launchWindow.match(/^(\d{4})-Q([1-4])$/);
-  if (quarter) {
-    const month = String((Number(quarter[2]) - 1) * 3 + 1).padStart(2, '0');
-    return `${quarter[1]}-${month}-01`;
-  }
-  return null;
+  // Sort by the start of the period without inventing a public opening day.
+  const [year, period] = project.launchWindow.split('-');
+  if (period.startsWith('H')) return year + (period === 'H1' ? '-01' : '-07');
+  if (period.startsWith('Q')) return year + '-' + String((Number(period[1]) - 1) * 3 + 1).padStart(2, '0');
+  return project.launchWindow;
 }
 
 export function defaultCatalogSort(left, right) {
@@ -104,8 +101,16 @@ export function priceCatalogSort(left, right) {
 
 function launchTerms(date) {
   const [year, period] = date.split('-');
-  const quarter = period.startsWith('Q') ? period : `Q${Math.ceil(Number(period) / 3)}`;
-  return `${year} ${quarter} ${year}${quarter}`;
+  // A quarter belongs to a half-year. A half-year alone cannot supply a quarter.
+  const quarter = period.startsWith('H') ? '' : period.startsWith('Q') ? period : `Q${Math.ceil(Number(period) / 3)}`;
+  const half = quarter ? `H${Math.ceil(Number(quarter[1]) / 2)}` : period;
+  const terms = [year, half, year + half];
+  if (quarter) terms.push(quarter, year + quarter);
+  if (/^\d{2}$/.test(period)) {
+    const month = launchWindowLabel(`${year}-${period}`).split(' ')[0];
+    terms.push(month, year + month.slice(0, 3));
+  }
+  return terms.join(' ');
 }
 
 // Include the terms a buyer can read on the card and common Singapore
@@ -152,33 +157,10 @@ export function sortProjects(projects, mode = 'default') {
   return [...projects].sort(comparator);
 }
 
-function formatDate(value) {
-  if (!value) return null;
-  return new Intl.DateTimeFormat('en-SG', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${value}T00:00:00Z`));
-}
-
-function formatLaunchWindowLabel(value) {
-  const month = value.match(/^(\d{4})-(\d{2})$/);
-  if (month) {
-    return new Intl.DateTimeFormat('en-SG', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month[1]}-${month[2]}-01T00:00:00Z`));
-  }
-  return value.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1');
-}
-
 function launchTimingHtml(project) {
-  const parts = [];
-  if (project.previewDate) {
-    const applications = project.launchTimeline?.steps.some(step => step.date === project.previewDate && step.label === 'E-applications opened');
-    parts.push(`${applications ? 'E-applications' : 'Preview'} ${formatDate(project.previewDate)}`);
-  }
-  if (project.bookingDate) parts.push(`Booking ${formatDate(project.bookingDate)}`);
+  const parts = launchMilestones(project);
   if (!parts.length && project.launchWindow) {
-    const label = formatLaunchWindowLabel(project.launchWindow);
+    const label = launchWindowLabel(project.launchWindow);
     parts.push(project.status === 'selling' || project.status === 'sold-out'
       ? `Launched ${label}`
       : `Expected ${label}`);
@@ -201,7 +183,7 @@ function priceCopy(project) {
   }
   if (project.availabilityStatus?.state === 'pre-launch') return 'Price not released';
   if (project.status === 'selling') return 'Check current availability';
-  return 'Ask for latest price';
+  return 'View launch details';
 }
 
 function dynamicCopy(project) {
@@ -229,6 +211,7 @@ function marketVerificationCopy(project, hasDynamicFigures) {
   if (project.availabilityStatus?.state === 'pre-launch') {
     return 'No balance units published before launch.';
   }
+  if (project.status === 'upcoming') return 'Ask Joe for launch and pricing updates.';
   return 'Ask Joe for the latest unit list and prices.';
 }
 
@@ -250,10 +233,12 @@ function cardHtml(project, index, alternative = false) {
   const search = searchFields(project);
   const image = cardImage(project);
   const loading = !alternative && index === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
-  const launchDate = dateKey(project) || '';
+  const launchDate = project.previewDate || project.bookingDate || project.launchWindow || '';
+  const sortKey = project.previewDate || project.bookingDate || !project.launchWindow
+    ? '' : ` data-launch-order="${esc(dateKey(project))}"`;
   const price = project.priceFrom.value ?? '';
   const dynamic = dynamicCopy(project);
-  return `    <li class="nl-card-item"${alternative ? '' : ' data-catalog-item'} data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search.names)}" data-search-filters="${esc(search.filters)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}" data-price="${esc(price)}" data-default-order="${index}">
+  return `    <li class="nl-card-item"${alternative ? '' : ' data-catalog-item'} data-name="${esc(project.name.toLowerCase())}" data-search="${esc(search.names)}" data-search-filters="${esc(search.filters)}" data-status="${esc(project.status)}" data-region="${esc(project.region)}" data-property-type="${esc(project.propertyType)}" data-tenure="${esc(project.tenure)}" data-launch-date="${esc(launchDate)}"${sortKey} data-price="${esc(price)}" data-default-order="${index}">
       <a href="${esc(localCanonicalPath(project))}" class="nl-card">
         <div class="nl-card-img${image ? '' : ' nl-card-img-data'}">
           ${image
@@ -487,7 +472,7 @@ function salesComparisonHtml(projects, sources) {
     .map((value, i) => `<td role="cell" data-label="${labels[i]}">${nf.format(value)}</td>`).join('');
   const headings = ['Project', ...labels].map(label => `<th role="columnheader" scope="col">${label}</th>`).join('');
   const tables = [...groups.keys()].sort().reverse().map(key => {
-    const month = formatLaunchWindowLabel(key);
+    const month = launchWindowLabel(key);
     const group = groups.get(key).sort((a, b) => a.name.localeCompare(b.name));
     const total = { sold: 0, remaining: 0, pending: 0 };
     let example;

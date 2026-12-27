@@ -24,6 +24,15 @@ test('catalogue cards are visible without waiting for a viewport-sized scroll re
   }
 });
 
+test('ordinary launch links keep native navigation, motion preferences and shareable fragments', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'new-launches/new-launches.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'new-launches/new-launches.css'), 'utf8');
+  assert.doesNotMatch(js, /querySelectorAll\('a\[href\^="#"/);
+  assert.match(js, /querySelectorAll\('a\[href="#projectForm"\]'\)/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?html\{scroll-behavior:auto/);
+  assert.match(css, /\.project-launch-links a\{[^}]*min-height:44px/);
+});
+
 test('secondary filters use a keyboard-accessible disclosure without hiding search or reset', () => {
   for (const html of [pages.index]) {
     assert.match(html, /<details class="nl-secondary-filters">\s*<summary>Filters and sort/);
@@ -154,7 +163,19 @@ test('buyers can combine district, location, developer, date and home type in ei
   assert.deepEqual(found('Q1 2027 EC'), ['sembawang-road-ec', 'senja-close-ec', 'woodlands-drive-17-ec']);
   assert.deepEqual(found('Q1 2027'), found('2027 Q1'));
   assert.deepEqual(found('CDL 2027 Q1'), ['senja-close-ec', 'woodlands-drive-17-ec']);
-  assert.deepEqual(found('Q4 2027'), ['hougang-central-residences']);
+  assert.deepEqual(found('Q1 2027'), found('1Q2027'));
+  assert.deepEqual(found('Q4 2027'), []);
+  assert.deepEqual(found('Q2 2027'), []);
+  assert.deepEqual(found('2H 2027'), ['hougang-central-residences']);
+  assert.deepEqual(found('2027 H2'), found('2H2027'));
+  assert.deepEqual(found('1H 2027 UOL'), ['dorset-road']);
+  assert.deepEqual(found('1H 2027 Upper Thomson'), ['upper-thomson-road']);
+  assert.deepEqual(found('March 2027'), ['chencharu-close']);
+  assert.deepEqual(found('March 2027'), found('Mar 2027'));
+  assert.deepEqual(found('March 2027'), found('2027 March'));
+  assert.ok(!found('March').includes('w-residences-marina-view'));
+  assert.deepEqual(found('Dec 2027 EC'), []);
+  assert.deepEqual(found('Dec 2026 EC'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('Woodlands 2027 EC'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('D25 EC 2026'), ['woodlands-drive-17-ec']);
   assert.deepEqual(found('freehold D2'), ['newport-residences']);
@@ -223,7 +244,13 @@ test('ties have a consistent order and sorting by price requires two prices', ()
 test('the directory exposes dated stages, linked sources and usable static results', () => {
   const { index, soldOut } = pages;
   assert.match(index, /<strong>17<\/strong> projects have launched and <strong>9<\/strong> are upcoming/);
-  assert.match(index, /E-applications 11 Dec 2026<\/span> <span>Booking 16 Jan 2027/);
+  assert.match(index, /E-applications 11–27 Dec 2026<\/span> <span>Booking 16 Jan 2027/);
+  assert.match(index, /data-launch-date="2027-H2" data-launch-order="2027-07"/);
+  assert.match(index, /data-launch-date="2027-03" data-launch-order="2027-03"/);
+  const chencharu = index.split('href="/new-launches/chencharu-close.html" class="nl-card"')[1].split('</li>')[0];
+  assert.match(chencharu, /Expected March 2027/);
+  assert.match(chencharu, /Ask Joe for launch and pricing updates/);
+  assert.doesNotMatch(chencharu, /Ask for latest price|latest unit list/);
   assert.match(index, /id="nlCatalogControls"[^>]+hidden/);
   assert.match(index, /id="nlSearchFallback">Browse all projects/);
   for (const html of [index, soldOut]) {

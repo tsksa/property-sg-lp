@@ -16,6 +16,7 @@
     ],
     "timing": [
       "previewDate",
+      "applicationDeadline",
       "bookingDate",
       "launchWindow"
     ],
@@ -203,20 +204,20 @@
     "capitaland-hougang-central-award": {
       "name": "CapitaLand news release: CICT and consortium awarded Hougang Central site (14 January 2026)",
       "category": "developer",
-      "url": "https://www.capitaland.com/en/about-capitaland/newsroom/news-releases/international/2026/january/CICT-and-consortium-awarded-hougang-central-site.html",
-      "checkedAt": "2026-09-13"
+      "url": "https://www.capitaland.com/content/dam/capitaland-newsroom/International/2026/january/project-shore/CICT_Press%20Release%20on%20Successful%20Joint%20Tender.pdf#page=3",
+      "checkedAt": "2026-12-27"
     },
     "uol-1h2026-results-presentation": {
       "name": "UOL Group 1H2026 Results Presentation filed with SGX (12 August 2026)",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/1.0.0/corporate-announcements/3CFDCDH76FO4QD3O/900463_UOL%201H2026%20Results%20Presentation.pdf",
-      "checkedAt": "2026-09-13"
+      "checkedAt": "2026-12-27"
     },
     "uol-homes-site-at-hougang-central": {
       "name": "UOL Homes project listing: Site at Hougang Central",
       "category": "developer",
       "url": "https://uolhomes.com.sg/project/site-at-hougang-central/",
-      "checkedAt": "2026-09-13"
+      "checkedAt": "2026-12-27"
     },
     "edge-hougang-central-award-report": {
       "name": "The Edge Singapore via Yahoo Finance: consortium comprising UOL Group awarded tender for Hougang Central",
@@ -403,7 +404,7 @@
       "name": "City Developments newsroom: CDL to launch Wynwood Grand – Woodlands' first executive condominium in a decade (9 December 2026)",
       "category": "developer",
       "url": "https://www.cdl.com.sg/newsroom/cdl-to-launch-wynwood-grand-woodlands-first-executive-condominium-in-a-decade",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     "edgeprop-wynwood-grand-2026-12": {
       "name": "EdgeProp: Wynwood Grand opens for e-applications on Dec 11 from $1,783 psf (9 December 2026)",
@@ -427,7 +428,7 @@
       "name": "Wee Hur Holdings — Property Development: Upper Thomson Road (Parcel A)",
       "category": "developer",
       "url": "https://weehur.com.sg/our-businesses/property-development/",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     "keppel-1q2026-transcript": {
       "name": "Keppel 1Q 2026 business update — Q&A transcript (23 April 2026)",
@@ -647,6 +648,36 @@
       "name": "ERA, Pinery Residences",
       "category": "portal-corroboration",
       "url": "https://propertyportal.era.com.sg/new-launches/detail/69692558",
+      "checkedAt": "2026-12-27"
+    },
+    "hdb-mixed-sites-2026-01": {
+      "name": "HDB mixed development land sales, page 1 (14 January 2026)",
+      "category": "government",
+      "url": "https://www.hdb.gov.sg/-/media/business-partners/land-developers-and-land-users/buying-land-land-sales/sites-sold-by-hdb/Mix-Residential-Site-Sold-14-Jan-2026.pdf#page=1",
+      "checkedAt": "2026-12-27"
+    },
+    "ura-dorset-road-award-2025": {
+      "name": "URA award of the Dorset Road site (16 October 2025)",
+      "category": "government",
+      "url": "https://www.ura.gov.sg/news/media/pr25-52/",
+      "checkedAt": "2026-12-27"
+    },
+    "singland-dorset-2025": {
+      "name": "Singapore Land Group annual report, page 22 (FY2025)",
+      "category": "corporate-filing",
+      "url": "https://www.singaporeland.com/wp-content/uploads/2026/04/SingLand-AR2025.pdf#page=22",
+      "checkedAt": "2026-12-27"
+    },
+    "gamuda-1q-fy2027": {
+      "name": "Gamuda Q1 FY2027 results, pages 9 and 34 (December 2026)",
+      "category": "corporate-filing",
+      "url": "https://gamuda.listedcompany.com/newsroom/Gamuda_Financial_Results_Q1FY27.pdf#page=9",
+      "checkedAt": "2026-12-27"
+    },
+    "gamuda-chencharu-launch": {
+      "name": "Gamuda Land on the Chencharu Central launch (16 December 2026)",
+      "category": "developer",
+      "url": "https://www.gamudaland.com.my/news/gamuda-banks-on-rm10b-in-launches-to-lift-property-sales",
       "checkedAt": "2026-12-27"
     }
   },
@@ -1853,10 +1884,10 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2027-Q2",
+      "launchWindow": "2027-H1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/dorset-road.html",
-      "verifiedAt": "2026-10-09",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1871,16 +1902,22 @@
       },
       "provenance": {
         "facts": [
+          "ura-dorset-road-award-2025",
+          "singland-dorset-2025",
+          "uol-1h2026-results-presentation",
           "propnex-sgx-2026-pipeline",
           "edgeprop-dorset-road-tender",
           "edgeprop-uol-1h2026-pipeline"
         ],
         "timing": [
+          "uol-1h2026-results-presentation",
+          "singland-dorset-2025",
           "99co-2026-guide",
           "edgeprop-dorset-road-tender",
           "edgeprop-uol-1h2026-pipeline"
         ],
         "status": [
+          "uol-1h2026-results-presentation",
           "99co-2026-guide",
           "edgeprop-dorset-road-tender",
           "edgeprop-uol-1h2026-pipeline"
@@ -1892,8 +1929,11 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Dorset Gardens Launch Date & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-27",
         "sourceIds": [
+          "uol-1h2026-results-presentation",
+          "ura-dorset-road-award-2025",
+          "singland-dorset-2025",
           "edgeprop-dorset-road-tender",
           "edgeprop-uol-1h2026-pipeline"
         ],
@@ -1905,22 +1945,54 @@
             "detail": "UOL Group, Singapore Land Group and Kheng Leong, in a 60:20:20 joint venture, submitted the top bid of $524.3 million, or $1,338 per square foot per plot ratio, for the Dorset Road site in District 8. The tender drew nine bids."
           },
           {
+            "date": "2025-10-16",
+            "status": "confirmed",
+            "label": "URA awarded the Dorset Road site",
+            "detail": "United Venture Development (2022) secured the 99-year site for S$524,300,800. The 10,399 sq m site has a maximum gross floor area of 36,397 sq m."
+          },
+          {
             "date": "2026-08-12",
             "status": "confirmed",
             "label": "Named Dorset Gardens, launch targeted for 2027",
             "detail": "Reporting on UOL’s plans named the project Dorset Gardens: about 428 homes in two 28-storey towers, targeted for launch in the first half of 2027."
           },
           {
-            "date": "2027-Q2",
+            "date": "2027-H1",
             "status": "expected",
-            "label": "Planned launch in the first half of 2027",
-            "detail": "The target is the first half of 2027, so the launch is expected by the second quarter of 2027. The quarter has not been narrowed and no preview date has been announced."
+            "label": "Target for sales to start",
+            "detail": "UOL and Singapore Land Group both give the first half of 2027. That leaves January through June open. Neither source confirms a particular quarter or month."
           },
           {
             "date": null,
             "status": "pending",
             "label": "Preview, booking and completion dates",
-            "detail": "Not announced. This timeline is updated when the developers publish details, and Joe can confirm the first official release by WhatsApp."
+            "detail": "Joe can check the developer’s announcement for preview dates, booking arrangements and the first release of homes."
+          }
+        ]
+      },
+      "seoDescription": "UOL targets the first half of 2027 for Dorset Gardens in District 8. About 428 homes are planned. Preview and booking dates remain unconfirmed.",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-27",
+        "heading": "Dorset Gardens launch date and planned homes",
+        "intro": "Dorset Gardens is the proposed 99-year condominium on the Dorset Road site in District 8.",
+        "sourceIds": [
+          "uol-1h2026-results-presentation",
+          "singland-dorset-2025",
+          "ura-dorset-road-award-2025"
+        ],
+        "faqs": [
+          {
+            "question": "When will Dorset Gardens launch?",
+            "answer": "UOL targets the first half of 2027. Buyers still need the developer’s notice to confirm the showflat preview and the first day of sales."
+          },
+          {
+            "question": "How many homes are planned?",
+            "answer": "Singapore Land Group describes about 428 homes. The first release could be smaller, so check the unit list for your preferred layout and floor."
+          },
+          {
+            "question": "Does the land sale tell me the price of a unit?",
+            "answer": "The S$524.3 million tender covered the entire site. An individual home needs its own price, floor area and unit number before you can compare it with a resale flat."
           }
         ]
       }
@@ -1941,7 +2013,7 @@
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/woodlands-drive-17-ec.html",
-      "verifiedAt": "2026-12-23",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1978,7 +2050,7 @@
       "formerName": "Woodlands Drive 17 EC",
       "seoTitle": "Wynwood Grand EC: Price, E-Application Dates | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-23",
+        "asOf": "2026-12-27",
         "sourceIds": [
           "cdl-wynwood-grand-launch-release",
           "edgeprop-wynwood-grand-2026-12",
@@ -2024,10 +2096,10 @@
           }
         ]
       },
-      "seoDescription": "Wynwood Grand EC: e-applications run 11–27 Dec 2026 and booking starts 16 Jan 2027. See CDL’s starting prices, unit sizes and the launch timeline.",
+      "seoDescription": "CDL set Wynwood Grand EC applications for 11–27 Dec 2026 and booking from 16 Jan 2027. Compare starting prices and sizes for three to five bedrooms.",
       "searchIntent": {
         "state": "pre-launch",
-        "asOf": "2026-12-23",
+        "asOf": "2026-12-27",
         "heading": "Wynwood Grand price, e-application and booking dates",
         "intro": "City Developments (CDL) announced the dates and starting prices on 9 December 2026. The full price list had not been published when we checked.",
         "sourceIds": [
@@ -2056,7 +2128,8 @@
             "answer": "It is at Woodlands Drive 17 in District 25. CDL estimates a five-minute walk to Woodlands South MRT station on the Thomson-East Coast Line."
           }
         ]
-      }
+      },
+      "applicationDeadline": "2026-12-27"
     },
     {
       "slug": "chencharu-close",
@@ -2071,10 +2144,10 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2027-Q1",
+      "launchWindow": "2027-03",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chencharu-close.html",
-      "verifiedAt": "2026-12-23",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2089,16 +2162,22 @@
       },
       "provenance": {
         "facts": [
+          "hdb-mixed-sites-2026-01",
+          "gamuda-1q-fy2027",
           "edgeprop-chencharu-central-2026-12",
           "propnex-sgx-2026-pipeline",
           "edgeprop-chencharu-close-tender",
           "era-new-launch-search"
         ],
         "timing": [
+          "gamuda-1q-fy2027",
+          "gamuda-chencharu-launch",
           "edgeprop-gamuda-fy2027",
           "edgeprop-chencharu-central-2026-12"
         ],
         "status": [
+          "gamuda-1q-fy2027",
+          "gamuda-chencharu-launch",
           "edgeprop-chencharu-central-2026-12"
         ],
         "dynamics": [
@@ -2108,8 +2187,11 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Chencharu Central Residences: Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-23",
+        "asOf": "2026-12-27",
         "sourceIds": [
+          "gamuda-1q-fy2027",
+          "gamuda-chencharu-launch",
+          "hdb-mixed-sites-2026-01",
           "edgeprop-chencharu-central-2026-12",
           "edgeprop-gamuda-fy2027",
           "edgeprop-chencharu-close-tender",
@@ -2123,10 +2205,22 @@
             "detail": "The Chencharu Close site drew three bids at its 11 September 2025 tender close. A consortium led by Evia Real Estate with Gamuda Land and Ho Lee Group submitted the top bid of $1.012 billion, or $980 per square foot per plot ratio. The 99-year leasehold site is planned for about 875 private homes alongside commercial space."
           },
           {
+            "date": "2025-09-26",
+            "status": "confirmed",
+            "label": "HDB awarded the Chencharu Close site",
+            "detail": "The Evia, Gamuda and H108 consortium secured the 99-year site for about S$1.013 billion. HDB records a land area of 29,450.3 sq m."
+          },
+          {
             "date": "2026-10-22",
             "status": "confirmed",
             "label": "Launch target reported: first quarter of 2027",
             "detail": "EdgeProp Malaysia, reporting on Gamuda’s results, said the Chencharu Close project is targeted for launch in the first quarter of 2027. Earlier industry lists had pointed to late 2026."
+          },
+          {
+            "date": "2026-12-16",
+            "status": "confirmed",
+            "label": "Gamuda identified March as its target",
+            "detail": "Gamuda Land reported a March 2027 launch target. The group’s quarterly results give the month on page 9 and the development plans on page 34."
           },
           {
             "date": "2026-12-17",
@@ -2135,21 +2229,46 @@
             "detail": "EdgeProp’s coverage, with an artist’s impression from Evia Real Estate, names the private homes Chencharu Central Residences. They sit above a bus interchange, hawker centre and shops near Khatib MRT station."
           },
           {
-            "date": "2027-Q1",
+            "date": "2027-03",
             "status": "expected",
-            "label": "Planned launch",
-            "detail": "Agent sites quote a preview on 16 January 2027. We have not found that date in a developer announcement, so treat it as unconfirmed."
+            "label": "Target launch month",
+            "detail": "Gamuda has identified March 2027 for the launch. The actual preview, application and booking dates still need separate confirmation."
           },
           {
             "date": null,
             "status": "pending",
             "label": "Preview and booking dates, prices and floor plans",
-            "detail": "No official release found as of 23 December 2026. This timeline is updated when the developers publish details."
+            "detail": "The developer sources checked on 27 December 2026 give no exact preview or booking day. Ask for the release list and prices by bedroom type when available."
           }
         ]
       },
       "formerName": "Chencharu Close",
-      "seoDescription": "Chencharu Central Residences, an 875-unit condo near Khatib MRT, is expected to launch in the first quarter of 2027. See what is confirmed so far."
+      "seoDescription": "Gamuda targets March 2027 for Chencharu Central Residences near Khatib MRT. The plan includes 875 homes. Preview and booking dates are unconfirmed.",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-27",
+        "heading": "Chencharu Central Residences near Khatib MRT",
+        "intro": "Gamuda calls the integrated development Chencharu Central. The private homes are known as Chencharu Central Residences.",
+        "sourceIds": [
+          "gamuda-1q-fy2027",
+          "gamuda-chencharu-launch",
+          "hdb-mixed-sites-2026-01"
+        ],
+        "faqs": [
+          {
+            "question": "When is the Chencharu Central Residences launch?",
+            "answer": "Gamuda targets March 2027. The earlier estimate covered January to March. The developer has yet to confirm individual preview and booking dates."
+          },
+          {
+            "question": "What will the development include?",
+            "answer": "Gamuda plans 875 homes, about 12,600 sq m of retail space, a hawker centre with 40 stalls and an air-conditioned bus interchange."
+          },
+          {
+            "question": "Is the condo connected to Khatib MRT?",
+            "answer": "Gamuda describes a walk to Khatib MRT. The bus interchange is part of the development. Check the walking route from the residential entrance before choosing a block."
+          }
+        ]
+      }
     },
     {
       "slug": "sembawang-road-ec",
@@ -2245,10 +2364,10 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2027-Q2",
+      "launchWindow": "2027-H1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/upper-thomson-road.html",
-      "verifiedAt": "2026-12-23",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2281,7 +2400,7 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Upper Thomson Road Launch Date & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-23",
+        "asOf": "2026-12-27",
         "sourceIds": [
           "wee-hur-property-development",
           "ura-upper-thomson-a-no-bids-2024",
@@ -2301,28 +2420,53 @@
             "detail": "URA offered the site again, with the tender closing on 23 October 2025, and awarded it to Wee Hur Property and GSC Holdings for $613,939,000 on a 99-year lease. The site is zoned for housing with commercial use on the first storey."
           },
           {
-            "date": "2026-12-23",
+            "date": "2026-12-27",
             "status": "confirmed",
             "label": "Developer guidance checked",
             "detail": "Wee Hur’s website lists 596 homes with commercial space beside Springleaf MRT station. It targets the start of sales in the first half of 2027. No official project name, price list or floor plans were found."
           },
           {
-            "date": "2027-Q2",
+            "date": "2027-H1",
             "status": "expected",
-            "label": "Planned launch by mid-2027",
-            "detail": "Wee Hur says first half of 2027. It has not narrowed the date, so sales could start in either the first or second quarter."
+            "label": "Target for sales to start",
+            "detail": "Wee Hur expects sales to start in the first half of 2027. A preview date and the opening day for bookings remain unconfirmed."
           },
           {
-            "date": "2031-Q2",
+            "date": "2031-H1",
             "status": "expected",
-            "label": "Completion",
-            "detail": "Wee Hur expects completion in the first half of 2031."
+            "label": "Expected completion",
+            "detail": "Wee Hur expects completion in the first half of 2031. Check the sale documents for the date of vacant possession before planning a move."
           },
           {
             "date": null,
             "status": "pending",
             "label": "Project name, preview and booking dates",
             "detail": "Not announced. Agent sites use the name Upper Thomson Residences, which does not appear on the developer’s page."
+          }
+        ]
+      },
+      "seoDescription": "Wee Hur targets the first half of 2027 for Upper Thomson Road Parcel A beside Springleaf MRT. See plans for 596 homes and the expected completion window.",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-27",
+        "heading": "Upper Thomson Road Parcel A near Springleaf MRT",
+        "intro": "The current site name identifies Parcel A. Use it when asking for the project details and floor plans.",
+        "sourceIds": [
+          "wee-hur-property-development",
+          "ura-upper-thomson-a-award-2025"
+        ],
+        "faqs": [
+          {
+            "question": "When will Upper Thomson Road Parcel A launch?",
+            "answer": "Wee Hur targets sales in the first half of 2027. No specific month, preview date or booking day appears in its project update."
+          },
+          {
+            "question": "Which MRT station serves the development?",
+            "answer": "The site is beside Springleaf MRT station. Wee Hur plans 596 homes and commercial space on the same site."
+          },
+          {
+            "question": "When could the project be completed?",
+            "answer": "Wee Hur expects completion in the first half of 2031. Buyers should check the contractual handover date separately before arranging temporary accommodation."
           }
         ]
       }
@@ -2698,24 +2842,25 @@
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
-      "launchWindow": "2027-Q4",
+      "launchWindow": "2027-H2",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/hougang-central-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "seoTitle": "Hougang Central Residences Launch Date & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-09-13",
+        "asOf": "2026-12-27",
         "sourceIds": [
-          "capitaland-hougang-central-award",
           "uol-1h2026-results-presentation",
+          "hdb-mixed-sites-2026-01",
+          "capitaland-hougang-central-award",
           "uol-homes-site-at-hougang-central"
         ],
         "steps": [
           {
             "date": "2026-01-14",
             "status": "confirmed",
-            "label": "Site awarded to the CapitaLand and UOL consortium",
-            "detail": "CapitaLand Integrated Commercial Trust, CapitaLand Development and UOL Group were awarded the Hougang Central site, tendered in December 2025, at about S$1.5 billion or S$1,179 per square foot per plot ratio. CICT develops and keeps the retail; CapitaLand Development and UOL build the homes for sale."
+            "label": "Site awarded and retail completion target announced",
+            "detail": "The CapitaLand and UOL consortium won the site for about S$1.5 billion. CapitaLand lists 2030 or 2031 as the completion target for the commercial space. The developer has yet to confirm when the homes will be ready for key collection."
           },
           {
             "date": "2026-08-12",
@@ -2724,29 +2869,29 @@
             "detail": "UOL's 1H 2026 results presentation lists the Hougang Central residential component, over 800 homes, with a target launch in the second half of 2027."
           },
           {
-            "date": "2026-09-13",
+            "date": "2026-12-27",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "UOL still lists the project as “Site at Hougang Central”: no project name, unit mix, floor plans, preview date, price list or balance-unit count has been published. “Hougang Central Residences” is the working name used in the market."
+            "label": "Working name checked",
+            "detail": "UOL Homes lists the development as “Site at Hougang Central”. We use Hougang Central Residences as a working name until the developer confirms the name and unit mix."
           },
           {
-            "date": "2027-Q4",
+            "date": "2027-H2",
             "status": "expected",
-            "label": "Planned launch in the second half of 2027",
-            "detail": "UOL's guidance is a second-half-2027 launch, so the sale is expected by the fourth quarter of 2027. The quarter has not been narrowed and no preview date has been announced."
+            "label": "Target for sales to start",
+            "detail": "UOL targets July to December 2027. Its half-year results give no specific quarter, preview day or booking date."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Project name, preview, booking and completion dates",
-            "detail": "Not announced. CapitaLand guides completion around 2030 to 2031, when the Cross Island Line interchange at Hougang is also due. This timeline is updated when the developers publish details, and Joe can confirm the first official release by WhatsApp."
+            "label": "Project name, preview and booking dates",
+            "detail": "Ask Joe for the project name, floor plans, price list and booking schedule when the developer releases them."
           }
         ]
       },
-      "seoDescription": "Hougang Central Residences: about 830 homes above Hougang MRT by CapitaLand and UOL, launch targeted for 2H 2027. No price list or balance units yet.",
+      "seoDescription": "UOL targets the second half of 2027 for Hougang Central above Hougang MRT. About 830 homes are planned. Preview and booking dates are unconfirmed.",
       "availabilityStatus": {
         "state": "pre-launch",
-        "asOf": "2026-09-13",
+        "asOf": "2026-12-27",
         "sourceId": "uol-homes-site-at-hougang-central"
       },
       "priceFrom": {
@@ -2763,6 +2908,7 @@
       },
       "provenance": {
         "facts": [
+          "hdb-mixed-sites-2026-01",
           "capitaland-hougang-central-award",
           "uol-homes-site-at-hougang-central",
           "edge-hougang-central-award-report"

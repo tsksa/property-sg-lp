@@ -1038,7 +1038,39 @@ test('confirmed launch dates are not described as still unconfirmed', () => {
   const hougang = pageFor(DATA.projects.find(({ slug }) => slug === 'hougang-central-residences'));
   assert.match(hougang, /launch timing and sale materials remain subject to release/);
   const chencharu = pageFor(DATA.projects.find(({ slug }) => slug === 'chencharu-close'));
-  assert.match(chencharu, /Preview and booking dates appear here only once the developer confirms them/);
+  assert.match(chencharu, /The developer has yet to confirm individual preview and booking dates/);
+});
+
+test('upcoming projects keep the precision of the cited launch guidance in timelines and buyer answers', () => {
+  for (const [slug, label, section] of [
+    ['dorset-road', '1H 2027', 'search-intent'],
+    ['upper-thomson-road', '1H 2027', 'search-intent'],
+    ['hougang-central-residences', '2H 2027', 'availability'],
+    ['chencharu-close', 'March 2027', 'search-intent'],
+    ['woodlands-drive-17-ec', 'E-applications 11–27 Dec 2026', 'search-intent'],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    const html = pageFor(project);
+    assert.ok(html.includes(label), slug);
+    assert.doesNotMatch(html, /Q[24] 2027|datetime="\d{4}-[HQ]/);
+    assert.ok(html.includes(`href="#${section}-${slug}"`), slug);
+    assert.ok(html.includes(`tabindex="-1" id="${section}-${slug}"`), slug);
+    assert.ok(html.includes(`href="#timeline-${slug}"`), slug);
+    assert.match(html, /WhatsApp for launch updates/);
+    if (slug === 'chencharu-close') assert.match(html, /<time datetime="2027-03">March 2027<\/time>/);
+    for (const { question, answer } of project.searchIntent?.faqs ?? []) {
+      assert.ok(html.includes(JSON.stringify(question)) && html.includes(JSON.stringify(answer)), question);
+    }
+  }
+  const chinese = read('zh/new-launches/index.html');
+  const updated = chinese.match(/<time datetime="([^"]+)">/)[1];
+  assert.ok(chinese.includes(`"dateModified": "${updated}"`));
+  assert.match(chinese, /chencharu-close\.html.*Gamuda_Financial_Results_Q1FY27\.pdf#page=9">发展商目标为 2027 年 3 月/);
+  const hougang = read('new-launches/hougang-central-residences.html');
+  assert.match(hougang, /2030 or 2031 as the completion target for the commercial space/);
+  assert.match(hougang, /Joint%20Tender\.pdf#page=3/);
+  assert.doesNotMatch(hougang, /Not announced<\/span><div><h3>[^<]*completion/);
+  assert.match(read('new-launches/new-launches.css'), /,\.project-availability-note a\{text-decoration:underline/);
 });
 
 // JOE-448: launch pages are the cluster Google revisits most, but linked no

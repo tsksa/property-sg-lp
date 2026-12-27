@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { formatDate, launchWindowLabel, launchMilestones } from './lib/launch-timing.mjs';
 import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
@@ -64,16 +65,6 @@ const esc = (value) =>
 
 const jsonForHtml = (value) => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
 
-function formatDate(value) {
-  if (!value) return null;
-  return new Intl.DateTimeFormat('en-SG', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${value}T00:00:00Z`));
-}
-
 function formatMoney(value) {
   if (value >= 1_000_000) {
     const millions = value / 1_000_000;
@@ -82,22 +73,12 @@ function formatMoney(value) {
   return `$${new Intl.NumberFormat('en-SG').format(value)}`;
 }
 
-function launchWindowLabel(value) {
-  const month = value.match(/^(\d{4})-(\d{2})$/);
-  if (month) {
-    return new Intl.DateTimeFormat('en-SG', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month[1]}-${month[2]}-01T00:00:00Z`));
-  }
-  return value.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1');
-}
-
 function datesConfirmed(project) {
   return Boolean(project.previewDate || project.bookingDate);
 }
 
 function launchCopy(project) {
-  const parts = [];
-  if (project.previewDate) parts.push(`Preview ${formatDate(project.previewDate)}`);
-  if (project.bookingDate) parts.push(`Booking ${formatDate(project.bookingDate)}`);
+  const parts = launchMilestones(project);
   if (!parts.length && project.launchWindow) {
     const label = launchWindowLabel(project.launchWindow);
     // A project that is already selling has launched. "Provisional" and
@@ -106,7 +87,7 @@ function launchCopy(project) {
       parts.push(`Launched ${label}`);
     } else {
       parts.push(project.availabilityStatus?.state === 'pre-launch'
-        ? `Expected launch by ${label}`
+        ? `Expected launch ${project.launchWindow.includes('-H') ? 'in' : 'by'} ${label}`
         : `Provisional launch window: ${label}`);
     }
   }
@@ -158,6 +139,9 @@ function description(project) {
   if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
     const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
     return `Sing Holdings aims to launch ${project.name} by ${launchWindowLabel(project.launchWindow)}. The ${homes} planned homes in Lorong Chuan are the project total. The developer has yet to confirm preview dates, booking dates or the first release size.`;
+  }
+  if (project.status === 'upcoming' && isPreLaunch(project) && project.launchWindow && project.seoDescription) {
+    return project.seoDescription;
   }
   return `${project.name} is a ${TENURES[project.tenure].toLowerCase()} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} at ${project.location}, ${project.district}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${project.developer}. Verified project facts and current market status from PropertySG.`;
 }
@@ -282,15 +266,15 @@ function availabilityFaqEntries(project) {
   return [
     [
       `Are ${project.name} balance units available?`,
-      `No official balance-unit count has been published because ${project.name} has not launched for sale. The developer plans to launch by ${launch}.`,
+      `No official balance-unit count has been published because ${project.name} has not launched for sale. The developer is targeting ${launch}.`,
     ],
     [
       `When will ${project.name} launch?`,
-      `The developer plans to launch ${project.name} for sale by ${launch}. Exact preview and booking dates have not been announced.`,
+      `The target for ${project.name} is ${launch}. Exact preview and booking dates have not been announced.`,
     ],
     [
       `How many homes are planned at ${project.name}?`,
-      `${project.name} has ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''} on the developer’s plan. This total is separate from the number available for booking.`,
+      `The plan for ${project.name} includes about ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes${project.massing ? ` across ${project.massing}` : ''}. This total is separate from the number available for booking.`,
     ],
   ];
 }
@@ -309,7 +293,7 @@ function availabilityFaqJson(project) {
 }
 
 function layoutFaqEntries(project) {
-  const launch = project.launchWindow?.replace(/^(\d{4})-Q([1-4])$/, 'Q$2 $1') || 'a date to be confirmed';
+  const launch = project.launchWindow ? launchWindowLabel(project.launchWindow) : 'a date to be confirmed';
   return [
     [
       `Does ${project.name} have dual-key units?`,
@@ -930,8 +914,10 @@ function heroCtas(project) {
   }
   if (isPreLaunch(project)) {
     const message = encodeURIComponent(`Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`);
-    const jumpLinks = project.availabilityStatus?.state === 'pre-launch' && project.launchTimeline?.steps?.length
-      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#availability-${esc(project.slug)}">Balance units</a><a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
+    const section = project.availabilityStatus?.state === 'pre-launch' ? 'availability' : 'search-intent';
+    const label = section === 'availability' ? 'Balance units' : 'Buyer questions';
+    const jumpLinks = project.launchTimeline?.steps?.length && (section === 'availability' || project.searchIntent?.faqs?.length)
+      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#${section}-${esc(project.slug)}">${label}</a><a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
     return `${jumpLinks}<div class="project-hero-ctas">
   <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary" data-cta-location="launch_hero" data-lead-type="project_enquiry">WhatsApp for launch updates</a>
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
@@ -1050,7 +1036,7 @@ function searchIntentSection(project) {
   return `<section class="project-availability project-search-intent reveal" aria-labelledby="search-intent-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Official project check · ${esc(formatDate(project.searchIntent.asOf))}</div>
-    <h2 id="search-intent-${esc(project.slug)}">${esc(project.searchIntent.heading)}</h2>
+    <h2${isPreLaunch(project) && project.launchTimeline?.steps?.length ? ' tabindex="-1"' : ''} id="search-intent-${esc(project.slug)}">${esc(project.searchIntent.heading)}</h2>
     <p class="project-availability-note">${esc(project.searchIntent.intro)}</p>
     <div class="project-availability-grid">
 ${project.searchIntent.faqs.map(({ question, answer }) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
@@ -1082,9 +1068,7 @@ ${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h
 // the answer survives every refresh and never carries a date the data lacks.
 function formatTimelineDate(value) {
   if (!value) return 'Not announced';
-  const quarter = value.match(/^(\d{4})-Q([1-4])$/);
-  if (quarter) return `Q${quarter[2]} ${quarter[1]}`;
-  return formatDate(value);
+  return value.length === 7 ? launchWindowLabel(value) : formatDate(value);
 }
 
 function launchTimelineSection(project) {
@@ -1096,8 +1080,8 @@ function launchTimelineSection(project) {
     .map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.name)}</a>`)
     .join(' · ');
   const steps = timeline.steps.map((step) => {
-    // HTML time accepts calendar dates, but has no calendar-quarter format.
-    const when = step.date && !/^\d{4}-Q[1-4]$/.test(step.date)
+    // HTML time supports months and exact dates, but no quarters or half-years.
+    const when = step.date && !/^\d{4}-[QH]/.test(step.date)
       ? `<time datetime="${esc(step.date)}">${esc(formatTimelineDate(step.date))}</time>`
       : `<span class="project-timeline-tbc">${esc(formatTimelineDate(step.date))}</span>`;
     return `      <li class="project-timeline-step is-${esc(step.status)}">${when}<div><h3>${esc(step.label)}</h3><p>${esc(step.detail)}</p></div></li>`;
@@ -1105,7 +1089,7 @@ function launchTimelineSection(project) {
   return `\n<section class="project-availability project-timeline reveal" aria-labelledby="timeline-${esc(project.slug)}">
   <div class="project-availability-inner">
     <div class="project-eyebrow">Launch date and timeline · checked ${esc(formatDate(timeline.asOf))}</div>
-    <h2${project.availabilityStatus?.state === 'pre-launch' ? ' tabindex="-1"' : ''} id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
+    <h2${isPreLaunch(project) ? ' tabindex="-1"' : ''} id="timeline-${esc(project.slug)}">${esc(project.name)} launch date: what is confirmed, what is not.</h2>
     <ol class="project-timeline-list">
 ${steps}
     </ol>
