@@ -64,6 +64,11 @@ test('every event names the kind of page it came from (AUDIT.md C6)', () => {
     ['/calculator/', 'tool'], ['/stamp-duty-calculator/', 'tool'], ['/neighbour-prices/', 'tool'],
     ['/faq/', 'reference'], ['/about-joe/', 'about'], ['/zh/sell-hdb/', 'chinese'],
     ['/new-launches/hougang-central-residences.html', 'new_launches'], ['/privacy-policy.html', 'other'],
+    ['/hdb-prices', 'hdb_prices'], ['/condo-prices', 'condo_prices'], ['/new-launches', 'new_launches'],
+    ['/insights', 'guide'], ['/sell/guide', 'seller_guide_hub'], ['/sell', 'lander'], ['/buy', 'service_page'],
+    ['/zh', 'chinese'], ['/industrial', 'industrial'], ['/about-joe', 'about'],
+    ['/faq', 'reference'], ['/calculator', 'tool'], ['/neighbour-prices', 'tool'],
+    ['/hdb-prices-test', 'other'], ['/calculator.html', 'other'], ['/sell/guidebook', 'lander'],
   ]) {
     const h = harness({ pathname });
     h.contact('https://wa.me/6581881488', { 'data-cta-location': 'test' });
@@ -656,6 +661,17 @@ test('conversion helpers honor the shared in-memory choice when storage is unava
   h.contact('tel:+6581881488');
   assert.equal(h.events.length, 1);
   assert.equal(h.pixels.length, 1);
+});
+
+test('consented contacts keep the right entry category when both URLs omit the slash', () => {
+  const session = new Map();
+  harness({ session, pathname: '/sell/guide', search: '?utm_source=weekly' });
+  const h = harness({ session, pathname: '/calculator' });
+  h.contact('tel:+6581881488');
+  assert.equal(h.events.length, 1);
+  assert.equal(h.events[0][2].entry_page_type, 'seller_guide_hub');
+  assert.equal(h.events[0][2].page_type, 'tool');
+  assert.equal(h.events[0][2].page_path, '/calculator');
 });
 
 test('conversion URLs exclude postal, contact and fragment values even on explicit override', () => {
