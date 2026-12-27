@@ -28,7 +28,7 @@
 <meta name="twitter:image:alt" content="Renting out your home: 6 months minimum rental period for an HDB flat; 0.4% lease duty on total rent, leases up to 4 years.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-11-15">
-<meta property="article:modified_time" content="2026-12-24">
+<meta property="article:modified_time" content="2026-12-27">
 <meta property="article:section" content="Renting out">
 <script data-jt-answer-link>
 (function () {
@@ -65,7 +65,7 @@
   "description": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
   "image": "https://joetay.com/img/insights/renting-out-hdb-condo-singapore.jpg",
   "datePublished": "2026-11-15",
-  "dateModified": "2026-12-24",
+  "dateModified": "2026-12-27",
   "inLanguage": "en-SG",
   "citation": [
     "https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility",
@@ -112,7 +112,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps",
+      "name": "Rental rules",
       "item": "https://joetay.com/insights/renting-out-hdb-condo-singapore.html"
     }
   ]
@@ -194,7 +194,35 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
-<style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}</style>
+<style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
+.rent-jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin-bottom:18px}
+.rent-jumps a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#f0f6f3;color:#075f4b;font-size:.92rem;font-weight:700;line-height:1.25;padding:6px;text-align:center}
+.rent-jumps a:first-child{background:#0b1e3f;color:white}
+.rent-jumps a:hover{text-decoration:underline}
+.rent-choice{border:1px solid #d9e2dc;border-radius:14px;padding:2px 16px;margin-bottom:14px}
+.rent-choice details+details{border-top:1px solid #d9e2dc}
+.rent-choice summary{cursor:pointer;min-height:48px;padding:12px 0;font-size:1rem;font-weight:700;color:#0b1e3f}
+.rent-choice p{font-size:.94rem;line-height:1.55;margin-bottom:12px}
+.rent-jumps a,.rent-choice summary{scroll-margin-block:90px}
+:is(.rent-jumps a,.rent-choice summary):focus-visible{outline:3px solid #047857;outline-offset:3px}
+html.jt-theme-dark .rent-jumps a{color:#6ee7c1;background:#102447}
+html.jt-theme-dark .rent-jumps a:first-child{color:#04231a;background:#6ee7c1}
+html.jt-theme-dark .rent-choice summary{color:#f8fafc}
+html.jt-theme-dark .rent-choice,html.jt-theme-dark .rent-choice details{border-color:#586b83}
+html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline-color:#6ee7c1}
+@media(max-width:640px){
+  .rent-jumps{grid-template-columns:repeat(2,1fr);gap:6px}
+  .article:has(.rent-jumps) h1{font-size:1.72rem;line-height:1.14;margin-bottom:14px}
+  .article:has(.rent-jumps) .article-lede{font-size:1.04rem;line-height:1.45}
+  .article-body :is(th,td){line-height:1.4;font-size:.88rem;letter-spacing:normal;padding:10px 8px;text-transform:none}
+  .article-body td:nth-child(n+2){font-variant-numeric:tabular-nums}
+}
+@media(max-width:360px){
+  .article:has(.rent-jumps) h1{font-size:1.59rem;line-height:1.12;margin-bottom:12px}
+  .article:has(.rent-jumps) .article-lede{font-size:1rem;line-height:1.4;margin-bottom:12px}
+  .article:has(.rent-jumps) .article-breadcrumb{margin-bottom:10px}
+}
+</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
@@ -258,16 +286,25 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </style>
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
-<div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-24">Updated Dec 24, 2026</time></div>
-<h1 id="article-title">Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</h1><p class="article-lede">HDB flats and private homes are let under different rules. HDB decides who may rent out a flat and to whom; URA sets the minimum stay and occupancy cap for private homes.</p>
+<div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">Rental rules</span></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Renting out</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
+<h1 id="article-title">Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps</h1><p class="article-lede">Only Singapore Citizen owners who meet the minimum occupation period can apply to HDB to rent out a whole flat. Plus and Prime flats are excluded.</p>
+<nav class="rent-jumps" aria-label="Rental rules by property">
+  <a href="#hdb-rental-limits">Fees and limits</a>
+  <a href="#hdb-rental-quota">Block quota</a>
+  <a href="#renting-out-a-whole-hdb-flat">Whole HDB flat</a>
+  <a href="#renting-out-hdb-rooms">HDB bedrooms</a>
+  <a href="#renting-out-an-ec">EC rules</a>
+  <a href="#renting-out-a-private-condo-or-house">Private homes</a>
+</nav>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/renting-out-hdb-condo-singapore-640.webp 640w, /img/insights/renting-out-hdb-condo-singapore.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/renting-out-hdb-condo-singapore.jpg" srcset="/img/insights/renting-out-hdb-condo-singapore-640.jpg 640w, /img/insights/renting-out-hdb-condo-singapore.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="Renting out your home: 6 months minimum rental period for an HDB flat; 0.4% lease duty on total rent, leases up to 4 years." fetchpriority="high" decoding="async"></picture></figure>
 <section class="article-body" aria-labelledby="article-title">
 <nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">
   <details>
-    <summary class="article-toc-title" id="article-toc-title">On this page <span>11 sections</span></summary>
+    <summary class="article-toc-title" id="article-toc-title">On this page <span>12 sections</span></summary>
   <ol>
+    <li><a href="#hdb-rental-limits">HDB rental fees and limits by flat size</a></li>
     <li><a href="#renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</a></li>
     <li><a href="#hdb-rental-application">How to apply for HDB rental approval</a></li>
     <li><a href="#hdb-rental-quota">How do I check the HDB rental quota for my block?</a></li>
@@ -283,8 +320,28 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
 </nav>
 
-<div class="callout"><strong>The short answer</strong><p>To rent out a whole HDB flat, you must be a Singapore Citizen owner, meet the Minimum Occupation Period and get HDB’s approval. Prime and Plus flats cannot be rented out in full. Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the month the owner applies to HDB.</p>
-<p>The minimum stay is <strong>6 months</strong> per HDB tenant and <strong>3 consecutive months</strong> per occupant in a private home. In both cases, the lease is stamped and net rent is taxable.</p></div>
+<h2 id="hdb-rental-limits">HDB rental fees and limits by flat size</h2>
+<p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>.</p>
+<div class="rent-choice">
+  <details>
+    <summary>1-room or 2-room flat</summary>
+    <p>You may only rent out the whole flat if you meet the <a href="#renting-out-a-whole-hdb-flat">owner conditions</a>. The usual limit is four tenants. HDB does not allow separate bedroom rentals in these flats.</p>
+  </details>
+  <details>
+    <summary>3-room flat</summary>
+    <p><strong>Whole flat.</strong> The usual limit is six tenants.</p>
+    <p><strong>Bedrooms.</strong> You can rent out one bedroom for a $9 application fee. The six-person limit includes the owners, authorised occupiers and tenants.</p>
+  </details>
+  <details>
+    <summary>4-room flat or larger</summary>
+    <p><strong>Check the lease end date.</strong> For a lease ending by 31 December 2028 the usual limit is eight. If the lease runs into 2029, the limit is six for that rental period.</p>
+    <p>For a whole flat, count tenants. For a bedroom rental, count everyone in the flat. You can apply to rent out up to two bedrooms, for $9 each.</p>
+    <p>For example, two owners, one authorised occupier and four bedroom tenants add up to seven people. That is within the eight-person limit for a lease ending in December 2028, but exceeds the limit for a lease ending in January 2029.</p>
+  </details>
+</div>
+<p><strong>Whole-flat rentals.</strong> If all tenants renting the whole flat belong to one family, the usual tenant limit does not apply.</p>
+<p><strong>Bedroom rentals.</strong> When renting out bedrooms, the owners and authorised occupiers must continue living in the flat. The occupancy limit applies even if the tenants are all in one family.</p>
+<p>Check the <a href="#hdb-rental-quota">rental quota for your block</a> in the application month. For help finding tenants, see <a href="/rent-out/">Joe’s landlord service</a>.</p>
 
 <h2 id="renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</h2>
 <h3>Who can rent out a flat?</h3>
@@ -305,7 +362,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
 <h3>How many tenants</h3>
 <table aria-label="Maximum number of tenants in an HDB flat">
-  <tr><th>Flat type</th><th>Maximum number of tenants</th></tr>
+  <tr><th scope="col">Flat type</th><th scope="col">Maximum tenants</th></tr>
   <tr><td>1-room and 2-room</td><td>4</td></tr>
   <tr><td>3-room</td><td>6</td></tr>
   <tr><td>4-room and bigger</td><td>8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
@@ -328,9 +385,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Looking for an ethnic quota? HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota" rel="noopener">Ethnic Integration Policy and permanent resident quota check</a> is for resale purchases. For a tenancy, use the rental checker above.</p>
 
 <h2 id="renting-out-hdb-rooms">Renting out rooms in your HDB flat</h2>
-<p>You can rent out spare bedrooms in a 3-room or bigger flat, but you must keep living there. HDB does not allow an owner to lock one room and rent out the rest without staying in the flat.</p>
+<p>You can rent out bedrooms in a 3-room or bigger flat with HDB approval. The owners and authorised occupiers must keep living there. Locking a room while the owner lives elsewhere does not qualify.</p>
 <table aria-label="HDB limits for renting out bedrooms">
-  <tr><th>Flat type</th><th>Bedrooms you may rent out</th><th>Most people in the flat, including you</th></tr>
+  <tr><th scope="col">Flat type</th><th scope="col">Rooms to let</th><th scope="col">People including you</th></tr>
   <tr><td>1-room and 2-room</td><td>None</td><td>Not applicable</td></tr>
   <tr><td>3-room</td><td>1</td><td>6</td></tr>
   <tr><td>4-room and bigger</td><td>2</td><td>8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
@@ -349,10 +406,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Rooms are different. During the MOP you may rent out bedrooms without HDB’s prior approval, but you must register the rental with HDB within 7 days. See HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec" rel="noopener">conditions after buying an EC</a>.</p>
 
 <h2 id="renting-out-a-private-condo-or-house">Renting out a private condo or house</h2>
-<p>No government approval is needed to let a private home, but URA’s rules apply to the owner:</p>
+<p>Every occupant must stay at least three consecutive months. A private home normally houses up to six unrelated people. For seven or eight, the owner must first register an eligible home with URA.</p>
 <ul>
-  <li><strong>Minimum stay.</strong> Every occupant must stay at least three consecutive months. Renting it out as short-term accommodation is not allowed.</li>
-  <li><strong>Occupancy cap.</strong> A home smaller than 90 square metres may house up to six unrelated persons. A home of at least 90 square metres may house up to eight until 31 December 2028, if the owner registers it with URA and pays the $20 fee.</li>
+  <li><strong>Occupancy cap.</strong> The temporary increase to eight unrelated people runs until 31 December 2028. URA requires at least 90 square metres of lot area, registration and a $20 fee. Check <a href="https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property" rel="noopener">URA’s conditions for the higher cap</a>, including any prior cancellation and the MOP for an EC.</li>
   <li><strong>Subletting.</strong> The cap applies to tenants who sublet as well, and URA says the owner must ensure tenants follow the rules.</li>
 </ul>
 <p>Check your development’s by-laws too. The management corporation can set house rules on move-ins, renovation hours and use of facilities that your tenant must follow.</p>
@@ -380,6 +436,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="official-sources-and-review-date">Official sources and review date</h2>
 <p>Reviewed 15 Nov 2026 against HDB’s <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" rel="noopener">stamp duty rates</a> and IRAS’s <a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
 <p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>
+<p>On 27 December 2026, we checked the fees, room limits and lease end dates against HDB’s <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/application-process" rel="noopener">application process</a> and <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility" rel="noopener">bedroom rules</a>, plus the separate <a href="https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec" rel="noopener">EC conditions</a> and <a href="https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property" rel="noopener">URA occupancy limits</a>.</p>
 <aside class="callout" aria-labelledby="related-guides-title"><strong id="related-guides-title">More for sellers and landlords</strong><ul style="margin-bottom:0">
     <li><a href="/sell/guide/">The seller’s guide: every selling guide in order</a></li>
     <li><a href="/faq/">Selling and renting out: common questions</a></li>
