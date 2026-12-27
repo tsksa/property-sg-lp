@@ -5,7 +5,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { labelTownTable, matchedMedian, parseTownSales, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { compareBudget } from '../assets/hdb-budget.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -344,6 +345,64 @@ test('keep the native comparison when column labels cannot be assigned unambiguo
     labelTownTable(table);
     assert.equal(JSON.stringify(table), before);
     assert.equal(table.classList.size, 0);
+  }
+});
+
+test('budget details require the right period, flat type, town and both counts, down to the cent', () => {
+  const tx = [
+    ...Array.from({ length: 9 }, () => sale({ remaining_lease: '60 years' })),
+    sale({ remaining_lease: '59 years 11 months', resale_price: '400000.01' }),
+    sale({ remaining_lease: '65 years', resale_price: '400000.02' }),
+  ];
+  const type = '3-room', row = { slug: 'bukit-batok', total: 11, matched: 10, long: 9 };
+  const data = townSalesData(row.slug, window12, [{ id: type, tx }], 'source');
+  const args = { row, month: data.to, type, limit: 400000.01 };
+  const all = salesWithinBudget(data, args);
+  assert.equal(all.length, 10);
+  assert.equal(Math.max(...all.map(r => r.cents)), 40000001);
+  const longer = salesWithinBudget(data, { ...args, longOnly: true });
+  assert.equal(longer.length, 9);
+  assert.ok(longer.every(r => r.years === 60));
+  for (const change of [{ type: '4-room' }, { month: '2026-10' }, { limit: 400000 }, { limit: Infinity }]) {
+    assert.equal(salesWithinBudget(data, { ...args, ...change }), null);
+  }
+  for (const change of [{ slug: 'other' }, { total: 12 }, { matched: 11 }, { long: 10 }]) {
+    assert.equal(salesWithinBudget(data, { ...args, row: { ...row, ...change } }), null);
+  }
+});
+
+test('every published budget row opens the exact recorded sales for both lease choices', () => {
+  const hub = read('hdb-prices/index.html');
+  assert.match(hub, /<dialog id="budget-sales" aria-labelledby="budget-sales-heading" aria-describedby="budget-sales-period">/);
+  const dataset = JSON.parse(read('hdb-prices/budget-sales.json'));
+  const options = [...hub.split('<select id="budget-type">')[1].split('</select>')[0].matchAll(/value="([^"]+)" data-count="(\d+)"/g)];
+  assert.equal(options.length, Object.keys(dataset.sales).length);
+  const presets = [...hub.matchAll(/data-budget-example="([^"]+)" data-limit="(\d+)">([\s\S]*?)<\/table>/g)];
+  assert.equal(presets.length, 4);
+  for (const [, type, value, table] of presets) {
+    const count = Number(options.find(([, id]) => type === id)[2]);
+    const { towns } = compareBudget(dataset, { month: dataset.to, type, count, minimum: 10, limit: Number(value) });
+    const visible = towns.filter((r, i) => i < 6 || r.matched === towns[5].matched);
+    assert.equal((table.match(/data-slug=/g) || []).length, visible.length);
+    for (const { slug, total, matched, long } of visible) {
+      assert.ok(table.includes(`data-slug="${slug}" data-total="${total}" data-matched="${matched}" data-long="${long}"`));
+    }
+  }
+  for (const [, type, count] of options) {
+    for (const limit of [350000, 400000, 550000, 600000, 9999999]) {
+      const args = { month: dataset.to, type, count: Number(count), minimum: 10, limit };
+      const { towns } = compareBudget(dataset, args);
+      for (const row of towns) {
+        const data = JSON.parse(read(`hdb-prices/${row.slug}/sales.json`));
+        const all = salesWithinBudget(data, { ...args, row });
+        const longer = salesWithinBudget(data, { ...args, row, longOnly: true });
+        assert.equal(all.length, row.matched);
+        assert.equal(longer.length, row.long);
+        assert.ok(all.every(r => r.cents <= limit * 100));
+        assert.deepEqual(longer, all.filter(r => r.years >= 60));
+        assert.equal(all.length, data.sales[type].filter(([, , , , , , price]) => price <= limit).length);
+      }
+    }
   }
 });
 

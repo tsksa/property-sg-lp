@@ -295,6 +295,26 @@ section[data-est] p{margin-bottom:10px}
 #resale-budgets table.mini th{letter-spacing:.4px}
 #resale-budgets table.mini td.l{overflow-wrap:anywhere}
 #resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
+#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+#resale-budgets .budget-view:hover{background:#eaf6ef}
+#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
+#resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
+#budget-sales::backdrop{background:rgba(8,22,47,.62)}
+html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}
+#budget-sales .budget-dismiss{position:sticky;top:0;display:flex;justify-content:flex-end;background:inherit;padding:8px 0}
+#budget-sales button{font:inherit;font-weight:700;color:var(--emerald-text);background:transparent;border:1px solid currentColor;cursor:pointer;min-height:44px;border-radius:8px;max-width:100%;padding:6px 14px}
+#budget-sales button:disabled{opacity:.55;cursor:default}
+#budget-sales :focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+#budget-sales h3{margin:0;line-height:1.35}
+#budget-sales [role=status]{font-weight:700;scroll-margin-top:calc(2rem + 44px)}
+#budget-sales ul{list-style:none;padding:0;margin:0}
+#budget-sales li{border-top:1px solid #9eacbb;padding:12px 0}
+#budget-sales .ts-line,#budget-sales .budget-pages:not([hidden]){display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+#budget-sales .ts-line strong:last-child{color:var(--emerald-text);font-variant-numeric:tabular-nums}
+#budget-sales li p,#budget-sales-period{font-size:.93rem;color:var(--muted);margin:4px 0}
+#budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}
 @media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
@@ -698,21 +718,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <p class="budget-next" hidden><button type="button">Change price</button> <a href="/buy/#resale-listings">Check current listings</a></p>
       </div>
     </div>
+    <dialog id="budget-sales" aria-labelledby="budget-sales-heading" aria-describedby="budget-sales-period">
+      <div class="budget-dismiss"><button type="button" data-dismiss>Close</button></div>
+      <h3 id="budget-sales-heading"></h3>
+      <p id="budget-sales-period"></p>
+      <p role="status" aria-atomic="true" tabindex="-1"></p>
+      <ul></ul>
+      <div class="budget-pages" hidden>
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next</button>
+      </div>
+      <p><a data-town-sales>See all sales in this town</a></p>
+    </dialog>
     <script type="module" src="/assets/hdb-budget.mjs"></script>
     <h3>Examples by flat type</h3>
     <p>The last column counts flats within budget that had at least 60 years left on the lease at sale.</p>
     <details class="blk" open>
     <summary>3-room flats at $400,000 or less</summary>
     <p>In the 12 months to Nov 2026, <strong>1,818 of 5,892</strong> 3-room flats in Singapore sold for $400,000 or less. Of those, <strong>96</strong> had at least 60 years left on the lease at sale.</p>
-    <div class="tbl"><table class="mini" aria-label="3-room flats at $400,000 or less">
+    <div class="tbl"><table class="mini" aria-label="3-room flats at $400,000 or less" data-budget-example="3-room" data-limit="400000">
       <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
       <tbody>
-      <tr><td class="l"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></td><td>251 of 424</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bedok/#3-room">Bedok</a></td><td>195 of 508</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/jurong-west/#3-room">Jurong West</a></td><td>191 of 313</td><td>17</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/geylang/#3-room">Geylang</a></td><td>180 of 310</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></td><td>144 of 374</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#3-room">Bukit Batok</a></td><td>118 of 326</td><td>46</td></tr>
+      <tr data-slug="toa-payoh" data-total="424" data-matched="251" data-long="0"><td class="l"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></td><td>251 of 424</td><td>0</td></tr>
+      <tr data-slug="bedok" data-total="508" data-matched="195" data-long="0"><td class="l"><a href="/hdb-prices/bedok/#3-room">Bedok</a></td><td>195 of 508</td><td>0</td></tr>
+      <tr data-slug="jurong-west" data-total="313" data-matched="191" data-long="17"><td class="l"><a href="/hdb-prices/jurong-west/#3-room">Jurong West</a></td><td>191 of 313</td><td>17</td></tr>
+      <tr data-slug="geylang" data-total="310" data-matched="180" data-long="0"><td class="l"><a href="/hdb-prices/geylang/#3-room">Geylang</a></td><td>180 of 310</td><td>0</td></tr>
+      <tr data-slug="queenstown" data-total="374" data-matched="144" data-long="0"><td class="l"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></td><td>144 of 374</td><td>0</td></tr>
+      <tr data-slug="bukit-batok" data-total="326" data-matched="118" data-long="46"><td class="l"><a href="/hdb-prices/bukit-batok/#3-room">Bukit Batok</a></td><td>118 of 326</td><td>46</td></tr>
       </tbody>
     </table></div>
     <p>All 251 3-room flats sold for $400,000 or less in Toa Payoh had under 60 years left on the lease. In Bukit Batok, 46 of 118 in that price range had at least 60 years left.</p>
@@ -720,15 +752,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <details class="blk">
     <summary>2-room flats at $350,000 or less</summary>
     <p>In the 12 months to Nov 2026, <strong>200 of 753</strong> 2-room flats in Singapore sold for $350,000 or less. Of those, <strong>66</strong> had at least 60 years left on the lease at sale.</p>
-    <div class="tbl"><table class="mini" aria-label="2-room flats at $350,000 or less">
+    <div class="tbl"><table class="mini" aria-label="2-room flats at $350,000 or less" data-budget-example="2-room" data-limit="350000">
       <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
       <tbody>
-      <tr><td class="l"><a href="/hdb-prices/bukit-merah/#2-room">Bukit Merah</a></td><td>31 of 35</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a></td><td>20 of 21</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/ang-mo-kio/#2-room">Ang Mo Kio</a></td><td>19 of 25</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bedok/#2-room">Bedok</a></td><td>18 of 22</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/geylang/#2-room">Geylang</a></td><td>15 of 17</td><td>0</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#2-room">Bukit Batok</a></td><td>14 of 91</td><td>14</td></tr>
+      <tr data-slug="bukit-merah" data-total="35" data-matched="31" data-long="0"><td class="l"><a href="/hdb-prices/bukit-merah/#2-room">Bukit Merah</a></td><td>31 of 35</td><td>0</td></tr>
+      <tr data-slug="toa-payoh" data-total="21" data-matched="20" data-long="0"><td class="l"><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a></td><td>20 of 21</td><td>0</td></tr>
+      <tr data-slug="ang-mo-kio" data-total="25" data-matched="19" data-long="0"><td class="l"><a href="/hdb-prices/ang-mo-kio/#2-room">Ang Mo Kio</a></td><td>19 of 25</td><td>0</td></tr>
+      <tr data-slug="bedok" data-total="22" data-matched="18" data-long="0"><td class="l"><a href="/hdb-prices/bedok/#2-room">Bedok</a></td><td>18 of 22</td><td>0</td></tr>
+      <tr data-slug="geylang" data-total="17" data-matched="15" data-long="0"><td class="l"><a href="/hdb-prices/geylang/#2-room">Geylang</a></td><td>15 of 17</td><td>0</td></tr>
+      <tr data-slug="bukit-batok" data-total="91" data-matched="14" data-long="14"><td class="l"><a href="/hdb-prices/bukit-batok/#2-room">Bukit Batok</a></td><td>14 of 91</td><td>14</td></tr>
       </tbody>
     </table></div>
     <p>All 31 2-room flats sold for $350,000 or less in Bukit Merah had under 60 years left on the lease. In Bukit Batok, 14 of 14 in that price range had at least 60 years left.</p>
@@ -736,31 +768,31 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <details class="blk">
     <summary>4-room flats at $550,000 or less</summary>
     <p>In the 12 months to Nov 2026, <strong>2,785 of 11,239</strong> 4-room flats in Singapore sold for $550,000 or less. Of those, <strong>1,561</strong> had at least 60 years left on the lease at sale.</p>
-    <div class="tbl"><table class="mini" aria-label="4-room flats at $550,000 or less">
+    <div class="tbl"><table class="mini" aria-label="4-room flats at $550,000 or less" data-budget-example="4-room" data-limit="550000">
       <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
       <tbody>
-      <tr><td class="l"><a href="/hdb-prices/woodlands/#4-room">Woodlands</a></td><td>484 of 889</td><td>384</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/yishun/#4-room">Yishun</a></td><td>420 of 790</td><td>197</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a></td><td>379 of 611</td><td>280</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#4-room">Choa Chu Kang</a></td><td>250 of 510</td><td>229</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bedok/#4-room">Bedok</a></td><td>211 of 556</td><td>4</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-batok/#4-room">Bukit Batok</a></td><td>184 of 594</td><td>52</td></tr>
+      <tr data-slug="woodlands" data-total="889" data-matched="484" data-long="384"><td class="l"><a href="/hdb-prices/woodlands/#4-room">Woodlands</a></td><td>484 of 889</td><td>384</td></tr>
+      <tr data-slug="yishun" data-total="790" data-matched="420" data-long="197"><td class="l"><a href="/hdb-prices/yishun/#4-room">Yishun</a></td><td>420 of 790</td><td>197</td></tr>
+      <tr data-slug="jurong-west" data-total="611" data-matched="379" data-long="280"><td class="l"><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a></td><td>379 of 611</td><td>280</td></tr>
+      <tr data-slug="choa-chu-kang" data-total="510" data-matched="250" data-long="229"><td class="l"><a href="/hdb-prices/choa-chu-kang/#4-room">Choa Chu Kang</a></td><td>250 of 510</td><td>229</td></tr>
+      <tr data-slug="bedok" data-total="556" data-matched="211" data-long="4"><td class="l"><a href="/hdb-prices/bedok/#4-room">Bedok</a></td><td>211 of 556</td><td>4</td></tr>
+      <tr data-slug="bukit-batok" data-total="594" data-matched="184" data-long="52"><td class="l"><a href="/hdb-prices/bukit-batok/#4-room">Bukit Batok</a></td><td>184 of 594</td><td>52</td></tr>
       </tbody>
     </table></div>
     </details>
     <details class="blk">
     <summary>5-room flats at $600,000 or less</summary>
     <p>In the 12 months to Nov 2026, <strong>508 of 6,305</strong> 5-room flats in Singapore sold for $600,000 or less. Of those, <strong>419</strong> had at least 60 years left on the lease at sale.</p>
-    <div class="tbl"><table class="mini" aria-label="5-room flats at $600,000 or less">
+    <div class="tbl"><table class="mini" aria-label="5-room flats at $600,000 or less" data-budget-example="5-room" data-limit="600000">
       <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
       <tbody>
-      <tr><td class="l"><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a></td><td>139 of 471</td><td>122</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/woodlands/#5-room">Woodlands</a></td><td>87 of 566</td><td>60</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#5-room">Choa Chu Kang</a></td><td>73 of 361</td><td>70</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/sembawang/#5-room">Sembawang</a></td><td>71 of 246</td><td>71</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/sengkang/#5-room">Sengkang</a></td><td>35 of 617</td><td>35</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-panjang/#5-room">Bukit Panjang</a></td><td>25 of 238</td><td>25</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/yishun/#5-room">Yishun</a></td><td>25 of 278</td><td>11</td></tr>
+      <tr data-slug="jurong-west" data-total="471" data-matched="139" data-long="122"><td class="l"><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a></td><td>139 of 471</td><td>122</td></tr>
+      <tr data-slug="woodlands" data-total="566" data-matched="87" data-long="60"><td class="l"><a href="/hdb-prices/woodlands/#5-room">Woodlands</a></td><td>87 of 566</td><td>60</td></tr>
+      <tr data-slug="choa-chu-kang" data-total="361" data-matched="73" data-long="70"><td class="l"><a href="/hdb-prices/choa-chu-kang/#5-room">Choa Chu Kang</a></td><td>73 of 361</td><td>70</td></tr>
+      <tr data-slug="sembawang" data-total="246" data-matched="71" data-long="71"><td class="l"><a href="/hdb-prices/sembawang/#5-room">Sembawang</a></td><td>71 of 246</td><td>71</td></tr>
+      <tr data-slug="sengkang" data-total="617" data-matched="35" data-long="35"><td class="l"><a href="/hdb-prices/sengkang/#5-room">Sengkang</a></td><td>35 of 617</td><td>35</td></tr>
+      <tr data-slug="bukit-panjang" data-total="238" data-matched="25" data-long="25"><td class="l"><a href="/hdb-prices/bukit-panjang/#5-room">Bukit Panjang</a></td><td>25 of 238</td><td>25</td></tr>
+      <tr data-slug="yishun" data-total="278" data-matched="25" data-long="11"><td class="l"><a href="/hdb-prices/yishun/#5-room">Yishun</a></td><td>25 of 278</td><td>11</td></tr>
       </tbody>
     </table></div>
     </details>

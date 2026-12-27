@@ -102,7 +102,7 @@ function node(tag, label, cls) {
   return el;
 }
 
-function item(sale) {
+export function townSaleItem(sale) {
   const li = node('li');
   const line = node('div', '', 'ts-line');
   line.append(node('strong', `Blk ${sale.block} ${sale.street}`), node('strong', money(sale.cents)));
@@ -200,7 +200,7 @@ function mount(panel, rows, data, type, samples) {
       const median = matchedMedian(matches);
       if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
     }
-    list.replaceChildren(...(matches || []).slice(page, end).map(item));
+    list.replaceChildren(...(matches || []).slice(page, end).map(townSaleItem));
   }
 
   function showResults() {
@@ -234,7 +234,20 @@ function mount(panel, rows, data, type, samples) {
   return cap => setFilters(cap, '60plus');
 }
 
-async function loadTown(town) {
+// The directory and town data can be cached independently. Only display a
+// sample that explains both counts in the selected row for the same period.
+export function salesWithinBudget(data, { row, month, type, limit, longOnly }) {
+  const rows = parseTownSales(data, { town: row.slug, to: month, type, count: row.total });
+  if (!rows || !Number.isFinite(limit) || limit <= 0) return null;
+  const matches = searchTownSales(rows, { budget: String(limit) });
+  if (!matches || matches.length !== row.matched) return null;
+  const longer = searchTownSales(matches, { lease: '60plus' });
+  if (longer.length !== row.long) return null;
+  return longOnly ? longer : matches;
+}
+
+export async function loadTown(town) {
+  if (!/^[a-z0-9-]+$/.test(town)) throw new Error('Invalid town');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
