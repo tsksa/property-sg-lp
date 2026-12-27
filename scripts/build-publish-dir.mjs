@@ -47,22 +47,22 @@ export function siteEntries(root = ROOT) {
     .sort();
 }
 
-// Keep the shared assets as the source of truth. On the homepage only,
-// embed the small first-paint dependencies at their original cascade positions.
-function inlineHomeAssets(target) {
-  const file = path.join(target, 'index.html');
+// Keep the shared files as the source of truth. Embed first-paint dependencies
+// at their original cascade positions on the two valuation entry points.
+function inlineFirstPaintAssets(target, page, marker, assets) {
+  const file = path.join(target, page);
   let html = fs.readFileSync(file, 'utf8');
-  for (const name of ['block-estimate.css', 'site-theme.css', 'site-theme.js', 'mobile-header.css']) {
+  for (const name of assets) {
     const js = name.endsWith('.js');
     const tag = js ? 'script' : 'style';
-    const original = js ? '<script src="/assets/site-theme.js"></script>'
+    const original = js ? `<script src="/assets/${name}"></script>`
       : `<link rel="stylesheet" href="/assets/${name}"${name === 'mobile-header.css' ? ' data-jt-mobile-header-assets' : ''}>`;
     const content = fs.readFileSync(path.join(target, 'assets', name), 'utf8');
     if (html.split(original).length !== 2 || /<\/(?:style|script)\b/i.test(content) ||
         (!js && /@import|url\(\s*["']?(?!["']|data:|\/|https?:)/i.test(content))) {
-      throw new Error(`Check homepage embedding for ${name}`);
+      throw new Error(`Check ${page} embedding for ${name}`);
     }
-    html = html.replace(original, () => `<${tag} data-home-asset="${name}">${content}</${tag}>`);
+    html = html.replace(original, () => `<${tag} data-${marker}-asset="${name}">${content}</${tag}>`);
   }
   fs.writeFileSync(file, html);
 }
@@ -132,7 +132,9 @@ export function buildPublishDir(out, root = ROOT, commit = process.env.COMMIT_RE
     fs.cpSync(path.join(root, name), path.join(target, name), { recursive: true });
   }
   stripAssetComments(target);
-  inlineHomeAssets(target);
+  const shared = ['site-theme.css', 'site-theme.js', 'mobile-header.css'];
+  inlineFirstPaintAssets(target, 'index.html', 'home', ['block-estimate.css', ...shared]);
+  inlineFirstPaintAssets(target, 'valuation.html', 'valuation', ['block-estimate.css', 'block-alert.css', ...shared]);
   fs.writeFileSync(path.join(target, MARKER), '');
   if (/^[0-9a-f]{40}$/.test(commit ?? '')) fs.writeFileSync(path.join(target, DEPLOY_MARKER), `${commit}\n`);
   return entries;
