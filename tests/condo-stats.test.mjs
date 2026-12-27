@@ -10,6 +10,7 @@ import {
   trimSentence, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary, REGIONS, SIZE_BANDS,
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
+import { findDistricts } from '../assets/condo-districts.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
 import { POSTAL_SECTORS, DISTRICT_TOWNS, hdbTownsForDistrict } from '../scripts/lib/district-town-map.mjs';
 
@@ -293,12 +294,63 @@ test('the condo hub states a Singapore-wide price that agrees with its own table
   assert.ok(html.includes(`A resale condo or apartment in Singapore sold for a median ${med}, or `));
   const num = (v) => Number(v.replace(/,/g, ''));
   const total = num(html.match(/Median of ([\d,]+) sales/)[1]);
-  const tableTotal = (heading) => [...html.split(`<h2>${heading}</h2>`)[1].split('</table>')[0].matchAll(/<td>([\d,]+)<\/td><\/tr>/g)]
+  const tableTotal = (heading) => [...html.split(`>${heading}</h2>`)[1].split('</table>')[0].matchAll(/<td>([\d,]+)<\/td><\/tr>/g)]
     .reduce((sum, m) => sum + num(m[1]), 0);
   assert.equal(tableTotal('Condo prices by size'), total);
   assert.equal(tableTotal('Condo prices by region'), total);
   for (const label of [...REGIONS, ...SIZE_BANDS].map((g) => g.label)) assert.ok(html.includes(`<td>${label}</td>`), label);
-  const cards = [...html.matchAll(/class="m">\$[\d,]+ median · \$[\d,]+ psf · ([\d,]+) sales</g)].map((m) => num(m[1]));
+  const cards = [...html.matchAll(/class="m"><strong>\$[\d,]+ median<\/strong> \$[\d,]+ psf · ([\d,]+) sales</g)].map((m) => num(m[1]));
   assert.ok(cards.length >= 25);
   assert.ok(cards.reduce((a, b) => a + b, 0) <= total, 'district cards count more sales than the Singapore total');
+});
+
+test('condo finder keeps the published prices, sales and all district links in plain HTML', () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'condo-prices');
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  for (const section of ['districts', 'sizes', 'regions']) {
+    assert.ok(html.includes(`href="#${section}"`));
+    assert.ok(html.includes(`<h2 id="${section}" tabindex="-1">`));
+  }
+  assert.match(html, /class="district-find"[^>]* hidden>/);
+  assert.match(html, /type="module" src="\/assets\/condo-districts\.mjs"/);
+  assert.ok(html.includes('/valuation.html?propType=' + encodeURIComponent('Condo / Apartment')));
+  const cards = [...html.matchAll(/<a class="town-card" href="\/condo-prices\/d(\d\d)\/"([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(m => 'd' + m[1]), fs.readdirSync(dir).filter(d => /^d\d\d$/.test(d)).sort());
+  const rows = cards.map(([, d, attrs, body]) => {
+    const page = fs.readFileSync(path.join(dir, 'd' + d, 'index.html'), 'utf8');
+    const amount = (pattern) => Number(page.match(pattern)[1].replaceAll(',', ''));
+    const price = amount(/data-vc-median>\$([\d,]+)</);
+    const psf = amount(/<dt>Median \$psf<\/dt><dd>\$([\d,]+)</);
+    const sales = amount(/Median of ([\d,]+) sales/);
+    assert.equal(attrs, ` data-district="${Number(d)}" data-price="${price}" data-psf="${psf}" data-sales="${sales}"`);
+    assert.ok(body.includes(`<span class="code">D${d}</span> <span class="area">${DISTRICTS[d]}</span>`));
+    assert.ok(body.includes(`<strong>$${price.toLocaleString('en-SG')} median</strong> $${psf.toLocaleString('en-SG')} psf · ${sales.toLocaleString('en-SG')} sales`));
+    return {number: Number(d), area: DISTRICTS[d], price, psf, sales};
+  });
+  const intro = html.split('<p class="district-intro">')[1].split('</p>')[0];
+  for (const by of ['price', 'psf']) {
+    const least = Math.min(...rows.map(r => r[by]));
+    // The rendered figures are rounded. Two districts can display the same price.
+    assert.ok(rows.some(row => row[by] === least && intro.includes(`District ${row.number} (${row.area.split(',')[0]})`)));
+    assert.ok(intro.includes('$' + least.toLocaleString('en-SG')));
+  }
+});
+
+test('district search matches aliases and whole district numbers, and sorts numerically without mutating', () => {
+  const rows = [
+    {number: 1, area: 'Raffles Place, Marina, Cecil', price: 900000, psf: 2120, sales: 98},
+    {number: 19, area: 'Serangoon, Hougang, Punggol, Sengkang', price: 1500000, psf: 1580, sales: 1211},
+    {number: 12, area: 'Balestier, Toa Payoh, Serangoon Road', price: 1500000, psf: 2080, sales: 154},
+  ];
+  const results = (query, order) => findDistricts(rows, query, order).map(r => r.number);
+  for (const q of ['1', ' D01 ', 'd1', 'District 01', 'district1', 'cecil']) assert.deepEqual(results(q), [1]);
+  for (const q of ['D 19', '19', ' pUnGGoL ']) assert.deepEqual(results(q), [19]);
+  for (const q of ['D06', 'D24', '29', 'D10x', 'unknown', '0']) assert.deepEqual(results(q), []);
+  assert.deepEqual(results('Toa   Pay'), [12]);
+  assert.deepEqual(results('serangoon', 'psf'), [19, 12]);
+  assert.deepEqual(results('   ', 'price'), [1, 12, 19]);
+  assert.deepEqual(results('', 'sales'), [19, 12, 1]);
+  assert.deepEqual(results('', 'psf'), [19, 12, 1]);
+  assert.deepEqual(results('', 'district'), [1, 12, 19]);
+  assert.deepEqual(rows.map(r => r.number), [1, 19, 12]);
 });
