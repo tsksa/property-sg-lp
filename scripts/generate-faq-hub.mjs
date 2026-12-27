@@ -31,11 +31,11 @@ const URL = 'https://joetay.com/faq/';
 const checkOnly = process.argv.includes('--check');
 
 export const FAQ_TITLE = 'Singapore Property FAQ for Sellers & Landlords | PropertySG';
-export const FAQ_HEADLINE = 'Selling and renting out property in Singapore: common questions';
+export const FAQ_HEADLINE = 'Singapore property FAQ';
 export const FAQ_DESCRIPTION = 'Who pays the HDB valuation fee? When can you sell after MOP? Check Singapore rules on CPF refunds, agent commission, stamp duty and renting out your home.';
 
 // Record an actual link review, never the build date.
-const linksChecked = '2026-12-24';
+const linksChecked = '2026-12-27';
 
 // Topic order follows a sale: can I sell, how, how long, at what price, what it
 // costs. `skip` drops a question that another topic already answers.
@@ -198,16 +198,36 @@ export function questionId(question) {
   return question.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+const nextSteps = {
+  'how-much-does-it-cost-to-sell-an-hdb-flat': ['HDB selling costs and fees', '/insights/how-to-sell-hdb-flat-singapore.html#selling-costs'],
+  'how-much-cpf-do-i-need-to-refund-when-i-sell-my-hdb-flat': ['Calculate sale proceeds after your CPF refund', '/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator'],
+  'can-i-buy-a-condo-before-selling-my-hdb-flat': ['Home loan calculator for HDB and bank loans', '/calculator/#repaymentPanel'],
+  'how-much-is-the-hdb-option-fee': ['Check HDB valuation and OTP deadlines', '/buy/#hdb-option-calculator'],
+  'when-does-hdb-valuation-happen': ['How to submit an HDB valuation request', '/sell/guide/#hdb-valuation-request'],
+  'how-much-does-an-hdb-valuation-cost-and-who-pays': ['Check the HDB valuation fee', '/insights/hdb-valuation-explained.html#hdb-valuation-fee'],
+  'where-can-i-check-my-hdb-valuation-result-and-how-long-does-it-take': ['HDB valuation result and report rules', '/insights/hdb-valuation-explained.html#hdb-valuation-result'],
+  'can-a-seller-get-an-official-hdb-valuation-before-listing': ['Check your home valuation against recent property sales', '/insights/hdb-valuation-explained.html#home-valuation'],
+  'what-is-cash-over-valuation-cov': ['Cash over valuation (COV) calculator', '/insights/hdb-valuation-explained.html#cov-calculator'],
+  'why-is-my-flats-valuation-lower-than-recent-sales-nearby': ['Can an HDB valuation calculator guide my offer?', '/insights/hdb-valuation-explained.html#hdb-valuation-calculator'],
+  'what-is-the-property-agent-commission-for-selling-an-hdb-flat-in-singapore': ['Compare two agent commission quotes', '/insights/property-agent-commission-singapore.html#commissionToolTitle'],
+  'how-much-is-sellers-stamp-duty-in-singapore': ['Seller’s Stamp Duty (SSD) calculator', '/insights/seller-stamp-duty-singapore.html#ssd-calculator'],
+  'how-much-is-absd-for-a-singapore-citizen-buying-a-second-property': ['BSD and ABSD calculator', '/stamp-duty-calculator/#purchase-title'],
+  'how-much-does-hdb-rental-approval-cost': ['Check HDB rental application steps', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-application'],
+  'what-is-the-average-rent-for-a-4-room-hdb-flat': ['Compare HDB rents by town', '/insights/singapore-rental-market-3q-2026.html#hdb-median-rents-by-town'],
+};
+
 function questionHtml([question, answer]) {
   const id = questionId(question);
-  return `<h3 id="${id}"><a class="faq-question" href="#${id}">${esc(question)}<svg width="18" height="18" aria-hidden="true"><use href="#faq-link"></use></svg></a></h3>\n<p>${esc(answer)}</p>`;
+  const [label, href] = nextSteps[id] ?? [];
+  const next = href ? `\n<a class="faq-next" href="${esc(href)}">${esc(label)}</a>` : '';
+  return `<h3 id="${id}"><a class="faq-question" href="#${id}">${esc(question)}<svg width="18" height="18" aria-hidden="true"><use href="#faq-link"></use></svg></a></h3>\n<p>${esc(answer)}</p>${next}`;
 }
 
 export function faqHubHtml(topics = loadTopics()) {
   const toc = topics.map((topic) => `    <li><a href="#${topic.id}">${esc(topic.title)}</a></li>`).join('\n');
   const sections = topics.map((topic) => `<h2 id="${topic.id}">${esc(topic.title)}</h2>
 ${topic.faqs.map(questionHtml).join('\n')}
-<p class="faq-more">Full guide: <a href="${topic.href}">${esc(topic.guide)}</a></p>
+<p class="faq-more">Full guide: <a href="${topic.href}">${esc(topic.guide)}</a> <a class="faq-back" href="#faq-lookup">Back to questions</a></p>
 <ul class="faq-sources" aria-label="Official sources for ${esc(topic.title)}">
 ${topic.references.map(([label, href]) => `  <li><a href="${esc(href)}" rel="noopener">${esc(label)}</a></li>`).join('\n')}
 </ul>`).join('\n');
@@ -240,8 +260,25 @@ ${schemas(topics)}
 ${fontLinksHtml()}
 <link rel="stylesheet" href="/insights/blog.css">
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
-.faq-topics{columns:2;column-gap:32px;margin:0 0 8px;padding-left:20px}
-.faq-topics li{margin:0 0 8px;break-inside:avoid}
+#faq-lookup,#faq-topics-title,.faq-question,.faq-back,.faq-next{scroll-margin-block:88px}
+#faq-lookup .guide-find{max-width:none;margin:20px 0}
+#faq-lookup .guide-browse{color:var(--emerald-aa)}
+#faq-lookup .guide-input{color:var(--navy)}
+#faq-lookup .guide-input input{width:100%}
+#faq-lookup #guide-results a{overflow-wrap:anywhere}
+.article-body #faq-topics-title{margin-bottom:12px}
+.article-body .faq-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:0;padding:0;list-style:none}
+.article-body .faq-topics li{min-width:0;margin:0}
+.article-body .faq-topics a{display:flex;align-items:center;min-height:48px;height:100%;padding:10px 12px;line-height:1.4;font-size:.9375rem;font-weight:600;border:1px solid #ccd4df;border-radius:10px;overflow-wrap:anywhere}
+.article-body .faq-topics a:hover{border-color:currentColor;text-decoration:underline}
+.article-body :is(.faq-next,.faq-back){display:inline-block;min-height:44px;padding-block:10px;font-size:.9375rem;line-height:1.5;font-weight:600;border:0;text-decoration:underline;text-underline-offset:.17em}
+.article-body .faq-next{margin-top:-14px}
+.article-body .faq-back{margin-left:auto}
+.article-body p.faq-more{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.article-body a:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:3px}
+html.jt-theme-dark #faq-lookup :is(.guide-input,.guide-browse){color:#f8fafc}
+html.jt-theme-dark .faq-topics a{border-color:#51708d}
+html.jt-theme-dark .article-body a:focus-visible{outline-color:#6ee7c1}
 .article-body :is(h2,h3)[id]{scroll-margin-top:88px}
 .article-body a.faq-question{display:flex;align-items:baseline;justify-content:space-between;gap:14px;color:inherit;border:0;line-height:1.4}
 .faq-question svg{flex:none;align-self:flex-start;margin-top:5px;color:var(--emerald-aa)}
@@ -250,7 +287,8 @@ ${fontLinksHtml()}
 .article-body ul.faq-sources{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:.94rem}
 .faq-sources li{margin:0}
 html.jt-theme-dark .faq-question svg{color:#6ee7c1}
-@media(max-width:560px){.faq-topics{columns:1}}</style>
+</style>
+<script type="module" src="/assets/insight-search.mjs"></script>
 ${ANSWER_LINK_SCRIPT}
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 ${SITE_THEME_ASSETS_HTML}
@@ -263,7 +301,22 @@ ${siteHeaderHtml({ pagePath: '/faq/' })}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">FAQ</span></div>
 <header class="article-header">
 <div class="article-meta-top">Source links checked <time datetime="${linksChecked}">${new Date(linksChecked).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></div>
-<h1 id="article-title">${esc(FAQ_HEADLINE)}</h1><p class="article-lede">Check when you can sell, what you’ll keep after CPF refunds and which rules apply to a rental. Select a question to get a direct link to its answer. Each topic includes the full guide and official sources.</p>
+<h1 id="article-title">${esc(FAQ_HEADLINE)}</h1><p class="article-lede">${topics.reduce((count, topic) => count + topic.faqs.length, 0)} answers for sellers and landlords, with links to calculators, guides and official sources.</p>
+<div class="guide-index" id="faq-lookup" tabindex="-1">
+  <div class="guide-find" data-faq-search>
+    <a class="guide-browse" href="#faq-topics-title">Browse all topics <span aria-hidden="true">↓</span></a>
+    <div role="search" aria-label="Property questions" hidden>
+      <div class="guide-input">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>
+        <input id="guide-search" type="search" aria-label="Search questions, answers and tools" aria-controls="guide-results" placeholder="Search, e.g. valuation fee" autocomplete="off" maxlength="100" enterkeyhint="search">
+        <button type="button" aria-label="Clear search" hidden>Clear</button>
+      </div>
+      <p role="status"></p>
+      <ul id="guide-results" aria-label="Search results" hidden></ul>
+      <button class="guide-more" type="button" hidden></button>
+    </div>
+  </div>
+</div>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="faq-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>

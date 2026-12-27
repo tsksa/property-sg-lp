@@ -1,6 +1,7 @@
 // Search only the links already in the directory. The question stays on the device.
 function words(value) {
   return value.toLowerCase()
+    .replace(/\b(?:submissions?|submitting)\b/g, 'submit')
     .replace(/\bamk\b/g, 'ang mo kio')
     .replace(/\bdown payments?\b/g, 'downpayment')
     .replace(/\block[ -]?ins?\b/g, 'lockin')
@@ -81,8 +82,23 @@ function directory() {
   ];
 }
 
+// Keep the full FAQ in the document. Search links to its answers and the next steps beneath them.
+function faqDirectory() {
+  const answers = Array.from(document.querySelectorAll('.faq-question'), link => ({
+    href: link.href,
+    title: link.textContent.trim(),
+    kind: 'Answer',
+    detail: link.closest('h3').nextElementSibling.textContent,
+  }));
+  const tools = Array.from(document.querySelectorAll('.faq-next'), link => ({
+    href: link.href, title: link.textContent.trim(), kind: 'Guide or tool', detail: topics[link.pathname] ?? '',
+  }));
+  return [...answers, ...tools];
+}
+
 function setup(box) {
-  const entries = directory();
+  const faq = box.hasAttribute('data-faq-search');
+  const entries = faq ? faqDirectory() : directory();
   if (!entries.length) return;
   const search = box.querySelector('[role="search"]');
   const input = search.querySelector('input');
@@ -114,6 +130,7 @@ function setup(box) {
     more.textContent = `Show all ${matches.length} results`;
     if (!query) status.textContent = '';
     else if (matches.length) status.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'}`;
+    else if (faq) status.textContent = 'No results. Try “valuation”, “MOP” or “rent”.';
     else {
       const district = words(query).find(word => /^d(?:0[1-9]|1\d|2[0-8])$/.test(word));
       const missing = district && !entries.some(entry => entry.href.endsWith(`/condo-prices/${district}/`));
