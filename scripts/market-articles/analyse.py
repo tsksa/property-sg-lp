@@ -96,7 +96,7 @@ def main():
 
     # Cheapest towns over the six-month window.
     window = rows(CHEAPEST_WINDOW)
-    cheapest = {}
+    cheapest = {'months': CHEAPEST_WINDOW}
     for ft in ['4 ROOM', '5 ROOM']:
         ranked = []
         for town in sorted({r['town'] for r in window}):

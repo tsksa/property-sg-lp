@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { readTable } from '../scripts/lib/article-covers.mjs';
+import { rankTowns } from '../assets/hdb-town-ranking.mjs';
 
 // The quarterly HDB resale guide gets a new page each quarter (JOE-473). The
 // official figures are typed into scripts/market-articles/build_articles.py by
@@ -9,6 +10,72 @@ import { readTable } from '../scripts/lib/article-covers.mjs';
 const read = (slug) => fs.readFileSync(new URL(`../insights/${slug}.html`, import.meta.url), 'utf8');
 const Q3 = 'hdb-resale-prices-3q-2026-by-town';
 const Q2 = 'hdb-resale-prices-2q-2026-by-town';
+const CHEAPEST = 'cheapest-4-room-5-room-hdb-resale-flats';
+
+test('the six-month guide separates individual prices from town medians in both feeds and FAQs', () => {
+  const html = read(CHEAPEST);
+  const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  const article = data.find(item => item['@type'] === 'Article');
+  assert.equal(article.datePublished, '2026-09-17');
+  assert.equal(article.dateModified, '2026-12-27');
+  assert.match(article.description, /\$390,000.*June to November 2026/);
+  assert.ok(html.includes(`<meta name="description" content="${article.description}">`));
+  assert.doesNotMatch(html, /March to August 2026|April to September 2026|\$385,000/);
+  const feed = name => fs.readFileSync(new URL(`../insights/feed.${name}`, import.meta.url), 'utf8');
+  const json = JSON.parse(feed('json')).items.find(item => item.id === article.mainEntityOfPage);
+  assert.equal(json.summary, article.description);
+  assert.equal(json.content_text, article.description);
+  assert.equal(json.date_modified, article.dateModified + 'T00:00:00+08:00');
+  const atom = feed('xml').split('<entry>').find(entry => entry.includes(json.id));
+  assert.ok(atom.includes(`<summary type="text">${article.description}</summary>`));
+  assert.ok(atom.includes(`<updated>${json.date_modified}</updated>`));
+  const faq = data.find(item => item['@type'] === 'FAQPage').mainEntity;
+  assert.equal(faq.length, 4);
+  for (const item of faq) {
+    assert.ok(html.includes(`<h3>${item.name}</h3>\n<p>${item.acceptedAnswer.text}</p>`));
+  }
+  assert.match(faq[0].acceptedAnswer.text, /\$390,000.*Hougang.*Woodlands/);
+  assert.match(faq[2].acceptedAnswer.text, /592 four-room sales.*55 had at least 70 years/);
+  assert.match(faq[3].acceptedAnswer.text, /\$420,000.*\$623,000.*\$630,000/);
+});
+
+test('both rankings reconcile to the published sales and keep equal medians tied', () => {
+  const html = read(CHEAPEST);
+  for (const [index, count, qualified, first, first70] of [
+    [0, 5925, 23, 530000, 555000], [1, 3497, 24, 623000, 630000],
+  ]) {
+    const { heads, rows } = readTable(html, index);
+    assert.deepEqual(heads, ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']);
+    assert.equal(rows.length, 26);
+    assert.equal(new Set(rows.map(row => row[1])).size, 26);
+    const table = html.split('<table ')[index + 1].split('</table>')[0];
+    const source = [...table.matchAll(/<tr role="row" data-all="([\d.]+)"(?: data-long="([\d.]+)")?>/g)];
+    assert.equal(source.length, 26);
+    const prices = rows.map(([rank, town, all, long], i) => {
+      const parse = value => {
+        const [, amount, sales] = value.match(/^(—|\$[\d,]+) (\d+) sales$/);
+        assert.equal(amount === '—', Number(sales) < 10);
+        return { median: amount === '—' ? NaN : Number(amount.slice(1).replaceAll(',', '')), sales: Number(sales) };
+      };
+      const a = parse(all);
+      const b = parse(long);
+      assert.equal(a.median, Number(source[i][1]));
+      assert.equal(b.median, Number(source[i][2]));
+      assert.ok(a.sales >= b.sales);
+      return { rank: Number(rank), town, sales: a.sales, all: a.median, long: b.median };
+    });
+    assert.equal(prices.reduce((n, row) => n + row.sales, 0), count);
+    assert.equal(prices[0].all, first);
+    const ordered = rankTowns(prices, 'long');
+    assert.equal(ordered[0].long, first70);
+    assert.equal(ordered.filter(row => row.rank != null).length, qualified);
+    assert.ok(ordered.slice(qualified).every(row => row.rank === null));
+    assert.deepEqual(rankTowns(prices, 'all'), prices);
+    assert.equal(table.split(`/#${index + 4}-room"`).length - 1, 26);
+    if (index === 1) assert.deepEqual(ordered.slice(0, 5).map(x => x.rank), [1, 2, 3, 3, 5]);
+  }
+});
 
 test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', () => {
   const html = read(Q3);

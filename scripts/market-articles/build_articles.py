@@ -312,25 +312,63 @@ ARTICLES.append(('15-month-wait-out-removed-private-owners-hdb', a2))
 
 # ================================================================ 3. cheapest 4-room / 5-room
 def a3():
-    def table(ft, label):
+    # The commentary and chart caption describe this exact six-month snapshot.
+    if cheap.get('months') != [f'2026-{month:02}' for month in range(6, 12)]:
+        raise ValueError('Check the cheapest window and re-run analyse.py before rebuilding this guide')
+    for ft, total in [('4 ROOM', 5925), ('5 ROOM', 3497)]:
+        if len(cheap[ft]) != 26 or sum(x['n'] for x in cheap[ft]) != total:
+            raise ValueError(f'Check the {ft} ranking against the article before publishing')
+
+    def table(ft, size):
+        columns = ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']
+        heads = ''.join(f'<th scope="col" role="columnheader">{name}</th>' for name in columns)
         rows = []
+        previous = None
         for i, x in enumerate(cheap[ft], 1):
-            m70 = money(x['med70']) + f" <small>({x['n70']})</small>" if x['med70'] and x['n70'] >= 10 else '—'
-            rows.append(f"    <tr><td>{i}</td><th scope=\"row\">{town_link(x['town'])}</th><td>{money(x['med'])}</td><td>{x['n']}</td><td>{x['lease']:.0f} yrs</td><td>{x['sqm']:.0f} sqm</td><td>{m70}</td></tr>")
-        return f'''<div class="table-scroll" style="overflow-x:auto">
-<table aria-label="{label}">
-  <thead><tr><th scope="col">#</th><th scope="col">Town</th><th scope="col">Median price</th><th scope="col">Deals</th><th scope="col">Median lease left</th><th scope="col">Median size</th><th scope="col">Median, 70+ years left</th></tr></thead>
-  <tbody>
+            if x['med'] != previous:
+                rank = i
+                previous = x['med']
+            long_median = x['med70'] if x['n70'] >= 10 else None
+            long_price = money(long_median) if long_median is not None else '—'
+            town = x['town']
+            link = f'<a href="/hdb-prices/{town_slug(town)}/#{size}-room">{town_label(town)}</a>'
+            values = [rank, link, f'{money(x["med"])}<small>{x["n"]} sales</small>',
+                      f'{long_price}<small>{x["n70"]} sales</small>', f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
+            cells = []
+            for name, value in zip(columns, values):
+                if name == 'Town':
+                    cells.append(f'<th scope="row" role="rowheader">{value}</th>')
+                else:
+                    cells.append(f'<td role="cell" data-label="{name}">{value}</td>')
+            prices = f'data-all="{x["med"]}"'
+            if long_median is not None:
+                prices += f' data-long="{long_median}"'
+            rows.append(f'    <tr role="row" {prices}>{"".join(cells)}</tr>')
+        return f'''<div class="hdb-ranking">
+  <div class="rank-options" hidden>
+    <label for="rank-{size}">Rank {size}-room prices by</label>
+    <select id="rank-{size}">
+      <option value="all">All leases</option>
+      <option value="long">70+ years left</option>
+    </select>
+    <span role="status"></span>
+  </div>
+<table aria-label="Median {size}-room HDB resale price by town, June to November 2026" role="table">
+  <thead role="rowgroup"><tr role="row">{heads}</tr></thead>
+  <tbody role="rowgroup">
 {chr(10).join(rows)}
   </tbody>
 </table>
 </div>'''
+
     body = f'''
-<div class="callout"><strong>The short version</strong><p>Over the six months to September 2026, the cheapest towns for a 4-room resale flat were <strong>Jurong West</strong> (median $530,000), <strong>Woodlands</strong> and <strong>Yishun</strong> (both $548,000). For a 5-room flat they were <strong>Jurong West</strong> ($630,000), <strong>Sembawang</strong> ($638,444) and <strong>Woodlands</strong> ($650,000). Some towns look cheap only because their flats are old. Count only flats with at least 70 years of lease left and the cheapest 4-room towns become Woodlands ($558,888), Jurong West ($570,000) and Choa Chu Kang ($575,000).</p></div>
+<div class="callout"><strong>Where is a longer lease cheapest?</strong>
+<p>Among flats with at least 70 years left, {town_link('WOODLANDS')} had the lowest 4-room median at <strong>$555,000</strong> across 287 sales. {town_link('JURONG WEST')} led for 5-room flats at <strong>$630,000</strong> across 141 sales.</p>
+<p><a href="#cheapest-4-room-resale-flats-by-town">4-room prices</a> · <a href="#cheapest-5-room-resale-flats-by-town">5-room prices</a> · <a href="#what-the-cheapest-flats-actually-sold-for">Lowest individual sales</a></p></div>
 
 <h2 id="how-this-ranking-works">How this ranking works</h2>
-<p>This guide uses every 4-room and 5-room resale deal in HDB's records from April to September 2026: 5,969 4-room and 3,236 5-room flats. Six months gives each town enough deals to be meaningful, and the figures are recent enough to use now. Towns with fewer than ten deals of a flat type are left out. For each town you get the median price, the median lease left and the median floor area. The last column is the median for flats with at least 70 years of lease left, shown where there were at least ten such deals.</p>
-<p>That last column matters because the cheapest flat in a town is almost always its oldest. Lease affects how much CPF you can use and how big a loan you can get. HDB and CPF allow full use when the remaining lease covers the youngest buyer to age 95; less than that and the amount shrinks. For a 35-year-old buyer, a flat with 55 years left gets pro-rated CPF use, so a cheaper old flat can still need more cash upfront than a dearer flat with 75 years left, depending on CPF balances and the loan. <a href="use-cpf-buy-hdb-flat-singapore.html">Using CPF to buy an HDB flat</a> sets out the rule.</p>
+<p>The tables cover <strong>5,925 four-room and 3,497 five-room sales</strong> registered from June to November 2026. Each price is the median for that group, with its sale count underneath. A dash means fewer than ten sales. Equal prices share a rank.</p>
+<p>Lease left and floor area are medians for all sales of that flat type in the town. The 70-year comparison uses the lease left at registration. Check <a href="use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects CPF use</a> for your own purchase.</p>
 
 <div class="article-cta">
   <h3>Check the repayment before you pick a town</h3>
@@ -342,28 +380,29 @@ def a3():
 </div>
 
 <h2 id="cheapest-4-room-resale-flats-by-town">Cheapest 4-room resale flats by town</h2>
-{table('4 ROOM', 'Median 4-room HDB resale price by town, April to September 2026, cheapest first')}
-<p>Three things stand out:</p>
-<ul>
-  <li><strong>Cheap and long leases:</strong> {town_link('WOODLANDS')}, {town_link('JURONG WEST')}, {town_link('CHOA CHU KANG')} and {town_link('BUKIT PANJANG')} have medians of $530,000 to $570,000 and typically about 70 years or more left. They are the best value for buyers who need full CPF use and a full loan.</li>
-  <li><strong>Cheap because old:</strong> {town_link('YISHUN')} (61 years left), {town_link('BEDOK')} (60) and {town_link('ANG MO KIO')} (54) rank low on the median alone. Count only flats with 70+ years left and Bedok's median jumps to $898,000 and Ang Mo Kio's to $985,528. Those are newer flats in mature towns, a different product.</li>
-  <li><strong>New-flat towns that aren't cheap:</strong> {town_link('SEMBAWANG')} ($602,500), {town_link('SENGKANG')} ($638,888) and {town_link('PUNGGOL')} ($680,000) have no old flats. Every deal there in the six months had 70+ years left, so their median is what a young-lease flat costs.</li>
-</ul>
+<p>Jurong West recorded 313 sales with a median of $530,000. {town_link('YISHUN')} came next at $540,000, followed by Woodlands at $542,888. Compare the same towns with at least 70 years left and Woodlands moves ahead of both.</p>
+<a class="launch-skip" href="#cheapest-5-room-resale-flats-by-town">Skip to 5-room prices</a>
+{table('4 ROOM', 4)}
+<p>For a $500,000 budget, 592 four-room flats sold at or below that price across Singapore. Only 55 of those had at least 70 years left. The lowest price in that group was $443,000 in Woodlands.</p>
 
 <h2 id="cheapest-5-room-resale-flats-by-town">Cheapest 5-room resale flats by town</h2>
-{table('5 ROOM', 'Median 5-room HDB resale price by town, April to September 2026, cheapest first')}
-<p>For 5-room flats the lease effect is smaller. {town_link('JURONG WEST')}, {town_link('SEMBAWANG')}, {town_link('WOODLANDS')} and {town_link('CHOA CHU KANG')} all have medians between $630,000 and $660,000 with typical leases above 70 years. The step up from a 4-room flat in the same town is small: about $100,000 in Jurong West, $102,000 in Woodlands and $105,000 in Choa Chu Kang, for 13 to 22 extra square metres. In mature estates it is much bigger. That is why many families upgrade to a 5-room flat in the north and west rather than a 4-room in the centre.</p>
+<p>Jurong West had the lowest 5-room median at $623,000. {town_link('SEMBAWANG')} followed at $632,944. All 132 Sembawang sales had at least 70 years left, so its median stays the same in both columns.</p>
+<a class="launch-skip" href="#what-the-cheapest-flats-actually-sold-for">Skip to the lowest individual sales</a>
+{table('5 ROOM', 5)}
+<p>Of 303 five-room flats sold for $600,000 or less, 198 had at least 70 years left. The least expensive of those sold for $485,000 in {town_link('CHOA CHU KANG')}.</p>
+<script type="module" src="/assets/hdb-town-ranking.mjs"></script>
 
 <h2 id="what-the-cheapest-flats-actually-sold-for">What the cheapest flats actually sold for</h2>
-<p>The lowest single price in the six months was $385,000 for a 4-room flat in Woodlands with 47 years of lease left. Every 4-room flat that sold below $420,000 had under 60 years left, and so did 56 of the 58 that sold for $440,000 or less. If your budget is near those prices, expect a short lease, possible upgrading works and a smaller CPF limit. Check the lease and the block's upgrading history, not just the price. The quarter-by-quarter picture is in <a href="hdb-resale-prices-3q-2026-by-town.html">HDB resale prices 3Q 2026 by town</a>.</p>
+<p>Two <strong>4-room flats sold for $390,000</strong>. In August, Block 15 Hougang Avenue 3 had 48 years and 4 months left. In November, Block 5 Marsiling Drive in Woodlands had 46 years and 9 months left. All 19 four-room sales below $420,000 had less than 60 years left.</p>
+<p>The cheapest <strong>5-room flat sold for $420,000</strong> at Block 198 Boon Lay Drive in Jurong West in July, with 49 years and 5 months left. These are individual sales. To compare another block, <a href="/neighbour-prices/">look up recent transactions</a> and check the size, floor and lease. For a shorter comparison period, see <a href="hdb-resale-prices-3q-2026-by-town.html">HDB resale prices in the third quarter of 2026</a>.</p>
 
 <h2 id="stretching-the-budget-grants-and-loans">Stretching the budget: grants and loans</h2>
-<p>First-timers buying a resale flat may be able to take a CPF housing grant, the Enhanced CPF Housing Grant and the Proximity Housing Grant. Together they can reduce a Jurong West 4-room flat's effective price by a large share. The <a href="hdb-resale-grants-singapore.html">resale grants guide</a> and <a href="enhanced-cpf-housing-grant-singapore.html">EHG guide</a> set out the current amounts and the 2026 income ceilings from <a href="hdb-income-ceiling-2026-ndr-changes.html">the August changes</a>. For the loan, <a href="hdb-loan-eligibility-singapore.html">HDB loan eligibility</a> and <a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a> cover the options, and <a href="hdb-downpayment-cash-cpf-grants.html">the downpayment guide</a> shows how much cash you need upfront. Private property owners, who can now buy without the wait-out, should read <a href="15-month-wait-out-removed-private-owners-hdb.html">the wait-out guide</a> first.</p>
+<p>First-timers buying a resale flat may be able to take a CPF housing grant, the Enhanced CPF Housing Grant and the Proximity Housing Grant. The <a href="hdb-resale-grants-singapore.html">resale grants guide</a> and <a href="enhanced-cpf-housing-grant-singapore.html">EHG guide</a> set out the current amounts and the 2026 income ceilings from <a href="hdb-income-ceiling-2026-ndr-changes.html">the August changes</a>. For the loan, <a href="hdb-loan-eligibility-singapore.html">HDB loan eligibility</a> and <a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a> cover the options, and <a href="hdb-downpayment-cash-cpf-grants.html">the downpayment guide</a> shows how much cash you need upfront. If you own private property, check <a href="15-month-wait-out-removed-private-owners-hdb.html">the conditions for buying a resale flat</a> first.</p>
 
 <h2 id="your-next-steps">Your next steps</h2>
 <ol>
   <li>Use the <a href="/calculator/#hdb-budget">HDB flat budget calculator</a> to estimate a price ceiling. Enter usable CPF funds only once. The tool does not determine which grants you qualify for.</li>
-  <li>Shortlist two or three towns from the tables and open each town page for street-level prices.</li>
+  <li>Open a town name to compare the street prices for that flat size over 12 months.</li>
   <li>Get your <a href="hfe-letter-singapore-guide.html">HFE letter</a> before you view seriously, so you know your grants and loan.</li>
   <li>If you are also selling, get a <a href="/valuation.html">valuation</a> and check the <a href="how-long-to-sell-hdb-singapore-2026.html">selling timeline</a>.</li>
 </ol>
@@ -376,21 +415,21 @@ def a3():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 31 Oct 2026. All prices are my own analysis of HDB's <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale flat prices dataset</a> on data.gov.sg (Singapore Open Data Licence), downloaded 31 October 2026, for deals registered April to September 2026. Remaining lease is as recorded at the time of sale. CPF and loan lease rules are from HDB and CPF Board; confirm your own limits with CPF's home-purchase tools before committing.</p>
+<p>Prices checked <time datetime="2026-12-27">27 December 2026</time> against <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB resale registrations on data.gov.sg</a> under the Singapore Open Data Licence. The six complete months run from June to November 2026. The town links show a separate 12-month view. Registered prices describe past sales. Ask the seller whether a particular flat is available.</p>
 '''
     faqs = [
-        ('Which town has the cheapest 4-room HDB resale flats in 2026?', 'Jurong West had the lowest 4-room median over April to September 2026 at $530,000, followed by Woodlands and Yishun at $548,000. Counting only flats with at least 70 years of lease left, Woodlands was cheapest at a median of $558,888.'),
-        ('Which town has the cheapest 5-room HDB resale flats?', 'Jurong West, with a 5-room median of $630,000 over April to September 2026, followed by Sembawang at $638,444 and Woodlands at $650,000. All three typically sell 5-room flats with more than 70 years of lease left.'),
-        ('Why are some mature-town 4-room flats so cheap?', 'Because they are old. Ang Mo Kio’s median 4-room resale flat had 54 years of lease left and Bedok’s 60, which pulls their medians down. Among flats with 70 or more years left, the medians were $985,528 in Ang Mo Kio and $898,000 in Bedok.'),
-        ('What is the cheapest 4-room HDB flat sold recently?', 'The lowest 4-room price between April and September 2026 was $385,000 in Woodlands. Flats at that level are nearly always in the oldest blocks, so check the remaining lease, CPF usage limits and loan eligibility before treating a low price as a bargain.'),
+        ('What was the cheapest 4-room resale flat in Singapore?', 'From June to November 2026, two 4-room flats shared the lowest registered price of $390,000. One was in Hougang with 48 years and 4 months left. The other was in Woodlands with 46 years and 9 months left.'),
+        ('Which town had the lowest median price for a 4-room HDB flat?', 'Jurong West had a median of $530,000 across 313 sales from June to November 2026. For flats with at least 70 years left, Woodlands had the lowest median at $555,000 across 287 sales.'),
+        ('Can a $500,000 budget buy a 4-room HDB flat with at least 70 years left?', 'HDB recorded 592 four-room sales at $500,000 or less from June to November 2026. Of those, 55 had at least 70 years left at registration. The lowest was $443,000 in Woodlands.'),
+        ('Which town had the cheapest 5-room HDB resale flats?', 'Jurong West had both the lowest individual 5-room sale at $420,000 and the lowest town median at $623,000 from June to November 2026. Its median for 5-room flats with at least 70 years left was $630,000.'),
     ]
     return dict(slug='cheapest-4-room-5-room-hdb-resale-flats', title='Cheapest 4-Room and 5-Room HDB Resale Towns', cat='Buying', mins=7, modified='2026-12-27',
-                headline='The cheapest towns for 4-room and 5-room HDB resale flats in 2026, and when cheap means an old lease',
+                headline='Cheapest 4-room and 5-room HDB resale flats in Singapore',
                 crumb='Cheapest 4-room and 5-room resale flats',
-                desc='Every town ranked by median 4-room and 5-room resale price, April to September 2026, with remaining lease and prices for flats with 70+ years left.',
-                og_desc='Jurong West, Woodlands and Yishun lead for 4-room flats; Jurong West, Sembawang and Woodlands for 5-room. The full town ranking with lease left and like-for-like prices.',
-                lede='A cheap median can mean a good-value town or an old lease. This ranks every town by 4-room and 5-room resale price over the six months to September 2026, then ranks them again counting only flats with at least 70 years left.',
-                card='Every town ranked by median 4-room and 5-room price over six months, with lease left and like-for-like prices for flats with 70+ years.',
+                desc='Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.',
+                og_desc='Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.',
+                lede='The cheapest 4-room HDB resale flats sold for $390,000 in Hougang and Woodlands. Jurong West had the lowest median prices for both 4-room ($530,000) and 5-room flats ($623,000) from June to November 2026.',
+                card='Compare 9,422 sales across 26 towns. See which towns cost less when you want at least 70 years of lease left.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general market information, not financial advice. Medians describe past transactions; grants, CPF usage and loans are decided by HDB, CPF Board and banks on your own application. Verify your eligibility before you commit.',
                 related_top=[('/hdb-prices/', 'HDB resale prices by town'), ('/calculator/#hdb-budget', 'HDB flat budget calculator')])
