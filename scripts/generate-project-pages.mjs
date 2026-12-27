@@ -1234,15 +1234,14 @@ function formCard(project) {
   const soldOut = project.status === 'sold-out';
   const preLaunch = isPreLaunch(project);
   const layoutPending = project.layoutStatus?.state === 'not-confirmed';
-  const heading = soldOut ? 'Find an active alternative' : layoutPending ? `Verify ${esc(project.name)} layouts` : preLaunch ? `Get ${esc(project.name)} launch updates` : `Ask about ${esc(project.name)}`;
+  const heading = soldOut ? `Ask about ${esc(project.name)}` : layoutPending ? `Verify ${esc(project.name)} layouts` : preLaunch ? `Get ${esc(project.name)} launch updates` : `Ask about ${esc(project.name)}`;
   const sub = soldOut
-    ? `${esc(project.name)} is sold out. Share your preferred bedroom size and Joe will suggest current alternatives.`
+    ? `${esc(project.name)} is sold out. Joe can help you check the original launch details or compare similar homes.`
     : layoutPending
       ? 'Official floor plans are not released yet. Ask Joe to verify dual-key layouts when the developer publishes them.'
     : preLaunch
       ? 'No balance-unit count is available yet. Ask for confirmed launch dates, floor plans and the first official unit release.'
     : 'The latest unit list and floor plans will be confirmed by WhatsApp. This form is the secondary contact option.';
-  const button = soldOut ? 'Request alternatives →' : 'Send enquiry →';
   const message = encodeURIComponent(`Hi Joe, I have a question about ${project.name}.`);
   return `<div class="project-form-card">
   <h2>${heading}</h2>
@@ -1261,7 +1260,7 @@ function formCard(project) {
         <label class="pf-field"><span>Bedroom preference</span><select name="interest" required aria-label="Bedroom preference"><option value="" disabled selected>Select an option</option><option>1 BR</option><option>2 BR</option><option>3 BR</option><option>4 BR +</option><option>Just exploring</option></select></label>
       </div>
       <div class="pf-hp" aria-hidden="true"><label>Leave blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
-      <button type="submit">${button}</button>
+      <button type="submit">Send enquiry →</button>
       <p class="pf-micro">CEA R009618D · ERA Division Director · No obligation</p>
     </fieldset>
     <div class="pf-direct">

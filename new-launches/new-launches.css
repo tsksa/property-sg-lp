@@ -237,7 +237,12 @@ html.jt-theme-dark .project-sales a{color:#6ee7c1}
 /* ── Form card ── */
 .project-form-card{background:#fff;border-radius:18px;padding:28px 28px 24px;box-shadow:0 32px 72px -16px rgba(0,0,0,0.4),0 0 0 1px rgba(11,30,63,0.04);position:relative;overflow:hidden;width:100%;max-width:100%;min-width:0}
 .project-form-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--emerald),var(--gold))}
-.project-form-card .pf-intent{display:inline-block;font-size:0.66rem;font-weight:700;color:var(--emerald-text);letter-spacing:1.4px;text-transform:uppercase;padding:4px 10px;background:rgba(16,185,129,0.1);border-radius:100px;margin-bottom:10px}
+.project-form-card .pf-intent{display:flex;gap:0 8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 8px;border-radius:10px;font-size:.85rem;font-weight:700;line-height:1.45;color:var(--navy);background:#ecf8f4}
+.project-form-card .pf-intent span{padding:6px 0}
+.project-form-card .pf-intent button{width:auto;min-height:44px;margin:0;padding:4px 0;font:inherit;color:var(--emerald-text);text-decoration:underline;text-underline-offset:3px;background:none;box-shadow:none;border-radius:0;transform:none}
+.project-form-card .pf:has([type="submit"]:disabled) .pf-intent button{visibility:hidden}
+html.jt-theme-dark .project-form-card .pf-intent{background:#062940;color:#fff}
+html.jt-theme-dark .project-form-card .pf-intent button{color:#6ee7c1}
 .project-form-card h2,.project-form-card h3{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:6px;letter-spacing:-0.3px;line-height:1.25}
 .project-form-card .sub{font-size:0.84rem;color:var(--ink-soft);margin-bottom:16px;line-height:1.5}
 .project-form-trust{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding:10px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}

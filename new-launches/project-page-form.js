@@ -43,6 +43,7 @@
       return;
     }
 
+    var buttonText = submit.textContent;
     submit.disabled = true;
     submit.textContent = 'Sending…';
     // Field names are a contract with netlify/functions/submit-lead.js, which requires
@@ -83,7 +84,9 @@
       return response.json();
     }).then(function(result){
       if(!result || result.ok !== true) throw new Error('Lead request not confirmed');
-      form.innerHTML = '<div class="pf-success" role="status" aria-live="polite"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">Enquiry received.</h3><p>Joe will follow up with the latest verified information for ' + project.replace(/[&<>"']/g, '') + '.</p></div>';
+      form.innerHTML = payload.request_type === 'ebrochure'
+        ? '<div class="pf-success" role="status" aria-live="polite"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">E-brochure request received.</h3><p>Joe will follow up by WhatsApp about the brochure for ' + project.replace(/[&<>"']/g, '') + '.</p></div>'
+        : '<div class="pf-success" role="status" aria-live="polite"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">Enquiry received.</h3><p>Joe will follow up with the latest verified information for ' + project.replace(/[&<>"']/g, '') + '.</p></div>';
       var successHeading = form.querySelector('h3');
       if(successHeading) successHeading.focus();
       // An unavailable analytics vendor must never prompt a second submission.
@@ -94,7 +97,7 @@
       }catch(e){}
     }).catch(function(){
       submit.disabled = false;
-      submit.textContent = 'Send enquiry →';
+      submit.textContent = buttonText;
       if(typeof window.jtShowFormRecovery === 'function') window.jtShowFormRecovery(form, {
         submit: submit,
         leadType: 'new_launch_registration',
