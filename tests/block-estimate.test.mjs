@@ -65,6 +65,7 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(cov.includes('HDB values the flat at $550,000'));
   assert.ok(cov.includes(money(range.median - 550000) + ' in cash'));
   assert.ok(cov.includes('href="https://www.cpf.gov.sg/'));
+  assert.match(example, /Using CPF or a home loan\? The buyer must submit the <a href="\/sell\/guide\/#hdb-valuation-request">HDB valuation request<\/a> by the next working day after the Option Date\. A cash-only buyer can skip this step\./);
   assert.ok(example.includes('href="/insights/hdb-valuation-explained.html#cov-calculator"'));
   assert.ok(example.includes('href="/buy/#offer-budget"'));
   assert.ok(example.includes('href="/valuation.html?propType=HDB"'));
