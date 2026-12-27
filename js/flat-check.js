@@ -46,7 +46,8 @@
     var own = rows.filter(function (row) {
       return row.getAttribute('data-b').toUpperCase() === value('block').toUpperCase();
     });
-    var near = function (row) { return Math.abs(Number(row.getAttribute('data-f')) - floor); };
+    // 13 is the open-ended "13 and above" choice, so higher floors match it equally.
+    var near = function (row) { return Math.abs(Math.min(Number(row.getAttribute('data-f')), 13) - floor); };
     var pick = (own.length ? own : rows).sort(function (a, b) {
       return near(a) - near(b) || b.cells[4].textContent.localeCompare(a.cells[4].textContent);
     });

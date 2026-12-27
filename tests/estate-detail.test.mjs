@@ -124,11 +124,13 @@ test('the guide form sends the flat, plan and contact details, and never before 
   assert.ok(body.time_on_form_ms >= serverFloor);
 });
 
-test('Enter in step 1 updates the matching sales and a buyer never sends an enquiry', () => {
+test('Enter in step 1 updates the matching sales, high floors first for 13 and above, and a buyer never sends an enquiry', () => {
+  const listed = [];
+  const sale = (floor, month) => ({ getAttribute: (name) => ({ 'data-b': '228', 'data-s': 'other', 'data-f': String(floor) })[name], cells: ['', `floor ${floor}`, '', '', month].map((textContent) => ({ textContent })) });
   const on = {}; let prevented = 0; let sent = 0; let searches = 0;
-  const node = () => ({ appendChild() {}, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
+  const node = () => ({ appendChild(el) { if (/floor \d/.test(el.textContent)) listed.push(el.textContent.match(/floor (\d+)/)[1]); }, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
   const field = (value) => ({ value, tagName: 'INPUT', reportValidity: () => true, options: [{ text: value }], selectedIndex: 0 });
-  const elements = { block: field('228'), street: field('other'), storey: field('7'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
+  const elements = { block: field('228'), street: field('other'), storey: field('13'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
   const first = { disabled: true, hidden: true, querySelectorAll: () => [elements.block], addEventListener: (event, fn) => { on[event] = fn; } };
   const second = { disabled: true, hidden: true };
   const show = { type: 'submit', textContent: '', addEventListener() {} };
@@ -141,7 +143,7 @@ test('Enter in step 1 updates the matching sales and a buyer never sends an enqu
   let now = 0;
   vm.runInNewContext(read('js/flat-check.js'), {
     window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
-    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [], createElement: node },
+    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(10, '2026-11'), sale(13, '2026-03'), sale(19, '2026-10')], createElement: node },
     Date: class extends Date { static now() { return now; } },
     fetch: () => { sent += 1; return new Promise(() => {}); },
   });
@@ -149,6 +151,7 @@ test('Enter in step 1 updates the matching sales and a buyer never sends an enqu
   const enter = { key: 'Enter', target: elements.block, preventDefault() { prevented += 1; } };
   on.keydown(enter);
   assert.ok(!second.disabled);
+  assert.deepEqual(listed, ['19', '13', '10']);
   on.keydown(enter);
   assert.deepEqual([prevented, searches, sent], [2, 2, 0]);
   elements.intent.value = 'Buying';
