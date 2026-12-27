@@ -31,7 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
+  typeId, budgetSales, buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -274,6 +274,57 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}${priceTable ? BUYER_PRICE_CSS : `
+.budget-finder{container-type:inline-size;padding:16px;margin:18px 0;background:#fff;border:1px solid #ccd7df;border-radius:14px}
+.budget-finder form{display:flex;align-items:end;flex-wrap:wrap;gap:14px}
+.budget-finder label{display:block;min-width:0;flex:1 1 13rem;font-weight:600}
+.budget-finder :is(select,input,button){width:100%;min-width:0;min-height:48px;font:inherit;font-size:1rem;line-height:1.4;border-radius:10px;padding:10px 12px;scroll-margin-block:98px}
+.budget-finder :is(select,input){display:block;font-weight:400;margin-top:5px;color:var(--navy);background:#fff;border:1px solid #758799}
+.budget-finder input::placeholder{opacity:1;color:#58677b}
+.budget-finder button{flex:1 1 11rem;border:0;color:var(--emerald-ink);background:var(--emerald);font-weight:700;cursor:pointer}
+.budget-finder :is(select,input,button):focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+.budget-finder [aria-invalid]{border-color:#b42318}
+#budget-error{color:#a62016}
+#resale-budgets .budget-finder p:empty{margin:0}
+#budget-result [role=status]{font-weight:600;scroll-margin-block:90px}
+.budget-next:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.budget-next a{display:inline-flex;align-items:center;min-height:44px}
+.budget-next button{color:var(--emerald-text);font-weight:600;background:transparent;width:auto;flex:none;padding-inline:0;text-decoration:underline}
+html.jt-theme-dark .budget-next button{color:#6ee7c1}
+.budget-finder .tbl{border:0;border-radius:0}
+.budget-finder table{min-width:0;table-layout:fixed;font-size:1rem;font-variant-numeric:tabular-nums}
+.budget-finder :is(th,td){padding:6px;overflow-wrap:anywhere}
+.budget-finder th{font-size:.875rem;text-transform:none;letter-spacing:0}
+.budget-finder th:first-child{width:38%}
+.budget-finder th:nth-child(2){width:35%}
+.budget-finder td a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:.17em;scroll-margin-block:94px}
+html.jt-theme-dark .budget-finder,html.jt-theme-dark .budget-finder :is(select,input){color:#f8fafc;background:#102447;border-color:#7692ab}
+html.jt-theme-dark .budget-finder input::placeholder{color:#bdcddc}
+html.jt-theme-dark #budget-error{color:#ffb4ae}
+html.jt-theme-dark .budget-finder [aria-invalid]{border-color:#ffb4ae}
+@media(max-width:420px){.budget-finder{padding:12px}}
+@container(max-width:32rem){
+  .budget-finder label,.budget-finder form button{flex-basis:100%}
+  .budget-finder :is(th,td){padding:4px 2px}
+  .budget-finder table{font-size:.9375rem}
+}
+@container(max-width:19rem){
+  .budget-finder table{font-size:.875rem}
+  .budget-finder th{font-size:.8125rem}
+}
+@container(max-width:15rem){
+  .budget-finder :is(table,thead,tbody){display:block}
+  .budget-finder tr{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;border-bottom:1px solid #bac5d3}
+  .budget-finder tr :is(th,td):nth-child(n){border:0;width:auto}
+  .budget-finder tr :is(th,td):first-child{grid-column:1/-1;font-weight:600}
+  .budget-finder tr :is(th,td):nth-child(2){text-align:left}
+  .budget-finder td a{display:flex}
+}
+#town-view,#budget-type{
+  appearance:none;padding-right:36px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat
+}
+@media(forced-colors:active){#town-view,#budget-type{appearance:auto;background-image:none}}
 .town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .town-nav a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #bdc9cf;background:#fff;border-radius:10px;font-size:.9375rem;font-weight:600}
 #compare-towns,.town-tools select,.hub-tbl a,.hub-tbl button{scroll-margin-block:94px}
@@ -621,7 +672,12 @@ ${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.leng
 // The hub FAQ leaves the cheapest 4-room and 5-room towns to this article
 // (HUB_CHEAPEST_SKIP in estate-schema.mjs); link it beside the call-outs.
 const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
-const budgets = budgetTables({ inWin: allInWin, indexRows, latestFullMonth, DATASET, esc });
+const budgetData = budgetSales({ inWin: allInWin, indexRows, latestFullMonth, types: HUB_TYPES });
+fs.writeFileSync(path.join(OUT, 'budget-sales.json'), JSON.stringify(budgetData) + '\n');
+const budgets = budgetTables({
+  inWin: allInWin, indexRows, latestFullMonth, DATASET, esc,
+  salesByType: budgetData.sales, totals: singapore.types,
+});
 const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.accessed, DATASET, esc });
 const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
     <a href="#compare-towns">By flat type</a>${budgets ? '\n    <a href="#resale-budgets">By budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
