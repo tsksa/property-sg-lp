@@ -204,8 +204,8 @@
     "capitaland-hougang-central-award": {
       "name": "CapitaLand news release: CICT and consortium awarded Hougang Central site (14 January 2026)",
       "category": "developer",
-      "url": "https://www.capitaland.com/en/about-capitaland/newsroom/news-releases/international/2026/january/CICT-and-consortium-awarded-hougang-central-site.html",
-      "checkedAt": "2026-09-13"
+      "url": "https://www.capitaland.com/content/dam/capitaland-newsroom/International/2026/january/project-shore/CICT_Press%20Release%20on%20Successful%20Joint%20Tender.pdf#page=3",
+      "checkedAt": "2026-12-27"
     },
     "uol-1h2026-results-presentation": {
       "name": "UOL Group 1H2026 Results Presentation filed with SGX (12 August 2026)",
@@ -2859,8 +2859,8 @@
           {
             "date": "2026-01-14",
             "status": "confirmed",
-            "label": "Site awarded to the CapitaLand and UOL consortium",
-            "detail": "CapitaLand Integrated Commercial Trust, CapitaLand Development and UOL Group were awarded the Hougang Central site, tendered in December 2025, at about S$1.5 billion or S$1,179 per square foot per plot ratio. CICT develops and keeps the retail; CapitaLand Development and UOL build the homes for sale."
+            "label": "Site awarded and completion target announced",
+            "detail": "CapitaLand and UOL won the Hougang Central site for about S$1.5 billion. CapitaLand targets completion in 2030 or 2031. The date for buyers to collect their keys is still unconfirmed."
           },
           {
             "date": "2026-08-12",
@@ -2883,7 +2883,7 @@
           {
             "date": null,
             "status": "pending",
-            "label": "Project name, preview, booking and completion dates",
+            "label": "Project name, preview and booking dates",
             "detail": "Ask Joe for the project name, floor plans, price list and booking schedule when the developer releases them."
           }
         ]

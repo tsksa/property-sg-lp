@@ -1066,6 +1066,11 @@ test('upcoming projects keep the precision of the cited launch guidance in timel
   const updated = chinese.match(/<time datetime="([^"]+)">/)[1];
   assert.ok(chinese.includes(`"dateModified": "${updated}"`));
   assert.match(chinese, /chencharu-close\.html.*Gamuda_Financial_Results_Q1FY27\.pdf#page=9">发展商目标为 2027 年 3 月/);
+  const hougang = read('new-launches/hougang-central-residences.html');
+  assert.match(hougang, /CapitaLand targets completion in 2030 or 2031/);
+  assert.match(hougang, /Joint%20Tender\.pdf#page=3/);
+  assert.doesNotMatch(hougang, /Not announced<\/span><div><h3>[^<]*completion/);
+  assert.match(read('new-launches/new-launches.css'), /,\.project-availability-note a\{text-decoration:underline/);
 });
 
 // JOE-448: launch pages are the cluster Google revisits most, but linked no

@@ -219,7 +219,7 @@ html.jt-theme-dark .nl-main .nl-card .nl-card-facts dd span{color:inherit}
 .project-sales.project-availability h2{margin-bottom:16px;font-size:clamp(1.45rem,3vw,2rem)}
 .project-sales.project-availability p{font-size:1rem}
 .project-sales.project-availability p+p{margin-top:12px}
-.project-sales a,.project-faq .project-availability-note a{text-decoration:underline;text-underline-offset:3px}
+.project-sales a,.project-availability-note a{text-decoration:underline;text-underline-offset:3px}
 html.jt-theme-dark .project-sales{background:#071632;border-color:#314365}
 html.jt-theme-dark .project-sales :is(h2,strong){color:#f8fafc}
 html.jt-theme-dark .project-sales :is(p,.project-eyebrow){color:#c1cad8}
