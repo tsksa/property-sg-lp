@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { isTownPage, labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
@@ -250,6 +250,19 @@ test('matching medians cover the entire filtered list, keep sort order and round
   assert.equal(matchedMedian(rows), 397500);
   assert.deepEqual(rows, copy);
   assert.equal(matchedMedian(sample([100, 200, 349, 351, 500, 600])), 4);
+});
+
+test('the sales search runs only on the matching town, including shared links without a slash', () => {
+  for (const suffix of ['', '/', '/index.html']) {
+    assert.equal(isTownPage('jurong-west', '/hdb-prices/jurong-west' + suffix), true);
+  }
+  for (const path of ['/hdb-prices/', '/hdb-prices/jurong-east', '/hdb-prices/jurong-western/',
+    '/hdb-prices/jurong-west/5-room/', '/hdb-prices/jurong-west.html', '/condo-prices/jurong-west']) {
+    assert.equal(isTownPage('jurong-west', path), false, path);
+  }
+  for (const town of ['', undefined, '../other', 'queenstown/4-room', 'test.html']) {
+    assert.equal(isTownPage(town, '/hdb-prices/' + town), false);
+  }
 });
 
 test('town sales keep exact prices and match HDB street abbreviations and lettered blocks', () => {

@@ -293,8 +293,14 @@ export function labelTownTable(table) {
   table.classList.add('ts-labelled');
 }
 
+export function isTownPage(town, pathname) {
+  if (typeof town !== 'string' || !/^[a-z0-9-]+$/.test(town)) return false;
+  const path = `/hdb-prices/${town}`;
+  return [path, path + '/', path + '/index.html'].includes(pathname);
+}
+
 function setup({ town, to, counts }) {
-  if (!/^[a-z0-9-]+$/.test(town) || ![`/hdb-prices/${town}/`, `/hdb-prices/${town}/index.html`].includes(location.pathname)) return;
+  if (!isTownPage(town, location.pathname)) return;
   document.querySelectorAll('main .tbl > table').forEach(labelTownTable);
   let request;
   for (const pair of counts.split(',')) {

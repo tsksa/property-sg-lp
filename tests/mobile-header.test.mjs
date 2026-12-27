@@ -151,6 +151,35 @@ test('the bottom bar is phone-only, tappable, and lifts the consent banner clear
   assert.match(css, /body\.jt-bb-on\{--jt-bar-height:max\(65px,17px \+ 2\.25rem\);padding-bottom:calc\(var\(--jt-bar-height\) \+ env\(safe-area-inset-bottom\)\)\}/);
 });
 
+test('quick contact works on both directory links and keeps lookalikes and ad pages out', () => {
+  function hasBar(pathname) {
+    let bar;
+    const window = {
+      location: { pathname }, scrollY: 200,
+      matchMedia: () => ({ matches: true, addEventListener() {} }),
+      addEventListener() {}, removeEventListener() {},
+    };
+    const document = {
+      querySelectorAll: () => [],
+      querySelector: selector => selector.includes('a.jt-sh-cta') ? { href: 'https://wa.me/' } : null,
+      createElement: () => ({ setAttribute() {}, append() {} }),
+      body: { append(el) { bar = el; }, classList: { toggle() {} } },
+      addEventListener() {},
+    };
+    vm.runInNewContext(js, { window, document });
+    return bar?.hidden === false;
+  }
+  for (const path of ['/hdb-prices', '/condo-prices', '/neighbour-prices', '/insights', '/faq', '/sell/guide',
+    '/glossary', '/calculator', '/stamp-duty-calculator', '/bto-calculator', '/renovation-loan-calculator', '/about-joe']) {
+    assert.ok(hasBar(path) && hasBar(path + '/'), path);
+    assert.ok(!hasBar(path + '-other'), path);
+  }
+  assert.ok(hasBar('/hdb-prices/queenstown'));
+  for (const path of ['/', '/sell', '/rent-out', '/new-launches', '/sell-hdb/singapore/']) {
+    assert.ok(!hasBar(path), path);
+  }
+});
+
 test('the contact bar cannot intercept a loan choice when the previous field blurs mid-tap', () => {
   const handlers = {};
   const listen = (type, handler) => { handlers[type] = handler; };

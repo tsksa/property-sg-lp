@@ -153,7 +153,8 @@
   const TEXT_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),textarea,select';
 
   function initContactBar() {
-    if (!CONTACT_BAR_PATHS.some((prefix) => window.location.pathname.startsWith(prefix))) return;
+    const path = window.location.pathname;
+    if (!CONTACT_BAR_PATHS.some((prefix) => path === prefix.slice(0, -1) || path.startsWith(prefix))) return;
     if (document.querySelector('.mobile-bar,.nl-mobile-cta,.lp-wa-float')) return;
     const headerCta = document.querySelector(`${HEADER_SELECTOR} a.jt-sh-cta`);
     if (!headerCta) return;

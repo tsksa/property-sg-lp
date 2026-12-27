@@ -200,19 +200,19 @@
   // clicks and leads can be compared by template (town page, guide, lander)
   // without grouping hundreds of paths by hand. Paths are matched in order.
   var pageTypes = [
-    [/^\/zh\//, 'chinese'],
-    [/^\/industrial\//, 'industrial'],
-    [/^\/hdb-prices\//, 'hdb_prices'],
-    [/^\/condo-prices\//, 'condo_prices'],
-    [/^\/new-launches\//, 'new_launches'],
-    [/^\/insights\//, 'guide'],
-    [/^\/sell\/guide\//, 'seller_guide_hub'],
-    [/^\/(sell-hdb|sell|rent-out)\//, 'lander'],
-    [/^\/(buy|rent)\//, 'service_page'],
+    [/^\/zh(?:\/|$)/, 'chinese'],
+    [/^\/industrial(?:\/|$)/, 'industrial'],
+    [/^\/hdb-prices(?:\/|$)/, 'hdb_prices'],
+    [/^\/condo-prices(?:\/|$)/, 'condo_prices'],
+    [/^\/new-launches(?:\/|$)/, 'new_launches'],
+    [/^\/insights(?:\/|$)/, 'guide'],
+    [/^\/sell\/guide(?:\/|$)/, 'seller_guide_hub'],
+    [/^\/(sell-hdb|sell|rent-out)(?:\/|$)/, 'lander'],
+    [/^\/(buy|rent)(?:\/|$)/, 'service_page'],
     [/^\/valuation(\.html)?$/, 'valuation'],
-    [/^\/(calculator|bto-calculator|renovation-loan-calculator|stamp-duty-calculator|neighbour-prices)\//, 'tool'],
-    [/^\/(faq|glossary)\//, 'reference'],
-    [/^\/about-joe\//, 'about'],
+    [/^\/(calculator|bto-calculator|renovation-loan-calculator|stamp-duty-calculator|neighbour-prices)(?:\/|$)/, 'tool'],
+    [/^\/(faq|glossary)(?:\/|$)/, 'reference'],
+    [/^\/about-joe(?:\/|$)/, 'about'],
     [/^\/(index\.html)?$/, 'home']
   ];
   function pageType(path){
