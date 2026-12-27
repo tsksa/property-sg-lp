@@ -234,7 +234,62 @@ test('Vela Bay comparisons explain geography and EC constraints with dated avail
   assert.equal((section.match(/class="project-related-reason"/g) || []).length, 3);
   assert.match(section, /only if your household qualifies/);
   assert.match(section, /D26, away from Bayshore/);
-  assert.equal((section.match(/as of 16 Sept 2026/g) || []).length, 3);
+  for (const href of links) {
+    const project = DATA.projects.find(p => new URL(p.canonicalUrl).pathname === href);
+    const date = new Date(project.verifiedAt).toLocaleDateString('en-SG', {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    });
+    const card = section.split(`href="${href}"`)[1].split('</a>')[0];
+    assert.ok(card.includes(`as of ${date}`), href);
+  }
+});
+
+test('Rivelle is searchable again after the reported sell-out at the April ballot', () => {
+  const href = '/new-launches/rivelle-tampines.html';
+  const page = read(href.slice(1));
+  const directory = read('new-launches/index.html');
+  const archive = read('new-launches/sold-out.html').split('id="catalog"')[1].split('</ul>')[0];
+  assert.ok(directory.includes(`href="${href}" class="nl-card"`));
+  assert.ok(!archive.includes(href));
+  assert.match(page, /<title>Rivelle Tampines EC Balance Units &amp; Sales/);
+  assert.match(page, /25 Apr 2026 ballot report/);
+  assert.match(page, /16 of 572 released homes remained unsold/);
+  assert.doesNotMatch(page, /Rivelle Tampines is sold out|Request alternatives|Selling now/);
+  const message = page.match(/href="([^"]+)"[^>]+class="project-hero-cta primary"/)[1];
+  assert.match(new URL(message).searchParams.get('text'), /which Rivelle Tampines units are available today/);
+  assert.match(read('condo-prices/d18/index.html'), /Tampines Street 95 · EC · Sales opened \(as of 27 Dec 2026\)/);
+  assert.doesNotMatch(read('new-launches/coastal-cabana.html'), /sold-out Rivelle/);
+  assert.doesNotMatch(read('llms.txt'), /Rivelle Tampines Sold Out/);
+  const calendar = read('insights/new-condo-launches-2026-2027-calendar.html');
+  assert.doesNotMatch(calendar, /Two are sold out|Rivelle Tampines<\/a><br><small>Sold out/);
+  assert.ok(calendar.includes(href + '#balance-rivelle-tampines'));
+});
+
+test('dated project reports show a historical balance separately from availability today', () => {
+  for (const [slug, homes, launched, sold] of [
+    ['rivelle-tampines', 572, 572, 556],
+    ['coastal-cabana', 748, 748, 637],
+    ['tengah-garden-residences', 863, 863, 863],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    const source = DATA.sources[project.salesPosition.sourceId];
+    assert.equal(source.reportMonth, '2026-11');
+    assert.equal(project.unitCount, homes);
+    assert.equal(project.salesPosition.launched, launched);
+    assert.equal(project.salesPosition.sold, sold);
+    const html = pageFor(project);
+    const section = html.match(/<section class="project-availability project-sales"[\s\S]*?<\/section>/)[0];
+    assert.ok(html.includes(`href="/new-launches/${slug}.html#balance-${slug}"`) && section.includes(`id="balance-${slug}"`));
+    assert.ok(section.includes(`That left <strong>${launched - sold}</strong> released but unsold.`));
+    assert.ok(section.includes(`href="${source.url}"`));
+    assert.match(section, /pmiResidentialDeveloperSalesPrice/);
+    assert.match(section, /https:\/\/data\.gov\.sg\/open-data-licence/);
+    assert.match(section, /Today’s availability can differ/);
+    const web = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(([, json]) => JSON.parse(json)).find(s => s['@type'] === 'WebPage');
+    assert.ok(web.citation.includes(source.url));
+    assert.equal(web.dateModified, '2026-12-27');
+  }
 });
 
 test('Vela Bay confirmation matches the visible response window and preserves focus and analytics', () => {

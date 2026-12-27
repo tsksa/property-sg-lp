@@ -213,6 +213,8 @@ test('project FAQs with few projects never name the cheapest as a highest', () =
 test('launch entries tag ECs and date the catalogue status', () => {
   const ec = { location: 'Pasir Ris', propertyType: 'executive-condominium', status: 'selling', verifiedAt: '2026-09-16' };
   assert.equal(launchDetail(ec), 'Pasir Ris · EC · Selling now (as of 16 Sep 2026)');
+  assert.equal(launchDetail({ ...ec, verifiedAt: '2026-12-27', salesPosition: { launched: 748, sold: 637 } }),
+    'Pasir Ris · EC · Sales opened (as of 27 Dec 2026)');
   assert.equal(launchDetail({ ...ec, propertyType: 'condominium', status: 'upcoming' }), 'Pasir Ris · Upcoming (as of 16 Sep 2026)');
   assert.equal(launchDetail({ ...ec, propertyType: 'condominium', verifiedAt: undefined }), 'Pasir Ris', 'no date, no status');
 });

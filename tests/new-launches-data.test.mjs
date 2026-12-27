@@ -21,6 +21,33 @@ test('the verified new-launch dataset passes its contract', () => {
   assert.deepEqual(validate(clone()), []);
 });
 
+test('a reported sales position must reconcile the totals, dated sources and project status', () => {
+  for (const mutate of [
+    p => { p.salesPosition = null; },
+    p => { p.salesPosition.sold = -1; },
+    p => { p.salesPosition.sold = 1.5; },
+    p => { p.salesPosition.launched = 555; },
+    p => { p.salesPosition.launched = 573; },
+    p => { p.salesPosition.launched = 0; },
+    p => { p.salesPosition.sold = p.unitCount; },
+    p => { p.status = 'sold-out'; },
+    p => { p.status = 'upcoming'; },
+    p => { p.salesPosition.sourceId = 'missing'; },
+    p => { p.salesPosition.ballotSourceId = 'missing'; },
+    p => { p.salesPosition.ballotSourceId = '99co-nov-2026-sales'; },
+    p => { p.provenance.status = []; },
+    (p, s) => { s.reportMonth = '2026-02'; },
+    (p, s) => { s.reportMonth = '2026-12'; },
+    (p, s) => { s.reportMonth = '2026-11-30'; },
+    (p, s) => { s.checkedAt = '2026-12-28'; },
+  ]) {
+    const data = clone();
+    const p = data.projects.find(row => row.slug === 'rivelle-tampines');
+    mutate(p, data.sources[p.salesPosition.sourceId]);
+    assert.ok(validate(data).some(error => error.includes('rivelle-tampines.salesPosition')), String(mutate));
+  }
+});
+
 test('launch weekend sales need a dated developer report, an average and plausible counts', () => {
   const data = clone();
   const project = data.projects.find(({ slug }) => slug === 'dunearn-house');

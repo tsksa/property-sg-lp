@@ -228,7 +228,7 @@ const LAUNCH_STATUS = { selling: 'Selling now', upcoming: 'Upcoming', 'sold-out'
 export function launchDetail(p) {
   const parts = [p.location];
   if (p.propertyType === 'executive-condominium') parts.push('EC');
-  const status = LAUNCH_STATUS[p.status];
+  const status = p.salesPosition && p.status === 'selling' ? 'Sales opened' : LAUNCH_STATUS[p.status];
   if (status && /^\d{4}-\d{2}-\d{2}$/.test(p.verifiedAt ?? '')) parts.push(`${status} (as of ${dateLabel(p.verifiedAt)})`);
   return parts.filter(Boolean).join(' · ');
 }

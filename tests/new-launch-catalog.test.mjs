@@ -38,10 +38,10 @@ test('secondary filters use a keyboard-accessible disclosure without hiding sear
 });
 
 test('all active projects render statically and sold-out projects use the archive', () => {
-  assert.equal(pages.active.length, 25);
-  assert.equal(pages.soldOutProjects.length, 2);
-  assert.equal((pages.index.match(/data-catalog-item/g) || []).length, 25);
-  assert.equal((pages.soldOut.match(/data-catalog-item/g) || []).length, 2);
+  assert.equal(pages.active.length, 26);
+  assert.equal(pages.soldOutProjects.length, 1);
+  assert.equal((pages.index.match(/data-catalog-item/g) || []).length, 26);
+  assert.equal((pages.soldOut.match(/data-catalog-item/g) || []).length, 1);
   for (const project of pages.active) {
     assert.match(pages.index, new RegExp(`href="${new URL(project.canonicalUrl).pathname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
     assert.match(pages.index, new RegExp(`>${project.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`));
@@ -49,6 +49,18 @@ test('all active projects render statically and sold-out projects use the archiv
   assert.doesNotMatch(pages.index, /href="#register"/);
   assert.doesNotMatch(pages.index, /data-status="sold-out"/);
   assert.match(pages.soldOut, /data-status="sold-out"/);
+});
+
+test('a single archive entry uses singular wording and only promises a documented sales record', () => {
+  assert.match(pages.soldOut, /<strong>1<\/strong> sold-out project<\/div>/);
+  assert.match(pages.soldOut, /id="nlResultUnit">project<\/span>/);
+  assert.match(pages.index, /id="nlResultUnit">projects<\/span>/);
+  assert.match(pages.soldOut, /See the sales record and compare other projects/);
+  const old = structuredClone(DATA);
+  delete old.projects.find(project => project.status === 'sold-out').salesPosition;
+  const archive = buildCatalogPages(old).soldOut;
+  assert.doesNotMatch(archive, /See the sales record/);
+  assert.match(archive, /Compare other projects\./);
 });
 
 test('the sold-out archive pairs every sold-out project with alternatives still selling', () => {
@@ -119,8 +131,8 @@ test('metadata, canonical URLs and structured lists are data-derived', () => {
   assert.match(pages.index, /<link rel="canonical" href="https:\/\/joetay\.com\/new-launches\/">/);
   assert.match(pages.index, /"@type": "BreadcrumbList"/);
   assert.match(pages.index, /"@type": "ItemList"/);
-  assert.match(pages.index, /"numberOfItems": 25/);
-  assert.match(pages.soldOut, /"numberOfItems": 2/);
+  assert.match(pages.index, /"numberOfItems": 26/);
+  assert.match(pages.soldOut, /"numberOfItems": 1/);
 });
 
 // JOE-448: /new-launches/ is indexed and recrawled often but linked no district

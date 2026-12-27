@@ -360,6 +360,33 @@ export function validateNewLaunchData(
       if (typeof sales?.note !== 'string' || !sales.note.trim()) fail(`${key}.note is required`);
     }
 
+    // A cumulative month-end report is distinct from monthly sales and live stock.
+    if (project.salesPosition !== undefined) {
+      const key = `${label}.salesPosition`;
+      const { sourceId, launched, sold, ballotSourceId } = project.salesPosition || {};
+      const report = sources?.[sourceId];
+      if (!isIsoDate(`${report?.reportMonth}-01`) || !isIsoDate(report.checkedAt) ||
+          report.reportMonth >= report.checkedAt.slice(0, 7) || report.checkedAt > project.verifiedAt ||
+          (project.bookingDate && report.reportMonth < project.bookingDate.slice(0, 7)) ||
+          !project.provenance?.status?.includes?.(sourceId)) {
+        fail(`${key}.sourceId must reference a sales status report for a completed month after launch`);
+      }
+      if (!Number.isInteger(launched) || launched < 1 || launched > project.unitCount ||
+          !Number.isInteger(sold) || sold < 0 || sold > launched) {
+        fail(`${key} requires 0 <= sold <= launched <= unitCount and at least one released unit`);
+      }
+      if (project.status === 'upcoming' || (project.status === 'sold-out') !== (sold === project.unitCount)) {
+        fail(`${key} conflicts with the project status`);
+      }
+      if (ballotSourceId !== undefined) {
+        const ballot = sources?.[ballotSourceId];
+        if (!isIsoDate(ballot?.publishedAt) || ballot.publishedAt.slice(0, 7) >= report?.reportMonth ||
+            (project.bookingDate && ballot.publishedAt < project.bookingDate)) {
+          fail(`${key}.ballotSourceId must reference an earlier ballot report after booking opened`);
+        }
+      }
+    }
+
     if (project.developerSales !== undefined) {
       const sales = project.developerSales;
       const key = `${label}.developerSales`;
