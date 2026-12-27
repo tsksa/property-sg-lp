@@ -25,9 +25,11 @@ from pathlib import Path
 
 from pyproj import Geod
 
-TOWNS = {"JW": "Jurong West", "QT": "Queenstown", "SB": "Sembawang", "WL": "Woodlands"}
+TOWNS = {"JW": "Jurong West", "QT": "Queenstown", "SB": "Sembawang", "WL": "Woodlands",
+         "HG": "Hougang", "BB": "Bukit Batok", "YS": "Yishun", "JE": "Jurong East"}
 ROADS = {"ST": "STREET", "AVE": "AVENUE", "RD": "ROAD", "DR": "DRIVE",
          "CTRL": "CENTRAL", "CRES": "CRESCENT", "CL": "CLOSE", "PL": "PLACE",
+         "BT": "BUKIT", "GDNS": "GARDENS",
          "C'WEALTH": "COMMONWEALTH", "SQ": "SQUARE", "UPP": "UPPER", "NTH": "NORTH"}
 EARTH = Geod(ellps="WGS84")
 

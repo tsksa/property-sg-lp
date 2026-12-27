@@ -11,7 +11,7 @@
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
 import { streetComparison } from './lib/local-comparisons.mjs';
-import { mrtComparison, mrtNote, mrtTables } from './lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationSales } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -539,7 +539,7 @@ for (const town of towns) {
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const detail = [
-    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {}, detailLinks }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {}, detailLinks }),
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
@@ -605,6 +605,7 @@ ${faqHtml(extraSchema[1], esc)}`;
 
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
   const sales = townSalesData(s, window12, types, DATASET);
+  if (mrt) sales.mrt = stationSales(mrt, sales);
   fs.writeFileSync(path.join(OUT, s, 'sales.json'), JSON.stringify(sales) + '\n');
   const counts = types.map(({ id, n }) => `${id}:${n}`).join(',');
   fs.writeFileSync(path.join(OUT, s, 'index.html'), pageShell({
@@ -905,8 +906,24 @@ ${nearMrt}
 #near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
 #near-mrt p{margin:10px 0 14px}
 #near-mrt table.mini :is(th,td){padding:9px 6px}
-#near-mrt table.mini th{letter-spacing:.3px}
-@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}` : '') + (budgets ? `
+#near-mrt table.mini thead th{letter-spacing:.3px}
+#near-mrt table.mini tbody th{font:inherit;color:inherit;letter-spacing:normal;text-transform:none}
+#near-mrt table.mini tr:last-child th[scope=row]{border:0}
+#near-mrt .tbl{container:mrt-prices / inline-size}
+@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini thead th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}
+@container mrt-prices (max-width:21rem){
+ #near-mrt table.mini,#near-mrt table.mini :is(tbody,tr){display:block;width:100%}
+ #near-mrt table.mini thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #near-mrt table.mini tbody tr{padding:10px 12px}
+ #near-mrt table.mini tbody tr+tr{border-top:1px solid var(--muted)}
+ #near-mrt table.mini tbody :is(th,td){display:flow-root;border:0;padding:3px 0;white-space:normal;overflow-wrap:anywhere}
+ #near-mrt table.mini tbody th{font-weight:700}
+ #near-mrt table.mini td::before{content:attr(data-mrt-label);content:attr(data-mrt-label) / "";float:left;color:var(--muted);margin-right:12px}
+}
+@container mrt-prices (max-width:14rem){
+ #near-mrt table.mini td{text-align:left}
+ #near-mrt table.mini td::before{float:none;display:block;font-size:.8em}
+}` : '') + (budgets ? `
 #resale-budgets{scroll-margin-top:88px}
 #resale-budgets p{margin:10px 0 14px}
 #resale-budgets table.mini :is(th,td){padding:9px 6px}

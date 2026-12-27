@@ -67,6 +67,34 @@ export function matchedMedian(rows) {
   return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
+// A missing or inconsistent optional comparison must not hide town-wide results.
+export function stationSamples(mrt, type, rows) {
+  const samples = new Map();
+  if (mrt?.type !== type || !Array.isArray(mrt.stations) || mrt.stations.length < 2) return samples;
+  const assigned = new Map();
+  for (const entry of mrt.stations) {
+    const { name, medianPrice, indices } = entry || {};
+    if (typeof name !== 'string' || !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(name) || samples.has(name) ||
+        !Array.isArray(indices) || indices.length < 10) return new Map();
+    const blocks = new Set();
+    const sales = [];
+    let previous = -1;
+    for (const i of indices) {
+      if (!Number.isInteger(i) || i <= previous || i >= rows.length) return new Map();
+      previous = i;
+      const sale = rows[i];
+      const key = sale.raw + '|' + sale.block;
+      if (assigned.has(key) && assigned.get(key) !== name) return new Map();
+      assigned.set(key, name);
+      blocks.add(key);
+      sales.push(sale);
+    }
+    if (blocks.size < 3 || matchedMedian(sales) !== medianPrice) return new Map();
+    samples.set(name, sales);
+  }
+  return samples;
+}
+
 function node(tag, label, cls) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -108,6 +136,20 @@ function mount(panel, rows, data, type) {
   address.placeholder = 'e.g. ' + rows[0].block;
   const lease = field('Years left on lease at sale', node('select'));
   for (const [value, title] of leases) lease.add(new Option(title, value));
+  const samples = stationSamples(data.mrt, type, rows);
+  let station;
+  if (samples.size) {
+    station = field('MRT exit within 500 m', node('select'));
+    station.add(new Option('All locations', ''));
+    for (const name of samples.keys()) station.add(new Option(name, name));
+    const method = node('a', 'How we matched blocks to MRT stations');
+    method.href = '/hdb-prices/#mrt-method';
+    const info = node('p', '', 'ts-distance');
+    info.id = 'ts-distance-' + type;
+    info.append('Distances are in a straight line. The walk can be longer. ', method, '.');
+    station.setAttribute('aria-describedby', info.id);
+    filters.append(info);
+  }
   const order = field('Sort by', node('select'));
   for (const [value, title] of [['newest', 'Most recent'], ['low', 'Lowest price'], ['high', 'Highest price']]) {
     order.add(new Option(title, value));
@@ -135,13 +177,14 @@ function mount(panel, rows, data, type) {
 
   let page = 0;
   function render(index = 0) {
-    const matches = searchTownSales(rows, {
+    const selected = station?.value;
+    const matches = searchTownSales(selected ? samples.get(selected) : rows, {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
     });
     page = index;
     const count = matches?.length || 0;
     const end = Math.min(page + pageSize, count);
-    clear.disabled = !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
+    clear.disabled = !selected && !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
@@ -152,7 +195,9 @@ function mount(panel, rows, data, type) {
     } else {
       budget.removeAttribute('aria-invalid');
       const range = count > pageSize ? `${page + 1}–${end} of ` : '';
-      status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}` : 'No matching sales. Change the price, address or lease, or clear the filters.';
+      const where = selected ? ` near ${selected} MRT` : '';
+      status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
+        : `No matching sales${where}. Change or clear the filters.`;
       const median = matchedMedian(matches);
       if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
     }
@@ -175,10 +220,11 @@ function mount(panel, rows, data, type) {
     address.value = '';
     budget.value = cap;
     lease.value = years;
+    if (station) station.value = '';
     order.value = 'newest';
     render();
   }
-  for (const select of [lease, order]) select.addEventListener('change', () => render());
+  for (const select of [lease, order, station]) select?.addEventListener('change', () => render());
   clear.addEventListener('click', () => {
     setFilters('', 'any');
     budget.focus();
@@ -247,7 +293,9 @@ function setup({ town, to, counts }) {
     if (section?.dataset.est !== 'type' || !intro || !Number.isInteger(count) || count <= 0) continue;
     const details = node('details', '', 'town-sales');
     const name = type === 'executive' ? 'Executive' : type;
-    const summary = node('summary', `Search ${count} ${name} sales by price, street or lease`);
+    const nearMrt = section.querySelector('a[href^="/hdb-prices/#mrt-"]');
+    const options = nearMrt ? 'price, street, lease or MRT' : 'price, street or lease';
+    const summary = node('summary', `Search ${count} ${name} sales by ${options}`);
     const panel = node('div', '', 'ts-body');
     details.append(summary, panel);
     intro.after(details);
