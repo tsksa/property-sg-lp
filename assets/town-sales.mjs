@@ -26,6 +26,8 @@ export function parseTownSales(data, { town, to, type, count }) {
         !Array.isArray(street) || street.length !== 2 || street.some(name => typeof name !== 'string' || !name.trim()) ||
         typeof floor !== 'string' || !/^\d+ to \d+$/.test(floor) || !Number.isFinite(area) || area <= 0 ||
         (years !== null && (!Number.isInteger(years) || years < 0)) || !cents) return null;
+    const [from, through] = floor.split(' to ').map(Number);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(through) || from < 1 || from > through) return null;
     rows.push({ month, block, raw: street[0], street: street[1], floor, area, years, cents });
   }
   return rows;
@@ -39,14 +41,21 @@ const leases = [
   ['80plus', '80 or more', years => years >= 80],
 ];
 
-export function searchTownSales(rows, { address = '', budget = '', order = 'newest', lease = 'any' } = {}) {
+// HDB gives a storey range, not an exact floor. Count only ranges that
+// lie entirely at or above the selected minimum.
+const firstStorey = row => parseInt(row.floor, 10);
+
+export function searchTownSales(rows, {
+  address = '', budget = '', order = 'newest', lease = 'any', minArea = 0, minStorey = 0,
+} = {}) {
   const limit = budget.trim() ? priceCents(budget) : Infinity;
   if (limit === null) return null;
   const band = leases.find(([value]) => value === lease);
-  if (!band) return [];
+  if (!band || !Number.isFinite(minArea) || minArea < 0 || !Number.isSafeInteger(minStorey) || minStorey < 0) return [];
   const withinLease = band[2];
   const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'));
   const selected = rows.filter(sale => sale.cents <= limit &&
+    (!minArea || sale.area >= minArea) && (!minStorey || firstStorey(sale) >= minStorey) &&
     (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
     matches(sale.block, sale.raw, sale.street));
   // The source is sorted by month. Keep that order for ties.
@@ -156,7 +165,7 @@ function priceButtons(type, to, show) {
   return periods;
 }
 
-function mount(panel, rows, data, type, samples, periods, heading) {
+function mount(panel, rows, data, type, samples, periods, space, heading) {
   const filters = node('div', '', 'ts-filters');
   filters.setAttribute('role', 'search');
   filters.setAttribute('aria-label', `${type} sales`);
@@ -176,6 +185,16 @@ function mount(panel, rows, data, type, samples, periods, heading) {
   address.placeholder = 'e.g. ' + rows[0].block;
   const lease = field('Years left on lease at sale', node('select'));
   for (const [value, title] of leases) lease.add(new Option(title, value));
+  // Keep the options stable when the price, lease or period changes.
+  function minimum(title, name, values, unit) {
+    const control = field(title, node('select', '', name));
+    control.add(new Option('Any', ''));
+    const choices = new Set(values.filter(n => Number.isFinite(n) && n > 0));
+    for (const n of [...choices].sort((a, b) => a - b)) control.add(new Option(n + unit, String(n)));
+    return control;
+  }
+  const area = minimum('Minimum area', 'ts-area', [...rows.map(r => r.area), space?.minArea], ' m²');
+  const storey = minimum('Minimum storey', 'ts-storey', [...rows.map(firstStorey), space?.minStorey], '');
   let station;
   if (samples.size) {
     station = field('MRT exit within 500 m', node('select'));
@@ -245,12 +264,14 @@ function mount(panel, rows, data, type, samples, periods, heading) {
     const local = selected ? samples.get(selected) : rows;
     const matches = searchTownSales(full ? local : local.filter(r => r.month >= from), {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
+      minArea: Number(area.value), minStorey: Number(storey.value),
     });
     note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
     page = index;
     const count = matches?.length || 0;
     const end = Math.min(page + pageSize, count);
-    clear.disabled = full && !selected && !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
+    clear.disabled = full && !selected && !address.value && !budget.value && !area.value && !storey.value &&
+      order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
@@ -265,6 +286,14 @@ function mount(panel, rows, data, type, samples, periods, heading) {
       status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
         : `No matching sales${where}. Change or clear the filters.`;
       if (!full) status.append(node('span', `${monthLabel(from)} to ${monthLabel(data.to)}`, 'ts-dates'));
+      const limits = [
+        budget.value.trim() && `Up to ${money(priceCents(budget.value))}`,
+        lease.value !== 'any' && `${lease.selectedOptions[0].text} years left at sale`,
+        area.value && `${area.value} m² or larger`,
+        storey.value && `Storey ${storey.value} or higher`,
+        address.value.trim(),
+      ].filter(Boolean);
+      if (limits.length) status.append(node('span', limits.join(' · '), 'ts-limits'));
       const median = matchedMedian(matches);
       if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
     }
@@ -283,15 +312,21 @@ function mount(panel, rows, data, type, samples, periods, heading) {
       if (event.key === 'Enter' && !event.isComposing) showResults();
     });
   }
-  function setFilters({ cap, comparison } = {}) {
+  function setFilters({ cap, comparison, size } = {}) {
     address.value = '';
     budget.value = cap || '';
+    area.value = size ? String(size.minArea) : '';
+    storey.value = size ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : 'any';
     if (station) station.value = '';
     order.value = 'newest';
     if (period) period.value = data.from;
-    if (comparison && !verified.has(comparison)) {
+    const stale = size && searchTownSales(rows, {
+      budget: cap, lease: '60plus', minArea: size.minArea, minStorey: size.minStorey,
+    })?.length !== size.count;
+    if ((comparison && !verified.has(comparison)) || stale) {
       heading('');
+      expand(true);
       budget.removeAttribute('aria-invalid');
       list.replaceChildren();
       note.replaceChildren();
@@ -303,7 +338,7 @@ function mount(panel, rows, data, type, samples, periods, heading) {
     if (period && comparison) period.value = firstMonth(data.to, comparison.months);
     render();
   }
-  for (const select of [lease, order, station, period]) select?.addEventListener('change', () => render());
+  for (const select of [lease, area, storey, order, station, period]) select?.addEventListener('change', () => render());
   clear.addEventListener('click', () => {
     setFilters();
     budget.focus();
@@ -312,9 +347,9 @@ function mount(panel, rows, data, type, samples, periods, heading) {
   next.addEventListener('click', () => { render(page + pageSize); showResults(); });
   render();
   return choice => {
-    const button = choice.comparison?.button;
+    const button = choice.comparison?.button || choice.button;
     tools.hidden = !button;
-    expand(!button || !verified.has(choice.comparison));
+    expand(!button);
     back.onclick = button ? () => {
       button.focus({ preventScroll: true });
       button.scrollIntoView({ block: 'center' });
@@ -401,7 +436,7 @@ function setup({ town, to, counts }) {
     const details = node('details', '', 'town-sales');
     const name = type === 'executive' ? 'Executive' : type;
     const nearMrt = section.querySelector('a[href^="/hdb-prices/#mrt-"]');
-    const title = hasMrt => `Search ${count} ${name} sales by ${hasMrt ? 'price, street, lease or MRT' : 'price, street or lease'}`;
+    const title = hasMrt => `Search ${count} ${name} sales by price, size, storey, street${hasMrt ? ', lease or MRT' : ' or lease'}`;
     const summary = node('summary', title(nearMrt));
     const panel = node('div', '', 'ts-body');
     details.append(summary, panel);
@@ -418,6 +453,7 @@ function setup({ town, to, counts }) {
     }
     const periods = priceButtons(type, to, reveal);
     const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
+    let space;
     if (example) {
       const parent = example.parentElement;
       let actions = parent.querySelector('.ts-examples');
@@ -427,11 +463,20 @@ function setup({ town, to, counts }) {
       }
       const button = node('button', `See ${type} sales`, 'ts-example');
       button.type = 'button';
-      button.addEventListener('click', () => {
-        const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
-        reveal({ cap });
-      });
+      const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
+      button.addEventListener('click', () => reveal({ cap, button }));
       actions.append(button);
+      const sample = section.querySelector('[data-ts-area][data-ts-storey][data-ts-matches]');
+      if (sample) {
+        const { tsArea, tsStorey, tsMatches } = sample.dataset;
+        const openSample = node('button', `See ${tsMatches} matching ${type} sales`, 'ts-example');
+        openSample.type = 'button';
+        space = { minArea: Number(tsArea), minStorey: Number(tsStorey), count: Number(tsMatches) };
+        openSample.addEventListener('click', () => reveal({ cap, size: space, button: openSample }));
+        const group = node('span', '', 'ts-examples');
+        group.append(openSample);
+        sample.parentElement.append(group);
+      }
     }
     async function open() {
       if (!details.open || loading || applyChoice) return;
@@ -446,7 +491,7 @@ function setup({ town, to, counts }) {
         if (!rows) throw new Error('Sales do not match this page');
         const samples = stationSamples(data.mrt, type, rows);
         summary.textContent = title(samples.size);
-        applyChoice = mount(panel, rows, data, type, samples, periods, text => {
+        applyChoice = mount(panel, rows, data, type, samples, periods, space, text => {
           const next = text || title(samples.size);
           if (summary.textContent !== next) summary.textContent = next;
         });
