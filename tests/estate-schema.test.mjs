@@ -1217,3 +1217,44 @@ test('buyer snippets fall back without a reliable median and price checks match 
     }
   }
 });
+
+test('the price selector links only published samples and pairs each median with its own sales count', () => {
+  const hub = readHub();
+  assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
+  assert.ok(hub.includes('<select id="town-view" aria-controls="town-table">'));
+  assert.ok(hub.includes('class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns"'));
+  // Only full views pin the first column. Both views need a readable dark surface.
+  assert.match(hub, /\.hub-tbl:where\(:not\(\.town-compact\)\) :is\(th,td\):first-child\{position:sticky/);
+  assert.ok(hub.includes('html.jt-theme-dark .hub-tbl :is(th,td):first-child{background:#102447}'));
+  // Sorting on desktop is an explicit choice too, even if fonts finish loading later.
+  assert.match(hub, /sortBy\(col, th\.getAttribute\('aria-sort'\) !== 'ascending'\);\s*remember\(\);/);
+  assert.match(hub, /function remember\(\) \{\s*chosen = true;/);
+  const table = hub.split('<table id="town-table">')[1].split('</table>')[0];
+  const columns = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m => m[1]);
+  const choices = [...hub.split('<select id="town-view"')[1].split('</select>')[0]
+    .matchAll(/<option value="(\d+)">([^<]+)<\/option>/g)].map(m => [Number(m[1]), m[2]]);
+  assert.deepEqual(choices, [[1, 'All flats'], [4, '2-room'], [5, '3-room'], [6, '4-room'], [7, '5-room'], [8, 'Executive'], [0, 'All columns']]);
+  const rows = [...table.matchAll(/<tr><td data-v="[^"]*"><a href="\/hdb-prices\/([a-z-]+)\/">[^<]+<\/a><\/td>(.*?)<\/tr>/g)];
+  assert.equal(rows.length, townDirs().length);
+  for (const [, slug, row] of rows) {
+    const source = readTown(slug);
+    const cells = [...row.matchAll(/<td data-v="([^"]*)"(?: data-n="(\d+)")?>(.*?)<\/td>/g)];
+    assert.equal(cells.length, columns.length - 1, slug);
+    for (const [col, label] of choices.slice(1, -1)) {
+      assert.equal(columns[col], label);
+      const [, price, sales, text] = cells[col - 1];
+      const id = label.toLowerCase();
+      const panel = source.split('<section data-est="type" id="' + id + '">')[1]?.split('</section>')[0];
+      if (!panel) {
+        assert.deepEqual([price, sales, text], ['', undefined, '–'], slug + ' ' + label);
+        continue;
+      }
+      const amount = '$' + Number(price).toLocaleString('en-SG');
+      assert.ok(Number(sales) >= MIN_TYPE_SALES);
+      assert.ok(text.includes('href="/hdb-prices/' + slug + '/#' + id + '"') && text.includes('>' + amount + '</a>'), slug);
+      const intro = panel.split('</p>')[0];
+      assert.ok(intro.includes('<strong>' + amount + '</strong>'), slug + ' ' + label);
+      assert.ok(intro.includes(Number(sales).toLocaleString('en-SG') + ' sales'), slug + ' ' + label);
+    }
+  }
+});

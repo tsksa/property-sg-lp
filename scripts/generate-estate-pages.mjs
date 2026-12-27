@@ -31,7 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
+  typeId, buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -274,11 +274,66 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}${priceTable ? BUYER_PRICE_CSS : `
-.hub-tbl table{min-width:760px;font-size:0.82rem}
-.hub-tbl th,.hub-tbl td{padding:9px 10px}
+.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.town-nav a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #bdc9cf;background:#fff;border-radius:10px;font-size:.9375rem;font-weight:600}
+#compare-towns,.town-tools select,.hub-tbl a,.hub-tbl button{scroll-margin-block:94px}
+.town-tools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0}
+.town-tools label{font-weight:600}
+.town-tools select{appearance:auto;flex:auto;width:12rem;max-width:100%;min-width:0;min-height:48px;font:inherit;font-size:1rem;color:var(--navy);background:white;border:1px solid #758799;border-radius:10px;padding:6px 10px}
+.town-summary:not(:empty){font-weight:600;font-variant-numeric:tabular-nums;line-height:1.45}
+.town-help,#town-method{margin:8px 0 16px;color:var(--muted);font-size:.9rem}
+.hub-tbl{container-type:inline-size}
+.town-scroll{display:none}
+@container (max-width:759px){
+  .hub-tbl:not(.town-compact) .town-scroll{display:block;position:sticky;left:0;margin:0;padding:10px;font-size:.875rem;color:var(--muted)}
+}
+@container (max-width:21rem){
+  .hub-tbl:not(.town-compact) :is(th,td):first-child{position:static;box-shadow:none}
+}
+.hub-tbl table{min-width:760px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.hub-tbl th,.hub-tbl td{padding:0 7px;height:48px}
+.hub-tbl th{font-size:.8125rem;letter-spacing:normal;text-transform:none}
+.hub-tbl:where(:not(.town-compact)) :is(th,td):first-child{position:sticky;left:0;z-index:1;background:white;box-shadow:1px 0 0 #e5e7eb}
 .hub-tbl tfoot td{font-weight:700;border-top:1px solid rgba(11,30,63,0.12)}
-.hub-tbl th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.hub-tbl th button:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+.hub-tbl a{display:inline-flex;align-items:center;min-height:44px;line-height:1.35;text-decoration:underline;text-underline-offset:.17em}
+.hub-tbl th button{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:44px;cursor:pointer;text-align:inherit}
+.hub-tbl [aria-sort="ascending"] button::after{content:" ↑";content:" ↑" / ""}
+.hub-tbl [aria-sort="descending"] button::after{content:" ↓";content:" ↓" / ""}
+.hub-tbl.town-compact table{min-width:0;font-size:1rem}
+.town-compact :is(th,td){padding:0 14px}
+.town-compact :is(th,td):first-child{position:static;box-shadow:none;width:38%}
+.town-compact th{font-size:.9375rem}
+.town-compact a{padding-block:6px}
+:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.hub-tbl:focus-visible,.hub-tbl :is(a,button):focus-visible{outline-offset:-2px}
+html.jt-theme-dark :is(.town-nav a,.town-tools select){background:#102447;border-color:#7692ab}
+html.jt-theme-dark .town-tools select{color:#f8fafc}
+html.jt-theme-dark .hub-tbl :is(th,td):first-child{background:#102447}
+html.jt-theme-dark .hub-tbl:not(.town-compact) :is(th,td):first-child{box-shadow:1px 0 0 #314766}
+@container (max-width:32rem){
+  .hub-tbl.town-compact table{font-size:.9375rem}
+  .town-compact :is(th,td){padding-inline:6px}
+  .town-compact th{font-size:.875rem}
+}
+@media(max-width:600px){
+  main:has(.town-nav){padding-top:22px;padding-inline:16px}
+  .town-nav{gap:6px}
+  .town-nav a{font-size:.875rem;padding:7px 9px}
+}
+@container (max-width:18rem){
+  .town-compact :is(th,td){padding-inline:4px}
+  .town-compact :is(th,td):first-child{width:auto}
+  .hub-tbl.town-compact table{font-size:.875rem}
+}
+@container (max-width:16rem){
+  .hub-tbl.town-compact :is(table,thead,tbody,tfoot){display:block}
+  .hub-tbl.town-compact tr{display:grid;grid-template-columns:3fr 2fr;border-bottom:1px solid #cbd5e1}
+  .hub-tbl.town-compact :is(th,td){height:auto;border:0;overflow-wrap:anywhere}
+  .hub-tbl.town-compact :is(th,td):first-child{grid-column:1/-1;width:auto;font-weight:600}
+  .hub-tbl.town-compact :is(th,td):nth-child(n+2){text-align:left}
+  .hub-tbl.town-compact td:last-child{text-align:right;padding-block:6px}
+  .hub-tbl.town-compact th:last-child{text-align:right}
+}
 .callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
 .callouts p{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:14px 16px}`}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
@@ -543,7 +598,15 @@ const hubCells = (r) => [
   `<td data-v="${Math.round(r.med)}">${money(r.med)}</td>`,
   `<td data-v="${r.yoy === null ? '' : r.yoy.toFixed(1)}">${pct(r.yoy)}</td>`,
   `<td data-v="${Math.round(r.psf)}">$${Math.round(r.psf)}</td>`,
-  ...HUB_TYPES.map((ft) => (r.types[ft] ? `<td data-v="${Math.round(r.types[ft].med)}">${money(r.types[ft].med)}</td>` : '<td data-v="">–</td>')),
+  ...HUB_TYPES.map((ft) => {
+    const sample = r.types[ft];
+    if (!sample) return '<td data-v="">–</td>';
+    const price = money(sample.med);
+    const value = r.s
+      ? `<a href="/hdb-prices/${r.s}/#${typeId(ft)}" aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}">${price}</a>`
+      : price;
+    return `<td data-v="${Math.round(sample.med)}" data-n="${sample.n}">${value}</td>`;
+  }),
   `<td data-v="${r.n}">${r.n.toLocaleString('en-SG')}</td>`,
 ].join('');
 const hubRows = indexRows
@@ -560,9 +623,23 @@ ${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.leng
 const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
 const budgets = budgetTables({ inWin: allInWin, indexRows, latestFullMonth, DATASET, esc });
 const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.accessed, DATASET, esc });
-const hubTable = `  <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to ${monthLabel(generatedAt)}. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than ${MIN_TYPE_SALES} sales of that flat type. Select a column heading to sort.${budgets ? ' <a href="#resale-budgets">Compare towns by budget and remaining lease</a>.' : ''}${nearMrt ? ' <a href="#near-mrt">Compare prices near MRT stations</a>.' : ''}</p>
-  <div class="tbl hub-tbl"><table id="town-table">
+const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
+    <a href="#compare-towns">By flat type</a>${budgets ? '\n    <a href="#resale-budgets">By budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
+  </nav>
+  <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
+  <div class="town-tools" hidden>
+    <label for="town-view">Flat type</label>
+    <select id="town-view" aria-controls="town-table">
+      <option value="1">All flats</option>
+${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</option>`).join('\n')}
+      <option value="0">All columns</option>
+    </select>
+  </div>
+  <p class="town-summary" role="status" aria-live="polite"></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span></p>
+  <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
+    <p class="town-scroll">Scroll sideways to see all columns.</p>
+    <table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th>${HUB_TYPES.map((ft) => `<th scope="col">${typeLabel(ft)}</th>`).join('')}<th scope="col">Sales</th></tr></thead>
     <tbody>
 ${hubRows}
@@ -571,37 +648,112 @@ ${hubRows}
       <tr><td>Singapore</td>${hubCells(singapore)}</tr>
     </tfoot>
   </table></div>
+  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
 ${callouts}
 ${cheapestLink}
   <script>
   (function () {
     var table = document.getElementById('town-table');
     if (!table || !table.tBodies.length) return;
-    var heads = table.tHead.rows[0].cells;
+    var heads = Array.from(table.tHead.rows[0].cells);
     var body = table.tBodies[0];
-    Array.prototype.forEach.call(heads, function (th, col) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = th.textContent;
-      th.textContent = '';
-      th.appendChild(btn);
-      btn.addEventListener('click', function () {
-        var asc = th.getAttribute('aria-sort') !== 'ascending';
-        Array.prototype.forEach.call(heads, function (h) { h.removeAttribute('aria-sort'); });
-        th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-        var rows = Array.prototype.slice.call(body.rows);
-        rows.sort(function (a, b) {
-          var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
-          if (x === y) return 0;
-          if (x === '') return 1;
-          if (y === '') return -1;
-          var nx = Number(x), ny = Number(y);
-          var cmp = isNaN(nx) || isNaN(ny) ? x.localeCompare(y) : nx - ny;
-          return asc ? cmp : -cmp;
-        });
-        rows.forEach(function (row) { body.appendChild(row); });
+    var view = document.getElementById('town-view');
+    var container = table.parentElement;
+    var sales = heads.length - 1;
+    var names = heads.map(function (head) { return head.textContent; });
+    var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
+      return { row: row, total: row.cells[sales].getAttribute('data-v') };
+    });
+
+    function sortBy(col, asc) {
+      heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
+      heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      var rows = Array.from(body.rows);
+      rows.sort(function (a, b) {
+        var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
+        if (x === y) return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+        if (x === '') return 1;
+        if (y === '') return -1;
+        var cmp = col === 0 ? x.localeCompare(y) : Number(x) - Number(y);
+        return asc ? cmp : -cmp;
+      });
+      rows.forEach(function (row) { body.appendChild(row); });
+    }
+
+    // Keep the table hierarchy when enlarged text needs two lines per row.
+    table.setAttribute('role', 'table');
+    Array.from(table.children).forEach(function (part) { part.setAttribute('role', 'rowgroup'); });
+    Array.from(table.rows).forEach(function (row) {
+      row.setAttribute('role', 'row');
+      Array.from(row.cells).forEach(function (cell, i) {
+        cell.setAttribute('role', cell.tagName === 'TH' ? 'columnheader' : i ? 'cell' : 'rowheader');
       });
     });
+    heads.forEach(function (th, col) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      th.replaceChildren(btn);
+      btn.addEventListener('click', function () {
+        sortBy(col, th.getAttribute('aria-sort') !== 'ascending');
+        remember();
+      });
+    });
+
+    var applied;
+    function showView() {
+      applied = view.value;
+      var col = Number(view.value);
+      var selected = view.options[view.selectedIndex].text;
+      container.classList.toggle('town-compact', col !== 0);
+      heads.forEach(function (th, i) {
+        th.hidden = !!col && i !== 0 && i !== col && i !== sales;
+        th.firstChild.textContent = col && i === col ? 'Median' : names[i];
+      });
+      records.forEach(function (item) {
+        var cells = item.row.cells;
+        var count = col > 1 ? cells[col].getAttribute('data-n') : item.total;
+        cells[sales].setAttribute('data-v', count || '');
+        cells[sales].textContent = count ? Number(count).toLocaleString('en-SG') : '–';
+        heads.forEach(function (th, i) { cells[i].hidden = th.hidden; });
+      });
+      var sg = table.tFoot.rows[0].cells;
+      var median = sg[col || 1].textContent;
+      document.querySelector('.town-summary').textContent = 'Singapore · ' +
+        (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than ${MIN_TYPE_SALES} sales' :
+          median + ' median · ' + sg[sales].textContent + ' sales');
+      document.getElementById('town-method').hidden = !!col;
+      sortBy(0, true);
+    }
+
+    // On Back, some browsers restore the select but not the table it controls.
+    function remember() {
+      chosen = true;
+      var sorted = table.querySelector('th[aria-sort]');
+      var state = { view: applied, sort: sorted.cellIndex, asc: sorted.getAttribute('aria-sort') === 'ascending' };
+      try {
+        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '');
+      } catch (_) { /* The selector still works with restricted history. */ }
+    }
+    var saved = history.state && history.state.townPrices;
+    var chosen = !!saved && Array.from(view.options).some(function (o) { return o.value === saved.view; });
+    view.value = chosen ? saved.view : (table.scrollWidth > container.clientWidth ? '1' : '0');
+    view.parentElement.hidden = false;
+    document.querySelector('.town-help span').hidden = false;
+    // Keep an explicit selection, including a request to scroll the full table.
+    view.addEventListener('change', function () { showView(); remember(); });
+    showView();
+    if (chosen && Number.isInteger(saved.sort) && heads[saved.sort] && !heads[saved.sort].hidden) {
+      sortBy(saved.sort, saved.asc);
+    }
+    window.addEventListener('pageshow', function () { view.value = applied; });
+    function fitTable() {
+      if (!chosen && view.value === '0' && table.scrollWidth > container.clientWidth) {
+        view.value = '1';
+        showView();
+      }
+    }
+    window.addEventListener('resize', fitTable);
+    if (document.fonts) document.fonts.ready.then(fitTable);
   })();
   </script>`;
 const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt, indexRows, DATASET, API, singapore, dateModified: today });
@@ -609,8 +761,8 @@ fs.writeFileSync(path.join(OUT, 'index.html'), pageShell({
   path: '/hdb-prices/',
   titleTag: `HDB Resale Prices ${dataYear} by Town &amp; Flat Type | PropertySG`,
   desc: `Compare HDB resale prices across ${indexRows.length} towns by flat type${budgets ? ', budget and remaining lease' : ''}. See ${nearMrt ? 'sales near MRT stations and ' : ''}12-month medians to ${monthLabel(generatedAt)}.`,
-  h1: `HDB resale prices ${dataYear}: every town, every flat type`,
-  lede: 'Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.',
+  h1: `HDB resale prices by town in ${dataYear}`,
+  lede: 'Compare 2-room to 5-room and Executive flats. Open a town to check recent sales by street and block.',
   srcLine: `${freshness} · HDB Resale Flat Prices dataset · figures cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
   body: `${hubTable}
 ${budgets}
