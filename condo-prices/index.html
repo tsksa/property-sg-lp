@@ -31,7 +31,7 @@
  "url": "https://joetay.com/condo-prices/",
  "description": "Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. By size, region and district.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-24",
+ "dateModified": "2026-12-27",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -172,6 +172,33 @@ h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);lett
 .faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 .faq-item p{margin-top:8px;color:#444}
+.condo-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin:0 0 10px}
+.condo-jumps a{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.condo-jumps a:first-child{background:var(--navy);color:#fff;padding:0 15px;border-radius:10px;text-decoration:none}
+.condo-jumps a:first-child:hover{text-decoration:underline}
+.condo-jumps a:focus-visible{outline-color:var(--emerald-text)}
+html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);color:var(--emerald-ink)}
+:is(#sizes,#regions,#districts,.town-grid .town-card){scroll-margin-block:88px}
+.district-intro{max-width:680px;margin-bottom:14px;font-size:.95rem}
+.district-intro a{font-weight:600}
+.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
+.district-find label{display:block;font-weight:700;font-size:.9rem;min-width:0}
+.district-find :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
+.district-find :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
+.district-find input::placeholder{color:var(--muted);opacity:1}
+html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
+.district-find button{background:none;border:0;cursor:pointer;font-weight:700;color:var(--emerald-text);text-decoration:underline;padding:0 6px}
+.district-find :is(input,select,button):focus-visible,.town-grid .town-card:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.district-find [role=status]{font-size:.92rem;color:var(--muted);grid-column:1/-1}
+.town-grid .town-card[hidden]{display:none}
+.town-grid .town-card{display:flex;flex-direction:column;gap:12px}
+.town-grid .t{display:flex;align-items:baseline;gap:10px;line-height:1.4}
+.town-grid .code{font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
+.town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
+.town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-variant-numeric:tabular-nums}
+.town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
 .tbl.fit table{min-width:0}
 @media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}
 table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
@@ -268,10 +295,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </style>
 </header>
 <main id="main" tabindex="-1">
-  <div class="eyebrow">Official URA caveat data · Updated monthly</div>
+  <div class="eyebrow">URA resale data · Monthly</div>
   <h1>Singapore condo resale prices by district</h1>
-  <p class="lede">A resale condo in Singapore sold for a median $1,738,000 in the 12 months to Nov 2026, or $1,778 per square foot. See prices by size and region, then pick your district.</p>
-  <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
+  <p class="lede">A resale condo in Singapore sold for a median $1,738,000 in the 12 months to Nov 2026. The median price per square foot (psf) was $1,778 across 11,829 condo and apartment resales.</p>
+  <nav class="condo-jumps" aria-label="Compare condo prices">
+    <a href="#districts">Find a district</a>
+    <a href="#sizes">By size</a>
+    <a href="#regions">By region</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
+  <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 27 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> for single-unit resales. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
       <h2 class="vc-k" id="vc-h">Typical condo resale price in Singapore</h2>
@@ -298,7 +331,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="vc-trend"><strong>Up 1.1%</strong> like for like between Dec 2025 and Nov 2026. Weighted to the year’s mix of regions, unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.</p>
     </figure>
   </section>
-  <h2>Condo prices by size</h2>
+  <h2 id="sizes" tabindex="-1">Condo prices by size</h2>
   <div class="tbl fit"><table>
     <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
     <tbody>
@@ -308,7 +341,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr><td>Above 1,400 sqft</td><td>$3,100,000</td><td>$1,767</td><td>2,402</td></tr>
     </tbody>
   </table></div>
-  <h2>Condo prices by region</h2>
+  <h2 id="regions" tabindex="-1">Condo prices by region</h2>
   <div class="tbl fit"><table>
     <thead><tr><th>Region</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
     <tbody>
@@ -318,35 +351,130 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
-  <h2>Condo prices by district</h2>
-  <div class="town-grid">
-    <a class="town-card" href="/condo-prices/d01/"><span class="t">D1 · Raffles Place</span><span class="m">$1,850,000 median · $1,951 psf · 149 sales</span></a>
-    <a class="town-card" href="/condo-prices/d02/"><span class="t">D2 · Tanjong Pagar</span><span class="m">$1,338,000 median · $2,068 psf · 145 sales</span></a>
-    <a class="town-card" href="/condo-prices/d03/"><span class="t">D3 · Queenstown</span><span class="m">$1,825,000 median · $2,251 psf · 537 sales</span></a>
-    <a class="town-card" href="/condo-prices/d04/"><span class="t">D4 · Harbourfront</span><span class="m">$2,750,000 median · $1,766 psf · 282 sales</span></a>
-    <a class="town-card" href="/condo-prices/d05/"><span class="t">D5 · Buona Vista</span><span class="m">$1,756,000 median · $1,891 psf · 804 sales</span></a>
-    <a class="town-card" href="/condo-prices/d07/"><span class="t">D7 · Bugis</span><span class="m">$1,838,888 median · $2,109 psf · 115 sales</span></a>
-    <a class="town-card" href="/condo-prices/d08/"><span class="t">D8 · Little India</span><span class="m">$1,695,000 median · $1,805 psf · 180 sales</span></a>
-    <a class="town-card" href="/condo-prices/d09/"><span class="t">D9 · Orchard</span><span class="m">$2,680,000 median · $2,365 psf · 643 sales</span></a>
-    <a class="town-card" href="/condo-prices/d10/"><span class="t">D10 · Bukit Timah</span><span class="m">$3,225,000 median · $2,255 psf · 818 sales</span></a>
-    <a class="town-card" href="/condo-prices/d11/"><span class="t">D11 · Newton</span><span class="m">$2,350,000 median · $2,044 psf · 331 sales</span></a>
-    <a class="town-card" href="/condo-prices/d12/"><span class="t">D12 · Balestier</span><span class="m">$1,500,000 median · $1,754 psf · 354 sales</span></a>
-    <a class="town-card" href="/condo-prices/d13/"><span class="t">D13 · Macpherson</span><span class="m">$1,580,000 median · $2,019 psf · 306 sales</span></a>
-    <a class="town-card" href="/condo-prices/d14/"><span class="t">D14 · Geylang</span><span class="m">$1,450,000 median · $1,691 psf · 620 sales</span></a>
-    <a class="town-card" href="/condo-prices/d15/"><span class="t">D15 · East Coast</span><span class="m">$2,180,000 median · $1,843 psf · 1,054 sales</span></a>
-    <a class="town-card" href="/condo-prices/d16/"><span class="t">D16 · Bedok</span><span class="m">$1,620,000 median · $1,524 psf · 585 sales</span></a>
-    <a class="town-card" href="/condo-prices/d17/"><span class="t">D17 · Changi</span><span class="m">$1,270,000 median · $1,269 psf · 239 sales</span></a>
-    <a class="town-card" href="/condo-prices/d18/"><span class="t">D18 · Tampines</span><span class="m">$1,445,000 median · $1,507 psf · 827 sales</span></a>
-    <a class="town-card" href="/condo-prices/d19/"><span class="t">D19 · Serangoon</span><span class="m">$1,470,000 median · $1,684 psf · 1,432 sales</span></a>
-    <a class="town-card" href="/condo-prices/d20/"><span class="t">D20 · Bishan</span><span class="m">$1,918,888 median · $1,969 psf · 407 sales</span></a>
-    <a class="town-card" href="/condo-prices/d21/"><span class="t">D21 · Upper Bukit Timah</span><span class="m">$2,020,000 median · $1,840 psf · 419 sales</span></a>
-    <a class="town-card" href="/condo-prices/d22/"><span class="t">D22 · Jurong</span><span class="m">$1,611,000 median · $1,632 psf · 286 sales</span></a>
-    <a class="town-card" href="/condo-prices/d23/"><span class="t">D23 · Bukit Batok</span><span class="m">$1,400,000 median · $1,470 psf · 616 sales</span></a>
-    <a class="town-card" href="/condo-prices/d25/"><span class="t">D25 · Kranji</span><span class="m">$1,280,000 median · $1,151 psf · 79 sales</span></a>
-    <a class="town-card" href="/condo-prices/d26/"><span class="t">D26 · Upper Thomson</span><span class="m">$1,690,000 median · $1,484 psf · 82 sales</span></a>
-    <a class="town-card" href="/condo-prices/d27/"><span class="t">D27 · Yishun</span><span class="m">$1,310,000 median · $1,297 psf · 288 sales</span></a>
-    <a class="town-card" href="/condo-prices/d28/"><span class="t">D28 · Seletar</span><span class="m">$1,367,444 median · $1,542 psf · 230 sales</span></a>
+  <h2 id="districts" tabindex="-1">Condo prices by district</h2>
+  <p class="district-intro">Among the 26 districts with at least 30 resales in the 12 months to Nov 2026, <a href="/condo-prices/d17/">District 17 (Changi)</a> had the lowest median price at $1,270,000. <a href="/condo-prices/d25/">District 25 (Kranji)</a> had the lowest median price per square foot at $1,151.</p>
+  <div class="district-find" role="search" aria-label="Condo districts" data-minimum="30" hidden>
+    <label>Area or district number
+      <input type="search" placeholder="e.g. Punggol or D19" autocomplete="off" aria-controls="district-list">
+    </label>
+    <label>Sort by
+      <select aria-controls="district-list">
+        <option value="district">District number</option>
+        <option value="price">Lowest price</option>
+        <option value="psf">Lowest $psf</option>
+        <option value="sales">Most sales</option>
+      </select>
+    </label>
+    <button type="button">Reset</button>
+    <p role="status" aria-atomic="true"></p>
   </div>
+  <div class="town-grid" id="district-list">
+    <a class="town-card" href="/condo-prices/d01/" data-district="1" data-price="1850000" data-psf="1951" data-sales="149">
+      <span class="t"><span class="code">D01</span> <span class="area">Raffles Place, Marina, Cecil</span></span>
+      <span class="m"><strong>$1,850,000 median</strong> $1,951 psf · 149 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d02/" data-district="2" data-price="1338000" data-psf="2068" data-sales="145">
+      <span class="t"><span class="code">D02</span> <span class="area">Tanjong Pagar, Chinatown</span></span>
+      <span class="m"><strong>$1,338,000 median</strong> $2,068 psf · 145 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d03/" data-district="3" data-price="1825000" data-psf="2251" data-sales="537">
+      <span class="t"><span class="code">D03</span> <span class="area">Queenstown, Tiong Bahru, Alexandra</span></span>
+      <span class="m"><strong>$1,825,000 median</strong> $2,251 psf · 537 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d04/" data-district="4" data-price="2750000" data-psf="1766" data-sales="282">
+      <span class="t"><span class="code">D04</span> <span class="area">Harbourfront, Telok Blangah, Sentosa</span></span>
+      <span class="m"><strong>$2,750,000 median</strong> $1,766 psf · 282 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d05/" data-district="5" data-price="1756000" data-psf="1891" data-sales="804">
+      <span class="t"><span class="code">D05</span> <span class="area">Buona Vista, Clementi, Pasir Panjang</span></span>
+      <span class="m"><strong>$1,756,000 median</strong> $1,891 psf · 804 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d07/" data-district="7" data-price="1838888" data-psf="2109" data-sales="115">
+      <span class="t"><span class="code">D07</span> <span class="area">Bugis, Beach Road, Rochor</span></span>
+      <span class="m"><strong>$1,838,888 median</strong> $2,109 psf · 115 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d08/" data-district="8" data-price="1695000" data-psf="1805" data-sales="180">
+      <span class="t"><span class="code">D08</span> <span class="area">Little India, Farrer Park</span></span>
+      <span class="m"><strong>$1,695,000 median</strong> $1,805 psf · 180 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d09/" data-district="9" data-price="2680000" data-psf="2365" data-sales="643">
+      <span class="t"><span class="code">D09</span> <span class="area">Orchard, River Valley</span></span>
+      <span class="m"><strong>$2,680,000 median</strong> $2,365 psf · 643 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d10/" data-district="10" data-price="3225000" data-psf="2255" data-sales="818">
+      <span class="t"><span class="code">D10</span> <span class="area">Bukit Timah, Holland, Tanglin</span></span>
+      <span class="m"><strong>$3,225,000 median</strong> $2,255 psf · 818 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d11/" data-district="11" data-price="2350000" data-psf="2044" data-sales="331">
+      <span class="t"><span class="code">D11</span> <span class="area">Newton, Novena, Thomson</span></span>
+      <span class="m"><strong>$2,350,000 median</strong> $2,044 psf · 331 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d12/" data-district="12" data-price="1500000" data-psf="1754" data-sales="354">
+      <span class="t"><span class="code">D12</span> <span class="area">Balestier, Toa Payoh, Serangoon Road</span></span>
+      <span class="m"><strong>$1,500,000 median</strong> $1,754 psf · 354 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d13/" data-district="13" data-price="1580000" data-psf="2019" data-sales="306">
+      <span class="t"><span class="code">D13</span> <span class="area">Macpherson, Potong Pasir, Braddell</span></span>
+      <span class="m"><strong>$1,580,000 median</strong> $2,019 psf · 306 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d14/" data-district="14" data-price="1450000" data-psf="1691" data-sales="620">
+      <span class="t"><span class="code">D14</span> <span class="area">Geylang, Eunos, Paya Lebar</span></span>
+      <span class="m"><strong>$1,450,000 median</strong> $1,691 psf · 620 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d15/" data-district="15" data-price="2180000" data-psf="1843" data-sales="1054">
+      <span class="t"><span class="code">D15</span> <span class="area">East Coast, Marine Parade, Katong</span></span>
+      <span class="m"><strong>$2,180,000 median</strong> $1,843 psf · 1,054 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d16/" data-district="16" data-price="1620000" data-psf="1524" data-sales="585">
+      <span class="t"><span class="code">D16</span> <span class="area">Bedok, Upper East Coast, Siglap</span></span>
+      <span class="m"><strong>$1,620,000 median</strong> $1,524 psf · 585 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d17/" data-district="17" data-price="1270000" data-psf="1269" data-sales="239">
+      <span class="t"><span class="code">D17</span> <span class="area">Changi, Loyang, Flora</span></span>
+      <span class="m"><strong>$1,270,000 median</strong> $1,269 psf · 239 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d18/" data-district="18" data-price="1445000" data-psf="1507" data-sales="827">
+      <span class="t"><span class="code">D18</span> <span class="area">Tampines, Pasir Ris, Simei</span></span>
+      <span class="m"><strong>$1,445,000 median</strong> $1,507 psf · 827 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d19/" data-district="19" data-price="1470000" data-psf="1684" data-sales="1432">
+      <span class="t"><span class="code">D19</span> <span class="area">Serangoon, Hougang, Punggol, Sengkang</span></span>
+      <span class="m"><strong>$1,470,000 median</strong> $1,684 psf · 1,432 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d20/" data-district="20" data-price="1918888" data-psf="1969" data-sales="407">
+      <span class="t"><span class="code">D20</span> <span class="area">Bishan, Ang Mo Kio, Thomson</span></span>
+      <span class="m"><strong>$1,918,888 median</strong> $1,969 psf · 407 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d21/" data-district="21" data-price="2020000" data-psf="1840" data-sales="419">
+      <span class="t"><span class="code">D21</span> <span class="area">Upper Bukit Timah, Clementi Park, Ulu Pandan</span></span>
+      <span class="m"><strong>$2,020,000 median</strong> $1,840 psf · 419 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d22/" data-district="22" data-price="1611000" data-psf="1632" data-sales="286">
+      <span class="t"><span class="code">D22</span> <span class="area">Jurong, Boon Lay, Tuas</span></span>
+      <span class="m"><strong>$1,611,000 median</strong> $1,632 psf · 286 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d23/" data-district="23" data-price="1400000" data-psf="1470" data-sales="616">
+      <span class="t"><span class="code">D23</span> <span class="area">Bukit Batok, Choa Chu Kang, Hillview</span></span>
+      <span class="m"><strong>$1,400,000 median</strong> $1,470 psf · 616 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d25/" data-district="25" data-price="1280000" data-psf="1151" data-sales="79">
+      <span class="t"><span class="code">D25</span> <span class="area">Kranji, Woodlands, Admiralty</span></span>
+      <span class="m"><strong>$1,280,000 median</strong> $1,151 psf · 79 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d26/" data-district="26" data-price="1690000" data-psf="1484" data-sales="82">
+      <span class="t"><span class="code">D26</span> <span class="area">Upper Thomson, Springleaf, Mandai</span></span>
+      <span class="m"><strong>$1,690,000 median</strong> $1,484 psf · 82 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d27/" data-district="27" data-price="1310000" data-psf="1297" data-sales="288">
+      <span class="t"><span class="code">D27</span> <span class="area">Yishun, Sembawang, Admiralty</span></span>
+      <span class="m"><strong>$1,310,000 median</strong> $1,297 psf · 288 sales</span>
+    </a>
+    <a class="town-card" href="/condo-prices/d28/" data-district="28" data-price="1367444" data-psf="1542" data-sales="230">
+      <span class="t"><span class="code">D28</span> <span class="area">Seletar, Yio Chu Kang</span></span>
+      <span class="m"><strong>$1,367,444 median</strong> $1,542 psf · 230 sales</span>
+    </a>
+  </div>
+  <script type="module" src="/assets/condo-districts.mjs"></script>
   <h2>Common questions</h2>
   <div class="faq">
       <details class="faq-item"><summary>How much does a condo cost in Singapore?</summary><p>A resale condo or apartment in Singapore sold for a median $1,738,000, or $1,778 per square foot, in the 12 months to Nov 2026. Half of the 11,829 sales were between $1,276,000 and $2,400,000. New sales and executive condominiums are not included.</p></details>

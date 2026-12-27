@@ -115,6 +115,33 @@ function fitTitle(preferred, short) {
 
 // The hub's two summary tables show all four columns on a phone without scrolling.
 const HUB_TABLE_CSS = `
+.condo-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin:0 0 10px}
+.condo-jumps a{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.condo-jumps a:first-child{background:var(--navy);color:#fff;padding:0 15px;border-radius:10px;text-decoration:none}
+.condo-jumps a:first-child:hover{text-decoration:underline}
+.condo-jumps a:focus-visible{outline-color:var(--emerald-text)}
+html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);color:var(--emerald-ink)}
+:is(#sizes,#regions,#districts,.town-grid .town-card){scroll-margin-block:88px}
+.district-intro{max-width:680px;margin-bottom:14px;font-size:.95rem}
+.district-intro a{font-weight:600}
+.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
+.district-find label{display:block;font-weight:700;font-size:.9rem;min-width:0}
+.district-find :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
+.district-find :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
+.district-find input::placeholder{color:var(--muted);opacity:1}
+html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
+.district-find button{background:none;border:0;cursor:pointer;font-weight:700;color:var(--emerald-text);text-decoration:underline;padding:0 6px}
+.district-find :is(input,select,button):focus-visible,.town-grid .town-card:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.district-find [role=status]{font-size:.92rem;color:var(--muted);grid-column:1/-1}
+.town-grid .town-card[hidden]{display:none}
+.town-grid .town-card{display:flex;flex-direction:column;gap:12px}
+.town-grid .t{display:flex;align-items:baseline;gap:10px;line-height:1.4}
+.town-grid .code{font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
+.town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
+.town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-variant-numeric:tabular-nums}
+.town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
 .tbl.fit table{min-width:0}
 @media(max-width:600px){.tbl.fit th{padding:11px 7px;font-size:0.62rem;letter-spacing:0.3px;vertical-align:bottom}.tbl.fit td{padding:11px 7px;font-size:0.84rem}.tbl.fit :is(th,td):first-child{padding-left:14px}.tbl.fit :is(th,td):last-child{padding-right:14px}}`;
 
@@ -235,10 +262,16 @@ a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radiu
 <a class="skip-link" href="#main">Skip to content</a>
 ${siteHeaderHtml({ pagePath })}
 <main id="main" tabindex="-1">
-  <div class="eyebrow">Official URA caveat data · Updated monthly</div>
+  <div class="eyebrow">${breadcrumbName ? 'Official URA caveat data · Updated monthly' : 'URA resale data · Monthly'}</div>
   <h1>${h1}</h1>
-  <p class="lede">${lede}</p>
-  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
+  <p class="lede">${lede}</p>${breadcrumbName ? '' : `
+  <nav class="condo-jumps" aria-label="Compare condo prices">
+    <a href="#districts">Find a district</a>
+    <a href="#sizes">By size</a>
+    <a href="#regions">By region</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>`}
+  <p class="src"><span class="fresh">Data to ${monthLabel(generatedAt)} (URA) · updated ${dateLabel(today)}</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a>${breadcrumbName ? ` (PMI_Resi_Transaction) · latest full month ${generatedAt} · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated.` : ' for single-unit resales.'} Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
   <div class="cta">
     <h2>${breadcrumbName ? 'Thinking of selling — or hunting in this district?' : 'Thinking of selling, or choosing a district?'}</h2>
@@ -405,7 +438,10 @@ ${faqHtml(extraSchema[1], esc)}`;
 
 // ── Hub ──
 const grid = indexRows
-  .map((r) => `    <a class="town-card" href="/condo-prices/d${r.d}/"><span class="t">D${r.dn} · ${esc(r.areaName.split(',')[0])}</span><span class="m">${money(r.med)} median · ${psfMoney(r.psf)} psf · ${r.n.toLocaleString('en-SG')} sales</span></a>`)
+  .map((r) => `    <a class="town-card" href="/condo-prices/d${r.d}/" data-district="${r.dn}" data-price="${Math.round(r.med)}" data-psf="${Math.round(r.psf)}" data-sales="${r.n}">
+      <span class="t"><span class="code">D${r.d}</span> <span class="area">${esc(r.areaName)}</span></span>
+      <span class="m"><strong>${money(r.med)} median</strong> ${psfMoney(r.psf)} psf · ${r.n.toLocaleString('en-SG')} sales</span>
+    </a>`)
   .join('\n');
 // Singapore-wide figures (JOE-504): people search "condo price singapore", and
 // the hub used to list districts without ever saying what a condo costs here.
@@ -441,6 +477,12 @@ ${groups.map((g) => `      <tr><td>${esc(g.label)}</td><td>${money(g.med)}</td><
 const byMedian = [...indexRows].sort((a, b) => b.med - a.med);
 const byPsf = [...indexRows].sort((a, b) => b.psf - a.psf);
 const districtName = (r) => `District ${r.dn} (${r.areaName.split(',')[0]})`;
+const districtLink = (r) => `<a href="/condo-prices/d${r.d}/">${esc(districtName(r))}</a>`;
+const lowest = byMedian.at(-1);
+const lowestPsf = byPsf.at(-1);
+const comparison = lowest.d === lowestPsf.d
+  ? `${districtLink(lowest)} had both the lowest median price (${money(lowest.med)}) and the lowest median price per square foot (${psfMoney(lowest.psf)}).`
+  : `${districtLink(lowest)} had the lowest median price at ${money(lowest.med)}. ${districtLink(lowestPsf)} had the lowest median price per square foot at ${psfMoney(lowestPsf.psf)}.`;
 const hubSchemaFaq = {
   '@type': 'FAQPage',
   mainEntity: [
@@ -477,15 +519,32 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
   titleTag: 'Singapore Condo Resale Prices by District | PropertySG',
   desc: `Singapore condo resale prices: median ${money(sg.med)}, ${psfMoney(sg.psf)} psf, from ${sg.n.toLocaleString('en-SG')} URA caveats in 12 months. By size, region and district.`,
   h1: 'Singapore condo resale prices by district',
-  lede: `A resale condo in Singapore sold for a median ${money(sg.med)} in the 12 months to ${monthLabel(generatedAt)}, or ${psfMoney(sg.psf)} per square foot. See prices by size and region, then pick your district.`,
+  lede: `A resale condo in Singapore sold for a median ${money(sg.med)} in the 12 months to ${monthLabel(generatedAt)}. The median price per square foot (psf) was ${psfMoney(sg.psf)} across ${sg.n.toLocaleString('en-SG')} condo and apartment resales.`,
   body: `${sgCard}
-  <h2>Condo prices by size</h2>
+  <h2 id="sizes" tabindex="-1">Condo prices by size</h2>
   ${summaryTable('Size', sg.sizes)}
-  <h2>Condo prices by region</h2>
+  <h2 id="regions" tabindex="-1">Condo prices by region</h2>
   ${summaryTable('Region', sg.regions)}
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
-  <h2>Condo prices by district</h2>
-  <div class="town-grid">\n${grid}\n  </div>\n${faqHtml(hubSchemaFaq, esc)}`,
+  <h2 id="districts" tabindex="-1">Condo prices by district</h2>
+  <p class="district-intro">Among the ${indexRows.length} districts with at least ${MIN_TX_12M} resales in the 12 months to ${monthLabel(generatedAt)}, ${comparison}</p>
+  <div class="district-find" role="search" aria-label="Condo districts" data-minimum="${MIN_TX_12M}" hidden>
+    <label>Area or district number
+      <input type="search" placeholder="e.g. Punggol or D19" autocomplete="off" aria-controls="district-list">
+    </label>
+    <label>Sort by
+      <select aria-controls="district-list">
+        <option value="district">District number</option>
+        <option value="price">Lowest price</option>
+        <option value="psf">Lowest $psf</option>
+        <option value="sales">Most sales</option>
+      </select>
+    </label>
+    <button type="button">Reset</button>
+    <p role="status" aria-atomic="true"></p>
+  </div>
+  <div class="town-grid" id="district-list">\n${grid}\n  </div>
+  <script type="module" src="/assets/condo-districts.mjs"></script>\n${faqHtml(hubSchemaFaq, esc)}`,
   breadcrumbName: null,
   extraSchema: [hubSchemaFaq],
   waMessage: "Hi Joe, I'm comparing condo districts — can you help me shortlist?",
