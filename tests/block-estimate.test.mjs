@@ -479,6 +479,90 @@ test('sale proceeds inputs distinguish zero from omissions, negatives and bad di
   for (const text of ['-1', '0.12345', '10.01', '', '3%']) assert.ok(Number.isNaN(core.proceedsInput(text, true)));
 });
 
+function renderProceeds(example = false) {
+  const document = {
+    querySelectorAll: () => [],
+    createElement(tag) {
+      const node = new RenderNode(tag);
+      node.setAttribute = (key, value) => {
+        node.attributes[key] = String(value);
+        if (key === 'value' || key === 'id') node[key] = String(value);
+        if (key === 'checked') node.checked = true;
+      };
+      node.addEventListener = (type, fn) => { node[type] = fn; };
+      return node;
+    },
+  };
+  const imports = /^import[\s\S]*?from ['"][^'"]+['"];\s*/gm;
+  const js = read('assets/block-estimate.js').replace(imports, '');
+  const panel = vm.runInNewContext(js + '\nproceedsPanel(example ? 600000 : 560000, "test", "4 ROOM", example);',
+    { ...core, document, example });
+  const nodes = descend(panel);
+  const field = key => nodes.find(node => node.id === `test-${key}`);
+  const out = nodes.find(node => node.tagName === 'output');
+  const enter = (key, value) => {
+    const input = field(key);
+    input.value = value;
+    input.input();
+  };
+  return { field, out, enter, panel };
+}
+
+test('a sale price cannot imply zero loan or CPF, but an explicit zero is valid', () => {
+  const { field, out, enter, panel } = renderProceeds();
+  for (const key of ['loan', 'cpf']) {
+    assert.equal(field(key).value, '');
+    assert.equal(field(key).attributes['aria-invalid'], 'false');
+    assert.equal(field(key).attributes['aria-describedby'], field(key + '-help').id);
+  }
+  assert.match(out.textContent, /Enter loan and CPF refund/);
+  assert.doesNotMatch(panel.textContent, /\$545,212|Commission with GST/);
+  enter('loan', '0');
+  assert.equal(out.textContent, 'Enter CPF refund');
+  enter('cpf', '0');
+  assert.equal(out.textContent, '$545,212');
+  enter('loan', '150,000');
+  enter('cpf', '200000');
+  assert.equal(out.textContent, '$195,212');
+  enter('loan', '');
+  assert.equal(out.textContent, 'Enter loan to repay');
+  assert.equal(field('loan').attributes['aria-invalid'], 'true');
+  assert.match(field('loan-help').textContent, /0 if none/);
+  assert.doesNotMatch(panel.textContent, /\$195,212|Commission with GST/);
+  enter('loan', '0');
+  assert.equal(field('loan').attributes['aria-invalid'], 'false');
+  assert.match(field('loan-help').textContent, /completion/);
+  assert.equal(out.textContent, '$345,212');
+});
+
+test('worked proceeds stay labelled and invalid fields clear both estimate and breakdown', () => {
+  const { field, out, enter, panel } = renderProceeds(true);
+  assert.match(panel.textContent, /Worked example/);
+  assert.equal(out.textContent, '$234,340');
+  assert.match(field('note').textContent, /\$229,340/);
+  for (const [key, invalid, valid, prompt] of [
+    ['price', '0', '600000', /above/],
+    ['cpf', '-1', '200000', /whole dollars/],
+    ['rate', '0.12345', '2', /4 decimal places/],
+    ['legal', '10,00', '2500', /whole dollars/],
+    ['deposit', '5001', '5000', /5,000/],
+  ]) {
+    enter(key, invalid);
+    assert.equal(field(key).attributes['aria-invalid'], 'true');
+    assert.match(field(key + '-help').textContent, prompt);
+    assert.doesNotMatch(panel.textContent, /234,340|229,340|Commission with GST/);
+    enter(key, valid);
+    assert.equal(field(key).attributes['aria-invalid'], 'false');
+    assert.equal(out.textContent, '$234,340');
+  }
+  enter('price', '4000');
+  assert.match(field('deposit-help').textContent, /exceed the sale price/);
+  enter('deposit', '4000');
+  assert.equal(out.textContent, 'Check the loan balance');
+  enter('price', '300000');
+  assert.equal(out.textContent, 'Check the CPF refund');
+});
+
 test('the calculator has a crawlable explanation, no-script example and a separate price enquiry', () => {
   const html = read('insights/selling-hdb-after-mop-singapore.html');
   assert.match(html, /<h3 id="hdb-sale-proceeds-calculator">HDB sale proceeds calculator<\/h3>/);
