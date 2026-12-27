@@ -247,4 +247,5 @@ export const DETAIL_CSS = `
 .tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
 details.blk .sales :is(th,td):nth-child(4){text-align:right}
 @media(max-width:600px){.tbl table.sales{font-size:.8rem}.tbl table.sales :is(th,td){padding:8px 5px}.tbl table.sales td.l{min-width:74px}details.blk .tbl table.sales :is(th,td){padding:8px 4px;min-width:0}.tbl table.sales th{letter-spacing:.2px}}
+main .vc{grid-template-columns:1fr}
 main .link-list a{text-decoration:underline}`;

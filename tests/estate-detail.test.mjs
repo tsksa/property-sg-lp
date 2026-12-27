@@ -123,3 +123,40 @@ test('the guide form sends the flat, plan and contact details, and never before 
   assert.equal(body.intent, 'Selling to buy a condo');
   assert.ok(body.time_on_form_ms >= serverFloor);
 });
+
+test('Enter in step 1 updates the matching sales and a buyer never sends an enquiry', () => {
+  const on = {}; let prevented = 0; let sent = 0; let searches = 0;
+  const node = () => ({ appendChild() {}, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
+  const field = (value) => ({ value, tagName: 'INPUT', reportValidity: () => true, options: [{ text: value }], selectedIndex: 0 });
+  const elements = { block: field('228'), street: field('other'), storey: field('7'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
+  const first = { disabled: true, hidden: true, querySelectorAll: () => [elements.block], addEventListener: (event, fn) => { on[event] = fn; } };
+  const second = { disabled: true, hidden: true };
+  const show = { type: 'submit', textContent: '', addEventListener() {} };
+  const send = { disabled: false, textContent: '' };
+  const parts = { '[data-step="1"]': first, '[data-step="2"]': second, '[data-matches]': node(), '[data-send]': send, '[data-show]': show, fieldset: first };
+  const form = {
+    elements, getAttribute: () => '3-room flat', querySelector: (s) => parts[s] || null, checkValidity: () => true,
+    addEventListener: (event, fn) => { on[event] = fn; },
+  };
+  let now = 0;
+  vm.runInNewContext(read('js/flat-check.js'), {
+    window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
+    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [], createElement: node },
+    Date: class extends Date { static now() { return now; } },
+    fetch: () => { sent += 1; return new Promise(() => {}); },
+  });
+  now = 9000;
+  const enter = { key: 'Enter', target: elements.block, preventDefault() { prevented += 1; } };
+  on.keydown(enter);
+  assert.ok(!second.disabled);
+  on.keydown(enter);
+  assert.deepEqual([prevented, searches, sent], [2, 2, 0]);
+  elements.intent.value = 'Buying';
+  on.submit({ preventDefault() {} });
+  assert.ok(second.disabled);
+  assert.equal(sent, 0);
+  elements.intent.value = 'Selling';
+  on.keydown(enter);
+  on.submit({ preventDefault() {} });
+  assert.equal(sent, 1);
+});

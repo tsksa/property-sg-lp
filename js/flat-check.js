@@ -124,13 +124,21 @@
       if (show.type === 'button' && valid(first)) showSales();
     });
   }
+  if (show) {
+    // Once step 2 is open, Enter in the block field would send the enquiry.
+    first.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
+      event.preventDefault();
+      if (valid(first)) showSales();
+    });
+  }
   function valid(group) {
     return Array.prototype.every.call(group.querySelectorAll('input,select'), function (field) { return field.reportValidity(); });
   }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    if (second && second.disabled) {
+    if (second && (second.disabled || value('intent') === 'Buying')) {
       if (valid(first)) showSales();
       return;
     }
