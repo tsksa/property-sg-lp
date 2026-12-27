@@ -94,7 +94,14 @@ export function mrtNote(comparison, latestFullMonth, esc) {
   <p><strong>What did 5-room flats near Pioneer and Boon Lay MRT sell for?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, the median was ${money(pioneer.price)} near Pioneer (${pioneer.n} sales) and ${money(boonLay.price)} near Boon Lay (${boonLay.n} sales). We used 500 m in a straight line from an exit. <a href="${link}">Compare remaining leases and check the HDB, SLA and LTA data</a>.</p>`;
   }
   if (['Hougang', 'Bukit Batok', 'Yishun', 'Jurong East'].includes(town)) {
-    const sales = rows.slice(0, 2).map(r => `${money(r.price)} near ${esc(r.station)} (${r.n} sales)`);
+    if (rows.length > 2) {
+      // Keep the note short enough for the block index even if coverage grows.
+      const low = money(rows[0].price), high = money(rows.at(-1).price);
+      const range = low === high ? `were all ${low}` : `ranged from ${low} to ${high}`;
+      return `
+  <p>Within 500 m of an MRT exit in a straight line, median ${id} prices ${range} in the 12 months to ${monthLabel(latestFullMonth)}. <a href="${link}">Compare all ${rows.length} stations</a>.</p>`;
+    }
+    const sales = rows.map(r => `${money(r.price)} near ${esc(r.station)} (${r.n} sales)`);
     return `
   <p>Within 500 m of an MRT exit in a straight line, median ${id} prices were ${sales.join(' and ')} in the 12 months to ${monthLabel(latestFullMonth)}. <a href="${link}">Compare remaining leases</a>.</p>`;
   }

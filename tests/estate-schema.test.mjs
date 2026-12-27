@@ -973,6 +973,15 @@ test('station medians match town, street, block and flat type, including repeate
     latestFullMonth:'2026-06',models:[],n:200,nearStations:false}), null);
 });
 
+test('a third eligible station contributes to the whole price range, including ties', () => {
+  const comparison = { town: 'Hougang', id: '4-room', anchor: 'mrt-hougang' };
+  const note = prices => mrtNote({ ...comparison, rows: prices.map(price => ({ price })) }, '2026-11', esc);
+  const range = note([501000, 520000, 610000]);
+  assert.match(range, /ranged from \$501,000 to \$610,000/);
+  assert.match(range, /href="\/hdb-prices\/#mrt-hougang">Compare all 3 stations/);
+  assert.match(note([500000, 500000, 500000]), /were all \$500,000/);
+});
+
 test('MRT comparisons link both ways, retain source and period, and omit thin samples', () => {
   const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/hdb-mrt-blocks.json'), 'utf8'));
   const seen = new Set();
@@ -1027,8 +1036,12 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
     if (threeRoom.includes(slug) || slug === 'hougang') {
       assert.match(detail, /500 m of an MRT exit in a straight line/);
       assert.ok(detail.includes('12 months to ' + month));
-      for (const [name, selected] of [...samples].slice(0, 2)) {
-        assert.ok(detail.includes(`$${matchedMedian(selected).toLocaleString('en-SG')} near ${name} (${selected.length} sales)`));
+      if (samples.size > 2) {
+        assert.ok(detail.includes(`Compare all ${samples.size} stations`));
+      } else {
+        for (const [name, selected] of samples) {
+          assert.ok(detail.includes(`$${matchedMedian(selected).toLocaleString('en-SG')} near ${name} (${selected.length} sales)`));
+        }
       }
     }
   }

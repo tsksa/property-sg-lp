@@ -116,7 +116,7 @@ function item(sale) {
 }
 
 
-function mount(panel, rows, data, type) {
+function mount(panel, rows, data, type, samples) {
   const filters = node('div', '', 'ts-filters');
   filters.setAttribute('role', 'search');
   filters.setAttribute('aria-label', `${type} sales`);
@@ -136,7 +136,6 @@ function mount(panel, rows, data, type) {
   address.placeholder = 'e.g. ' + rows[0].block;
   const lease = field('Years left on lease at sale', node('select'));
   for (const [value, title] of leases) lease.add(new Option(title, value));
-  const samples = stationSamples(data.mrt, type, rows);
   let station;
   if (samples.size) {
     station = field('MRT exit within 500 m', node('select'));
@@ -294,8 +293,8 @@ function setup({ town, to, counts }) {
     const details = node('details', '', 'town-sales');
     const name = type === 'executive' ? 'Executive' : type;
     const nearMrt = section.querySelector('a[href^="/hdb-prices/#mrt-"]');
-    const options = nearMrt ? 'price, street, lease or MRT' : 'price, street or lease';
-    const summary = node('summary', `Search ${count} ${name} sales by ${options}`);
+    const title = hasMrt => `Search ${count} ${name} sales by ${hasMrt ? 'price, street, lease or MRT' : 'price, street or lease'}`;
+    const summary = node('summary', title(nearMrt));
     const panel = node('div', '', 'ts-body');
     details.append(summary, panel);
     intro.after(details);
@@ -334,10 +333,13 @@ function setup({ town, to, counts }) {
         const data = await shared;
         const rows = parseTownSales(data, { town, to, type, count });
         if (!rows) throw new Error('Sales do not match this page');
-        applyExample = mount(panel, rows, data, type);
+        const samples = stationSamples(data.mrt, type, rows);
+        summary.textContent = title(samples.size);
+        applyExample = mount(panel, rows, data, type, samples);
         if (pendingBudget) applyExample(pendingBudget);
         details.removeEventListener('toggle', open);
       } catch {
+        summary.textContent = title(false);
         if (request === shared) request = null;
         const retry = node('button', 'Try again');
         retry.type = 'button';
