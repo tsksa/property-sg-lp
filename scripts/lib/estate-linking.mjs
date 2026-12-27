@@ -127,9 +127,10 @@ export function projectsByDistrictFromFile(projectsJson) {
   return map;
 }
 
-export function crumbsNav(breadcrumbName, esc) {
+export function crumbsNav(breadcrumbName, esc, parent = null) {
+  const middle = parent ? ` &rsaquo; <a href="${parent.path}">${esc(parent.name)}</a>` : '';
   const last = breadcrumbName ? ` &rsaquo; <span>${esc(breadcrumbName)}</span>` : '';
-  return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/hdb-prices/">HDB Prices by Town</a>${last}</nav>`;
+  return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/hdb-prices/">HDB Prices by Town</a>${middle}${last}</nav>`;
 }
 
 export function nearbyTownsBlock(slug, townMeta) {

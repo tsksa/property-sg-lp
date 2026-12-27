@@ -22,18 +22,20 @@ import {
   newLaunchesBlock,
   readingBlock,
   projectsByDistrictFromFile,
+  NEARBY_TOWNS,
   ESTATE_LINKING_CSS,
 } from './lib/estate-linking.mjs';
 
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeId, budgetSales, buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
-  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
+  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
 
 const DATASET = 'd_8b84c4ee58e3cfc0ece0d773c8ca6abc';
@@ -179,7 +181,7 @@ function fitTitle(preferred, short) {
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '', schemaIndent = 1 }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '', schemaIndent = 1, parent = null, headHtml = '', footCta = '' }) {
   const canonical = `${SITE}${pagePath}`;
   return `<!DOCTYPE html>
 <html lang="en-SG">
@@ -221,7 +223,8 @@ ${JSON.stringify({
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'HDB Prices by Town', item: SITE + '/hdb-prices/' },
-      ...(breadcrumbName ? [{ '@type': 'ListItem', position: 3, name: breadcrumbName, item: canonical }] : []),
+      ...(parent ? [{ '@type': 'ListItem', position: 3, name: parent.name, item: SITE + parent.path }] : []),
+      ...(breadcrumbName ? [{ '@type': 'ListItem', position: parent ? 4 : 3, name: breadcrumbName, item: canonical }] : []),
     ],
   },
 }, null, schemaIndent)}
@@ -234,7 +237,7 @@ ${leadScripts ? `
 ${TOWN_LINK_GUARD}
 <link rel="stylesheet" href="/assets/block-estimate.css">
 <script src="/js/recaptcha-helper.js" defer></script>
-<script src="/js/estate-lead.js" defer></script>` : ''}
+<script src="/js/estate-lead.js" defer></script>` : ''}${headHtml}
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -408,14 +411,14 @@ ${ESTATE_LINKING_CSS}
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 ${siteHeaderHtml({ pagePath })}
-${crumbsNav(breadcrumbName, esc)}
+${crumbsNav(breadcrumbName, esc, parent)}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>${h1}</h1>
   ${priceTable || `<p class="lede">${lede}</p>`}
   <p class="src">${srcLine} Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
 ${body}
-  <div class="cta">
+${footCta || `  <div class="cta">
     <h2>What would <em>your</em> flat fetch?</h2>
     <p>The medians above are town-wide. Your block, storey, and renovation state move the number — check the actual sales in your block, or get a considered valuation from me on WhatsApp within 24 hours.</p>
     <div class="btns">
@@ -423,7 +426,7 @@ ${body}
       <a class="primary" href="/stamp-duty-calculator/">Work out your stamp duty →</a>
     </div>
 ${leadCapture || ''}
-  </div>
+  </div>`}
 </main>
 <footer>\n${siteFooterHtml()}
   <p>Contains information from the <a href="https://data.gov.sg/datasets/${DATASET}/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>. Medians are indicative, not a valuation. PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D.</p>
@@ -447,6 +450,8 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
 const comparisons = [];
+const detailPaths = [];
+const detailHubLinks = [];
 for (const town of towns) {
   const recs = byTown.get(town);
   const cur = stats(recs, window12);
@@ -516,6 +521,12 @@ for (const town of towns) {
     .join('\n      ');
 
   const models = qualifyingModels(cur.inWin);
+  // Flat types with a page of their own keep a summary here and link to it.
+  const detailPages = DETAIL_PAGES.filter((p) => p.town === town)
+    .map((page) => ({ page, tx: cur.inWin.filter(matches(page)) }))
+    .filter(({ tx }) => tx.length >= MIN_TYPE_SALES);
+  const detailLinks = Object.fromEntries(detailPages.map(({ page, tx }) => [page.id,
+    `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
   const nearStations = t === 'Sembawang' && ['Sembawang', 'Canberra'].every(name => mrt?.rows.some(r => r.station === name));
@@ -527,8 +538,8 @@ for (const town of towns) {
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const detail = [
-    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {} }),
-    flatModelBlock({ t, rows: models, esc }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt) } : {}, detailLinks }),
+    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
@@ -620,6 +631,57 @@ ${faqHtml(extraSchema[1], esc)}`;
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}` : ''),
   }));
+
+  for (const { page, tx } of detailPages) {
+    const st = detailStats(tx);
+    const pagePath = detailPath(page, s);
+    const pageCanonical = `${SITE}${pagePath}`;
+    const copy = detailCopy({ page, t, st, latestFullMonth: generatedAt });
+    // Same flat type in nearby towns; maisonettes are rare, so every town with enough sales.
+    const compare = (page.model ? towns : towns.filter((other) => (NEARBY_TOWNS[s] || []).includes(slug(other))))
+      .filter((other) => other !== town && townMeta.has(slug(other)))
+      .map((other) => {
+        const sales = stats(byTown.get(other), window12).inWin.filter(matches(page));
+        return { name: title(other), href: DETAIL_PAGES.some((p) => p.town === other && p.id === page.id) ? detailPath(page, slug(other)) : `/hdb-prices/${slug(other)}/${page.model ? '' : `#${page.id}`}`, n: sales.length, med: median(sales.map((r) => Number(r.resale_price))) };
+      })
+      .filter((row) => row.n >= (page.model ? MIN_BAND_SALES : MIN_TYPE_SALES));
+    const rentRows = (rentByTown.get(town) || []).filter((r) => rentFlatType(r.flat_type) === page.rentFt).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);
+    const other = types.find((row) => row.ft === page.compare);
+    const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET });
+    const valueCard = valueCardHtml({
+      heading: page.model ? `Typical ${t} maisonette price` : `Typical ${page.type} price in ${t}`,
+      prices: st.prices, med: st.med, psf: st.psf, n: st.n,
+      yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
+      latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
+    });
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other ? { med: other.med, n: other.n } : null })}
+${faqHtml(schema[1], esc)}`;
+    fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
+    fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), pageShell({
+      path: pagePath,
+      titleTag: copy.title,
+      desc: esc(copy.desc),
+      h1: copy.h1,
+      lede: `Every registered ${esc(t)} ${page.noun} resale from ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}, by ${splits(page).replace('lease', 'remaining lease')}.`,
+      srcLine: `${freshness}, <a href="https://data.gov.sg/datasets/${DATASET}/view">HDB Resale Flat Prices</a>.`,
+      body: detailHtml,
+      breadcrumbName: page.model ? 'Maisonettes' : `${page.type} flats`,
+      parent: { name: t, path: `/hdb-prices/${s}/` },
+      extraSchema: schema,
+      headHtml: `
+<link rel="stylesheet" href="/assets/flat-check.css">
+<script src="/js/recaptcha-helper.js" defer></script>
+<script src="/js/flat-check.js" defer></script>`,
+      buyerGuideCss: DETAIL_CSS,
+      footCta: `  <div class="cta">
+    <h2>What would your ${page.noun} fetch?</h2>
+    <p>These figures cover all of ${esc(t)}. Tell Joe your block and floor, and he will compare your flat with the closest sales.</p>
+    <div class="btns"><a class="primary" href="#check-price">Check my price</a></div>
+  </div>`,
+    }));
+    detailPaths.push(pagePath);
+    detailHubLinks.push(`<a href="${pagePath}">${esc(copy.lower)}</a>`);
+  }
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
     types: Object.fromEntries(types.map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
@@ -706,7 +768,7 @@ ${hubRows}
   </table></div>
   <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
 ${callouts}
-${cheapestLink}
+${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and street: ${detailHubLinks.join(', ')}.</p>` : ''}
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -851,7 +913,7 @@ sm = sm.replace(/  <!-- hdb-prices:start -->[\s\S]*?<!-- hdb-prices:end -->\n/g,
 // hint about the PAGE, and these pages change (schema, links, copy) far more
 // often than the dataset month rolls over. refresh-sitemap-lastmod.mjs later
 // reconciles this against git history.
-const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`)]
+const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths]
   .map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`)
   .join('\n');
 sm = sm.replace('</urlset>', `  <!-- hdb-prices:start -->\n${entries}\n  <!-- hdb-prices:end -->\n</urlset>`);

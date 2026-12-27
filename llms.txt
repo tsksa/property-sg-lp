@@ -68,6 +68,9 @@
 - [Toa Payoh 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/toa-payoh/)
 - [Woodlands 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/woodlands/)
 - [Yishun 2- to 5-Room HDB and Maisonette Prices](https://joetay.com/hdb-prices/yishun/)
+- [Bukit Batok 3-Room HDB Prices: $410k Median](https://joetay.com/hdb-prices/bukit-batok/3-room/)
+- [Jurong West 3-Room HDB Prices: $388k Median](https://joetay.com/hdb-prices/jurong-west/3-room/)
+- [Yishun Maisonette Prices: $919k Median](https://joetay.com/hdb-prices/yishun/maisonette/)
 
 ## Condo resale prices by district
 
@@ -134,7 +137,7 @@
 ## Guides and insights
 
 - [Q3 2026 URA Prices: Buyer and Seller Guide](https://joetay.com/insights/q3-2026-ura-private-home-prices.html)
-- [Sell HDB First or Buy Condo First? SG Guide](https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html)
+- [Sell HDB or Buy Condo First? Costs and Dates](https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html)
 - [Singapore Property Guides | HDB & Condo Prices](https://joetay.com/insights/)
 - [Seller’s Stamp Duty Singapore: SSD Calculator](https://joetay.com/insights/seller-stamp-duty-singapore.html)
 - [HDB Resale Price Changes by Town in 2026](https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html)
