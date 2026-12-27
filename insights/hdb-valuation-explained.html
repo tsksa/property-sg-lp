@@ -630,7 +630,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-pl-band .jt-pl-title{font-size:clamp(1.6rem,3.2vw,2.2rem);margin-bottom:10px}
 .jt-pl .jt-pl-lede{margin:0 0 12px;font-size:.92rem;line-height:1.55}
 .jt-pl .jt-pl-sub{margin:16px 0 4px;font-family:inherit;font-size:.74rem;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
-.jt-pl .jt-pl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:0 24px}
+.jt-pl .jt-pl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.625rem),1fr));gap:0 24px}
 .jt-pl .jt-pl-districts{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .jt-pl .jt-pl-list li{margin:0;padding:0;border:0;min-width:0}
 .jt-pl .jt-pl-list li::before{content:none}
@@ -639,7 +639,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 .jt-pl .jt-pl-list a{display:block;padding:7px 0;font-size:.9rem;line-height:1.35;font-weight:500;overflow-wrap:break-word}
 .jt-pl .jt-pl-med{flex:none;font-size:.85rem;font-variant-numeric:tabular-nums;color:inherit}
 /* Code then area on one row; a long area wraps under itself, not under the code. */
-.jt-pl .jt-pl-districts a{display:grid;grid-template-columns:2.4em 1fr;gap:0 8px;color:inherit}
+.jt-pl .jt-pl-districts li{container-type:inline-size}
+.jt-pl .jt-pl-districts a{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:0 8px;color:inherit;overflow-wrap:anywhere}
+@container (max-width:10rem){
+  .jt-pl .jt-pl-districts a{grid-template-columns:1fr;row-gap:2px}
+}
 .jt-pl .jt-pl-code{font-weight:700;color:var(--emerald-aa,#047857);font-variant-numeric:tabular-nums}
 .jt-pl .jt-pl-districts a:hover .jt-pl-area{text-decoration:underline}
 .jt-pl a:hover{text-decoration:underline}

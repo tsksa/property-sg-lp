@@ -326,15 +326,15 @@ function controlsHtml(projects) {
   <div class="nl-catalog-controls-inner">
     <p id="nlSearchFallback">Browse all projects below or use Find on this page to look up a name, district or developer.</p>
     <form id="nlCatalogControls" class="nl-controls-form" role="search" hidden>
-      <label class="nl-search-field"><span class="sr-only">Search by project, district, developer or location</span><input id="nlCatalogSearch" type="search" placeholder="Search by name, D19, EC…" autocomplete="off" enterkeyhint="search"></label>
+      <label class="nl-search-field"><span class="sr-only">Search by project, district, developer or location</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input id="nlCatalogSearch" type="search" placeholder="Name, D19, EC" autocomplete="off" enterkeyhint="search"></label>
       <details class="nl-secondary-filters">
       <summary>Filters and sort <span id="nlActiveFilters"></span></summary>
       <div class="nl-filter-fields">
       <label><span>Status</span><select id="nlStatusFilter"><option value="">All statuses</option>${options(statuses, STATUS_LABELS)}</select></label>
       <label><span>Region</span><select id="nlRegionFilter"><option value="">All regions</option>${options(regions, {})}</select></label>
       <label><span>Property type</span><select id="nlTypeFilter"><option value="">All types</option>${options(propertyTypes, { condominium: 'Private condo', 'executive-condominium': 'Executive condo' })}</select></label>
-      <label><span>Tenure</span><select id="nlTenureFilter"><option value="">All tenures</option>${options(tenures, TENURE_LABELS)}</select></label>
-      <label><span>Sort</span><select id="nlSort"><option value="default">Upcoming first</option><option value="newest">Latest dates first</option><option value="name">Project name A–Z</option>${priced.length > 1 ? '<option value="price">Lowest verified price</option>' : ''}</select></label>
+      <label><span>Tenure</span><select id="nlTenureFilter"><option value="">All tenures</option>${options(tenures, { '99-year': '99-year lease', '999-year': '999-year lease', freehold: 'Freehold' })}</select></label>
+      <label><span>Sort</span><select id="nlSort"><option value="default">Upcoming first</option><option value="newest">Latest first</option><option value="name">Name A–Z</option>${priced.length > 1 ? '<option value="price">Lowest verified price</option>' : ''}</select></label>
       </div>
       </details>
       <button type="reset" class="nl-reset">Reset</button>

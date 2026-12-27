@@ -260,8 +260,8 @@ html.jt-theme-dark .calc-disclaimer h2{color:#f8fafc}
 .calc-disclaimer p:last-child{font-size:.85rem}
 .calc-disclaimer strong{color:#555}
 
-.calc-faq{max-width:760px;margin:0 auto;padding:0 24px 56px}
-.calc-faq h2{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;color:var(--navy);margin-bottom:20px;text-align:center}
+.calc-faq{container-type:inline-size;max-width:760px;margin:0 auto;padding:0 24px 56px}
+.calc-faq h2{overflow-wrap:anywhere;font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;color:var(--navy);margin-bottom:20px;text-align:center}
 .calc-faq details{background:#fff;border:1px solid #eee;border-radius:12px;padding:16px 20px;margin-bottom:10px}
 .calc-faq summary{font-weight:600;cursor:pointer;color:var(--navy);font-size:0.95rem}
 .calc-faq p{margin-top:10px;font-size:0.9rem;color:#555;line-height:1.6}
@@ -275,6 +275,9 @@ html.jt-theme-dark .calc-disclaimer h2{color:#f8fafc}
 .calc-table thead th{background:#faf6ec;color:var(--navy);font-weight:700}
 .calc-table tbody th{font-weight:600;color:var(--navy)}
 .calc-table tr:last-child>*{border-bottom:0}
+@container (max-width:10.5rem){
+  .calc-faq h2{font-size:1.2rem;line-height:1.3;text-wrap:balance}
+}
 html.jt-theme-dark .calc-explain h2,html.jt-theme-dark .calc-table tbody th{color:#f8fafc}
 html.jt-theme-dark .calc-explain p,html.jt-theme-dark .calc-explain .calc-source,html.jt-theme-dark .calc-table caption{color:#c1cad8}
 html.jt-theme-dark .calc-explain p a{color:#6ee7c1}

@@ -256,3 +256,34 @@ test('project pages keep tour lists valid, the map lazy and responsive, and load
     }
   }
 });
+
+test('long BTO and CEA headings can wrap on a narrow screen at larger text sizes', () => {
+  const about = read('about-joe/index.html');
+  const bto = read('bto-calculator/index.html');
+  assert.match(about, /\.section h2\{[^}]*overflow-wrap:anywhere/);
+  assert.match(about, /@container \(max-width:42rem\)\{\s*\.section :is\(\.cards,\.verify-grid,\.articles\)\{grid-template-columns:1fr/);
+  assert.match(bto, /\.calc-faq h2\{[^}]*overflow-wrap:anywhere/);
+  assert.match(about, /<h2 id="verify-agent"[^>]*>[^<]*registration/);
+  assert.match(bto, /<h2 id="bto-staggered-title">[^<]*downpayment/);
+});
+
+test('long district names have flexible space and can move under the district code', () => {
+  const html = read('neighbour-prices/index.html');
+  assert.match(html, /\.jt-pl-list\{[^}]*minmax\(min\(100%,10\.625rem\),1fr\)/);
+  assert.match(html, /\.jt-pl-districts li\{container-type:inline-size/);
+  assert.match(html, /\.jt-pl-districts a\{[^}]*grid-template-columns:2\.4em minmax\(0,1fr\)/);
+  assert.match(html, /@container \(max-width:10rem\)\{\s*\.jt-pl \.jt-pl-districts a\{grid-template-columns:1fr/);
+});
+
+test('the launch search keeps its accessible name and the reset action can take a full row', () => {
+  const html = read('new-launches/index.html');
+  const control = html.match(/<label class="nl-search-field">([\s\S]*?)<\/label>/)[1];
+  assert.match(control, /Search by project, district, developer or location/);
+  assert.match(control, /<svg aria-hidden="true"/);
+  assert.match(control, /<input id="nlCatalogSearch" type="search" placeholder="Name, D19, EC"/);
+  const css = read('new-launches/new-launches.css');
+  assert.match(css, /\.nl-catalog-controls-inner\{container-type:inline-size/);
+  assert.match(css, /\.nl-filter-fields\{display:flex;flex-wrap:wrap/);
+  assert.match(css, /\.nl-filter-fields label\{flex-basis:max\(12rem,30%\)/);
+  assert.match(css, /\.nl-reset\{grid-area:3\/1/);
+});
