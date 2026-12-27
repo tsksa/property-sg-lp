@@ -151,3 +151,44 @@ test('the contact bar cannot intercept a loan choice when the previous field blu
   handlers.focusout(); // keyboard navigation has no pointer to wait for
   assert.equal(bar.hidden, false);
 });
+
+test('calculator actions stay clear of the quick contact bar until the last one scrolls away', () => {
+  const actions = [{}, {}, {}];
+  const observed = [];
+  const states = new Map();
+  let callback;
+  class IntersectionObserver {
+    constructor(fn) { callback = fn; }
+    observe(item) { observed.push(item); }
+  }
+  const window = {
+    location: {pathname: '/calculator/'}, scrollY: 720, IntersectionObserver,
+    matchMedia: () => ({matches: true, addEventListener() {}}),
+    addEventListener() {}, removeEventListener() {},
+  };
+  const document = {
+    querySelectorAll(selector) {
+      return selector === '.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask' ? actions : [];
+    },
+    querySelector: selector => selector.includes('a.jt-sh-cta') ? {href: 'https://wa.me/'} : null,
+    createElement: () => ({setAttribute() {}, append() {}}),
+    body: {append() {}, classList: {toggle(key, value) { states.set(key, value); }}},
+    addEventListener() {},
+  };
+  vm.runInNewContext(js, { window, document, IntersectionObserver });
+  assert.deepEqual(observed, actions);
+  const visible = () => states.get('jt-result-actions-visible');
+  callback([{ target: actions[0], isIntersecting: true }, { target: actions[1], isIntersecting: true }]);
+  assert.equal(visible(), true);
+  callback([{ target: actions[0], isIntersecting: false }]);
+  assert.equal(visible(), true);
+  callback([{ target: actions[1], isIntersecting: false }, { target: actions[2], isIntersecting: true }]);
+  assert.equal(visible(), true);
+  assert.equal(states.get('jt-bb-on'), true, 'retain the footer space while covering the bar');
+  callback([{ target: actions[2], isIntersecting: false }]);
+  assert.equal(visible(), false);
+  assert.match(css, /\.jt-result-actions-visible \.jt-bb:not\(:focus-within\)/);
+  assert.match(css, /\.jt-result-actions-visible \.back-to-top:not\(:focus-visible\)\{visibility:hidden;pointer-events:none/);
+  delete window.IntersectionObserver;
+  assert.doesNotThrow(() => vm.runInNewContext(js, { window, document }));
+});
