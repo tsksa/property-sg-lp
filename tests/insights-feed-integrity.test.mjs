@@ -129,6 +129,10 @@ test('upgrader guide preserves funding and tax caveats and discoverability', () 
   assert.match(html, /within six months of acquiring the local condo, even if it is still under construction/);
   assert.ok(html.includes('https://www.mas.gov.sg/'));
   assert.ok(html.includes('selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator'));
+  const anchor = 'renting-out-a-whole-hdb-flat';
+  const rentalGuide = 'renting-out-hdb-condo-singapore.html';
+  assert.ok(html.includes(`href="${rentalGuide}#${anchor}">whole-flat rental eligibility</a>`));
+  assert.ok(fs.readFileSync(path.join(INSIGHTS_DIR, rentalGuide), 'utf8').includes(`<h2 id="${anchor}">`));
 });
 
 test('HDB upgrade example separates freed cash, reusable CPF and upfront duty', () => {
