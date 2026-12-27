@@ -1,3 +1,5 @@
+import { priceCents } from './property-amount.mjs';
+
 // Filter registered sales in place. The separate price check reads the same
 // rows, including the ones currently hidden from the full list.
 const words = text => text.toLowerCase().match(/[a-z]+|\d+[a-z]?/g) || [];
@@ -24,6 +26,16 @@ export function saleFilter(text) {
   };
 }
 
+// The size keys come from the same bands that generate the visible medians.
+export function saleLimits({ price = '', size = '', lease = '' }) {
+  const limit = price.trim() ? priceCents(price) : Infinity;
+  if (limit === null) return null;
+  return sale => (!size || sale.size === size) &&
+    (limit === Infinity || (sale.cents > 0 && sale.cents <= limit)) &&
+    (!lease || (Number.isFinite(sale.years) &&
+      (lease === '60plus' ? sale.years >= 60 : lease === 'under60' && sale.years < 60)));
+}
+
 function setup(panel, list) {
   const query = panel.querySelector('#sale-query');
   const clear = panel.querySelector('button');
@@ -33,6 +45,17 @@ function setup(panel, list) {
   const names = new Map(streets.map(span => [span.dataset.streetSales, span.textContent]));
   const rows = [...list.querySelectorAll('tr[data-b]')];
   if (!rows.length || rows.some(row => !names.has(row.dataset.s))) return;
+  const limits = panel.querySelector('#sale-limits');
+  const price = panel.querySelector('#sale-price');
+  const size = panel.querySelector('#sale-size');
+  const lease = panel.querySelector('#sale-lease');
+  const summary = limits?.querySelector('summary');
+  const summaryText = summary?.textContent;
+  const records = rows.map(row => ({
+    row, size: row.dataset.size,
+    years: parseInt(row.cells[2].textContent, 10),
+    cents: priceCents(row.cells[3].textContent),
+  }));
 
   const groups = [...list.querySelectorAll('details.blk')].map(group => ({
     group, title: group.querySelector('summary'), rows: [...group.querySelectorAll('tr[data-b]')],
@@ -40,13 +63,20 @@ function setup(panel, list) {
   let previous;
   function update() {
     const text = query.value.trim();
-    clear.disabled = !query.value;
-    if (text && !previous) previous = groups.map(({ group }) => group.open);
+    const active = [price, size, lease].filter(input => input?.value.trim()).length;
+    const filtered = text || active;
+    clear.disabled = !query.value && !active;
+    if (filtered && !previous) previous = groups.map(({ group }) => group.open);
+    const fits = saleLimits({ price: price?.value, size: size?.value, lease: lease?.value });
+    if (summary) summary.textContent = summaryText + (active ? ` (${active} set)` : '');
+    if (fits) price?.removeAttribute('aria-invalid');
+    else price.setAttribute('aria-invalid', 'true');
     const matches = saleFilter(text);
     let total = 0;
-    for (const row of rows) {
+    for (const sale of records) {
+      const { row } = sale;
       const { b, s } = row.dataset;
-      row.hidden = !matches(b, s, names.get(s));
+      row.hidden = !fits || !fits(sale) || !matches(b, s, names.get(s));
       if (!row.hidden) total++;
     }
     list.hidden = !total;
@@ -55,11 +85,13 @@ function setup(panel, list) {
       const name = names.get(rows[0].dataset.s);
       group.hidden = !count;
       title.textContent = name + ' (' + count + ')';
-      if (text) group.open = count > 0 && (count === total || total <= 40);
+      if (filtered) group.open = count > 0 && (count === total || total <= 40);
       else if (previous) group.open = previous[i];
     });
-    if (!text) previous = null;
-    if (!text) status.textContent = help;
+    if (!filtered) previous = null;
+    if (!filtered) status.textContent = help;
+    else if (!fits) status.textContent = 'Enter a positive price such as 400,000 or 400k.';
+    else if (!total && active) status.textContent = 'No matching sales. Widen your price, area or lease range, or clear the filters.';
     else if (!total) status.textContent = 'No matching sales. Try just the block number or a shorter street name.';
     else {
       const collapsed = groups.some(({ group }) => !group.hidden && !group.open);
@@ -67,8 +99,12 @@ function setup(panel, list) {
     }
   }
 
+  function clearLimits() {
+    if (limits) price.value = size.value = lease.value = '';
+  }
   function reset() {
     query.value = '';
+    clearLimits();
     update();
     query.focus();
   }
@@ -76,30 +112,46 @@ function setup(panel, list) {
     status.focus({ preventScroll: true });
     const heading = document.getElementById('all-sales');
     const space = heading && status.getBoundingClientRect().bottom - heading.getBoundingClientRect().top;
-    const target = heading && space < window.innerHeight * 0.55 ? heading : panel;
+    const target = heading && space < window.innerHeight * 0.68 ? heading :
+      panel.offsetHeight > window.innerHeight * 0.65 ? status : panel;
     target.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
-  query.addEventListener('input', update);
-  query.addEventListener('keydown', event => {
+  function keydown(event) {
     if (event.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       update();
       showResults();
-    } else if (event.key === 'Escape' && query.value) {
+    } else if (event.key === 'Escape' && !clear.disabled) {
       event.preventDefault();
       reset();
     }
-  });
+  }
+  query.addEventListener('input', update);
+  query.addEventListener('keydown', keydown);
   clear.addEventListener('click', reset);
-  for (const span of streets) {
+  if (limits) {
+    price.addEventListener('input', update);
+    price.addEventListener('keydown', keydown);
+    for (const control of [size, lease]) control.addEventListener('change', update);
+    limits.hidden = false;
+  }
+  const sizes = limits ? [...document.querySelectorAll('[data-size-sales]')] : [];
+  for (const span of [...streets, ...sizes]) {
+    const band = span.dataset.sizeSales;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'show-street';
+    button.className = band ? 'show-size' : 'show-street';
     button.textContent = span.textContent;
+    if (band) button.setAttribute('aria-label', button.textContent + ' m², show sales');
     button.setAttribute('aria-controls', list.id);
     button.addEventListener('click', () => {
-      query.value = button.textContent;
+      clearLimits();
+      query.value = band ? '' : button.textContent;
+      if (band) {
+        size.value = band;
+        limits.open = true;
+      }
       update();
       showResults();
     });

@@ -71,7 +71,8 @@
     if (found.rows.length) {
       var list = add(results, 'ul');
       found.rows.forEach(function (row) {
-        add(list, 'li', row.cells[3].textContent + ', Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + ', ' + row.cells[2].textContent + ' of lease left, ' + row.cells[4].textContent);
+        var area = row.cells[5] && row.cells[5].textContent;
+        add(list, 'li', row.cells[3].textContent + ', Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + (area && area !== '–' ? ', ' + area : '') + ', ' + row.cells[2].textContent + ' of lease left, ' + row.cells[4].textContent);
       });
     }
     var buying = value('intent') === 'Buying';

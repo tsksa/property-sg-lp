@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { comparisonSales, isTownPage, labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
-import { saleFilter } from '../assets/estate-sales.mjs';
+import { saleFilter, saleLimits } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -130,9 +130,9 @@ test('the guide form sends the flat, plan and contact details, and never before 
 
 test('Enter in step 1 updates the matching sales, high floors first for 13 and above, and a buyer never sends an enquiry', () => {
   const listed = [];
-  const sale = (floor, month) => ({ getAttribute: (name) => ({ 'data-b': '228', 'data-s': 'other', 'data-f': String(floor) })[name], cells: ['', `floor ${floor}`, '', '', month].map((textContent) => ({ textContent })) });
+  const sale = (floor, month, ...area) => ({ getAttribute: (name) => ({ 'data-b': '228', 'data-s': 'other', 'data-f': String(floor) })[name], cells: ['', `floor ${floor}`, '', '', month, ...area].map((textContent) => ({ textContent })) });
   const on = {}; let prevented = 0; let sent = 0; let searches = 0;
-  const node = () => ({ appendChild(el) { if (/floor \d/.test(el.textContent)) listed.push(el.textContent.match(/floor (\d+)/)[1]); }, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
+  const node = () => ({ appendChild(el) { if (/floor \d/.test(el.textContent)) listed.push(el.textContent); }, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
   const field = (value) => ({ value, tagName: 'INPUT', reportValidity: () => true, options: [{ text: value }], selectedIndex: 0 });
   const elements = { block: field('228'), street: field('other'), storey: field('13'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
   const first = { disabled: true, hidden: true, querySelectorAll: () => [elements.block], addEventListener: (event, fn) => { on[event] = fn; } };
@@ -147,7 +147,7 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   let now = 0;
   vm.runInNewContext(read('js/flat-check.js'), {
     window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
-    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(19, '2026-10'), sale(13, '2026-03'), sale(10, '2026-11')], createElement: node },
+    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(19, '2026-10', '67 m²'), sale(13, '2026-03', '–'), sale(10, '2026-11')], createElement: node },
     Date: class extends Date { static now() { return now; } },
     fetch: () => { sent += 1; return new Promise(() => {}); },
   });
@@ -155,11 +155,13 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   const enter = { key: 'Enter', target: elements.block, preventDefault() { prevented += 1; } };
   on.keydown(enter);
   assert.ok(!second.disabled);
-  assert.deepEqual(listed, ['19', '13', '10']);
+  assert.deepEqual(listed.map(line => line.match(/floor (\d+)/)[1]), ['19', '13', '10']);
+  assert.match(listed[0], /floor 19, 67 m², .*2026-10$/);
+  assert.doesNotMatch(listed.join(' '), /undefined|–/);
   listed.length = 0;
   elements.storey.value = '10';
   on.keydown(enter);
-  assert.deepEqual(listed, ['10', '13', '19']);
+  assert.deepEqual(listed.map(line => line.match(/floor (\d+)/)[1]), ['10', '13', '19']);
   assert.deepEqual([prevented, searches, sent], [2, 2, 0]);
   elements.intent.value = 'Buying';
   on.submit({ preventDefault() {} });
@@ -200,6 +202,36 @@ test('street filters accept expanded and abbreviated HDB addresses and keep numb
   assert.ok(!isMatch('YISHUN RING RD', 'road ring'));
 });
 
+test('price and area cutoffs include exact matches and never treat an unknown lease as a short lease', () => {
+  const row = { cents: 40000001, size: 'large', years: 60 };
+  const fits = saleLimits({ price: 'S$400,000.01', size: 'large', lease: '60plus' });
+  assert.ok(fits(row));
+  for (const change of [{ cents: 40000002 }, { cents: null }, { years: 59 }, { size: 'mid' }]) {
+    assert.ok(!fits({ ...row, ...change }));
+  }
+  assert.ok(!saleLimits({ price: '400k' })(row));
+  assert.equal(saleLimits({ price: '400,00' }), null);
+  assert.ok(saleLimits({ lease: 'under60' })({ years: 59 }));
+  for (const years of [NaN, null, 60]) assert.ok(!saleLimits({ lease: 'under60' })({ years }));
+  assert.ok(saleLimits({})({ years: NaN }));
+});
+
+test('size groups include fractional areas, retain cents and hide medians below five sales', () => {
+  const tx = [64.9, 65, 67, 68, 69, 69.9, 70].map((floor_area_sqm, i) =>
+    sale({ floor_area_sqm, resale_price: String(400000.01 + i) }));
+  const html = detailBody({ page: DETAIL_PAGES[0], t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
+    st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  assert.match(html, /ranged from 64\.9 to 70 m²/);
+  assert.match(html, /data-label="Price">\$400,000\.01<\/td>/);
+  assert.match(html, /data-label="Area">69\.9 m²<\/td>/);
+  for (const [size, count, price] of [['small', 1, '–'], ['mid', 5, '$400,003'], ['large', 1, '–']]) {
+    assert.equal(html.split('data-size="' + size + '"').length - 1, count);
+    const group = html.split('data-size-sales="' + size + '"')[1].split('</tr>')[0];
+    assert.ok(group.includes('data-label="Median price">' + price + '</td>'));
+    assert.ok(group.includes('data-label="Sales">' + count + '</td>'));
+  }
+});
+
 test('the full list stays separate from the price request and every street can select its sales', () => {
   for (const { html, dir } of pages) {
     assert.ok(html.includes('<script type="module" src="/assets/estate-sales.mjs"></script>'));
@@ -207,6 +239,9 @@ test('the full list stays separate from the price request and every street can s
     assert.equal(html.split('id="sale-records"').length, 2);
     const filter = html.match(/<div id="sales-filter"[^>]* hidden>([\s\S]*?)<\/p>\s*<\/div>/)[1];
     assert.ok(filter.includes('aria-controls="sale-records"'));
+    for (const id of ['sale-limits', 'sale-price', 'sale-size', 'sale-lease', 'sale-status']) {
+      assert.ok(filter.includes('id="' + id + '"'));
+    }
     assert.doesNotMatch(filter, /\bname=|type="tel"|type="email"/);
     const shortcuts = html.match(/<nav class="sales-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
     for (const id of ['all-sales', 'by-street']) assert.ok(shortcuts.includes('href="#' + id + '"'));
@@ -218,10 +253,20 @@ test('the full list stays separate from the price request and every street can s
       assert.ok(saleFilter(labels.get(street))(block, street, labels.get(street)));
     }
     for (const table of html.matchAll(/<table class="sales" role="table">([\s\S]*?)<\/table>/g)) {
-      assert.equal((table[1].match(/role="columnheader"/g) || []).length, 5);
+      assert.equal((table[1].match(/role="columnheader"/g) || []).length, 6);
       for (const [, row] of table[1].matchAll(/<tr[^>]+role="row">(<td.*)<\/tr>/g)) {
-        assert.equal((row.match(/role="cell" data-label=/g) || []).length, 5);
+        const labels = [...row.matchAll(/role="cell" data-label="([^"]+)"/g)].map(m => m[1]);
+        assert.deepEqual(labels.slice(1), ['Floor', 'Lease', 'Price', 'Month', 'Area']);
+        assert.match(row, /data-label="Area">\d+(?:\.\d+)? m²<\/td>$/);
       }
+    }
+    const sizes = [...html.matchAll(/data-size-sales="([^"]+)".*?data-label="Sales">(\d+)<\/td>/g)];
+    const rows = [...records.matchAll(/<tr data-b="[^"]+"[^>]+data-size="([^"]*)"[^>]*>(.*?)<\/tr>/g)];
+    assert.equal(rows.length, (html.match(/<tr data-b=/g) || []).length);
+    assert.equal(sizes.reduce((n, m) => n + Number(m[2]), 0), rows.length);
+    for (const [, size, count] of sizes) {
+      assert.ok(filter.includes('<option value="' + size + '">'));
+      assert.equal(rows.filter(r => r[1] === size).length, Number(count));
     }
   }
 });
