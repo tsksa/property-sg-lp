@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { ANSWER_LINK_SCRIPT } from '../scripts/lib/article-toc.mjs';
 import { summarise } from '../assets/block-estimate-core.mjs';
 
 const ROOT = new URL('../', import.meta.url);
@@ -288,13 +289,21 @@ test('valuation introduction distinguishes estimates from the official value and
   assert.ok(visible.includes('id="a-worked-example"'));
 });
 
+test('valuation result links on both guides use the shared heading correction after fonts load', () => {
+  for (const page of [html, read('zh/insights/hdb-valuation-explained.html')]) {
+    assert.ok(page.split('</head>')[0].includes(ANSWER_LINK_SCRIPT));
+    assert.equal(page.split('data-jt-answer-link').length, 2);
+  }
+});
+
 test('buyers can locate their result and distinguish the three deadlines in both languages', () => {
   const zh = read('zh/insights/hdb-valuation-explained.html');
   for (const page of [html, zh]) {
     const result = page.split('<h2 id="hdb-valuation-result">')[1].split('<h2 ')[0];
     assert.ok(page.includes('href="#hdb-valuation-result"'));
     assert.ok(page.includes('"@id": "https://joetay.com/about-joe/#joe-tay"'));
-    assert.match(result, /My Flat Dashboard/);
+    assert.ok(result.includes('href="https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard"'));
+    assert.match(result, /My Flat Dashboard.*I am a resale flat buyer.*Singpass/);
     assert.match(result, /10 (working days|个工作日)/);
     assert.match(result, /21 (calendar days|天)/);
     assert.match(result, /three months|三个月/);
@@ -306,7 +315,7 @@ test('buyers can locate their result and distinguish the three deadlines in both
   for (const file of ['faq/index.html', 'llms.txt']) {
     assert.ok(read(file).includes(answer.acceptedAnswer.text));
   }
-  assert.ok(visible.includes('href="/sell/guide/#hdb-valuation-request"'));
+  assert.ok(visible.includes('href="/sell/guide/#hdb-valuation-request">See how to submit the request</a>'));
   assert.match(visible, /\$580,000.*\$20,000 above the median.*\$570,000.*COV is \$10,000/);
 });
 

@@ -12,7 +12,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -66,6 +66,9 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   const html = read('buy/index.html');
   const steps = html.split('<h2 id="hdb-steps">')[1].split('<h2 id="resale-listings">')[0];
   assert.match(steps, /next working day after the Option Date.*Request for Value.*page 1/);
+  assert.equal(SOURCES.hdbDashboard, 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard');
+  assert.ok(steps.includes(`href="${SOURCES.hdbDashboard}"`));
+  assert.match(steps, /Request for Value.*My Flat Dashboard.*I am a resale flat buyer.*page 1 of the OTP/);
   assert.match(steps, /wait for the .*result in My Flat Dashboard.*valid Letter of Offer/);
   assert.match(steps, /All buyers sign the Acceptance on page 8.*Deliver the signed OTP.*Option Exercise Fee/);
   assert.match(steps, /Clause 12.*within 7 calendar days/);
