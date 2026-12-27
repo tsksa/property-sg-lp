@@ -225,6 +225,56 @@ class RenderNode {
 }
 function descend(node) { return node.children.flatMap((n) => n instanceof RenderNode ? [n, ...descend(n)] : []); }
 
+test('a dated block suggestion requires an explicit choice and discards edits and stale clicks', () => {
+  let active;
+  class Control extends RenderNode {
+    isConnected = true;
+    addEventListener(type, callback) { this[type] = callback; }
+    focus() { active = this; }
+    remove() { this.isConnected = false; }
+    closest() { return null; }
+    getBoundingClientRect() { return {top:150}; }
+  }
+  const input = Object.assign(new Control('input'), { id:'postal', value:'560640' });
+  const form = new Control('form');
+  const head = new Control('head');
+  const context = { blockAddress:core.blockAddress, requestAnimationFrame:fn=>fn(),
+    window:{scrollBy:options=>assert.equal(options.top, 62)}, document:{
+    get activeElement() { return active; }, head,
+    createElement:tag=>new Control(tag), querySelector:s=>s.startsWith('link') ? head.querySelector('link') : null,
+  }};
+  const js = read('assets/block-suggestion.mjs').replace(/^import .*$/m, '').replace('export function', 'function');
+  vm.runInNewContext(js, context);
+  const suggestion = {block:'640', street:'ANG MO KIO AVE 6', accessed:'2026-12-27'};
+  const calls = [];
+  const offer = (data = suggestion) => context.offerBlock(form, input, data, (address, search) => calls.push([address, search]));
+  assert.throws(() => offer({...suggestion, street:'<b>wrong</b>'}), /address/);
+  const first = offer();
+  assert.equal(active, first.querySelector('h3'));
+  assert.match(active.textContent, /640, Ang Mo Kio Ave 6/);
+  assert.equal(active.attributes['aria-describedby'], first.querySelector('p').id);
+  assert.match(first.textContent, /couldn’t verify it live/);
+  assert.ok(descend(first).filter(n=>n.tagName==='a').every(a=>a.rel.includes('noreferrer')));
+  first.keydown({key:'Escape'});
+  assert.equal(active, input);
+  first.querySelector('button').click();
+  const second = offer();
+  input.value = '560641';
+  second.querySelector('button').click();
+  assert.deepEqual(calls, []);
+  input.value = '560640';
+  for (const search of [false,true]) {
+    const card = offer();
+    const buttons = descend(card).filter(n=>n.tagName==='button');
+    assert.ok(buttons.every(b=>b.type==='button'));
+    buttons[search ? 0 : 1].click();
+    buttons[0].click();
+    assert.equal(card.isConnected, false);
+    assert.deepEqual(calls.splice(0), [[core.blockAddress('640','ANG MO KIO AVE 6'),search]]);
+  }
+  assert.equal(head.childElementCount, 1);
+});
+
 function renderHarness(salesLookup = fetchSales) {
   const nodes = new Map();
   const link = Object.assign(new RenderNode('a'), {className:'np-val'});
