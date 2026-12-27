@@ -1191,10 +1191,23 @@ test('buyers can read the rendered budget comparisons and follow each town link 
   }
 });
 
-test('the price checks link buyers to official listings and use the sale period of the flat type', () => {
+test('each town directs buyers to HDB’s live listings separately from its registered sales', () => {
+  for (const town of townDirs()) {
+    const section = readTown(town).split('data-est="buyer" id="for-sale">')[1].split('</section>')[0];
+    const name = section.match(/flats for sale in (.+?)\?/)[1];
+    // Both layouts underline unclassed links inside paragraphs.
+    assert.ok(section.includes('<p><a href="https://homes.hdb.gov.sg/home/finding-a-flat"'), town);
+    assert.ok(readTown(town).includes('main p a:not([class])'), town);
+    const location = town === 'central-area' ? 'Central' : name;
+    assert.ok(section.includes('Set Mode of sale to Resale and Location to ' + location + '.'), town);
+    assert.match(section, /registered sales, not live listings/);
+    assert.ok(section.includes('https://wa.me/'), town);
+  }
+});
+
+test('the price checks use the sale period of the flat type', () => {
   for (const town of ['jurong-west', 'queenstown', 'bukit-batok', 'hougang', 'jurong-east', 'sembawang', 'sengkang', 'woodlands', 'yishun']) {
     const html = readTown(town);
-    assert.match(html, /www\.hdb\.gov\.sg\/buying-a-flat\/resale-flats\/finding-a-resale-flat/);
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     for (const [, section] of html.matchAll(/<section data-est="type"[^>]*>([\s\S]*?)<\/section>/g)) {
       if (!section.includes('/buy/#resale-listings')) continue;

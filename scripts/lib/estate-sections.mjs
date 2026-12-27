@@ -760,6 +760,12 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}`;
 
+function findListings(town) {
+  // The Flat Portal calls the resale dataset’s Central Area “Central”.
+  const location = town === 'Central Area' ? 'Central' : town;
+  return `<a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.`;
+}
+
 // Keep the shortcuts tied to sections that qualified in this month's data.
 export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, compareThreeSizes, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
@@ -775,15 +781,16 @@ export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourS
   const shortcuts = `<div class="est-sell-actions">${links.join('')}</div>`;
   const prices = hasComparison ? shortcuts
     : `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong>${shortcuts}</div>`;
-  const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat in ${t}. Can you compare the asking price with recent sales? I can share the listing link.`);
+  const wa = encodeURIComponent(`Hi Joe, can you check the asking price for this HDB flat in ${t}?`);
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${esc(t)}?</h2>
-  <p>These are registered sales, not live listings. Compare the asking price with recent sales of the same flat type, floor range and remaining lease.${BUYER_BUDGETS[t] ? ' <a class="est-sell-alt" href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat" rel="noopener">Find current listings through HDB</a>.' : ''}</p>
+  <p>${findListings(esc(t))}</p>
+  <p>We show registered sales, not live listings. Match flat type, size, storey and lease.</p>
   ${links.length ? prices : ''}
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
-    <a class="est-sell-alt" href="/calculator/" data-cta-location="estate_buyer_loan" data-calculator="repayment" data-entry-point="estate_buyer" data-lead-type="hdb_buyer">Estimate monthly home loan payments →</a>
-    <a class="est-sell-alt" href="/buy/" data-cta-location="estate_buyer_steps" data-lead-type="hdb_buyer">See the steps to buy a resale flat →</a>
+    <a class="est-sell-alt" href="/calculator/" data-cta-location="estate_buyer_loan" data-calculator="repayment" data-entry-point="estate_buyer" data-lead-type="hdb_buyer">Estimate monthly loan payments →</a>
+    <a class="est-sell-alt" href="/buy/" data-cta-location="estate_buyer_steps" data-lead-type="hdb_buyer">How to buy a resale flat →</a>
   </div>
   </section>`;
 }
@@ -794,7 +801,8 @@ export function buyerSection({ t, esc }) {
   const town = esc(t);
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${town}?</h2>
-  <p>This page shows registered sold prices, not live listings. If you have found ${article(t)} ${town} flat for sale, compare its asking price with the sales above for the same flat type, lease band and street.</p>
+  <p>${findListings(town)}</p>
+  <p>We show registered sales, not live listings. Already found ${article(t)} ${town} flat for sale? Match street, type and lease.</p>
   <p><a class="est-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-buyer',town:'${town}'});">Ask me to check an asking price on WhatsApp →</a></p>
   </section>`;
 }

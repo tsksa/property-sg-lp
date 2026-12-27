@@ -37,6 +37,7 @@ export const SOURCES = {
   holidays2027: 'https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027',
   hdbApplication: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process',
   hdbApproval: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application',
+  hdbFindFlat: 'https://homes.hdb.gov.sg/home/finding-a-flat',
   hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
   cpfLease: 'https://www.cpf.gov.sg/service/article/how-much-cpf-savings-can-i-use-to-buy-a-property-if-its-lease-does-not-cover-the-youngest-buyer-to-age-95',
   cpfUsage: 'https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage',
@@ -246,7 +247,8 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <p>Selling your current home too? <a href="${whatsapp('Hi Joe, can you help me plan the timing of my sale and HDB resale purchase?')}" target="_blank" rel="noopener" data-cta-location="buy_option_timeline" data-lead-type="hdb_buyer">Ask Joe to check how your sale and purchase dates fit together</a>.</p>
 
 <h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
-<p>Use the HDB Flat Portal’s ${src('hdbListings', 'Resale Flat Listing service')} to filter by town, flat type, asking price and remaining lease. With a valid HFE letter you can contact sellers or their agents through the portal to arrange viewings.</p>
+<p>Open ${src('hdbFindFlat', 'Find a Flat on the HDB Flat Portal')}. Under <strong>Mode of sale</strong>, choose <strong>Resale</strong>. Set your location, flat type and price range. Use <strong>More filters</strong> to narrow the remaining lease and floor range.</p>
+<p>The listing shows the seller’s asking price. Check what buyers paid for similar flats before making an offer. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing.</p>
 <ol>
   <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. For a 5-room flat at S$600,000 or less, see <a href="/hdb-prices/jurong-west/#5-room">recent Jurong West sales</a>. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
