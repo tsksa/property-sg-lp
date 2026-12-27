@@ -35,6 +35,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
+  "dateModified": "2026-12-27",
   "name": "Singapore Stamp Duty Calculator — BSD + ABSD | Joe Tay",
   "url": "https://joetay.com/stamp-duty-calculator/",
   "description": "Free Singapore stamp duty calculator — Buyer's Stamp Duty and Additional Buyer's Stamp Duty for Citizens, PRs, foreigners and entities, on current IRAS rates.",
@@ -114,7 +115,7 @@
   {
    "@type": "Question",
    "name": "How much is ABSD for a foreigner buying property in Singapore?",
-   "acceptedAnswer": {"@type": "Answer", "text": "60% of the purchase price or market value, whichever is higher, regardless of whether it is the buyer's first property in Singapore. Nationals of the US, Iceland, Liechtenstein, Norway and Switzerland are treated as Singapore Citizens for stamp duty under Singapore's Free Trade Agreements."}
+   "acceptedAnswer": {"@type": "Answer", "text": "The standard rate is 60% of the higher of the purchase price or market value. Under Singapore’s free trade agreements, US nationals and nationals or permanent residents of Iceland, Liechtenstein, Norway or Switzerland may qualify for Singapore Citizen treatment. The calculator shows the standard rate before any remission."}
   },
   {
    "@type": "Question",
@@ -134,7 +135,7 @@
   {
    "@type": "Question",
    "name": "When must stamp duty be paid?",
-   "acceptedAnswer": {"@type": "Answer", "text": "Within 14 days after signing the document if it is signed in Singapore, or within 30 days after receiving it if it is signed overseas. For most purchases that document is the exercised Option to Purchase or the Sale and Purchase Agreement. Late payment attracts penalties."}
+   "acceptedAnswer": {"@type": "Answer", "text": "If you sign in Singapore, stamp the document within 14 days after signing. If you sign overseas, stamp it within 30 days after the document is received in Singapore. For most purchases that document is the exercised Option to Purchase or the Sale and Purchase Agreement. Late payment attracts penalties."}
   }
  ]
 }
@@ -164,14 +165,14 @@ a:hover{text-decoration:underline}
 .calc-hero-inner{max-width:760px;margin:0 auto}
 .calc-hero .eyebrow{font-size:0.74rem;font-weight:700;color:var(--emerald-aa);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
 .calc-hero h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.75rem,3.8vw,2.35rem);font-weight:600;letter-spacing:-0.8px;line-height:1.12;margin-bottom:10px;color:var(--navy)}
-.calc-hero p{font-size:1rem;color:#555;line-height:1.55;max-width:560px;margin:0 auto}
+.calc-hero p{font-size:1rem;color:#555;line-height:1.55;max-width:700px;margin:0 auto}
 
-.calc-main{max-width:1000px;margin:0 auto;padding:48px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:36px}
+.calc-main{max-width:1000px;margin:0 auto;padding:28px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:36px}
 @media(max-width:860px){.calc-main{grid-template-columns:1fr;padding:32px 20px 56px}}
 
 .calc-form{background:#fff;padding:36px 32px;border-radius:16px;border:1px solid #eee;box-shadow:0 4px 20px rgba(11,30,63,0.04)}
 .calc-form h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--navy);margin-bottom:6px;letter-spacing:-0.3px}
-.calc-form .sub{font-size:0.88rem;color:#666;margin-bottom:28px}
+.calc-form .sub{font-size:0.88rem;color:#666;margin-bottom:20px}
 .calc-field{margin-bottom:22px}
 .calc-field label{display:block;font-size:0.82rem;font-weight:600;color:#333;margin-bottom:6px;letter-spacing:0.2px}
 .calc-field .hint{font-size:0.72rem;color:#767676;font-weight:400;margin-left:6px}
@@ -185,18 +186,17 @@ a:hover{text-decoration:underline}
 .calc-count input:focus-visible+label{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .calc-count label{display:flex;align-items:center;justify-content:center;padding:12px 8px;border:1.5px solid #ddd;border-radius:10px;cursor:pointer;transition:all .15s;text-align:center;font-size:0.85rem;font-weight:600;color:#555}
 .calc-count input:checked + label{border-color:var(--emerald);background:rgba(16,185,129,0.06);color:var(--navy)}
-.calc-count.disabled{opacity:0.4;pointer-events:none}
 
 .calc-results{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);padding:36px 30px;border-radius:16px;color:#fff;position:sticky;top:24px;height:fit-content;box-shadow:0 12px 40px rgba(11,30,63,0.18)}
 .calc-results-head{display:flex;align-items:center;gap:8px;font-size:0.72rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px}
 .calc-results-head::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.22)}
-.calc-result{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.calc-result{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12)}
 .calc-result:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .calc-result-label{font-size:0.74rem;color:rgba(255,255,255,0.6);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
 .calc-result-value{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;font-weight:700;color:#fff;letter-spacing:-0.8px;line-height:1.1}
 .calc-result-value.big{font-size:2.3rem;color:var(--emerald);text-shadow:0 2px 20px rgba(16,185,129,0.25)}
 .calc-result-detail{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px;line-height:1.5}
-.calc-cta{margin-top:28px;padding:18px 20px;background:var(--emerald-aa);border-radius:10px;text-align:center}
+.calc-cta{margin-top:18px;padding:16px 20px;background:var(--emerald-aa);border-radius:10px;text-align:center}
 .calc-cta p{font-size:0.82rem;color:#fff;margin-bottom:12px;line-height:1.5}
 .calc-cta a{display:block;background:#fff;color:var(--navy);padding:11px 18px;border-radius:8px;font-weight:700;font-size:0.92rem;text-decoration:none;transition:background .2s}
 .calc-cta a:hover{background:#f0faf5;text-decoration:none}
@@ -257,6 +257,51 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 .back-to-top:hover{background:rgba(11,30,63,1)}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
+
+/* Keep the price, profile and first result close together on a phone. */
+.duty-links{display:flex;justify-content:center;flex-wrap:wrap;column-gap:20px;margin-top:4px}
+.duty-links a,.calc-rates a,.duty-hint a,.calc-main noscript a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:.18em}
+.duty-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:600}
+#stamp-duty-rates-title,#foreign-buyer,.calc-field :is(input,select){scroll-margin-block:86px 124px}
+.calc-main>*{min-width:0}
+.calc-main noscript{grid-column:1/-1}
+.calc-form{align-self:start}
+.calc-field .count-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.calc-field :is(input,select),.calc-count label{border-color:#7a8797}
+.calc-count input:checked+label{color:#065f46;border-color:#047857;box-shadow:inset 0 0 0 1px #047857}
+.calc-field :is(input,select):focus-visible{outline:2px solid var(--emerald-aa);outline-offset:2px}
+.calc-form .calc-field:last-of-type,.calc-count,.calc-count label{margin-bottom:0}
+.calc-field input[aria-invalid="true"]{border-color:#b91c1c}
+.duty-hint,.field-error{font-size:.85rem;line-height:1.45;margin-top:8px;color:#485364}
+.calc-form .field-error{color:#991b1b}
+.calc-result-value{overflow-wrap:anywhere}
+.calc-results-head{margin-bottom:8px}
+#bsdSteps{font-size:.87rem;line-height:1.55}
+#bsdSteps summary{cursor:pointer;padding:11px 0;color:#a7f3d0;font-weight:600}
+#bsdSteps p{color:#e0eaff}
+#bsdWork{white-space:pre-line;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.calc-table:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:2px}
+html.jt-theme-dark .calc-form .field-error{color:#fecaca}
+html.jt-theme-dark .calc-form .duty-hint a,html.jt-theme-dark .calc-main noscript a{color:#6ee7c1}
+html.jt-theme-dark .calc-field :is(input,select):focus-visible{outline-color:#6ee7c1}
+@media(max-width:860px){
+  .calc-hero{padding:22px 18px 10px}
+  .calc-main{padding:16px 16px 32px;gap:16px}
+  .calc-form,.calc-results{padding:20px 18px}
+  .calc-form .sub,.calc-field{margin-bottom:14px}
+  .calc-results{position:static}
+  .calc-rates{padding-inline:16px}
+  .calc-table th,.calc-table td{padding:9px 8px}
+  .duty-links{column-gap:15px}
+}
+@media(max-width:380px){
+  .calc-form,.calc-results{padding:18px 14px}
+  .duty-links{column-gap:12px}
+  .duty-links a{font-size:.82rem}
+  .calc-cta{padding:16px 12px}
+}
+@media(max-width:1090px){.back-to-top{position:static;margin:12px auto 24px}}
+@media(scripting:none){.calc-main .calc-form,.calc-main .calc-results{display:none}}
 </style>
 <style>
 @media (prefers-reduced-motion: reduce) {
@@ -334,18 +379,24 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <section class="calc-hero" aria-labelledby="page-hero-title">
   <div class="calc-hero-inner">
-    <div class="eyebrow">Stamp Duty Calculator</div>
+    <div class="eyebrow">Singapore residential property</div>
     <h1 id="page-hero-title">Stamp duty calculator: BSD and ABSD</h1>
-    <p>Enter the purchase price and your buyer profile. See your Buyer's Stamp Duty (BSD) and Additional Buyer's Stamp Duty (ABSD) instantly — current IRAS rates, for HDB or private property.</p>
+    <p>Estimate your buyer’s stamp duties on an HDB flat or private home before any reliefs.</p>
+    <nav class="duty-links" aria-label="Stamp duty guides">
+      <a href="#stamp-duty-rates-title">Rates and examples</a>
+      <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">Seller’s calculator</a>
+    </nav>
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
-  <div class="calc-form">
-    <h2>Your purchase</h2>
-    <p class="sub">All calculations happen locally in your browser — nothing is sent or stored.</p>
+  <noscript><p>The live estimate needs JavaScript. <a href="#stamp-duty-rates-title">Use the IRAS rate tables and examples</a> or <a href="/#book">ask Joe about your purchase</a>.</p></noscript>
+  <fieldset class="calc-form" id="dutyInputs" aria-labelledby="purchase-title" disabled>
+    <h2 id="purchase-title">Your purchase</h2>
+    <p class="sub">Your figures stay here until you share them.</p>
     <div class="calc-field">
-      <label for="price">Purchase price <span class="hint">or market valuation, whichever higher</span></label>
-      <input type="number" id="price" min="0" step="10000" inputmode="numeric" value="1000000" placeholder="e.g. 1000000">
+      <label for="price">Higher of price or market value (S$)</label>
+      <input type="text" id="price" inputmode="decimal" value="1,000,000" placeholder="e.g. 655,400" required aria-errormessage="priceError">
+      <p class="field-error" id="priceError" hidden>Enter a positive amount in dollars and cents, such as 655,400.50.</p>
     </div>
     <div class="calc-field">
       <label for="profile">Buyer profile</label>
@@ -353,12 +404,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <option value="SC">Singapore Citizen</option>
         <option value="PR">Singapore Permanent Resident</option>
         <option value="FR">Foreigner</option>
-        <option value="EN">Company / Trustee (entity)</option>
+        <option value="EN">Company / trustee</option>
       </select>
     </div>
-    <div class="calc-field">
-      <label id="countLabel">Which property is this for you? <span class="hint">counts all residential property you own</span></label>
-      <div class="calc-count" id="countGroup" role="radiogroup" aria-labelledby="countLabel">
+    <div class="calc-field" id="countField">
+      <span class="count-label" id="countLabel">Which Singapore home is this for you?</span>
+      <div class="calc-count" id="countGroup" role="radiogroup" aria-labelledby="countLabel" aria-describedby="countHelp">
         <input type="radio" id="count1" name="count" value="1" checked>
         <label for="count1">1st</label>
         <input type="radio" id="count2" name="count" value="2">
@@ -366,27 +417,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <input type="radio" id="count3" name="count" value="3">
         <label for="count3">3rd+</label>
       </div>
+      <p class="duty-hint" id="countHelp">Count each home you own in full or in part, including this purchase. Exclude overseas homes.</p>
     </div>
-  </div>
-  <aside class="calc-results" aria-live="polite">
-    <div class="calc-results-head">Stamp duty payable</div>
-    <div class="calc-result">
-      <div class="calc-result-label">Total stamp duty</div>
-      <div class="calc-result-value big" id="totalDuty">$—</div>
+    <p class="duty-hint" id="foreignHelp" hidden>The standard foreign buyer rate is 60% for any property count. <a href="#foreign-buyer">Check who may qualify for treaty relief</a>.</p>
+    <p class="duty-hint" id="entityHelp" hidden>The standard entity rate is 65% for any property count. Housing developers have separate rules. <a href="#stamp-duty-rates-title">Check the rates and exclusions</a>.</p>
+  </fieldset>
+  <aside class="calc-results" aria-labelledby="duty-total-title">
+    <h2 class="calc-results-head" id="duty-total-title">Estimated stamp duty</h2>
+    <div class="calc-result" role="status" aria-atomic="true">
+      <div class="calc-result-value big" id="totalDuty">—</div>
       <div class="calc-result-detail" id="totalDutyDetail">Enter a purchase price</div>
     </div>
     <div class="calc-result">
       <div class="calc-result-label">Buyer's Stamp Duty (BSD)</div>
-      <div class="calc-result-value" id="bsdValue">$—</div>
+      <div class="calc-result-value" id="bsdValue">—</div>
       <div class="calc-result-detail" id="bsdDetail"></div>
+      <details id="bsdSteps" hidden>
+        <summary>See the BSD calculation</summary>
+        <p id="bsdWork"></p>
+        <p>Add the bands first, then round the duty down to whole dollars. The minimum is $1.</p>
+      </details>
     </div>
     <div class="calc-result">
       <div class="calc-result-label">Additional Buyer's Stamp Duty (ABSD)</div>
-      <div class="calc-result-value" id="absdValue">$—</div>
+      <div class="calc-result-value" id="absdValue">—</div>
       <div class="calc-result-detail" id="absdDetail"></div>
     </div>
     <div class="calc-cta">
-      <p>Buying, upgrading, or not sure whether ABSD applies to your situation? I'll walk through your numbers with you — free, no obligation.</p>
+      <p>Buying together or moving home? Ask Joe Tay to check your figures.</p>
       <a href="/#book">Book a free 30-min call →</a>
       <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20stamp%20duty%20calculator"
          id="calcWhatsapp"
@@ -396,7 +454,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
          rel="noopener"
          data-cta="whatsapp-calculator"
          onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'stamp-duty-calculator',page:'stamp-duty-calculator'});">
-        WhatsApp Joe your numbers →
+        Ask Joe about stamp duty →
       </a>
     </div>
     <button type="button" id="copyResult" class="calc-copy" aria-describedby="copyResultStatus" hidden>Copy result</button>
@@ -404,14 +462,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </aside>
 </main>
 <div class="calc-disclaimer">
-  <p><strong>Estimates only. BSD and ABSD are each rounded down to the nearest dollar, subject to IRAS's $1 minimum duty.</strong> BSD uses IRAS's tiered residential schedule (1%–6%, in effect since 15 Feb 2023). ABSD uses IRAS's rate table by buyer profile and property count (in effect since 27 Apr 2023, unchanged as of 2026). This tool does not account for remissions — including spousal transfers, the ABSD refund on selling your existing HDB within 6 months of a new purchase, or the Free Trade Agreement treatment that lets US, Iceland, Liechtenstein, Norway and Switzerland nationals pay Citizen-rate ABSD — nor Seller's Stamp Duty or Additional Conveyance Duties for entities. Verify your final figure at <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" target="_blank" rel="noopener">iras.gov.sg</a> or with me before making an offer. Budgeting the purchase itself? Use the <a href="/bto-calculator/">BTO calculator</a> or <a href="/renovation-loan-calculator/">renovation loan calculator</a> next.</p>
+  <p><strong>Estimates only.</strong> IRAS rounds BSD and ABSD down separately to whole dollars, with a $1 minimum for each duty that applies. This tool uses standard residential rates before reliefs. It excludes developer rates, Additional Conveyance Duties and Seller’s Stamp Duty. For a joint purchase, check each buyer’s rate and use the highest applicable rate on the full value.</p>
+  <p>Confirm any remission or refund with <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" target="_blank" rel="noopener">IRAS</a> or your conveyancing lawyer. To plan your budget, use the <a href="/bto-calculator/">BTO calculator</a> or <a href="/renovation-loan-calculator/">renovation loan calculator</a>.</p>
 </div>
 <section class="calc-faq calc-rates" aria-labelledby="stamp-duty-rates-title">
   <h2 id="stamp-duty-rates-title">Singapore stamp duty rates (2026)</h2>
-  <p class="calc-rates-intro">The calculator above applies these IRAS rates. Rates were last checked against IRAS on 26 October 2026; BSD has applied since 15 February 2023, ABSD since 27 April 2023 and the current SSD since 4 July 2025.</p>
+  <p class="calc-rates-intro">Checked against IRAS on <time datetime="2026-12-27">27 December 2026</time>. The current residential BSD bands took effect on 15 February 2023 and the ABSD rates on 27 April 2023. For sellers, the SSD schedule depends on the purchase date.</p>
   <h3>Buyer's Stamp Duty (BSD) rates</h3>
   <p>BSD applies to every residential purchase, HDB or private, on the higher of the price and market value. Each slice of the price is charged at its own rate, and the total is rounded down to the nearest dollar.</p>
-  <div class="calc-table"><table>
+  <div class="calc-table" role="region" aria-label="Residential buyer’s stamp duty bands" tabindex="0"><table>
     <thead><tr><th>Price or market value</th><th>BSD rate</th></tr></thead>
     <tbody>
       <tr><td>First $180,000</td><td>1%</td></tr>
@@ -424,9 +483,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   <p><strong>Worked examples:</strong> a $600,000 HDB resale flat pays $1,800 + $3,600 + $7,200 = <strong>$12,600</strong> BSD. A $1,500,000 condo pays $1,800 + $3,600 + $19,200 + $20,000 = <strong>$44,600</strong> BSD.</p>
   <h3>Additional Buyer's Stamp Duty (ABSD) rates</h3>
-  <p>ABSD is charged on top of BSD, on the higher of the price and market value, according to who is buying and how many residential properties they will own. Joint buyers pay the highest rate that applies to any of them.</p>
-  <div class="calc-table"><table>
-    <thead><tr><th>Buyer</th><th>First property</th><th>Second property</th><th>Third and later</th></tr></thead>
+  <p>For a new home, count the Singapore residential properties you own, including joint or partial interests, and add the new purchase. Exclude overseas property. If you already own a share of one Singapore flat and buy another home, select “2nd”.</p>
+  <p>For example, a Singapore PR buying a third home at a taxable value of $655,400 pays <strong>$229,390 in ABSD</strong> at 35%. Add $14,262 of BSD for a total of $243,652 before reliefs.</p>
+  <div class="calc-table" role="region" aria-label="Additional buyer’s stamp duty by property count" tabindex="0"><table>
+    <thead><tr><th>Buyer</th><th>1st</th><th>2nd</th><th>3rd+</th></tr></thead>
     <tbody>
       <tr><td>Singapore Citizen</td><td>0%</td><td>20%</td><td>30%</td></tr>
       <tr><td>Singapore Permanent Resident</td><td>5%</td><td>30%</td><td>35%</td></tr>
@@ -434,9 +494,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr><td>Entity</td><td>65%</td><td>65%</td><td>65%</td></tr>
     </tbody>
   </table></div>
+  <p id="foreign-buyer"><strong>Buying as a foreigner?</strong> The 60% estimate excludes <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/appeals-refunds-reliefs-and-remissions/common-stamp-duty-remissions-and-reliefs-for-property/foreigners-eligible-for-absd-remission-under-free-trade-agreements-%28ftas%29">IRAS treaty relief</a>. US nationals and nationals or permanent residents of Iceland, Liechtenstein, Norway or Switzerland may qualify for Singapore Citizen rates. The entity row excludes housing developers.</p>
+
   <h3>Seller's Stamp Duty (SSD) rates</h3>
   <p>SSD applies when you sell a residential property within the holding period, on the higher of the price and market value. Work yours out with the <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">seller’s stamp duty calculator</a>.</p>
-  <div class="calc-table"><table>
+  <div class="calc-table" role="region" aria-label="Seller’s stamp duty by holding period" tabindex="0"><table>
     <thead><tr><th>Sold within</th><th>Bought on or after 4 Jul 2025</th><th>Bought 11 Mar 2017 to 3 Jul 2025</th></tr></thead>
     <tbody>
       <tr><td>1 year</td><td>16%</td><td>12%</td></tr>
@@ -447,7 +509,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <h3>When stamp duty is due</h3>
-  <p>Within 14 days after signing the document if it is signed in Singapore, or within 30 days after receiving it if it is signed overseas. IRAS charges penalties on late payment.</p>
+  <p>If you sign in Singapore, stamp the document within 14 days after signing. If you sign overseas, stamp it within 30 days after the document is received in Singapore. IRAS charges penalties on late payment.</p>
   <p class="calc-rates-src">Sources: IRAS <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer's-stamp-duty-(bsd)" rel="noopener">Buyer's Stamp Duty</a>, <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">Additional Buyer's Stamp Duty</a>, <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">Seller's Stamp Duty</a> and <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty" rel="noopener">When to pay stamp duty</a>.</p>
 </section>
 <div class="calc-faq">
@@ -462,7 +524,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
   <details>
     <summary>How much is ABSD for a foreigner buying property in Singapore?</summary>
-    <p>60% of the purchase price or market value, whichever is higher, regardless of whether it is the buyer's first property in Singapore. Nationals of the US, Iceland, Liechtenstein, Norway and Switzerland are treated as Singapore Citizens for stamp duty under Singapore's Free Trade Agreements.</p>
+    <p>The standard rate is 60% of the higher of the purchase price or market value. Under Singapore’s free trade agreements, US nationals and nationals or permanent residents of Iceland, Liechtenstein, Norway or Switzerland may qualify for Singapore Citizen treatment. The calculator shows the standard rate before any remission.</p>
   </details>
   <details>
     <summary>Is Buyer's Stamp Duty (BSD) different for HDB and private property?</summary>
@@ -478,7 +540,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
   <details>
     <summary>When must stamp duty be paid?</summary>
-    <p>Within 14 days after signing the document if it is signed in Singapore, or within 30 days after receiving it if it is signed overseas. For most purchases that document is the exercised Option to Purchase or the Sale and Purchase Agreement. Late payment attracts penalties.</p>
+    <p>If you sign in Singapore, stamp the document within 14 days after signing. If you sign overseas, stamp it within 30 days after the document is received in Singapore. For most purchases that document is the exercised Option to Purchase or the Sale and Purchase Agreement. Late payment attracts penalties.</p>
   </details>
 </div>
 <div class="calc-faq calc-plan" aria-labelledby="plan-financing-title">
@@ -597,17 +659,28 @@ const BSD_TIERS = [
   { upTo: Infinity, rate: 0.06 },
 ];
 
-function calcBSD(price) {
-  if (price <= 0) return 0;
-  let duty = 0;
+// Keep currency in cents and rates in whole percentage points. For instance,
+// multiplying $655,400 by 0.35 in floating point falls just below $229,390.
+function priceInCents(value) {
+  const match = /^(?:S?\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/i.exec(value.trim());
+  if (!match) return null;
+  const cents = Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  return cents > 0 && Number.isSafeInteger(cents * 100) ? cents : null;
+}
+
+function calcBSD(cents) {
+  const bands = [];
   let lower = 0;
+  let units = 0;
   for (const tier of BSD_TIERS) {
-    if (price <= lower) break;
-    const taxableInTier = Math.min(price, tier.upTo) - lower;
-    duty += taxableInTier * tier.rate;
-    lower = tier.upTo;
+    const upper = Math.min(cents, tier.upTo * 100);
+    const rate = Math.round(tier.rate * 100);
+    units += (upper - lower) * rate;
+    bands.push(`${rate}% of ${fmt((upper - lower) / 100)}`);
+    if (upper === cents) break;
+    lower = upper;
   }
-  return duty;
+  return { duty: units / 10000, bands };
 }
 
 function roundDuty(amount) {
@@ -626,93 +699,91 @@ const ABSD_RATES = {
 
 const PROFILE_LABEL = { SC: 'Singapore Citizen', PR: 'Singapore PR', FR: 'Foreigner', EN: 'Entity' };
 
-const fmt = (n) => {
-  if (!isFinite(n) || n < 0) return '$0';
-  return '$' + Math.round(n).toLocaleString('en-SG');
-};
+const fmt = (amount) => '$' + amount.toLocaleString('en-SG', {
+  minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2,
+});
 
-let resultSummary = '';
-function recalc(trackResult = false) {
-  const price = Math.max(0, parseFloat(document.getElementById('price').value) || 0);
-  const profile = document.getElementById('profile').value;
-  const count = parseInt(document.querySelector('[name="count"]:checked').value, 10);
+const field = id => document.getElementById(id);
+const priceField = field('price');
+const countInputs = document.querySelectorAll('[name="count"]');
 
-  // Property count is meaningless for foreigners/entities — the rate is flat —
-  // so grey the selector out instead of implying it changes the outcome.
-  const countGroup = document.getElementById('countGroup');
-  countGroup.classList.toggle('disabled', profile === 'FR' || profile === 'EN');
-  document.querySelectorAll('[name="count"]').forEach(input => {
-    input.disabled = profile === 'FR' || profile === 'EN';
-  });
+function recalc() {
+  const cents = priceInCents(priceField.value);
+  const profile = field('profile').value;
+  const count = Number(document.querySelector('[name="count"]:checked').value);
+  const flat = profile === 'FR' || profile === 'EN';
+  const owner = PROFILE_LABEL[profile];
+  const purchase = flat ? owner : `${owner}, ${['', '1st', '2nd', '3rd+'][count]} property`;
+  const rate = Math.round(ABSD_RATES[profile][count] * 100);
+  field('countField').hidden = flat;
+  countInputs.forEach(input => { input.disabled = flat; });
+  field('foreignHelp').hidden = profile !== 'FR';
+  field('entityHelp').hidden = profile !== 'EN';
 
-  const bsd = roundDuty(calcBSD(price));
-  const absdRate = ABSD_RATES[profile][count];
-  const absd = roundDuty(price * absdRate);
+  const valid = cents !== null;
+  priceField.setCustomValidity(valid ? '' : field('priceError').textContent);
+  priceField.setAttribute('aria-invalid', String(!valid));
+  field('priceError').hidden = valid;
+
+  const price = cents / 100;
+  const breakdown = valid ? calcBSD(cents) : null;
+  const bsd = valid ? roundDuty(breakdown.duty) : 0;
+  const absd = valid ? roundDuty(cents * rate / 10000) : 0;
   const total = bsd + absd;
+  field('bsdValue').textContent = valid ? fmt(bsd) : '—';
+  field('absdValue').textContent = valid ? fmt(absd) : '—';
+  field('totalDuty').textContent = valid ? fmt(total) : '—';
+  field('totalDutyDetail').textContent = valid
+    ? `${(total / price * 100).toFixed(1)}% of ${fmt(price)} before any reliefs`
+    : 'Enter a valid price or market value.';
+  field('bsdSteps').hidden = !valid;
+  field('bsdWork').textContent = valid ? breakdown.bands.join('\n+ ') : '';
+  field('bsdDetail').textContent = valid ? 'Tiered rates of 1% to 6% for HDB and private homes' : '';
+  field('absdDetail').textContent = valid ? `${purchase} · ${rate}%` : '';
 
-  document.getElementById('bsdValue').textContent = fmt(bsd);
-  document.getElementById('absdValue').textContent = fmt(absd);
-  document.getElementById('totalDuty').textContent = fmt(total);
-
-  if (price > 0) {
-    document.getElementById('totalDutyDetail').textContent =
-      `${(total / price * 100).toFixed(1)}% of purchase price`;
-    document.getElementById('bsdDetail').textContent = 'Tiered 1%–6%, same for HDB and private property';
-    document.getElementById('absdDetail').textContent =
-      `${PROFILE_LABEL[profile]}, ${count === 1 ? '1st' : count === 2 ? '2nd' : '3rd+'} property — ${(absdRate * 100).toFixed(0)}%`;
-  } else {
-    document.getElementById('totalDutyDetail').textContent = 'Enter a purchase price';
-    document.getElementById('bsdDetail').textContent = '';
-    document.getElementById('absdDetail').textContent = '';
-  }
-
-  const waLink = document.getElementById('calcWhatsapp');
-  resultSummary = price > 0 ? [
+  const message = valid
+    ? `Hi Joe, I estimated ${fmt(total)} in stamp duty on a value of ${fmt(price)} (${purchase}). Can you help me check this?`
+    : 'Hi Joe, I have a question about stamp duty.';
+  field('calcWhatsapp').href = `https://wa.me/6581881488?text=${encodeURIComponent(message)}`;
+  field('calcWhatsapp').textContent = valid ? 'WhatsApp Joe your numbers →' : 'Ask Joe about stamp duty →';
+  field('copyResult').hidden = !valid;
+  if (!valid) return '';
+  return [
     'Joe Tay residential stamp duty estimate (SGD)',
     `Purchase price / market value (whichever higher): ${fmt(price)}`,
-    `Buyer profile: ${PROFILE_LABEL[profile]}`,
-    `Property count: ${profile === 'FR' || profile === 'EN' ? 'not applicable to the flat ABSD rate' : count === 3 ? '3 or more' : count}`,
+    `Buyer profile: ${owner}`,
+    `Property count: ${flat ? 'not applicable to the flat ABSD rate' : count === 3 ? '3 or more' : count}`,
     `BSD: ${fmt(bsd)}`,
-    `ABSD: ${fmt(absd)} (${(absdRate * 100).toFixed(0)}%)`,
+    `ABSD: ${fmt(absd)} (${rate}%)`,
     `Total estimated duty: ${fmt(total)}`,
-    'Planning estimate only; not tax advice. Reliefs and remissions are not assessed. Confirm the applicable duty with IRAS or your conveyancing lawyer.',
+    'Planning estimate only. Reliefs and remissions are not assessed. Confirm the applicable duty with IRAS or your conveyancing lawyer.',
     'https://joetay.com/stamp-duty-calculator/',
-  ].join('\n') : '';
-  if (waLink) {
-    const waText = price > 0
-      ? `Hi Joe, the stamp duty calculator shows ~${fmt(total)} total duty on a ${fmt(price)} purchase (${PROFILE_LABEL[profile]}, ${count === 1 ? '1st' : count === 2 ? '2nd' : '3rd+'} property). Can you help me confirm this?`
-      : 'Hi Joe, I used the stamp duty calculator';
-    waLink.href = `https://wa.me/6581881488?text=${encodeURIComponent(waText)}`;
-  }
-  const trackingFields = trackResult ? [...document.querySelectorAll('.calc-form input[type="number"]')] : [];
-  if (trackResult && trackingFields.every(el => el.value.trim() !== '' && el.validity.valid) && price > 0 && Number.isFinite(total)) {
-    window.jtTrackCalculator?.('stamp-duty', 'result');
-  }
+  ].join('\n');
 }
 
-let recalcTimer = null;
-function scheduleRecalc() {
-  if (recalcTimer) clearTimeout(recalcTimer);
-  recalcTimer = setTimeout(() => { recalcTimer = null; recalc(true); }, 250);
+// Only delay the analytics event. The display, clipboard and chat link must
+// reflect the same current numbers even if the next click is immediate.
+let resultTimer;
+function update() {
+  clearTimeout(resultTimer);
+  const result = recalc();
+  window.jtTrackCalculator?.('stamp-duty', 'start');
+  if (result) resultTimer = setTimeout(() => window.jtTrackCalculator?.('stamp-duty', 'result'), 250);
 }
+priceField.addEventListener('input', update);
+field('profile').addEventListener('change', update);
+countInputs.forEach(input => input.addEventListener('change', update));
+window.addEventListener('pageshow', recalc);
 
-document.getElementById('price').addEventListener('input', scheduleRecalc);
-document.getElementById('profile').addEventListener('change', recalc);
-document.querySelectorAll('[name="count"]').forEach((el) => el.addEventListener('change', recalc));
-
-document.querySelectorAll('.calc-form input, .calc-form select').forEach(el => {
-  el.addEventListener('input', () => window.jtTrackCalculator?.('stamp-duty', 'start'));
-  el.addEventListener('change', () => window.jtTrackCalculator?.('stamp-duty', 'start'));
-});
-
-recalc();
 attachResultCopy({
-  button: document.getElementById('copyResult'),
-  status: document.getElementById('copyResultStatus'),
+  button: field('copyResult'),
+  status: field('copyResultStatus'),
   fields: [...document.querySelectorAll('.calc-form input, .calc-form select')],
-  buildSummary: () => { recalc(); return resultSummary; },
+  buildSummary: recalc,
   calculator: 'stamp-duty',
 });
+recalc();
+field('dutyInputs').disabled = false;
 </script>
 <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
   <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 14 12 8 18 14"/></svg>
@@ -724,7 +795,7 @@ attachResultCopy({
   window.addEventListener('scroll',function(){
     b.classList.toggle('visible',window.scrollY>600);
   },{passive:true});
-  b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  b.addEventListener('click',function(){window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
 })();
 </script>
 <script src="/assets/conversion-tracking.js" defer></script>

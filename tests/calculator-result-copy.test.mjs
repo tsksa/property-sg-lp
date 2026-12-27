@@ -77,13 +77,16 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
     const nodes = new Map();
     const defaults = { income: '7000', savings: '60000', age: '30', flatType: '2000', price: '1000000', profile: 'SC' };
     const get = id => {
-      if (!nodes.has(id)) nodes.set(id, element({ value: defaults[id] || '', checked: true, classList: { toggle() {} } }));
+      if (!nodes.has(id)) nodes.set(id, element({ value: defaults[id] || '', checked: true, classList: { toggle() {} },
+        setCustomValidity(message) { this.validationMessage = message; },
+        setAttribute(key, value) { this[key] = value; } }));
       return nodes.get(id);
     };
     let config;
+    let count = '1';
     const countInputs = [element(), element(), element()];
-    const document = { getElementById: get, querySelector: selector => ({ value: selector.includes('loanType') ? 'HDB' : '1' }), querySelectorAll: selector => selector === '[name="count"]' ? countInputs : [] };
-    vm.runInNewContext(code, { document, attachResultCopy: c => { config = c; }, setTimeout, clearTimeout });
+    const document = { getElementById: get, querySelector: selector => ({ value: selector.includes('loanType') ? 'HDB' : count }), querySelectorAll: selector => selector === '[name="count"]' ? countInputs : [] };
+    vm.runInNewContext(code, { document, window: { addEventListener() {} }, attachResultCopy: c => { config = c; }, setTimeout, clearTimeout });
     const summary = config.buildSummary();
     assert.match(summary, /Planning estimate only/);
     assert.match(summary, new RegExp(`https://joetay.com/${page}/`));
@@ -91,9 +94,25 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
       assert.match(summary, /BSD: \$24,600/);
       get('price').value = '2000000';
       assert.match(config.buildSummary(), /BSD: \$69,600/);
+      count = '3';
+      get('price').value = 'S$655,400';
+      get('profile').value = 'PR';
+      const thirdHome = config.buildSummary();
+      assert.match(thirdHome, /ABSD: \$229,390 \(35%\)/);
+      assert.match(thirdHome, /Total estimated duty: \$243,652/);
+      assert.equal(get('absdValue').textContent, '$229,390');
+      assert.equal(get('totalDuty').textContent, '$243,652');
+      assert.match(get('bsdWork').textContent, /3% of \$295,400/);
+      assert.match(decodeURIComponent(get('calcWhatsapp').href), /\$243,652.*\$655,400/);
+      get('price').value = '999999.99';
+      assert.match(config.buildSummary(), /BSD: \$24,599/);
+      assert.equal(get('absdValue').textContent, '$349,999');
       get('profile').value = 'FR';
       assert.match(config.buildSummary(), /not applicable to the flat ABSD rate/);
       assert.ok(countInputs.every(input => input.disabled));
+      assert.equal(get('countField').hidden, true);
+      assert.doesNotMatch(get('absdDetail').textContent, /3rd/);
+      assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /3rd/);
       get('profile').value = 'EN';
       config.buildSummary();
       assert.ok(countInputs.every(input => input.disabled));
@@ -101,7 +120,23 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
         get('profile').value = profile;
         config.buildSummary();
         assert.ok(countInputs.every(input => !input.disabled));
+        assert.equal(get('countField').hidden, false);
       }
+      for (const invalid of ['', '0', '-1', '1e6', '50,00', '600000.001', '1.2.3', '99999999999999999']) {
+        get('price').value = invalid;
+        assert.equal(config.buildSummary(), '');
+        assert.equal(get('price')['aria-invalid'], 'true');
+        assert.equal(get('priceError').hidden, false);
+        assert.equal(get('bsdSteps').hidden, true);
+        assert.equal(get('copyResult').hidden, true);
+        assert.equal(get('totalDuty').textContent, '—');
+        assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /\$/);
+      }
+      get('price').value = '$600,000.50';
+      assert.match(config.buildSummary(), /\$600,000\.50/);
+      assert.equal(get('price')['aria-invalid'], 'false');
+      assert.equal(get('priceError').hidden, true);
+      assert.equal(get('copyResult').hidden, false);
     } else {
       assert.ok(summary.includes(get('maxBudget').textContent));
       get('income').value = '0';
