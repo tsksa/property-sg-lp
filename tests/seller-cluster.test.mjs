@@ -113,6 +113,20 @@ test('the renting guide covers approval fees, bedrooms and ECs', () => {
   assert.match(guide, /register the rental with HDB within 7 days/);
 });
 
+test('owners have separate instructions for eligibility, approval and proof of registration', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  const section = (id) => guide.split(`<h2 id="${id}">`)[1].split('<h2')[0];
+  const flat = section('hdb-rental-application');
+  const rooms = section('renting-out-hdb-rooms');
+  for (const part of [flat, rooms]) {
+    assert.ok(part.includes('href="https://www.hdb.gov.sg/myhdb-page"'));
+    assert.ok(part.includes('My Flat → Purchased Flat → Renting Out'));
+  }
+  assert.match(flat, /written approval.*eligibility letter alone does not authorise a tenancy/);
+  assert.match(flat, /Enquiry on Tenants.*print HDB’s letter listing the registered tenants/);
+  assert.match(rooms, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+\/renting-out-bedrooms\/application-process"/);
+});
+
 test('the rental comparison separates whole-flat tenants from bedroom occupants', () => {
   const guide = read('insights/renting-out-hdb-condo-singapore.html');
   const links = guide.match(/<nav class="rent-jumps"[\s\S]*?<\/nav>/)[0];

@@ -47,9 +47,10 @@ export const SOURCES = {
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
-  hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility-for-renting-a-flat-or-a-bedroom-from-open-market',
+  hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility',
+  hdbTenantCheck: 'https://services2.hdb.gov.sg/webapp/BR12AWEnquireTenant/BR12PEnquirer.jsp',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
-  uraRenting: 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property',
+  uraRenting: 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/',
 };
 
 const src = (key, text) => `<a href="${SOURCES[key]}" target="_blank" rel="noopener">${text}</a>`;
@@ -338,7 +339,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     path: 'rent/index.html',
     pagePath: '/rent/',
     url: 'https://joetay.com/rent/',
-    modified: '2026-12-24',
+    modified: '2026-12-28',
     citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
     crumb: 'Renting a home',
     title: 'Rent a Home in Singapore: Tenant’s Agent | PropertySG',
@@ -349,8 +350,11 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     leadType: 'tenant',
     ctaLocation: 'rent_page',
     whatsappText: 'Hi Joe, I am looking for a home to rent.',
+    extraCss: `
+.article-body #hdb-tenant-check{scroll-margin-top:112px;text-wrap:balance}
+`,
     body: `
-<div class="callout"><strong>The short answer</strong><p>An HDB flat must be rented for at least 6 months and needs HDB’s approval before you move in. A private home must be rented for at least 3 consecutive months. Either way the tenancy agreement is stamped: IRAS charges 0.4% of the total rent for a lease of up to four years, and the agreement normally makes the tenant pay it.</p></div>
+<div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat and 3 consecutive months for a private home. For an HDB rental, <a href="#hdb-tenant-check">check approval and your registration</a> before moving in.</p><p>For a lease of up to four years, IRAS charges stamp duty of 0.4% of the total rent. The agreement usually makes the tenant responsible for payment.</p></div>
 
 <h2 id="representation">Who works for you when you rent</h2>
 <p>The agent advertising a rental normally represents the landlord. An agent can collect commission from only one party in the same transaction, so if you want someone negotiating for you, appoint your own tenant’s agent. The party who appoints the agent pays them. There is no fixed rate; Joe quotes rental work case by case and agrees it in writing before viewings start.</p>
@@ -374,6 +378,15 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 </ul>
 <p>Check HDB’s ${src('hdbRentEligibility', 'eligibility criteria for renting out a flat')} and ${src('hdbRentRegulations', 'regulations for flat owners')}.</p>
 
+<h2 id="hdb-tenant-check">How do I check if I’m registered as an HDB tenant?</h2>
+<p>Use ${src('hdbTenantCheck', 'HDB’s Enquiry on Authorised Tenants')} and sign in with Singpass. HDB updates tenant details within 2 days of rental approval. This applies to both whole flats and bedrooms.</p>
+<ul>
+  <li><strong>Before signing for a whole flat,</strong> ask the owner for HDB’s confirmation that they can rent it out. This shows the owner’s eligibility.</li>
+  <li><strong>Before moving in,</strong> ask to see HDB’s approval letter for your tenancy. Only authorised tenants may move in.</li>
+  <li><strong>If your name is missing,</strong> ask the owner to check with HDB and show you the <a href="/insights/renting-out-hdb-condo-singapore.html#hdb-tenant-list">registered tenant list from MyHDB Page</a>.</li>
+</ul>
+<p>See ${src('hdbTenantEligibility', 'HDB’s checks for tenants')} for the approval and registration steps.</p>
+
 <h2 id="private">Renting a condo or private home</h2>
 <p>No government approval is needed, but URA’s rules apply. Every occupant must stay at least three consecutive months. A home smaller than 90 square metres may house up to six unrelated persons; a larger home registered with URA may house up to eight until 31 December 2028. The development’s by-laws also bind you, for example on move-in and renovation hours. Source: ${src('uraRenting', 'URA, renting property')}.</p>
 
@@ -396,7 +409,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
       ['Who pays the stamp duty on a tenancy agreement?', 'The tenancy agreement normally makes the tenant responsible. IRAS charges 0.4% of the total rent for a lease of four years or less, due within 14 days of signing in Singapore.'],
       ['Can a foreigner rent a whole HDB flat?', 'Yes, if the tenant meets HDB’s eligibility rules and the owner obtains approval. A foreign tenant who is not a permanent resident needs an eligible pass valid for at least 6 months when the owner applies. Work Permit sector rules and the non-citizen quota may also apply. Tourists cannot rent an HDB flat.'],
     ],
-    reviewLine: `Reviewed ${reviewed}. On 24 Dec 2026 we rechecked tenant eligibility and household exceptions against HDB’s guidance and rental quota checker. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
+    reviewLine: `Reviewed ${reviewed}. On 28 Dec 2026 we checked rental approval and tenant registration against HDB’s guidance. On 24 Dec 2026 we rechecked tenant eligibility and household exceptions against HDB’s guidance and rental quota checker. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
   },
 ];
 

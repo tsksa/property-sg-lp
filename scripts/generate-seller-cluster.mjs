@@ -45,10 +45,12 @@ export const SOURCES = {
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
   irasStampTiming: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties',
   irasRentalIncome: 'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out',
-  uraRenting: 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property',
+  uraRenting: 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbRentApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/application-process',
+  myHdb: 'https://www.hdb.gov.sg/myhdb-page',
+  hdbRoomApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/application-process',
   hdbDashboard: 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
   hdbResaleQuota: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota',
@@ -305,8 +307,8 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'renting-out-hdb-condo-singapore',
     stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-27',
-    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
+    modified: '2026-12-28',
+    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
     category: 'Renting out',
@@ -328,6 +330,7 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 .rent-jumps a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#f0f6f3;color:#075f4b;font-size:.92rem;font-weight:700;line-height:1.25;padding:6px;text-align:center}
 .rent-jumps a:first-child{background:#0b1e3f;color:white}
 .rent-jumps a:hover{text-decoration:underline}
+#hdb-tenant-list{scroll-margin-top:100px}
 .rent-choice{border:1px solid #d9e2dc;border-radius:14px;padding:2px 16px;margin-bottom:14px}
 .rent-choice details+details{border-top:1px solid #d9e2dc}
 .rent-choice summary{cursor:pointer;min-height:48px;padding:12px 0;font-size:1rem;font-weight:700;color:#0b1e3f}
@@ -443,13 +446,15 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
 <h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
-  <li><strong>Check that you are eligible.</strong> MyHDB Page can print a confirmation that you may rent out the whole flat.</li>
+  <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. You can print proof that you qualify to rent out the whole flat.</li>
   <li><strong>Check the tenants’ eligibility</strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
-  <li><strong>Apply online</strong> on MyHDB Page or the MyHDB app with your tenants’ details. The administrative fee is $18 for each application.</li>
-  <li><strong>Wait for approval</strong> before the tenants move in.</li>
+  <li><strong>Apply for the whole flat.</strong> Enter your tenants’ details in MyHDB Page or the MyHDB app. The administrative fee is $18 for each application.</li>
+  <li><strong>Wait for written approval</strong> before the tenants move in. The eligibility letter alone does not authorise a tenancy.</li>
   <li><strong>Tell HDB about changes within 7 days,</strong> such as a tenant moving out. A new tenant needs HDB’s approval before moving in.</li>
 </ol>
 <p>Renewing counts as a new application, so apply before the current approval ends. See HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">application process</a>.</p>
+<h3 id="hdb-tenant-list">How do I prove a tenant is registered?</h3>
+<p>Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> and go to My Flat → Purchased Flat → Renting Out. Choose the flat or bedroom option, then <strong>Enquiry on Tenants</strong> to print HDB’s letter listing the registered tenants. Tenants can also <a href="/rent/#hdb-tenant-check">check their own registration with HDB</a>.</p>
 <h3>Who may be your tenant</h3>
 <p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
@@ -494,7 +499,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 </table>
 </div>
 <ul>
-  <li><strong>Approval:</strong> you need it before the tenancy starts. HDB gives the result immediately online.</li>
+  <li><strong>Apply before the tenancy starts.</strong> In <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a>, choose My Flat → Purchased Flat → Renting Out. Use the <a href="${SOURCES.hdbRoomApply}" rel="noopener">bedroom application</a>. HDB gives the result immediately online.</li>
   <li><strong>Fee:</strong> $9 for each bedroom.</li>
   <li><strong>Minimum stay:</strong> 6 months for each tenant.</li>
   <li><strong>Quota:</strong> the non-citizen quota does not apply to bedrooms.</li>

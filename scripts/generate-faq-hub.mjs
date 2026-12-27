@@ -122,7 +122,7 @@ export const FAQ_TOPICS = [
     references: [
       ['HDB rental rules', 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations'],
       ['HDB rental quota checker', 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/'],
-      ['URA rules for private rentals', 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property'],
+      ['URA rules for private rentals', 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/'],
     ],
     title: 'Renting out your home',
     source: 'insights/renting-out-hdb-condo-singapore.html',

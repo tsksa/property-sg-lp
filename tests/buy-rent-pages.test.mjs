@@ -12,7 +12,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|webapp\/BR12AWEnquireTenant\/BR12PEnquirer\.jsp|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -273,6 +273,20 @@ test('tenants can check HDB eligibility, the family exception and the correct qu
   assert.match(rent, /href="\/insights\/renting-out-hdb-condo-singapore.html#hdb-rental-quota"/);
 });
 
+test('tenants can verify their own registration and reach the owner’s separate proof of tenancy', () => {
+  const rent = read('rent/index.html');
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  const check = rent.split('<h2 id="hdb-tenant-check">')[1].split('<h2')[0];
+  assert.ok(rent.includes('href="#hdb-tenant-check"'));
+  assert.match(rent, /#hdb-tenant-check\{scroll-margin-top:112px/);
+  assert.ok(check.includes('href="https://services2.hdb.gov.sg/webapp/BR12AWEnquireTenant/BR12PEnquirer.jsp"'));
+  assert.ok(check.includes('href="https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility"'));
+  assert.match(check, /Singpass.*within 2 days of rental approval.*whole flats and bedrooms/);
+  assert.match(check, /Before moving in.*approval letter for your tenancy/);
+  assert.ok(check.includes('href="/insights/renting-out-hdb-condo-singapore.html#hdb-tenant-list"'));
+  assert.match(guide, /id="hdb-tenant-list"[\s\S]*?Enquiry on Tenants.*registered tenants.*href="\/rent\/#hdb-tenant-check"/);
+});
+
 test('rental sources in structured data are also available to readers', () => {
   for (const [file, type] of [
     ['rent/index.html', 'WebPage'],
@@ -284,6 +298,7 @@ test('rental sources in structured data are also available to readers', () => {
       .map((m) => JSON.parse(m[1])).find((node) => node['@type'] === type);
     assert.match(html, /month the owner applies to HDB/, file);
     assert.ok(page.citation.includes(SOURCES.hdbQuota), file);
+    assert.ok(page.citation.includes('https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/'), file);
     assert.ok(page.dateModified && html.includes(`href="${SOURCES.hdbQuota}"`), file);
     for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), `${file} missing ${url}`);
   }
