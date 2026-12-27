@@ -270,6 +270,82 @@ test('metadata, canonical URLs and structured lists are data-derived', () => {
   assert.match(pages.soldOut, /"numberOfItems": 1/);
 });
 
+function comparisonMarkup(html) {
+  return html.replace(/ (?:role|data-label)="[^"]*"/g, '');
+}
+
+test('the monthly comparison counts released and unreleased homes separately and links to each report', () => {
+  const table = pages.index.match(/<section class="nl-sources nl-sales"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(table);
+  assert.equal((table.match(/<tr role="row">/g) || []).length, 20);
+  for (const label of ['Sold', 'Released, unsold', 'Not yet released']) {
+    assert.equal(table.split(`<td role="cell" data-label="${label}">`).length - 1, 19);
+  }
+  const section = comparisonMarkup(table);
+  assert.match(pages.index, /href="\/new-launches\/#sales"/);
+  assert.match(section, /<h2 id="sales" tabindex="-1">/);
+  assert.doesNotMatch(section, /class="[^"]*reveal|data-catalog-item|data-search=/);
+  assert.match(section, /November 2026 · 9,704 homes in 18 projects/);
+  assert.match(section, /<tfoot><tr><th scope="row">Total<\/th><td>7,442<\/td><td>1,494<\/td><td>768<\/td>/);
+  assert.match(section, /pmiResidentialDeveloperSalesPrice/);
+  assert.match(section, /https:\/\/housing\.platform\.sg\/new-launches/);
+  assert.match(section, /https:\/\/data\.gov\.sg\/open-data-licence/);
+  assert.equal((section.match(/<th scope="col">/g) || []).length, 4);
+  const rows = [...section.matchAll(/<tr>\s*<th scope="row"><a href="([^"]+)">[^<]+<\/a><\/th>\s*<td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td>/g)];
+  assert.equal(rows.length, 18);
+  for (const project of DATA.projects) {
+    const href = `/new-launches/${project.slug}.html#balance-${project.slug}`;
+    const matches = rows.filter(([, path]) => path === href);
+    if (project.status === 'upcoming') {
+      assert.equal(matches.length, 0);
+      continue;
+    }
+    assert.equal(matches.length, 1, project.slug);
+    const [sold, released, pending] = matches[0].slice(2).map(x => Number(x.replaceAll(',', '')));
+    assert.equal(sold + released + pending, project.unitCount);
+    assert.equal(sold, project.salesPosition.sold);
+    assert.equal(sold + released, project.salesPosition.launched);
+  }
+  assert.deepEqual(filterProjects(pages.active, { query: 'Bedok Reservoir Road 922' }).map(p => p.slug), ['pinery-residences']);
+});
+
+test('comparison figures stay clear of floating controls, even without scripts', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'new-launches', 'new-launches.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'new-launches', 'new-launches.css'), 'utf8');
+  const block = js.slice(js.indexOf('var comparison = '), js.indexOf('var enquiryCard = '));
+  const section = {};
+  let callback, clear;
+  const document = {
+    querySelector(selector) { return selector === '.nl-sales' ? section : null; },
+    body: { classList: { toggle(name, flag) { assert.equal(name, 'nl-sales-clear'); clear = flag; } } },
+  };
+  class IntersectionObserver {
+    constructor(fn) { callback = fn; }
+    observe(element) { assert.equal(element, section); }
+  }
+  vm.runInNewContext(block, { document, IntersectionObserver });
+  callback([{ isIntersecting: false }, { isIntersecting: true }]);
+  assert.equal(clear, false);
+  callback([{ isIntersecting: false }]);
+  assert.equal(clear, true);
+  assert.match(css, /body:has\(\.nl-sales\):not\(\.nl-sales-clear\) :is\(\.nl-to-top,\.nl-wa-float\)\{visibility:hidden;pointer-events:none\}/);
+  assert.match(css, /\.nl-sales thead\{position:sticky/);
+});
+
+test('a later sales report stays separate from earlier totals and missing data never becomes a zero', () => {
+  const data = structuredClone(DATA);
+  const w = data.projects.find(p => p.slug === 'w-residences-marina-view');
+  data.sources[w.salesPosition.sourceId].reportMonth = '2026-12';
+  let html = comparisonMarkup(buildCatalogPages(data).index);
+  const captions = [...html.matchAll(/<caption>([^<]+)<\/caption>/g)].map(m => m[1]);
+  assert.deepEqual(captions, ['December 2026 · 683 homes in 1 project', 'November 2026 · 9,021 homes in 17 projects']);
+  assert.match(html, /<tfoot><tr><th scope="row">Total<\/th><td>16<\/td><td>84<\/td><td>583<\/td>/);
+  assert.match(html, /<tfoot><tr><th scope="row">Total<\/th><td>7,426<\/td><td>1,410<\/td><td>185<\/td>/);
+  for (const project of data.projects) delete project.salesPosition;
+  html = buildCatalogPages(data).index;
+  assert.doesNotMatch(html, /id="sales"|\/#sales"|#balance-/);
+});
+
 // JOE-448: /new-launches/ is indexed and recrawled often but linked no district
 // price page. The active catalogue lists every condo-prices/dNN/ page outside
 // the #catalog grid (so no scroll reveal hides it) and after the WhatsApp band

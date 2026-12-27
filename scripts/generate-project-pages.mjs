@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
@@ -148,11 +149,11 @@ function isPreLaunch(project) {
 
 function description(project) {
   const position = salesPosition(project);
-  if (position) {
-    const category = project.propertyType === 'executive-condominium' ? 'an EC' : 'a condo';
-    return `${project.name} is ${category} at ${project.location}, ${project.district}. ${position.summary}`;
-  }
   const comparison = twoBedroomComparison(project);
+  if (position && !comparison) {
+    const category = project.propertyType === 'executive-condominium' ? 'an EC' : 'a condo';
+    return `${project.name} is ${category} at ${project.location}, ${project.district}. ${position.summary}${position.unreleased}`;
+  }
   if (comparison) return `${project.name} has ${nf.format(project.unitCount)} homes at ${project.location} in ${project.district}. ${comparison.sizes}`;
   if (project.availabilityStatus?.state === 'pre-launch' && project.slug === 'chuan-grove') {
     const homes = new Intl.NumberFormat('en-SG').format(project.unitCount);
@@ -218,7 +219,7 @@ function projectJson(project) {
       { '@type': 'PropertyValue', name: 'Status', value: statusLabel(project) },
       { '@type': 'PropertyValue', name: 'Tenure', value: TENURES[project.tenure] },
       { '@type': 'PropertyValue', name: 'Region', value: project.region },
-      { '@type': 'PropertyValue', name: 'Verified', value: project.verifiedAt },
+      { '@type': 'PropertyValue', name: project.salesPosition ? 'Sales status checked' : 'Verified', value: project.verifiedAt },
     ],
   };
 }
@@ -421,8 +422,6 @@ function layoutComparisonHtml(project) {
     </aside>`;
 }
 
-const URA_SALES = 'https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice';
-
 function statusLabel(project) {
   return project.salesPosition && project.status === 'selling' ? 'Sales opened' : STATUSES[project.status];
 }
@@ -430,22 +429,15 @@ function statusLabel(project) {
 // A home the developer has not released cannot count as a balance unit on offer.
 function salesPosition(project) {
   if (!project.salesPosition) return null;
-  const { sourceId, launched, sold, ballotSourceId } = project.salesPosition;
+  const { sourceId, ballotSourceId } = project.salesPosition;
+  const { launched, sold, remaining, pending } = salesBreakdown(project);
   const source = sourcesById.get(sourceId);
   const month = launchWindowLabel(source.reportMonth);
-  const remaining = launched - sold;
-  const pending = project.unitCount - launched;
   const summary = sold === project.unitCount
     ? `All ${nf.format(sold)} homes had sold by the end of ${month}.`
     : `At the end of ${month}, ${nf.format(remaining)} of ${nf.format(launched)} released homes remained unsold.`;
   const unreleased = pending ? ` The developer had yet to release ${nf.format(pending)} more.` : '';
   return { source, month, summary, unreleased, launched, sold, remaining, ballot: sourcesById.get(ballotSourceId) };
-}
-
-// A path and fragment preserve the shareable URL, native Back behaviour and
-// the heading's scroll margin instead of the site's hash-only scroll handler.
-function salesPositionHref(project) {
-  return `${new URL(project.canonicalUrl).pathname}#balance-${project.slug}`;
 }
 
 function salesPositionLink(project) {
@@ -469,7 +461,8 @@ function salesPositionSection(project) {
     <h2 id="balance-${esc(project.slug)}" tabindex="-1">${esc(heading)}</h2>
     ${prior}<p>By the end of ${esc(month)}, the developer had released <strong>${nf.format(launched)}</strong> of ${nf.format(project.unitCount)} homes and sold <strong>${nf.format(sold)}</strong>. That left <strong>${nf.format(remaining)}</strong> released but unsold.${esc(unreleased)}</p>
     <p>Today’s availability can differ. ${esc(next)}</p>
-    <p class="project-availability-note">Source data from <a href="${URA_SALES}">URA developer sales</a> via <a href="${esc(source.url)}">Housing’s project records</a>, under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence v1.0</a>. The figures cover all sales up to the end of the stated month.</p>
+    <p class="project-availability-note">Source data from <a href="${URA_SALES}">URA developer sales</a> via <a href="${esc(source.url)}">Housing’s project records</a>, under the <a href="${DATA_LICENCE}">Singapore Open Data Licence v1.0</a>. The figures cover all sales up to the end of the stated month.</p>
+    <p><a href="/new-launches/#sales">Compare sold, unsold and unreleased homes across projects</a></p>
   </div>
 </section>`;
 }
@@ -519,6 +512,11 @@ export function projectFaqEntries(project) {
   const comparison = twoBedroomComparison(project);
   const launch = launchWeekend(project);
   const review = project.factsReview;
+  const handover = review?.noticeOfVacantPossession
+    ? `The developer’s brochure lists ${formatDate(review.noticeOfVacantPossession)} for notice of vacant possession.`
+    : review?.expectedVacantPossession
+      ? `The developer expects vacant possession on ${formatDate(review.expectedVacantPossession)}.`
+      : '';
   const name = project.name;
   const checked = formatDate(project.verifiedAt);
   const units = new Intl.NumberFormat('en-SG').format(project.unitCount);
@@ -527,7 +525,8 @@ export function projectFaqEntries(project) {
   const position = salesPosition(project);
   let status;
   if (position && project.status === 'selling') {
-    status = `${position.summary}${position.unreleased} Ask for the current ${name} unit list before choosing a floor or stack. The monthly count cannot confirm availability today.`;
+    const fallback = hasLiveTable ? ' A missing availability figure means the count is unconfirmed.' : '';
+    status = `${position.summary}${position.unreleased} Ask for the current ${name} unit list before choosing a floor or stack. The monthly count cannot confirm availability today.${fallback}`;
   } else if (project.status === 'sold-out') {
     status = `As of ${checked}, ${name} is recorded as sold out. Joe can suggest current alternatives in the same district.`;
   } else if (project.status === 'upcoming') {
@@ -563,9 +562,9 @@ export function projectFaqEntries(project) {
     [`How many units does ${name} have?`, `${name} has ${units} units. It is ${/^[aeiou]/i.test(PROPERTY_TYPES[project.propertyType]) ? 'an' : 'a'} ${PROPERTY_TYPES[project.propertyType].toLowerCase()} development on a ${TENURES[project.tenure].toLowerCase()} title.`],
     [`Is ${name} still available?`, status],
     [`What is the price of ${name}?`, price],
-    ...(review?.expectedVacantPossession ? [[
+    ...(handover ? [[
       `When is the expected handover at ${name}?`,
-      `The developer expects vacant possession on ${formatDate(review.expectedVacantPossession)}. ERA lists the expected Temporary Occupation Permit (TOP) in ${review.expectedTop}. Confirm the key collection date with the developer before arranging a move.`,
+      `${handover} ERA lists the expected Temporary Occupation Permit (TOP) in ${review.expectedTop}. Confirm the key collection date with the developer before arranging a move.`,
     ]] : []),
     ...(comparison ? [[comparison.question, comparison.answer]] : []),
   ];
@@ -592,7 +591,7 @@ function projectFaqSection(project) {
   const report = eraFor(project)?.unitTypes?.length && (sales || launchWeekend(project));
   const layouts = comparison ? ` Layouts come from ERA’s ${esc(formatDate(eraSnapshot.fetchedAt))} list.` : '';
   const note = project.salesPosition
-    ? `<a href="${esc(salesPositionHref(project))}">Check the reported sales and sources</a>. The count covers earlier releases. Confirm today’s options separately.`
+    ? `<a href="${esc(salesPositionHref(project))}">Check the reported sales and sources</a>. The count covers earlier releases.${layouts} Confirm today’s options separately.`
     : comparison || sales
       ? `Sales status was checked ${esc(checked)}.${layouts} Confirm current availability and prices with Joe.`
       : project.factsReview
@@ -600,7 +599,7 @@ function projectFaqSection(project) {
         : `Every answer above comes from the dataset-backed facts on this page, verified ${esc(checked)}. Nothing is estimated.`;
   return `<section class="project-availability project-faq reveal" aria-labelledby="faq-${esc(project.slug)}">
   <div class="project-availability-inner">
-    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison || sales ? 'sales status ' : ''}checked ${esc(checked)}</div>
+    <div class="project-eyebrow">Quick answers · ${project.factsReview || comparison || sales || project.salesPosition ? 'sales status ' : ''}checked ${esc(checked)}</div>
     <h2 id="faq-${esc(project.slug)}">${esc(project.name)}: the questions buyers ask first.</h2>
     <div class="project-availability-grid">
 ${projectFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
@@ -983,7 +982,7 @@ function contactSection(project) {
 function verificationStrip(project) {
   return `<section class="project-dev-strip reveal" aria-label="Verified project summary">
   <div class="project-dev-strip-inner">
-    <div class="project-verification-head"><span class="project-status-pill">${esc(statusLabel(project))}</span><strong>Verified ${esc(formatDate(project.verifiedAt))}</strong></div>
+    <div class="project-verification-head"><span class="project-status-pill">${esc(statusLabel(project))}</span><strong>${project.salesPosition ? 'Sales status checked' : 'Verified'} ${esc(formatDate(project.verifiedAt))}</strong></div>
     <div class="project-dev-meta">
       <div class="project-dev-item"><span class="project-dev-item-label">Developer</span><span class="project-dev-item-value">${esc(project.developer)}</span></div>
       <div class="project-dev-item"><span class="project-dev-item-label">Location</span><span class="project-dev-item-value">${esc(project.location)}</span></div>
@@ -997,12 +996,14 @@ ${project.formerName ? `      <div class="project-dev-item"><span class="project
 
 function factsheetSection(project) {
   const verificationNote = project.status === 'sold-out'
-    ? 'Status and core facts are verified as dated above. This project is sold out; any later resale or subsale listing must be checked independently.'
-    : isPreLaunch(project)
-      ? datesConfirmed(project)
-        ? 'The launch dates come from the developer’s announcement. Check the full price list and unit list before booking.'
-        : 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
-    : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
+    ? 'This project is sold out. Check any later resale or subsale listing independently.'
+    : project.salesPosition
+      ? 'Sales figures cover the published reporting month. Check the latest price and release for the individual unit.'
+      : isPreLaunch(project)
+        ? datesConfirmed(project)
+          ? 'The launch dates come from the developer’s announcement. Check the full price list and unit list before booking.'
+          : 'The project has not launched for sale, so no official balance-unit count exists yet. Preview dates, booking dates, prices and layouts remain subject to developer release.'
+        : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
   const marketNote = project.salesPosition
     ? 'Monthly reports cover past sales. Confirm the current position for the specific unit.'
     : isPreLaunch(project)
@@ -1130,17 +1131,19 @@ ${layoutFaqEntries(project).map(([question, answer]) => `      <article><h3>${es
 export function takeSection(project) {
   const copy = content[project.slug];
   if (!copy) {
-    const statusCopy = project.status !== 'upcoming'
-      ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
-      : datesConfirmed(project)
-        ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
-        : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
+    const statusCopy = project.status === 'sold-out'
+      ? 'The developer has sold all homes. Check any resale or subsale listing separately.'
+      : project.status === 'selling'
+        ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
+        : datesConfirmed(project)
+          ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
+          : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
     return `<section class="project-take reveal" aria-labelledby="project-assessment-${esc(project.slug)}" data-approval="not-required">
   <div class="project-take-inner">
     <div class="project-eyebrow">Evidence-led assessment</div>
     <h2 id="project-assessment-${esc(project.slug)}">What to verify about ${esc(project.name)}.</h2>
     <div class="project-take-body">
-      <p>${esc(project.name)} is recorded as ${esc(STATUSES[project.status].toLowerCase())}: a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${esc(project.developer)}.</p>
+      <p>${esc(project.name)} is a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${esc(project.developer)}.</p>
       <p>${esc(statusCopy)}</p>
       <p>Use the source list and verification date on this page as the baseline, then compare tenure, total entry price, layout and location with the three active alternatives below.</p>
     </div>
@@ -1439,7 +1442,8 @@ export function applyDesignPilot(html, project) {
   </div>
   <div class="project-pilot-actions">
     <a class="project-pilot-primary" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta="project-pilot-availability">WhatsApp for availability</a>
-    <a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>${comparison ? `
+    ${project.salesPosition ? `<a class="project-pilot-facts-link" href="${esc(salesPositionHref(project))}">Check sales figures and sources</a>
+    ` : ''}<a class="project-pilot-facts-link" href="#verified-facts-${esc(project.slug)}">View project facts</a>${comparison ? `
     <a class="project-pilot-facts-link" href="#two-bedroom-${esc(project.slug)}">Compare two-bedroom layouts</a>` : ''}
   </div>
 </section>
@@ -1527,7 +1531,7 @@ export function refreshExistingPage(html, project) {
   html = html.replace(/<body(?: data-project-slug="[^"]+")?>/, `<body data-project-slug="${esc(project.slug)}">`);
   html = html.replace(/<div class="district-tag">[\s\S]*?<\/div>/, `<div class="district-tag">${esc(project.district)} · ${esc(project.region)} · ${esc(PROPERTY_TYPES[project.propertyType])}</div>`);
   html = html.replace(/<p class="project-hero-desc">[\s\S]*?<\/p>/, `<p class="project-hero-desc">${esc(meta)}</p>`);
-  html = html.replace(/<div class="project-hero-price">[\s\S]*?<\/div>/, `<div class="project-hero-price"><strong>${esc(marketCopy(project))}</strong></div>`);
+  html = html.replace(/<div class="project-hero-price">[\s\S]*?<\/div>(?:<nav class="project-launch-links" aria-label="Sales records">[\s\S]*?<\/nav>)?/, `<div class="project-hero-price"><strong>${esc(marketCopy(project))}</strong></div>${salesPositionLink(project)}`);
   html = html.replace(/<div class="project-hero-ctas">[\s\S]*?<\/div>/, heroCtas(project));
   html = html.replace(/<div class="project-stats"[\s\S]*?<\/div>\s*<\/div>\s*<div class="project-form-card">/, `${statsHtml(project)}\n    </div>\n\n    <div class="project-form-card">`);
   html = refreshFormCard(html, project);
@@ -1535,7 +1539,8 @@ export function refreshExistingPage(html, project) {
   // project-siteplan held a hotlinked location screenshot; the gallery now carries the
   // official site plan and the map section covers location.
   for (const className of ['project-gallery-wrap', 'project-siteplan', 'project-visual', 'project-unitmix', 'project-facilities', 'project-connect']) html = replaceSection(html, className);
-  const addedSections = [gallerySection(project), visualSection(project), unitMixSection(project), facilitiesSection(project), connectivitySection(project)].filter(Boolean).join('\n');
+  html = replaceSection(html, 'project-availability project-sales');
+  const addedSections = [salesPositionSection(project), gallerySection(project), visualSection(project), unitMixSection(project), facilitiesSection(project), connectivitySection(project)].filter(Boolean).join('\n');
   html = replaceSection(html, 'project-dev-strip', `${verificationStrip(project)}\n${addedSections}`);
   html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(ogImage(project))}">`);
   html = html.replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(ogImage(project))}">`);
