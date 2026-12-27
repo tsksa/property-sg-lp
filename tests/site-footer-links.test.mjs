@@ -16,7 +16,8 @@ test('the shared footer links every lead-generating tool page', () => {
     '/valuation.html',
     '/neighbour-prices/',
     '/hdb-prices/',
-    '/calculator/',
+    '/calculator/#repaymentPanel',
+    '/calculator/#hdb-budget',
     '/stamp-duty-calculator/',
   ];
   for (const href of expected) {
@@ -34,7 +35,7 @@ test('the shared footer links every content/browse section', () => {
 test('the shared footer supports pages already earning search impressions', () => {
   const expected = new Map([
     ['/new-launches/chuan-grove.html', 'Chuan Grove updates'],
-    ['/calculator/', 'HDB loan calculator'],
+    ['/calculator/#repaymentPanel', 'HDB loan calculator'],
     ['/insights/property-agent-commission-singapore.html', 'Property agent commission guide'],
     ['/new-launches/thomson-reserve.html', 'Thomson Reserve updates'],
     ['/new-launches/keppel-bay-plot-6.html', 'Keppel Bay Plot 6 updates'],
@@ -65,4 +66,12 @@ test('the shared footer links the seller and landlord service pages', () => {
       `footer missing service link to ${href}`,
     );
   }
+});
+
+test('the HDB flat budget and monthly repayment links open different calculations', () => {
+  const links = [...html.matchAll(/<a href="(\/calculator\/[^"]*)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([, href, label]) => [href, label]), [
+    ['/calculator/#hdb-budget', 'HDB flat budget calculator'],
+    ['/calculator/#repaymentPanel', 'HDB loan calculator'],
+  ]);
 });

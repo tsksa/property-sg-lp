@@ -25,7 +25,7 @@ const LINK_GROUPS = [
     ['/neighbour-prices/', "Your block's sold prices"],
     ['/hdb-prices/', 'HDB prices by town'],
     ['/condo-prices/', 'Condo prices by district'],
-    ['/calculator/', 'Affordability calculator'],
+    ['/calculator/#hdb-budget', 'HDB flat budget calculator'],
     ['/bto-calculator/', 'BTO calculator'],
     ['/renovation-loan-calculator/', 'Renovation loan calculator'],
     ['/stamp-duty-calculator/', 'Stamp duty calculator'],
@@ -41,7 +41,7 @@ const LINK_GROUPS = [
   ['Popular now', [
     ['/new-launches/hougang-central-residences.html', 'Hougang Central Residences updates'],
     ['/new-launches/chuan-grove.html', 'Chuan Grove updates'],
-    ['/calculator/', 'HDB loan calculator'],
+    ['/calculator/#repaymentPanel', 'HDB loan calculator'],
     ['/insights/property-agent-commission-singapore.html', 'Property agent commission guide'],
     ['/new-launches/thomson-reserve.html', 'Thomson Reserve updates'],
     ['/new-launches/keppel-bay-plot-6.html', 'Keppel Bay Plot 6 updates'],

@@ -303,10 +303,39 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   panel.getClientRects = () => panel.hidden ? [] : [{}];
   let scrolls = 0;
   panel.scrollIntoView = () => { scrolls++; assert.equal(panel.hidden, false); };
-  win.hashchange();
-  win.hashchange();
+  win.hashchange({});
+  win.hashchange({});
   assert.equal(scrolls, 1);
   assert.equal(get('affordabilityForm').hidden, true);
+  jump.click({});
+  assert.equal(panel.hidden, true);
+  win.location.hash = '';
+  win.hashchange({ oldURL: 'https://joetay.com/calculator/#hdb-budget' });
+  assert.equal(panel.hidden, false);
+  assert.equal(scrolls, 1);
+  assert.equal(get('affordabilityForm').hidden, true);
+  jump.click({});
+  jump.hash = '#repaymentPanel';
+  jump.click({});
+  assert.equal(panel.hidden, false);
+
+  // Back to a neutral fragment should restore its own prior tool.
+  win.location.hash = '#resaleCashPanel';
+  win.history = { state: { source: 'guide' }, replaceState(state) { this.state = state; } };
+  win.hashchange();
+  assert.equal(win.history.state.jtLoanMode, 'repayment');
+  assert.equal(win.history.state.source, 'guide');
+  assert.deepEqual(Object.keys(win.history.state).sort(), ['jtLoanMode', 'source']);
+  jump.hash = '#hdb-budget';
+  jump.click({});
+  assert.equal(panel.hidden, true);
+  win.hashchange({ oldURL: 'https://joetay.com/calculator/#hdb-budget' });
+  assert.equal(panel.hidden, false);
+  win.location.hash = '#worked-example-title';
+  win.history.state = { jtLoanMode: 'affordability' };
+  win.hashchange({ oldURL: 'https://joetay.com/calculator/#repaymentPanel' });
+  assert.equal(panel.hidden, true);
+  assert.equal(scrolls, 1);
 });
 
 test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {
