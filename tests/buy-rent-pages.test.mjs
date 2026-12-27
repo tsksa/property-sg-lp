@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { PAGES, SOURCES, servicePage } from '../scripts/generate-buy-rent-pages.mjs';
+import { listingRates, priceDifference, areaThousandths, dollars } from '../assets/listing-comparison.mjs';
 import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -298,4 +299,58 @@ test('the pages are published, in the sitemap and llms.txt, and linked from the 
     assert.ok(llms.includes(`(${page.url})`));
     assert.ok(sellGuide.includes(`<li><a href="${page.pagePath}">`), `${page.pagePath} missing from the shared footer`);
   }
+});
+
+test('buyers can go directly to asking prices, registered sales, listings and the OTP dates', () => {
+  const html = read('buy/index.html');
+  const header = html.split('<header class="article-header">')[1].split('</header>')[0];
+  for (const href of ['#compare-listings', '/hdb-prices/#resale-budgets', '#resale-listings', '#hdb-option-calculator']) {
+    assert.ok(header.includes('href="' + href + '"'));
+    const [path, id] = href.split('#');
+    assert.ok(read((path || '/buy/').slice(1) + 'index.html').includes('id="' + id + '"'));
+  }
+  assert.ok(html.includes('href="/neighbour-prices/#block-search"'));
+  assert.ok(html.includes('href="/condo-prices/"'));
+  assert.ok(html.includes('src="/assets/listing-comparison.mjs"'));
+  assert.match(html, /<form class="listing-check"[^>]+ hidden>/);
+  assert.ok(html.includes('id="listing-answer" role="status"'));
+  assert.ok(html.includes('id="listing-error" role="alert"'));
+  assert.match(html, /<summary>Example and calculation<\/summary>[\s\S]+S\$585\.29 compared with S\$619\.35/);
+  for (const letter of ['A', 'B']) {
+    for (const name of ['price', 'area', 'unit']) {
+      const id = 'home-' + letter + '-' + name;
+      assert.ok(html.includes('for="' + id + '"') && html.includes('id="' + id + '"'));
+    }
+  }
+  assert.doesNotMatch(read('rent/index.html'), /listing-comparison|listing-check|id="compare-listings"/);
+});
+
+test('the listing example separates total asking price from price per square foot', () => {
+  const a = listingRates({ price: 'S$600,000', area: '90', unit: 'sqm' });
+  const b = listingRates({ price: '630k', area: '100', unit: 'sqm' });
+  assert.deepEqual(a, { cents: 60000000n, perSqft: 61935n, perSqm: 666667n });
+  assert.deepEqual(b, { cents: 63000000n, perSqft: 58529n, perSqm: 630000n });
+  assert.equal(priceDifference(a, b), 'Home A costs S$30,000 less overall. Home B costs less per square foot.');
+  assert.equal(priceDifference(b, a), 'Home B costs S$30,000 less overall. Home A costs less per square foot.');
+  assert.match(priceDifference(a, a), /same asking price.*equal to the nearest cent/);
+  assert.equal(dollars(b.perSqft), 'S$585.29');
+  assert.equal(dollars(48000105n), 'S$480,001.05');
+});
+
+test('listing rates use each stated unit and round only after conversion', () => {
+  assert.equal(areaThousandths('1,000.505'), 1000505);
+  const a = listingRates({ price: '1.2m', area: '102.5', unit: 'sqm' });
+  const b = listingRates({ price: '850,000.05', area: '960.5', unit: 'sqft' });
+  assert.deepEqual(a, { cents: 120000000n, perSqft: 108765n, perSqm: 1170732n });
+  assert.deepEqual(b, { cents: 85000005n, perSqft: 88496n, perSqm: 952558n });
+  assert.match(priceDifference(a, b), /Home B costs S\$349,999\.95 less overall\. Home B/);
+  const half = listingRates({ price: '500000.50', area: '100', unit: 'sqm' });
+  assert.equal(half.perSqm, 500001n);
+  for (const area of ['', '0', '-32', '1e3', '12,34', '120.1251', '99km', '9'.repeat(17)]) {
+    assert.equal(listingRates({ price: '500000', area, unit: 'sqft' }), null);
+  }
+  for (const price of ['', '0', '-980', '100,00', '1.1023', '8e6']) {
+    assert.equal(listingRates({ price, area: '93', unit: 'sqm' }), null);
+  }
+  assert.equal(listingRates({ price: '1m', area: '0.5', unit: 'acre' }), null);
 });
