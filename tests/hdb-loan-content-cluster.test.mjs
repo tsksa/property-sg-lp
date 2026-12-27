@@ -104,12 +104,26 @@ test('the refinancing example compares interest and fees for the same 24 months 
   const calculator = read('calculator/index.html');
   const section = guide.split('<h2 id="hdb-refinancing-costs">')[1].split('<h2')[0];
   assert.match(section, /hypothetical rates/);
+  const description = calculator.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.match(description, /Compare monthly repayments and fees/);
+  assert.ok(calculator.includes(`property="og:description" content="${description}"`));
+  assert.ok(calculator.includes(`name="twitter:description" content="${description}"`));
+  assert.ok(calculator.includes(`"description": "${description}"`));
   assert.match(section, /\$300,000 with 20 years left/);
   assert.match(section, /href="https:\/\/www\.moneysense\.gov\.sg\/how-home-loans-work\/"/);
   assert.match(section, /href="\/calculator\/#repaymentPanel"/);
   assert.ok(guide.includes('href="#hdb-refinancing-costs"'));
   assert.ok(calculator.includes('href="/insights/hdb-loan-vs-bank-loan-singapore.html#hdb-refinancing-costs"'));
   assert.match(calculator, /<select id="compareYears" aria-describedby="feeComparisonHelp">/);
+  assert.match(section, /<strong>Compare fees<\/strong>/);
+  assert.match(calculator, /id="showQuoteFees"[^>]+>Compare fees<\/button>/);
+  const fields = calculator.split('<details id="feeComparison" hidden>')[1].split('</details>')[0];
+  for (const id of ['firstFees', 'secondFees']) {
+    assert.ok(fields.includes(`for="${id}"`));
+    assert.ok(fields.includes(`id="${id}" type="text" inputmode="decimal" autocomplete="off"`));
+    assert.ok(!calculator.split('<form id="repaymentForm"')[1].split('</form>')[0].includes(id));
+  }
+  assert.match(fields, /id="quoteCosts" hidden/);
   assert.ok(section.includes(calculator.match(/<details id="feeComparison" hidden>\s*<summary>(.*?)<\/summary>/)[1]));
   const money = cents => '$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2 });
   for (const [rate, interest, fees] of [[3, 1735779, 0], [2.5, 1443673, 500], [2.25, 1298008, 2200]]) {
@@ -118,6 +132,14 @@ test('the refinancing example compares interest and fees for the same 24 months 
     assert.ok(section.includes(`${rate}%</th><td>${money(interest + fees * 100)}</td><td>${money(interest)}</td><td>$${fees.toLocaleString('en-SG')}</td>`));
   }
   const saving = 1443673 - 1298008;
+  const [first, second] = [2.5, 2.25].map(annualRatePercent => repaymentEstimate({
+    principal: 300000, years: 20, annualRatePercent,
+  }).cumulativeInterestCents);
+  const savings = first.map((interest, i) => interest - second[i]);
+  assert.equal(savings.findIndex(value => value >= 100000) + 1, 17);
+  assert.ok(savings.slice(0, 24).every(value => value < 170000));
+  assert.match(section, /\$500 repricing fee.*refinancing costs \$1,500.*17 months to recover/);
+  for (const value of [savings[15], savings[16], savings[23] - 100000]) assert.ok(section.includes(money(value)));
   for (const value of [money(saving), '$1,700', money((2200 - 500) * 100 - saving)]) {
     assert.ok(section.includes(value));
     assert.ok(calculator.includes('S' + value));
