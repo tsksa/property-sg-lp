@@ -930,6 +930,26 @@ ${nearMrt}
 #resale-budgets table.mini th{letter-spacing:.4px}
 #resale-budgets table.mini td.l{overflow-wrap:anywhere}
 #resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
+#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+#resale-budgets .budget-view:hover{background:#eaf6ef}
+#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
+#resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
+#budget-sales::backdrop{background:rgba(8,22,47,.62)}
+html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}
+#budget-sales .budget-dismiss{position:sticky;top:0;display:flex;justify-content:flex-end;background:inherit;padding:8px 0}
+#budget-sales button{font:inherit;font-weight:700;color:var(--emerald-text);background:transparent;border:1px solid currentColor;cursor:pointer;min-height:44px;border-radius:8px;max-width:100%;padding:6px 14px}
+#budget-sales button:disabled{opacity:.55;cursor:default}
+#budget-sales :focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+#budget-sales h3{margin:0;line-height:1.35}
+#budget-sales [role=status]{font-weight:700;scroll-margin-top:calc(2rem + 44px)}
+#budget-sales ul{list-style:none;padding:0;margin:0}
+#budget-sales li{border-top:1px solid #9eacbb;padding:12px 0}
+#budget-sales .ts-line,#budget-sales .budget-pages:not([hidden]){display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+#budget-sales .ts-line strong:last-child{color:var(--emerald-text);font-variant-numeric:tabular-nums}
+#budget-sales li p,#budget-sales-period{font-size:.93rem;color:var(--muted);margin:4px 0}
+#budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}
 @media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}` : ''),
 }));
 

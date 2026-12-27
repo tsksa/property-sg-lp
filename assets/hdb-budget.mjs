@@ -48,6 +48,76 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
 
 const number = n => n.toLocaleString('en-SG', { maximumFractionDigits: 2 });
 
+function saleViewer(dialog, month, period) {
+  if (!dialog?.showModal) return null;
+  const title = dialog.querySelector('h3');
+  const dates = dialog.querySelector('#budget-sales-period');
+  const status = dialog.querySelector('[role=status]');
+  const list = dialog.querySelector('ul');
+  const pages = dialog.querySelector('.budget-pages');
+  const prev = dialog.querySelector('[data-prev]');
+  const next = dialog.querySelector('[data-next]');
+  const townLink = dialog.querySelector('[data-town-sales]');
+  const size = 6;
+  let request, cached;
+
+  function reset() {
+    request = null;
+    list.replaceChildren();
+    pages.hidden = true;
+    prev.onclick = next.onclick = null;
+    status.textContent = '';
+  }
+  dialog.querySelector('[data-dismiss]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { if (!dialog.open) reset(); });
+
+  return async (row, option, limit, longOnly, href) => {
+    reset();
+    const current = {};
+    request = current;
+    title.textContent = `${row.town} · ${option.text} sales up to S$${number(limit)}`;
+    dates.textContent = `HDB sales · 12 months to ${period}${longOnly ? ' · 60+ years left at sale' : ''}. Newest first.`;
+    status.textContent = 'Loading registered sales…';
+    townLink.href = href;
+    townLink.textContent = `See all ${option.text} sales in ${row.town}`;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    try {
+      const { loadTown, salesWithinBudget, matchedMedian, townSaleItem } = await import('./town-sales.mjs');
+      if (request !== current || !dialog.open) return;
+      const data = cached?.town === row.slug ? cached : await loadTown(row.slug);
+      if (request !== current || !dialog.open) return;
+      const sales = salesWithinBudget(data, { row, type: option.value, month, limit, longOnly });
+      if (!sales?.length) throw new Error('Sales do not match the comparison');
+      cached = data;
+      const median = matchedMedian(sales);
+      const count = sales.length;
+      pages.hidden = count <= size;
+      function show(start, focus) {
+        const end = Math.min(start + size, count);
+        const range = count > size ? `${start + 1}–${end} of ` : '';
+        status.textContent = `${range}${count} ${count === 1 ? 'sale' : 'sales'}` +
+          (median === null ? '' : ` · Median S$${number(median)}`);
+        list.replaceChildren(...sales.slice(start, end).map(townSaleItem));
+        prev.disabled = start === 0;
+        next.disabled = end === count;
+        prev.onclick = () => show(start - size, true);
+        next.onclick = () => show(end, true);
+        if (focus) {
+          status.focus({ preventScroll: true });
+          status.scrollIntoView({ block: 'start' });
+        }
+      }
+      show(0, false);
+    } catch {
+      if (request !== current || !dialog.open) return;
+      cached = null;
+      reset();
+      status.textContent = 'These sales could not be verified. Close and try again, or check the town page.';
+    }
+  };
+}
+
 function setup(finder) {
   const form = finder.querySelector('form');
   const type = finder.querySelector('#budget-type');
@@ -58,7 +128,41 @@ function setup(finder) {
   const rows = matches.querySelector('tbody');
   const next = finder.querySelector('.budget-next');
   const { month, period, min } = finder.dataset;
+  const view = saleViewer(document.getElementById('budget-sales'), month, period);
   let data, pending;
+
+  function offerSales(tr, row, option, limit) {
+    if (!view) return;
+    const link = tr.querySelector('a');
+    for (const i of [1, 2]) {
+      const longOnly = i === 2;
+      if (longOnly && !row.long) continue;
+      const cell = tr.cells[i];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'budget-view';
+      button.textContent = cell.textContent;
+      button.setAttribute('aria-haspopup', 'dialog');
+      const years = longOnly ? ' with at least 60 years left' : '';
+      button.setAttribute('aria-label', `${cell.textContent} · View ${row.town} ${option.text} sales within budget${years}`);
+      button.addEventListener('click', () => view(row, option, limit, longOnly, link.href));
+      cell.replaceChildren(button);
+    }
+  }
+
+  if (view) {
+    matches.querySelector('p').textContent =
+      'Choose a count to see the sales behind it. The last column includes only flats with at least 60 years left on the lease at sale.';
+    for (const table of document.querySelectorAll('#resale-budgets table[data-budget-example]')) {
+      const option = [...type.options].find(o => o.value === table.dataset.budgetExample);
+      if (!option) continue;
+      for (const tr of table.tBodies[0].rows) {
+        const { slug, total, matched, long } = tr.dataset;
+        const row = { town: tr.cells[0].textContent, slug, total: Number(total), matched: Number(matched), long: Number(long) };
+        offerSales(tr, row, option, Number(table.dataset.limit));
+      }
+    }
+  }
 
   function clear() {
     pending?.abort();
@@ -86,6 +190,7 @@ function setup(finder) {
       tr.insertCell().append(link);
       tr.insertCell().textContent = number(row.matched) + ' of ' + number(row.total);
       tr.insertCell().textContent = number(row.long);
+      offerSales(tr, row, option, limit);
       // Keep row and column semantics when large text puts the town on its own line.
       tr.setAttribute('role', 'row');
       [...tr.cells].forEach((cell, i) => cell.setAttribute('role', i ? 'cell' : 'rowheader'));

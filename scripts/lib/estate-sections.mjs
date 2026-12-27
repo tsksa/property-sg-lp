@@ -457,6 +457,18 @@ ${options.join('\n')}
         <p class="budget-next" hidden><button type="button">Change price</button> <a href="/buy/#resale-listings">Check current listings</a></p>
       </div>
     </div>
+    <dialog id="budget-sales" aria-labelledby="budget-sales-heading" aria-describedby="budget-sales-period">
+      <div class="budget-dismiss"><button type="button" data-dismiss>Close</button></div>
+      <h3 id="budget-sales-heading"></h3>
+      <p id="budget-sales-period"></p>
+      <p role="status" aria-atomic="true" tabindex="-1"></p>
+      <ul></ul>
+      <div class="budget-pages" hidden>
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next</button>
+      </div>
+      <p><a data-town-sales>See all sales in this town</a></p>
+    </dialog>
     <script type="module" src="/assets/hdb-budget.mjs"></script>`;
 }
 
@@ -497,11 +509,11 @@ export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc, 
       ? `
     <p>All ${count(first.n)} ${typeLabel(ft)} flats sold for ${money(budget)} or less in ${esc(first.town)} had under 60 years left on the lease. In ${esc(longer.town)}, ${count(longer.long)} of ${count(longer.n)} in that price range had at least 60 years left.</p>` : '';
     const label = `${typeLabel(ft)} flats at ${money(budget)} or less`;
-    const rows = towns.map(row => `      <tr><td class="l"><a href="/hdb-prices/${row.s}/#${typeId(ft)}">${esc(row.town)}</a></td><td>${count(row.n)} of ${count(row.total)}</td><td>${count(row.long)}</td></tr>`);
+    const rows = towns.map(row => `      <tr data-slug="${row.s}" data-total="${row.total}" data-matched="${row.n}" data-long="${row.long}"><td class="l"><a href="/hdb-prices/${row.s}/#${typeId(ft)}">${esc(row.town)}</a></td><td>${count(row.n)} of ${count(row.total)}</td><td>${count(row.long)}</td></tr>`);
     panels.push(`    <details class="blk"${panels.length ? '' : ' open'}>
     <summary>${label}</summary>
     <p>In the 12 months to ${monthLabel(latestFullMonth)}, <strong>${count(matches.length)} of ${count(sales.length)}</strong> ${typeLabel(ft)} flats in Singapore sold for ${money(budget)} or less. Of those, <strong>${count(withLease)}</strong> had at least 60 years left on the lease at sale.</p>
-    <div class="tbl"><table class="mini" aria-label="${label}">
+    <div class="tbl"><table class="mini" aria-label="${label}" data-budget-example="${typeId(ft)}" data-limit="${budget}">
       <thead><tr><th scope="col">Town</th><th scope="col">In budget</th><th scope="col" aria-label="Of those in budget, at least 60 years left">60+ yrs left</th></tr></thead>
       <tbody>
 ${rows.join('\n')}
