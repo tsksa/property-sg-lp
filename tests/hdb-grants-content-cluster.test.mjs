@@ -57,9 +57,9 @@ test('hub, calculator, loan cluster, sitemap and feeds discover every grant guid
 test('CPF worked example reconciles the price and matches the cash-readiness calculator', () => {
   const html = read('insights/use-cpf-buy-hdb-flat-singapore.html');
   const table = id => {
-    const body = html.match(new RegExp(`<table id="${id}"[\\s\\S]*?<tbody>([\\s\\S]*?)</tbody>`))?.[1];
+    const body = html.match(new RegExp(`<table id="${id}"[\\s\\S]*?<tbody role="rowgroup">([\\s\\S]*?)</tbody>`))?.[1];
     assert.ok(body, `${id} must be visible HTML`);
-    return Object.fromEntries([...body.matchAll(/<th scope="row">([^<]+)<\/th><td>\$([\d,]+)<\/td>/g)]
+    return Object.fromEntries([...body.matchAll(/<th scope="row" role="rowheader" data-label="[^"]+">([^<]+)<\/th><td role="cell" data-label="[^"]+">\$([\d,]+)<\/td>/g)]
       .map(([, label, amount]) => [label, Number(amount.replaceAll(',', ''))]));
   };
   const inputs = table('cpf-example-inputs');

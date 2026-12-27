@@ -12,6 +12,7 @@ a:hover{text-decoration:underline}
 /* ── Page layout ── */
 .blog-main{max-width:780px;margin:0 auto;padding:56px 24px 96px}
 .blog-main-wide{max-width:1080px}
+.blog-main :where(h1,h2,h3,.article-breadcrumb,.article-meta,.seller-jumps,.blog-card,.blog-guide,.article-cta,.article-toc){overflow-wrap:anywhere}
 /* HDB financing reading path on the hub. Numbered because the order carries
    meaning: eligibility and the HFE letter come before any ratio or grant. */
 .blog-guide{max-width:1080px;margin:0 auto 34px;background:var(--cream);border:1px solid rgba(11,30,63,.08);border-radius:14px;padding:26px 28px}
@@ -73,6 +74,7 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 #guide-results{list-style:none}
 #guide-results a{display:block;padding:10px 30px 10px 0;position:relative;border-bottom:1px solid #d7dce3;color:var(--navy);font-size:1rem;font-weight:600;line-height:1.4}
 #guide-results span{display:block;font-size:.81rem;color:#526072;font-weight:500;margin-bottom:2px}
+.guide-index .blog-hero{container-type:inline-size}
 .guide-links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .guide-links a{position:relative;display:flex;align-items:center;min-height:52px;padding:10px 30px 10px 14px;border:1px solid #cdd5df;border-radius:10px;font-size:.96rem;font-weight:600;line-height:1.35;color:var(--navy);background:#fff;text-align:left}
 .guide-links a::after,#guide-results a::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border:solid var(--emerald-aa);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
@@ -102,6 +104,9 @@ html.jt-theme-dark .guide-index :is(.guide-input:focus-within,a:focus-visible,bu
   .guide-jumps{gap:0 18px;margin-top:6px}
   .guide-jumps a{font-size:.875rem}
   .guide-index .blog-main{padding-top:20px}
+}
+@container (max-width:17rem){
+  .guide-links{grid-template-columns:1fr}
 }
 @media(max-width:365px){
   .guide-index .blog-hero{padding:22px 14px 12px}
@@ -286,6 +291,36 @@ html.jt-theme-dark .article-body :is(.launch-skip,.table-scroll:has(.launch-rows
 }
 @container (max-width:17rem){
   .article-body .launch-rows td{grid-template-columns:1fr;row-gap:4px}
+}
+
+/* Keep each amount next to its own heading when a guide table narrows.
+   The same native cells, links and caption remain available at every size. */
+.article-body .guide-data{container-type:inline-size;overflow-x:auto}
+.article-body .guide-data a:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:2px}
+html.jt-theme-dark .article-body .guide-data a:focus-visible{outline-color:#6ee7c1}
+@container (17rem < width <= 23rem){
+  .article-body .guide-data.cols-3 table tr>:is(th,td){padding-inline:5px;letter-spacing:normal;text-transform:none;line-height:1.5}
+}
+@container (max-width:17rem){
+  .article-body .guide-data :is(table,caption){display:block}
+  .article-body .guide-data caption{text-align:left;margin-bottom:12px}
+  .article-body .guide-data thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .article-body .guide-data tbody{display:grid;gap:14px}
+  .article-body .guide-data tbody tr{display:grid;min-width:0;border:1px solid #dedbd4;border-radius:12px}
+  /* Match the labelled cells so compact rows override the SSD column width
+     and the loan and sale tables' numeric alignment. */
+  .article-body .guide-data table tbody tr>[data-label]{display:grid;grid-template-columns:43% minmax(0,1fr);gap:3px 12px;align-items:baseline;width:auto;min-width:0;padding:10px 12px;border:0;white-space:normal;overflow-wrap:anywhere;text-align:left;text-transform:none;letter-spacing:normal;font-size:.9375rem;line-height:1.5}
+  .article-body .guide-data table tbody tr>:first-child{background:var(--cream);border-radius:11px 11px 0 0;font-weight:650;color:var(--navy)}
+  .article-body .guide-data table tbody tr>:nth-child(n+3){border-top:1px solid #edeae5}
+  .article-body .guide-data [data-label]::before{content:attr(data-label);content:attr(data-label) / "";font-size:.875rem;font-weight:600;color:#435573}
+  .article-body .guide-data tbody a{display:inline-block;justify-self:start;min-height:44px;margin-block:-10px;padding-block:10px}
+  html.jt-theme-dark .article-body .guide-data table tbody tr,
+  html.jt-theme-dark .article-body .guide-data table tbody tr>:nth-child(n+3){border-color:#324761}
+  html.jt-theme-dark .article-body .guide-data table tbody tr>:first-child{background:#0b1e3f;color:#f1f5f9}
+  html.jt-theme-dark .article-body .guide-data [data-label]::before{color:#b9cce2}
+}
+@container (max-width:15rem){
+  .article-body .guide-data table tbody tr>[data-label]{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ── Article CTA ── */

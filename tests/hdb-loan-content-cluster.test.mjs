@@ -169,7 +169,7 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
 
 test('the phone-sized comparison and later instalments follow each dated rate change', () => {
   const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
-  const initial = guide.match(/<table class="loan-snapshot resale-compare">[\s\S]*?<\/table>/)?.[0];
+  const initial = guide.match(/<table class="loan-snapshot resale-compare" role="table">[\s\S]*?<\/table>/)?.[0];
   assert.ok(initial?.includes('First payment on a $450,000 loan over 25 years'));
   assert.ok(guide.indexOf(initial) < guide.indexOf('Compare two home loan rates'));
   assert.ok(guide.indexOf('Compare two home loan rates') < guide.indexOf('HDB loan rate and bank-published'));
@@ -189,7 +189,7 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
     ['DBS', [[1, 1.88], [37, 2.20], [61, 2.40]]],
     ['UOB', [[1, sora + 0.70], [25, sora + 0.80], [37, sora + 1.00]]],
   ];
-  const starts = [...initial.matchAll(/<tr><th scope="row">(.*?)<\/tr>/g)].map(m => m[1]);
+  const starts = [...initial.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="Lender">(.*?)<\/tr>/g)].map(m => m[1]);
   assert.equal(starts.length, cases.length);
   let basePayment, baseInterest;
   for (const [index, [name, stages]] of cases.entries()) {

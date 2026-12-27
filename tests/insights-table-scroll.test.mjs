@@ -88,3 +88,71 @@ test('launch and EC rows use their real column headings on phones', () => {
     }
   }
 });
+
+test('phone layouts retain the guide table, its headings and one labelled cell per column', () => {
+  const expected = new Map([
+    ['insights/enhanced-cpf-housing-grant-singapore.html', 1],
+    ['insights/hdb-downpayment-cash-cpf-grants.html', 1],
+    ['insights/hdb-income-ceiling-2026-ndr-changes.html', 1],
+    ['insights/hdb-loan-eligibility-singapore.html', 1],
+    ['insights/hdb-loan-vs-bank-loan-singapore.html', 3],
+    ['insights/hdb-resale-grants-singapore.html', 1],
+    ['insights/hdb-valuation-explained.html', 1],
+    ['insights/how-to-sell-condo-singapore.html', 2],
+    ['insights/msr-vs-tdsr-singapore.html', 1],
+    ['insights/q3-2026-ura-private-home-prices.html', 1],
+    ['insights/renting-out-hdb-condo-singapore.html', 2],
+    ['insights/sell-hdb-first-or-buy-condo-first.html', 2],
+    ['insights/seller-stamp-duty-singapore.html', 1],
+    ['insights/selling-hdb-after-mop-singapore.html', 1],
+    ['insights/use-cpf-buy-hdb-flat-singapore.html', 3],
+    ['zh/insights/hdb-valuation-explained.html', 1],
+  ]);
+  for (const page of pages) {
+    const html = fs.readFileSync(new URL(page, root), 'utf8');
+    const tables = [...html.matchAll(/<div class="[^"]*\bguide-data cols-(\d)">\s*<table([^>]*)>([\s\S]*?)<\/table>/g)];
+    if (expected.has(page)) {
+      assert.equal(tables.length, expected.get(page), page);
+      expected.delete(page);
+    }
+    for (const [, width, attrs, table] of tables) {
+      assert.match(attrs, / role="table"/, page);
+      if (!attrs.includes('aria-label="')) assert.match(table, /<caption>[^<]+<\/caption>/, page);
+      const [head, body] = table.split('<tbody role="rowgroup">');
+      assert.match(head, /<thead role="rowgroup">\s*<tr role="row">/, page);
+      const labels = [...head.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(m => m[1]);
+      assert.equal(labels.length, Number(width), page);
+      const rows = [...body.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)];
+      assert.ok(rows.length > 0, page);
+      assert.equal(rows.length, body.split('</tr>').length - 1, page);
+      for (const [, row] of rows) {
+        const cells = [...row.matchAll(/<(?:th scope="row" role="rowheader"|td role="cell") data-label="([^"]+)">/g)];
+        assert.deepEqual(cells.map(m => m[1]), labels, page);
+        assert.equal(row.split(/<\/t[hd]>/).length - 1, labels.length, page);
+      }
+    }
+  }
+  assert.deepEqual([...expected.keys()], []);
+});
+
+test('the upgrade options keep the full column labels and inline link when reflowed', () => {
+  const html = fs.readFileSync(new URL('insights/sell-hdb-first-or-buy-condo-first.html', root), 'utf8');
+  const table = html.match(/<table class="order-compare" role="table">([\s\S]*?)<\/table>/)[1];
+  const labels = [...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(m => m[1]);
+  assert.deepEqual(labels, ['Order', 'Money you need', 'What can go wrong']);
+  const rows = [...table.split('<tbody role="rowgroup">')[1].matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)];
+  assert.equal(rows.length, 3);
+  for (const [, row] of rows) {
+    assert.deepEqual([...row.matchAll(/data-label="([^"]+)"/g)].map(m => m[1]), labels);
+  }
+  assert.match(rows[0][1], /<a href="\/rent\/">somewhere to rent<\/a>/);
+});
+
+test('stacked guide values override narrow SSD headings and numeric alignment', () => {
+  const css = fs.readFileSync(new URL('insights/blog.css', root), 'utf8');
+  const cells = css.match(/\.article-body \.guide-data table tbody tr>\[data-label\]\{display:grid;([^}]+)\}/)?.[1];
+  assert.ok(cells);
+  assert.match(cells, /width:auto;/);
+  assert.match(cells, /text-align:left;/);
+  assert.match(cells, /white-space:normal;/);
+});
