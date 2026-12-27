@@ -1223,8 +1223,9 @@ test('the price selector links only published samples and pairs each median with
   assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
   assert.ok(hub.includes('<select id="town-view" aria-controls="town-table">'));
   assert.ok(hub.includes('class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns"'));
-  // Compact cells inherit the shared theme. Only sticky cells get a solid background.
+  // Only full views pin the first column. Both views need a readable dark surface.
   assert.match(hub, /\.hub-tbl:where\(:not\(\.town-compact\)\) :is\(th,td\):first-child\{position:sticky/);
+  assert.ok(hub.includes('html.jt-theme-dark .hub-tbl :is(th,td):first-child{background:#102447}'));
   // Sorting on desktop is an explicit choice too, even if fonts finish loading later.
   assert.match(hub, /sortBy\(col, th\.getAttribute\('aria-sort'\) !== 'ascending'\);\s*remember\(\);/);
   assert.match(hub, /function remember\(\) \{\s*chosen = true;/);
