@@ -207,6 +207,27 @@ test('option fee caps do not become quotes or persist when the input is invalid'
   }
 });
 
+test('the dated two-town example distinguishes price, lease and floor area', () => {
+  const example = read('buy/index.html').split('id="three-room-budget"')[1].split('</details>')[0];
+  assert.match(example, /S\$400,000.*70 m²[\s\S]*60-year minimum for the remaining lease/);
+  assert.match(example, /December 2025 to November 2026/);
+  assert.match(example, /17 sales in Jurong West and five in Bukit Batok/);
+  assert.match(example, /All 17 Jurong West flats measured 73 m².*Twelve.*Street 91 and five.*Street 92/);
+  const counts = [...example.matchAll(/data-town="([^"]+)">(\d+)</g)].map(([, town, n]) => [town, Number(n)]);
+  assert.deepEqual(counts, [
+    ['Bukit Batok', 118], ['Jurong West', 191],
+    ['Bukit Batok', 46], ['Jurong West', 17],
+    ['Bukit Batok', 5], ['Jurong West', 17],
+  ]);
+  assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
+  for (const town of ['jurong-west', 'bukit-batok']) {
+    const dir = 'hdb-prices/' + town + '/3-room/';
+    assert.ok(example.includes('href="/' + dir + '#by-size"'));
+    const guide = read(dir + 'index.html');
+    for (const id of ['by-size', 'sale-size', 'sale-lease', 'sale-price']) assert.ok(guide.includes('id="' + id + '"'));
+  }
+});
+
 test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
   const section = read('buy/index.html').split('<h2 id="resale-listings">')[1].split('<h2 id="offer-budget">')[0];
   for (const url of [SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/#5-room', '/hdb-prices/queenstown/#4-room']) {

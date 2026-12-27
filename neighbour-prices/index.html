@@ -185,6 +185,8 @@ html.jt-theme-dark #results .np-review-link{color:#6ee7c1}
 
 .np-how{margin-top:52px;max-width:640px}
 .np-how h2{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:12px}
+#executive-maisonettes{scroll-margin-top:100px}
+.np-summary .np-review-link{display:flex}
 .np-how h3{font-size:1.05rem;color:var(--navy);margin:22px 0 8px;line-height:1.4}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
 .np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
@@ -477,6 +479,9 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
   <section class="np-how">
     <h2>Where does this data come from?</h2>
     <p>The lookup reads HDB’s public records of resale flats registered from January 2017 onwards. It loads up to 200 sales for a block and 600 for the street, newest first. Older sales can fall outside these limits.</p>
+    <h3 id="executive-maisonettes">Does “Executive” mean the flat is a maisonette?</h3>
+    <p>No. The block search groups sales by flat type. Of the 71 Executive flats HDB recorded in Yishun from December 2025 to November 2026, 36 were maisonettes, 34 were apartments and one was an adjoined flat.</p>
+    <p>At Block 643 Yishun Street 61, the five Executive sales in that period included <strong>two maisonettes and three apartments</strong>. The block median of $835,000 was the price of a 142 m² apartment. For a maisonette, check the <a href="/hdb-prices/yishun/maisonette/#all-sales">Yishun maisonette sales</a> and compare the floor areas and leases.</p>
     <p>Contains information from the <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" target="_blank" rel="noopener">HDB Resale Flat Prices</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>.</p>
   </section>
 </main>
@@ -758,6 +763,13 @@ function buildSummary(blockRecs, streetRecs, road, now, sales){
       }
     } else {
       item.appendChild(document.createTextNode('Too few recent sales for this flat type to show a median.'));
+    }
+    if(t === 'EXECUTIVE'){
+      var model = document.createElement('a');
+      model.href = '#executive-maisonettes';
+      model.className = 'np-review-link';
+      model.textContent = 'Are all Executive flats maisonettes?';
+      item.appendChild(model);
     }
     summaryBox.appendChild(item);
   });
