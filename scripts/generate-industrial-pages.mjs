@@ -6,7 +6,47 @@ import { servicePage } from './generate-buy-rent-pages.mjs';
 import { whatsapp } from './generate-seller-cluster.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const salesMap = 'https://stats.jtc.gov.sg/content/static/price-sub-page.html';
+const rentalMap = 'https://stats.jtc.gov.sg/content/static/rental-sub-page.html';
+const modified = '2026-12-27';
+const tools = items => `<nav class="seller-jumps" aria-label="Industrial property tools">
+${items.map(([href, label]) => `  <a href="${href}">${label}</a>`).join('\n')}
+</nav>`;
+
+function priceEvidence(b) {
+  return `<h2 id="records">Where can I check ${b.name} sale prices and rents?</h2>
+<p><strong>Sales.</strong> Search for ${b.name} in <a href="${salesMap}">JTC’s industrial sales map</a>. Compare caveats from the past 12 months by floor area, level and date. Some transactions have no caveat.</p>
+<p><strong>Rents.</strong> Look up ${b.street} in <a href="${rentalMap}">JTC’s industrial rental map</a>. The middle figure is the street median. Check the loading route, lease term and fees before applying it to a ${b.name} unit.</p>
+<p><a href="/industrial/transactions-rents/#rates">Work out the price or rent per square foot</a> and keep asking prices separate from completed deals. Ask Joe to confirm current availability.</p>`;
+}
+
 const comparisonCss = `
+.article{overflow-wrap:anywhere;min-width:0}
+.article-body .callout[id]{scroll-margin-top:96px}
+.article-body .lease-compare :is(button,input){max-width:100%;scroll-margin-block:110px 100px}
+.article-body .lease-compare input{font-size:max(1rem,16px)}
+.article-body .lease-compare legend{max-width:100%}
+.lease-compare .lease-controls{display:flex;gap:10px;flex-wrap:wrap}
+.lease-compare .lease-controls [hidden]{display:none}
+.lease-compare :is(.lease-example,.clear-example){background:transparent;color:inherit;border:1px solid #8296a5}
+.lease-compare [role=status]:not(:empty){scroll-margin-block:100px}
+.lease-compare .lease-controls button{padding-inline:14px;line-height:1.4}
+.lease-case{margin:16px 0}
+.lease-case summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.lease-case summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.article .seller-jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.article .seller-jumps a{line-height:1.35;min-height:48px}
+@media(max-width:720px){
+  .article .seller-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .article .article-header{margin-bottom:24px;padding-bottom:22px}
+  .article .article-lede{margin-bottom:16px}
+  .article-body ul.industrial-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .article-body ul.industrial-actions li a{display:flex;align-items:center;padding:12px;line-height:1.4;height:100%;text-wrap:balance;border-bottom:0}
+}
+@media(max-width:360px){
+  .article .article-cta{padding:24px 14px}
+  .article .article-cta a{padding-inline:12px}
+}
 .article-body ul.industrial-actions li{padding:0}
 .article-body ul.industrial-actions a{display:block;margin:0;padding:14px 16px;min-height:46px}
 .lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
@@ -32,20 +72,29 @@ const fields = id => `<fieldset>
 </fieldset>`;
 
 const comparison = (b, key) => `<h2 id="compare">Compare two ${b.name} rental quotes</h2>
-<p>Use the same lease length and floor area basis for both units. Add recurring fees to the average monthly rent. Divide the one-time fit-out cost by the lease months and add that to get the monthly cost. Leave out refundable deposits. Enter 0 if no work is needed.</p>
-<div class="lease-compare" data-industrial-compare hidden>
+<p>Use the same floor area basis and lease length. Include recurring fees in the monthly rent. Leave out refundable deposits. Enter 0 for fit-out if the unit is ready to use.</p>
+<form class="lease-compare" data-industrial-compare hidden aria-labelledby="compare">
 <label>Lease length (months)<input id="lease-months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
 <div class="lease-pair">${fields('a')}${fields('b')}</div>
-<button type="button">Compare costs</button>
+<div class="lease-controls">
+<button type="submit">Compare costs</button>
+<button type="button" class="lease-example">Use example</button>
+<button type="button" class="clear-example" hidden>Clear example</button>
+</div>
 <div role="status" aria-atomic="true"></div>
 <a hidden class="lease-review" href="${whatsapp('Hi Joe, I compared two rental quotes at ' + b.name + '. Can we check ' + b.reviewQuestion + '?')}" target="_blank" rel="noopener" data-cta-location="${key}_quote_review" data-lead-type="consultation">Ask Joe about ${b.reviewLabel} on WhatsApp →</a>
-</div>
-<p>The comparison uses only the costs you enter. Your figures stay in this browser.</p>
+</form>
+<p>Your figures stay in this browser. The rent per sq ft includes recurring fees. The monthly cost also spreads the one-time fit-out over the lease.</p>
+<details class="lease-case">
+<summary>Example for two 2,000 sq ft units</summary>
+<p>Over 36 months, S$4,000 a month plus S$18,000 of fit-out costs S$162,000 in total. A fitted unit at S$4,350 a month costs S$156,600. The fitted unit saves S$5,400, or S$150 a month.</p>
+<p>These figures illustrate the calculation. Ask for a current quote for the actual unit.</p>
+</details>
 <script type="module" src="/assets/industrial-comparison.mjs"></script>`;
 
 const buildings = [
   {
-    slug: 'tradehub-21', name: 'Tradehub 21',
+    slug: 'tradehub-21', name: 'Tradehub 21', street: 'Boon Lay Way',
     title: 'Tradehub 21 for Sale & Rent | Boon Lay Way | PropertySG',
     description: 'Compare Tradehub 21 units on Boon Lay Way by block, loading access and monthly cost. Calculate fit-out costs or ask Joe Tay for a sale or rental estimate.',
     lede: 'Tradehub 21 spans several blocks on Boon Lay Way. I’ve worked with owners and occupiers here for over ten years. My first question is which block and how goods get from the vehicle to the unit.',
@@ -54,7 +103,7 @@ const buildings = [
     reviewLabel: 'loading access and fees',
     ownerInfo: 'block, approximate size, floor and whether the space is tenanted',
     searchInfo: 'space requirements, vehicle height, delivery frequency and target move date',
-    content: `<h2>How should I price my Tradehub 21 unit?</h2>
+    content: `<h2 id="access">How does loading access affect a Tradehub 21 price?</h2>
 <p>Start with the same block. A nearby sale can look like a perfect match on paper until you walk the delivery route. For each comparison, make a note of the following.</p>
 <ol>
 <li><strong>Block and access.</strong> At blocks 16, 18, 20, 22, 24, 26 and 28, record the actual unloading point, distance to the door and any shared lift.</li>
@@ -77,7 +126,7 @@ const buildings = [
     ],
   },
   {
-    slug: 'vertex', name: 'Vertex',
+    slug: 'vertex', name: 'Vertex', street: 'Ubi Avenue 3',
     title: 'Vertex Ubi for Sale & Rent | 33 Ubi Ave 3 | PropertySG',
     description: 'Compare ramp and lift access at Vertex, 33 Ubi Avenue 3. Check which rental quote costs less after fit-out or ask Joe Tay for a sale or rental estimate.',
     lede: 'Vertex is an industrial development at 33 Ubi Avenue 3 in Singapore. Having closed a deal here, I recommend checking the route from the vehicle to the unit before comparing rents.',
@@ -86,7 +135,7 @@ const buildings = [
     reviewLabel: 'fittings and access',
     ownerInfo: 'approximate size, floor, access type and current lease end date if applicable',
     searchInfo: 'intended activity, equipment dimensions, budget and move-in date',
-    content: `<h2>Vertex ramp access or a lift-served unit?</h2>
+    content: `<h2 id="access">Vertex ramp access or a lift-served unit?</h2>
 <p>Bring the dimensions and weight of the largest item you move. Ask the agent to walk the full route with you, including the final turn into the unit.</p>
 <ul>
 <li><strong>Ramp access.</strong> Confirm the vehicle height and weight limits with management. Check where the driver can stop and whether the loading space is shared.</li>
@@ -121,11 +170,11 @@ function enquiryOptions(key, building) {
     ['buyer', 'Buy a unit', 'buyer', 'I want to buy ' + unit + '. Can we shortlist options for my budget and business activity?'],
     ['tenant', 'Rent a unit', 'tenant', 'I want to rent ' + unit + '. Can we check access, rent and move-in dates?'],
   ];
-  return `<div class="callout"><strong>What could ${building ? 'my ' + building + ' unit' : 'my industrial unit'} sell or rent for?</strong>
+  return `<div id="estimate" class="callout"><strong>What could ${building ? 'my ' + building + ' unit' : 'my industrial unit'} sell or rent for?</strong>
 <p><a href="/valuation.html?propType=Industrial${query}#valForm" data-cta-location="${key}_estimate" data-lead-type="valuation">Request a sale price or monthly rent estimate →</a> Start with your postal code. Your unit number is optional.</p></div>
 <p>Prefer WhatsApp? Choose a goal to open a draft for Joe. You can edit it before sending.</p>
 <ul class="sg-links industrial-actions">
-${actions.map(([role,label,type,message]) => `<li><a href="${whatsapp('Hi Joe, ' + message)}" target="_blank" rel="noopener" data-cta-location="${key}_${role}" data-lead-type="${type}">${label} →</a></li>`).join('\n')}
+${actions.map(([role,label,type,message]) => `<li><a href="${whatsapp('Hi Joe, ' + message)}" target="_blank" rel="noopener" data-cta-location="${key}_${role}" data-lead-type="${type}">${label}&nbsp;→</a></li>`).join('\n')}
 </ul>`;
 }
 
@@ -133,20 +182,21 @@ export const industrialPages = buildings.map(b => {
   const pagePath = `/industrial/${b.slug}/`;
   const key = b.slug.replaceAll('-', '_');
   return {
-    ...b, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
-    headline: `${b.name} industrial units for sale or rent — a guide`,
+    ...b, modified, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
+    headline: `${b.name} sale and rental guide`,
+    citations: [salesMap, rentalMap, b.source],
+    jumps: tools([['#records', 'Sales and rents'], ['#compare', 'Compare quotes'], ['#access', 'Loading access'], ['#estimate', 'Get an estimate']]),
     serviceType: 'Industrial property sales and leasing advice',
-    body: `<p>Have two quotes? <a href="#compare">Compare monthly costs after fit-out</a>. Ask Joe to confirm current availability and prices.</p>
+    body: `${priceEvidence(b)}
 ${enquiryOptions(key, b.name)}
 <p>Owners can share the ${b.ownerInfo}. Looking for space? Include your ${b.searchInfo}.</p>
-<p>Still deciding on a location? <a href="/industrial/">Compare industrial space in Jurong East and Ubi</a>.</p>
-<p><a href="/industrial/transactions-rents/">How to check industrial sales and rents per square foot</a> · <a href="/industrial/commercial-yield/">Test rental yield after vacancy</a></p>
+<p>Still deciding on a location? <a href="/industrial/">Compare industrial space in Jurong East and Ubi</a> or <a href="/industrial/commercial-yield/">check the effect of a vacant month on rental yield</a>.</p>
 ${b.content}
 ${comparison(b, key)}
 <h2>Can my business operate here?</h2>
 <p>Check the specific unit’s <a href="https://eservice.ura.gov.sg/EnquiryOnApprovedUse/">approved use with URA</a> before committing. Describe your actual activities, equipment and storage needs. Check <a href="https://www.ura.gov.sg/guidelines/property-and-business-owners/business-owners/change-use-of-property-for-business/">URA’s change of use guidance</a> and confirm building rules with management.</p>
 <p>Building reference — <a href="${b.source}">${b.name} development profile</a>.</p>`,
-    reviewLine: 'Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026.',
+    reviewLine: 'Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026. JTC links and the quote comparison checked on 27 December 2026.',
     disclaimer: 'Any initial price range is indicative. Verify access, use, availability and terms for the exact unit before signing.',
     contactTitle: `Planning a move at ${b.name}?`,
     contactIntro: 'Tell Joe what you want to do and when. He can help you decide what to check at a viewing.',
@@ -156,6 +206,8 @@ ${comparison(b, key)}
 });
 
 export const industrialHub = {
+  modified,
+  jumps: tools([['#locations', 'Compare areas'], ['#delivery-cost', 'Delivery costs'], ['#selling', 'Selling or leasing'], ['#estimate', 'Get an estimate']]),
   pagePath: '/industrial/', url: 'https://joetay.com/industrial/', crumb: 'Industrial property',
   title: 'Jurong East vs Ubi Industrial Space for Rent | PropertySG',
   description: 'Compare Tradehub 21 and Vertex with nearby Toh Guan and Kaki Bukit options. Calculate delivery time costs or ask Joe Tay about industrial sales and rentals.',
@@ -169,9 +221,8 @@ export const industrialHub = {
 <li><a href="/industrial/tradehub-21/">Tradehub 21 on Boon Lay Way →</a><span>Compare blocks, adjoining units and warehouse access near Toh Guan Road East.</span></li>
 <li><a href="/industrial/vertex/">Vertex at 33 Ubi Avenue 3 →</a><span>Check vehicle ramps, lift doors and workshop options around Ubi and Kaki Bukit.</span></li>
 </ul>
-<p><a href="#delivery-cost">Check the cost of extra delivery time</a> or <a href="#selling">prepare a unit for sale or lease</a>.</p>
 <p>Checking prices? Read the <a href="/industrial/transactions-rents/">industrial transactions and rental guide</a> or <a href="/industrial/commercial-yield/">calculate yield after vacancy and expenses</a>.</p>
-<h2>How to compare the two locations</h2>
+<h2 id="locations">How to compare the two locations</h2>
 <p>Pick one regular delivery and one awkward load, such as your widest machine. Visit both sites at the hour your driver normally arrives. Record these three things at each stop.</p>
 <ol>
 <li><strong>Customer to gate.</strong> Time the same round trip from each unit. Include the return leg once. If your buyers are split between east and west, repeat this for each route and count how often you use it.</li>
@@ -207,7 +258,7 @@ ${enquiryOptions('industrial')}`,
     ['Can I use a Kaki Bukit rental listing to price a Vertex unit?', 'It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.'],
     ['What should I check before viewing a 4,000 sq ft unit near Jurong East?', 'Ask for a floor plan showing columns, doors and the loading point. If the space is split into two units, confirm whether your equipment can move between them and whether any opening you need is allowed.'],
   ],
-  reviewLine: 'Guide reviewed on 19 December 2026.',
+  reviewLine: 'Guide reviewed on 19 December 2026. Delivery example and enquiry links checked on 27 December 2026.',
   disclaimer: 'The figures illustrate a comparison. Confirm prices, availability, access and permitted activities for the specific unit.',
   contactTitle: 'Have two units in mind?',
   contactIntro: 'Tell Joe which buildings you are comparing and what needs to fit through the door.',
@@ -222,25 +273,31 @@ export const researchPages = [
     headline: 'How to compare industrial sales and rents in Singapore',
     description: 'Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.',
     lede: 'Divide the recorded sale price by the floor area to get the sale price per square foot. For rent, divide one month’s rent by the area. Keep the two numbers in separate columns.',
-    body: `<h2>Where can I check industrial transactions?</h2>
-<p>For industrial sales, start with <a href="https://eservice.ura.gov.sg/reis/">URA’s REALIS subscription service</a>. The <a href="https://ura.gov.sg/-/media/Corporate/Property/REALIS/User%20Guide/REALIS_eBrochure.pdf">REALIS guide</a> distinguishes sale records from the wider industrial statistics available through JTC. A market trend alone cannot price an individual unit.</p>
+    modified, extraCss: comparisonCss,
+    citations: [salesMap, rentalMap, 'https://eservice.ura.gov.sg/reis/'],
+    jumps: tools([['#records', 'JTC records'], ['#rates', 'Rent per sq ft'], ['#tradehub', 'Tradehub 21'], ['#vertex', 'Vertex']]),
+    body: `<h2 id="records">Where can I check industrial sales and rents in Singapore?</h2>
+<p><strong>Sales in a building.</strong> Search by project, property type or location in <a href="${salesMap}">JTC’s industrial sales map</a>. Check the last 12 months of caveats. Compare similar units by date, floor level, tenure and size. Some sales have no caveat and JTC may exclude unusual prices.</p>
+<p><strong>Rent on a street.</strong> In <a href="${rentalMap}">JTC’s industrial rental map</a>, select a property type and street. The 50th percentile is the median. The 25th to 75th percentiles cover the middle half of reported rents. A street can include buildings with different loading access.</p>
+<p><strong>Older sales.</strong> Check <a href="https://eservice.ura.gov.sg/reis/">URA’s REALIS subscription service</a>. The <a href="https://ura.gov.sg/-/media/Corporate/Property/REALIS/User%20Guide/REALIS_eBrochure.pdf">REALIS guide</a> explains which industrial data URA and JTC publish.</p>
 <p>For rent, ask for recent signed terms for comparable units, with personal details removed. Label each figure as an asking rent or an agreed rent. A listing on <a href="https://www.jtc.gov.sg/find-space">JTC Find Space</a> can help you check competing premises. Record its quoted rate separately from agreed rents.</p>
-<h2>How to compare two units on the same basis</h2>
+<h2 id="rates">How to compare two units on the same basis</h2>
 <p>Start with the same block, similar remaining tenure and a similar floor area. Record the transaction month and whether a tenant is in place. Then compare how the buyer or tenant can use the space.</p>
 <div class="callout"><strong>Worked example for a 2,000 sq ft unit</strong>
 <p>These figures are invented for the calculation. A S$1,000,000 sale works out to S$500 per sq ft. A monthly rent of S$4,000 works out to S$2 per sq ft per month.</p>
 <p>Suppose the first two months of a 24-month lease are rent-free. The tenant pays S$88,000 over the full term. That averages S$3,666.67 a month, or about S$1.83 per sq ft per month, before separate charges.</p></div>
 <p>If the second offer includes a service charge, put that charge on the same basis for both offers. When the area is in square metres, multiply it by 10.764 to estimate square feet. Divide a rate per square metre by 10.764 to get a rate per square foot.</p>
-<h2>Tradehub 21 buyer brief — more than 4,000 sq ft</h2>
+<h2 id="tradehub">Tradehub 21 buyer brief — more than 4,000 sq ft</h2>
 <p>I worked with buyers looking for more than 4,000 sq ft at Tradehub 21. That was the search requirement. The first question I would ask another buyer with that brief is whether all the space has to be connected.</p>
 <p>For example, a 4,200 sq ft unit and two 2,100 sq ft units have the same total area. Sketch the travel path between packing, storage and dispatch. If goods must pass through a shared corridor, check whether that route works throughout your operating hours. Compare <a href="/industrial/tradehub-21/">Tradehub 21 blocks and loading routes</a> before using either layout as a pricing benchmark.</p>
-<h2>Vertex sale — an offer before a viewing</h2>
+<h2 id="vertex">Vertex sale — an offer before a viewing</h2>
 <p>In one Vertex sale I handled, the buyer made an offer before seeing the unit. A viewing was arranged and the Option to Purchase was signed. I keep the offer and the signed paperwork separate when reviewing a deal.</p>
 <p>For another owner, I would first ask what the buyer had seen when making the offer. A floor plan can show the space inside. It cannot tell you how long the lift queue takes or whether the last turn works for a loaded trolley. See the <a href="/industrial/vertex/">Vertex viewing checklist</a>.</p>
 <h2>What would the rent mean for a buyer?</h2>
 <p>Use the <a href="/industrial/commercial-yield/">commercial rental yield calculator</a> to test a vacant month. For an owner estimate, <a href="/valuation.html?propType=Industrial#valForm" data-cta-location="industrial_sales_estimate" data-lead-type="valuation">request a sale price, monthly rent or both</a>.</p>`,
     faqs: [
       ['How do I calculate effective monthly industrial rent?', 'Multiply the monthly rent by the number of paid months and divide by the full lease months. For stepped rents, add the payments across the lease first. Include separate charges on the same basis for both units.'],
+      ['Where can I check Singapore industrial sale prices and rents?', 'Use JTC’s sales map for recent industrial caveats by project and its rental map for street-level rents by property type. The median is the middle rent on that street. Compare floor area, access and lease terms before using it for a particular unit.'],
       ['Can I use an advertised industrial price as evidence of a sale?', 'An advertised price tells you what an owner hopes to get. Look for recorded sales in the same building and check transaction dates, floor area, remaining tenure and access.'],
       ['How do I compare monthly rents quoted in different units?', 'Divide the monthly rate per square metre by 10.764 to get the approximate monthly rate per square foot. Check whether both quotes include the same fees.'],
     ],
@@ -249,6 +306,8 @@ export const researchPages = [
     whatsappText: 'Hi Joe, I would like to compare industrial transactions and rents for my unit.',
   },
   {
+    modified,
+    jumps: tools([['#yield', 'Rental yield'], ['#example', 'Worked example'], ['#rent-evidence', 'Check rent'], ['#questions', 'Yield questions']]),
     slug: 'commercial-yield', crumb: 'Commercial rental yield',
     title: 'Commercial Rental Yield Calculator Singapore | PropertySG',
     headline: 'Commercial rental yield after vacancy and expenses',
@@ -257,7 +316,7 @@ export const researchPages = [
     extraCss: comparisonCss + `
 [data-yield] button{margin-top:18px}
 [data-yield]{margin-bottom:20px}`,
-    body: `<h2 id="yield">What if a tenant takes longer to move in?</h2>
+    body: `<h2 id="yield">Commercial rental yield calculator</h2>
 <p>Use the headline rent for a full month. Count both vacancy and rent-free periods as unpaid months, without counting any month twice. Enter only expenses the owner bears, including maintenance, insurance, property tax and repairs. Leave out loan payments.</p>
 <form class="lease-compare" data-yield hidden aria-label="Commercial rental yield">
 <fieldset><legend>Try your own figures</legend>
@@ -272,13 +331,13 @@ export const researchPages = [
 </form>
 <script type="module" src="/assets/commercial-yield.mjs"></script>
 <p>Your figures stay in this browser. The sample inputs are illustrative. Both yields use purchase price alone as the denominator. They exclude acquisition costs, financing, income tax and changes in property value.</p>
-<h2>How to check the calculation</h2>
+<h2 id="example">How to check the calculation</h2>
 <ol>
 <li><strong>Full occupancy.</strong> S$4,000 × 12 gives S$48,000. Divide by S$1 million and multiply by 100 to get 4.8%.</li>
 <li><strong>One unpaid month.</strong> Eleven paid months bring in S$44,000. After S$8,000 of expenses the owner has S$36,000, or 3.6% of the price.</li>
 <li><strong>One more month empty.</strong> The same expenses leave S$32,000. The yield falls to 3.2%. Check whether that gap would change your offer.</li>
 </ol>
-<h2>Which rent should I use?</h2>
+<h2 id="rent-evidence">Which rent should I use?</h2>
 <p><strong>Office or shop.</strong> Check <a href="https://eservice.ura.gov.sg/property-market-information/pmiCommercialRentalStatsByStreet">URA’s office and retail rents by street</a>. URA publishes a median when a street has at least two buildings and three relevant contracts in the quarter. A missing figure may reflect too little data. Compare the floor, frontage and unit size before relying on a street figure.</p>
 <p><strong>Industrial unit.</strong> Check the lease, next rent change, expiry date and who covers repairs. Use the <a href="/industrial/transactions-rents/">industrial transaction and rent guide</a> to compare offers. For a vacant unit, test a slower move-in and a lower rent separately.</p>
 <p><strong>Buying with a tenant.</strong> Ask for the rent schedule and any incentives. A headline figure of S$4,000 with a free month yields less first-year income than S$3,800 paid for all 12 months. The second lease brings in S$1,600 more before expenses.</p>
@@ -300,7 +359,9 @@ export const researchPages = [
   body: page.body + `<p><a href="/industrial/">Compare Jurong East and Ubi industrial space</a>.</p>`,
   ctaLocation: page.slug.replaceAll('-', '_') + '_guide',
   leadType: 'consultation',
-  reviewLine: 'Reviewed on 19 December 2026.',
+  reviewLine: page.slug === 'commercial-yield'
+    ? 'Reviewed on 19 December 2026. Yield example and calculator checked on 27 December 2026.'
+    : 'Reviewed on 19 December 2026. JTC sales and rental sources checked on 27 December 2026.',
   disclaimer: 'Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.',
 }));
 

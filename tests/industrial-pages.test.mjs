@@ -148,3 +148,54 @@ test('yield example, fractional vacancy, full vacancy and invalid figures', () =
   }
   assert.doesNotMatch(read('assets/commercial-yield.mjs'), /href|fetch\(|sendBeacon|localStorage/);
 });
+
+test('industrial guides offer four direct links, dated pages and matching FAQ answers', () => {
+  const pages = [industrialHub, ...industrialPages, ...researchPages];
+  for (const page of pages) {
+    const html = servicePage(page);
+    assert.equal(html, read(page.pagePath.slice(1) + 'index.html'));
+    const menu = html.match(/<nav class="seller-jumps"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const hrefs = [...menu.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(hrefs).size, 4);
+    for (const href of hrefs) {
+      const target = new URL(href, page.url);
+      assert.equal(target.origin, 'https://joetay.com');
+      assert.ok(pages.some(other => other.pagePath === target.pathname));
+      if (target.hash) {
+        const body = read(target.pathname.slice(1) + 'index.html');
+        assert.equal(body.split('id="' + target.hash.slice(1) + '"').length, 2, href);
+      }
+    }
+    const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const web = nodes.find(node => node['@type'] === 'WebPage');
+    assert.equal(web.dateModified, page.modified);
+    assert.match(page.modified, /^\d{4}-\d{2}-\d{2}$/);
+    const faq = nodes.find(node => node['@type'] === 'FAQPage');
+    assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), page.faqs);
+    if (page.citations) {
+      for (const link of web.citation) assert.ok(page.body.includes('href="' + link + '"'), link);
+    }
+  }
+});
+
+test('project-specific sales and street-level rental evidence are kept separate', () => {
+  for (const page of [...industrialPages, researchPages[0]]) {
+    assert.ok(page.body.includes('https://stats.jtc.gov.sg/content/static/price-sub-page.html'));
+    assert.ok(page.body.includes('https://stats.jtc.gov.sg/content/static/rental-sub-page.html'));
+    assert.match(page.body, /12 months/);
+    assert.match(page.body, /caveat/i);
+    assert.match(page.body, /street/i);
+    assert.match(page.body, /median/i);
+  }
+  for (const page of industrialPages) {
+    assert.ok(page.body.includes('Look up ' + page.street));
+    assert.ok(page.body.includes('Search for ' + page.name));
+    assert.ok(page.body.includes('href="/industrial/transactions-rents/#rates"'));
+    assert.match(page.body, /<form class="lease-compare" data-industrial-compare hidden aria-labelledby="compare">/);
+    assert.match(page.body, /<button type="submit">Compare costs<\/button>/);
+    assert.match(page.body, /<button type="button" class="lease-example">Use example<\/button>/);
+    assert.match(page.body, /<button type="button" class="clear-example" hidden>Clear example<\/button>/);
+    assert.match(page.body, /<summary>Example for two 2,000 sq ft units<\/summary>/);
+    assert.match(page.body, /S\$162,000 in total.*S\$156,600.*S\$5,400/);
+  }
+});

@@ -43,7 +43,8 @@
     "name": "PropertySG",
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
-  }
+  },
+  "dateModified": "2026-12-27"
 }
 </script>
 <script type="application/ld+json">
@@ -131,6 +132,32 @@
 .article-body h2[id]{scroll-margin-top:84px}
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}
+.article{overflow-wrap:anywhere;min-width:0}
+.article-body .callout[id]{scroll-margin-top:96px}
+.article-body .lease-compare :is(button,input){max-width:100%;scroll-margin-block:110px 100px}
+.article-body .lease-compare input{font-size:max(1rem,16px)}
+.article-body .lease-compare legend{max-width:100%}
+.lease-compare .lease-controls{display:flex;gap:10px;flex-wrap:wrap}
+.lease-compare .lease-controls [hidden]{display:none}
+.lease-compare :is(.lease-example,.clear-example){background:transparent;color:inherit;border:1px solid #8296a5}
+.lease-compare [role=status]:not(:empty){scroll-margin-block:100px}
+.lease-compare .lease-controls button{padding-inline:14px;line-height:1.4}
+.lease-case{margin:16px 0}
+.lease-case summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.lease-case summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.article .seller-jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.article .seller-jumps a{line-height:1.35;min-height:48px}
+@media(max-width:720px){
+  .article .seller-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .article .article-header{margin-bottom:24px;padding-bottom:22px}
+  .article .article-lede{margin-bottom:16px}
+  .article-body ul.industrial-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .article-body ul.industrial-actions li a{display:flex;align-items:center;padding:12px;line-height:1.4;height:100%;text-wrap:balance;border-bottom:0}
+}
+@media(max-width:360px){
+  .article .article-cta{padding:24px 14px}
+  .article .article-cta a{padding-inline:12px}
+}
 .article-body ul.industrial-actions li{padding:0}
 .article-body ul.industrial-actions a{display:block;margin:0;padding:14px 16px;min-height:46px}
 .lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
@@ -215,15 +242,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">Industrial property</span></div>
 <header class="article-header">
 <h1 id="article-title">Industrial space in Jurong East or Ubi?</h1><p class="article-lede">Start with the delivery your team makes most often. How long does it take to get from your customer to the unit door? Five extra minutes per trip can wipe out a saving on rent.</p>
+<nav class="seller-jumps" aria-label="Industrial property tools">
+  <a href="#locations">Compare areas</a>
+  <a href="#delivery-cost">Delivery costs</a>
+  <a href="#selling">Selling or leasing</a>
+  <a href="#estimate">Get an estimate</a>
+</nav>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
 <ul class="sg-links">
 <li><a href="/industrial/tradehub-21/">Tradehub 21 on Boon Lay Way →</a><span>Compare blocks, adjoining units and warehouse access near Toh Guan Road East.</span></li>
 <li><a href="/industrial/vertex/">Vertex at 33 Ubi Avenue 3 →</a><span>Check vehicle ramps, lift doors and workshop options around Ubi and Kaki Bukit.</span></li>
 </ul>
-<p><a href="#delivery-cost">Check the cost of extra delivery time</a> or <a href="#selling">prepare a unit for sale or lease</a>.</p>
 <p>Checking prices? Read the <a href="/industrial/transactions-rents/">industrial transactions and rental guide</a> or <a href="/industrial/commercial-yield/">calculate yield after vacancy and expenses</a>.</p>
-<h2>How to compare the two locations</h2>
+<h2 id="locations">How to compare the two locations</h2>
 <p>Pick one regular delivery and one awkward load, such as your widest machine. Visit both sites at the hour your driver normally arrives. Record these three things at each stop.</p>
 <ol>
 <li><strong>Customer to gate.</strong> Time the same round trip from each unit. Include the return leg once. If your buyers are split between east and west, repeat this for each route and count how often you use it.</li>
@@ -253,14 +285,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="selling">Selling or leasing out an industrial unit?</h2>
 <p>Give buyers a way to check your asking price. Start with a completed deal in the same development and record the date, floor area, remaining tenure, floor level and access. Keep sale prices separate from monthly rents.</p>
 <p>If the closest sale had direct vehicle access and your unit uses a shared lift, show the difference with photos and a timed delivery. Look for a second sale with similar access before settling on a price. For a tenanted unit, have the lease expiry and earliest handover date ready.</p>
-<div class="callout"><strong>What could my industrial unit sell or rent for?</strong>
+<div id="estimate" class="callout"><strong>What could my industrial unit sell or rent for?</strong>
 <p><a href="/valuation.html?propType=Industrial#valForm" data-cta-location="industrial_estimate" data-lead-type="valuation">Request a sale price or monthly rent estimate →</a> Start with your postal code. Your unit number is optional.</p></div>
 <p>Prefer WhatsApp? Choose a goal to open a draft for Joe. You can edit it before sending.</p>
 <ul class="sg-links industrial-actions">
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20an%20industrial%20unit%20in%20Singapore%20and%20want%20to%20sell.%20Could%20we%20check%20recent%20sales%3F" target="_blank" rel="noopener" data-cta-location="industrial_seller" data-lead-type="seller_consult">Sell my unit →</a></li>
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20an%20industrial%20unit%20in%20Singapore%20and%20want%20to%20lease%20it%20out.%20Could%20we%20compare%20monthly%20rents%3F" target="_blank" rel="noopener" data-cta-location="industrial_landlord" data-lead-type="landlord_consult">Lease out my unit →</a></li>
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20want%20to%20buy%20an%20industrial%20unit%20in%20Singapore.%20Can%20we%20shortlist%20options%20for%20my%20budget%20and%20business%20activity%3F" target="_blank" rel="noopener" data-cta-location="industrial_buyer" data-lead-type="buyer">Buy a unit →</a></li>
-<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20want%20to%20rent%20an%20industrial%20unit%20in%20Singapore.%20Can%20we%20check%20access%2C%20rent%20and%20move-in%20dates%3F" target="_blank" rel="noopener" data-cta-location="industrial_tenant" data-lead-type="tenant">Rent a unit →</a></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20an%20industrial%20unit%20in%20Singapore%20and%20want%20to%20sell.%20Could%20we%20check%20recent%20sales%3F" target="_blank" rel="noopener" data-cta-location="industrial_seller" data-lead-type="seller_consult">Sell my unit&nbsp;→</a></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20an%20industrial%20unit%20in%20Singapore%20and%20want%20to%20lease%20it%20out.%20Could%20we%20compare%20monthly%20rents%3F" target="_blank" rel="noopener" data-cta-location="industrial_landlord" data-lead-type="landlord_consult">Lease out my unit&nbsp;→</a></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20want%20to%20buy%20an%20industrial%20unit%20in%20Singapore.%20Can%20we%20shortlist%20options%20for%20my%20budget%20and%20business%20activity%3F" target="_blank" rel="noopener" data-cta-location="industrial_buyer" data-lead-type="buyer">Buy a unit&nbsp;→</a></li>
+<li><a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20want%20to%20rent%20an%20industrial%20unit%20in%20Singapore.%20Can%20we%20check%20access%2C%20rent%20and%20move-in%20dates%3F" target="_blank" rel="noopener" data-cta-location="industrial_tenant" data-lead-type="tenant">Rent a unit&nbsp;→</a></li>
 </ul>
 <h2 id="questions">Common questions</h2>
 <h3>Which industrial area is cheaper to rent, Jurong East or Ubi?</h3>
@@ -269,7 +301,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.</p>
 <h3>What should I check before viewing a 4,000 sq ft unit near Jurong East?</h3>
 <p>Ask for a floor plan showing columns, doors and the loading point. If the space is split into two units, confirm whether your equipment can move between them and whether any opening you need is allowed.</p>
-<p><em>Guide reviewed on 19 December 2026.</em></p>
+<p><em>Guide reviewed on 19 December 2026. Delivery example and enquiry links checked on 27 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>The figures illustrate a comparison. Confirm prices, availability, access and permitted activities for the specific unit.</p></div>
 <div class="article-cta">
   <h3>Have two units in mind?</h3>
