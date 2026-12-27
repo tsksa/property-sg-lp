@@ -1,0 +1,34 @@
+/* The estimate widget and the block search share the same sale list. */
+.bss, button.bss-open{--bss-ink:#0b1e3f;--bss-muted:#45546a;--bss-base:#fff;--bss-soft:#f1f8f5;--bss-line:#d8e0e7;--bss-accent:#056749}
+html.jt-theme-dark :is(.bss,button.bss-open){--bss-ink:#f8fafc;--bss-muted:#c1cad8;--bss-base:#0f2346;--bss-soft:#143d40;--bss-line:#415572;--bss-accent:#79ebc7}
+button.bss-open,.bss button{box-sizing:border-box;min-height:44px;padding:9px 14px;border:1px solid var(--bss-line);border-radius:10px;font:inherit;font-size:.9rem;font-weight:700;line-height:1.3;cursor:pointer;color:var(--bss-accent);background:var(--bss-base);overflow-wrap:anywhere}
+button.bss-open{display:flex;align-items:center;gap:12px;margin:10px 0 0;max-width:100%;background:var(--bss-soft);border-color:var(--bss-accent)}
+button.bss-open::after{content:'';width:6px;height:6px;flex:none;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0}
+button.bss-open:hover,.bss button:hover{text-decoration:underline;text-underline-offset:3px}
+button.bss-open:focus-visible,.bss button:focus-visible,.bss li:focus{outline:3px solid var(--bss-accent);outline-offset:2px}
+dialog.bss{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(32rem,calc(100% - 24px));max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--bss-line);border-radius:18px;background:var(--bss-base);box-shadow:0 18px 64px #061b3933;color:var(--bss-ink);font-family:inherit;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+dialog.bss::backdrop{background:rgba(4,18,38,.60)}
+.bss-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid var(--bss-line);background:var(--bss-base)}
+.bss .bss-top h2{margin:0;padding:0;border:none;font:inherit;font-weight:750;font-size:1.06rem;line-height:1.25;letter-spacing:normal;color:inherit}
+.bss .bss-top button{flex-shrink:0;color:var(--bss-ink)}
+.bss-intro{padding:14px 18px 10px}
+.bss .bss-intro p,.bss-details{color:var(--bss-muted);margin:0;font-size:.9rem;line-height:1.45}
+.bss .bss-intro strong{display:block;margin:8px 0 2px;color:var(--bss-ink);font-family:'Fraunces',Georgia,serif;font-size:1.45rem;line-height:1.25}
+.bss .bss-intro .bss-limit{margin-top:6px;font-weight:600}
+.bss-jumps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.bss .bss-jumps button{flex:1 1 auto;padding-inline:8px}
+.bss ol{list-style:none;padding:0 10px 12px;margin:0}
+.bss li{display:grid;grid-template-columns:auto 1fr;gap:2px 9px;align-items:baseline;border-top:1px solid var(--bss-line);margin:0;padding:10px 8px;scroll-margin:5rem 0 1rem}
+.bss li:has(.bss-mark){background:var(--bss-soft)}
+.bss-rank{grid-row:1/4;align-self:start;min-width:1.25em;color:var(--bss-muted);font-size:.9rem}
+.bss li strong{font-size:1.03rem;font-weight:750;color:var(--bss-ink)}
+.bss-mark{font-size:.82rem;font-weight:700;color:var(--bss-accent)}
+.bss-details{grid-column:2}
+@media(min-width:360px){
+  .bss li{grid-template-columns:auto 1fr auto}
+  .bss-mark{grid-column:3}
+  .bss-details{grid-column:2/-1}
+}
+@media(max-height:420px){
+  .bss-top{position:static}
+}

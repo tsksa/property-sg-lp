@@ -99,6 +99,32 @@ test('the range comes from the block when it has three recent sales of the type'
   assert.ok(s.recent.every((r) => r.flat_type === '4 ROOM'));
 });
 
+test('the sale list keeps the median sample, its location and dates separate from the latest sales', () => {
+  const block = [sale('2026-09', 625123.45), sale('2026-02', 600000)];
+  const old = sale('2024-10', 600000);
+  const street = [...block, sale('2026-01', 650000, '4 ROOM', { block: '124' })];
+  const bad = [sale('2026-05', 1, '3 ROOM'), sale('2026-10', 3), sale('2024-09', 4), sale('2026-02', 'bad')];
+  const check = (blockRecords, streetRecords, scope, months, sorted) => {
+    const before = JSON.stringify([blockRecords, streetRecords]);
+    const s = summarise({ blockRecords, streetRecords, flatType: '4 ROOM', now: NOW });
+    assert.equal(JSON.stringify([blockRecords, streetRecords]), before);
+    assert.equal(s.range.scope, scope);
+    assert.equal(s.range.months, months);
+    assert.equal(s.sampleSales.length, s.range.count);
+    assert.deepEqual(s.sampleSales.map(r => Number(r.resale_price)), sorted);
+    assert.ok(s.sampleSales.every(r => r.month >= s.range.startMonth && r.month <= s.range.endMonth));
+    assert.equal(s.range.median, Math.round(median(sorted) / 1000) * 1000);
+    assert.equal('sampleSales' in s.range, false);
+    assert.equal(s.recent[0].month, '2026-09');
+  };
+  check([...block, ...bad, sale('2025-10', 630000), old], street, 'block', 12, [600000, 625123.45, 630000]);
+  check([...block, old, ...bad], street, 'block', 24, [600000, 600000, 625123.45]);
+  check(block, [...street, old, ...bad], 'street', 12, [600000, 625123.45, 650000]);
+  check([], [...block, old, ...bad], 'street', 24, [600000, 600000, 625123.45]);
+  const thin = summarise({ blockRecords: block, streetRecords: block, flatType: '4 ROOM', now: NOW });
+  assert.deepEqual(thin.sampleSales, []);
+});
+
 test('a thin block falls back to the street, and too few sales give no range', () => {
   const block = [sale('2026-08', 600000)];
   const street = [...block, sale('2026-06', 580000, '4 ROOM', { block: '125' }), sale('2026-03', 590000, '4 ROOM', { block: '127' })];
@@ -233,6 +259,57 @@ class RenderNode {
   querySelector(selector) { return descend(this).find((n) => selector.startsWith('.') ? n.className.split(' ').includes(selector.slice(1)) : n.tagName === selector) || null; }
 }
 function descend(node) { return node.children.flatMap((n) => n instanceof RenderNode ? [n, ...descend(n)] : []); }
+
+test('the block and street sale list marks the middle rows and never submits the surrounding form', async () => {
+  let active;
+  class Control extends RenderNode {
+    isConnected = true;
+    addEventListener(type, callback) { this[type === 'close' ? 'onClose' : type] = callback; }
+    showModal() { this.open = true; }
+    close() { this.open = false; this.onClose(); }
+    remove() { this.isConnected = false; }
+    focus() { active = this; }
+  }
+  const head = new Control('head'), body = new Control('body');
+  const context = { ...core, document: { head, body, createElement: tag => new Control(tag) } };
+  const js = read('assets/block-sale-sample.mjs').replace(/^import .*$/m, '').replace('export async function', 'async function');
+  vm.runInNewContext(js, context);
+  const street = [sale('2026-08', 543210.25), sale('2026-05', 510000), sale('2026-04', 575000)];
+  for (const extra of [[], [sale('2026-03', 555000)]]) {
+    const s = summarise({ blockRecords: street.slice(0, 1), streetRecords: [...street, ...extra], flatType: '4 ROOM', now: NOW });
+    const host = new Control();
+    const added = context.offerSales(host, s, 'Test Road', { streetTruncated: true });
+    head.children[0].onload();
+    await added;
+    const trigger = host.querySelector('button');
+    assert.equal(trigger.attributes['aria-haspopup'], 'dialog');
+    trigger.click();
+    const dialog = body.children.at(-1);
+    assert.ok(dialog.open && dialog.textContent.includes('Along Test Road'));
+    assert.match(dialog.textContent, /Older sales may be missing/);
+    const rows = dialog.querySelector('ol').children;
+    assert.equal(rows.length, 3 + extra.length);
+    assert.deepEqual(rows.filter(r => r.querySelector('.bss-mark')).map(r => r.querySelector('strong').textContent),
+      extra.length ? ['$543,210.25', '$555,000'] : ['$543,210.25']);
+    const buttons = [trigger, ...descend(dialog).filter(n => n.tagName === 'button')];
+    assert.ok(buttons.every(b => b.type === 'button'));
+    buttons.find(b => b.textContent === 'Middle').click();
+    assert.equal(active, rows[1]);
+    buttons.find(b => b.textContent === 'Close').click();
+    assert.equal(active, trigger);
+    assert.equal(dialog.isConnected, false);
+    host.isConnected = false;
+    await context.offerSales(host, s, 'Test Road', {});
+    assert.equal(host.childElementCount, 1);
+    const thin = new Control();
+    await context.offerSales(thin, { ...s, sampleSales: [] }, 'Test Road', {});
+    assert.equal(thin.childElementCount, 0);
+  }
+  assert.equal(head.childElementCount, 1);
+  for (const file of ['neighbour-prices/index.html', 'assets/block-estimate.js']) {
+    assert.match(read(file), /import\('[^']+block-sale-sample\.mjs'\).*offerSales/);
+  }
+});
 
 test('a dated block suggestion requires an explicit choice and discards edits and stale clicks', () => {
   let active;
