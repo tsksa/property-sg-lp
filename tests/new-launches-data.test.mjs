@@ -21,6 +21,19 @@ test('the verified new-launch dataset passes its contract', () => {
   assert.deepEqual(validate(clone()), []);
 });
 
+test('project timing rejects invalid months, quarters, halves and e-application deadlines', () => {
+  for (const launchWindow of ['2027-00', '2027-13', '2027-Q5', '2027-H3', '2027-03-01', ['2027-03']]) {
+    const data = clone();
+    data.projects.find(p => p.slug === 'chencharu-close').launchWindow = launchWindow;
+    assert.ok(validate(data).some(error => error.includes('chencharu-close.launchWindow')), String(launchWindow));
+  }
+  for (const applicationDeadline of ['2026-12-10', '2027-01-16', '2027-01-17', '2026-12-32', ['2026-12-27']]) {
+    const data = clone();
+    data.projects.find(p => p.slug === 'woodlands-drive-17-ec').applicationDeadline = applicationDeadline;
+    assert.ok(validate(data).some(error => error.includes('woodlands-drive-17-ec.applicationDeadline')), String(applicationDeadline));
+  }
+});
+
 test('a reported sales position must reconcile the totals, dated sources and project status', () => {
   for (const mutate of [
     p => { p.salesPosition = null; },

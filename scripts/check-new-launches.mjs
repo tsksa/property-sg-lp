@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { launchWindowPattern } from './lib/launch-timing.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,7 +61,7 @@ const PROVENANCE_FIELDS = {
     'unitCount',
     'inventoryYear',
   ],
-  timing: ['previewDate', 'bookingDate', 'launchWindow'],
+  timing: ['previewDate', 'applicationDeadline', 'bookingDate', 'launchWindow'],
   status: ['status', 'verifiedAt'],
   dynamics: ['priceFrom', 'averagePsf', 'soldPercent'],
 };
@@ -81,7 +82,6 @@ const ALLOWED_PROPERTY_TYPES = new Set([
 const ALLOWED_TENURES = new Set(['freehold', '99-year']);
 const PLACEHOLDER_PATTERN = /(?:\$?\s*—|placeholder|price\s+tba|from\s+\$—)/i;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const PARTIAL_DATE = /^(?:\d{4}-\d{2}|\d{4}-Q[1-4])$/;
 
 function isIsoDate(value) {
   if (typeof value !== 'string' || !ISO_DATE.test(value)) return false;
@@ -242,12 +242,16 @@ export function validateNewLaunchData(
         fail(`${label}.${field} must be null or a real ISO date`);
       }
     }
-    if (
-      project.launchWindow !== null &&
-      (typeof project.launchWindow !== 'string' ||
-        !PARTIAL_DATE.test(project.launchWindow))
-    ) {
-      fail(`${label}.launchWindow must be null, YYYY-MM or YYYY-QN`);
+    if (project.applicationDeadline != null) {
+      if (!isIsoDate(project.applicationDeadline) || !project.previewDate ||
+          project.applicationDeadline < project.previewDate ||
+          (project.bookingDate && project.applicationDeadline >= project.bookingDate)) {
+        fail(`${label}.applicationDeadline must fall on or after preview and before booking`);
+      }
+    }
+    if (project.launchWindow !== null &&
+        (typeof project.launchWindow !== 'string' || !launchWindowPattern.test(project.launchWindow))) {
+      fail(`${label}.launchWindow must be null, YYYY-MM, YYYY-QN or YYYY-HN`);
     }
 
     if (project.availabilityStatus != null) {

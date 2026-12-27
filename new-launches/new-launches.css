@@ -22,6 +22,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .nl-hero-top,.nl-results-head{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;line-height:1.45}
 .nl-hero-top{font-size:.81rem;color:var(--ink-soft)}
 .nl-hero a,.nl-archive-link,.nl-empty a,.nl-sources a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+body>.nl-breadcrumb{max-width:1228px;margin:0 auto;padding:6px 24px;color:var(--ink-soft);font-size:.85rem;line-height:1.5;overflow-wrap:anywhere}
+body>.nl-breadcrumb a{display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:900px){body>.nl-breadcrumb{padding-inline:20px}}
 .nl-breadcrumb a{color:var(--ink-soft);font-weight:500}
 .nl-breadcrumb .sep{margin:0 8px}
 .nl-hero h1{font:600 clamp(1.8rem,4.2vw,2.9rem)/1.1 'Fraunces',Georgia,serif;font-variation-settings:"opsz" 144;letter-spacing:-.015em;color:var(--navy);margin:18px 0 8px;text-wrap:balance}
@@ -209,9 +212,8 @@ html.jt-theme-dark .nl-main .nl-card .nl-card-facts dd span{color:inherit}
 .project-hero-price strong{font-family:'Fraunces',Georgia,serif;font-weight:700;color:#e2c88f;font-size:1.02rem}
 .project-hero-price .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.4)}
 .project-launch-links{display:flex;flex-wrap:wrap;gap:4px 22px;margin:-8px 0 18px}
-.project-launch-links a{color:#fff;font-size:.92rem;line-height:1.5;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
-.project-availability h2[id]{scroll-margin-top:96px}
-.project-launch-links[aria-label="Sales records"] a{display:inline-flex;align-items:center;min-height:44px}
+.project-launch-links a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:.92rem;line-height:1.5;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+.project-availability h2[id]{scroll-margin-top:16px}
 .project-sales.project-availability{padding:clamp(28px,5vw,56px) max(16px,4vw)}
 .project-sales .project-availability-inner{max-width:760px}
 .project-sales.project-availability h2{margin-bottom:16px;font-size:clamp(1.45rem,3vw,2rem)}

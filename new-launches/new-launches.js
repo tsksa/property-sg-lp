@@ -9,8 +9,15 @@
       .replace(/\b(?:d|district)\s*0?([1-9]\d?)\b/g, 'd$1')
       .replace(/\b(?:executive|exec)\s+condo(?:minium)?s?\b/g, 'ec')
       .replace(/\bcondominiums?\b/g, 'condo')
-      .replace(/\b(q[1-4]) *(20\d\d)\b/g, '$2$1')
-      .replace(/\b(20\d\d) +(q[1-4])\b/g, '$1$2')
+      .replace(/\b([12])h(?=\b|20\d\d\b)/g, 'h$1')
+      .replace(/\b([1-4])q(?=\b|20\d\d\b)/g, 'q$1')
+      .replace(/\b(q[1-4]|h[12]) *(20\d\d)\b/g, '$2$1')
+      .replace(/\b(20\d\d) +(q[1-4]|h[12])\b/g, '$1$2')
+      .replace(/\b(?:(20\d\d) +)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?: +(20\d\d))?\b/g, function(raw,before,month,after){
+        // A standalone "March" must not turn into a prefix match on "Marina".
+        if((!before && !after) || (before && after)) return raw;
+        return (before || after) + month.slice(0,3);
+      })
       .trim().split(/\s+/).filter(Boolean);
   }
 
@@ -136,8 +143,8 @@
       var mode = sortControl.value;
       if(mode === 'name') return compareText(a, b);
       if(mode === 'newest'){
-        var aDate = a.getAttribute('data-launch-date');
-        var bDate = b.getAttribute('data-launch-date');
+        var aDate = a.getAttribute('data-launch-order') || a.getAttribute('data-launch-date');
+        var bDate = b.getAttribute('data-launch-order') || b.getAttribute('data-launch-date');
         if(aDate && bDate) return bDate.localeCompare(aDate) || compareText(a, b);
         if(aDate) return -1;
         if(bDate) return 1;
@@ -229,27 +236,13 @@
     if(fallback) fallback.hidden = true;
   }
 
-  // Smooth scroll for anchor links with sticky-nav offset.
-  // When the target is a focus anchor (e.g. the skip-link's tabindex="-1"
-  // main-content target), also move keyboard focus so assistive tech
-  // actually lands on the destination — preventDefault otherwise robs
-  // the browser of its built-in focus-jump behavior.
-  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  // Keep ordinary section links native for deep links, Back, keyboard focus
+  // and the reduced-motion rule in CSS. Only form requests need interception.
+  document.querySelectorAll('a[href="#projectForm"]').forEach(function(a){
     a.addEventListener('click', function(e){
-      var href = a.getAttribute('href');
-      if(href.length < 2 || href === '#') return;
-      var target = document.querySelector(href);
-      if(!target) return;
-      if(href === '#projectForm'){
-        // Explicit requests are handled by the delegated listener below.
-        if(!a.hasAttribute('data-lead')) interceptLead(e, isVvipAnchor(a) ? 'vvip' : 'interest');
-        return;
-      }
-      e.preventDefault();
-      var top = target.getBoundingClientRect().top + window.pageYOffset - 80;
-      window.scrollTo({top:top, behavior:'smooth'});
-      if(target.hasAttribute('tabindex') || /^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(target.tagName)){
-        target.focus({preventScroll:true});
+      // Explicit requests are handled by the delegated listener below.
+      if(!a.hasAttribute('data-lead') && document.getElementById('projectForm')){
+        interceptLead(e, isVvipAnchor(a) ? 'vvip' : 'interest');
       }
     });
   });
