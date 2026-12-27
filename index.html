@@ -1071,7 +1071,6 @@ body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0
   }
   /* Let text size determine when a full street name needs its own row. */
   #heroEstimate input.jte-sr{width:1px;padding:0;border:0}
-  #heroBlock{scroll-margin-top:0}
   #heroEstimate .jte-form{container:home-address / inline-size}
   @container home-address (max-width:16rem){
     #heroBlockFields:not([hidden]){grid-template-columns:minmax(0,1fr)}
@@ -2267,7 +2266,8 @@ document.querySelector('[data-motion-lookup]').addEventListener('click',e=>{
   e.preventDefault();
   document.getElementById('heroModeBlock').click();
   showHeroConsult(false);
-  document.getElementById('heroBlock').scrollIntoView({block:'center'});
+  // Centre the label and input together without changing normal focus clearance.
+  document.getElementById('heroBlock').closest('label').scrollIntoView({block:'center'});
 });
 // "Get Joe's valuation" from the estimate: open the valuation popup with the
 // postal code and flat type already filled, so the visitor only adds contact details.

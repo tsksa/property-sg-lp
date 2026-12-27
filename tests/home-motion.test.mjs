@@ -252,6 +252,8 @@ test('the walkthrough opens block search, respects ordinary links and pauses pla
   const heroForm = { hidden: true };
   let method = 'heroPostal';
   const methods = { hidden: true };
+  assert.match(html, /<label [^>]*for="heroBlock">Block\s*<input [^>]*id="heroBlock"/);
+  assert.doesNotMatch(html, /#heroBlock\s*\{[^}]*scroll-margin/);
   let scrollTarget;
   const heroEstimate = { hidden: false, querySelector(selector) {
     if (selector === '[data-jte-methods]') return methods;
@@ -266,7 +268,10 @@ test('the walkthrough opens block search, respects ordinary links and pauses pla
     heroPostal: { focus() { focused = 'heroPostal'; } },
     heroBlock: {
       focus() { focused = 'heroBlock'; },
-      scrollIntoView(options) { scrollTarget = [focused, options.block]; },
+      closest(selector) {
+        assert.equal(selector, 'label');
+        return { scrollIntoView(options) { scrollTarget = [focused, options.block]; } };
+      },
     },
     heroModeBlock: { click() { method = 'heroBlock'; } },
     heroTalkLink: { addEventListener(name, fn) { clicks.talk = fn; } },
