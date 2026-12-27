@@ -1067,6 +1067,24 @@ test('budget examples count the exact threshold, compare lease years and handle 
   assert.equal(budgetExample('Tampines', {id: '5-room', tx}, '2026-11', esc), '');
 });
 
+test('size and storey examples count only sales satisfying every limit and suppress sparse samples', () => {
+  const small = Array.from({ length: 10 }, () => sale({ flat_type: '4 ROOM' }));
+  const flat = sale({ flat_type: '5 ROOM', floor_area_sqm: '120', storey_range: '07 TO 09',
+    remaining_lease: '60 years', resale_price: '600000' });
+  const render = (n, extra = {}) => {
+    const tx = Array.from({ length: n }, () => ({ ...flat, ...extra }));
+    tx.push({ ...flat, floor_area_sqm: '119.5' }, { ...flat, storey_range: '04 TO 06' },
+      { ...flat, remaining_lease: '59 years 11 months' }, { ...flat, resale_price: '600001' });
+    const types = typeStats([...small, ...tx]);
+    return budgetExample('Jurong West', types.find(row => row.id === '5-room'), '2026-11', esc, types);
+  };
+  assert.match(render(10), /data-ts-area="120" data-ts-storey="7" data-ts-matches="10".*Of 12 5-room flats.*11 met the size limit and 10 met both/);
+  assert.doesNotMatch(render(9), /data-ts-area/);
+  for (const storey_range of ['', '7', '09 TO 07', '00 TO 03']) {
+    assert.doesNotMatch(render(10, { storey_range }), /data-ts-area/);
+  }
+});
+
 test('a buyer can compare two flat sizes at one price cap, including the exact price and lease cutoffs', () => {
   const rows = (flat_type, area, long) => Array.from({ length: 10 }, (_, i) => sale({
     flat_type, resale_price: '400000', floor_area_sqm: String(i < 5 ? area : area + 1),

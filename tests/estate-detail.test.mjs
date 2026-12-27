@@ -287,6 +287,74 @@ test('lease filters use whole years at sale, include both endpoints and exclude 
   assert.deepEqual(bands('invalid'), []);
 });
 
+test('minimum size and storey use exact areas and the lower edge of each reported range', () => {
+  const tx = [
+    sale({ block: '10', floor_area_sqm: '89.5', storey_range: '10 TO 12' }),
+    sale({ block: '11', floor_area_sqm: '90', storey_range: '07 TO 09' }),
+    sale({ block: '12', floor_area_sqm: '90', storey_range: '04 TO 06' }),
+    sale({ block: '13', floor_area_sqm: '95', storey_range: '13 TO 15', resale_price: '400001' }),
+  ];
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: 4 });
+  const blocks = options => searchTownSales(rows, options).map(r => r.block).sort();
+  assert.deepEqual(blocks({ minArea: 90 }), ['11', '12', '13']);
+  assert.deepEqual(blocks({ minArea: 89.5, minStorey: 10 }), ['10', '13']);
+  assert.deepEqual(blocks({ minStorey: 8 }), ['10', '13']);
+  const limits = { minArea: 90, minStorey: 7, budget: '400k', lease: 'under60' };
+  assert.deepEqual(blocks(limits), ['11']);
+  assert.deepEqual(blocks({ ...limits, address: 'Blk 12' }), []);
+  assert.deepEqual(blocks({ ...limits, lease: '60plus' }), []);
+  for (const invalid of [{ minArea: NaN }, { minArea: -1 }, { minStorey: 2.5 }, { minStorey: -1 }]) {
+    assert.deepEqual(blocks(invalid), []);
+  }
+  assert.equal(blocks({}).length, 4);
+});
+
+test('changing either minimum updates the visible sales immediately, and Clear restores them', () => {
+  const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const elements = [];
+  function createElement(tag) {
+    const el = {
+      tag, value: '', options: [], children: [],
+      add(option) { if (!this.options.length) this.value = option.value; this.options.push(option); },
+      append(...items) { this.children.push(...items); },
+      replaceChildren(...items) { this.children = items; },
+      addEventListener(event, handler) { this[event] = handler; },
+      focus() {}, setAttribute() {}, removeAttribute() {},
+    };
+    elements.push(el);
+    return el;
+  }
+  const context = {
+    priceCents, saleFilter, document: { createElement, querySelector: () => null },
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+  };
+  vm.runInNewContext(source, context);
+  const tx = [sale({ floor_area_sqm: '67.5' }), sale({ floor_area_sqm: '70' }),
+    sale({ floor_area_sqm: '71', storey_range: '07 TO 09' })];
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: 3 });
+  context.mount(createElement('div'), rows, data, '3-room', new Map(), [], null, () => {});
+  const area = elements.find(e => e.className === 'ts-area');
+  const storey = elements.find(e => e.className === 'ts-storey');
+  const list = elements.find(e => e.tag === 'ul');
+  const clear = elements.find(e => e.textContent === 'Clear');
+  assert.deepEqual(area.options.map(o => o.value), ['', '67.5', '70', '71']);
+  assert.deepEqual(storey.options.map(o => o.value), ['', '4', '7']);
+  assert.equal(clear.disabled, true);
+  area.value = '70';
+  area.change();
+  assert.equal(clear.disabled, false);
+  assert.equal(list.children.length, 2);
+  storey.value = '7';
+  storey.change();
+  assert.equal(list.children.length, 1);
+  clear.click();
+  assert.equal(area.value, '');
+  assert.equal(storey.value, '');
+  assert.equal(list.children.length, 3);
+});
+
 test('matching medians cover the entire filtered list, keep sort order and round to whole dollars once', () => {
   const sample = cents => cents.map(value => ({ cents: value }));
   const rows = sample([43000000, 41000000, 42000000, 39000000, 38000000, 40000000, 37000000, 39500099]);
@@ -386,7 +454,7 @@ test('a stale or partial town download cannot present itself as a complete sales
   for (const change of [{ from: '2025-11' }, { streets: [] }, { streets: [['short']] }, { sales: null }]) {
     assert.equal(parseTownSales({ ...data, ...change }, expected), null);
   }
-  for (const [field, value] of [[0, '2026-12'], [0, '2025-13'], [1, ''], [2, 8], [3, '5'], [4, 0], [5, -1], [6, -1], [6, 50.001]]) {
+  for (const [field, value] of [[0, '2026-12'], [0, '2025-13'], [1, ''], [2, 8], [3, '5'], [3, '7 to 3'], [3, '0 to 2'], [4, 0], [5, -1], [6, -1], [6, 50.001]]) {
     const corrupt = structuredClone(data);
     corrupt.sales['3-room'][0][field] = value;
     assert.equal(parseTownSales(corrupt, expected), null);
@@ -584,6 +652,15 @@ test('each town offers exactly the registered sales in its published flat types 
       assert.ok(count >= 10);
       const rows = parseTownSales(data, { town, type, count, to: data.to });
       assert.equal(rows?.length, count, town + ' ' + type);
+      const section = html.split(`<section data-est="type" id="${type}">`)[1].split('</section>')[0];
+      const sample = section.match(/data-ts-area="(\d+)" data-ts-storey="(\d+)" data-ts-matches="(\d+)"/);
+      if (sample) {
+        const budget = section.match(/data-ts-budget="(\d+)"/)[1];
+        const [minArea, minStorey, expected] = sample.slice(1).map(Number);
+        const match = searchTownSales(rows, { budget, lease: '60plus', minArea, minStorey });
+        assert.equal(match.length, expected, town);
+        assert.ok(expected >= 10 && section.includes(`and ${expected} met both.`));
+      }
       assert.ok(rows.every((r, i) => !i || r.month <= rows[i - 1].month));
       const known = rows.filter(r => r.years !== null);
       const band = lease => searchTownSales(rows, { lease });

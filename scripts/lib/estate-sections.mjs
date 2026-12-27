@@ -538,6 +538,21 @@ function salesWithinBudget(tx, budget) {
   return tx.filter(r => priceOf(r) <= budget);
 }
 
+// Narrow the larger flat's price and lease example using HDB's storey bands.
+// Report counts only when the final sample still meets the publication floor.
+function spaceExample(t, id, budget, matches) {
+  const area = t === 'Jurong West' && id === '5-room' ? 120 : t === 'Queenstown' && id === '4-room' ? 90 : 0;
+  if (!area) return '';
+  const floor = 7;
+  const leased = matches.filter(r => remainingYears(r) >= 60);
+  const roomy = leased.filter(r => Number(r.floor_area_sqm) >= area);
+  const bands = roomy.map(r => /^(\d+) TO (\d+)$/.exec(r.storey_range));
+  if (bands.some(b => !b || Number(b[1]) < 1 || Number(b[1]) > Number(b[2]))) return '';
+  const count = bands.filter(b => Number(b[1]) >= floor).length;
+  if (count < MIN_TYPE_SALES) return '';
+  return `<span data-ts-area="${area}" data-ts-storey="${floor}" data-ts-matches="${count}"><strong>At least ${area} m² on storey ${floor} or higher?</strong> Of ${leased.length} ${id} flats sold for up to ${money(budget)} with at least 60 years left, ${roomy.length} met the size limit and ${count} met both.</span>`;
+}
+
 // At the town's highest example budget, compare the next smaller flat type
 // at that same price cap. Its own example may use a different budget.
 function sizeComparison({ t, id, budget, matches, types }) {
@@ -565,9 +580,11 @@ function sizeComparison({ t, id, budget, matches, types }) {
   if (!small || !large) return null;
   const question = `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`;
   if (small.price && large.price) {
+    const space = spaceExample(t, id, budget, matches);
     return [
       question,
       `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">Median floor areas were ${small.area} m² for <a href="#${smaller}">${smaller} flats</a> and ${large.area} m² for ${id}. With at least 60 years left on the lease, median prices were ${money(small.price)} for ${smaller} (${small.count}) and ${money(large.price)} for ${id} (${large.count}).</span>`,
+      ...(space ? [space] : []),
     ];
   }
   return [
