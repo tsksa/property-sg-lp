@@ -164,6 +164,7 @@
 <link rel="stylesheet" href="/assets/flat-check.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
+<script type="module" src="/assets/estate-sales.mjs"></script>
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -269,7 +270,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-:is(#check-price,#all-sales,#by-lease,#for-sale){scroll-margin-top:88px}
+:is(#check-price,#all-sales,#by-street,#by-lease,#for-sale){scroll-margin-top:max(88px,3rem)}
 .tbl table.sales{min-width:0}
 .tbl table.sales :is(th,td){padding:9px 12px;white-space:nowrap}
 .tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
@@ -277,6 +278,62 @@ details.blk .sales :is(th,td):nth-child(4){text-align:right}
 @media(max-width:600px){.tbl table.sales{font-size:.8rem}.tbl table.sales :is(th,td){padding:8px 5px}.tbl table.sales td.l{min-width:74px}details.blk .tbl table.sales :is(th,td){padding:8px 4px;min-width:0}.tbl table.sales th{letter-spacing:.2px}}
 main .vc{grid-template-columns:1fr}
 main .link-list a{text-decoration:underline}
+main .vc{margin:18px 0 14px}
+main .lede+.src{margin-bottom:18px}
+@media(max-width:600px){main{padding-top:24px}}
+.sales-links,.filter-controls{display:flex;flex-wrap:wrap;gap:8px}
+.sales-links{margin:0 0 24px}
+.sales-links a,#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
+.sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
+.sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+#sales-filter{margin-bottom:14px;scroll-margin-top:max(88px,3rem)}
+.filter-label{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+.filter-label label{font-weight:700}
+.filter-label a{text-decoration:underline;text-underline-offset:3px;display:flex;align-items:center;font-size:.88rem;min-height:44px}
+#sales-filter [role=status]:focus-visible{outline-width:2px;border-radius:4px}
+#sales-filter :is(input,button),.show-street{font-family:inherit;min-width:0;max-width:100%}
+#sales-filter input{flex:1 1 9rem;min-height:48px;font-size:max(16px,1rem);padding:9px 12px;background:transparent;border:1px solid #738694;border-radius:10px;color:inherit}
+#sales-filter button{flex:0 0 auto;cursor:pointer}
+#sales-filter button:disabled{background:transparent;border-color:#80909c;color:var(--muted);cursor:default}
+#sales-filter [role=status]{margin:8px 0 0;line-height:1.45;font-size:.88rem}
+#sale-records [hidden],#sale-records[hidden],#sales-filter[hidden]{display:none}
+.show-street{display:block;min-height:44px;background:none;padding:4px 0;cursor:pointer;font-size:inherit;line-height:1.4;text-align:left;font-weight:600;overflow-wrap:anywhere;color:var(--emerald-text);border:0;text-decoration:underline;text-underline-offset:3px}
+:is(.sales-links,#sales-filter) :focus-visible,.show-street:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.detail-table{container:detail / inline-size}
+.detail-table :is(td,th){font-variant-numeric:tabular-nums}
+.tbl table.mini :is(td,th):last-child{white-space:nowrap}
+.tbl table.mini td:has(.show-street){padding-block:0}
+@container detail (max-width:23rem){
+  .tbl table.mini :is(td,th){padding-inline:6px}
+  .tbl table.mini th{letter-spacing:.25px}
+}
+@container detail (max-width:28rem){
+  .detail-table table.sales,.detail-table table.sales tbody{display:block}
+  .detail-table table.sales thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.sales tr[role=row]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(7.4em,1.1fr);gap:8px 5px;padding:12px 10px}
+  .detail-table table.sales tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.sales tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4;font-size:.9rem}
+  .detail-table table.sales td:first-child{grid-column:span 2;font-weight:700}
+  details.blk .detail-table table.sales td:first-child::before{content:"Blk "}
+  main .detail-table table.sales td:nth-child(4){grid-column:3;grid-row:1;text-align:right;color:var(--emerald-text);font-weight:700}
+  main .detail-table table.sales td:last-child{text-align:right}
+  .detail-table table.sales td:is(:nth-child(2),:nth-child(3),:nth-child(5))::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:17rem){
+  .detail-table table.mini,.detail-table table.mini tbody{display:block}
+  .detail-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.mini tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:11px}
+  .detail-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.mini tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4}
+  .detail-table table.mini td:first-child{grid-column:1/-1;font-weight:700}
+  .detail-table table.mini td:not(:first-child)::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:15rem){
+  .detail-table table:is(.sales,.mini) tbody tr[role=row]:not([hidden]){display:block;padding:10px 6px}
+  main .detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
+  .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
+}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -490,6 +547,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="vc-note">Median of 326 sales in the 12 months to Nov 2026, 3-room flats only.</p>
     </div>
   </section>
+  <nav class="sales-links" aria-label="Resale prices">
+    <a href="#all-sales">Sales by block</a>
+    <a href="#by-street">Street prices</a>
+  </nav>
   <section class="fc" id="check-price" aria-labelledby="fc-h">
     <h2 id="fc-h">Own a Bukit Batok 3-room flat? Compare it with recent sales</h2>
     <form id="flatCheckForm" class="fc-form" data-town="Bukit Batok" data-hdb-type="3-room" data-noun="3-room flat" method="post" novalidate>
@@ -519,92 +580,92 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </form>
   </section>
   <h2>Latest Bukit Batok 3-room sales</h2>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Flat</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Blk 228 Bukit Batok Central</td><td>7 to 9</td><td>57 yrs</td><td>$380,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 269 Bukit Batok East Avenue 4</td><td>10 to 12</td><td>59 yrs</td><td>$415,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 260 Bukit Batok East Avenue 4</td><td>10 to 12</td><td>57 yrs</td><td>$390,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 238 Bukit Batok East Avenue 5</td><td>4 to 6</td><td>59 yrs</td><td>$430,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 247 Bukit Batok East Avenue 5</td><td>1 to 3</td><td>57 yrs</td><td>$410,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 235 Bukit Batok East Avenue 5</td><td>1 to 3</td><td>57 yrs</td><td>$388,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 240 Bukit Batok East Avenue 5</td><td>4 to 6</td><td>58 yrs</td><td>$375,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 361 Bukit Batok Street 31</td><td>1 to 3</td><td>59 yrs</td><td>$398,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 333 Bukit Batok Street 32</td><td>1 to 3</td><td>60 yrs</td><td>$375,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 528 Bukit Batok Street 51</td><td>10 to 12</td><td>59 yrs</td><td>$366,272</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 536 Bukit Batok Street 52</td><td>10 to 12</td><td>58 yrs</td><td>$410,000</td><td>2026-11</td></tr>
-      <tr><td class="l">Blk 505 Bukit Batok Street 52</td><td>10 to 12</td><td>60 yrs</td><td>$368,000</td><td>2026-11</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Flat</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 228 Bukit Batok Central</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 269 Bukit Batok East Avenue 4</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 260 Bukit Batok East Avenue 4</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 238 Bukit Batok East Avenue 5</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$430,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 247 Bukit Batok East Avenue 5</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 235 Bukit Batok East Avenue 5</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$388,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 240 Bukit Batok East Avenue 5</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 361 Bukit Batok Street 31</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$398,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 333 Bukit Batok Street 32</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 528 Bukit Batok Street 51</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$366,272</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 536 Bukit Batok Street 52</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 505 Bukit Batok Street 52</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$368,000</td><td role="cell" data-label="Month">2026-11</td></tr>
     </tbody>
   </table></div>
   <p><a href="#all-sales">See all 326 sales by street</a></p>
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>Bukit Batok 3-room flats with 80 years or more left sold for a median $525,000, $117,000 more than those with under 60 years left. Newer flats are often on different streets, so lease is not the only reason for the gap.</p>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Lease left at sale</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Under 60 years</td><td>$408,000</td><td>157</td></tr>
-      <tr><td class="l">60 to 79 years</td><td>$400,000</td><td>82</td></tr>
-      <tr><td class="l">80 years or more</td><td>$525,000</td><td>87</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Lease left at sale</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">Under 60 years</td><td role="cell" data-label="Median">$408,000</td><td role="cell" data-label="Sales">157</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">60 to 79 years</td><td role="cell" data-label="Median">$400,000</td><td role="cell" data-label="Sales">82</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">80 years or more</td><td role="cell" data-label="Median">$525,000</td><td role="cell" data-label="Sales">87</td></tr>
     </tbody>
   </table></div>
   <h2 id="by-floor">Prices by floor</h2>
   <p>Floors 13 and above sold for a median $535,000, against $400,000 for floors 1 to 3. Part of that comes from taller, newer blocks, so compare floors within your own block where you can.</p>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Floor</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">1 to 3</td><td>$400,000</td><td>54</td></tr>
-      <tr><td class="l">4 to 6</td><td>$405,000</td><td>101</td></tr>
-      <tr><td class="l">7 to 9</td><td>$415,000</td><td>72</td></tr>
-      <tr><td class="l">10 to 12</td><td>$415,000</td><td>62</td></tr>
-      <tr><td class="l">13 and above</td><td>$535,000</td><td>37</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Median">$400,000</td><td role="cell" data-label="Sales">54</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Median">$405,000</td><td role="cell" data-label="Sales">101</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Median">$415,000</td><td role="cell" data-label="Sales">72</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Median">$415,000</td><td role="cell" data-label="Sales">62</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">13 and above</td><td role="cell" data-label="Median">$535,000</td><td role="cell" data-label="Sales">37</td></tr>
     </tbody>
   </table></div>
   <h2 id="by-street">Prices by street</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Street</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Bukit Batok West Avenue 9</td><td>$518,000</td><td>43</td></tr>
-      <tr><td class="l">Bukit Batok West Avenue 8</td><td>$475,000</td><td>38</td></tr>
-      <tr><td class="l">Bukit Batok West Avenue 6</td><td>$448,000</td><td>33</td></tr>
-      <tr><td class="l">Bukit Batok East Avenue 5</td><td>$400,000</td><td>27</td></tr>
-      <tr><td class="l">Bukit Batok Street 31</td><td>$406,500</td><td>26</td></tr>
-      <tr><td class="l">Bukit Batok Street 52</td><td>$397,944</td><td>24</td></tr>
-      <tr><td class="l">Bukit Batok Street 21</td><td>$409,000</td><td>20</td></tr>
-      <tr><td class="l">Bukit Batok Street 51</td><td>$405,000</td><td>19</td></tr>
-      <tr><td class="l">Bukit Batok East Avenue 4</td><td>$396,500</td><td>14</td></tr>
-      <tr><td class="l">Bukit Batok Street 32</td><td>$396,000</td><td>13</td></tr>
-      <tr><td class="l">Bukit Batok Street 34</td><td>$408,000</td><td>12</td></tr>
-      <tr><td class="l">Bukit Batok East Avenue 3</td><td>$405,000</td><td>11</td></tr>
-      <tr><td class="l">Bukit Batok Central</td><td>$410,000</td><td>9</td></tr>
-      <tr><td class="l">Bukit Batok West Avenue 4</td><td>$405,000</td><td>9</td></tr>
-      <tr><td class="l">Bukit Batok West Avenue 2</td><td>$385,000</td><td>8</td></tr>
-      <tr><td class="l">Bukit Batok Street 11</td><td>$408,000</td><td>7</td></tr>
-      <tr><td class="l">Bukit Batok Street 33</td><td>$395,000</td><td>6</td></tr>
-      <tr><td class="l">Bukit Batok Street 22</td><td>$550,000</td><td>5</td></tr>
-      <tr><td class="l">Bukit Batok East Avenue 6</td><td>–</td><td>2</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 9">Bukit Batok West Avenue 9</span></td><td role="cell" data-label="Median">$518,000</td><td role="cell" data-label="Sales">43</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 8">Bukit Batok West Avenue 8</span></td><td role="cell" data-label="Median">$475,000</td><td role="cell" data-label="Sales">38</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 6">Bukit Batok West Avenue 6</span></td><td role="cell" data-label="Median">$448,000</td><td role="cell" data-label="Sales">33</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 5">Bukit Batok East Avenue 5</span></td><td role="cell" data-label="Median">$400,000</td><td role="cell" data-label="Sales">27</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 31">Bukit Batok Street 31</span></td><td role="cell" data-label="Median">$406,500</td><td role="cell" data-label="Sales">26</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 52">Bukit Batok Street 52</span></td><td role="cell" data-label="Median">$397,944</td><td role="cell" data-label="Sales">24</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 21">Bukit Batok Street 21</span></td><td role="cell" data-label="Median">$409,000</td><td role="cell" data-label="Sales">20</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 51">Bukit Batok Street 51</span></td><td role="cell" data-label="Median">$405,000</td><td role="cell" data-label="Sales">19</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 4">Bukit Batok East Avenue 4</span></td><td role="cell" data-label="Median">$396,500</td><td role="cell" data-label="Sales">14</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 32">Bukit Batok Street 32</span></td><td role="cell" data-label="Median">$396,000</td><td role="cell" data-label="Sales">13</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 34">Bukit Batok Street 34</span></td><td role="cell" data-label="Median">$408,000</td><td role="cell" data-label="Sales">12</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 3">Bukit Batok East Avenue 3</span></td><td role="cell" data-label="Median">$405,000</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK CTRL">Bukit Batok Central</span></td><td role="cell" data-label="Median">$410,000</td><td role="cell" data-label="Sales">9</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 4">Bukit Batok West Avenue 4</span></td><td role="cell" data-label="Median">$405,000</td><td role="cell" data-label="Sales">9</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 2">Bukit Batok West Avenue 2</span></td><td role="cell" data-label="Median">$385,000</td><td role="cell" data-label="Sales">8</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 11">Bukit Batok Street 11</span></td><td role="cell" data-label="Median">$408,000</td><td role="cell" data-label="Sales">7</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 33">Bukit Batok Street 33</span></td><td role="cell" data-label="Median">$395,000</td><td role="cell" data-label="Sales">6</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK ST 22">Bukit Batok Street 22</span></td><td role="cell" data-label="Median">$550,000</td><td role="cell" data-label="Sales">5</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 6">Bukit Batok East Avenue 6</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">2</td></tr>
     </tbody>
   </table></div>
   <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Months</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Sep 2026 to Nov 2026</td><td>$402,500</td><td>60</td></tr>
-      <tr><td class="l">Jun 2026 to Aug 2026</td><td>$412,000</td><td>97</td></tr>
-      <tr><td class="l">Mar 2026 to May 2026</td><td>$422,888</td><td>91</td></tr>
-      <tr><td class="l">Dec 2025 to Feb 2026</td><td>$410,000</td><td>78</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Months">Sep 2026 to Nov 2026</td><td role="cell" data-label="Median">$402,500</td><td role="cell" data-label="Sales">60</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Jun 2026 to Aug 2026</td><td role="cell" data-label="Median">$412,000</td><td role="cell" data-label="Sales">97</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Mar 2026 to May 2026</td><td role="cell" data-label="Median">$422,888</td><td role="cell" data-label="Sales">91</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Dec 2025 to Feb 2026</td><td role="cell" data-label="Median">$410,000</td><td role="cell" data-label="Sales">78</td></tr>
     </tbody>
   </table></div>
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>
   <h2 id="other-towns">3-room prices in nearby towns</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Town</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l"><a href="/hdb-prices/jurong-east/#3-room">Jurong East</a></td><td>$405,000</td><td>185</td></tr>
-      <tr><td class="l"><strong>Bukit Batok</strong></td><td>$410,444</td><td>326</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/clementi/#3-room">Clementi</a></td><td>$430,000</td><td>221</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#3-room">Choa Chu Kang</a></td><td>$435,000</td><td>71</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-panjang/#3-room">Bukit Panjang</a></td><td>$452,500</td><td>102</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Town</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-east/#3-room">Jurong East</a></td><td role="cell" data-label="Median">$405,000</td><td role="cell" data-label="Sales">185</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><strong>Bukit Batok</strong></td><td role="cell" data-label="Median">$410,444</td><td role="cell" data-label="Sales">326</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/clementi/#3-room">Clementi</a></td><td role="cell" data-label="Median">$430,000</td><td role="cell" data-label="Sales">221</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/choa-chu-kang/#3-room">Choa Chu Kang</a></td><td role="cell" data-label="Median">$435,000</td><td role="cell" data-label="Sales">71</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-panjang/#3-room">Bukit Panjang</a></td><td role="cell" data-label="Median">$452,500</td><td role="cell" data-label="Sales">102</td></tr>
     </tbody>
   </table></div>
   <h2 id="options">Sell, rent out or move?</h2>
@@ -620,465 +681,475 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p>These are registered sales, not flats for sale now. Use them to judge an asking price, then <a href="/calculator/">estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
   </section>
   <h2 id="all-sales">All 326 sales by street</h2>
+  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
+    <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
+    <div class="filter-controls">
+      <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. 228">
+      <button type="button" disabled>Clear</button>
+    </div>
+    <p role="status" tabindex="-1">Try 228 or Bukit Batok Central. No floor or contact details needed.</p>
+  </div>
+  <div id="sale-records">
   <details class="blk"><summary>Bukit Batok Central (9)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="228" data-s="BT BATOK CTRL" data-f="7"><td class="l">228</td><td>7 to 9</td><td>57 yrs</td><td>$380,000</td><td>2026-11</td></tr>
-      <tr data-b="228" data-s="BT BATOK CTRL" data-f="10"><td class="l">228</td><td>10 to 12</td><td>57 yrs</td><td>$425,000</td><td>2026-09</td></tr>
-      <tr data-b="226" data-s="BT BATOK CTRL" data-f="1"><td class="l">226</td><td>1 to 3</td><td>57 yrs</td><td>$385,000</td><td>2026-09</td></tr>
-      <tr data-b="226" data-s="BT BATOK CTRL" data-f="1"><td class="l">226</td><td>1 to 3</td><td>57 yrs</td><td>$400,000</td><td>2026-06</td></tr>
-      <tr data-b="227" data-s="BT BATOK CTRL" data-f="13"><td class="l">227</td><td>13 to 15</td><td>58 yrs</td><td>$431,888</td><td>2026-04</td></tr>
-      <tr data-b="126" data-s="BT BATOK CTRL" data-f="1"><td class="l">126</td><td>1 to 3</td><td>57 yrs</td><td>$410,000</td><td>2026-04</td></tr>
-      <tr data-b="227" data-s="BT BATOK CTRL" data-f="13"><td class="l">227</td><td>13 to 15</td><td>58 yrs</td><td>$458,000</td><td>2026-03</td></tr>
-      <tr data-b="228" data-s="BT BATOK CTRL" data-f="4"><td class="l">228</td><td>4 to 6</td><td>58 yrs</td><td>$400,000</td><td>2026-02</td></tr>
-      <tr data-b="225" data-s="BT BATOK CTRL" data-f="4"><td class="l">225</td><td>4 to 6</td><td>58 yrs</td><td>$425,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="228" data-s="BT BATOK CTRL" data-f="7" role="row"><td class="l" role="cell" data-label="Block">228</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="228" data-s="BT BATOK CTRL" data-f="10" role="row"><td class="l" role="cell" data-label="Block">228</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="226" data-s="BT BATOK CTRL" data-f="1" role="row"><td class="l" role="cell" data-label="Block">226</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="226" data-s="BT BATOK CTRL" data-f="1" role="row"><td class="l" role="cell" data-label="Block">226</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="227" data-s="BT BATOK CTRL" data-f="13" role="row"><td class="l" role="cell" data-label="Block">227</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$431,888</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="126" data-s="BT BATOK CTRL" data-f="1" role="row"><td class="l" role="cell" data-label="Block">126</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="227" data-s="BT BATOK CTRL" data-f="13" role="row"><td class="l" role="cell" data-label="Block">227</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$458,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="228" data-s="BT BATOK CTRL" data-f="4" role="row"><td class="l" role="cell" data-label="Block">228</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="225" data-s="BT BATOK CTRL" data-f="4" role="row"><td class="l" role="cell" data-label="Block">225</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok East Avenue 3 (11)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="1"><td class="l">283</td><td>1 to 3</td><td>60 yrs</td><td>$350,000</td><td>2026-09</td></tr>
-      <tr data-b="280" data-s="BT BATOK EAST AVE 3" data-f="4"><td class="l">280</td><td>4 to 6</td><td>60 yrs</td><td>$350,000</td><td>2026-08</td></tr>
-      <tr data-b="229" data-s="BT BATOK EAST AVE 3" data-f="10"><td class="l">229</td><td>10 to 12</td><td>57 yrs</td><td>$425,888</td><td>2026-07</td></tr>
-      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7"><td class="l">283</td><td>7 to 9</td><td>60 yrs</td><td>$418,000</td><td>2026-07</td></tr>
-      <tr data-b="280" data-s="BT BATOK EAST AVE 3" data-f="7"><td class="l">280</td><td>7 to 9</td><td>60 yrs</td><td>$380,000</td><td>2026-07</td></tr>
-      <tr data-b="230" data-s="BT BATOK EAST AVE 3" data-f="7"><td class="l">230</td><td>7 to 9</td><td>58 yrs</td><td>$445,000</td><td>2026-06</td></tr>
-      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7"><td class="l">283</td><td>7 to 9</td><td>61 yrs</td><td>$410,000</td><td>2026-04</td></tr>
-      <tr data-b="229" data-s="BT BATOK EAST AVE 3" data-f="4"><td class="l">229</td><td>4 to 6</td><td>58 yrs</td><td>$405,000</td><td>2026-03</td></tr>
-      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="4"><td class="l">283</td><td>4 to 6</td><td>61 yrs</td><td>$409,000</td><td>2026-02</td></tr>
-      <tr data-b="281" data-s="BT BATOK EAST AVE 3" data-f="1"><td class="l">281</td><td>1 to 3</td><td>60 yrs</td><td>$370,000</td><td>2026-02</td></tr>
-      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7"><td class="l">283</td><td>7 to 9</td><td>61 yrs</td><td>$368,000</td><td>2026-02</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="1" role="row"><td class="l" role="cell" data-label="Block">283</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$350,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="280" data-s="BT BATOK EAST AVE 3" data-f="4" role="row"><td class="l" role="cell" data-label="Block">280</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$350,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="229" data-s="BT BATOK EAST AVE 3" data-f="10" role="row"><td class="l" role="cell" data-label="Block">229</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$425,888</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7" role="row"><td class="l" role="cell" data-label="Block">283</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="280" data-s="BT BATOK EAST AVE 3" data-f="7" role="row"><td class="l" role="cell" data-label="Block">280</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="230" data-s="BT BATOK EAST AVE 3" data-f="7" role="row"><td class="l" role="cell" data-label="Block">230</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$445,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7" role="row"><td class="l" role="cell" data-label="Block">283</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="229" data-s="BT BATOK EAST AVE 3" data-f="4" role="row"><td class="l" role="cell" data-label="Block">229</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="4" role="row"><td class="l" role="cell" data-label="Block">283</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$409,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="281" data-s="BT BATOK EAST AVE 3" data-f="1" role="row"><td class="l" role="cell" data-label="Block">281</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="283" data-s="BT BATOK EAST AVE 3" data-f="7" role="row"><td class="l" role="cell" data-label="Block">283</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$368,000</td><td role="cell" data-label="Month">2026-02</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok East Avenue 4 (14)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="269" data-s="BT BATOK EAST AVE 4" data-f="10"><td class="l">269</td><td>10 to 12</td><td>59 yrs</td><td>$415,000</td><td>2026-11</td></tr>
-      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="10"><td class="l">260</td><td>10 to 12</td><td>57 yrs</td><td>$390,000</td><td>2026-11</td></tr>
-      <tr data-b="258" data-s="BT BATOK EAST AVE 4" data-f="4"><td class="l">258</td><td>4 to 6</td><td>57 yrs</td><td>$418,000</td><td>2026-10</td></tr>
-      <tr data-b="258" data-s="BT BATOK EAST AVE 4" data-f="4"><td class="l">258</td><td>4 to 6</td><td>57 yrs</td><td>$370,000</td><td>2026-08</td></tr>
-      <tr data-b="264" data-s="BT BATOK EAST AVE 4" data-f="7"><td class="l">264</td><td>7 to 9</td><td>57 yrs</td><td>$415,000</td><td>2026-07</td></tr>
-      <tr data-b="269" data-s="BT BATOK EAST AVE 4" data-f="7"><td class="l">269</td><td>7 to 9</td><td>59 yrs</td><td>$393,000</td><td>2026-07</td></tr>
-      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="7"><td class="l">265</td><td>7 to 9</td><td>58 yrs</td><td>$378,000</td><td>2026-07</td></tr>
-      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="7"><td class="l">260</td><td>7 to 9</td><td>58 yrs</td><td>$409,000</td><td>2026-05</td></tr>
-      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="10"><td class="l">265</td><td>10 to 12</td><td>58 yrs</td><td>$390,000</td><td>2026-05</td></tr>
-      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="7"><td class="l">265</td><td>7 to 9</td><td>58 yrs</td><td>$370,000</td><td>2026-05</td></tr>
-      <tr data-b="275" data-s="BT BATOK EAST AVE 4" data-f="4"><td class="l">275</td><td>4 to 6</td><td>60 yrs</td><td>$370,000</td><td>2026-03</td></tr>
-      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="4"><td class="l">260</td><td>4 to 6</td><td>58 yrs</td><td>$408,000</td><td>2026-02</td></tr>
-      <tr data-b="271" data-s="BT BATOK EAST AVE 4" data-f="4"><td class="l">271</td><td>4 to 6</td><td>59 yrs</td><td>$400,000</td><td>2026-02</td></tr>
-      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="10"><td class="l">265</td><td>10 to 12</td><td>58 yrs</td><td>$415,000</td><td>2026-01</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="269" data-s="BT BATOK EAST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">269</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">260</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="258" data-s="BT BATOK EAST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">258</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="258" data-s="BT BATOK EAST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">258</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="264" data-s="BT BATOK EAST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">264</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="269" data-s="BT BATOK EAST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">269</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$393,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">265</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$378,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">260</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$409,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">265</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">265</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="275" data-s="BT BATOK EAST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">275</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="260" data-s="BT BATOK EAST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">260</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="271" data-s="BT BATOK EAST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">271</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="265" data-s="BT BATOK EAST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">265</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-01</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok East Avenue 5 (27)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="238" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">238</td><td>4 to 6</td><td>59 yrs</td><td>$430,000</td><td>2026-11</td></tr>
-      <tr data-b="247" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">247</td><td>1 to 3</td><td>57 yrs</td><td>$410,000</td><td>2026-11</td></tr>
-      <tr data-b="235" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">235</td><td>1 to 3</td><td>57 yrs</td><td>$388,000</td><td>2026-11</td></tr>
-      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">240</td><td>4 to 6</td><td>58 yrs</td><td>$375,000</td><td>2026-11</td></tr>
-      <tr data-b="250" data-s="BT BATOK EAST AVE 5" data-f="10"><td class="l">250</td><td>10 to 12</td><td>57 yrs</td><td>$433,000</td><td>2026-10</td></tr>
-      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="7"><td class="l">240</td><td>7 to 9</td><td>58 yrs</td><td>$395,000</td><td>2026-10</td></tr>
-      <tr data-b="252" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">252</td><td>1 to 3</td><td>57 yrs</td><td>$380,000</td><td>2026-10</td></tr>
-      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">240</td><td>4 to 6</td><td>58 yrs</td><td>$380,000</td><td>2026-10</td></tr>
-      <tr data-b="248" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">248</td><td>4 to 6</td><td>58 yrs</td><td>$445,000</td><td>2026-09</td></tr>
-      <tr data-b="238" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">238</td><td>4 to 6</td><td>59 yrs</td><td>$400,000</td><td>2026-07</td></tr>
-      <tr data-b="239" data-s="BT BATOK EAST AVE 5" data-f="7"><td class="l">239</td><td>7 to 9</td><td>57 yrs</td><td>$398,000</td><td>2026-07</td></tr>
-      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">233</td><td>4 to 6</td><td>57 yrs</td><td>$383,000</td><td>2026-07</td></tr>
-      <tr data-b="237" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">237</td><td>1 to 3</td><td>58 yrs</td><td>$410,000</td><td>2026-06</td></tr>
-      <tr data-b="252" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">252</td><td>1 to 3</td><td>57 yrs</td><td>$390,999</td><td>2026-06</td></tr>
-      <tr data-b="248" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">248</td><td>1 to 3</td><td>58 yrs</td><td>$423,000</td><td>2026-05</td></tr>
-      <tr data-b="231" data-s="BT BATOK EAST AVE 5" data-f="10"><td class="l">231</td><td>10 to 12</td><td>58 yrs</td><td>$410,000</td><td>2026-05</td></tr>
-      <tr data-b="231" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">231</td><td>4 to 6</td><td>58 yrs</td><td>$400,000</td><td>2026-05</td></tr>
-      <tr data-b="241" data-s="BT BATOK EAST AVE 5" data-f="7"><td class="l">241</td><td>7 to 9</td><td>58 yrs</td><td>$378,888</td><td>2026-05</td></tr>
-      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="7"><td class="l">240</td><td>7 to 9</td><td>58 yrs</td><td>$378,000</td><td>2026-05</td></tr>
-      <tr data-b="247" data-s="BT BATOK EAST AVE 5" data-f="10"><td class="l">247</td><td>10 to 12</td><td>57 yrs</td><td>$418,000</td><td>2026-04</td></tr>
-      <tr data-b="253" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">253</td><td>1 to 3</td><td>58 yrs</td><td>$410,000</td><td>2026-04</td></tr>
-      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">233</td><td>4 to 6</td><td>58 yrs</td><td>$390,000</td><td>2026-04</td></tr>
-      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">233</td><td>1 to 3</td><td>58 yrs</td><td>$400,000</td><td>2026-03</td></tr>
-      <tr data-b="244" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">244</td><td>4 to 6</td><td>58 yrs</td><td>$395,000</td><td>2026-03</td></tr>
-      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">233</td><td>4 to 6</td><td>58 yrs</td><td>$408,000</td><td>2026-02</td></tr>
-      <tr data-b="245" data-s="BT BATOK EAST AVE 5" data-f="4"><td class="l">245</td><td>4 to 6</td><td>58 yrs</td><td>$380,000</td><td>2026-02</td></tr>
-      <tr data-b="239" data-s="BT BATOK EAST AVE 5" data-f="1"><td class="l">239</td><td>1 to 3</td><td>58 yrs</td><td>$410,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="238" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">238</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$430,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="247" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">247</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="235" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">235</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$388,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">240</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="250" data-s="BT BATOK EAST AVE 5" data-f="10" role="row"><td class="l" role="cell" data-label="Block">250</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$433,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="7" role="row"><td class="l" role="cell" data-label="Block">240</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="252" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">252</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">240</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="248" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">248</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$445,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="238" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">238</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="239" data-s="BT BATOK EAST AVE 5" data-f="7" role="row"><td class="l" role="cell" data-label="Block">239</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$398,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">233</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$383,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="237" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">237</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="252" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">252</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$390,999</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="248" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">248</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$423,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="231" data-s="BT BATOK EAST AVE 5" data-f="10" role="row"><td class="l" role="cell" data-label="Block">231</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="231" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">231</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="241" data-s="BT BATOK EAST AVE 5" data-f="7" role="row"><td class="l" role="cell" data-label="Block">241</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$378,888</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="240" data-s="BT BATOK EAST AVE 5" data-f="7" role="row"><td class="l" role="cell" data-label="Block">240</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$378,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="247" data-s="BT BATOK EAST AVE 5" data-f="10" role="row"><td class="l" role="cell" data-label="Block">247</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="253" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">253</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">233</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">233</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="244" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">244</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="233" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">233</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="245" data-s="BT BATOK EAST AVE 5" data-f="4" role="row"><td class="l" role="cell" data-label="Block">245</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="239" data-s="BT BATOK EAST AVE 5" data-f="1" role="row"><td class="l" role="cell" data-label="Block">239</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok East Avenue 6 (2)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="292A" data-s="BT BATOK EAST AVE 6" data-f="19"><td class="l">292A</td><td>19 to 21</td><td>91 yrs</td><td>$540,000</td><td>2026-09</td></tr>
-      <tr data-b="292A" data-s="BT BATOK EAST AVE 6" data-f="4"><td class="l">292A</td><td>4 to 6</td><td>91 yrs</td><td>$505,000</td><td>2026-07</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="292A" data-s="BT BATOK EAST AVE 6" data-f="19" role="row"><td class="l" role="cell" data-label="Block">292A</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="292A" data-s="BT BATOK EAST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">292A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$505,000</td><td role="cell" data-label="Month">2026-07</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 11 (7)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="162" data-s="BT BATOK ST 11" data-f="1"><td class="l">162</td><td>1 to 3</td><td>57 yrs</td><td>$430,000</td><td>2026-10</td></tr>
-      <tr data-b="164" data-s="BT BATOK ST 11" data-f="4"><td class="l">164</td><td>4 to 6</td><td>57 yrs</td><td>$400,000</td><td>2026-10</td></tr>
-      <tr data-b="163" data-s="BT BATOK ST 11" data-f="7"><td class="l">163</td><td>7 to 9</td><td>57 yrs</td><td>$435,000</td><td>2026-08</td></tr>
-      <tr data-b="163" data-s="BT BATOK ST 11" data-f="4"><td class="l">163</td><td>4 to 6</td><td>57 yrs</td><td>$408,000</td><td>2026-08</td></tr>
-      <tr data-b="164" data-s="BT BATOK ST 11" data-f="1"><td class="l">164</td><td>1 to 3</td><td>57 yrs</td><td>$395,000</td><td>2026-08</td></tr>
-      <tr data-b="160" data-s="BT BATOK ST 11" data-f="10"><td class="l">160</td><td>10 to 12</td><td>56 yrs</td><td>$410,000</td><td>2026-07</td></tr>
-      <tr data-b="163" data-s="BT BATOK ST 11" data-f="10"><td class="l">163</td><td>10 to 12</td><td>57 yrs</td><td>$398,000</td><td>2026-07</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="162" data-s="BT BATOK ST 11" data-f="1" role="row"><td class="l" role="cell" data-label="Block">162</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$430,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="164" data-s="BT BATOK ST 11" data-f="4" role="row"><td class="l" role="cell" data-label="Block">164</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="163" data-s="BT BATOK ST 11" data-f="7" role="row"><td class="l" role="cell" data-label="Block">163</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$435,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="163" data-s="BT BATOK ST 11" data-f="4" role="row"><td class="l" role="cell" data-label="Block">163</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="164" data-s="BT BATOK ST 11" data-f="1" role="row"><td class="l" role="cell" data-label="Block">164</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="160" data-s="BT BATOK ST 11" data-f="10" role="row"><td class="l" role="cell" data-label="Block">160</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">56 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="163" data-s="BT BATOK ST 11" data-f="10" role="row"><td class="l" role="cell" data-label="Block">163</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$398,000</td><td role="cell" data-label="Month">2026-07</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 21 (20)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7"><td class="l">212</td><td>7 to 9</td><td>57 yrs</td><td>$405,000</td><td>2026-10</td></tr>
-      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7"><td class="l">212</td><td>7 to 9</td><td>58 yrs</td><td>$413,888</td><td>2026-08</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="4"><td class="l">217</td><td>4 to 6</td><td>57 yrs</td><td>$370,000</td><td>2026-08</td></tr>
-      <tr data-b="212" data-s="BT BATOK ST 21" data-f="4"><td class="l">212</td><td>4 to 6</td><td>58 yrs</td><td>$408,000</td><td>2026-07</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="4"><td class="l">217</td><td>4 to 6</td><td>57 yrs</td><td>$388,888</td><td>2026-07</td></tr>
-      <tr data-b="208" data-s="BT BATOK ST 21" data-f="7"><td class="l">208</td><td>7 to 9</td><td>56 yrs</td><td>$420,000</td><td>2026-06</td></tr>
-      <tr data-b="213" data-s="BT BATOK ST 21" data-f="7"><td class="l">213</td><td>7 to 9</td><td>57 yrs</td><td>$400,000</td><td>2026-06</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7"><td class="l">217</td><td>7 to 9</td><td>57 yrs</td><td>$395,000</td><td>2026-06</td></tr>
-      <tr data-b="206" data-s="BT BATOK ST 21" data-f="7"><td class="l">206</td><td>7 to 9</td><td>56 yrs</td><td>$452,000</td><td>2026-05</td></tr>
-      <tr data-b="206" data-s="BT BATOK ST 21" data-f="4"><td class="l">206</td><td>4 to 6</td><td>56 yrs</td><td>$433,000</td><td>2026-05</td></tr>
-      <tr data-b="212" data-s="BT BATOK ST 21" data-f="1"><td class="l">212</td><td>1 to 3</td><td>58 yrs</td><td>$400,000</td><td>2026-05</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7"><td class="l">217</td><td>7 to 9</td><td>57 yrs</td><td>$405,000</td><td>2026-04</td></tr>
-      <tr data-b="293D" data-s="BT BATOK ST 21" data-f="25"><td class="l">293D</td><td>25 to 27</td><td>91 yrs</td><td>$600,000</td><td>2026-03</td></tr>
-      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7"><td class="l">212</td><td>7 to 9</td><td>58 yrs</td><td>$425,000</td><td>2026-01</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7"><td class="l">217</td><td>7 to 9</td><td>58 yrs</td><td>$400,000</td><td>2026-01</td></tr>
-      <tr data-b="217" data-s="BT BATOK ST 21" data-f="10"><td class="l">217</td><td>10 to 12</td><td>57 yrs</td><td>$395,000</td><td>2026-01</td></tr>
-      <tr data-b="206" data-s="BT BATOK ST 21" data-f="7"><td class="l">206</td><td>7 to 9</td><td>57 yrs</td><td>$460,000</td><td>2025-12</td></tr>
-      <tr data-b="206" data-s="BT BATOK ST 21" data-f="4"><td class="l">206</td><td>4 to 6</td><td>57 yrs</td><td>$450,000</td><td>2025-12</td></tr>
-      <tr data-b="215" data-s="BT BATOK ST 21" data-f="7"><td class="l">215</td><td>7 to 9</td><td>58 yrs</td><td>$418,000</td><td>2025-12</td></tr>
-      <tr data-b="213" data-s="BT BATOK ST 21" data-f="10"><td class="l">213</td><td>10 to 12</td><td>58 yrs</td><td>$410,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">212</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">212</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$413,888</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="4" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="212" data-s="BT BATOK ST 21" data-f="4" role="row"><td class="l" role="cell" data-label="Block">212</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="4" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$388,888</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="208" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">208</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">56 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="213" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">213</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="206" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">206</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">56 yrs</td><td role="cell" data-label="Price">$452,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="206" data-s="BT BATOK ST 21" data-f="4" role="row"><td class="l" role="cell" data-label="Block">206</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">56 yrs</td><td role="cell" data-label="Price">$433,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="212" data-s="BT BATOK ST 21" data-f="1" role="row"><td class="l" role="cell" data-label="Block">212</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="293D" data-s="BT BATOK ST 21" data-f="25" role="row"><td class="l" role="cell" data-label="Block">293D</td><td role="cell" data-label="Floor">25 to 27</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$600,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="212" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">212</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="217" data-s="BT BATOK ST 21" data-f="10" role="row"><td class="l" role="cell" data-label="Block">217</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="206" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">206</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$460,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="206" data-s="BT BATOK ST 21" data-f="4" role="row"><td class="l" role="cell" data-label="Block">206</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$450,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="215" data-s="BT BATOK ST 21" data-f="7" role="row"><td class="l" role="cell" data-label="Block">215</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="213" data-s="BT BATOK ST 21" data-f="10" role="row"><td class="l" role="cell" data-label="Block">213</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 22 (5)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="22"><td class="l">296B</td><td>22 to 24</td><td>90 yrs</td><td>$550,000</td><td>2026-08</td></tr>
-      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="1"><td class="l">296B</td><td>1 to 3</td><td>90 yrs</td><td>$500,000</td><td>2026-08</td></tr>
-      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="13"><td class="l">296B</td><td>13 to 15</td><td>90 yrs</td><td>$575,888</td><td>2026-05</td></tr>
-      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="25"><td class="l">296B</td><td>25 to 27</td><td>91 yrs</td><td>$600,000</td><td>2026-01</td></tr>
-      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="10"><td class="l">296B</td><td>10 to 12</td><td>91 yrs</td><td>$540,000</td><td>2026-01</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="22" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$550,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="1" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$500,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="13" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$575,888</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="25" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">25 to 27</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$600,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="296B" data-s="BT BATOK ST 22" data-f="10" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-01</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 31 (26)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="361" data-s="BT BATOK ST 31" data-f="1"><td class="l">361</td><td>1 to 3</td><td>59 yrs</td><td>$398,000</td><td>2026-11</td></tr>
-      <tr data-b="360" data-s="BT BATOK ST 31" data-f="4"><td class="l">360</td><td>4 to 6</td><td>60 yrs</td><td>$410,000</td><td>2026-10</td></tr>
-      <tr data-b="302" data-s="BT BATOK ST 31" data-f="1"><td class="l">302</td><td>1 to 3</td><td>58 yrs</td><td>$375,000</td><td>2026-10</td></tr>
-      <tr data-b="304" data-s="BT BATOK ST 31" data-f="4"><td class="l">304</td><td>4 to 6</td><td>57 yrs</td><td>$400,000</td><td>2026-09</td></tr>
-      <tr data-b="368" data-s="BT BATOK ST 31" data-f="10"><td class="l">368</td><td>10 to 12</td><td>59 yrs</td><td>$420,000</td><td>2026-08</td></tr>
-      <tr data-b="307" data-s="BT BATOK ST 31" data-f="7"><td class="l">307</td><td>7 to 9</td><td>58 yrs</td><td>$408,000</td><td>2026-08</td></tr>
-      <tr data-b="363" data-s="BT BATOK ST 31" data-f="1"><td class="l">363</td><td>1 to 3</td><td>60 yrs</td><td>$405,000</td><td>2026-08</td></tr>
-      <tr data-b="304" data-s="BT BATOK ST 31" data-f="4"><td class="l">304</td><td>4 to 6</td><td>57 yrs</td><td>$400,000</td><td>2026-08</td></tr>
-      <tr data-b="371" data-s="BT BATOK ST 31" data-f="1"><td class="l">371</td><td>1 to 3</td><td>60 yrs</td><td>$385,000</td><td>2026-08</td></tr>
-      <tr data-b="367" data-s="BT BATOK ST 31" data-f="7"><td class="l">367</td><td>7 to 9</td><td>60 yrs</td><td>$426,000</td><td>2026-07</td></tr>
-      <tr data-b="361" data-s="BT BATOK ST 31" data-f="7"><td class="l">361</td><td>7 to 9</td><td>59 yrs</td><td>$412,000</td><td>2026-07</td></tr>
-      <tr data-b="360" data-s="BT BATOK ST 31" data-f="10"><td class="l">360</td><td>10 to 12</td><td>60 yrs</td><td>$412,000</td><td>2026-07</td></tr>
-      <tr data-b="377" data-s="BT BATOK ST 31" data-f="19"><td class="l">377</td><td>19 to 21</td><td>91 yrs</td><td>$605,000</td><td>2026-06</td></tr>
-      <tr data-b="304" data-s="BT BATOK ST 31" data-f="10"><td class="l">304</td><td>10 to 12</td><td>58 yrs</td><td>$420,000</td><td>2026-05</td></tr>
-      <tr data-b="359" data-s="BT BATOK ST 31" data-f="4"><td class="l">359</td><td>4 to 6</td><td>61 yrs</td><td>$410,000</td><td>2026-05</td></tr>
-      <tr data-b="363" data-s="BT BATOK ST 31" data-f="10"><td class="l">363</td><td>10 to 12</td><td>60 yrs</td><td>$422,888</td><td>2026-03</td></tr>
-      <tr data-b="364" data-s="BT BATOK ST 31" data-f="4"><td class="l">364</td><td>4 to 6</td><td>60 yrs</td><td>$395,000</td><td>2026-03</td></tr>
-      <tr data-b="309" data-s="BT BATOK ST 31" data-f="1"><td class="l">309</td><td>1 to 3</td><td>58 yrs</td><td>$388,000</td><td>2026-03</td></tr>
-      <tr data-b="305" data-s="BT BATOK ST 31" data-f="7"><td class="l">305</td><td>7 to 9</td><td>58 yrs</td><td>$350,000</td><td>2026-03</td></tr>
-      <tr data-b="377" data-s="BT BATOK ST 31" data-f="1"><td class="l">377</td><td>1 to 3</td><td>92 yrs</td><td>$530,000</td><td>2026-02</td></tr>
-      <tr data-b="375" data-s="BT BATOK ST 31" data-f="4"><td class="l">375</td><td>4 to 6</td><td>61 yrs</td><td>$408,000</td><td>2026-02</td></tr>
-      <tr data-b="308" data-s="BT BATOK ST 31" data-f="4"><td class="l">308</td><td>4 to 6</td><td>58 yrs</td><td>$375,000</td><td>2026-02</td></tr>
-      <tr data-b="364" data-s="BT BATOK ST 31" data-f="4"><td class="l">364</td><td>4 to 6</td><td>60 yrs</td><td>$400,000</td><td>2026-01</td></tr>
-      <tr data-b="372" data-s="BT BATOK ST 31" data-f="4"><td class="l">372</td><td>4 to 6</td><td>61 yrs</td><td>$378,888</td><td>2026-01</td></tr>
-      <tr data-b="304" data-s="BT BATOK ST 31" data-f="7"><td class="l">304</td><td>7 to 9</td><td>58 yrs</td><td>$420,000</td><td>2025-12</td></tr>
-      <tr data-b="359" data-s="BT BATOK ST 31" data-f="1"><td class="l">359</td><td>1 to 3</td><td>61 yrs</td><td>$385,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="361" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">361</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$398,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="360" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">360</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="302" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">302</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="304" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">304</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="368" data-s="BT BATOK ST 31" data-f="10" role="row"><td class="l" role="cell" data-label="Block">368</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="307" data-s="BT BATOK ST 31" data-f="7" role="row"><td class="l" role="cell" data-label="Block">307</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="363" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">363</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="304" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">304</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="371" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">371</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="367" data-s="BT BATOK ST 31" data-f="7" role="row"><td class="l" role="cell" data-label="Block">367</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$426,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="361" data-s="BT BATOK ST 31" data-f="7" role="row"><td class="l" role="cell" data-label="Block">361</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$412,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="360" data-s="BT BATOK ST 31" data-f="10" role="row"><td class="l" role="cell" data-label="Block">360</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$412,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="377" data-s="BT BATOK ST 31" data-f="19" role="row"><td class="l" role="cell" data-label="Block">377</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$605,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="304" data-s="BT BATOK ST 31" data-f="10" role="row"><td class="l" role="cell" data-label="Block">304</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="359" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">359</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="363" data-s="BT BATOK ST 31" data-f="10" role="row"><td class="l" role="cell" data-label="Block">363</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$422,888</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="364" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">364</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="309" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">309</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$388,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="305" data-s="BT BATOK ST 31" data-f="7" role="row"><td class="l" role="cell" data-label="Block">305</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$350,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="377" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">377</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$530,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="375" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">375</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="308" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">308</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="364" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">364</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="372" data-s="BT BATOK ST 31" data-f="4" role="row"><td class="l" role="cell" data-label="Block">372</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$378,888</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="304" data-s="BT BATOK ST 31" data-f="7" role="row"><td class="l" role="cell" data-label="Block">304</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="359" data-s="BT BATOK ST 31" data-f="1" role="row"><td class="l" role="cell" data-label="Block">359</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 32 (13)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="333" data-s="BT BATOK ST 32" data-f="1"><td class="l">333</td><td>1 to 3</td><td>60 yrs</td><td>$375,000</td><td>2026-11</td></tr>
-      <tr data-b="312" data-s="BT BATOK ST 32" data-f="4"><td class="l">312</td><td>4 to 6</td><td>58 yrs</td><td>$418,000</td><td>2026-07</td></tr>
-      <tr data-b="313" data-s="BT BATOK ST 32" data-f="4"><td class="l">313</td><td>4 to 6</td><td>58 yrs</td><td>$410,000</td><td>2026-07</td></tr>
-      <tr data-b="335" data-s="BT BATOK ST 32" data-f="4"><td class="l">335</td><td>4 to 6</td><td>58 yrs</td><td>$395,000</td><td>2026-07</td></tr>
-      <tr data-b="316" data-s="BT BATOK ST 32" data-f="4"><td class="l">316</td><td>4 to 6</td><td>58 yrs</td><td>$390,000</td><td>2026-07</td></tr>
-      <tr data-b="311" data-s="BT BATOK ST 32" data-f="1"><td class="l">311</td><td>1 to 3</td><td>60 yrs</td><td>$385,000</td><td>2026-07</td></tr>
-      <tr data-b="314" data-s="BT BATOK ST 32" data-f="1"><td class="l">314</td><td>1 to 3</td><td>58 yrs</td><td>$380,000</td><td>2026-07</td></tr>
-      <tr data-b="318" data-s="BT BATOK ST 32" data-f="7"><td class="l">318</td><td>7 to 9</td><td>58 yrs</td><td>$410,000</td><td>2026-06</td></tr>
-      <tr data-b="312" data-s="BT BATOK ST 32" data-f="4"><td class="l">312</td><td>4 to 6</td><td>58 yrs</td><td>$396,000</td><td>2026-06</td></tr>
-      <tr data-b="316" data-s="BT BATOK ST 32" data-f="4"><td class="l">316</td><td>4 to 6</td><td>58 yrs</td><td>$395,000</td><td>2026-06</td></tr>
-      <tr data-b="312" data-s="BT BATOK ST 32" data-f="10"><td class="l">312</td><td>10 to 12</td><td>58 yrs</td><td>$410,000</td><td>2026-04</td></tr>
-      <tr data-b="316" data-s="BT BATOK ST 32" data-f="10"><td class="l">316</td><td>10 to 12</td><td>59 yrs</td><td>$410,000</td><td>2026-01</td></tr>
-      <tr data-b="333" data-s="BT BATOK ST 32" data-f="7"><td class="l">333</td><td>7 to 9</td><td>61 yrs</td><td>$408,000</td><td>2026-01</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="333" data-s="BT BATOK ST 32" data-f="1" role="row"><td class="l" role="cell" data-label="Block">333</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="312" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">312</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="313" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">313</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="335" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">335</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="316" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">316</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="311" data-s="BT BATOK ST 32" data-f="1" role="row"><td class="l" role="cell" data-label="Block">311</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="314" data-s="BT BATOK ST 32" data-f="1" role="row"><td class="l" role="cell" data-label="Block">314</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="318" data-s="BT BATOK ST 32" data-f="7" role="row"><td class="l" role="cell" data-label="Block">318</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="312" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">312</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$396,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="316" data-s="BT BATOK ST 32" data-f="4" role="row"><td class="l" role="cell" data-label="Block">316</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="312" data-s="BT BATOK ST 32" data-f="10" role="row"><td class="l" role="cell" data-label="Block">312</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="316" data-s="BT BATOK ST 32" data-f="10" role="row"><td class="l" role="cell" data-label="Block">316</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="333" data-s="BT BATOK ST 32" data-f="7" role="row"><td class="l" role="cell" data-label="Block">333</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-01</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 33 (6)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="324" data-s="BT BATOK ST 33" data-f="7"><td class="l">324</td><td>7 to 9</td><td>60 yrs</td><td>$378,000</td><td>2026-09</td></tr>
-      <tr data-b="323" data-s="BT BATOK ST 33" data-f="1"><td class="l">323</td><td>1 to 3</td><td>60 yrs</td><td>$400,000</td><td>2026-06</td></tr>
-      <tr data-b="321" data-s="BT BATOK ST 33" data-f="10"><td class="l">321</td><td>10 to 12</td><td>58 yrs</td><td>$365,000</td><td>2026-06</td></tr>
-      <tr data-b="321" data-s="BT BATOK ST 33" data-f="1"><td class="l">321</td><td>1 to 3</td><td>59 yrs</td><td>$415,000</td><td>2026-04</td></tr>
-      <tr data-b="323" data-s="BT BATOK ST 33" data-f="4"><td class="l">323</td><td>4 to 6</td><td>60 yrs</td><td>$390,000</td><td>2026-04</td></tr>
-      <tr data-b="320" data-s="BT BATOK ST 33" data-f="1"><td class="l">320</td><td>1 to 3</td><td>60 yrs</td><td>$400,000</td><td>2026-01</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="324" data-s="BT BATOK ST 33" data-f="7" role="row"><td class="l" role="cell" data-label="Block">324</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$378,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="323" data-s="BT BATOK ST 33" data-f="1" role="row"><td class="l" role="cell" data-label="Block">323</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="321" data-s="BT BATOK ST 33" data-f="10" role="row"><td class="l" role="cell" data-label="Block">321</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$365,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="321" data-s="BT BATOK ST 33" data-f="1" role="row"><td class="l" role="cell" data-label="Block">321</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="323" data-s="BT BATOK ST 33" data-f="4" role="row"><td class="l" role="cell" data-label="Block">323</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="320" data-s="BT BATOK ST 33" data-f="1" role="row"><td class="l" role="cell" data-label="Block">320</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-01</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 34 (12)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="340" data-s="BT BATOK ST 34" data-f="1"><td class="l">340</td><td>1 to 3</td><td>59 yrs</td><td>$408,000</td><td>2026-09</td></tr>
-      <tr data-b="341" data-s="BT BATOK ST 34" data-f="4"><td class="l">341</td><td>4 to 6</td><td>58 yrs</td><td>$388,000</td><td>2026-09</td></tr>
-      <tr data-b="341" data-s="BT BATOK ST 34" data-f="4"><td class="l">341</td><td>4 to 6</td><td>58 yrs</td><td>$408,000</td><td>2026-07</td></tr>
-      <tr data-b="339" data-s="BT BATOK ST 34" data-f="1"><td class="l">339</td><td>1 to 3</td><td>60 yrs</td><td>$380,000</td><td>2026-05</td></tr>
-      <tr data-b="345" data-s="BT BATOK ST 34" data-f="1"><td class="l">345</td><td>1 to 3</td><td>60 yrs</td><td>$425,000</td><td>2026-04</td></tr>
-      <tr data-b="339" data-s="BT BATOK ST 34" data-f="1"><td class="l">339</td><td>1 to 3</td><td>60 yrs</td><td>$400,000</td><td>2026-04</td></tr>
-      <tr data-b="345" data-s="BT BATOK ST 34" data-f="10"><td class="l">345</td><td>10 to 12</td><td>60 yrs</td><td>$382,000</td><td>2026-04</td></tr>
-      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7"><td class="l">340</td><td>7 to 9</td><td>60 yrs</td><td>$440,000</td><td>2026-03</td></tr>
-      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7"><td class="l">340</td><td>7 to 9</td><td>60 yrs</td><td>$440,000</td><td>2026-01</td></tr>
-      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7"><td class="l">340</td><td>7 to 9</td><td>60 yrs</td><td>$440,000</td><td>2026-01</td></tr>
-      <tr data-b="341" data-s="BT BATOK ST 34" data-f="7"><td class="l">341</td><td>7 to 9</td><td>59 yrs</td><td>$390,000</td><td>2026-01</td></tr>
-      <tr data-b="339" data-s="BT BATOK ST 34" data-f="7"><td class="l">339</td><td>7 to 9</td><td>60 yrs</td><td>$425,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="340" data-s="BT BATOK ST 34" data-f="1" role="row"><td class="l" role="cell" data-label="Block">340</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="341" data-s="BT BATOK ST 34" data-f="4" role="row"><td class="l" role="cell" data-label="Block">341</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$388,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="341" data-s="BT BATOK ST 34" data-f="4" role="row"><td class="l" role="cell" data-label="Block">341</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="339" data-s="BT BATOK ST 34" data-f="1" role="row"><td class="l" role="cell" data-label="Block">339</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="345" data-s="BT BATOK ST 34" data-f="1" role="row"><td class="l" role="cell" data-label="Block">345</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="339" data-s="BT BATOK ST 34" data-f="1" role="row"><td class="l" role="cell" data-label="Block">339</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="345" data-s="BT BATOK ST 34" data-f="10" role="row"><td class="l" role="cell" data-label="Block">345</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$382,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7" role="row"><td class="l" role="cell" data-label="Block">340</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7" role="row"><td class="l" role="cell" data-label="Block">340</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="340" data-s="BT BATOK ST 34" data-f="7" role="row"><td class="l" role="cell" data-label="Block">340</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="341" data-s="BT BATOK ST 34" data-f="7" role="row"><td class="l" role="cell" data-label="Block">341</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="339" data-s="BT BATOK ST 34" data-f="7" role="row"><td class="l" role="cell" data-label="Block">339</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 51 (19)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10"><td class="l">528</td><td>10 to 12</td><td>59 yrs</td><td>$366,272</td><td>2026-11</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10"><td class="l">528</td><td>10 to 12</td><td>59 yrs</td><td>$390,000</td><td>2026-10</td></tr>
-      <tr data-b="534" data-s="BT BATOK ST 51" data-f="4"><td class="l">534</td><td>4 to 6</td><td>59 yrs</td><td>$382,000</td><td>2026-10</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7"><td class="l">528</td><td>7 to 9</td><td>59 yrs</td><td>$410,888</td><td>2026-09</td></tr>
-      <tr data-b="533" data-s="BT BATOK ST 51" data-f="4"><td class="l">533</td><td>4 to 6</td><td>60 yrs</td><td>$420,000</td><td>2026-08</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4"><td class="l">528</td><td>4 to 6</td><td>60 yrs</td><td>$415,000</td><td>2026-07</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4"><td class="l">528</td><td>4 to 6</td><td>60 yrs</td><td>$380,000</td><td>2026-07</td></tr>
-      <tr data-b="533" data-s="BT BATOK ST 51" data-f="7"><td class="l">533</td><td>7 to 9</td><td>60 yrs</td><td>$395,000</td><td>2026-05</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7"><td class="l">528</td><td>7 to 9</td><td>60 yrs</td><td>$408,000</td><td>2026-04</td></tr>
-      <tr data-b="530" data-s="BT BATOK ST 51" data-f="1"><td class="l">530</td><td>1 to 3</td><td>60 yrs</td><td>$390,000</td><td>2026-03</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4"><td class="l">528</td><td>4 to 6</td><td>60 yrs</td><td>$375,000</td><td>2026-03</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7"><td class="l">528</td><td>7 to 9</td><td>60 yrs</td><td>$415,000</td><td>2026-02</td></tr>
-      <tr data-b="534" data-s="BT BATOK ST 51" data-f="10"><td class="l">534</td><td>10 to 12</td><td>60 yrs</td><td>$410,000</td><td>2026-02</td></tr>
-      <tr data-b="533" data-s="BT BATOK ST 51" data-f="1"><td class="l">533</td><td>1 to 3</td><td>61 yrs</td><td>$408,000</td><td>2026-02</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4"><td class="l">528</td><td>4 to 6</td><td>60 yrs</td><td>$405,000</td><td>2026-02</td></tr>
-      <tr data-b="534" data-s="BT BATOK ST 51" data-f="4"><td class="l">534</td><td>4 to 6</td><td>60 yrs</td><td>$400,000</td><td>2026-02</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10"><td class="l">528</td><td>10 to 12</td><td>60 yrs</td><td>$410,000</td><td>2026-01</td></tr>
-      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10"><td class="l">528</td><td>10 to 12</td><td>60 yrs</td><td>$410,000</td><td>2025-12</td></tr>
-      <tr data-b="533" data-s="BT BATOK ST 51" data-f="4"><td class="l">533</td><td>4 to 6</td><td>61 yrs</td><td>$355,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$366,272</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="534" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">534</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$382,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$410,888</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="533" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">533</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="533" data-s="BT BATOK ST 51" data-f="7" role="row"><td class="l" role="cell" data-label="Block">533</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="530" data-s="BT BATOK ST 51" data-f="1" role="row"><td class="l" role="cell" data-label="Block">530</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$375,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="7" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="534" data-s="BT BATOK ST 51" data-f="10" role="row"><td class="l" role="cell" data-label="Block">534</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="533" data-s="BT BATOK ST 51" data-f="1" role="row"><td class="l" role="cell" data-label="Block">533</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="534" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">534</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="528" data-s="BT BATOK ST 51" data-f="10" role="row"><td class="l" role="cell" data-label="Block">528</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="533" data-s="BT BATOK ST 51" data-f="4" role="row"><td class="l" role="cell" data-label="Block">533</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$355,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok Street 52 (24)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="536" data-s="BT BATOK ST 52" data-f="10"><td class="l">536</td><td>10 to 12</td><td>58 yrs</td><td>$410,000</td><td>2026-11</td></tr>
-      <tr data-b="505" data-s="BT BATOK ST 52" data-f="10"><td class="l">505</td><td>10 to 12</td><td>60 yrs</td><td>$368,000</td><td>2026-11</td></tr>
-      <tr data-b="506" data-s="BT BATOK ST 52" data-f="1"><td class="l">506</td><td>1 to 3</td><td>59 yrs</td><td>$350,000</td><td>2026-10</td></tr>
-      <tr data-b="504" data-s="BT BATOK ST 52" data-f="4"><td class="l">504</td><td>4 to 6</td><td>60 yrs</td><td>$385,000</td><td>2026-09</td></tr>
-      <tr data-b="504" data-s="BT BATOK ST 52" data-f="4"><td class="l">504</td><td>4 to 6</td><td>60 yrs</td><td>$370,000</td><td>2026-09</td></tr>
-      <tr data-b="506" data-s="BT BATOK ST 52" data-f="4"><td class="l">506</td><td>4 to 6</td><td>60 yrs</td><td>$415,000</td><td>2026-08</td></tr>
-      <tr data-b="507" data-s="BT BATOK ST 52" data-f="10"><td class="l">507</td><td>10 to 12</td><td>59 yrs</td><td>$415,000</td><td>2026-08</td></tr>
-      <tr data-b="504" data-s="BT BATOK ST 52" data-f="10"><td class="l">504</td><td>10 to 12</td><td>60 yrs</td><td>$385,000</td><td>2026-08</td></tr>
-      <tr data-b="523" data-s="BT BATOK ST 52" data-f="7"><td class="l">523</td><td>7 to 9</td><td>59 yrs</td><td>$408,000</td><td>2026-07</td></tr>
-      <tr data-b="501" data-s="BT BATOK ST 52" data-f="4"><td class="l">501</td><td>4 to 6</td><td>59 yrs</td><td>$390,000</td><td>2026-07</td></tr>
-      <tr data-b="501" data-s="BT BATOK ST 52" data-f="1"><td class="l">501</td><td>1 to 3</td><td>59 yrs</td><td>$385,000</td><td>2026-07</td></tr>
-      <tr data-b="537" data-s="BT BATOK ST 52" data-f="7"><td class="l">537</td><td>7 to 9</td><td>60 yrs</td><td>$408,000</td><td>2026-06</td></tr>
-      <tr data-b="501" data-s="BT BATOK ST 52" data-f="4"><td class="l">501</td><td>4 to 6</td><td>59 yrs</td><td>$385,888</td><td>2026-05</td></tr>
-      <tr data-b="536" data-s="BT BATOK ST 52" data-f="4"><td class="l">536</td><td>4 to 6</td><td>59 yrs</td><td>$435,000</td><td>2026-04</td></tr>
-      <tr data-b="537" data-s="BT BATOK ST 52" data-f="4"><td class="l">537</td><td>4 to 6</td><td>60 yrs</td><td>$425,000</td><td>2026-04</td></tr>
-      <tr data-b="505" data-s="BT BATOK ST 52" data-f="10"><td class="l">505</td><td>10 to 12</td><td>60 yrs</td><td>$420,000</td><td>2026-04</td></tr>
-      <tr data-b="523" data-s="BT BATOK ST 52" data-f="10"><td class="l">523</td><td>10 to 12</td><td>60 yrs</td><td>$432,000</td><td>2026-03</td></tr>
-      <tr data-b="507" data-s="BT BATOK ST 52" data-f="10"><td class="l">507</td><td>10 to 12</td><td>60 yrs</td><td>$395,888</td><td>2026-03</td></tr>
-      <tr data-b="539" data-s="BT BATOK ST 52" data-f="1"><td class="l">539</td><td>1 to 3</td><td>60 yrs</td><td>$400,000</td><td>2026-01</td></tr>
-      <tr data-b="540" data-s="BT BATOK ST 52" data-f="10"><td class="l">540</td><td>10 to 12</td><td>60 yrs</td><td>$445,000</td><td>2025-12</td></tr>
-      <tr data-b="505" data-s="BT BATOK ST 52" data-f="7"><td class="l">505</td><td>7 to 9</td><td>61 yrs</td><td>$423,088</td><td>2025-12</td></tr>
-      <tr data-b="504" data-s="BT BATOK ST 52" data-f="10"><td class="l">504</td><td>10 to 12</td><td>61 yrs</td><td>$395,000</td><td>2025-12</td></tr>
-      <tr data-b="523" data-s="BT BATOK ST 52" data-f="4"><td class="l">523</td><td>4 to 6</td><td>60 yrs</td><td>$390,000</td><td>2025-12</td></tr>
-      <tr data-b="504" data-s="BT BATOK ST 52" data-f="7"><td class="l">504</td><td>7 to 9</td><td>61 yrs</td><td>$380,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="536" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">536</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="505" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">505</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$368,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="506" data-s="BT BATOK ST 52" data-f="1" role="row"><td class="l" role="cell" data-label="Block">506</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$350,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="504" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">504</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="504" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">504</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="506" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">506</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="507" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">507</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="504" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">504</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="523" data-s="BT BATOK ST 52" data-f="7" role="row"><td class="l" role="cell" data-label="Block">523</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="501" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">501</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="501" data-s="BT BATOK ST 52" data-f="1" role="row"><td class="l" role="cell" data-label="Block">501</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="537" data-s="BT BATOK ST 52" data-f="7" role="row"><td class="l" role="cell" data-label="Block">537</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="501" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">501</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$385,888</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="536" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">536</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$435,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="537" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">537</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="505" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">505</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="523" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">523</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$432,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="507" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">507</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$395,888</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="539" data-s="BT BATOK ST 52" data-f="1" role="row"><td class="l" role="cell" data-label="Block">539</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="540" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">540</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$445,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="505" data-s="BT BATOK ST 52" data-f="7" role="row"><td class="l" role="cell" data-label="Block">505</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$423,088</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="504" data-s="BT BATOK ST 52" data-f="10" role="row"><td class="l" role="cell" data-label="Block">504</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$395,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="523" data-s="BT BATOK ST 52" data-f="4" role="row"><td class="l" role="cell" data-label="Block">523</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="504" data-s="BT BATOK ST 52" data-f="7" role="row"><td class="l" role="cell" data-label="Block">504</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$380,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok West Avenue 2 (8)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="421" data-s="BT BATOK WEST AVE 2" data-f="4"><td class="l">421</td><td>4 to 6</td><td>60 yrs</td><td>$385,000</td><td>2026-11</td></tr>
-      <tr data-b="420" data-s="BT BATOK WEST AVE 2" data-f="4"><td class="l">420</td><td>4 to 6</td><td>60 yrs</td><td>$360,000</td><td>2026-11</td></tr>
-      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="10"><td class="l">423</td><td>10 to 12</td><td>61 yrs</td><td>$392,000</td><td>2026-09</td></tr>
-      <tr data-b="424" data-s="BT BATOK WEST AVE 2" data-f="1"><td class="l">424</td><td>1 to 3</td><td>60 yrs</td><td>$381,000</td><td>2026-07</td></tr>
-      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="4"><td class="l">423</td><td>4 to 6</td><td>61 yrs</td><td>$370,000</td><td>2026-05</td></tr>
-      <tr data-b="420" data-s="BT BATOK WEST AVE 2" data-f="1"><td class="l">420</td><td>1 to 3</td><td>61 yrs</td><td>$385,000</td><td>2026-03</td></tr>
-      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="10"><td class="l">423</td><td>10 to 12</td><td>61 yrs</td><td>$390,000</td><td>2026-02</td></tr>
-      <tr data-b="421" data-s="BT BATOK WEST AVE 2" data-f="10"><td class="l">421</td><td>10 to 12</td><td>61 yrs</td><td>$389,888</td><td>2026-02</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="421" data-s="BT BATOK WEST AVE 2" data-f="4" role="row"><td class="l" role="cell" data-label="Block">421</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="420" data-s="BT BATOK WEST AVE 2" data-f="4" role="row"><td class="l" role="cell" data-label="Block">420</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$360,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="10" role="row"><td class="l" role="cell" data-label="Block">423</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$392,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="424" data-s="BT BATOK WEST AVE 2" data-f="1" role="row"><td class="l" role="cell" data-label="Block">424</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$381,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="4" role="row"><td class="l" role="cell" data-label="Block">423</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="420" data-s="BT BATOK WEST AVE 2" data-f="1" role="row"><td class="l" role="cell" data-label="Block">420</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="423" data-s="BT BATOK WEST AVE 2" data-f="10" role="row"><td class="l" role="cell" data-label="Block">423</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="421" data-s="BT BATOK WEST AVE 2" data-f="10" role="row"><td class="l" role="cell" data-label="Block">421</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$389,888</td><td role="cell" data-label="Month">2026-02</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok West Avenue 4 (9)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="414" data-s="BT BATOK WEST AVE 4" data-f="4"><td class="l">414</td><td>4 to 6</td><td>59 yrs</td><td>$385,000</td><td>2026-11</td></tr>
-      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="4"><td class="l">416</td><td>4 to 6</td><td>60 yrs</td><td>$405,000</td><td>2026-10</td></tr>
-      <tr data-b="409" data-s="BT BATOK WEST AVE 4" data-f="7"><td class="l">409</td><td>7 to 9</td><td>60 yrs</td><td>$400,000</td><td>2026-10</td></tr>
-      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="7"><td class="l">416</td><td>7 to 9</td><td>60 yrs</td><td>$408,000</td><td>2026-07</td></tr>
-      <tr data-b="408" data-s="BT BATOK WEST AVE 4" data-f="4"><td class="l">408</td><td>4 to 6</td><td>60 yrs</td><td>$360,000</td><td>2026-07</td></tr>
-      <tr data-b="408" data-s="BT BATOK WEST AVE 4" data-f="10"><td class="l">408</td><td>10 to 12</td><td>61 yrs</td><td>$350,000</td><td>2026-06</td></tr>
-      <tr data-b="411" data-s="BT BATOK WEST AVE 4" data-f="7"><td class="l">411</td><td>7 to 9</td><td>59 yrs</td><td>$420,000</td><td>2026-03</td></tr>
-      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="10"><td class="l">416</td><td>10 to 12</td><td>60 yrs</td><td>$415,000</td><td>2026-02</td></tr>
-      <tr data-b="414" data-s="BT BATOK WEST AVE 4" data-f="7"><td class="l">414</td><td>7 to 9</td><td>60 yrs</td><td>$430,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="414" data-s="BT BATOK WEST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">414</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$385,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">416</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="409" data-s="BT BATOK WEST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">409</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">416</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="408" data-s="BT BATOK WEST AVE 4" data-f="4" role="row"><td class="l" role="cell" data-label="Block">408</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$360,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="408" data-s="BT BATOK WEST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">408</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$350,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="411" data-s="BT BATOK WEST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">411</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="416" data-s="BT BATOK WEST AVE 4" data-f="10" role="row"><td class="l" role="cell" data-label="Block">416</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="414" data-s="BT BATOK WEST AVE 4" data-f="7" role="row"><td class="l" role="cell" data-label="Block">414</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$430,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok West Avenue 6 (33)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="19"><td class="l">451A</td><td>19 to 21</td><td>91 yrs</td><td>$538,888</td><td>2026-11</td></tr>
-      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">134</td><td>4 to 6</td><td>57 yrs</td><td>$420,000</td><td>2026-11</td></tr>
-      <tr data-b="450D" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">450D</td><td>10 to 12</td><td>91 yrs</td><td>$540,000</td><td>2026-10</td></tr>
-      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">146</td><td>4 to 6</td><td>57 yrs</td><td>$440,000</td><td>2026-09</td></tr>
-      <tr data-b="109" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">109</td><td>7 to 9</td><td>57 yrs</td><td>$393,000</td><td>2026-09</td></tr>
-      <tr data-b="194B" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">194B</td><td>10 to 12</td><td>89 yrs</td><td>$555,000</td><td>2026-08</td></tr>
-      <tr data-b="194B" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">194B</td><td>7 to 9</td><td>89 yrs</td><td>$550,000</td><td>2026-08</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">451A</td><td>7 to 9</td><td>91 yrs</td><td>$525,000</td><td>2026-08</td></tr>
-      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">146</td><td>7 to 9</td><td>57 yrs</td><td>$440,000</td><td>2026-08</td></tr>
-      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="1"><td class="l">135</td><td>1 to 3</td><td>57 yrs</td><td>$373,000</td><td>2026-08</td></tr>
-      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="13"><td class="l">450A</td><td>13 to 15</td><td>91 yrs</td><td>$528,000</td><td>2026-07</td></tr>
-      <tr data-b="131" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">131</td><td>10 to 12</td><td>57 yrs</td><td>$453,000</td><td>2026-07</td></tr>
-      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">134</td><td>10 to 12</td><td>57 yrs</td><td>$470,000</td><td>2026-06</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="22"><td class="l">451A</td><td>22 to 24</td><td>91 yrs</td><td>$535,000</td><td>2026-05</td></tr>
-      <tr data-b="129" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">129</td><td>10 to 12</td><td>57 yrs</td><td>$425,000</td><td>2026-05</td></tr>
-      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">135</td><td>4 to 6</td><td>57 yrs</td><td>$370,000</td><td>2026-05</td></tr>
-      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="16"><td class="l">450A</td><td>16 to 18</td><td>92 yrs</td><td>$540,000</td><td>2026-04</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="16"><td class="l">451A</td><td>16 to 18</td><td>91 yrs</td><td>$525,000</td><td>2026-04</td></tr>
-      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">450A</td><td>4 to 6</td><td>92 yrs</td><td>$480,000</td><td>2026-04</td></tr>
-      <tr data-b="130" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">130</td><td>10 to 12</td><td>57 yrs</td><td>$448,000</td><td>2026-04</td></tr>
-      <tr data-b="130" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">130</td><td>10 to 12</td><td>57 yrs</td><td>$445,000</td><td>2026-04</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="19"><td class="l">451A</td><td>19 to 21</td><td>92 yrs</td><td>$532,000</td><td>2026-03</td></tr>
-      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">136</td><td>7 to 9</td><td>57 yrs</td><td>$415,000</td><td>2026-03</td></tr>
-      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">134</td><td>4 to 6</td><td>57 yrs</td><td>$405,000</td><td>2026-03</td></tr>
-      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="1"><td class="l">136</td><td>1 to 3</td><td>57 yrs</td><td>$360,000</td><td>2026-03</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">451A</td><td>10 to 12</td><td>92 yrs</td><td>$525,000</td><td>2026-02</td></tr>
-      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">451A</td><td>4 to 6</td><td>92 yrs</td><td>$480,000</td><td>2026-02</td></tr>
-      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">135</td><td>7 to 9</td><td>57 yrs</td><td>$423,000</td><td>2026-02</td></tr>
-      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">146</td><td>4 to 6</td><td>57 yrs</td><td>$408,000</td><td>2026-02</td></tr>
-      <tr data-b="138" data-s="BT BATOK WEST AVE 6" data-f="4"><td class="l">138</td><td>4 to 6</td><td>57 yrs</td><td>$392,000</td><td>2026-02</td></tr>
-      <tr data-b="450D" data-s="BT BATOK WEST AVE 6" data-f="13"><td class="l">450D</td><td>13 to 15</td><td>92 yrs</td><td>$515,000</td><td>2025-12</td></tr>
-      <tr data-b="129" data-s="BT BATOK WEST AVE 6" data-f="7"><td class="l">129</td><td>7 to 9</td><td>57 yrs</td><td>$428,000</td><td>2025-12</td></tr>
-      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="10"><td class="l">136</td><td>10 to 12</td><td>57 yrs</td><td>$408,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="19" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$538,888</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">134</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="450D" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">450D</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">146</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="109" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">109</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$393,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="194B" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">194B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">89 yrs</td><td role="cell" data-label="Price">$555,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="194B" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">194B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">89 yrs</td><td role="cell" data-label="Price">$550,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$525,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">146</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="1" role="row"><td class="l" role="cell" data-label="Block">135</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$373,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="13" role="row"><td class="l" role="cell" data-label="Block">450A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$528,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="131" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">131</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$453,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">134</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$470,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="22" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$535,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="129" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">129</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$425,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">135</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$370,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="16" role="row"><td class="l" role="cell" data-label="Block">450A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="16" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$525,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="450A" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">450A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$480,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="130" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">130</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$448,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="130" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">130</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$445,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="19" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$532,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">136</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$415,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="134" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">134</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$405,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="1" role="row"><td class="l" role="cell" data-label="Block">136</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$360,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$525,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="451A" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">451A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$480,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="135" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">135</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$423,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="146" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">146</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="138" data-s="BT BATOK WEST AVE 6" data-f="4" role="row"><td class="l" role="cell" data-label="Block">138</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$392,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="450D" data-s="BT BATOK WEST AVE 6" data-f="13" role="row"><td class="l" role="cell" data-label="Block">450D</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$515,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="129" data-s="BT BATOK WEST AVE 6" data-f="7" role="row"><td class="l" role="cell" data-label="Block">129</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$428,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="136" data-s="BT BATOK WEST AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Block">136</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$408,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok West Avenue 8 (38)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">464B</td><td>4 to 6</td><td>93 yrs</td><td>$486,888</td><td>2026-11</td></tr>
-      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">180</td><td>4 to 6</td><td>57 yrs</td><td>$390,000</td><td>2026-11</td></tr>
-      <tr data-b="441C" data-s="BT BATOK WEST AVE 8" data-f="7"><td class="l">441C</td><td>7 to 9</td><td>91 yrs</td><td>$521,000</td><td>2026-10</td></tr>
-      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="7"><td class="l">438C</td><td>7 to 9</td><td>92 yrs</td><td>$478,888</td><td>2026-10</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">443D</td><td>4 to 6</td><td>91 yrs</td><td>$528,000</td><td>2026-08</td></tr>
-      <tr data-b="440A" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">440A</td><td>1 to 3</td><td>91 yrs</td><td>$490,000</td><td>2026-08</td></tr>
-      <tr data-b="179" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">179</td><td>1 to 3</td><td>57 yrs</td><td>$365,000</td><td>2026-08</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">443D</td><td>13 to 15</td><td>91 yrs</td><td>$525,000</td><td>2026-07</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">443D</td><td>4 to 6</td><td>91 yrs</td><td>$488,888</td><td>2026-07</td></tr>
-      <tr data-b="176" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">176</td><td>1 to 3</td><td>57 yrs</td><td>$390,000</td><td>2026-07</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">443D</td><td>13 to 15</td><td>91 yrs</td><td>$532,000</td><td>2026-06</td></tr>
-      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">438C</td><td>10 to 12</td><td>92 yrs</td><td>$500,000</td><td>2026-06</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">443D</td><td>4 to 6</td><td>91 yrs</td><td>$475,000</td><td>2026-06</td></tr>
-      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">180</td><td>1 to 3</td><td>57 yrs</td><td>$450,000</td><td>2026-06</td></tr>
-      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">168</td><td>1 to 3</td><td>57 yrs</td><td>$428,000</td><td>2026-06</td></tr>
-      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">168</td><td>4 to 6</td><td>57 yrs</td><td>$420,000</td><td>2026-06</td></tr>
-      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">464B</td><td>13 to 15</td><td>94 yrs</td><td>$525,000</td><td>2026-05</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">443D</td><td>10 to 12</td><td>91 yrs</td><td>$520,888</td><td>2026-05</td></tr>
-      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">168</td><td>4 to 6</td><td>57 yrs</td><td>$432,000</td><td>2026-05</td></tr>
-      <tr data-b="440A" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">440A</td><td>13 to 15</td><td>92 yrs</td><td>$548,000</td><td>2026-04</td></tr>
-      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">464B</td><td>4 to 6</td><td>94 yrs</td><td>$480,000</td><td>2026-04</td></tr>
-      <tr data-b="167" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">167</td><td>4 to 6</td><td>57 yrs</td><td>$418,000</td><td>2026-04</td></tr>
-      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">180</td><td>10 to 12</td><td>57 yrs</td><td>$400,000</td><td>2026-04</td></tr>
-      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">464B</td><td>13 to 15</td><td>94 yrs</td><td>$535,000</td><td>2026-03</td></tr>
-      <tr data-b="441C" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">441C</td><td>10 to 12</td><td>92 yrs</td><td>$528,000</td><td>2026-02</td></tr>
-      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">168</td><td>4 to 6</td><td>57 yrs</td><td>$440,000</td><td>2026-02</td></tr>
-      <tr data-b="178" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">178</td><td>10 to 12</td><td>57 yrs</td><td>$438,000</td><td>2026-02</td></tr>
-      <tr data-b="169" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">169</td><td>4 to 6</td><td>57 yrs</td><td>$410,000</td><td>2026-02</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13"><td class="l">443D</td><td>13 to 15</td><td>92 yrs</td><td>$548,000</td><td>2026-01</td></tr>
-      <tr data-b="438B" data-s="BT BATOK WEST AVE 8" data-f="7"><td class="l">438B</td><td>7 to 9</td><td>93 yrs</td><td>$508,000</td><td>2026-01</td></tr>
-      <tr data-b="167" data-s="BT BATOK WEST AVE 8" data-f="7"><td class="l">167</td><td>7 to 9</td><td>57 yrs</td><td>$442,500</td><td>2026-01</td></tr>
-      <tr data-b="182" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">182</td><td>4 to 6</td><td>58 yrs</td><td>$418,888</td><td>2026-01</td></tr>
-      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="10"><td class="l">443D</td><td>10 to 12</td><td>92 yrs</td><td>$538,888</td><td>2025-12</td></tr>
-      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">438C</td><td>1 to 3</td><td>93 yrs</td><td>$475,000</td><td>2025-12</td></tr>
-      <tr data-b="176" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">176</td><td>4 to 6</td><td>58 yrs</td><td>$421,800</td><td>2025-12</td></tr>
-      <tr data-b="181" data-s="BT BATOK WEST AVE 8" data-f="1"><td class="l">181</td><td>1 to 3</td><td>57 yrs</td><td>$400,000</td><td>2025-12</td></tr>
-      <tr data-b="175" data-s="BT BATOK WEST AVE 8" data-f="4"><td class="l">175</td><td>4 to 6</td><td>58 yrs</td><td>$393,000</td><td>2025-12</td></tr>
-      <tr data-b="177" data-s="BT BATOK WEST AVE 8" data-f="7"><td class="l">177</td><td>7 to 9</td><td>58 yrs</td><td>$390,000</td><td>2025-12</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">464B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$486,888</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">180</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="441C" data-s="BT BATOK WEST AVE 8" data-f="7" role="row"><td class="l" role="cell" data-label="Block">441C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$521,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="7" role="row"><td class="l" role="cell" data-label="Block">438C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$478,888</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$528,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="440A" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">440A</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$490,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="179" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">179</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$365,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$525,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$488,888</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="176" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">176</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$532,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">438C</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$500,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$475,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">180</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$450,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">168</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$428,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">168</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$420,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">464B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$525,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$520,888</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">168</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$432,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="440A" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">440A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$548,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">464B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$480,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="167" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">167</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$418,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="180" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">180</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="464B" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">464B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$535,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="441C" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">441C</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$528,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="168" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">168</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$440,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="178" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">178</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$438,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="169" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">169</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$410,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="13" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$548,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="438B" data-s="BT BATOK WEST AVE 8" data-f="7" role="row"><td class="l" role="cell" data-label="Block">438B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$508,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="167" data-s="BT BATOK WEST AVE 8" data-f="7" role="row"><td class="l" role="cell" data-label="Block">167</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$442,500</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="182" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">182</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$418,888</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="443D" data-s="BT BATOK WEST AVE 8" data-f="10" role="row"><td class="l" role="cell" data-label="Block">443D</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$538,888</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="438C" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">438C</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$475,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="176" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">176</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$421,800</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="181" data-s="BT BATOK WEST AVE 8" data-f="1" role="row"><td class="l" role="cell" data-label="Block">181</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$400,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="175" data-s="BT BATOK WEST AVE 8" data-f="4" role="row"><td class="l" role="cell" data-label="Block">175</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$393,000</td><td role="cell" data-label="Month">2025-12</td></tr>
+      <tr data-b="177" data-s="BT BATOK WEST AVE 8" data-f="7" role="row"><td class="l" role="cell" data-label="Block">177</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$390,000</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
   </details>
   <details class="blk"><summary>Bukit Batok West Avenue 9 (43)</summary>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Block</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468B</td><td>4 to 6</td><td>93 yrs</td><td>$490,000</td><td>2026-11</td></tr>
-      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">467C</td><td>10 to 12</td><td>93 yrs</td><td>$535,000</td><td>2026-10</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">467A</td><td>16 to 18</td><td>93 yrs</td><td>$535,000</td><td>2026-10</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468B</td><td>4 to 6</td><td>93 yrs</td><td>$495,000</td><td>2026-10</td></tr>
-      <tr data-b="460B" data-s="BT BATOK WEST AVE 9" data-f="1"><td class="l">460B</td><td>1 to 3</td><td>92 yrs</td><td>$485,000</td><td>2026-10</td></tr>
-      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">448C</td><td>7 to 9</td><td>91 yrs</td><td>$497,000</td><td>2026-09</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">468B</td><td>10 to 12</td><td>93 yrs</td><td>$490,000</td><td>2026-09</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468B</td><td>4 to 6</td><td>93 yrs</td><td>$485,000</td><td>2026-09</td></tr>
-      <tr data-b="460B" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">460B</td><td>7 to 9</td><td>92 yrs</td><td>$530,000</td><td>2026-08</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468B</td><td>4 to 6</td><td>94 yrs</td><td>$485,000</td><td>2026-08</td></tr>
-      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">460A</td><td>16 to 18</td><td>92 yrs</td><td>$540,000</td><td>2026-07</td></tr>
-      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">467C</td><td>7 to 9</td><td>94 yrs</td><td>$528,000</td><td>2026-07</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">468A</td><td>13 to 15</td><td>94 yrs</td><td>$520,000</td><td>2026-07</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">467A</td><td>10 to 12</td><td>94 yrs</td><td>$518,000</td><td>2026-07</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="1"><td class="l">467A</td><td>1 to 3</td><td>94 yrs</td><td>$470,000</td><td>2026-07</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">467A</td><td>16 to 18</td><td>94 yrs</td><td>$548,000</td><td>2026-06</td></tr>
-      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">460A</td><td>7 to 9</td><td>92 yrs</td><td>$510,000</td><td>2026-06</td></tr>
-      <tr data-b="448B" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">448B</td><td>13 to 15</td><td>91 yrs</td><td>$500,000</td><td>2026-06</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="1"><td class="l">468B</td><td>1 to 3</td><td>94 yrs</td><td>$478,000</td><td>2026-06</td></tr>
-      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">460A</td><td>4 to 6</td><td>93 yrs</td><td>$473,000</td><td>2026-06</td></tr>
-      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">467C</td><td>16 to 18</td><td>94 yrs</td><td>$555,000</td><td>2026-05</td></tr>
-      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">467C</td><td>16 to 18</td><td>94 yrs</td><td>$540,000</td><td>2026-05</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">467A</td><td>7 to 9</td><td>94 yrs</td><td>$535,000</td><td>2026-05</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">468B</td><td>16 to 18</td><td>94 yrs</td><td>$530,000</td><td>2026-05</td></tr>
-      <tr data-b="448A" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">448A</td><td>13 to 15</td><td>91 yrs</td><td>$530,000</td><td>2026-05</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">467A</td><td>10 to 12</td><td>94 yrs</td><td>$512,000</td><td>2026-05</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">468A</td><td>7 to 9</td><td>94 yrs</td><td>$503,000</td><td>2026-05</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="19"><td class="l">467A</td><td>19 to 21</td><td>94 yrs</td><td>$552,888</td><td>2026-04</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">468B</td><td>16 to 18</td><td>94 yrs</td><td>$540,000</td><td>2026-04</td></tr>
-      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">467C</td><td>13 to 15</td><td>94 yrs</td><td>$532,000</td><td>2026-04</td></tr>
-      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">448C</td><td>16 to 18</td><td>92 yrs</td><td>$515,000</td><td>2026-04</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">468A</td><td>7 to 9</td><td>94 yrs</td><td>$508,000</td><td>2026-04</td></tr>
-      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="7"><td class="l">460A</td><td>7 to 9</td><td>93 yrs</td><td>$500,000</td><td>2026-04</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">467A</td><td>4 to 6</td><td>94 yrs</td><td>$495,000</td><td>2026-04</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">467A</td><td>4 to 6</td><td>94 yrs</td><td>$490,000</td><td>2026-04</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="16"><td class="l">468A</td><td>16 to 18</td><td>94 yrs</td><td>$555,000</td><td>2026-03</td></tr>
-      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">468B</td><td>10 to 12</td><td>94 yrs</td><td>$530,888</td><td>2026-03</td></tr>
-      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">467A</td><td>13 to 15</td><td>94 yrs</td><td>$520,000</td><td>2026-03</td></tr>
-      <tr data-b="448A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">448A</td><td>4 to 6</td><td>92 yrs</td><td>$475,000</td><td>2026-03</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468A</td><td>4 to 6</td><td>94 yrs</td><td>$510,000</td><td>2026-02</td></tr>
-      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="13"><td class="l">448C</td><td>13 to 15</td><td>92 yrs</td><td>$540,000</td><td>2026-01</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="10"><td class="l">468A</td><td>10 to 12</td><td>94 yrs</td><td>$528,000</td><td>2026-01</td></tr>
-      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="4"><td class="l">468A</td><td>4 to 6</td><td>94 yrs</td><td>$520,000</td><td>2026-01</td></tr>
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$490,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">467C</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$535,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$535,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$495,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="460B" data-s="BT BATOK WEST AVE 9" data-f="1" role="row"><td class="l" role="cell" data-label="Block">460B</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$485,000</td><td role="cell" data-label="Month">2026-10</td></tr>
+      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">448C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$497,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$490,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$485,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="460B" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">460B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$530,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$485,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">460A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">467C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$528,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$520,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$518,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="1" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$470,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$548,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">460A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$510,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="448B" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">448B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$500,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="1" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$478,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">460A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$473,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">467C</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$555,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">467C</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$535,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$530,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="448A" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">448A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$530,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$512,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$503,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="19" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$552,888</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="467C" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">467C</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$532,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">448C</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$515,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$508,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="460A" data-s="BT BATOK WEST AVE 9" data-f="7" role="row"><td class="l" role="cell" data-label="Block">460A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$500,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$495,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$490,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="16" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$555,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="468B" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">468B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$530,888</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="467A" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">467A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$520,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="448A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">448A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$475,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$510,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="448C" data-s="BT BATOK WEST AVE 9" data-f="13" role="row"><td class="l" role="cell" data-label="Block">448C</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$540,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="10" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$528,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="468A" data-s="BT BATOK WEST AVE 9" data-f="4" role="row"><td class="l" role="cell" data-label="Block">468A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">94 yrs</td><td role="cell" data-label="Price">$520,000</td><td role="cell" data-label="Month">2026-01</td></tr>
     </tbody>
   </table></div>
   </details>
+  </div>
   <p><a href="/hdb-prices/bukit-batok/">All Bukit Batok HDB prices by flat type</a>. More sold prices: <a href="/hdb-prices/jurong-west/3-room/">Jurong West 3-room flats</a>, <a href="/hdb-prices/yishun/maisonette/">Yishun maisonettes</a>.</p>
   <h2>Common questions</h2>
   <div class="faq">

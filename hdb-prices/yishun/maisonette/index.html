@@ -156,6 +156,7 @@
 <link rel="stylesheet" href="/assets/flat-check.css">
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
+<script type="module" src="/assets/estate-sales.mjs"></script>
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -261,7 +262,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-:is(#check-price,#all-sales,#by-lease,#for-sale){scroll-margin-top:88px}
+:is(#check-price,#all-sales,#by-street,#by-lease,#for-sale){scroll-margin-top:max(88px,3rem)}
 .tbl table.sales{min-width:0}
 .tbl table.sales :is(th,td){padding:9px 12px;white-space:nowrap}
 .tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
@@ -269,6 +270,62 @@ details.blk .sales :is(th,td):nth-child(4){text-align:right}
 @media(max-width:600px){.tbl table.sales{font-size:.8rem}.tbl table.sales :is(th,td){padding:8px 5px}.tbl table.sales td.l{min-width:74px}details.blk .tbl table.sales :is(th,td){padding:8px 4px;min-width:0}.tbl table.sales th{letter-spacing:.2px}}
 main .vc{grid-template-columns:1fr}
 main .link-list a{text-decoration:underline}
+main .vc{margin:18px 0 14px}
+main .lede+.src{margin-bottom:18px}
+@media(max-width:600px){main{padding-top:24px}}
+.sales-links,.filter-controls{display:flex;flex-wrap:wrap;gap:8px}
+.sales-links{margin:0 0 24px}
+.sales-links a,#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
+.sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
+.sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+#sales-filter{margin-bottom:14px;scroll-margin-top:max(88px,3rem)}
+.filter-label{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+.filter-label label{font-weight:700}
+.filter-label a{text-decoration:underline;text-underline-offset:3px;display:flex;align-items:center;font-size:.88rem;min-height:44px}
+#sales-filter [role=status]:focus-visible{outline-width:2px;border-radius:4px}
+#sales-filter :is(input,button),.show-street{font-family:inherit;min-width:0;max-width:100%}
+#sales-filter input{flex:1 1 9rem;min-height:48px;font-size:max(16px,1rem);padding:9px 12px;background:transparent;border:1px solid #738694;border-radius:10px;color:inherit}
+#sales-filter button{flex:0 0 auto;cursor:pointer}
+#sales-filter button:disabled{background:transparent;border-color:#80909c;color:var(--muted);cursor:default}
+#sales-filter [role=status]{margin:8px 0 0;line-height:1.45;font-size:.88rem}
+#sale-records [hidden],#sale-records[hidden],#sales-filter[hidden]{display:none}
+.show-street{display:block;min-height:44px;background:none;padding:4px 0;cursor:pointer;font-size:inherit;line-height:1.4;text-align:left;font-weight:600;overflow-wrap:anywhere;color:var(--emerald-text);border:0;text-decoration:underline;text-underline-offset:3px}
+:is(.sales-links,#sales-filter) :focus-visible,.show-street:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.detail-table{container:detail / inline-size}
+.detail-table :is(td,th){font-variant-numeric:tabular-nums}
+.tbl table.mini :is(td,th):last-child{white-space:nowrap}
+.tbl table.mini td:has(.show-street){padding-block:0}
+@container detail (max-width:23rem){
+  .tbl table.mini :is(td,th){padding-inline:6px}
+  .tbl table.mini th{letter-spacing:.25px}
+}
+@container detail (max-width:28rem){
+  .detail-table table.sales,.detail-table table.sales tbody{display:block}
+  .detail-table table.sales thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.sales tr[role=row]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(7.4em,1.1fr);gap:8px 5px;padding:12px 10px}
+  .detail-table table.sales tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.sales tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4;font-size:.9rem}
+  .detail-table table.sales td:first-child{grid-column:span 2;font-weight:700}
+  details.blk .detail-table table.sales td:first-child::before{content:"Blk "}
+  main .detail-table table.sales td:nth-child(4){grid-column:3;grid-row:1;text-align:right;color:var(--emerald-text);font-weight:700}
+  main .detail-table table.sales td:last-child{text-align:right}
+  .detail-table table.sales td:is(:nth-child(2),:nth-child(3),:nth-child(5))::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:17rem){
+  .detail-table table.mini,.detail-table table.mini tbody{display:block}
+  .detail-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.mini tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:11px}
+  .detail-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.mini tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4}
+  .detail-table table.mini td:first-child{grid-column:1/-1;font-weight:700}
+  .detail-table table.mini td:not(:first-child)::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:15rem){
+  .detail-table table:is(.sales,.mini) tbody tr[role=row]:not([hidden]){display:block;padding:10px 6px}
+  main .detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
+  .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
+}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -482,6 +539,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="vc-note">Median of 36 sales in the 12 months to Nov 2026, maisonettes only.</p>
     </div>
   </section>
+  <nav class="sales-links" aria-label="Resale prices">
+    <a href="#all-sales">Sales by block</a>
+    <a href="#by-street">Street prices</a>
+  </nav>
   <section class="fc" id="check-price" aria-labelledby="fc-h">
     <h2 id="fc-h">Own a Yishun maisonette? Compare it with recent sales</h2>
     <form id="flatCheckForm" class="fc-form" data-town="Yishun" data-hdb-type="Maisonette" data-noun="maisonette" method="post" novalidate>
@@ -511,108 +572,118 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </form>
   </section>
   <h2 id="all-sales">All 36 Yishun maisonette sales, Dec 2025 to Nov 2026</h2>
-  <div class="tbl"><table class="sales">
-    <thead><tr><th class="l">Flat</th><th>Floor</th><th>Lease</th><th>Price</th><th>Month</th></tr></thead>
-    <tbody>
-      <tr data-b="351" data-s="YISHUN AVE 11" data-f="4"><td class="l">Blk 351 Yishun Avenue 11</td><td>4 to 6</td><td>60 yrs</td><td>$838,888</td><td>2026-11</td></tr>
-      <tr data-b="326" data-s="YISHUN RING RD" data-f="4"><td class="l">Blk 326 Yishun Ring Road</td><td>4 to 6</td><td>60 yrs</td><td>$930,000</td><td>2026-11</td></tr>
-      <tr data-b="328" data-s="YISHUN RING RD" data-f="4"><td class="l">Blk 328 Yishun Ring Road</td><td>4 to 6</td><td>60 yrs</td><td>$880,000</td><td>2026-11</td></tr>
-      <tr data-b="277" data-s="YISHUN ST 22" data-f="1"><td class="l">Blk 277 Yishun Street 22</td><td>1 to 3</td><td>57 yrs</td><td>$918,000</td><td>2026-11</td></tr>
-      <tr data-b="614" data-s="YISHUN ST 61" data-f="4"><td class="l">Blk 614 Yishun Street 61</td><td>4 to 6</td><td>59 yrs</td><td>$910,000</td><td>2026-11</td></tr>
-      <tr data-b="836" data-s="YISHUN ST 81" data-f="7"><td class="l">Blk 836 Yishun Street 81</td><td>7 to 9</td><td>60 yrs</td><td>$1,050,000</td><td>2026-11</td></tr>
-      <tr data-b="837" data-s="YISHUN ST 81" data-f="1"><td class="l">Blk 837 Yishun Street 81</td><td>1 to 3</td><td>60 yrs</td><td>$925,888</td><td>2026-11</td></tr>
-      <tr data-b="351" data-s="YISHUN AVE 11" data-f="4"><td class="l">Blk 351 Yishun Avenue 11</td><td>4 to 6</td><td>60 yrs</td><td>$860,000</td><td>2026-09</td></tr>
-      <tr data-b="643" data-s="YISHUN ST 61" data-f="4"><td class="l">Blk 643 Yishun Street 61</td><td>4 to 6</td><td>60 yrs</td><td>$849,000</td><td>2026-09</td></tr>
-      <tr data-b="611" data-s="YISHUN ST 61" data-f="1"><td class="l">Blk 611 Yishun Street 61</td><td>1 to 3</td><td>60 yrs</td><td>$760,000</td><td>2026-09</td></tr>
-      <tr data-b="828" data-s="YISHUN ST 81" data-f="10"><td class="l">Blk 828 Yishun Street 81</td><td>10 to 12</td><td>60 yrs</td><td>$1,010,000</td><td>2026-09</td></tr>
-      <tr data-b="359" data-s="YISHUN RING RD" data-f="4"><td class="l">Blk 359 Yishun Ring Road</td><td>4 to 6</td><td>61 yrs</td><td>$965,000</td><td>2026-08</td></tr>
-      <tr data-b="364" data-s="YISHUN RING RD" data-f="1"><td class="l">Blk 364 Yishun Ring Road</td><td>1 to 3</td><td>60 yrs</td><td>$963,500</td><td>2026-08</td></tr>
-      <tr data-b="352" data-s="YISHUN RING RD" data-f="4"><td class="l">Blk 352 Yishun Ring Road</td><td>4 to 6</td><td>61 yrs</td><td>$925,000</td><td>2026-08</td></tr>
-      <tr data-b="326" data-s="YISHUN RING RD" data-f="4"><td class="l">Blk 326 Yishun Ring Road</td><td>4 to 6</td><td>61 yrs</td><td>$900,000</td><td>2026-08</td></tr>
-      <tr data-b="611" data-s="YISHUN ST 61" data-f="10"><td class="l">Blk 611 Yishun Street 61</td><td>10 to 12</td><td>60 yrs</td><td>$925,000</td><td>2026-08</td></tr>
-      <tr data-b="325" data-s="YISHUN CTRL" data-f="4"><td class="l">Blk 325 Yishun Central</td><td>4 to 6</td><td>61 yrs</td><td>$815,000</td><td>2026-07</td></tr>
-      <tr data-b="326" data-s="YISHUN RING RD" data-f="10"><td class="l">Blk 326 Yishun Ring Road</td><td>10 to 12</td><td>61 yrs</td><td>$865,000</td><td>2026-07</td></tr>
-      <tr data-b="877" data-s="YISHUN ST 81" data-f="7"><td class="l">Blk 877 Yishun Street 81</td><td>7 to 9</td><td>60 yrs</td><td>$1,015,000</td><td>2026-07</td></tr>
-      <tr data-b="834" data-s="YISHUN ST 81" data-f="4"><td class="l">Blk 834 Yishun Street 81</td><td>4 to 6</td><td>60 yrs</td><td>$975,000</td><td>2026-07</td></tr>
-      <tr data-b="326" data-s="YISHUN RING RD" data-f="10"><td class="l">Blk 326 Yishun Ring Road</td><td>10 to 12</td><td>61 yrs</td><td>$985,000</td><td>2026-06</td></tr>
-      <tr data-b="356" data-s="YISHUN RING RD" data-f="7"><td class="l">Blk 356 Yishun Ring Road</td><td>7 to 9</td><td>61 yrs</td><td>$990,000</td><td>2026-05</td></tr>
-      <tr data-b="277" data-s="YISHUN ST 22" data-f="7"><td class="l">Blk 277 Yishun Street 22</td><td>7 to 9</td><td>58 yrs</td><td>$868,000</td><td>2026-05</td></tr>
-      <tr data-b="326" data-s="YISHUN RING RD" data-f="7"><td class="l">Blk 326 Yishun Ring Road</td><td>7 to 9</td><td>61 yrs</td><td>$888,000</td><td>2026-04</td></tr>
-      <tr data-b="827" data-s="YISHUN ST 81" data-f="1"><td class="l">Blk 827 Yishun Street 81</td><td>1 to 3</td><td>60 yrs</td><td>$960,000</td><td>2026-04</td></tr>
-      <tr data-b="611" data-s="YISHUN ST 61" data-f="7"><td class="l">Blk 611 Yishun Street 61</td><td>7 to 9</td><td>60 yrs</td><td>$888,000</td><td>2026-03</td></tr>
-      <tr data-b="836" data-s="YISHUN ST 81" data-f="10"><td class="l">Blk 836 Yishun Street 81</td><td>10 to 12</td><td>61 yrs</td><td>$995,000</td><td>2026-03</td></tr>
-      <tr data-b="351" data-s="YISHUN AVE 11" data-f="7"><td class="l">Blk 351 Yishun Avenue 11</td><td>7 to 9</td><td>61 yrs</td><td>$953,000</td><td>2026-02</td></tr>
-      <tr data-b="344" data-s="YISHUN AVE 11" data-f="1"><td class="l">Blk 344 Yishun Avenue 11</td><td>1 to 3</td><td>61 yrs</td><td>$930,000</td><td>2026-02</td></tr>
-      <tr data-b="352" data-s="YISHUN RING RD" data-f="1"><td class="l">Blk 352 Yishun Ring Road</td><td>1 to 3</td><td>61 yrs</td><td>$875,000</td><td>2026-02</td></tr>
-      <tr data-b="258" data-s="YISHUN ST 22" data-f="1"><td class="l">Blk 258 Yishun Street 22</td><td>1 to 3</td><td>58 yrs</td><td>$800,000</td><td>2026-02</td></tr>
-      <tr data-b="611" data-s="YISHUN ST 61" data-f="4"><td class="l">Blk 611 Yishun Street 61</td><td>4 to 6</td><td>60 yrs</td><td>$860,088</td><td>2026-02</td></tr>
-      <tr data-b="325" data-s="YISHUN CTRL" data-f="4"><td class="l">Blk 325 Yishun Central</td><td>4 to 6</td><td>61 yrs</td><td>$920,000</td><td>2026-01</td></tr>
-      <tr data-b="325" data-s="YISHUN CTRL" data-f="10"><td class="l">Blk 325 Yishun Central</td><td>10 to 12</td><td>61 yrs</td><td>$888,000</td><td>2026-01</td></tr>
-      <tr data-b="643" data-s="YISHUN ST 61" data-f="4"><td class="l">Blk 643 Yishun Street 61</td><td>4 to 6</td><td>60 yrs</td><td>$788,000</td><td>2026-01</td></tr>
-      <tr data-b="405" data-s="YISHUN AVE 6" data-f="10"><td class="l">Blk 405 Yishun Avenue 6</td><td>10 to 12</td><td>61 yrs</td><td>$938,888</td><td>2025-12</td></tr>
+  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
+    <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
+    <div class="filter-controls">
+      <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. 351">
+      <button type="button" disabled>Clear</button>
+    </div>
+    <p role="status" tabindex="-1">Try 351 or Yishun Avenue 11. No floor or contact details needed.</p>
+  </div>
+  <div id="sale-records">
+  <div class="tbl detail-table"><table class="sales" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Flat</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr data-b="351" data-s="YISHUN AVE 11" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 351 Yishun Avenue 11</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$838,888</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="326" data-s="YISHUN RING RD" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 326 Yishun Ring Road</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$930,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="328" data-s="YISHUN RING RD" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 328 Yishun Ring Road</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$880,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="277" data-s="YISHUN ST 22" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 277 Yishun Street 22</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$918,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="614" data-s="YISHUN ST 61" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 614 Yishun Street 61</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$910,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="836" data-s="YISHUN ST 81" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 836 Yishun Street 81</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$1,050,000</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="837" data-s="YISHUN ST 81" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 837 Yishun Street 81</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$925,888</td><td role="cell" data-label="Month">2026-11</td></tr>
+      <tr data-b="351" data-s="YISHUN AVE 11" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 351 Yishun Avenue 11</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$860,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="643" data-s="YISHUN ST 61" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 643 Yishun Street 61</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$849,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="611" data-s="YISHUN ST 61" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 611 Yishun Street 61</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$760,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="828" data-s="YISHUN ST 81" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 828 Yishun Street 81</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$1,010,000</td><td role="cell" data-label="Month">2026-09</td></tr>
+      <tr data-b="359" data-s="YISHUN RING RD" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 359 Yishun Ring Road</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$965,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="364" data-s="YISHUN RING RD" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 364 Yishun Ring Road</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$963,500</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="352" data-s="YISHUN RING RD" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 352 Yishun Ring Road</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$925,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="326" data-s="YISHUN RING RD" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 326 Yishun Ring Road</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$900,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="611" data-s="YISHUN ST 61" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 611 Yishun Street 61</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$925,000</td><td role="cell" data-label="Month">2026-08</td></tr>
+      <tr data-b="325" data-s="YISHUN CTRL" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 325 Yishun Central</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$815,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="326" data-s="YISHUN RING RD" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 326 Yishun Ring Road</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$865,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="877" data-s="YISHUN ST 81" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 877 Yishun Street 81</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$1,015,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="834" data-s="YISHUN ST 81" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 834 Yishun Street 81</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$975,000</td><td role="cell" data-label="Month">2026-07</td></tr>
+      <tr data-b="326" data-s="YISHUN RING RD" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 326 Yishun Ring Road</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$985,000</td><td role="cell" data-label="Month">2026-06</td></tr>
+      <tr data-b="356" data-s="YISHUN RING RD" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 356 Yishun Ring Road</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$990,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="277" data-s="YISHUN ST 22" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 277 Yishun Street 22</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$868,000</td><td role="cell" data-label="Month">2026-05</td></tr>
+      <tr data-b="326" data-s="YISHUN RING RD" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 326 Yishun Ring Road</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$888,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="827" data-s="YISHUN ST 81" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 827 Yishun Street 81</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$960,000</td><td role="cell" data-label="Month">2026-04</td></tr>
+      <tr data-b="611" data-s="YISHUN ST 61" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 611 Yishun Street 61</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$888,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="836" data-s="YISHUN ST 81" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 836 Yishun Street 81</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$995,000</td><td role="cell" data-label="Month">2026-03</td></tr>
+      <tr data-b="351" data-s="YISHUN AVE 11" data-f="7" role="row"><td class="l" role="cell" data-label="Flat">Blk 351 Yishun Avenue 11</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$953,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="344" data-s="YISHUN AVE 11" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 344 Yishun Avenue 11</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$930,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="352" data-s="YISHUN RING RD" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 352 Yishun Ring Road</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$875,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="258" data-s="YISHUN ST 22" data-f="1" role="row"><td class="l" role="cell" data-label="Flat">Blk 258 Yishun Street 22</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$800,000</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="611" data-s="YISHUN ST 61" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 611 Yishun Street 61</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$860,088</td><td role="cell" data-label="Month">2026-02</td></tr>
+      <tr data-b="325" data-s="YISHUN CTRL" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 325 Yishun Central</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$920,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="325" data-s="YISHUN CTRL" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 325 Yishun Central</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$888,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="643" data-s="YISHUN ST 61" data-f="4" role="row"><td class="l" role="cell" data-label="Flat">Blk 643 Yishun Street 61</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$788,000</td><td role="cell" data-label="Month">2026-01</td></tr>
+      <tr data-b="405" data-s="YISHUN AVE 6" data-f="10" role="row"><td class="l" role="cell" data-label="Flat">Blk 405 Yishun Avenue 6</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">61 yrs</td><td role="cell" data-label="Price">$938,888</td><td role="cell" data-label="Month">2025-12</td></tr>
     </tbody>
   </table></div>
+  </div>
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>Every one of these maisonettes had between 57 and 61 years left when it sold, so lease explains little of the price difference between them. Compare the floor, street and condition first.</p>
   <h2 id="by-floor">Prices by floor</h2>
   <p>Each range had only 7 to 14 sales, so one unusual flat can move its median. Compare flats in your own block first.</p>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Floor</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">1 to 3</td><td>$921,944</td><td>8</td></tr>
-      <tr><td class="l">4 to 6</td><td>$890,000</td><td>14</td></tr>
-      <tr><td class="l">7 to 9</td><td>$953,000</td><td>7</td></tr>
-      <tr><td class="l">10 to 12</td><td>$938,888</td><td>7</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Median">$921,944</td><td role="cell" data-label="Sales">8</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Median">$890,000</td><td role="cell" data-label="Sales">14</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Median">$953,000</td><td role="cell" data-label="Sales">7</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Median">$938,888</td><td role="cell" data-label="Sales">7</td></tr>
     </tbody>
   </table></div>
   <h2 id="by-street">Prices by street</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Street</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Yishun Ring Road</td><td>$925,000</td><td>11</td></tr>
-      <tr><td class="l">Yishun Street 61</td><td>$860,088</td><td>7</td></tr>
-      <tr><td class="l">Yishun Street 81</td><td>$995,000</td><td>7</td></tr>
-      <tr><td class="l">Yishun Avenue 11</td><td>–</td><td>4</td></tr>
-      <tr><td class="l">Yishun Central</td><td>–</td><td>3</td></tr>
-      <tr><td class="l">Yishun Street 22</td><td>–</td><td>3</td></tr>
-      <tr><td class="l">Yishun Avenue 6</td><td>–</td><td>1</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN RING RD">Yishun Ring Road</span></td><td role="cell" data-label="Median">$925,000</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN ST 61">Yishun Street 61</span></td><td role="cell" data-label="Median">$860,088</td><td role="cell" data-label="Sales">7</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN ST 81">Yishun Street 81</span></td><td role="cell" data-label="Median">$995,000</td><td role="cell" data-label="Sales">7</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN AVE 11">Yishun Avenue 11</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">4</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN CTRL">Yishun Central</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">3</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN ST 22">Yishun Street 22</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">3</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="YISHUN AVE 6">Yishun Avenue 6</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">1</td></tr>
     </tbody>
   </table></div>
   <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Months</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Sep 2026 to Nov 2026</td><td>$910,000</td><td>11</td></tr>
-      <tr><td class="l">Jun 2026 to Aug 2026</td><td>$944,250</td><td>10</td></tr>
-      <tr><td class="l">Mar 2026 to May 2026</td><td>$924,000</td><td>6</td></tr>
-      <tr><td class="l">Dec 2025 to Feb 2026</td><td>$888,000</td><td>9</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Months">Sep 2026 to Nov 2026</td><td role="cell" data-label="Median">$910,000</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Jun 2026 to Aug 2026</td><td role="cell" data-label="Median">$944,250</td><td role="cell" data-label="Sales">10</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Mar 2026 to May 2026</td><td role="cell" data-label="Median">$924,000</td><td role="cell" data-label="Sales">6</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Dec 2025 to Feb 2026</td><td role="cell" data-label="Median">$888,000</td><td role="cell" data-label="Sales">9</td></tr>
     </tbody>
   </table></div>
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>
   <h2 id="other-towns">Maisonette prices in other towns</h2>
-  <div class="tbl"><table class="mini">
-    <thead><tr><th class="l">Town</th><th>Median</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l"><a href="/hdb-prices/jurong-west/">Jurong West</a></td><td>$760,000</td><td>55</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td>$850,000</td><td>33</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></td><td>$860,000</td><td>33</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/woodlands/">Woodlands</a></td><td>$876,500</td><td>46</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td>$884,000</td><td>18</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td>$888,000</td><td>27</td></tr>
-      <tr><td class="l"><strong>Yishun</strong></td><td>$919,000</td><td>36</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/sengkang/">Sengkang</a></td><td>$955,000</td><td>8</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td>$966,000</td><td>53</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td>$976,444</td><td>14</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/hougang/">Hougang</a></td><td>$980,000</td><td>111</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></td><td>$988,000</td><td>11</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bedok/">Bedok</a></td><td>$999,999</td><td>37</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/tampines/">Tampines</a></td><td>$1,010,888</td><td>97</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/clementi/">Clementi</a></td><td>$1,050,000</td><td>11</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/geylang/">Geylang</a></td><td>$1,062,500</td><td>22</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/serangoon/">Serangoon</a></td><td>$1,100,000</td><td>37</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bishan/">Bishan</a></td><td>$1,299,000</td><td>48</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td>$1,362,500</td><td>10</td></tr>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Town</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-west/">Jurong West</a></td><td role="cell" data-label="Median">$760,000</td><td role="cell" data-label="Sales">55</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td role="cell" data-label="Median">$850,000</td><td role="cell" data-label="Sales">33</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></td><td role="cell" data-label="Median">$860,000</td><td role="cell" data-label="Sales">33</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/woodlands/">Woodlands</a></td><td role="cell" data-label="Median">$876,500</td><td role="cell" data-label="Sales">46</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td role="cell" data-label="Median">$884,000</td><td role="cell" data-label="Sales">18</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td role="cell" data-label="Median">$888,000</td><td role="cell" data-label="Sales">27</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><strong>Yishun</strong></td><td role="cell" data-label="Median">$919,000</td><td role="cell" data-label="Sales">36</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sengkang/">Sengkang</a></td><td role="cell" data-label="Median">$955,000</td><td role="cell" data-label="Sales">8</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td role="cell" data-label="Median">$966,000</td><td role="cell" data-label="Sales">53</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td role="cell" data-label="Median">$976,444</td><td role="cell" data-label="Sales">14</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/hougang/">Hougang</a></td><td role="cell" data-label="Median">$980,000</td><td role="cell" data-label="Sales">111</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></td><td role="cell" data-label="Median">$988,000</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bedok/">Bedok</a></td><td role="cell" data-label="Median">$999,999</td><td role="cell" data-label="Sales">37</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/tampines/">Tampines</a></td><td role="cell" data-label="Median">$1,010,888</td><td role="cell" data-label="Sales">97</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/clementi/">Clementi</a></td><td role="cell" data-label="Median">$1,050,000</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/geylang/">Geylang</a></td><td role="cell" data-label="Median">$1,062,500</td><td role="cell" data-label="Sales">22</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/serangoon/">Serangoon</a></td><td role="cell" data-label="Median">$1,100,000</td><td role="cell" data-label="Sales">37</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bishan/">Bishan</a></td><td role="cell" data-label="Median">$1,299,000</td><td role="cell" data-label="Sales">48</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td role="cell" data-label="Median">$1,362,500</td><td role="cell" data-label="Sales">10</td></tr>
     </tbody>
   </table></div>
   <h2 id="options">Sell, rent out or move?</h2>

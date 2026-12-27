@@ -41,15 +41,16 @@ const FLOORS = [
   ['1 to 3', 1, 3], ['4 to 6', 4, 6], ['7 to 9', 7, 9], ['10 to 12', 10, 12], ['13 and above', 13, 99],
 ];
 
-const table = (heads, rows, cls = 'mini') => `  <div class="tbl"><table class="${cls}">
-    <thead><tr>${heads.map((h, i) => `<th${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead>
-    <tbody>
-      ${rows.join('\n      ')}
+// Keep native table semantics when a narrow container lays rows out as cards.
+const table = (heads, rows, cls = 'mini') => `  <div class="tbl detail-table"><table class="${cls}" role="table">
+    <thead role="rowgroup"><tr role="row">${heads.map((h, i) => `<th${i ? '' : ' class="l"'} scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead>
+    <tbody role="rowgroup">
+      ${rows.map(({ attrs = '', cells }) => `<tr${attrs} role="row">${cells.map((value, i) => `<td${i ? '' : ' class="l"'} role="cell" data-label="${heads[i]}">${value}</td>`).join('')}</tr>`).join('\n      ')}
     </tbody>
   </table></div>`;
 
 const band = (label, tx) => ({ label, n: tx.length, med: tx.length >= MIN_BAND_SALES ? median(tx.map(priceOf)) : null });
-const bandRow = (b) => `<tr><td class="l">${b.label}</td><td>${b.med === null ? '–' : money(b.med)}</td><td>${b.n}</td></tr>`;
+const bandRow = (b) => ({ cells: [b.label, b.med === null ? '–' : money(b.med), b.n] });
 
 /** Every figure the page prints, from the 12-month rows. */
 export function detailStats(tx) {
@@ -113,7 +114,19 @@ export function flatCheckHtml({ page, t, st, esc }) {
   </section>`;
 }
 
-const saleRow = (r, first) => `<tr data-b="${r.block}" data-s="${r.street_name}" data-f="${floorOf(r)}"><td class="l">${first}</td><td>${storeys(r.storey_range)}</td><td>${remainingYears(r) ?? '–'} yrs</td><td>${money(priceOf(r))}</td><td>${r.month}</td></tr>`;
+const salesFilter = (example, esc) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
+    <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
+    <div class="filter-controls">
+      <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. ${esc(example.block)}">
+      <button type="button" disabled>Clear</button>
+    </div>
+    <p role="status" tabindex="-1">Try ${esc(example.block)} or ${esc(streetName(example.street_name))}. No floor or contact details needed.</p>
+  </div>`;
+
+const saleRow = (r, first, searchable = true) => ({
+  attrs: searchable ? ` data-b="${r.block}" data-s="${r.street_name}" data-f="${floorOf(r)}"` : '',
+  cells: [first, storeys(r.storey_range), `${remainingYears(r) ?? '–'} yrs`, money(priceOf(r)), r.month],
+});
 const newest = (a, b) => b.month.localeCompare(a.month) || a.street_name.localeCompare(b.street_name) || priceOf(b) - priceOf(a);
 const SALE_HEADS = ['Floor', 'Lease', 'Price', 'Month'];
 
@@ -139,15 +152,23 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
   const lowFloor = st.floors.find((b) => b.med !== null);
   const highFloor = [...st.floors].reverse().find((b) => b.med !== null);
   const years = tx.map(remainingYears).filter((y) => y !== null);
-  const parts = [valueCard, flatCheckHtml({ page, t, st, esc })];
+  const links = `  <nav class="sales-links" aria-label="Resale prices">
+    <a href="#all-sales">Sales by block</a>
+    <a href="#by-street">Street prices</a>
+  </nav>`;
+  const parts = [valueCard, links, flatCheckHtml({ page, t, st, esc })];
+  const filter = salesFilter([...tx].sort(newest)[0], esc);
 
   if (tx.length > LIST_ALL_UP_TO) {
     parts.push(`  <h2>Latest ${esc(t)} ${page.type} sales</h2>
-${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).slice(0, 12).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`).replace(/^<tr[^>]*>/, '<tr>')), 'sales')}
+${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).slice(0, 12).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`, false)), 'sales')}
   <p><a href="#all-sales">See all ${st.n} sales by street</a></p>`);
   } else {
     parts.push(`  <h2 id="all-sales">All ${st.n} ${esc(t)} ${page.noun} sales, ${span}</h2>
-${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`)), 'sales')}`);
+${filter}
+  <div id="sale-records">
+${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`)), 'sales')}
+  </div>`);
   }
 
   const gap = known.length > 1 ? longest.med - shortest.med : 0;
@@ -163,7 +184,7 @@ ${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk
 ${table(['Floor', 'Median', 'Sales'], st.floors.map(bandRow))}`);
 
   parts.push(`  <h2 id="by-street">Prices by street</h2>
-${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(esc(s.name), s.rows))))}
+${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(`<span data-street-sales="${esc(s.raw)}">${esc(s.name)}</span>`, s.rows))))}
   <p class="src">A dash means fewer than ${MIN_BAND_SALES} sales, too few for a fair median.</p>`);
 
   parts.push(`  <h2 id="by-quarter">Prices over the last 12 months</h2>
@@ -172,7 +193,9 @@ ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
 
   if (compare.length) {
     parts.push(`  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>
-${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => `<tr><td class="l">${c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`}</td><td>${money(c.med)}</td><td>${c.n}</td></tr>`))}`);
+${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
+    cells: [c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`, money(c.med), c.n],
+  })))}`);
   }
 
   const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>.</li>`];
@@ -199,9 +222,12 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
 
   if (tx.length > LIST_ALL_UP_TO) {
     parts.push(`  <h2 id="all-sales">All ${st.n} sales by street</h2>
+${filter}
+  <div id="sale-records">
 ${[...st.streets].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((s) => `  <details class="blk"><summary>${esc(s.name)} (${s.rows.length})</summary>
 ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r, esc(r.block))), 'sales')}
-  </details>`).join('\n')}`);
+  </details>`).join('\n')}
+  </div>`);
   }
   parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
   return parts.join('\n');
@@ -241,11 +267,67 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
 }
 
 export const DETAIL_CSS = `
-:is(#check-price,#all-sales,#by-lease,#for-sale){scroll-margin-top:88px}
+:is(#check-price,#all-sales,#by-street,#by-lease,#for-sale){scroll-margin-top:max(88px,3rem)}
 .tbl table.sales{min-width:0}
 .tbl table.sales :is(th,td){padding:9px 12px;white-space:nowrap}
 .tbl table.sales td.l,.tbl table.sales th.l,details.blk .sales :is(th,td):first-child{text-align:left;white-space:normal}
 details.blk .sales :is(th,td):nth-child(4){text-align:right}
 @media(max-width:600px){.tbl table.sales{font-size:.8rem}.tbl table.sales :is(th,td){padding:8px 5px}.tbl table.sales td.l{min-width:74px}details.blk .tbl table.sales :is(th,td){padding:8px 4px;min-width:0}.tbl table.sales th{letter-spacing:.2px}}
 main .vc{grid-template-columns:1fr}
-main .link-list a{text-decoration:underline}`;
+main .link-list a{text-decoration:underline}
+main .vc{margin:18px 0 14px}
+main .lede+.src{margin-bottom:18px}
+@media(max-width:600px){main{padding-top:24px}}
+.sales-links,.filter-controls{display:flex;flex-wrap:wrap;gap:8px}
+.sales-links{margin:0 0 24px}
+.sales-links a,#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
+.sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
+.sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+#sales-filter{margin-bottom:14px;scroll-margin-top:max(88px,3rem)}
+.filter-label{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+.filter-label label{font-weight:700}
+.filter-label a{text-decoration:underline;text-underline-offset:3px;display:flex;align-items:center;font-size:.88rem;min-height:44px}
+#sales-filter [role=status]:focus-visible{outline-width:2px;border-radius:4px}
+#sales-filter :is(input,button),.show-street{font-family:inherit;min-width:0;max-width:100%}
+#sales-filter input{flex:1 1 9rem;min-height:48px;font-size:max(16px,1rem);padding:9px 12px;background:transparent;border:1px solid #738694;border-radius:10px;color:inherit}
+#sales-filter button{flex:0 0 auto;cursor:pointer}
+#sales-filter button:disabled{background:transparent;border-color:#80909c;color:var(--muted);cursor:default}
+#sales-filter [role=status]{margin:8px 0 0;line-height:1.45;font-size:.88rem}
+#sale-records [hidden],#sale-records[hidden],#sales-filter[hidden]{display:none}
+.show-street{display:block;min-height:44px;background:none;padding:4px 0;cursor:pointer;font-size:inherit;line-height:1.4;text-align:left;font-weight:600;overflow-wrap:anywhere;color:var(--emerald-text);border:0;text-decoration:underline;text-underline-offset:3px}
+:is(.sales-links,#sales-filter) :focus-visible,.show-street:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.detail-table{container:detail / inline-size}
+.detail-table :is(td,th){font-variant-numeric:tabular-nums}
+.tbl table.mini :is(td,th):last-child{white-space:nowrap}
+.tbl table.mini td:has(.show-street){padding-block:0}
+@container detail (max-width:23rem){
+  .tbl table.mini :is(td,th){padding-inline:6px}
+  .tbl table.mini th{letter-spacing:.25px}
+}
+@container detail (max-width:28rem){
+  .detail-table table.sales,.detail-table table.sales tbody{display:block}
+  .detail-table table.sales thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.sales tr[role=row]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(7.4em,1.1fr);gap:8px 5px;padding:12px 10px}
+  .detail-table table.sales tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.sales tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4;font-size:.9rem}
+  .detail-table table.sales td:first-child{grid-column:span 2;font-weight:700}
+  details.blk .detail-table table.sales td:first-child::before{content:"Blk "}
+  main .detail-table table.sales td:nth-child(4){grid-column:3;grid-row:1;text-align:right;color:var(--emerald-text);font-weight:700}
+  main .detail-table table.sales td:last-child{text-align:right}
+  .detail-table table.sales td:is(:nth-child(2),:nth-child(3),:nth-child(5))::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:17rem){
+  .detail-table table.mini,.detail-table table.mini tbody{display:block}
+  .detail-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .detail-table table.mini tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:11px}
+  .detail-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .detail-table table.mini tbody td{display:block;padding:0;min-width:0;text-align:left;white-space:normal;border:0;line-height:1.4}
+  .detail-table table.mini td:first-child{grid-column:1/-1;font-weight:700}
+  .detail-table table.mini td:not(:first-child)::before{content:attr(data-label);color:var(--muted);display:block;font-size:.75rem}
+}
+@container detail (max-width:15rem){
+  .detail-table table:is(.sales,.mini) tbody tr[role=row]:not([hidden]){display:block;padding:10px 6px}
+  main .detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
+  .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
+}`;

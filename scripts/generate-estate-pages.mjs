@@ -671,7 +671,8 @@ ${faqHtml(schema[1], esc)}`;
       headHtml: `
 <link rel="stylesheet" href="/assets/flat-check.css">
 <script src="/js/recaptcha-helper.js" defer></script>
-<script src="/js/flat-check.js" defer></script>`,
+<script src="/js/flat-check.js" defer></script>
+<script type="module" src="/assets/estate-sales.mjs"></script>`,
       buyerGuideCss: DETAIL_CSS,
       footCta: `  <div class="cta">
     <h2>What would your ${page.noun} fetch?</h2>
