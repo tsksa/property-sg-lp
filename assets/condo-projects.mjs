@@ -6,6 +6,7 @@ const streetTypes = { rd: 'road', ave: 'avenue', st: 'street', dr: 'drive', ln: 
 
 export function projectMatcher(query) {
   const terms = words(query);
+  if (!terms.length) return null;
   return (project, street) => {
     const parts = words(`${project} ${street}`);
     return terms.every(term => /^\d+$/.test(term)
@@ -33,9 +34,8 @@ function setupProjects(section) {
   let wasOpen = false;
 
   function apply() {
-    const query = input.value.trim();
-    const active = Boolean(query);
-    const matches = projectMatcher(query);
+    const matches = projectMatcher(input.value);
+    const active = Boolean(matches);
     let count = 0;
     if (more && active && !filtering) wasOpen = more.open;
     for (const { table, rows } of tables) {

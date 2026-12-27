@@ -359,9 +359,13 @@ test('district search matches aliases and whole district numbers, and sorts nume
   assert.deepEqual(rows.map(r => r.number), [1, 19, 12]);
 });
 
+test('project filtering stays off until the search has a letter or number', () => {
+  for (const q of ['', '   ', '---', ' @ # ', '’', '...']) assert.equal(projectMatcher(q), null, q);
+});
+
 test('project matching combines words across names and streets and keeps street numbers exact', () => {
   const row = ['D’LEEDON', 'LEEDON HEIGHTS'];
-  for (const q of ['', " d'LeÉdon ", 'dleedon', 'heights leedon', 'leedon-hei']) {
+  for (const q of [" d'LeÉdon ", 'dleedon', 'heights leedon', 'leedon-hei']) {
     assert.equal(projectMatcher(q)(...row), true, q);
   }
   assert.equal(projectMatcher('florence hougang ave 2')('THE FLORENCE RESIDENCES', 'HOUGANG AVENUE 2'), true);
