@@ -267,11 +267,16 @@ function renderResult(root, state) {
   }
 
   if (s.range) {
-    result.append(el('div', { class: 'jte-range' },
+    const range = el('div', { class: 'jte-range' },
       el('p', { class: 'jte-range-label', text: `Indicative range, ${flatLabel(flatType)}` }),
       el('p', { class: 'jte-range-value', text: `${money(s.range.low)} – ${money(s.range.high)}` }),
       el('p', { class: 'jte-help', text: `${basisLabel(s.range, roadLabel)} Rounded to the nearest $1,000. Not a valuation.` }),
-      rangeDetails(s)));
+      rangeDetails(s));
+    result.append(range);
+    if (window.HTMLDialogElement?.prototype.showModal) {
+      import('./block-sale-sample.mjs').then(({ offerSales }) => offerSales(range, s, roadLabel, sales))
+        .catch(() => {}); // The range and recent sales are already on the page.
+    }
   } else {
     result.append(el('p', { class: 'jte-help', text: `Too few recent ${flatLabel(flatType)} sales here for a fair range. The latest sales are below, and Joe can value it from wider comparisons.` }));
   }

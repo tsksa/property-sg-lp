@@ -82,7 +82,7 @@ function currentMonthIndex(now) {
 }
 
 const monthAt = (index) => `${String(Math.floor(index / 12)).padStart(4, '0')}-${String(index % 12 + 1).padStart(2, '0')}`;
-const monthLabel = (month) => { const [year, number] = month.split('-'); return `${MONTH_NAMES[Number(number) - 1]} ${year}`; };
+export const monthLabel = (month) => { const [year, number] = month.split('-'); return `${MONTH_NAMES[Number(number) - 1]} ${year}`; };
 
 export function monthsBetween(month, now = new Date()) {
   const index = monthIndex(month);
@@ -145,7 +145,10 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
     { scope: 'street', months: 24, recs: within(street, 24) },
   ];
   const basis = bases.find((b) => b.recs.length >= MIN_FOR_RANGE) || null;
-  const prices = basis ? basis.recs.map((r) => Number(r.resale_price)).sort((a, b) => a - b) : [];
+  // Keep the rows in the exact order used for the median. Each basis is
+  // already a filtered copy, so the recent sales stay in date order.
+  const sampleSales = basis ? basis.recs.sort((a, b) => Number(a.resale_price) - Number(b.resale_price)) : [];
+  const prices = sampleSales.map((r) => Number(r.resale_price));
   const medianPsf = basis ? median(basis.recs.map(psf)) : null;
   const range = basis
     ? {
@@ -174,6 +177,7 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
     // Use the same scope and months as the range. The five recent rows below
     // can cover a different period or just the block. Keep these prices out
     // of the range object passed to valuation forms.
+    sampleSales,
     sample: basis ? {
       lowest: prices[0],
       middle: prices.slice(Math.floor((prices.length - 1) / 2), Math.floor(prices.length / 2) + 1),
