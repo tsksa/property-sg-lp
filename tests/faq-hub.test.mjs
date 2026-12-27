@@ -131,3 +131,17 @@ test('valuation questions and guide links agree on submission, fee, result and c
     assert.ok(first?.href?.endsWith('#' + id), query);
   }
 });
+
+test('partial submission searches keep matches on original question and guide text', () => {
+  const answer = { title: 'Where can I check the result?', kind: 'Answer', detail: 'Ten working days from submission' };
+  const guide = { title: 'Submitting an HDB request', kind: 'Guide', detail: '' };
+  for (const entry of [answer, guide]) {
+    const word = entry === answer ? 'submission' : 'submitting';
+    for (let i = 3; i <= word.length; i++) {
+      assert.deepEqual(findGuides([entry], word.slice(0, i)), [entry], word.slice(0, i));
+    }
+    for (const term of ['submit', 'submission', 'submissions', 'submitting']) {
+      assert.deepEqual(findGuides([entry], term), [entry], term);
+    }
+  }
+});

@@ -1,7 +1,6 @@
 // Search only the links already in the directory. The question stays on the device.
 function words(value) {
   return value.toLowerCase()
-    .replace(/\b(?:submissions?|submitting)\b/g, 'submit')
     .replace(/\bamk\b/g, 'ang mo kio')
     .replace(/\bdown payments?\b/g, 'downpayment')
     .replace(/\block[ -]?ins?\b/g, 'lockin')
@@ -14,6 +13,8 @@ function words(value) {
 const keepS = new Set(['news', 'means', 'proceeds', 'tampines', 'raffles', 'woodlands', 'eunos', 'tuas']);
 function topic(word) {
   if (word === 'ecs') return 'ec';
+  // Keep the original spelling available for partial matches while typing.
+  if (/^(?:submissions?|submitting)$/.test(word)) return 'submit';
   if (!/^[a-z]{3,}s$/.test(word) || keepS.has(word) || /(?:ss|is|us)$/.test(word)) return word;
   if (/[^aeiou]ies$/.test(word)) return word.slice(0, -3) + 'y';
   if (/(?:ss|[xz]|[cs]h)es$/.test(word)) return word.slice(0, -2);
