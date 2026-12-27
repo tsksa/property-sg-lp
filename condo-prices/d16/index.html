@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Bedok, Upper East Coast, Siglap.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 42 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$909,444</td><td>$1652</td><td>104</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,350,000</td><td>$1532</td><td>151</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,784,500</td><td>$1443</td><td>220</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$2,565,000</td><td>$1375</td><td>110</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$909,444</td><td role="cell" data-label="Median per sq ft">$1,652</td><td role="cell" data-label="Sales">104</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,350,000</td><td role="cell" data-label="Median per sq ft">$1,532</td><td role="cell" data-label="Sales">151</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,784,500</td><td role="cell" data-label="Median per sq ft">$1,443</td><td role="cell" data-label="Sales">220</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$2,565,000</td><td role="cell" data-label="Median per sq ft">$1,375</td><td role="cell" data-label="Sales">110</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,526</td><td>$1,744,000</td><td>90</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,524</td><td>$1,580,000</td><td>495</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$1,744,000</td><td role="cell" data-label="Median per sq ft">$1,526</td><td role="cell" data-label="Sales">90</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,580,000</td><td role="cell" data-label="Median per sq ft">$1,524</td><td role="cell" data-label="Sales">495</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 16 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -465,20 +468,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">COSTA DEL SOL</td><td>1,561 sqft</td><td>21-25</td><td>$3,250,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE SUMMIT</td><td>1,528 sqft</td><td>01-05</td><td>$3,050,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">GRANDEUR PARK RESIDENCES</td><td>1,744 sqft</td><td>11-15</td><td>$3,028,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">BEDOK RESIDENCES</td><td>1,507 sqft</td><td>06-10</td><td>$2,988,888</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">COSTA DEL SOL</td><td>1,475 sqft</td><td>26-30</td><td>$2,880,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE BAYCOURT</td><td>1,658 sqft</td><td>01-05</td><td>$2,716,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">COSTA DEL SOL</td><td>1,345 sqft</td><td>11-15</td><td>$2,700,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">BEDOK COURT</td><td>2,411 sqft</td><td>11-15</td><td>$2,600,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE SUMMIT</td><td>1,249 sqft</td><td>01-05</td><td>$2,388,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">WATERFRONT GOLD</td><td>1,227 sqft</td><td>11-15</td><td>$2,331,888</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 16</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-costa-del-sol">COSTA DEL SOL</a></th><td role="cell" data-label="Sale price">$3,250,000</td><td role="cell" data-label="Size">1,561 sqft</td><td role="cell" data-label="Floor range">21-25</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-summit">THE SUMMIT</a></th><td role="cell" data-label="Sale price">$3,050,000</td><td role="cell" data-label="Size">1,528 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-grandeur-park-residences">GRANDEUR PARK RESIDENCES</a></th><td role="cell" data-label="Sale price">$3,028,000</td><td role="cell" data-label="Size">1,744 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-bedok-residences">BEDOK RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,988,888</td><td role="cell" data-label="Size">1,507 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-costa-del-sol">COSTA DEL SOL</a></th><td role="cell" data-label="Sale price">$2,880,000</td><td role="cell" data-label="Size">1,475 sqft</td><td role="cell" data-label="Floor range">26-30</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-baycourt">THE BAYCOURT</a></th><td role="cell" data-label="Sale price">$2,716,000</td><td role="cell" data-label="Size">1,658 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-costa-del-sol">COSTA DEL SOL</a></th><td role="cell" data-label="Sale price">$2,700,000</td><td role="cell" data-label="Size">1,345 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-bedok-court">BEDOK COURT</a></th><td role="cell" data-label="Sale price">$2,600,000</td><td role="cell" data-label="Size">2,411 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-summit">THE SUMMIT</a></th><td role="cell" data-label="Sale price">$2,388,000</td><td role="cell" data-label="Size">1,249 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-waterfront-gold">WATERFRONT GOLD</a></th><td role="cell" data-label="Sale price">$2,331,888</td><td role="cell" data-label="Size">1,227 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 16</h2>

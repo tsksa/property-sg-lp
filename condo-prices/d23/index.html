@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Bukit Batok, Choa Chu Kang, Hillview.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 45 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$845,000</td><td>$1581</td><td>129</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,316,888</td><td>$1603</td><td>143</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,520,000</td><td>$1244</td><td>265</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$2,468,000</td><td>$1461</td><td>79</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$845,000</td><td role="cell" data-label="Median per sq ft">$1,581</td><td role="cell" data-label="Sales">129</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,316,888</td><td role="cell" data-label="Median per sq ft">$1,603</td><td role="cell" data-label="Sales">143</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,520,000</td><td role="cell" data-label="Median per sq ft">$1,244</td><td role="cell" data-label="Sales">265</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$2,468,000</td><td role="cell" data-label="Median per sq ft">$1,461</td><td role="cell" data-label="Sales">79</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,634</td><td>$2,060,000</td><td>145</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,379</td><td>$1,260,000</td><td>471</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$2,060,000</td><td role="cell" data-label="Median per sq ft">$1,634</td><td role="cell" data-label="Sales">145</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,260,000</td><td role="cell" data-label="Median per sq ft">$1,379</td><td role="cell" data-label="Sales">471</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 23 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -468,20 +471,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">PARK NATURA</td><td>1,744 sqft</td><td>01-05</td><td>$3,030,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HAZEL PARK CONDOMINIUM</td><td>1,335 sqft</td><td>16-20</td><td>$2,350,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">MERALODGE</td><td>1,658 sqft</td><td>06-10</td><td>$2,350,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HAZEL PARK CONDOMINIUM</td><td>1,324 sqft</td><td>01-05</td><td>$2,298,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">FORESQUE RESIDENCES</td><td>1,528 sqft</td><td>01-05</td><td>$2,200,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HILLVISTA</td><td>1,141 sqft</td><td>06-10</td><td>$2,050,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">CASHEW HEIGHTS CONDOMINIUM</td><td>1,647 sqft</td><td>01-05</td><td>$2,000,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">MIDWOOD</td><td>990 sqft</td><td>21-25</td><td>$1,920,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">MI CASA</td><td>1,259 sqft</td><td>06-10</td><td>$1,770,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HILLVIEW APARTMENTS</td><td>1,206 sqft</td><td>06-10</td><td>$1,650,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 23</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-park-natura">PARK NATURA</a></th><td role="cell" data-label="Sale price">$3,030,000</td><td role="cell" data-label="Size">1,744 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hazel-park-condominium">HAZEL PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$2,350,000</td><td role="cell" data-label="Size">1,335 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-meralodge">MERALODGE</a></th><td role="cell" data-label="Sale price">$2,350,000</td><td role="cell" data-label="Size">1,658 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hazel-park-condominium">HAZEL PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$2,298,000</td><td role="cell" data-label="Size">1,324 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-foresque-residences">FORESQUE RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,200,000</td><td role="cell" data-label="Size">1,528 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hillvista">HILLVISTA</a></th><td role="cell" data-label="Sale price">$2,050,000</td><td role="cell" data-label="Size">1,141 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-cashew-heights-condominium">CASHEW HEIGHTS CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$2,000,000</td><td role="cell" data-label="Size">1,647 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-midwood">MIDWOOD</a></th><td role="cell" data-label="Sale price">$1,920,000</td><td role="cell" data-label="Size">990 sqft</td><td role="cell" data-label="Floor range">21-25</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-mi-casa">MI CASA</a></th><td role="cell" data-label="Sale price">$1,770,000</td><td role="cell" data-label="Size">1,259 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">HILLVIEW APARTMENTS</th><td role="cell" data-label="Sale price">$1,650,000</td><td role="cell" data-label="Size">1,206 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 23</h2>

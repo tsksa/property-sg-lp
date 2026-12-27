@@ -337,6 +337,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Kranji, Woodlands, Admiralty.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 7 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -374,14 +376,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$668,000</td><td>$1376</td><td>17</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$996,000</td><td>$1129</td><td>5</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,320,000</td><td>$1144</td><td>43</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$1,665,000</td><td>$930</td><td>14</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$668,000</td><td role="cell" data-label="Median per sq ft">$1,376</td><td role="cell" data-label="Sales">17</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$996,000</td><td role="cell" data-label="Median per sq ft">$1,129</td><td role="cell" data-label="Sales">5</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,320,000</td><td role="cell" data-label="Median per sq ft">$1,144</td><td role="cell" data-label="Sales">43</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$1,665,000</td><td role="cell" data-label="Median per sq ft">$930</td><td role="cell" data-label="Sales">14</td></tr>
     </tbody>
   </table></div>
   <section class="condo-projects" aria-labelledby="district-projects">
@@ -406,20 +409,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">WOODHAVEN</td><td>1,173 sqft</td><td>01-05</td><td>$1,921,930</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">CASABLANCA</td><td>1,119 sqft</td><td>11-15</td><td>$1,310,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC ROSEWOOD</td><td>1,335 sqft</td><td>01-05</td><td>$1,000,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">ROSEWOOD</td><td>1,012 sqft</td><td>01-05</td><td>$1,000,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">CASABLANCA</td><td>1,184 sqft</td><td>06-10</td><td>$1,370,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">ROSEWOOD</td><td>1,173 sqft</td><td>06-10</td><td>$1,330,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">ROSEWOOD SUITES</td><td>1,098 sqft</td><td>01-05</td><td>$1,200,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">ROSEWOOD SUITES</td><td>1,206 sqft</td><td>01-05</td><td>$1,180,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">ROSEWOOD</td><td>1,033 sqft</td><td>06-10</td><td>$1,065,000</td></tr>
-      <tr><td>2026-10</td><td style="text-align:left">ROSEWOOD</td><td>1,012 sqft</td><td>06-10</td><td>$1,060,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 25</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-woodhaven">WOODHAVEN</a></th><td role="cell" data-label="Sale price">$1,921,930</td><td role="cell" data-label="Size">1,173 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-casablanca">CASABLANCA</a></th><td role="cell" data-label="Sale price">$1,310,000</td><td role="cell" data-label="Size">1,119 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-rosewood">PARC ROSEWOOD</a></th><td role="cell" data-label="Sale price">$1,000,000</td><td role="cell" data-label="Size">1,335 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood">ROSEWOOD</a></th><td role="cell" data-label="Sale price">$1,000,000</td><td role="cell" data-label="Size">1,012 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-casablanca">CASABLANCA</a></th><td role="cell" data-label="Sale price">$1,370,000</td><td role="cell" data-label="Size">1,184 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Oct 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood">ROSEWOOD</a></th><td role="cell" data-label="Sale price">$1,330,000</td><td role="cell" data-label="Size">1,173 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Oct 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood-suites">ROSEWOOD SUITES</a></th><td role="cell" data-label="Sale price">$1,200,000</td><td role="cell" data-label="Size">1,098 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Oct 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood-suites">ROSEWOOD SUITES</a></th><td role="cell" data-label="Sale price">$1,180,000</td><td role="cell" data-label="Size">1,206 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Oct 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood">ROSEWOOD</a></th><td role="cell" data-label="Sale price">$1,065,000</td><td role="cell" data-label="Size">1,033 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Oct 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rosewood">ROSEWOOD</a></th><td role="cell" data-label="Sale price">$1,060,000</td><td role="cell" data-label="Size">1,012 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Oct 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 25</h2>

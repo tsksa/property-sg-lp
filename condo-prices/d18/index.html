@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Tampines, Pasir Ris, Simei.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 28 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$960,000</td><td>$1652</td><td>183</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,250,000</td><td>$1499</td><td>235</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,770,000</td><td>$1496</td><td>309</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$2,184,444</td><td>$1352</td><td>100</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$960,000</td><td role="cell" data-label="Median per sq ft">$1,652</td><td role="cell" data-label="Sales">183</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,250,000</td><td role="cell" data-label="Median per sq ft">$1,499</td><td role="cell" data-label="Sales">235</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,770,000</td><td role="cell" data-label="Median per sq ft">$1,496</td><td role="cell" data-label="Sales">309</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$2,184,444</td><td role="cell" data-label="Median per sq ft">$1,352</td><td role="cell" data-label="Sales">100</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,356</td><td>$1,651,944</td><td>8</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,510</td><td>$1,440,000</td><td>819</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$1,651,944</td><td role="cell" data-label="Median per sq ft">$1,356</td><td role="cell" data-label="Sales">8</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,440,000</td><td role="cell" data-label="Median per sq ft">$1,510</td><td role="cell" data-label="Sales">819</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 18 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -451,20 +454,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">D'NEST</td><td>1,765 sqft</td><td>06-10</td><td>$2,708,800</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">TREASURE AT TAMPINES</td><td>1,335 sqft</td><td>06-10</td><td>$2,635,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">TREASURE AT TAMPINES</td><td>1,238 sqft</td><td>11-15</td><td>$2,480,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">D'NEST</td><td>1,636 sqft</td><td>01-05</td><td>$2,398,888</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">LIVIA</td><td>1,539 sqft</td><td>06-10</td><td>$2,233,888</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">DOUBLE BAY RESIDENCES</td><td>1,367 sqft</td><td>06-10</td><td>$2,190,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">RIS GRANDEUR</td><td>1,539 sqft</td><td>11-15</td><td>$2,150,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE TAPESTRY</td><td>1,130 sqft</td><td>06-10</td><td>$2,100,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">WATERVIEW</td><td>1,216 sqft</td><td>06-10</td><td>$2,100,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">TREASURE AT TAMPINES</td><td>1,087 sqft</td><td>06-10</td><td>$2,038,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 18</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-d-nest">D'NEST</a></th><td role="cell" data-label="Sale price">$2,708,800</td><td role="cell" data-label="Size">1,765 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-treasure-at-tampines">TREASURE AT TAMPINES</a></th><td role="cell" data-label="Sale price">$2,635,000</td><td role="cell" data-label="Size">1,335 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-treasure-at-tampines">TREASURE AT TAMPINES</a></th><td role="cell" data-label="Sale price">$2,480,000</td><td role="cell" data-label="Size">1,238 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-d-nest">D'NEST</a></th><td role="cell" data-label="Sale price">$2,398,888</td><td role="cell" data-label="Size">1,636 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-livia">LIVIA</a></th><td role="cell" data-label="Sale price">$2,233,888</td><td role="cell" data-label="Size">1,539 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-double-bay-residences">DOUBLE BAY RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,190,000</td><td role="cell" data-label="Size">1,367 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-ris-grandeur">RIS GRANDEUR</a></th><td role="cell" data-label="Sale price">$2,150,000</td><td role="cell" data-label="Size">1,539 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-tapestry">THE TAPESTRY</a></th><td role="cell" data-label="Sale price">$2,100,000</td><td role="cell" data-label="Size">1,130 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-waterview">WATERVIEW</a></th><td role="cell" data-label="Sale price">$2,100,000</td><td role="cell" data-label="Size">1,216 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-treasure-at-tampines">TREASURE AT TAMPINES</a></th><td role="cell" data-label="Sale price">$2,038,000</td><td role="cell" data-label="Size">1,087 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 18</h2>

@@ -12,7 +12,7 @@ import {
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { findDistricts } from '../assets/condo-districts.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
-import { projectAssets, projectLinks, projectSectionHtml } from '../scripts/lib/condo-projects.mjs';
+import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
 import { POSTAL_SECTORS, DISTRICT_TOWNS, hdbTownsForDistrict } from '../scripts/lib/district-town-map.mjs';
 
@@ -413,8 +413,62 @@ test('all district project shortcuts, tables, and monthly generator agree', () =
     assert.equal(new Set(ids).size, ids.length, d);
     assert.ok(html.includes(projectLinks(ids.length)), d);
     assert.ok(html.includes(projectAssets), d);
-    assert.equal((html.match(/data-label="Median price"/g) || []).length, ids.length, d);
+    const projectSection = html.split('<section class="condo-projects"')[1].split('</section>')[0];
+    assert.equal((projectSection.match(/data-label="Median price"/g) || []).length, ids.length, d);
     assert.equal((html.match(/data-label="Latest sale"/g) || []).length, ids.length, d);
     assert.equal(html.includes('<details class="more">'), ids.length > 20, d);
+  }
+});
+
+test('district comparisons keep their labels and link recent sales only to a matching project', () => {
+  const data = {
+    generatedAt: '2026-09',
+    bands: [['Up to 700 sqft', '$805,000', '$1,900', 8]],
+    tenures: [],
+  };
+  const sizes = districtBreakdown(data);
+  assert.match(sizes, /id="district-sizes">Median condo resale price by size/);
+  assert.match(sizes, /12 months to Sep 2026/);
+  assert.doesNotMatch(sizes, /id="district-tenure"/);
+  assert.match(sizes, /data-label="Median price">\$805,000/);
+  assert.match(sizes, /data-label="Median per sq ft">\$1,900/);
+  const rows = ['X & Y', 'X-Y', '<Other>'].map(name => [name, '$805,000', '600 sqft', '11-15', 'Sep 2026']);
+  const sales = recentDistrictSales(19, rows, [{ project: 'X-Y', id: 'p-x-y-2' }, { project: 'X & Y', id: 'p-x-y' }]);
+  assert.match(sales, /href="#p-x-y">X &amp; Y<\/a>/);
+  assert.match(sales, /href="#p-x-y-2">X-Y<\/a>/);
+  assert.match(sales, /role="rowheader">&lt;Other&gt;<\/th>/);
+  assert.equal((sales.match(/href="#p-/g) || []).length, 2);
+  assert.match(sales, /whole district/);
+  assert.match(sales, /highest prices/);
+  assert.throws(() => districtTable('sales', [['A']]), /Invalid district row/);
+});
+
+test('every district sales link has a matching row and the prices follow the stated sort order', () => {
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'condo-prices');
+  const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  for (const district of fs.readdirSync(root).filter(f => /^d\d\d$/.test(f))) {
+    const html = fs.readFileSync(path.join(root, district, 'index.html'), 'utf8');
+    const nameMap = new Map([...html.matchAll(/<tr id="(p-[^"]+)" role="row"><th scope="row" role="rowheader">([^<]+)<\/th>/g)]
+      .map(([, id, name]) => [name, id]));
+    for (const target of ['district-sizes', 'district-sales']) {
+      assert.equal(html.split(`id="${target}"`).length, 2, district);
+      assert.ok(html.includes(`aria-labelledby="${target}"`), district);
+    }
+    const table = html.split('class="tbl district-table district-sales"')[1].split('</table>')[0];
+    const rows = table.split('<tbody role="rowgroup">')[1].match(/<tr role="row">.*?<\/tr>/g);
+    assert.equal(rows.length, 10, district);
+    let latest = Infinity, high = Infinity;
+    for (const row of rows) {
+      const name = row.match(/role="rowheader">(.*?)<\/th>/)[1].replace(/<[^>]+>/g, '');
+      const fragment = row.match(/href="#([^"]+)"/)?.[1];
+      assert.equal(fragment, nameMap.get(name), district + ' ' + name);
+      const price = Number(row.match(/data-label="Sale price">\$([\d,]+)</)[1].replaceAll(',', ''));
+      const [, month, year] = row.match(/data-label="Month">(\w+) (\d{4})</);
+      assert.ok(months.includes(month), district);
+      const serial = Number(year) * 12 + months.indexOf(month);
+      assert.ok(serial < latest || (serial === latest && price <= high), district);
+      latest = serial;
+      high = price;
+    }
   }
 });

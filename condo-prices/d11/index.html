@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Newton, Novena, Thomson.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 49 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$1,199,444</td><td>$2050</td><td>48</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,850,000</td><td>$2045</td><td>86</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$2,600,000</td><td>$2098</td><td>91</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$3,525,000</td><td>$1944</td><td>106</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$1,199,444</td><td role="cell" data-label="Median per sq ft">$2,050</td><td role="cell" data-label="Sales">48</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,850,000</td><td role="cell" data-label="Median per sq ft">$2,045</td><td role="cell" data-label="Sales">86</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$2,600,000</td><td role="cell" data-label="Median per sq ft">$2,098</td><td role="cell" data-label="Sales">91</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$3,525,000</td><td role="cell" data-label="Median per sq ft">$1,944</td><td role="cell" data-label="Sales">106</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$2,057</td><td>$2,360,000</td><td>276</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,962</td><td>$2,250,000</td><td>55</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$2,360,000</td><td role="cell" data-label="Median per sq ft">$2,057</td><td role="cell" data-label="Sales">276</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$2,250,000</td><td role="cell" data-label="Median per sq ft">$1,962</td><td role="cell" data-label="Sales">55</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 11 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -472,20 +475,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">THE ARCADIA</td><td>3,714 sqft</td><td>06-10</td><td>$5,450,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">NEWTON ONE</td><td>1,808 sqft</td><td>26-30</td><td>$4,560,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">NEWTON IMPERIAL</td><td>1,938 sqft</td><td>16-20</td><td>$3,658,944</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARK INFINIA AT WEE NAM</td><td>1,442 sqft</td><td>01-05</td><td>$3,538,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">VILLA DES FLORES</td><td>1,916 sqft</td><td>01-05</td><td>$3,238,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">TRILIGHT</td><td>1,195 sqft</td><td>26-30</td><td>$3,200,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE TREVOSE</td><td>2,497 sqft</td><td>01-05</td><td>$2,900,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">SHELFORD 23</td><td>1,313 sqft</td><td>01-05</td><td>$2,650,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">GLOUCESTER MANSIONS</td><td>1,130 sqft</td><td>11-15</td><td>$2,500,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">MIRO</td><td>1,345 sqft</td><td>06-10</td><td>$2,388,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 11</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-arcadia">THE ARCADIA</a></th><td role="cell" data-label="Sale price">$5,450,000</td><td role="cell" data-label="Size">3,714 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-newton-one">NEWTON ONE</a></th><td role="cell" data-label="Sale price">$4,560,000</td><td role="cell" data-label="Size">1,808 sqft</td><td role="cell" data-label="Floor range">26-30</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">NEWTON IMPERIAL</th><td role="cell" data-label="Sale price">$3,658,944</td><td role="cell" data-label="Size">1,938 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-park-infinia-at-wee-nam">PARK INFINIA AT WEE NAM</a></th><td role="cell" data-label="Sale price">$3,538,000</td><td role="cell" data-label="Size">1,442 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-villa-des-flores">VILLA DES FLORES</a></th><td role="cell" data-label="Sale price">$3,238,000</td><td role="cell" data-label="Size">1,916 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-trilight">TRILIGHT</a></th><td role="cell" data-label="Sale price">$3,200,000</td><td role="cell" data-label="Size">1,195 sqft</td><td role="cell" data-label="Floor range">26-30</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-trevose">THE TREVOSE</a></th><td role="cell" data-label="Sale price">$2,900,000</td><td role="cell" data-label="Size">2,497 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-shelford-23">SHELFORD 23</a></th><td role="cell" data-label="Sale price">$2,650,000</td><td role="cell" data-label="Size">1,313 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">GLOUCESTER MANSIONS</th><td role="cell" data-label="Sale price">$2,500,000</td><td role="cell" data-label="Size">1,130 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-miro">MIRO</a></th><td role="cell" data-label="Sale price">$2,388,000</td><td role="cell" data-label="Size">1,345 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 11</h2>

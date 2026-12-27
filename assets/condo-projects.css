@@ -28,8 +28,9 @@ html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);backg
 @media(max-width:600px){
   main#main{padding-top:24px}
   main .eyebrow{letter-spacing:1px;margin-bottom:12px}
-  .project-links{gap:0 12px}
-  .project-links a:first-child{padding:0 10px}
+  .project-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:0 12px;max-width:24rem}
+  .project-links a{justify-content:center}
+  .project-links a:first-child{padding:0 8px}
 }
 @media(max-width:57rem){
   /* A row is one comparison. Keep column headers available to assistive technology. */
@@ -52,4 +53,31 @@ html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);backg
 @container (max-width:16.5rem){
   .condo-projects .ptbl tbody tr{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "street" "price" "rate" "tenure" "sales" "latest"}
   .project-filter{grid-template-columns:minmax(0,1fr)}
+}
+
+/* District sales use the same source order on a phone and a desktop. */
+.district-period{font-size:.88rem;color:var(--muted);max-width:680px;margin:0 0 14px}
+.district-table{container-type:inline-size}
+.district-table table{min-width:0;font-variant-numeric:tabular-nums}
+.district-table tbody th{color:var(--navy);font-size:inherit;text-transform:none;letter-spacing:normal}
+.district-table tbody tr:last-child th{border-bottom:0}
+.district-table a{display:inline-block;min-height:24px;text-underline-offset:3px;text-decoration:underline}
+.district-table td:nth-child(2){font-weight:700}
+html.jt-theme-dark .district-table tbody th{background:transparent;color:#f8fafc}
+@container (max-width:40rem){
+  .district-table table,.district-table tbody{display:block}
+  .district-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .district-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:14px 15px;line-height:1.35;text-align:left}
+  .district-table tbody tr+tr{border-top:1px solid #dbe2eb}
+  html.jt-theme-dark .district-table tbody tr+tr{border-color:#314465}
+  .district-table tbody tr :is(th,td){display:block;text-align:left;padding:0;border:0}
+  .district-table tbody tr th{grid-column:1/-1;font-size:1rem}
+  .district-table th a{display:flex;align-items:center;min-height:44px;padding-block:8px;margin-block:-10px}
+  .district-table td::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--muted);font-weight:500;margin-bottom:2px}
+  .district-table td:nth-child(2){font-size:1.05rem}
+  .district-table:not(.district-sales) td:last-child{grid-column:1/-1}
+  .district-table:not(.district-sales) td:last-child::before{display:inline;margin-right:6px}
+}
+@container (max-width:16rem){
+  .district-table tbody tr{grid-template-columns:minmax(0,1fr)}
 }
