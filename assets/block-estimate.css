@@ -96,8 +96,11 @@ html.jt-theme-dark .jte-type[aria-pressed="true"]{background:#f8fafc;color:#0b1e
 .jte-gst{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.87rem;color:var(--jte-ink);cursor:pointer}
 .jte-gst input{flex:none;width:20px;height:20px;accent-color:var(--jte-accent)}
 .jte-gst input:focus-visible{outline:2px solid var(--jte-accent);outline-offset:2px}
-.jte-proceeds select.jte-input{padding-inline:8px}
+/* WebKit's native select can ignore min-height alone. */
+.jte-proceeds select.jte-input{height:3rem;padding-inline:8px}
 .jte-proceeds [aria-invalid="true"]{outline:1px solid var(--jte-error)}
+.jte-proceeds [aria-invalid="true"]+.jte-help{color:var(--jte-error);font-weight:600}
+.jte-proceeds :is(input,select){scroll-margin-block:96px}
 .jte-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
 .jte-field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .jte-field label{font-size:.78rem;font-weight:700;color:var(--jte-ink)}

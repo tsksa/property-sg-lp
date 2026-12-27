@@ -97,14 +97,18 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
 function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   const id = key => `${idPrefix}-${key}`;
   const fields = {};
+  const hints = {};
+  const touched = new Set();
   const field = (key, label, value, help) => {
+    const hint = el('p', { class: 'jte-help', id: id(key + '-help'), text: help });
     const input = el('input', { id: id(key), class: 'jte-input', type: 'text',
       inputmode: key === 'rate' ? 'decimal' : 'numeric', autocomplete: 'off',
-      value: value.toLocaleString('en-SG'), 'aria-describedby': id(key + '-help') });
+      required: true, value: value === null ? '' : value.toLocaleString('en-SG'),
+      placeholder: value === null ? '0 if none' : null, 'aria-describedby': hint.id });
     fields[key] = input;
+    hints[key] = { hint, help };
     return el('div', { class: 'jte-field' },
-      el('label', { for: input.id, text: label }), input,
-      el('p', { class: 'jte-help', id: id(key + '-help'), text: help }));
+      el('label', { for: input.id, text: label }), input, hint);
   };
   const flat = example ? el('select', { class: 'jte-input', id: id('type') },
     el('option', { value: '4 ROOM', text: '3-room or larger' }),
@@ -114,12 +118,14 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   const breakdown = el('p', { class: 'jte-help' });
   const note = el('p', { class: 'jte-help', id: id('note') });
   const panel = el('div', { class: 'jte-proceeds', role: 'group', 'aria-label': 'Estimated HDB sale proceeds' },
-    !example && el('h4', { text: 'What would I walk away with?' }),
+    example ? el('p', { class: 'jte-help', text: 'Worked example. Replace the figures with your own.' })
+      : el('h4', { text: 'What would I walk away with?' }),
+    !example && el('p', { class: 'jte-help', text: 'Enter your loan and CPF refund. Use 0 if none. The price and fees are examples you can change.' }),
     el('div', { class: 'jte-fields' },
       field('price', 'Sale price (S$)', defaultPrice, 'Include the full deposit in this price.'),
-      field('loan', 'Loan to repay (S$)', example ? 150000 : 0, 'Use the amount due at completion.'),
-      field('cpf', 'CPF refund (S$)', example ? 200000 : 0, 'Include accrued interest for all owners.'),
-      field('rate', 'Agent commission (%)', PROCEEDS_DEFAULTS.commissionRate, 'Use the agreed rate before GST. Enter 0 if none.'),
+      field('loan', 'Loan to repay (S$)', example ? 150000 : null, 'Use the amount due at completion.'),
+      field('cpf', 'CPF refund (S$)', example ? 200000 : null, 'Include accrued interest for all owners.'),
+      field('rate', 'Agent commission (%)', PROCEEDS_DEFAULTS.commissionRate, 'Use your agreed rate before GST or 0 if none.'),
       field('legal', 'Legal fees (S$)', PROCEEDS_DEFAULTS.legalFees, 'Replace the example with your quote.'),
       field('deposit', 'Deposit received (S$)', example ? 5000 : 0, 'Option and exercise fees, up to $5,000.'),
       flat && el('div', { class: 'jte-field' }, el('label', { for: flat.id, text: 'HDB flat type' }), flat)),
@@ -135,14 +141,40 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   out.setAttribute('aria-describedby', note.id);
   const update = () => {
     const amounts = {};
+    const issues = [];
     for (const [key, input] of Object.entries(fields)) {
       const n = proceedsInput(input.value, key === 'rate');
       amounts[key] = n;
-      const bad = !Number.isFinite(n) || (key === 'price' && !n) ||
-        (key === 'deposit' && (n > 5000 || n > amounts.price));
-      input.setAttribute('aria-invalid', String(bad));
+      let issue = '';
+      if (!Number.isFinite(n)) {
+        if (key === 'rate') issue = 'Enter a rate from 0 to 10 with up to 4 decimal places.';
+        else if (key === 'price') issue = 'Enter a positive sale price in whole dollars.';
+        else issue = 'Enter whole dollars, or 0 if none.';
+      } else if (key === 'price' && n === 0) {
+        issue = 'Enter a sale price above $0.';
+      } else if (key === 'deposit' && n > 5000) {
+        issue = 'The combined deposit cannot exceed $5,000.';
+      } else if (key === 'deposit' && n > amounts.price) {
+        issue = 'The deposit cannot exceed the sale price.';
+      }
+      if (issue) issues.push(key);
+      // New block searches have no loan or CPF data. Prompt without marking
+      // untouched fields as errors. An explicit zero is a valid amount.
+      const invalid = !!issue && (touched.has(input) || !!input.value);
+      const { hint, help } = hints[key];
+      input.setAttribute('aria-invalid', String(invalid));
+      hint.textContent = invalid ? issue : help;
     }
     const { price, loan, cpf, rate, legal, deposit } = amounts;
+    if (issues.length) {
+      const missing = issues.every(key => (key === 'loan' || key === 'cpf') && !fields[key].value.trim());
+      out.classList.remove('is-negative');
+      out.textContent = missing ? (issues.length === 2 ? 'Enter loan and CPF refund'
+        : issues[0] === 'loan' ? 'Enter loan to repay' : 'Enter CPF refund') : 'Check your figures';
+      note.textContent = missing ? 'Enter 0 for any amount you do not owe.' : 'Check the highlighted fields above.';
+      breakdown.textContent = '';
+      return;
+    }
     try {
       const r = saleBudget({ salePrice: price, outstandingLoan: loan, cpfRefund: cpf, commissionRate: rate,
         gstRate: gst.checked ? PROCEEDS_DEFAULTS.gstRate : 0, legalFees: legal, deposit, flatType: flat?.value || flatType });
@@ -172,7 +204,10 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
       breakdown.textContent = '';
     }
   };
-  inputs.forEach(input => input.addEventListener('input', update));
+  inputs.forEach(input => input.addEventListener('input', () => {
+    touched.add(input);
+    update();
+  }));
   for (const [key, input] of Object.entries(fields)) {
     if (key === 'rate') continue;
     input.addEventListener('blur', () => {
