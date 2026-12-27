@@ -53,7 +53,11 @@ test('English and Chinese EC guides use the land tender dates for both eligibili
     const html = fs.readFileSync(path.join(INSIGHTS_DIR, folder, 'ec-vs-private-condo-2027.html'), 'utf8');
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     const answers = schemas.find(s => s['@type'] === 'FAQPage').mainEntity;
-    for (const i of [0, 1, 3]) assert.ok(html.includes('<p>' + answers[i].acceptedAnswer.text + '</p>'));
+    for (const answer of answers) assert.ok(html.includes('<p>' + answer.acceptedAnswer.text + '</p>'));
+    assert.match(answers[2].acceptedAnswer.text, /five-year or ten-year|五年还是十年/);
+    assert.match(answers[3].acceptedAnswer.text, /sell to an eligible buyer or rent out the whole unit|可转售给符合资格的买家，或整套出租/);
+    assert.match(html, /Acquisition-of-HDB-Flats-and-new-Executive-Condominium/);
+    assert.doesNotMatch(html, /16,000 to buy|买房看 1\.6 万元|Stamp duties are identical|印花税完全相同/);
     assert.match(answers[0].acceptedAnswer.text, /24 August 2026|2026 年 8 月 24 日/);
     assert.match(answers[1].acceptedAnswer.text, /1 October 2026|2026 年 10 月 1 日/);
     assert.match(answers[3].acceptedAnswer.text, /8 May 2026|2026 年 5 月 8 日/);
