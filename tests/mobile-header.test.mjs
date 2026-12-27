@@ -61,6 +61,8 @@ test('direct answer links clear the sticky header without overriding local offse
   // Zero specificity lets the existing calculator, guide and form offsets win.
   const fallback = css.match(/:where\(\.jt-sh ~ main\[id\],\.jt-sh ~ main :is\(section,h2,h3,form\)\[id\]\)\{scroll-margin-top:(\d+)px\}/);
   assert.ok(fallback && Number(fallback[1]) >= 72, 'leave space above the linked answer');
+  assert.match(css, /html:has\(\.jt-sh ~ main \.ptbl tr:target\)\{scroll-padding-top:max\(96px,6rem\)/);
+  assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
 });
 
 test('the shared header and contact actions reflow with enlarged text', () => {

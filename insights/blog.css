@@ -208,6 +208,22 @@ html.jt-theme-dark .article-body .key-facts li{color:#e8ecf3}
 .article-body th{background:var(--cream);font-weight:700;color:var(--navy);font-size:0.82rem;letter-spacing:0.3px;text-transform:uppercase}
 .article-body .resale-compare th{text-transform:none;letter-spacing:normal;font-size:.9rem}
 .article-body .resale-compare td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.article-body .launch-compare{table-layout:fixed;margin:8px 0 20px;font-variant-numeric:tabular-nums}
+.article-body .launch-compare caption{text-align:left;font-weight:600;margin-bottom:10px}
+.article-body .launch-compare :is(th,td){vertical-align:top;line-height:1.45;font-size:.94rem;text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
+.article-body .launch-compare th:first-child{width:26%}
+.article-body .launch-compare a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.16em;border:0}
+.article-body .launch-compare th:has(a){padding-block:4px}
+.article-body .launch-resales th:first-child{width:45%}
+.article-body .launch-resales :is(th,td):nth-child(2){width:21%}
+.article-body .launch-resales :is(th,td):not(:first-child){text-align:right}
+.article-body .launch-reading summary{padding:10px 0;font-weight:700;cursor:pointer}
+.article-body .launch-reading a{display:inline-block;min-height:36px;padding-block:6px}
+.article-body :is(.table-scroll:has(.launch-compare),.launch-compare a,.launch-reading summary):focus-visible{outline:2px solid var(--emerald-aa);outline-offset:-2px}
+html.jt-theme-dark .article-body :is(.table-scroll:has(.launch-compare),.launch-compare a,.launch-reading summary):focus-visible{outline-color:#6ee7c1}
+@media(max-width:540px){
+  .article-body .launch-compare :is(th,td){font-size:.875rem;padding:10px 6px}
+}
 .article-body .loan-snapshot{margin:12px 0 16px}
 .article-body .loan-snapshot caption{text-align:left;font-weight:600;margin-bottom:10px}
 .article-body .loan-snapshot :is(td,th):not(:first-child){text-align:right}
