@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Singapore Condo Resale Prices by District | PropertySG</title>
-<meta name="description" content="Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. By size, region and district.">
+<meta name="description" content="Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. Compare by project, size and district.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/condo-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Singapore Condo Resale Prices by District | PropertySG">
-<meta property="og:description" content="Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. By size, region and district.">
+<meta property="og:description" content="Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. Compare by project, size and district.">
 <meta property="og:url" content="https://joetay.com/condo-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,7 +29,7 @@
  "@type": "WebPage",
  "name": "Singapore Condo Resale Prices by District | PropertySG",
  "url": "https://joetay.com/condo-prices/",
- "description": "Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. By size, region and district.",
+ "description": "Singapore condo resale prices: median $1,738,000, $1,778 psf, from 11,829 URA caveats in 12 months. Compare by project, size and district.",
  "inLanguage": "en-SG",
  "dateModified": "2026-12-27",
  "isPartOf": {
@@ -179,6 +179,24 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
 :is(#sizes,#regions,#districts,.town-grid .town-card){scroll-margin-block:88px}
 .district-intro{max-width:680px;margin-bottom:14px;font-size:.95rem}
 .district-intro a{font-weight:600}
+.district-find input{scroll-margin-block:100px}
+#project-results h3{margin:16px 0 4px;font-size:1.12rem}
+#project-list a:is(:hover,:focus-visible)>strong{text-decoration:underline;text-underline-offset:3px}
+#project-results>p{margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+#project-results .town-card{gap:4px}
+#project-results .town-card>strong{font-size:1rem;line-height:1.35}
+#project-results .town-card>span:not(.m){font-size:.84rem}
+#project-results .town-card .m{padding-top:8px}
+#project-results button,.project-offline button{min-height:44px;color:var(--emerald-text);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:none;cursor:pointer}
+#project-results button{margin-top:8px}
+#project-results button:focus-visible,.project-offline button:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+#project-examples ul{padding-left:20px;margin:10px 0}
+#project-examples li{margin-bottom:6px}
+#project-examples li a{font-weight:700;text-decoration:underline}
+@media(max-width:600px){
+  .condo-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));max-width:24rem}
+  .condo-jumps a{justify-content:center}
+}
 .district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
 .district-find label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 .district-find :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
@@ -191,7 +209,7 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 .town-grid .town-card[hidden]{display:none}
 .town-grid .town-card{display:flex;flex-direction:column;gap:12px}
 .town-grid .t{display:flex;align-items:baseline;gap:10px;line-height:1.4}
-.town-grid .code{font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
+.town-grid .code{flex:none;white-space:nowrap;font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
 .town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
 .town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-variant-numeric:tabular-nums}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
@@ -294,10 +312,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1">
   <div class="eyebrow">URA resale data · Monthly</div>
-  <h1>Singapore condo resale prices by district</h1>
+  <h1>Singapore condo resale prices by project and district</h1>
   <p class="lede">A resale condo in Singapore sold for a median $1,738,000 in the 12 months to Nov 2026. The median price per square foot (psf) was $1,778 across 11,829 condo and apartment resales.</p>
   <nav class="condo-jumps" aria-label="Compare condo prices">
-    <a href="#districts">Find a district</a>
+    <a href="#districts">Find a condo</a>
     <a href="#sizes">By size</a>
     <a href="#regions">By region</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
@@ -349,14 +367,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
-  <h2 id="districts" tabindex="-1">Condo prices by district</h2>
+  <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the 26 districts with at least 30 resales in the 12 months to Nov 2026, <a href="/condo-prices/d17/">District 17 (Changi)</a> had the lowest median price at $1,270,000. <a href="/condo-prices/d25/">District 25 (Kranji)</a> had the lowest median price per square foot at $1,151.</p>
-  <div class="district-find" role="search" aria-label="Condo districts" data-minimum="30" hidden>
-    <label>Area or district number
-      <input type="search" placeholder="e.g. Punggol or D19" autocomplete="off" aria-controls="district-list">
+  <div class="district-find" role="search" aria-label="Condo prices" data-minimum="30" data-period="2026-11" data-projects="888" hidden>
+    <label>Project, street, area or district
+      <input type="search" placeholder="e.g. The Scala, Punggol or D19" autocomplete="off" spellcheck="false" maxlength="100" aria-controls="district-list project-list">
     </label>
     <label>Sort by
-      <select aria-controls="district-list">
+      <select aria-controls="district-list project-list">
         <option value="district">District number</option>
         <option value="price">Lowest price</option>
         <option value="psf">Lowest $psf</option>
@@ -472,6 +490,23 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <span class="m"><strong>$1,367,444 median</strong> $1,542 psf · 230 sales</span>
     </a>
   </div>
+  <div id="project-results" hidden>
+    <h3>Matching projects</h3>
+    <p>12 months to Nov 2026. Select for tenure and last sale.</p>
+    <div class="town-grid" id="project-list"></div>
+    <button type="button" hidden>Show more projects</button>
+  </div>
+  <p class="project-offline" hidden>Project search is unavailable. Try a district or area, or <button type="button">retry project search</button>.</p>
+  <section id="project-examples" aria-labelledby="project-examples-title">
+    <h2 id="project-examples-title">Condo projects with the most resales</h2>
+    <p>These projects were among the most frequently traded of the 888 listed here in the 12 months to Nov 2026.</p>
+    <ul>
+      <li><a href="/condo-prices/d05/#p-parc-clematis">PARC CLEMATIS</a> in District 5 recorded 138 resales at a median of $1,710,000.</li>
+      <li><a href="/condo-prices/d18/#p-treasure-at-tampines">TREASURE AT TAMPINES</a> in District 18 recorded 138 resales at a median of $1,572,500.</li>
+      <li><a href="/condo-prices/d19/#p-the-florence-residences">THE FLORENCE RESIDENCES</a> in District 19 recorded 109 resales at a median of $1,276,000.</li>
+    </ul>
+    <p>Each figure covers units of different sizes and floors. For a specific home, <a href="/valuation.html?propType=Condo%20%2F%20Apartment">request a condo valuation</a>.</p>
+  </section>
   <script type="module" src="/assets/condo-districts.mjs"></script>
   <h2>Common questions</h2>
   <div class="faq">

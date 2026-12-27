@@ -10,7 +10,8 @@ import {
   trimSentence, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary, REGIONS, SIZE_BANDS,
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
-import { findDistricts } from '../assets/condo-districts.mjs';
+import { findDistricts, findProjects, validDirectory } from '../assets/condo-districts.mjs';
+import { projectRecord, projectIndex, projectHighlights } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
@@ -441,6 +442,74 @@ test('district comparisons keep their labels and link recent sales only to a mat
   assert.match(sales, /whole district/);
   assert.match(sales, /highest prices/);
   assert.throws(() => districtTable('sales', [['A']]), /Invalid district row/);
+});
+
+test('a project search handles numbered streets, optional district and punctuation without changing the index', () => {
+  const projects = [
+    { id: 'p-1', district: '19', project: 'THE SCALA', street: 'SERANGOON AVENUE 3', price: 81, psf: 67, sales: 12 },
+    { id: 'p-2', district: '19', project: 'THE VIEW', street: 'SERANGOON AVENUE 31', price: 53, psf: 70, sales: 9 },
+    { id: 'p-3', district: '10', project: "D'LEEDON", street: 'LEEDON HEIGHTS', price: 66, psf: 80, sales: 22 },
+  ];
+  const ids = (term, sort) => findProjects(projects, term, sort).map(p => p.id);
+  assert.deepEqual(ids('The Scala'), ['p-1']);
+  assert.deepEqual(ids('serangoon ave 3'), ['p-1']);
+  assert.deepEqual(ids('D’Leedon'), ['p-3']);
+  assert.deepEqual(ids('D19'), ['p-1', 'p-2']);
+  assert.deepEqual(ids('19', 'price'), ['p-2', 'p-1']);
+  assert.deepEqual(ids('District 19', 'psf'), ['p-1', 'p-2']);
+  assert.deepEqual(ids('d19 the', 'sales'), ['p-1', 'p-2']);
+  assert.deepEqual(ids('D 10 scala'), []);
+  assert.deepEqual(ids('06'), []);
+  assert.deepEqual(ids('  '), []);
+  assert.deepEqual(ids('++'), []);
+  assert.deepEqual(projects.map(p => p.id), ['p-1', 'p-2', 'p-3']);
+});
+
+test('project index exposes only rounded published values, rejects stale or unsafe rows and escapes the static examples', () => {
+  const raw = { id: 'p-sample', project: 'A & <B>', n: 3, psf: 1000.7, med: 1200000.2, extra: 'ignore' };
+  const p = projectRecord('05', raw);
+  assert.deepEqual(p, {
+    id: 'p-sample', district: '05', project: raw.project, street: '—', price: 1200000, psf: 1001, sales: 3,
+  });
+  const index = projectIndex('2026-09', [{ ...p, district: '15' }, p]);
+  const valid = (data) => validDirectory(data, '2026-09', 2, new Set([5, 15]));
+  assert.ok(valid(index));
+  assert.equal(index.projects[0].district, '05');
+  assert.ok(!valid({ ...index, period: '2026-08' }));
+  assert.ok(!valid({ ...index, projects: [p] }));
+  for (const invalid of [{ id: '../' }, { district: '06' }, { district: 5 }, { sales: -1 }, { price: '0' }, { psf: 1.5 }]) {
+    assert.ok(!valid({ ...index, projects: [p, { ...p, ...invalid }] }));
+  }
+  const html = projectHighlights(index, 'Sep 2026', s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+  assert.ok(html.includes('/condo-prices/d05/#p-sample">A &amp; &lt;B&gt;</a>'));
+  assert.ok(html.includes('3 resales at a median of $1,200,000.'));
+  assert.equal(projectHighlights({ projects: [] }), '');
+});
+
+test('each islandwide project links to the same district, row, price, PSF, sales and month as its published table', () => {
+  const dir = path.join(ROOT, 'condo-prices');
+  const hub = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const data = JSON.parse(fs.readFileSync(path.join(dir, 'projects.json'), 'utf8'));
+  const [, period, size] = hub.match(/data-period="(\d{4}-\d\d)" data-projects="(\d+)"/);
+  const districts = [...hub.matchAll(/class="town-card" href="\/condo-prices\/d(\d\d)\/"/g)].map(m => m[1]);
+  assert.ok(validDirectory(data, period, Number(size), new Set(districts.map(Number))));
+  const published = [];
+  const num = s => Number(s.replace(/[,$]/g, ''));
+  const decode = s => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  for (const district of districts) {
+    const html = fs.readFileSync(path.join(dir, 'd' + district, 'index.html'), 'utf8');
+    assert.ok(html.includes('latest full month ' + period), district);
+    for (const [, id, row] of html.matchAll(/<tr id="(p-[^"]+)" role="row">(.*?)<\/tr>/g)) {
+      const [project, street, , sales, psf, price] = [...row.matchAll(/<t[dh]\b[^>]*>(.*?)<\/t[dh]>/g)].map(m => decode(m[1]));
+      published.push({ district, id, project, street, sales: num(sales), psf: num(psf), price: num(price) });
+    }
+  }
+  assert.deepEqual(data, projectIndex(period, published));
+  assert.ok(published.length > 0);
+  assert.equal(new Set(data.projects.map(p => p.district + '/' + p.id)).size, published.length);
+  for (const p of data.projects.slice(0, 3)) {
+    assert.ok(hub.includes(`href="/condo-prices/d${p.district}/#${p.id}"`));
+  }
 });
 
 test('every district sales link has a matching row and the prices follow the stated sort order', () => {

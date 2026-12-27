@@ -11,6 +11,7 @@
 // contract — so the two clusters stay maintainable as one pattern.
 
 import { projectComparison } from './lib/local-comparisons.mjs';
+import { projectRecord, projectIndex, projectHighlights } from './lib/condo-directory.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtBreakdown, recentDistrictSales } from './lib/condo-projects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -124,6 +125,24 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
 :is(#sizes,#regions,#districts,.town-grid .town-card){scroll-margin-block:88px}
 .district-intro{max-width:680px;margin-bottom:14px;font-size:.95rem}
 .district-intro a{font-weight:600}
+.district-find input{scroll-margin-block:100px}
+#project-results h3{margin:16px 0 4px;font-size:1.12rem}
+#project-list a:is(:hover,:focus-visible)>strong{text-decoration:underline;text-underline-offset:3px}
+#project-results>p{margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+#project-results .town-card{gap:4px}
+#project-results .town-card>strong{font-size:1rem;line-height:1.35}
+#project-results .town-card>span:not(.m){font-size:.84rem}
+#project-results .town-card .m{padding-top:8px}
+#project-results button,.project-offline button{min-height:44px;color:var(--emerald-text);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:none;cursor:pointer}
+#project-results button{margin-top:8px}
+#project-results button:focus-visible,.project-offline button:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+#project-examples ul{padding-left:20px;margin:10px 0}
+#project-examples li{margin-bottom:6px}
+#project-examples li a{font-weight:700;text-decoration:underline}
+@media(max-width:600px){
+  .condo-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));max-width:24rem}
+  .condo-jumps a{justify-content:center}
+}
 .district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
 .district-find label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 .district-find :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
@@ -136,7 +155,7 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 .town-grid .town-card[hidden]{display:none}
 .town-grid .town-card{display:flex;flex-direction:column;gap:12px}
 .town-grid .t{display:flex;align-items:baseline;gap:10px;line-height:1.4}
-.town-grid .code{font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
+.town-grid .code{flex:none;white-space:nowrap;font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
 .town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
 .town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-variant-numeric:tabular-nums}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
@@ -266,7 +285,7 @@ ${siteHeaderHtml({ pagePath })}
   <h1>${h1}</h1>
   <p class="lede">${lede}</p>${breadcrumbName ? projectLinks(projectCount) : `
   <nav class="condo-jumps" aria-label="Compare condo prices">
-    <a href="#districts">Find a district</a>
+    <a href="#districts">Find a condo</a>
     <a href="#sizes">By size</a>
     <a href="#regions">By region</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
@@ -303,6 +322,7 @@ for (const p of JSON.parse(fs.readFileSync('new-launches/projects.json', 'utf8')
 }
 
 const indexRows = [];
+const projectRecords = [];
 for (const [d, cur] of live) {
   const recs = byDistrict.get(d);
   // Like for like: the same unit sizes and tenures compared with themselves.
@@ -340,6 +360,7 @@ for (const [d, cur] of live) {
 
   const minSales = minProjectSales(cur.n);
   const projectList = projectRows(cur.inWin, minSales);
+  projectRecords.push(...projectList.map(p => projectRecord(d, p)));
   const split = tenureSplit(cur.inWin);
   const extraSchema = buildDistrictSchema({
     d, areaName, canonical, generatedAt, window12, cur, yoy,
@@ -461,6 +482,7 @@ const lowestPsf = byPsf.at(-1);
 const comparison = lowest.d === lowestPsf.d
   ? `${districtLink(lowest)} had both the lowest median price (${money(lowest.med)}) and the lowest median price per square foot (${psfMoney(lowest.psf)}).`
   : `${districtLink(lowest)} had the lowest median price at ${money(lowest.med)}. ${districtLink(lowestPsf)} had the lowest median price per square foot at ${psfMoney(lowestPsf.psf)}.`;
+const directory = projectIndex(generatedAt, projectRecords);
 const hubSchemaFaq = {
   '@type': 'FAQPage',
   mainEntity: [
@@ -492,11 +514,12 @@ const hubSchemaFaq = {
   ],
 };
 fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(`${OUT}/projects.json`, JSON.stringify(directory) + '\n');
 fs.writeFileSync(`${OUT}/index.html`, pageShell({
   path: '/condo-prices/',
   titleTag: 'Singapore Condo Resale Prices by District | PropertySG',
-  desc: `Singapore condo resale prices: median ${money(sg.med)}, ${psfMoney(sg.psf)} psf, from ${sg.n.toLocaleString('en-SG')} URA caveats in 12 months. By size, region and district.`,
-  h1: 'Singapore condo resale prices by district',
+  desc: `Singapore condo resale prices: median ${money(sg.med)}, ${psfMoney(sg.psf)} psf, from ${sg.n.toLocaleString('en-SG')} URA caveats in 12 months. Compare by project, size and district.`,
+  h1: 'Singapore condo resale prices by project and district',
   lede: `A resale condo in Singapore sold for a median ${money(sg.med)} in the 12 months to ${monthLabel(generatedAt)}. The median price per square foot (psf) was ${psfMoney(sg.psf)} across ${sg.n.toLocaleString('en-SG')} condo and apartment resales.`,
   body: `${sgCard}
   <h2 id="sizes" tabindex="-1">Condo prices by size</h2>
@@ -504,14 +527,14 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
   <h2 id="regions" tabindex="-1">Condo prices by region</h2>
   ${summaryTable('Region', sg.regions)}
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
-  <h2 id="districts" tabindex="-1">Condo prices by district</h2>
+  <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the ${indexRows.length} districts with at least ${MIN_TX_12M} resales in the 12 months to ${monthLabel(generatedAt)}, ${comparison}</p>
-  <div class="district-find" role="search" aria-label="Condo districts" data-minimum="${MIN_TX_12M}" hidden>
-    <label>Area or district number
-      <input type="search" placeholder="e.g. Punggol or D19" autocomplete="off" aria-controls="district-list">
+  <div class="district-find" role="search" aria-label="Condo prices" data-minimum="${MIN_TX_12M}" data-period="${generatedAt}" data-projects="${directory.projects.length}" hidden>
+    <label>Project, street, area or district
+      <input type="search" placeholder="e.g. The Scala, Punggol or D19" autocomplete="off" spellcheck="false" maxlength="100" aria-controls="district-list project-list">
     </label>
     <label>Sort by
-      <select aria-controls="district-list">
+      <select aria-controls="district-list project-list">
         <option value="district">District number</option>
         <option value="price">Lowest price</option>
         <option value="psf">Lowest $psf</option>
@@ -522,6 +545,13 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
     <p role="status" aria-atomic="true"></p>
   </div>
   <div class="town-grid" id="district-list">\n${grid}\n  </div>
+  <div id="project-results" hidden>
+    <h3>Matching projects</h3>
+    <p>12 months to ${monthLabel(generatedAt)}. Select for tenure and last sale.</p>
+    <div class="town-grid" id="project-list"></div>
+    <button type="button" hidden>Show more projects</button>
+  </div>
+  <p class="project-offline" hidden>Project search is unavailable. Try a district or area, or <button type="button">retry project search</button>.</p>${projectHighlights(directory, monthLabel(generatedAt), esc)}
   <script type="module" src="/assets/condo-districts.mjs"></script>\n${faqHtml(hubSchemaFaq, esc)}`,
   breadcrumbName: null,
   extraSchema: [hubSchemaFaq],
