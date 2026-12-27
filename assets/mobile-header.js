@@ -164,6 +164,21 @@
     bar.append(whatsapp, call);
     document.body.append(bar);
 
+    // The general contact bar can cover a result-specific WhatsApp draft.
+    // Several actions can be visible together, or swap when a buyer changes tools.
+    const actions = document.querySelectorAll('.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask');
+    if (actions.length && 'IntersectionObserver' in window) {
+      const inView = new Set();
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
+        });
+        document.body.classList.toggle('jt-result-actions-visible', inView.size > 0);
+      });
+      actions.forEach(action => observer.observe(action));
+    }
+
     let scrolled = false;
     let fieldFocused = false;
     let fieldTap = null;

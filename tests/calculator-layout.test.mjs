@@ -59,3 +59,12 @@ test('the calculator heroes stay compact so the inputs start high', () => {
     assert.ok(read(`${page}/index.html`).includes('.calc-hero{padding:36px 24px 24px;'), `${page}: hero padding`);
   }
 });
+
+test('the affordability card stays in its grid row above the resale cash panel', () => {
+  const html = read('calculator/index.html');
+  assert.match(html, /<aside class="calc-results" id="affordabilityResults"/);
+  assert.match(html, /id="resaleCashPanel"/);
+  const positions = html.match(/(?:\.calc-results|#affordabilityResults)\s*\{[^}]*\}/g);
+  assert.ok(positions?.length);
+  assert.doesNotMatch(positions.join('\n'), /position:\s*(?:sticky|fixed|absolute)/);
+});
