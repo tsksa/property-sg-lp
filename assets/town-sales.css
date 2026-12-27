@@ -67,3 +67,62 @@ html.jt-theme-dark .town-sales {
 @media (max-width: 36rem) {
   .town-sales .ts-line { flex-direction: column; gap: 1px; }
 }
+
+/* Keep price comparisons in columns when the table itself has room.
+   The block lists inside disclosures are narrower than the page. */
+main .tbl { container: town-table / inline-size; overflow-wrap: normal; }
+@container town-table (max-width: 34rem) {
+  #main .tbl > table { min-width: 0; font-variant-numeric: tabular-nums; }
+  #main .tbl > table :is(th,td) { padding: 10px 6px; }
+  #main .tbl > table thead th { letter-spacing: 0; }
+  #main .tbl > table tbody :is(th,td) { white-space: normal; }
+  #main .tbl > table tbody :is([data-ts-label="Month"],[data-ts-label="Storey"]) { white-space: nowrap; }
+  #main .tbl > table a { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* Without scripting, the original table and its scroll area stay usable. */
+@container town-table (max-width: 20rem) {
+  #main .tbl .ts-labelled,
+  #main .tbl .ts-labelled :is(caption,tbody,tr) { display: block; width: 100%; }
+  #main .tbl .ts-labelled thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #main .tbl .ts-labelled tbody tr {
+    padding: 10px 12px;
+    scroll-margin-block: 94px;
+  }
+  #main .tbl .ts-labelled tbody tr + tr { border-top: 1px solid #cbd5e1; }
+  html.jt-theme-dark #main .tbl .ts-labelled tbody tr + tr { border-color: #45556a; }
+  #main .tbl .ts-labelled tbody [data-ts-label] {
+    display: flow-root;
+    width: auto;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: right;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #main .tbl .ts-labelled [data-ts-label]:first-child { font-weight: 700; }
+  #main .tbl .ts-labelled [data-ts-label]::before {
+    content: attr(data-ts-label);
+    content: attr(data-ts-label) / "";
+    float: left;
+    margin-right: 12px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--muted);
+  }
+  #main .tbl .ts-labelled [data-ts-label] a { display: inline-block; padding: 4px 0; }
+}
+@container town-table (max-width: 14rem) {
+  #main .tbl .ts-labelled tbody [data-ts-label] { text-align: left; }
+  #main .tbl .ts-labelled [data-ts-label]::before { display: block; float: none; margin: 0; font-size: .8rem; }
+}

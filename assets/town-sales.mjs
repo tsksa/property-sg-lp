@@ -167,8 +167,41 @@ async function loadTown(town) {
   }
 }
 
+// Narrow tables use the published column headers as visual labels. Keep the
+// original headers and table roles when CSS changes how rows are displayed.
+export function labelTownTable(table) {
+  const head = table.tHead;
+  if (head?.rows.length !== 1 || table.tBodies.length !== 1 || table.tFoot) return;
+  const columns = Array.from(head.rows[0].cells);
+  const labels = columns.map(cell => cell.textContent.trim());
+  const body = table.tBodies[0];
+  const rows = Array.from(body.rows);
+  if (!columns.length || !rows.length || labels.some(label => !label)) return;
+  if (columns.some(cell => cell.tagName !== 'TH' || cell.colSpan !== 1 || cell.rowSpan !== 1)) return;
+  if (rows.some(row => row.cells.length !== labels.length ||
+    Array.from(row.cells).some(cell => cell.colSpan !== 1 || cell.rowSpan !== 1))) return;
+
+  table.setAttribute('role', 'table');
+  head.setAttribute('role', 'rowgroup');
+  head.rows[0].setAttribute('role', 'row');
+  for (const cell of columns) {
+    cell.scope = 'col';
+    cell.setAttribute('role', 'columnheader');
+  }
+  body.setAttribute('role', 'rowgroup');
+  for (const row of rows) {
+    row.setAttribute('role', 'row');
+    for (const cell of row.cells) {
+      cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell');
+      cell.dataset.tsLabel = labels[cell.cellIndex];
+    }
+  }
+  table.classList.add('ts-labelled');
+}
+
 function setup({ town, to, counts }) {
   if (!/^[a-z0-9-]+$/.test(town) || ![`/hdb-prices/${town}/`, `/hdb-prices/${town}/index.html`].includes(location.pathname)) return;
+  document.querySelectorAll('main .tbl > table').forEach(labelTownTable);
   let request;
   for (const pair of counts.split(',')) {
     const [type, size] = pair.split(':');

@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
+import { labelTownTable, parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -262,6 +262,61 @@ test('a stale or partial town download cannot present itself as a complete sales
     const corrupt = structuredClone(data);
     corrupt.sales['3-room'][0][field] = value;
     assert.equal(parseTownSales(corrupt, expected), null);
+  }
+});
+
+function townTable() {
+  const element = props => ({ ...props, setAttribute(name, value) { this[name] = value; } });
+  const row = (items, header) => element({
+    cells: items.map((textContent, cellIndex) => element({
+      textContent, cellIndex, dataset: {}, colSpan: 1, rowSpan: 1,
+      tagName: header || cellIndex === 0 ? 'TH' : 'TD',
+    })),
+  });
+  return element({
+    classList: new Set(),
+    tHead: element({ rows: [row(['Flat type', ' 6 months ', '12 months'], true)] }),
+    tBodies: [element({ rows: [row(['3-room', '$380,000', '$388,000']), row(['4-room', '$516,500', '$530,000'])] })],
+  });
+}
+
+test('narrow comparisons use this table’s labels and retain the original row and column headers', () => {
+  const table = townTable();
+  const head = table.tHead.rows[0];
+  const body = table.tBodies[0];
+  const values = body.rows.map(row => row.cells.map(c => c.textContent));
+  labelTownTable(table);
+  assert.ok(table.classList.has('ts-labelled'));
+  assert.equal(table.role, 'table');
+  assert.equal(table.tHead.role, 'rowgroup');
+  assert.equal(body.role, 'rowgroup');
+  assert.equal(head.role, 'row');
+  assert.ok(head.cells.every(cell => cell.scope === 'col' && cell.role === 'columnheader'));
+  for (const row of body.rows) {
+    assert.equal(row.role, 'row');
+    assert.deepEqual(row.cells.map(c => c.dataset.tsLabel), ['Flat type', '6 months', '12 months']);
+    assert.deepEqual(row.cells.map(c => c.role), ['rowheader', 'cell', 'cell']);
+  }
+  assert.deepEqual(body.rows.map(row => row.cells.map(c => c.textContent)), values);
+});
+
+test('keep the native comparison when column labels cannot be assigned unambiguously', () => {
+  for (const change of [
+    table => { table.tHead = null; },
+    table => table.tHead.rows.push(table.tHead.rows[0]),
+    table => { table.tHead.rows[0].cells[0].textContent = ' '; },
+    table => { table.tHead.rows[0].cells[0].colSpan = 2; },
+    table => { table.tBodies[0].rows[0].cells[1].rowSpan = 2; },
+    table => table.tBodies[0].rows[1].cells.pop(),
+    table => table.tBodies.push(table.tBodies[0]),
+    table => { table.tFoot = {}; },
+  ]) {
+    const table = townTable();
+    change(table);
+    const before = JSON.stringify(table);
+    labelTownTable(table);
+    assert.equal(JSON.stringify(table), before);
+    assert.equal(table.classList.size, 0);
   }
 });
 
