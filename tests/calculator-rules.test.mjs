@@ -17,15 +17,18 @@ const html = fs.readFileSync(path.join(ROOT, 'calculator', 'index.html'), 'utf8'
 
 // Execute the actual production calculation/rendering, not a duplicate formula.
 function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
-  const values = { income: 8000, cash: 20000, cpfOA: 50000, age: 35, tenure: 25, otherDebt: 0, ...overrides };
-  const elements = new Map(Object.entries(values).map(([id, value]) => [id, { value: String(value) }]));
+  const values = { income: 8000, cash: 20000, cpfOA: 50000, age: 35, tenure: 25, otherDebt: 0, bankRate: 4, ...overrides };
+  const elements = new Map(Object.entries(values).map(([id, value]) => [id, {
+    value: String(value), validity: { valid: tracking.valid !== false },
+    setAttribute(name, value) { this[name] = value; },
+    closest() { return { after() {} }; },
+  }]));
   const document = {
     getElementById(id) {
       if (!elements.has(id)) elements.set(id, {});
       return elements.get(id);
     },
     querySelector: () => ({ value: loanType }),
-    querySelectorAll: () => Object.values(values).map(value => ({value: String(value), validity: {valid: tracking.valid !== false}})),
     activeElement: null,
   };
   const source = html.slice(html.indexOf('const fmt ='), html.indexOf('// Debounce recalc'));
@@ -83,6 +86,67 @@ test('budget includes funds beyond the minimum downpayment without relaxing cash
   assert.equal(renderAffordability({ ...funds, cash: 20000 }, 'Bank')('maxPrice'), '$400,000');
   assert.equal(renderAffordability({ ...funds, otherDebt: 4000 }, 'Bank')('maxPrice'), '$0');
   assert.equal(renderAffordability({ ...funds, income: 0 })('maxPrice'), '$0');
+});
+
+test('a missing or invalid amount cannot create a budget, draft or tracking event', () => {
+  const events = [];
+  for (const loan of ['HDB', 'Bank']) {
+    const ids = ['income', 'cash', 'cpfOA'];
+    if (loan === 'Bank') ids.push('otherDebt', 'bankRate');
+    for (const id of ids) {
+      for (const value of ['', ' ', -1, '1e999', '2oops', 'NaN', 1e16]) {
+        const view = renderAffordability({ [id]: value }, loan, { events, interacted: true });
+        assert.equal(view(id, 'aria-invalid'), 'true', id);
+        assert.equal(view('budgetProblem', 'hidden'), false);
+        assert.equal(view('maxPriceDetail'), view('budgetProblem'));
+        for (const key of ['maxPrice', 'maxLoan', 'downpayment', 'monthlyPayment']) assert.equal(view(key), '—');
+        assert.doesNotMatch(decodeURIComponent(view('calcWhatsapp', 'href')), /budget|tenure|\$/);
+      }
+    }
+  }
+  assert.equal(events.length, 0);
+  assert.equal(renderAffordability({ otherDebt: '', bankRate: '' })('maxPrice'), '$280,000');
+  assert.equal(renderAffordability({ bankRate: 101 }, 'Bank')('maxPrice'), '—');
+});
+
+test('the bank budget counts existing debts and uses the higher of the thereafter rate and the MAS floor', () => {
+  const inputs = { income: 8000, cash: 30000, cpfOA: 120000, otherDebt: 3000 };
+  const at = bankRate => renderAffordability({ ...inputs, bankRate }, 'Bank');
+  for (const rate of [0, 2.6, 4, 4.125, 4.5, 5, 6]) {
+    const expected = amortisedLoan(1400, Math.max(4, rate) / 100, 25);
+    const view = at(rate);
+    assert.equal(view('maxLoan'), '$' + Math.round(expected).toLocaleString('en-SG'));
+    assert.equal(view('monthlyPayment'), '$1,400');
+    assert.equal(view('budgetQuick'), view('maxPrice'));
+    assert.ok(view('monthlyDetail').includes('At ' + Math.max(4, rate) + '% stress rate'));
+    assert.ok(decodeURIComponent(view('calcWhatsapp', 'href')).includes(view('maxPrice')));
+  }
+  for (const rate of [4, 4.5]) {
+    const view = at(rate);
+    for (const key of ['maxLoan', 'maxPrice']) assert.ok(html.includes('S' + view(key)));
+  }
+  assert.equal(at(4)('maxPrice'), '$415,233');
+  assert.equal(at(4.5)('maxPrice'), '$401,874');
+  assert.equal(renderAffordability({ ...inputs, otherDebt: 0 }, 'Bank')('maxPrice'), '$600,000');
+  assert.match(renderAffordability({ ...inputs, otherDebt: 4500 }, 'Bank')('maxPriceBinding'), /other debts/);
+  assert.match(renderAffordability({ ...inputs, cash: 0 }, 'Bank')('maxPriceBinding'), /5% cash/);
+});
+
+test('round a binding monthly allowance of S$1,049.50 up to S$1,050', () => {
+  const view = renderAffordability({ income: 5000, cash: 21567, cpfOA: 60000, otherDebt: 1700.50, bankRate: 9 }, 'Bank');
+  assert.equal(view('monthlyPayment'), '$1,050');
+  assert.match(view('maxLoanDetail'), /TDSR \$1,050/);
+});
+
+test('the budget fields allow the worked salary and fractional debt payments', () => {
+  for (const id of ['income', 'cash', 'cpfOA', 'otherDebt']) {
+    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
+    assert.match(field, /step="0\.01"/);
+    assert.match(field, /required/);
+    assert.match(field, /aria-errormessage="budgetProblem"/);
+  }
+  assert.match(html, /id="bankChecks" hidden disabled/);
+  assert.match(html, /id="bankRate" min="0" max="100" step="0\.0001"/);
 });
 
 test('the joint borrower example uses different ages for HDB and bank tenure', () => {

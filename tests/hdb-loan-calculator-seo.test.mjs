@@ -156,7 +156,10 @@ test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => 
     .map((match) => JSON.parse(match[1]));
   const page = schemas.find((schema) => schema['@type'] === 'WebPage');
   assert.equal(page.name, decoded);
-  assert.equal(page.dateModified, '2026-12-26');
+  assert.equal(page.dateModified, '2026-12-27');
+  assert.ok(html.includes(`<time datetime="${page.dateModified}">27 Dec 2026</time>`));
+  assert.ok(html.includes('Calculator by <a href="/about-joe/">Joe Tay</a>'));
+  assert.equal(page.author['@id'], schemas.find(s => s['@type'] === 'SoftwareApplication').author['@id']);
   assert.equal(page.breadcrumb.itemListElement[1].name, 'Home Loan Calculator');
   assert.doesNotMatch(html, /\| Joe Tay"/);
 });
@@ -195,7 +198,7 @@ test('worked example figures come from the calculator\'s own maths (JOE-470)', a
 test('direct links to loan and resale answers clear the sticky header and receive focus', () => {
   const html = read('calculator/index.html');
   const targets = html.match(/([#\w,-]+)\{scroll-margin-top:96px\}/)[1].split(',');
-  for (const id of ['main', 'resaleCashPanel', 'resaleCashTitle', 'worked-example-title', 'cash-after-deposit']) {
+  for (const id of ['main', 'resaleCashPanel', 'resaleCashTitle', 'worked-example-title', 'cash-after-deposit', 'bank-loan-example', 'affordabilityResults', 'calculatorModes']) {
     assert.ok(targets.includes(`#${id}`), id);
     assert.match(html, new RegExp(`id="${id}"[^>]*tabindex="-1"`));
   }
@@ -206,8 +209,8 @@ test('worked example affordability results match the affordability script (JOE-4
   const html = read('calculator/index.html');
   const vm = await import('node:vm');
   const run = (loanType) => {
-    const values = { income: 7114, cash: 30000, cpfOA: 120000, age: 35, tenure: 25, otherDebt: 0 };
-    const elements = new Map(Object.entries(values).map(([id, value]) => [id, { value: String(value) }]));
+    const values = { income: 7114, cash: 30000, cpfOA: 120000, age: 35, tenure: 25, otherDebt: 0, bankRate: 4 };
+    const elements = new Map(Object.entries(values).map(([id, value]) => [id, { value: String(value), setAttribute() {} }]));
     const document = {
       getElementById(id) { if (!elements.has(id)) elements.set(id, {}); return elements.get(id); },
       querySelector: () => ({ value: loanType }),

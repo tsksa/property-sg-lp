@@ -10,7 +10,7 @@
 (function () {
   const hash = window.location.hash;
   const destinations = ['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
-    '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title'];
+    '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
   const stop = () => guard.abort();
@@ -67,7 +67,8 @@
   "name": "Home Loan Calculator Singapore – Repayments | PropertySG",
   "url": "https://joetay.com/calculator/",
   "description": "Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-27",
+  "author": {"@id": "https://joetay.com/about-joe/#joe-tay"},
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -105,7 +106,7 @@
   "Monthly repayment with MSR check",
   "Loan repayment, total interest and annual balance schedule",
   "Compare two home loan quotes or estimate one rate change on the outstanding balance",
-  "MSR and TDSR check at the 4% MAS assessment rate",
+  "First bank loan on an HDB flat using the higher of 4% or the bank’s thereafter rate",
   "CPF + cash downpayment split"
  ],
  "author": {
@@ -139,7 +140,7 @@
       "name": "How does this HDB loan calculator estimate affordability?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It applies the 30% Mortgage Servicing Ratio, HDB's 3% assessment rate (or the 4% MAS floor for a bank loan), your term capped at 25 years and age 65, the 75% loan-to-value limit and your available cash plus CPF. The result is a planning estimate, not a loan offer."
+        "text": "For an HDB flat, the calculator limits mortgage payments to 30% of gross monthly income. It tests an HDB loan at 3%. For a first bank loan, it uses the higher of 4% or the bank’s thereafter rate and counts your other debts towards the 55% total debt limit. It also checks the term, the 75% loan limit and available cash and CPF. This estimate is not a loan offer. Your HFE letter or bank confirms the actual amount."
       }
     },
     {
@@ -211,7 +212,7 @@
       "name": "Is an HDB loan at 2.6% cheaper than a bank loan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not always. The HDB concessionary rate of 2.6% moves with the CPF Ordinary Account rate and is reviewed quarterly, while bank packages are priced off SORA, a fixed rate or the CPF OA rate and are assessed at a 4% stress rate under the 55% TDSR limit. Compare total interest over your tenure and the cash and CPF you must put down before choosing. Read the HDB loan vs bank loan comparison for the current trade-offs and switching rules."
+        "text": "Not always. The HDB concessionary rate of 2.6% moves with the CPF Ordinary Account rate and is reviewed quarterly, while a bank may offer a fixed or floating rate. For a bank loan, the affordability assessment uses the higher of 4% or the bank’s thereafter rate. Compare total interest over your tenure and the cash and CPF you must put down before choosing. Read the HDB loan vs bank loan comparison for the current trade-offs and switching rules."
       }
     },
     {
@@ -276,7 +277,7 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit{scroll-margin-top:96px}
+#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit{scroll-margin-top:96px}
 #cash-after-deposit{margin:24px 0 8px}
 #cash-after-deposit~p{margin-top:10px}
 #rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -387,7 +388,67 @@ html.jt-theme-dark .calc-other-tools a{color:#6ee7c1;outline-color:#6ee7c1}
 .calc-table caption{text-align:left;font-weight:700;margin-bottom:6px}
 .calc-table th,.calc-table td{padding:9px 10px;border-bottom:1px solid rgba(127,127,127,.3);text-align:right;white-space:nowrap}
 .calc-table th:first-child{text-align:left}
-.calc-table td:last-child,.calc-table th:last-child{text-align:left;white-space:normal;min-width:170px}
+.calc-table th[scope=col]{white-space:normal;vertical-align:bottom}
+.calc-table th[scope=row],.calc-table td{font-variant-numeric:tabular-nums}
+.calc-guide .calc-byline{font-size:.88rem;color:#475569;margin-bottom:12px}
+.calc-guide .calc-byline a{text-decoration:underline}
+#affordabilityForm,#affordabilityResults,.calc-field{min-width:0}
+#affordabilityForm .calc-row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#affordabilityForm .calc-field input,.calc-loan-type label{border-color:#7e8893}
+#affordabilityForm .calc-field input:focus{border-color:var(--emerald-aa)}
+#affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#b42318}
+#affordabilityForm .calc-field input,#affordabilityForm .calc-loan-type label{min-height:44px}
+#affordabilityForm .calc-loan-type input:checked+label{border-color:var(--emerald-aa);box-shadow:inset 0 0 0 1px var(--emerald-aa)}
+#affordabilityForm .sub{line-height:1.5;margin-bottom:16px}
+#affordabilityForm .sub a{color:inherit;text-decoration:underline}
+#affordabilityForm .calc-field .sub{margin:6px 0 0;font-size:.82rem}
+#affordabilityForm .hint,#affordabilityForm .type-sub{font-size:.77rem;color:#526175}
+#bankChecks{border:0;min-width:0;margin:0;padding:0}
+#bankChecks legend{font-size:1rem;color:var(--navy);font-weight:700;margin-bottom:12px}
+#affordabilityForm .calc-field input{scroll-margin-top:150px}
+#budgetProblem{margin:-4px 0 14px;color:#9f1c12;font-size:.9rem;font-weight:600;line-height:1.45}
+#affordabilityResults{position:relative;overflow-wrap:anywhere}
+#affordabilityResults .calc-edit,#affordabilityResults .calc-edit:visited{display:inline-flex;align-items:center;min-height:44px;color:#6ee7c1;font-size:.86rem;text-decoration:underline;margin-bottom:6px}
+#affordabilityResults .calc-results-head{margin:0;color:#6ee7c1}
+#affordabilityResults .calc-result-detail,#affordabilityResults .calc-result-label{color:#c5d2e1}
+#affordabilityResults .calc-result-detail{font-size:.86rem;line-height:1.5}
+#affordabilityResults .calc-result-value.big{color:#6ee7c1}
+.calc-budget-quick{display:none}
+html.jt-theme-dark #affordabilityForm :is(.hint,.type-sub,.sub){color:#c1cad8}
+html.jt-theme-dark #affordabilityForm .calc-loan-type label{background:#102447;color:#f8fafc;border-color:#93a0b4}
+html.jt-theme-dark #affordabilityForm .calc-loan-type input:checked+label{background:#083933;border-color:#6ee7c1;box-shadow:inset 0 0 0 1px #6ee7c1}
+html.jt-theme-dark #affordabilityForm .calc-field input{border-color:#93a0b4}
+html.jt-theme-dark #affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#fca5a5}
+html.jt-theme-dark #affordabilityForm #budgetProblem{color:#fecaca}
+html.jt-theme-dark #affordabilityForm :focus-visible,html.jt-theme-dark #affordabilityForm .calc-loan-type input:focus-visible+label{outline-color:#6ee7c1}
+@media(max-width:860px){
+  .calc-budget-quick{display:block;min-height:44px;margin:0 0 10px}
+  #budgetJump{display:flex;width:100%;background:transparent;border:0;font-family:inherit;cursor:pointer;align-items:center;justify-content:space-between;min-height:44px;gap:8px;flex-wrap:wrap;border-bottom:1px solid #cbd5e1;font-size:.87rem;font-weight:600;color:var(--emerald-aa);text-decoration:underline}
+  #budgetQuick{font:600 1.35rem/1.2 'Fraunces',Georgia,serif;color:var(--navy);overflow-wrap:anywhere}
+  html.jt-theme-dark #budgetJump{color:#6ee7c1}
+  html.jt-theme-dark #budgetQuick{color:#fff}
+}
+@media(max-width:600px){
+  #affordabilityForm,#affordabilityResults{padding:20px 16px}
+  #affordabilityForm .calc-field{margin-bottom:16px}
+  #affordabilityForm .calc-row{gap:10px}
+  #affordabilityForm .calc-loan-type{margin-bottom:16px}
+  #affordabilityForm .calc-loan-type label{padding:9px 6px}
+  .calc-table{font-size:.86rem;line-height:1.4}
+  .calc-table th,.calc-table td{padding:10px 4px}
+  .calc-table th:first-child{padding-left:0}
+  .calc-table td:last-child,.calc-table th:last-child{padding-right:0}
+}
+@media(max-width:370px){
+  .calc-guide{padding-inline:12px}
+  .calc-guide-inner{padding-inline:13px}
+  .calc-table{font-size:.82rem}
+  #affordabilityForm .calc-row{gap:8px}
+  #affordabilityForm .calc-field input{padding-inline:9px}
+  #affordabilityForm .calc-field label{letter-spacing:0}
+  #budgetJump{font-size:.8rem}
+  #budgetQuick{font-size:1.18rem}
+}
 .calc-guide .calc-guide-cta{margin:28px 0 0}
 .calc-guide-cta h3{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1.15rem;line-height:1.3;margin-bottom:8px}
 .calc-guide-cta p{font-size:.9rem}
@@ -415,6 +476,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .back-to-top{position:fixed;bottom:24px;right:24px;z-index:199;width:44px;height:44px;border-radius:50%;background:rgba(11,30,63,0.86);color:#fff;border:none;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,visibility .2s,transform .2s,background .2s;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 .back-to-top:hover{background:rgba(11,30,63,1)}
+@media(max-width:1120px){#backToTop{display:none}}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
 #calculatorModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 #calculatorModes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -557,7 +619,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
-  <fieldset class="decision-modes" id="calculatorModes" disabled>
+  <fieldset class="decision-modes" id="calculatorModes" tabindex="-1" disabled>
     <legend>What would you like to calculate?</legend>
     <label><input type="radio" name="calculatorMode" value="repayment" checked> Monthly repayment</label>
     <label><input type="radio" name="calculatorMode" value="affordability"> How much can I afford?</label>
@@ -691,46 +753,60 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p class="decision-help">The <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027" target="_blank" rel="noopener">CPF Board release of 15 December 2026</a> keeps the HDB rate at 2.6% for 1 January to 31 March 2027. HDB confirms the same rate for October to December 2026 and explains monthly interest on its <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate" target="_blank" rel="noopener">interest rate page</a>.</p>
   </section>
   <div class="calc-form" id="affordabilityForm" hidden>
-    <h2>Your numbers</h2>
-    <p class="sub">All calculations happen locally in your browser — nothing is sent or stored.</p>
+    <h2>HDB flat budget</h2>
+    <div class="calc-budget-quick">
+      <button type="button" id="budgetJump"><strong id="budgetQuick"></strong><span id="budgetAction">See breakdown ↓</span></button>
+    </div>
+    <p class="sub">Replace the example figures with yours. Enter 0 where needed. Calculations stay in your browser.</p>
     <div class="calc-loan-type" role="radiogroup" aria-label="Loan type">
       <input type="radio" id="loanHDB" name="loanType" value="HDB" checked>
       <label for="loanHDB">HDB loan<span class="type-sub">Concessionary · 2.6%</span></label>
       <input type="radio" id="loanBank" name="loanType" value="Bank">
-      <label for="loanBank">Bank loan<span class="type-sub">Assessed at 4% · MAS floor</span></label>
+      <label for="loanBank">Bank loan<span class="type-sub">First housing loan · 4% floor</span></label>
     </div>
     <div class="calc-field">
       <label for="income">Monthly household income <span class="hint">gross, before CPF</span></label>
-      <input type="number" id="income" min="0" step="100" inputmode="numeric" value="8000" placeholder="e.g. 8000">
+      <input type="number" id="income" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="8000" placeholder="e.g. 8000">
     </div>
     <div class="calc-row">
       <div class="calc-field">
-        <label for="cash">Cash for purchase <span class="hint">S$</span></label>
-        <input type="number" id="cash" min="0" step="1000" inputmode="numeric" value="50000" placeholder="50000">
+        <label for="cash">Cash (S$)</label>
+        <input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="50000" placeholder="50000">
       </div>
       <div class="calc-field">
-        <label for="cpfOA">Usable CPF OA <span class="hint">S$</span></label>
-        <input type="number" id="cpfOA" min="0" step="1000" inputmode="numeric" value="80000" placeholder="80000">
+        <label for="cpfOA">Usable CPF OA (S$)</label>
+        <input type="number" id="cpfOA" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="80000" placeholder="80000">
       </div>
     </div>
     <div class="calc-row">
       <div class="calc-field">
         <label for="age">Age for loan tenure</label>
-        <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="35" placeholder="35" aria-describedby="ageHelp">
+        <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="35" placeholder="35" required aria-describedby="ageHelp" aria-errormessage="budgetProblem">
       </div>
       <div class="calc-field">
         <label for="tenure">Requested years</label>
-        <input type="number" id="tenure" min="1" max="25" step="1" inputmode="numeric" value="25" placeholder="25" aria-describedby="ageHelp">
+        <input type="number" id="tenure" min="1" max="25" step="1" inputmode="numeric" value="25" placeholder="25" required aria-describedby="ageHelp" aria-errormessage="budgetProblem">
       </div>
     </div>
     <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
-    <div class="calc-field">
-      <label for="otherDebt">Other monthly debt payments <span class="hint">car loan, credit card, etc. — for bank loan TDSR</span></label>
-      <input type="number" id="otherDebt" min="0" step="50" inputmode="numeric" value="0" placeholder="0">
-    </div>
+    <fieldset id="bankChecks" hidden disabled>
+      <legend>Bank assessment</legend>
+      <div class="calc-field">
+        <label for="otherDebt">Other monthly debt payments (S$)</label>
+        <input type="number" id="otherDebt" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="debtHelp" aria-errormessage="budgetProblem">
+        <p class="sub" id="debtHelp">Include car loans and credit card repayments. Enter 0 if you have none.</p>
+      </div>
+      <div class="calc-field">
+        <label for="bankRate">Bank assessment rate (%)</label>
+        <input type="number" id="bankRate" min="0" max="100" step="0.0001" inputmode="decimal" value="4" required aria-describedby="bankRateHelp" aria-errormessage="budgetProblem">
+        <p class="sub" id="bankRateHelp">Start at 4%. Enter the highest rate your bank may charge outside promotional periods if it’s higher. <a href="#bank-loan-example">See an example</a>.</p>
+      </div>
+    </fieldset>
+    <p id="budgetProblem" hidden></p>
   </div>
-  <aside class="calc-results" id="affordabilityResults" aria-live="polite" hidden>
+  <aside class="calc-results" id="affordabilityResults" aria-live="polite" tabindex="-1" hidden>
     <div class="calc-results-head">Your affordability</div>
+    <a class="calc-edit" href="#calculatorModes">Edit figures ↑</a>
     <div class="calc-result">
       <div class="calc-result-label">Max property price</div>
       <div class="calc-result-value big" id="maxPrice">$—</div>
@@ -743,7 +819,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="calc-result-detail" id="maxLoanDetail"></div>
     </div>
     <div class="calc-result">
-      <div class="calc-result-label">Monthly repayment</div>
+      <div class="calc-result-label" id="budgetPaymentLabel">Monthly repayment</div>
       <div class="calc-result-value" id="monthlyPayment">$—</div>
       <div class="calc-result-detail" id="monthlyDetail"></div>
     </div>
@@ -753,7 +829,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="calc-result-detail" id="downpaymentDetail"></div>
     </div>
     <div class="calc-cta">
-      <p>Want to see homes that fit this budget? WhatsApp opens a draft with your estimated budget and loan details. Edit it before sending. Checking your upfront costs? Try the <a href="/stamp-duty-calculator/">stamp duty calculator →</a></p>
+      <p>Ask Joe about suitable homes. A completed estimate adds the budget, loan type and term to your WhatsApp draft. You can edit it before sending. Checking your upfront costs? Try the <a href="/stamp-duty-calculator/">stamp duty calculator →</a></p>
       <a href="/#book">Book a free 30-min call →</a>
       <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20affordability%20calculator"
          id="calcWhatsapp"
@@ -765,7 +841,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
          rel="noopener"
          data-cta="whatsapp-calculator"
          onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'calculator',page:'calculator'});">
-        Ask Joe for matching homes on WhatsApp →
+        Ask Joe about homes on WhatsApp →
       </a>
     </div>
   </aside>
@@ -870,6 +946,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="calc-guide" aria-labelledby="hdb-loan-guide-title">
   <div class="calc-guide-inner">
     <h2 id="hdb-loan-guide-title">HDB loan calculator guide</h2>
+    <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-27">27 Dec 2026</time></p>
     <p class="guide-intro">Use the estimate to set a realistic viewing budget, then confirm your eligibility and loan amount through an HDB Flat Eligibility (HFE) application before committing to a flat.</p>
     <h3>Choose the right HDB calculator estimate</h3>
     <p><strong>Already know your loan amount?</strong> Start with Monthly repayment to see the instalment, interest and balance schedule. <strong>Still choosing a flat budget?</strong> Select How much can I afford? and enter income, cash, CPF and existing debts. A repayment you can calculate is not automatically a loan you qualify for.</p>
@@ -877,31 +954,38 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h3>Using it as a home loan calculator for a bank loan</h3>
     <p><strong>Monthly repayment</strong> works for any home loan: enter the loan amount, the tenure (up to 30 years in this tool) and the rate your bank quoted, instead of the HDB preset, to see the instalment, total interest and balance over time.</p>
     <p><strong>How do I compare two mortgage quotes?</strong> Enter the loan amount and term once, then enter both annual rates in the <a href="#repaymentPanel">home loan calculator</a>. Compare the monthly instalments and total interest. Each estimate assumes a constant rate for the full term. Check the fees, lock-in period and rate after any promotion in each offer. See <a href="https://www.moneysense.gov.sg/how-home-loans-work/">MoneySense on home loans</a>.</p>
-    <p><strong>How much can I afford?</strong> with <strong>Bank loan</strong> selected models a first housing loan on an HDB flat. It uses the 4% MAS floor, the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. A higher rate after the promotional period can reduce the amount a bank will lend. For a condo or other private home, the 30% MSR does not apply. Ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
+    <p><strong>How much can I afford?</strong> with <strong>Bank loan</strong> selected models a first housing loan on an HDB flat. It uses the 4% MAS floor, the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. If your bank’s highest non-promotional rate is above 4%, enter it in Bank assessment rate. This can reduce the loan amount. For a condo or other private home, the 30% MSR does not apply. Ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
     <div class="calc-guide-block">
       <h3 id="worked-example-title" tabindex="-1">How much is the monthly instalment on a S$450,000 HDB loan?</h3>
       <p>A S$450,000 loan costs <strong>S$2,041.51 a month</strong> over 25 years if the annual interest rate stays at 2.6%. HDB reviews its rate quarterly.</p>
       <p>In this example the purchase price and HDB valuation are both S$600,000. Assume you qualify for 75% financing. The largest loan is S$450,000 and the downpayment is S$150,000. With an HDB loan you can cover the downpayment from your CPF Ordinary Account if you have enough usable savings. With a bank loan, at least S$30,000 of it must be cash.</p>
       <div class="calc-table-wrap" role="region" aria-label="Instalment at three interest rates" tabindex="0">
         <table class="calc-table">
-          <caption>S$450,000 loan, 25 years</caption>
-          <thead><tr><th scope="col">Rate</th><th scope="col">Monthly instalment</th><th scope="col">Total interest</th><th scope="col">What the rate is</th></tr></thead>
+          <caption>S$450,000 loan over 25 years</caption>
+          <thead><tr><th scope="col">Rate</th><th scope="col">Monthly payment</th><th scope="col">Total interest</th></tr></thead>
           <tbody>
-            <tr><th scope="row">2.6%</th><td>S$2,041.51</td><td>S$162,454.15</td><td>HDB loan rate, 1 Jan to 31 Mar 2027</td></tr>
-            <tr><th scope="row">3%</th><td>S$2,133.95</td><td>S$190,185.42</td><td>HDB&#39;s floor for sizing your loan</td></tr>
-            <tr><th scope="row">4%</th><td>S$2,375.27</td><td>S$262,578.75</td><td>MAS floor banks must test at</td></tr>
+            <tr><th scope="row">2.6%</th><td>S$2,041.51</td><td>S$162,454.15</td></tr>
+            <tr><th scope="row">3%</th><td>S$2,133.95</td><td>S$190,185.42</td></tr>
+            <tr><th scope="row">4%</th><td>S$2,375.27</td><td>S$262,578.75</td></tr>
           </tbody>
         </table>
       </div>
+      <p>The HDB rate is 2.6% for January to March 2027. The 3% and 4% figures illustrate how the assessment floors compare if each rate applied for the entire loan.</p>
       <p>At 2.6%, you still owe S$381,742.57 after 5 years and S$304,020.01 after 10. If the rate were 4% for the whole term instead, you would pay S$333.76 more each month.</p>
       <p><strong>Income needed:</strong> under the 30% MSR, the full S$450,000 loan takes about S$7,114 a month at HDB&#39;s 3% test and about S$7,918 a month at a bank&#39;s 4% test. The <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#stress-test-why-a-bank-may-lend-you-less-than-hdb">stress-test section of the HDB loan vs bank loan guide</a> explains the gap.</p>
       <p>Try a 25-year term for a buyer aged 35 with no other debts. Enter S$7,114 of income, S$120,000 of usable CPF and S$30,000 of cash under How much can I afford? and the HDB loan result is S$600,000. Switch to Bank loan and it drops to S$554,329. The buyer can still use all S$150,000 towards the price, adding it to an estimated bank loan of S$404,329.</p>
     </div>
     <div class="calc-guide-block">
+      <h3 id="bank-loan-example" tabindex="-1">How much can I borrow for an HDB flat on S$8,000 a month?</h3>
+      <p>With S$3,000 in other monthly debt payments, a first bank loan could be about <strong>S$265,233</strong> over 25 years at the 4% assessment floor. This assumes gross household income of S$8,000, age 35 and a flat that qualifies for 75% financing.</p>
+      <p>The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" rel="noopener">30% mortgage limit</a> allows S$2,400 a month. The 55% total debt limit allows S$4,400 for all repayments. After the other S$3,000, only S$1,400 remains for this mortgage.</p>
+      <p>With S$30,000 in cash and S$120,000 of usable CPF, that gives a flat budget of about S$415,233. At a hypothetical <a href="https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr" rel="noopener">thereafter rate</a> of 4.5%, the loan falls to S$251,874 and the budget to S$401,874. Both assume the price equals the valuation and exclude fees and stamp duty.</p>
+    </div>
+    <div class="calc-guide-block">
       <h3 id="how-it-works-title">How the affordability check works</h3>
       <ol>
         <li>It caps your monthly instalment at 30% of gross household income (the MSR). For a bank loan it also caps all debt repayments at 55% (the TDSR), after the other monthly debts you enter.</li>
-        <li>It turns that cap into a loan amount at 3% for an HDB loan or 4% for a bank loan, over the tenure you choose. The tenure stops at 25 years or 65 minus the age you enter, whichever is shorter.</li>
+        <li>It turns that cap into a loan amount at 3% for an HDB loan or the higher of 4% and the bank’s thereafter rate, over the tenure you choose. The tenure stops at 25 years or 65 minus the age you enter, whichever is shorter.</li>
         <li>It adds the cash and usable CPF you can put towards the price to the estimated loan. You need at least 25% upfront. For a bank loan, at least 5% of the price must come from cash. Set aside fees and stamp duty first.</li>
         <li>It shows the highest price that passes every test and names the limit that stopped it.</li>
       </ol>
@@ -928,7 +1012,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="calc-faq">
       <details>
         <summary>How does this HDB loan calculator estimate affordability?</summary>
-        <p>It applies the 30% Mortgage Servicing Ratio, HDB's 3% assessment rate (or the 4% MAS floor for a bank loan), your term capped at 25 years and age 65, the 75% loan-to-value limit and your available cash plus CPF. The result is a planning estimate, not a loan offer.</p>
+        <p>For an HDB flat, the calculator limits mortgage payments to 30% of gross monthly income. It tests an HDB loan at 3%. For a first bank loan, it uses the higher of 4% or the bank’s thereafter rate and counts your other debts towards the 55% total debt limit. It also checks the term, the 75% loan limit and available cash and CPF. This estimate is not a loan offer. Your HFE letter or bank confirms the actual amount.</p>
       </details>
       <details>
         <summary>What HDB loan interest rate does the calculator use?</summary>
@@ -960,7 +1044,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </details>
       <details>
         <summary>Is an HDB loan at 2.6% cheaper than a bank loan?</summary>
-        <p>Not always. The HDB concessionary rate of 2.6% moves with the CPF Ordinary Account rate and is reviewed quarterly, while bank packages are priced off SORA, a fixed rate or the CPF OA rate and are assessed at a 4% stress rate under the 55% TDSR limit. Compare total interest over your tenure and the cash and CPF you must put down before choosing. Read the <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan comparison</a> for the current trade-offs and switching rules.</p>
+        <p>Not always. The HDB concessionary rate of 2.6% moves with the CPF Ordinary Account rate and is reviewed quarterly, while a bank may offer a fixed or floating rate. For a bank loan, the affordability assessment uses the higher of 4% or the bank’s thereafter rate. Compare total interest over your tenure and the cash and CPF you must put down before choosing. Read the <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan comparison</a> for the current trade-offs and switching rules.</p>
       </details>
       <details>
         <summary>What is the maximum HDB loan tenure?</summary>
@@ -1081,7 +1165,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
   </div>
 </section>
 <div class="calc-disclaimer" id="affordabilityDisclaimer" hidden>
-  <p><strong>Estimates only.</strong> Based on the 30% Mortgage Servicing Ratio, the 55% Total Debt Servicing Ratio for bank loans and the 75% loan-to-value limit. HDB loans are sized at HDB's 3% assessment floor and bank loans at the <strong>4% MAS floor</strong>, not the rate you will pay. The HDB loan rate is 2.6% for 1 January to 31 March 2027. For a bank loan, enter the rate your bank quotes under Monthly repayment to see your actual instalment. Final approval depends on your HFE letter or the bank's credit assessment, the property valuation and the rules in force when you buy.</p>
+  <p><strong>Estimates only.</strong> Based on the 30% Mortgage Servicing Ratio, the 55% Total Debt Servicing Ratio for bank loans and the 75% loan-to-value limit. HDB loans are sized at HDB's 3% assessment floor and bank loans at the higher of the <strong>4% MAS floor</strong> or the bank’s thereafter rate. Your actual rate can differ. The HDB loan rate is 2.6% for 1 January to 31 March 2027. For a bank loan, enter the rate your bank quotes under Monthly repayment to see your actual instalment. Final approval depends on your HFE letter or the bank's credit assessment, the property valuation and the rules in force when you buy.</p>
 </div>
 <footer class="calc-footer">
 <nav class="jt-sf" data-jt-site-footer aria-label="Site sections">
@@ -1210,27 +1294,56 @@ function calcMonthlyPayment(principal, annualRate, years){
   return principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
 }
 
+const budgetContact = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20affordability%20calculator';
 function recalc(trackResult = false){
   const loanType = document.querySelector('[name="loanType"]:checked').value;
-  const income = Math.max(0, parseFloat(document.getElementById('income').value) || 0);
-  const cash = Math.max(0, parseFloat(document.getElementById('cash').value) || 0);
-  const cpfOA = Math.max(0, parseFloat(document.getElementById('cpfOA').value) || 0);
-  const age = Number(document.getElementById('age').value);
-  const requestedYears = Number(document.getElementById('tenure').value);
-  const otherDebt = Math.max(0, parseFloat(document.getElementById('otherDebt').value) || 0);
-  const waLink = document.getElementById('calcWhatsapp');
-  const validAge = Number.isFinite(age) && age >= 21 && age <= 64;
-  if (!validAge || !Number.isInteger(requestedYears) || requestedYears < 1 || requestedYears > 25) {
-    for (const id of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment']) {
-      document.getElementById(id).textContent = '—';
+  const bank = loanType === 'Bank';
+  const bankChecks = document.getElementById('bankChecks');
+  bankChecks.hidden = bankChecks.disabled = !bank;
+  document.getElementById('budgetPaymentLabel').textContent = bank ? 'Monthly payment at assessment rate' : 'Monthly repayment';
+
+  // Keep zero distinct from a blank or invalid amount. In particular, deleting
+  // the other-debt figure must not increase a bank budget or its WhatsApp draft.
+  const input = id => document.getElementById(id);
+  const values = {};
+  let problem = '';
+  let invalidId = '';
+  function read(id, message, valid) {
+    const field = input(id);
+    const value = Number(field.value);
+    const ok = field.value.trim() !== '' && Number.isFinite(value) && field.validity?.valid !== false && valid(value);
+    if (!ok && !problem) {
+      problem = message;
+      invalidId = id;
     }
-    for (const id of ['maxPriceBinding', 'maxLoanDetail', 'monthlyDetail', 'downpaymentDetail']) {
-      document.getElementById(id).textContent = '';
-    }
-    document.getElementById('maxPriceDetail').textContent = validAge
-      ? 'Enter a whole number of years from 1 to 25.'
-      : 'This estimate covers ages 21 to 64. For a different term or age, check with HDB or your bank.';
-    if (waLink) waLink.href = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20affordability%20calculator';
+    field.setAttribute('aria-invalid', String(!ok));
+    values[id] = value;
+  }
+  const money = value => value >= 0 && Number.isSafeInteger(Math.round(value * 100));
+  read('income', 'Enter monthly income in dollars and cents, or 0 if none.', money);
+  read('cash', 'Enter your available cash, or 0 if none.', money);
+  read('cpfOA', 'Enter usable CPF savings, or 0 if none.', money);
+  read('age', 'Enter a loan age from 21 to 64. Check other ages with HDB or your bank.', value => value >= 21 && value <= 64);
+  read('tenure', 'Enter a whole number of years from 1 to 25.', value => Number.isInteger(value) && value >= 1 && value <= 25);
+  if (bank) {
+    read('otherDebt', 'Enter other monthly debt payments, or 0 if none.', money);
+    read('bankRate', 'Enter a bank assessment rate from 0% to 100%. Use 4% to test the floor.', value => value >= 0 && value <= 100);
+  }
+  const { income, cash, cpfOA, age, tenure: requestedYears, otherDebt, bankRate } = values;
+  const waLink = input('calcWhatsapp');
+  const quick = input('budgetQuick');
+  input('budgetAction').textContent = problem ? 'Find field ↓' : 'See breakdown ↓';
+  input('budgetProblem').hidden = !problem;
+  input('budgetProblem').textContent = problem;
+  if (problem) {
+    const field = input(invalidId);
+    const group = field.closest('.calc-row') || field.closest('.calc-field');
+    group.after(input('budgetProblem'));
+    for (const id of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment']) input(id).textContent = '—';
+    for (const id of ['maxPriceBinding', 'maxLoanDetail', 'monthlyDetail', 'downpaymentDetail']) input(id).textContent = '';
+    input('maxPriceDetail').textContent = problem;
+    quick.textContent = 'Check entries';
+    if (waLink) waLink.href = budgetContact;
     return;
   }
 
@@ -1248,10 +1361,12 @@ function recalc(trackResult = false){
   // rate the buyer will actually pay:
   //   HDB  — since the Sep 2022 measures HDB assesses the eligible amount at a 3%
   //          floor (or CPF OA + 0.1%, whichever is higher), so 2.6% overstated it.
-  //   Bank — MAS 4% stress rate.
+  //   Bank — higher of the MAS 4% floor and the thereafter rate.
   const annualRate = loanType === 'HDB' ? Math.max(0.03, 0.026) : 0.040;
+  const bankPercent = bank ? Math.max(annualRate * 100, bankRate) : null;
+  const assessmentRate = bank ? bankPercent / 100 : annualRate;
   // Repayment rate for the displayed instalment. HDB charges 2.6%; for a bank
-  // loan there is no single market rate, so the bank branch shows the 4% figure.
+  // loan there is no single market rate, so the bank branch shows the stress payment.
   const marketRate = loanType === 'HDB' ? 0.026 : annualRate;
 
   // MSR = 30% of gross income goes to mortgage
@@ -1266,7 +1381,7 @@ function recalc(trackResult = false){
   const effectiveMonthlyMax = Math.max(0, Math.min(msrMax, tdsrMax));
 
   // Max loan from monthly cap
-  const maxLoan = calcMaxLoan(effectiveMonthlyMax, annualRate, tenure);
+  const maxLoan = calcMaxLoan(effectiveMonthlyMax, assessmentRate, tenure);
 
   // LTV cap (75% for both)
   const ltv = 0.75;
@@ -1287,18 +1402,22 @@ function recalc(trackResult = false){
 
   const maxPrice = Math.min(priceFromLoan, priceFromDownpayment, priceFromMinCash);
   const actualLoan = Math.min(maxLoan, maxPrice * ltv);
-  const actualMonthly = calcMonthlyPayment(actualLoan, annualRate, tenure);
+  // A binding income cap is already the exact monthly amount. Converting to
+  // principal and back can put a payment of $1,049.50 just below the tie.
+  const actualMonthly = actualLoan === maxLoan ? effectiveMonthlyMax
+    : calcMonthlyPayment(actualLoan, assessmentRate, tenure);
   const marketMonthly = calcMonthlyPayment(actualLoan, marketRate, tenure);
   const downpayment = Math.max(0, maxPrice - actualLoan);
 
   // Render
+  quick.textContent = fmt(maxPrice);
   document.getElementById('maxPrice').textContent = fmt(maxPrice);
   document.getElementById('maxLoan').textContent = fmt(actualLoan);
   document.getElementById('monthlyPayment').textContent = fmt(loanType === 'HDB' ? marketMonthly : actualMonthly);
   document.getElementById('downpayment').textContent = fmt(downpayment);
 
   document.getElementById('maxPriceDetail').textContent = income > 0
-    ? `Based on ${loanType} loan, ${tenure}-year tenure at ${(annualRate*100).toFixed(2)}% p.a.${loanType==='Bank' ? ' (MAS stress rate)' : ' (eligibility assessment rate, not repayment rate)'}${tenure < requestedYears ? '. Shortened to end by age 65.' : ''}`
+    ? `Based on ${loanType} loan, ${tenure}-year tenure at ${bank ? bankPercent : (annualRate*100).toFixed(2)}% p.a.${bank ? ' (bank assessment)' : ' (eligibility assessment rate, not repayment rate)'}${tenure < requestedYears ? '. Shortened to end by age 65.' : ''}`
     : 'Enter your monthly income to calculate';
 
   // Name the constraint that actually caps the price, so changing an input
@@ -1314,13 +1433,18 @@ function recalc(trackResult = false){
       bindingNote = `Your ${loanType === 'Bank' ? 'MSR/TDSR' : 'MSR'} monthly limit caps the loan. This price includes all the cash and CPF you entered.`;
     }
   }
+  if (income > 0 && maxPrice === 0) {
+    if (effectiveMonthlyMax <= 0) bindingNote = 'Your other debts use up the bank’s monthly debt limit.';
+    else if (bank && !cash) bindingNote = 'A first bank loan at 75% financing needs at least 5% cash.';
+    else bindingNote = 'You need cash or usable CPF for the downpayment.';
+  }
   document.getElementById('maxPriceBinding').textContent = bindingNote;
   document.getElementById('maxLoanDetail').textContent = income > 0
     ? `75% LTV cap · MSR ${fmt(msrMax)}/mo max${loanType==='Bank' ? ` · TDSR ${fmt(Math.max(0,(income*0.55)-otherDebt))}/mo` : ''}`
     : '';
   document.getElementById('monthlyDetail').textContent = actualMonthly > 0
     ? loanType === 'Bank'
-        ? `At 4% stress rate (MAS floor), not the rate you will pay. Enter your bank's quoted rate under Monthly repayment to see your actual instalment.`
+        ? `At ${bankPercent}% stress rate (${bankPercent === 4 ? 'MAS floor' : 'higher bank rate'}). Check your own payment with the quoted rate under Monthly repayment.`
         : `Estimated at 2.6% p.a. · ${(marketMonthly / income * 100).toFixed(1)}% of your gross income. At the 3% assessment rate: ${fmt(actualMonthly)}/mo. Rates may change.`
     : '';
   document.getElementById('downpaymentDetail').textContent = income > 0
@@ -1338,8 +1462,7 @@ function recalc(trackResult = false){
       : 'Hi Joe, I used the affordability calculator';
     waLink.href = `https://wa.me/6581881488?text=${encodeURIComponent(waText)}`;
   }
-  const trackingFields = trackResult ? [...document.querySelectorAll('#affordabilityForm input[type="number"]')] : [];
-  if (trackResult && trackingFields.every(el => el.value.trim() !== '' && el.validity.valid) && income > 0 && Number.isFinite(maxPrice)) {
+  if (trackResult && income > 0 && Number.isFinite(maxPrice)) {
     window.jtTrackCalculator?.('affordability', 'result');
   }
 }
@@ -1349,18 +1472,37 @@ function recalc(trackResult = false){
 // sighted users but lets screen-reader announcements settle.
 let recalcTimer = null;
 function scheduleRecalc(){
-  if(recalcTimer) clearTimeout(recalcTimer);
+  clearTimeout(recalcTimer);
+  document.getElementById('calcWhatsapp').href = budgetContact;
+  const pending = document.querySelector('#affordabilityForm input:enabled:invalid');
+  if (pending) {
+    recalcTimer = null;
+    recalc(false);
+    return;
+  }
   recalcTimer = setTimeout(()=>{ recalcTimer = null; recalc(true); }, 250);
 }
 
-document.querySelectorAll('#income, #cash, #cpfOA, #otherDebt').forEach(el=>{
+document.querySelectorAll('#income, #cash, #cpfOA, #otherDebt, #bankRate').forEach(el=>{
   el.addEventListener('input', scheduleRecalc);
 });
 document.querySelectorAll('#age, #tenure').forEach(el => {
   el.addEventListener('input', () => recalc(true));
 });
 document.querySelectorAll('[name="loanType"]').forEach(el=>{
-  el.addEventListener('change', recalc);
+  el.addEventListener('change', () => recalc(true));
+});
+
+document.getElementById('budgetJump').addEventListener('click', () => {
+  if (recalcTimer) {
+    clearTimeout(recalcTimer);
+    recalcTimer = null;
+    recalc(true);
+  }
+  const target = document.querySelector('#affordabilityForm input:enabled[aria-invalid="true"]') ||
+    document.getElementById('affordabilityResults');
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 
 // GA4 event when user engages meaningfully (after first tweak)
