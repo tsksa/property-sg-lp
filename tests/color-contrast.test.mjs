@@ -397,14 +397,20 @@ const cases = [
     background: '#ffffff',
   },
   {
+    name: 'resale median and sales count, dark',
+    file: 'assets/site-theme.css',
+    foreground: ['html.jt-theme-dark .vc :is(.vc-v,.vc-range strong,.vc-facts dd,.vc-trend strong)', 'color'],
+    background: ['html.jt-theme-dark .vc', 'background'],
+  },
+  {
     name: 'value card chart axis, dark',
-    file: 'hdb-prices/ang-mo-kio/index.html',
+    file: 'assets/site-theme.css',
     foreground: ['html.jt-theme-dark .vc-svg .vc-axis', 'fill'],
     background: ['html.jt-theme-dark .vc', 'background'],
   },
   {
     name: 'value card falling change, dark',
-    file: 'condo-prices/d10/index.html',
+    file: 'assets/site-theme.css',
     foreground: ['html.jt-theme-dark .vc-facts dd.down', 'color'],
     background: ['html.jt-theme-dark .vc', 'background'],
   },

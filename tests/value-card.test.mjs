@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  quantile, shiftMonth, monthLabel, rollingPsfSeries, trendSvg, seriesChange, valueCardHtml, leaseBand, likeForLikeChange, MIN_SPAN,
+  quantile, shiftMonth, monthLabel, rollingPsfSeries, trendSvg, seriesChange, valueCardHtml, leaseBand, likeForLikeChange, MIN_SPAN, VALUE_CARD_CSS,
 } from '../scripts/lib/value-card.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -180,6 +180,17 @@ function dataPages() {
   }
   return pages;
 }
+
+test('value cards size the price and supporting facts to the available text column', () => {
+  assert.match(VALUE_CARD_CSS, /\.vc-main\{[^}]*container-type:inline-size/);
+  assert.match(VALUE_CARD_CSS, /\.vc-v\{font-size:min\([^}]*cqi\)/);
+  assert.match(VALUE_CARD_CSS, /@container \(max-width:[\d.]+rem\)\{\s*\.vc-facts\{grid-template-columns:minmax\(0,1fr\)/);
+  for (const file of [...dataPages(), 'condo-prices/index.html']) {
+    const html = read(file);
+    assert.equal(html.split(VALUE_CARD_CSS).length, 2, file);
+    assert.ok(html.includes('href="/assets/site-theme.css"'), file);
+  }
+});
 
 test('every town and district page leads with one value card that matches its FAQ markup', () => {
   const pages = dataPages();
