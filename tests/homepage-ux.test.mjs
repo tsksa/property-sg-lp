@@ -205,6 +205,10 @@ test('mobile contact bar stays out of the hero enquiry path', () => {
   assert.match(homepage, /\.mobile-bar\.mobile-bar--hero\{[^}]*visibility:hidden;pointer-events:none/);
   assert.match(homepage, /\.mobile-bar \.mb-call \.mb-label\{font:inherit\}/);
   assert.match(homepage, /@container quick-contact [^@]*\.mobile-bar a svg\{display:none\}/);
+  assert.match(homepage, /--home-contact-space:calc\(max\(66px,39px \+ 2\.3em\) \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(homepage, /scroll-padding-bottom:var\(--home-contact-space\)/);
+  assert.match(homepage, /body\{padding-bottom:var\(--home-contact-space\)\}/);
+  assert.match(homepage, /\.back-to-top\{font-size:1rem;bottom:calc\(var\(--home-contact-space\) \+ 12px\)/);
 });
 
 test('hero form uses concise, privacy-forward reassurance', () => {

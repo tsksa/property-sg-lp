@@ -762,7 +762,6 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 .back-to-top:hover{background:rgba(11,30,63,1)}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
-@media(max-width:640px){.back-to-top{bottom:80px;right:18px}}
 
 /* ── Mobile Sticky CTA Bar ── */
 .mobile-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;background:#fff;border-top:1px solid #eee;box-shadow:0 -4px 20px rgba(0,0,0,0.06);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:10px;transition:transform .24s ease,opacity .2s ease,visibility .2s ease}
@@ -781,12 +780,11 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
   }
   .mobile-bar .mb-number{display:none}
   .wa-float{display:none}
-  /* The mobile-bar adds env(safe-area-inset-bottom) to its own bottom
-     padding so it sits above iOS's home-indicator. Mirror that inset on
-     body's padding-bottom so the last row of content also clears the bar
-     on notched iPhones — without this the final paragraph or CTA on
-     mobile gets hidden behind the bar by however many points the inset is. */
-  body{padding-bottom:calc(max(66px,39px + 1.2rem) + env(safe-area-inset-bottom))}
+  /* Two lines of Call Joe at .92rem × 1.25, plus the button padding,
+     bar padding, border and the phone's home-indicator inset. */
+  html{--home-contact-space:calc(max(66px,39px + 2.3em) + env(safe-area-inset-bottom));scroll-padding-bottom:var(--home-contact-space)}
+  body{padding-bottom:var(--home-contact-space)}
+  .back-to-top{font-size:1rem;bottom:calc(var(--home-contact-space) + 12px);right:18px}
 }
 
 /* ── Scroll Animations ── */
