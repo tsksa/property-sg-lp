@@ -28,6 +28,7 @@ const floorOf = (r) => Number(r.storey_range.slice(0, 2));
 const WORDS = {
   BT: 'Bukit', ST: 'Street', AVE: 'Avenue', CTRL: 'Central', DR: 'Drive', RD: 'Road', PL: 'Place', NTH: 'North', STH: 'South',
   CRES: 'Crescent', CL: 'Close', TER: 'Terrace', LOR: 'Lorong', JLN: 'Jalan', UPP: 'Upper', PK: 'Park',
+  KG: 'Kampong', TG: 'Tanjong', HTS: 'Heights', MKT: 'Market', "C'WEALTH": 'Commonwealth',
 };
 /** "BT BATOK WEST AVE 9" -> "Bukit Batok West Avenue 9", the way people write it. */
 export const streetName = (s) => s.split(' ').map((w) => WORDS[w] || titleCase(w)).join(' ');
@@ -128,6 +129,31 @@ const saleRow = (r, first, searchable = true) => ({
   cells: [first, storeys(r.storey_range), `${remainingYears(r) ?? '–'} yrs`, money(priceOf(r)), r.month],
 });
 const newest = (a, b) => b.month.localeCompare(a.month) || a.street_name.localeCompare(b.street_name) || priceOf(b) - priceOf(a);
+
+// One on-demand file per town. Index the streets once so each transaction
+// retains both its HDB abbreviation and its readable name without repeating it.
+export function townSalesData(town, window12, types, dataset) {
+  const streets = new Map();
+  const sales = {};
+  for (const { id, tx } of types) {
+    sales[id] = [...tx].sort(newest).map(r => {
+      if (!streets.has(r.street_name)) streets.set(r.street_name, streets.size);
+      return [
+        r.month, r.block, streets.get(r.street_name), storeys(r.storey_range),
+        Number(r.floor_area_sqm), remainingYears(r), priceOf(r),
+      ];
+    });
+  }
+  return {
+    town, from: window12[window12.length - 1], to: window12[0],
+    source: `https://data.gov.sg/datasets/${dataset}/view`,
+    licence: 'https://data.gov.sg/open-data-licence',
+    columns: ['month', 'block', 'streetIndex', 'storeys', 'sqm', 'leaseYears', 'priceSGD'],
+    streets: [...streets.keys()].map(raw => [raw, streetName(raw)]),
+    sales,
+  };
+}
+
 const SALE_HEADS = ['Floor', 'Lease', 'Price', 'Month'];
 
 /** The 12 months in four quarters, oldest first; null medians under MIN_BAND_SALES. */

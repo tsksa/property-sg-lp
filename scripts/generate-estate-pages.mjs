@@ -29,7 +29,7 @@ import {
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -602,6 +602,9 @@ ${[rent, buyer, nearbyTownsBlock(s, townMeta), newLaunchesBlock(s, t, projectsBy
 ${faqHtml(extraSchema[1], esc)}`;
 
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
+  const sales = townSalesData(s, window12, types, DATASET);
+  fs.writeFileSync(path.join(OUT, s, 'sales.json'), JSON.stringify(sales) + '\n');
+  const counts = types.map(({ id, n }) => `${id}:${n}`).join(',');
   fs.writeFileSync(path.join(OUT, s, 'index.html'), pageShell({
     path: `/hdb-prices/${s}/`,
     titleTag: buyerCopy?.title ?? fitTitle(`${t} HDB Resale Prices ${dataYear} by Flat Type | PropertySG`, `${t} HDB Resale Prices by Flat Type | PropertySG`),
@@ -618,6 +621,9 @@ ${faqHtml(extraSchema[1], esc)}`;
     breadcrumbName: t,
     extraSchema,
     leadScripts: true,
+    headHtml: types.length ? `
+<link rel="stylesheet" href="/assets/town-sales.css">
+<script type="module" src="/assets/town-sales.mjs" data-town="${s}" data-to="${generatedAt}" data-counts="${counts}"></script>` : '',
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
