@@ -929,6 +929,8 @@ test('sold-out pages contain no active-sale language and link three active alter
   for (const project of DATA.projects.filter(({ status }) => status === 'sold-out')) {
     const html = pageFor(project);
     assert.match(html, />Sold out</);
+    assert.match(html, /check the original launch details or compare similar homes/);
+    assert.match(html, /<button type="submit">Send enquiry →<\/button>/);
     assert.doesNotMatch(html, /Registration open|VVIP|VIP preview|price list|latest (?:available )?unit list|current unit availability/i);
     const links = [...html.matchAll(/class="project-related-card"[^>]*href="([^"]+)"|href="([^"]+)" class="project-related-card"/g)]
       .map((match) => match[1] || match[2]);

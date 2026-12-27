@@ -598,15 +598,17 @@
     }
     // A timer can steal focus back after the visitor has already moved on.
     var card = form.closest('.project-form-card') || form;
-    var top = card.getBoundingClientRect().top - 12;
+    var header = document.querySelector('.jt-sh');
+    var inset = header ? header.offsetHeight : 0;
+    var top = card.getBoundingClientRect().top - inset - 12;
     // Show the heading when it fits, but keep the name field and submit
     // button within reach on a short phone, above the fixed enquiry bar.
     var bar = document.querySelector('.nl-mobile-cta');
     var bottom = window.innerHeight - (bar ? bar.offsetHeight : 0) - 12;
     if(first && submit) top = Math.max(top, submit.getBoundingClientRect().bottom - bottom);
     var anchor = form.querySelector('.pf-intent') || target;
-    top = Math.min(top, anchor.getBoundingClientRect().top - 20);
-    top = Math.max(top, target.getBoundingClientRect().bottom - Math.min(bottom, 330));
+    top = Math.min(top, anchor.getBoundingClientRect().top - inset - 12);
+    top = Math.max(top, target.getBoundingClientRect().bottom - Math.min(bottom, inset + 280));
     window.scrollTo({top:top + window.pageYOffset, behavior:'instant'});
     target.focus({preventScroll:true});
     return true;
