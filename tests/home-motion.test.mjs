@@ -228,8 +228,10 @@ test('the homepage groups its content in one main landmark and links directly to
   assert.match(html, /#heroEstimate \.jte-form\{container:home-address \/ inline-size\}/);
   assert.match(html, /@container home-address \(max-width:16rem\)\{\s*#heroBlockFields:not\(\[hidden\]\)\{grid-template-columns:minmax\(0,1fr\)/);
   assert.doesNotMatch(html, /<span aria-hidden="true">→<\/span>/, 'decorative arrows leave room in the homepage DOM budget');
-  assert.equal((html.match(/<main\b/g) || []).length, 1);
-  assert.match(html, /<main id="main" tabindex="-1">\s*<section class="hero"[\s\S]+<\/main>\s*<footer>/);
+  assert.equal((html.match(/<main\b|role="main"/g) || []).length, 1);
+  assert.match(html, /<div id="main" role="main" tabindex="-1">\s*<!-- Hero -->\s*<section class="hero"[\s\S]+<\/section>\s*<\/div>\s*<footer>/);
+  assert.ok(html.includes("const heroSection=document.querySelector('.hero');"), 'the contact bar only watches the hero');
+  assert.ok(html.includes('mobileContactObserver.observe(heroSection)'));
   const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
   assert.equal(page.url, 'https://joetay.com/');

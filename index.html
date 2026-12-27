@@ -1171,8 +1171,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
+<!-- Keep the main landmark outside the article theme rules for the main element. -->
+<div id="main" role="main" tabindex="-1">
 <!-- Hero -->
-<main id="main" tabindex="-1">
 <section class="hero" aria-label="Property services and HDB sold prices">
   <div class="hero-bg" role="img" aria-label="Staged Singapore home interior prepared for property sale or rental viewing"></div>
   <div class="hero-overlay" aria-hidden="true"></div>
@@ -1809,7 +1810,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     </form>
   </div>
 </section>
-</main>
+</div>
 <footer>
 <nav class="jt-sf" data-jt-site-footer aria-label="Site sections">
   <div class="jt-sf-cols">
@@ -2168,7 +2169,7 @@ async function handleFormSubmit(form,data,successTitle,successBody){
 const heroForm=document.getElementById('heroForm');
 const heroValidation=document.getElementById('heroValidation');
 const mobileContactBar=document.querySelector('.mobile-bar');
-const heroSection=document.getElementById('main');
+const heroSection=document.querySelector('.hero');
 
 // The fixed call/WhatsApp bar is useful once someone is browsing the page,
 // but it covers the enquiry reassurance and privacy copy while the hero form
