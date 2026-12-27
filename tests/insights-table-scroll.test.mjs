@@ -147,3 +147,12 @@ test('the upgrade options keep the full column labels and inline link when reflo
   }
   assert.match(rows[0][1], /<a href="\/rent\/">somewhere to rent<\/a>/);
 });
+
+test('stacked guide values override narrow SSD headings and numeric alignment', () => {
+  const css = fs.readFileSync(new URL('insights/blog.css', root), 'utf8');
+  const cells = css.match(/\.article-body \.guide-data table tbody tr>\[data-label\]\{display:grid;([^}]+)\}/)?.[1];
+  assert.ok(cells);
+  assert.match(cells, /width:auto;/);
+  assert.match(cells, /text-align:left;/);
+  assert.match(cells, /white-space:normal;/);
+});

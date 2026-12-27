@@ -307,7 +307,9 @@ html.jt-theme-dark .article-body .guide-data a:focus-visible{outline-color:#6ee7
   .article-body .guide-data thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .article-body .guide-data tbody{display:grid;gap:14px}
   .article-body .guide-data tbody tr{display:grid;min-width:0;border:1px solid #dedbd4;border-radius:12px}
-  .article-body .guide-data table tbody tr>:is(th,td){display:grid;grid-template-columns:43% minmax(0,1fr);gap:3px 12px;align-items:baseline;width:auto;min-width:0;padding:10px 12px;border:0;white-space:normal;overflow-wrap:anywhere;text-align:left;text-transform:none;letter-spacing:normal;font-size:.9375rem;line-height:1.5}
+  /* Match the labelled cells so compact rows override the SSD column width
+     and the loan and sale tables' numeric alignment. */
+  .article-body .guide-data table tbody tr>[data-label]{display:grid;grid-template-columns:43% minmax(0,1fr);gap:3px 12px;align-items:baseline;width:auto;min-width:0;padding:10px 12px;border:0;white-space:normal;overflow-wrap:anywhere;text-align:left;text-transform:none;letter-spacing:normal;font-size:.9375rem;line-height:1.5}
   .article-body .guide-data table tbody tr>:first-child{background:var(--cream);border-radius:11px 11px 0 0;font-weight:650;color:var(--navy)}
   .article-body .guide-data table tbody tr>:nth-child(n+3){border-top:1px solid #edeae5}
   .article-body .guide-data [data-label]::before{content:attr(data-label);content:attr(data-label) / "";font-size:.875rem;font-weight:600;color:#435573}
@@ -318,7 +320,7 @@ html.jt-theme-dark .article-body .guide-data a:focus-visible{outline-color:#6ee7
   html.jt-theme-dark .article-body .guide-data [data-label]::before{color:#b9cce2}
 }
 @container (max-width:15rem){
-  .article-body .guide-data table tbody tr>:is(th,td){grid-template-columns:minmax(0,1fr)}
+  .article-body .guide-data table tbody tr>[data-label]{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ── Article CTA ── */
