@@ -149,6 +149,24 @@
   .article-body .table-wrap :is(th,td){padding:10px 6px;line-height:1.48;font-size:.875rem;letter-spacing:normal;text-transform:none}
   .article-body .seller-fees th:first-child{width:36%}
 }
+#intent-dates{padding:12px 16px 16px;line-height:1.48;font-size:.92rem;color:var(--navy);scroll-margin-block:90px}
+.intent-top,.intent-fields{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+#intent-title{font-size:1.1rem}
+#intent-clear{min-height:44px;font:inherit;color:var(--emerald-dark);text-decoration:underline;text-underline-offset:3px;background:none;border:0;cursor:pointer}
+#intent-clear:disabled{color:#546179;cursor:default;text-decoration:none}
+.intent-fields{gap:12px;margin:10px 0 14px}
+.intent-fields label{flex:1 1 14rem;min-width:0;font-weight:600}
+.intent-fields input{display:block;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:6px 8px;background:#fff;color:inherit;border:1px solid #657495;border-radius:8px;font:400 1rem/1.4 'DM Sans',sans-serif}
+#intent-dates :is(input,button){scroll-margin-block:106px}
+#intent-dates :is(input,button):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#intent-dates p{margin:0}
+#intent-result{padding:12px 0 6px;border-top:1px solid #a2b6b1;font-weight:700;color:var(--emerald-dark);transition-property:none}
+#intent-result[data-warning="true"]{color:#99400b}
+html.jt-theme-dark #intent-dates{color:#f8fafc}
+html.jt-theme-dark .intent-fields input{color-scheme:dark;background:#061430;border-color:#a3adba}
+html.jt-theme-dark .key-facts :is(#intent-result,#intent-clear){color:#6ee7b7}
+html.jt-theme-dark #intent-clear:disabled{color:#cbd5e1}
+html.jt-theme-dark #intent-result[data-warning="true"]{color:#ffd393}
 .sell-faq{border:1px solid #ddd;border-radius:8px;margin:12px 0;padding:14px 18px}
 .sell-faq summary{cursor:pointer;font-weight:600;color:var(--navy);min-height:24px}
 .sell-faq summary:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:4px}
@@ -322,12 +340,23 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </div>
 <p>SERS replacement flats follow separate rules. The sale must also keep your block and neighbourhood within the Ethnic Integration Policy (EIP) quota and, for non-Malaysian SPR households, the SPR quota. Divorce, bankruptcy or a deceased owner can add documents or consents. If MOP timing is your main question, read <a href="/insights/selling-hdb-after-mop-singapore.html">selling your HDB after MOP</a>.</p>
 <h2 id="intent-to-sell">Step 2: Register an Intent to Sell</h2>
-<p>Sign in to My Flat Dashboard with Singpass to register. See <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell" rel="noopener">HDB’s Intent to Sell instructions</a>. Registration is <strong>free</strong>. You must register personally even if you use an agent. If there are co-owners, one of you registers for everyone.</p>
-<ul>
-  <li><strong>First possible OTP date.</strong> Use the earliest date HDB shows you. You must wait at least 7 days after registration before granting the OTP to a buyer with a valid HDB Flat Eligibility (HFE) letter.</li>
-  <li><strong>Expiry.</strong> Registration lasts 12 months. It must still be valid both when you grant the OTP and when you submit your resale application.</li>
-  <li><strong>Eligibility.</strong> Registration gives a preliminary result. HDB checks eligibility when processing the resale application. Review the EIP and SPR quotas, any upgrading costs and the estimated proceeds before setting a price.</li>
-</ul>
+<p>Open <a href="https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard" rel="noopener">HDB’s My Flat Dashboard</a>, choose <strong>I am a seller</strong> and sign in with Singpass. An owner must register personally, even with an agent. One owner can register for all co-owners. Registration is <strong>free</strong>.</p>
+<p>Wait <strong>at least 7 days</strong> after registration. HDB tells you the first date you can grant an Option to Purchase (OTP). The buyer needs a valid HDB Flat Eligibility (HFE) letter.</p>
+<div class="key-facts" id="intent-dates" role="group" aria-labelledby="intent-title" hidden>
+  <div class="intent-top">
+    <strong id="intent-title">Check the 7-day wait</strong>
+    <button id="intent-clear" type="button">Clear dates</button>
+  </div>
+  <div class="intent-fields">
+    <label>Intent to Sell registration<input id="intent-registered" type="date" aria-describedby="intent-result" autocomplete="off"></label>
+    <label>Planned Option Date<input id="intent-option" type="date" aria-describedby="intent-result" autocomplete="off"></label>
+  </div>
+  <p role="status" id="intent-result" aria-atomic="true"></p>
+  <p>Use HDB’s first grant date and expiry date. This check only counts days.</p>
+</div>
+<script src="/assets/intent-dates.js" defer></script>
+<p><strong>How long is an Intent to Sell valid?</strong> It lasts 12 months. It must still be valid when you grant the OTP and when you submit your <a href="#resale-application">resale application</a>.</p>
+<p>The <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell" rel="noopener">Intent to Sell assessment</a> is preliminary. HDB checks eligibility when processing the resale application. Review the EIP and SPR quotas, upgrading costs and estimated proceeds before setting a price.</p>
 <h2 id="set-price">Step 3: Price the flat from registered sales</h2>
 <p>A seller cannot get HDB's valuation before listing. Only a buyer holding your OTP can request it, so the asking price has to come from comparable registered sales. Compare the same flat type, similar storey, remaining lease and floor area, and give more weight to recent sales.</p>
 <ul>
