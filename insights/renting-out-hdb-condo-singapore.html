@@ -203,6 +203,28 @@
 .rent-choice details+details{border-top:1px solid #d9e2dc}
 .rent-choice summary{cursor:pointer;min-height:48px;padding:12px 0;font-size:1rem;font-weight:700;color:#0b1e3f}
 .rent-choice p{font-size:.94rem;line-height:1.55;margin-bottom:12px}
+.rent-count{--rc-ink:#0b1e3f;--rc-action:#075f4b;--rc-line:#a1c7bb;--rc-card:#fff;--rc-tint:#f0f8f5;
+  color:var(--rc-ink);background:var(--rc-tint);border:1px solid var(--rc-line);border-radius:14px;margin:0 0 14px;
+  padding:0 16px;overflow-wrap:anywhere;scroll-margin-block:100px}
+html.jt-theme-dark .rent-count{--rc-ink:#f8fafc;--rc-action:#80f1ce;--rc-line:#4e8379;--rc-card:#102447;--rc-tint:#0a3040}
+.rent-count summary{padding:14px 0;cursor:pointer;color:var(--rc-action);font-weight:700;line-height:1.35}
+.rent-count fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+.rent-count :is(legend,label,select,button){font:inherit;font-size:1rem;line-height:1.45;color:inherit}
+.rent-count legend,.rent-count label[for]{display:block;padding:0;font-weight:700}
+.rent-count fieldset div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rent-count fieldset label{display:flex;align-items:center;gap:7px;flex:1 1 auto;cursor:pointer;min-height:46px;
+  padding:8px 10px;border:1px solid var(--rc-line);background:var(--rc-card);border-radius:10px}
+.rent-count input{margin:0;accent-color:#047857;width:18px;height:18px;flex:none}
+.rent-count fieldset label:has(:checked){border-color:var(--rc-action);box-shadow:inset 0 0 0 1px var(--rc-action)}
+.rent-count select{padding:8px;min-height:46px;width:100%;background:var(--rc-card);border:1px solid var(--rc-line);border-radius:10px}
+.rent-count :is(button,summary,select):focus-visible,.rent-count label:has(:focus-visible){outline:3px solid var(--rc-action);outline-offset:3px}
+.rent-count :is(input,select,button,summary){scroll-margin-block:104px}
+.article-body .rent-count p{margin:6px 0 10px;color:inherit;font-size:.94rem;line-height:1.5}
+.rent-count [role=status]{margin:12px 0;padding:12px 14px;background:var(--rc-card);border-radius:10px}
+.article-body .rent-count [role=status] strong{font-size:1.1rem;line-height:1.35;color:var(--rc-action)}
+.article-body .rent-count p:last-child{margin-bottom:0}
+.rent-count button{min-height:44px;padding:4px 0 10px;color:var(--rc-action);font-weight:700;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media print{.rent-count{display:none}}
 .rent-jumps a,.rent-choice summary{scroll-margin-block:90px}
 :is(.rent-jumps a,.rent-choice summary):focus-visible{outline:3px solid #047857;outline-offset:3px}
 html.jt-theme-dark .rent-jumps a{color:#6ee7c1;background:#102447}
@@ -322,6 +344,44 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
 <h2 id="hdb-rental-limits">HDB rental fees and limits by flat size</h2>
 <p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>.</p>
+<details class="rent-count" id="rent-count" hidden>
+  <summary>Check how many people can stay</summary>
+  <fieldset>
+    <legend>What will you rent out?</legend>
+    <div>
+      <label><input type="radio" name="rental" value="flat" autocomplete="off">Whole flat</label>
+      <label><input type="radio" name="rental" value="rooms" autocomplete="off">Bedrooms</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Flat size</legend>
+    <div>
+      <label><input type="radio" name="size" value="small" autocomplete="off">1 or 2-room</label>
+      <label><input type="radio" name="size" value="three" autocomplete="off">3-room</label>
+      <label><input type="radio" name="size" value="large" autocomplete="off">4-room or larger</label>
+    </div>
+  </fieldset>
+  <fieldset id="rent-period" hidden disabled>
+    <legend>When does the lease end?</legend>
+    <div>
+      <label><input type="radio" name="end" value="through" autocomplete="off">By 31 Dec 2028</label>
+      <label><input type="radio" name="end" value="later" autocomplete="off">In 2029 or later</label>
+    </div>
+  </fieldset>
+  <div id="rent-residents" hidden>
+    <label for="rent-staying">How many people will keep living there?</label>
+    <p id="rent-includes">Count owners, authorised occupiers and existing tenants who will stay. Leave out new tenants.</p>
+    <select id="rent-staying" aria-describedby="rent-includes" autocomplete="off" disabled>
+      <option value="">Choose</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+      <option>5</option><option>6</option><option>7</option><option>8</option><option>9+</option>
+    </select>
+  </div>
+  <div role="status" aria-atomic="true"></div>
+  <p>This checks the headcount only. HDB must approve the rental. Check the <a href="#renting-out-a-whole-hdb-flat">whole-flat conditions</a> or <a href="#renting-out-hdb-rooms">bedroom rules</a>.</p>
+  <button type="button">Start again</button>
+</details>
+<script type="module" src="/assets/hdb-rental-limit.mjs"></script>
 <div class="rent-choice">
   <details>
     <summary>1-room or 2-room flat</summary>
@@ -336,7 +396,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <summary>4-room flat or larger</summary>
     <p><strong>Check the lease end date.</strong> For a lease ending by 31 December 2028 the usual limit is eight. If the lease runs into 2029, the limit is six for that rental period.</p>
     <p>For a whole flat, count tenants. For a bedroom rental, count everyone in the flat. You can apply to rent out up to two bedrooms, for $9 each.</p>
-    <p>For example, two owners, one authorised occupier and four bedroom tenants add up to seven people. That is within the eight-person limit for a lease ending in December 2028, but exceeds the limit for a lease ending in January 2029.</p>
+    <p>For example, two owners and one authorised occupier leave space for five tenants under the eight-person limit, or three under the six-person limit. Adding four tenants brings the total to seven people. That fits the limit for a lease ending in December 2028, but exceeds the limit for a lease ending in January 2029.</p>
   </details>
 </div>
 <p><strong>Whole-flat rentals.</strong> If all tenants renting the whole flat belong to one family, the usual tenant limit does not apply.</p>
