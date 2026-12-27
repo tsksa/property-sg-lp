@@ -64,6 +64,20 @@ const PAGE_CSS = `
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}`;
 
+const listingFields = (key) => `
+    <fieldset>
+      <legend>Home ${key}</legend>
+      <label for="home-${key}-price">Price (S$)</label>
+      <input id="home-${key}-price" inputmode="decimal" type="text" placeholder="Asking price" required>
+      <label for="home-${key}-area">Floor area</label>
+      <input id="home-${key}-area" inputmode="decimal" type="text" placeholder="Area" required>
+      <label for="home-${key}-unit">Area unit</label>
+      <select id="home-${key}-unit">
+        <option value="sqm">sq m</option>
+        <option value="sqft">sq ft</option>
+      </select>
+    </fieldset>`;
+
 export const PAGES = [
   {
     path: 'buy/index.html',
@@ -72,15 +86,83 @@ export const PAGES = [
     modified: '2026-12-27',
     citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
-    title: 'Buy a Resale HDB Flat or Condo with Joe Tay | PropertySG',
-    headline: 'Buying a resale HDB flat or condo, with an agent on your side',
-    description: 'Buying a resale HDB flat or condo in Singapore? Compare asking prices and cash gaps with Joe Tay. Check your HDB option expiry date and maximum exercise fee.',
-    lede: 'The agent who shows you a listed home normally works for the seller. If you want someone working for you, Joe can act as your buyer’s agent, from setting the budget to completion.',
+    jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
+  <a href="#compare-listings">Compare prices</a>
+  <a href="/hdb-prices/#resale-budgets">Sales by budget</a>
+  <a href="#resale-listings">HDB listings</a>
+  <a href="#hdb-option-calculator">OTP dates &amp; fees</a>
+</nav>`,
+    title: 'Resale HDB and Condo Buyer’s Agent in Singapore | PropertySG',
+    headline: 'Buying a resale HDB flat or condo in Singapore',
+    description: 'Compare asking prices per square foot, see recent HDB sales and check option deadlines. Joe Tay represents buyers of resale flats and condos in Singapore.',
+    lede: 'Joe Tay can act as your buyer’s agent, check asking prices against nearby sales and help you plan an offer.',
     serviceType: 'Buyer’s agent for resale HDB flats and private homes',
     leadType: 'buyer',
     ctaLocation: 'buy_page',
     extraCss: `
 html.jt-theme-dark #main .article{background:transparent}
+.article:has(.listing-check) .article-header{margin-bottom:24px;padding-bottom:22px}
+.article:has(.listing-check) :is(.article-body h2[id],.listing-check input,.listing-check select,.listing-check button,.listing-method summary){scroll-margin-block:100px}
+.article-body #compare-listings{margin-bottom:10px;line-height:1.25}
+.article-body #compare-listings+p{margin-bottom:16px;line-height:1.55}
+.listing-check{container-type:inline-size}
+.listing-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.listing-pair fieldset,#listing-answer .listing-pair>div{min-width:0;margin:0;padding:10px 14px 14px;border:1px solid #ccd6df;border-radius:12px}
+.listing-pair legend{color:var(--navy);font-weight:700;padding:0 4px}
+.listing-check label{display:block;font-size:.9rem;font-weight:600;margin:8px 0 4px}
+.listing-check label:first-of-type{margin-top:0}
+.listing-check :is(input,select,button){width:100%;min-width:0;min-height:48px;border-radius:10px;font:inherit;font-size:1rem;line-height:1.35;padding:10px}
+.listing-check :is(input,select){display:block;color:#102447;background-color:white;border:1px solid #77869a}
+.listing-check input::placeholder{color:#5d697a;opacity:1}
+.listing-check select{
+  appearance:none;padding-right:32px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat
+}
+@media(forced-colors:active){.listing-check select{appearance:auto;background-image:none}}
+.listing-actions{display:flex;align-items:stretch;gap:10px;margin:14px 0}
+.listing-actions button{color:#052e22;background:#10b981;font-weight:700;border:1px solid transparent;cursor:pointer}
+.listing-actions button:hover{filter:brightness(.96)}
+.listing-check #listing-example{color:#0b1e3f;background:#f0f6f3;border-color:#97afa6}
+.listing-check [aria-invalid]{border:2px solid #b42318}
+.article-body #listing-error{margin:12px 0 0;color:#a62016}
+.article-body #listing-error:empty{margin:0}
+#listing-answer:not(:empty){margin:14px 0;line-height:1.5;scroll-margin-block:100px}
+#listing-answer .listing-pair{margin-top:12px}
+#listing-answer .listing-pair>div{background:#f0f6f3;color:#102447;padding-block:12px}
+#listing-answer span{display:block;font-size:.9375rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#listing-answer span:first-child{font-weight:700}
+#listing-answer span+span{margin-top:8px}
+#listing-answer b{font-size:1.0625rem;display:block}
+.listing-method{margin-bottom:18px}
+.listing-method summary{cursor:pointer;color:#047857;font-weight:600;min-height:44px;padding-block:9px}
+.article-body .listing-method p{margin:0 0 12px}
+:is(.listing-method summary,.listing-check input,.listing-check select,.listing-check button):focus-visible{outline:3px solid #047857;outline-offset:2px}
+html.jt-theme-dark :is(.listing-check legend,.listing-check label){color:#e8ecf3}
+html.jt-theme-dark .listing-check :is(fieldset,input,select,#listing-example),html.jt-theme-dark #listing-answer .listing-pair>div{color:#e8ecf3;background-color:#102447;border-color:#93a0b4}
+html.jt-theme-dark .listing-check input::placeholder{color:#b9c7dc}
+html.jt-theme-dark .listing-check [aria-invalid]{border-color:#ffbab2}
+html.jt-theme-dark #listing-error{color:#ffbab2}
+html.jt-theme-dark .listing-method summary{color:#6ee7c1}
+html.jt-theme-dark :is(.listing-method summary,.listing-check input,.listing-check select,.listing-check button):focus-visible{outline-color:#6ee7c1}
+@container(max-width:26rem){
+  .listing-pair{gap:8px}
+  .listing-pair fieldset,#listing-answer .listing-pair>div{padding-inline:8px}
+  .listing-check :is(input,button){padding-inline:6px}
+}
+@container(max-width:20rem){
+  .listing-check button{font-size:.9375rem}
+  #listing-answer span{font-size:.875rem}
+  #listing-answer b{font-size:.97rem}
+}
+@container(max-width:16.5rem){
+  .listing-pair{grid-template-columns:minmax(0,1fr)}
+  .listing-actions{flex-direction:column}
+}
+@media(max-width:25rem){
+  .article:has(.listing-check) .seller-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .article:has(.listing-check) .seller-jumps a{overflow-wrap:anywhere}
+}
 .article-body #hdb-option-calculator{scroll-margin-top:112px;line-height:1.25;margin-bottom:12px;text-wrap:balance}
 .article-body #hdb-option-calculator + p{line-height:1.55;margin-bottom:16px}
 .article-body #hdb-option-tool{margin-top:16px}
@@ -95,7 +177,7 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark;border-color:#93a0b4}
 html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
     body: `
-<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. <a href="#resale-listings">Compare the asking price with registered sales</a> before making an offer. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a> and <a href="#hdb-option-calculator">calculate the valuation deadline, option expiry and maximum exercise fee</a>.</p></div>
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a>. Buying a <a href="#private">resale condo</a> follows different steps.</p></div>
 
 <h2 id="representation">Who works for you when you buy</h2>
 <p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: ${src('ceaBuying', 'CEA, buying or selling with a property agent')}.</p>
@@ -151,10 +233,29 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
 <p>Use the HDB Flat Portal’s ${src('hdbListings', 'Resale Flat Listing service')} to filter by town, flat type, asking price and remaining lease. With a valid HFE letter you can contact sellers or their agents through the portal to arrange viewings.</p>
 <ol>
-  <li><strong>Check which sales fit your budget.</strong> For a 5-room flat at S$600,000 or less, see <a href="/hdb-prices/jurong-west/#5-room">recent Jurong West sales</a>. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
-  <li><strong>Compare the block.</strong> Enter the postal code in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
+  <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. For a 5-room flat at S$600,000 or less, see <a href="/hdb-prices/jurong-west/#5-room">recent Jurong West sales</a>. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
+  <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
   <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
 </ol>
+<h2 id="compare-listings">Compare two asking prices</h2>
+<p>Divide the asking price by the floor area in square feet to get the price per square foot (PSF). For a listing in square metres, multiply the area by about 10.764 first.</p>
+<form class="listing-check" aria-label="Compare two asking prices" autocomplete="off" novalidate hidden>
+  <div class="listing-pair">${listingFields('A')}${listingFields('B')}
+  </div>
+  <p id="listing-error" role="alert"></p>
+  <div class="listing-actions">
+    <button type="submit" aria-controls="listing-answer">Compare prices</button>
+    <button type="button" id="listing-example">Use example</button>
+  </div>
+  <div id="listing-answer" role="status" aria-atomic="true"></div>
+</form>
+<script type="module" src="/assets/listing-comparison.mjs"></script>
+<details class="listing-method">
+  <summary>Example and calculation</summary>
+  <p>Suppose Home A lists at S$600,000 for 90 sq m and Home B at S$630,000 for 100 sq m. Home A costs S$30,000 less overall, but Home B costs less per sq ft (S$585.29 compared with S$619.35).</p>
+  <p>One square foot is 0.09290304 sq m. The comparison uses the stated floor areas and rounds the rates to the nearest cent. It does not account for lease length, floor level or condition.</p>
+</details>
+<p>Check the asking prices against <a href="/neighbour-prices/#block-search">HDB sales in the block</a> or <a href="/condo-prices/">condo sales by project</a> before deciding on an offer.</p>
 <p>Choosing between two flats? <a href="${whatsapp('Hi Joe, can you compare two HDB resale listings against nearby sales? I can share the links.')}" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer">Ask Joe to compare the asking prices</a>. Share the listing links, your budget and when you’d like to move.</p>
 
 <h2 id="offer-budget">How much can I offer if I have S$10,000 for COV?</h2>
@@ -189,6 +290,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,
     faqs: [
       ['How do I check an HDB asking price before making an offer?', 'Compare registered sales of the same flat type in the block or street. Check the floor area, storey range, remaining lease and registration month. The asking price can differ from the value HDB determines after the seller grants the Option to Purchase.'],
+      ['Why can a more expensive flat have a lower price per square foot?', 'A larger floor area can offset the higher price. For example, S$630,000 for 100 sq m works out to S$585.29 per sq ft, while S$600,000 for 90 sq m works out to S$619.35 per sq ft. Compare recent sales with a similar lease, floor level and condition before making an offer.'],
       ['Do I need my own agent to buy a resale flat?', 'No. You may buy without one. The agent advertising a flat represents the seller, so appoint your own agent only if you want someone negotiating for you, and agree the fee in writing first.'],
       ['Who pays a buyer’s agent?', 'The buyer who appoints them. CEA says an agent cannot collect commission from more than one party in the same transaction, and there are no fixed commission rates.'],
       ['When do I need an HFE letter?', 'Before you obtain an Option to Purchase from an HDB flat seller, and again when you submit the resale application. It is valid for 9 months from the date of issue.'],
@@ -300,7 +402,7 @@ ${siteHeaderHtml({ pagePath: page.pagePath })}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">${esc(page.crumb)}</span></div>
 <header class="article-header">
 <h1 id="article-title">${esc(page.headline)}</h1><p class="article-lede">${esc(page.lede)}</p>
-${BYLINE}</header>
+${page.jumps ? page.jumps + '\n' : ''}${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 ${page.body}
 <h2 id="questions">Common questions</h2>
