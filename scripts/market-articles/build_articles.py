@@ -563,13 +563,13 @@ def a5():
     head = '<thead><tr><th scope="col">When</th><th scope="col">Project</th><th scope="col">Location</th><th scope="col">District</th><th scope="col">Type</th><th scope="col">Tenure</th><th scope="col">Homes</th><th scope="col">Developer</th></tr></thead>'
     upcoming = [
         ('Booking 16 Jan 2027', 'woodlands-drive-17-ec', 'E-applications 11\u201327 Dec 2026'),
-        ('1Q 2027', 'chencharu-close', 'Formerly listed as Chencharu Close'),
+        ('March 2027', 'chencharu-close', 'Formerly listed as Chencharu Close'),
         ('1Q 2027', 'chuan-grove', ''),
         ('1Q 2027', 'senja-close-ec', 'Formerly the Senja Close EC site'),
-        ('1Q 2027', 'sembawang-road-ec', ''),
+        ('1Q 2027', 'sembawang-road-ec', 'Reported as Fablewoode Residences'),
         ('1H 2027', 'dorset-road', 'Formerly the Dorset Road site'),
         ('1H 2027', 'upper-thomson-road', ''),
-        ('4Q 2027', 'hougang-central-residences', ''),
+        ('2H 2027', 'hougang-central-residences', ''),
         ('Not announced', 'keppel-bay-plot-6', 'Keppel had aimed for 2H 2026'),
     ]
     launched = [
@@ -577,7 +577,7 @@ def a5():
         ('Booking 31 Jan 2026', 'newport-residences', ''),
         ('Booking 31 Jan 2026', 'narra-residences', ''),
         ('Booking 7 Mar 2026', 'river-modern', ''),
-        ('Booking 21 Mar 2026', 'rivelle-tampines', 'Sold out'),
+        ('Booking 21 Mar 2026', 'rivelle-tampines', 'Check availability'),
         ('Booking 28 Mar 2026', 'pinery-residences', ''),
         ('Booking 25 Apr 2026', 'tengah-garden-residences', 'Sold out'),
         ('Booking 25 Apr 2026', 'vela-bay', ''),
@@ -593,12 +593,12 @@ def a5():
         ('Booking 25 Oct 2025', 'w-residences-marina-view', ''),
     ]
     up_units = sum(P[s]['unitCount'] for _, s, _ in upcoming)
-    q1_units = sum(P[s]['unitCount'] for w, s, _ in upcoming if w in ('1Q 2027', 'Booking 16 Jan 2027'))
+    q1_units = sum(P[s]['unitCount'] for w, s, _ in upcoming if w in ('1Q 2027', 'March 2027', 'Booking 16 Jan 2027'))
     ec_units = sum(P[s]['unitCount'] for w, s, _ in upcoming if P[s]['propertyType'] == 'executive-condominium')
     up_rows = '\n'.join(row(*u) for u in upcoming)
     la_rows = '\n'.join(row(*u) for u in launched)
     body = f'''
-<div class="callout"><strong>The short version</strong><p>{len(upcoming)} condo and EC projects with about <strong>{up_units:,} homes</strong> are in the pipeline to the end of 2027. {link('woodlands-drive-17-ec')} is first: e-applications run from 11 to 27 December 2026, and booking starts on 16 January 2027. Chencharu Central Residences, One Chuan Grove and two more ECs are expected in the first quarter. Upper Thomson Road and Dorset Gardens are targeted for the first half, and Hougang Central Residences for late 2027. Keppel Bay Plot 6 has no announced date. Launch windows are the developers' own guidance, and they move. Each project page updates when a date is confirmed.</p></div>
+<div class="callout"><strong>The short version</strong><p>This calendar tracks {len(upcoming)} upcoming projects with about <strong>{up_units:,} homes</strong>. Five could launch in the first quarter of 2027. Booking starts on 16 January for {link('woodlands-drive-17-ec')}. Gamuda targets March for Chencharu Central Residences. The other dates are estimates. Keppel Bay Plot 6 has no confirmed launch window.</p></div>
 
 <h2 id="upcoming-launches-september-2026-to-2027">Upcoming launches: January to December 2027</h2>
 <p>Ordered by expected launch. "Homes" is the developer's or planning figure; ECs are marked so eligible buyers can find them quickly.</p>
@@ -622,17 +622,19 @@ def a5():
 
 <h2 id="the-fourth-quarter-of-2026">The fourth quarter of 2026</h2>
 <p>{link('thomson-reserve')} at Bright Hill, the largest launch of the year, opened on 31 October 2026. After VIP bookings on 30 October, 1,143 of its 1,268 homes, or 90.1%, were sold over the two days at an average of about $2,900 psf, according to the developers. Every three- and four-bedroom unit was taken.</p>
-<p>Three projects once guided for late 2026 have not launched. {link('chencharu-close')} is now expected in the first quarter of 2027. Wee Hur targets the first half of 2027 for {link('upper-thomson-road')}. Keppel told analysts in April 2026 that it intended to launch {link('keppel-bay-plot-6')} in the second half of the year, but we found no launch announcement as of 23 December.</p>
+<p>Three projects once guided for late 2026 have not launched. {link('chencharu-close')} has a March 2027 target. Wee Hur targets the first half of 2027 for {link('upper-thomson-road')}. Keppel told analysts in April 2026 that it intended to launch {link('keppel-bay-plot-6')} in the second half of the year, but we found no launch announcement as of 23 December.</p>
 
 <h2 id="2027-chuan-grove-three-ecs-and-hougang-central">2027: Chuan Grove, three ECs and Hougang Central</h2>
 <p>The first quarter of 2027 is expected to bring about {q1_units:,} homes. {link('chuan-grove')} has {P['chuan-grove']['unitCount']:,} of them, at Chuan Grove off Lorong Chuan, and {link('chencharu-close')} near Khatib MRT has {P['chencharu-close']['unitCount']:,}. The other three are ECs with {ec_units:,} homes between them: {link('senja-close-ec')} in Bukit Panjang, {link('woodlands-drive-17-ec')} in Woodlands and {link('sembawang-road-ec')}. All three keep the $16,000 household income ceiling, because their sites were tendered before the 24 August 2026 cut-off. <a href="ec-vs-private-condo-2027.html">EC vs private condo in 2027</a> explains the ceiling and compares prices.</p>
+<p><a href="https://links.sgx.com/FileOpen/CDL%20Operational%20Update%20for%20the%20Quarter%20Ended%2030%20Sep%202026.ashx?App=Announcement&amp;FileID=911007#page=1" rel="noopener">CDL’s November update</a> puts Solano Grand at 300 homes and Wynwood Grand at 430. <a href="https://www.edgeprop.sg/property-news/singapore-2027-residential-outlook-which-launches-will-be-next-blockbusters" rel="noopener">EdgeProp’s 2027 outlook</a> lists the 265-home Sembawang Road EC as Fablewoode Residences. The figures cover whole projects. Check the developer’s release for how many units are open for booking.</p>
 <p>Wynwood Grand is the only one with confirmed dates and prices. <a href="https://www.cdl.com.sg/newsroom/cdl-to-launch-wynwood-grand-woodlands-first-executive-condominium-in-a-decade" rel="noopener">CDL</a> says three-bedroom homes start from $1.478 million, four-bedroom homes from $1.908 million and five-bedroom homes from $2.348 million. Its 430 homes keep the five-year Minimum Occupation Period and the Deferred Payment Scheme.</p>
 <p>{link('dorset-road')}, about 428 homes in two towers in District 8, is targeted for the first half of 2027. So is {link('upper-thomson-road')}, with 596 homes beside Springleaf MRT.</p>
-<p>{link('hougang-central-residences')}, 830 homes above Hougang MRT, is guided for late 2027. <a href="singapore-mega-launches-2027.html">Singapore's 2027 mega launches</a> covers the wider 2027 pipeline and how upgraders should time a sale around it.</p>
-<div class="callout"><strong>Hougang Central Residences launch date</strong><p>UOL guides the launch for the second half of 2027, so it is expected by the fourth quarter of 2027. No preview or booking date has been announced. The <a href="/new-launches/hougang-central-residences.html">Hougang Central Residences page</a> tracks every verified step towards launch, and you can register there for the first official release.</p></div>
+<p>{link('hougang-central-residences')}, 830 homes above Hougang MRT, has a launch target in the second half of 2027. <a href="singapore-mega-launches-2027.html">Singapore's 2027 mega launches</a> covers the wider 2027 pipeline and how upgraders should time a sale around it.</p>
+<div class="callout"><strong>Hougang Central Residences launch date</strong><p>UOL’s target spans July to December 2027. The developer has yet to name a quarter. No preview or booking date has been announced. The <a href="/new-launches/hougang-central-residences.html">Hougang Central Residences page</a> tracks every verified step towards launch, and you can register there for the first official release.</p></div>
 
 <h2 id="already-launched-selling-and-sold-out">Already launched: selling and sold out</h2>
-<p>These projects have launched, most of them in 2026. Two are sold out. The counts below cover homes, including those already sold. Lentor Gardens has 499 homes and three separate commercial units. Check a current developer price list for available stacks and prices.</p>
+<p>These projects have launched, most of them in 2026. Tengah Garden Residences had sold all 863 homes by the end of November 2026. The table shows the total number of homes in each project, including those already sold. Lentor Gardens has 499 homes and three separate commercial units. Check a current developer price list for available stacks and prices.</p>
+<p><strong>Is Rivelle Tampines sold out?</strong> The April ballot drew a sell-out report. The <a href="https://www.99.co/singapore/insider/november-2026-developers-sales/" rel="noopener">November EC sales report</a> later recorded 16 launched but unsold homes at Rivelle Tampines and 111 at Coastal Cabana. <a href="/new-launches/rivelle-tampines.html#balance-rivelle-tampines">Compare the two dates</a> and ask the developer which units you can book today.</p>
 <div class="table-scroll" style="overflow-x:auto">
 <table aria-label="New condo and EC projects already launched, selling or sold out">
   {head}
@@ -669,21 +671,21 @@ def a5():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 17 Sep 2026 and updated 23 Dec 2026 against this site's project tracker, which records a source for every fact. Those sources include developer announcements and results filings (City Developments, UOL, CapitaLand, GuocoLand, Sing Holdings, Keppel, Wee Hur, Far East Organization, Sim Lian), HDB's list of upcoming EC sites, URA's list of uncompleted private projects and published launch coverage. Expected windows are guidance, not commitments; a project's page shows a preview or booking date only once it is confirmed. The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">loan limits</a> are MAS's and the ABSD refund rule is <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS's</a>.</p>
+<p>Reviewed 17 Sep 2026 and updated 27 Dec 2026 against this site's project tracker, which records a source for every fact. Those sources include developer announcements and results filings (City Developments, UOL, CapitaLand, GuocoLand, Sing Holdings, Keppel, Wee Hur, Far East Organization, Sim Lian), HDB's list of upcoming EC sites, URA's list of uncompleted private projects and published launch coverage. Expected windows are guidance, not commitments; a project's page shows a preview or booking date only once it is confirmed. The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">loan limits</a> are MAS's and the ABSD refund rule is <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS's</a>.</p>
 '''
     faqs = [
         ('What new condo launches are coming in early 2027?', f'Wynwood Grand EC opens for booking on 16 January 2027. Chencharu Central Residences, One Chuan Grove, Solano Grand EC and Sembawang Road EC are also expected in the first quarter. Together they have about {q1_units:,} homes.'),
-        ('Which ECs are launching in 2027?', 'Three ECs are expected in the first quarter of 2027: Wynwood Grand (Woodlands Drive 17), with booking from 16 January, Solano Grand (the Senja Close site) in Bukit Panjang, and Sembawang Road EC. All three keep the $16,000 income ceiling because their land tenders closed before 24 August 2026.'),
+        ('Which ECs are launching in 2027?', 'Three ECs are expected in the first quarter of 2027: Wynwood Grand (Woodlands Drive 17), with booking from 16 January, Solano Grand at Senja Close and the Sembawang Road EC, reported as Fablewoode Residences. All three keep the $16,000 income ceiling because their land tenders closed before 24 August 2026.'),
         ('What is the biggest new launch in 2026?', 'Thomson Reserve at Bright Hill Drive, with 1,268 homes, is the largest launch of 2026. It opened on 31 October and sold 90.1% that weekend, per the developers. In 2027, One Chuan Grove (1,056 homes) and Hougang Central Residences (830 homes) are the largest.'),
-        ('Are new launch dates confirmed?', 'Only Wynwood Grand has confirmed dates: e-applications from 11 to 27 December 2026 and booking from 16 January 2027. The other windows are developers’ guidance from announcements and results filings and can move. Each project page on this site updates when a preview or booking date is confirmed.'),
+        ('Are new launch dates confirmed?', 'Only Wynwood Grand has confirmed dates: e-applications from 11 to 27 December 2026 and booking from 16 January 2027. The other dates in the table are targets or estimates from developer announcements, results filings and published reporting. Check the project page for a dated sales notice.'),
     ]
-    return dict(slug='new-condo-launches-2026-2027-calendar', modified='2026-12-23', title='New Condo Launches 2026–2027: Launch Calendar', cat='New launches', mins=7,
+    return dict(slug='new-condo-launches-2026-2027-calendar', modified='2026-12-27', title='New Condo Launches 2026–2027: Launch Calendar', cat='New launches', mins=7,
                 headline='New condo and EC launches in Singapore for 2027: the launch calendar',
                 crumb='New launch calendar 2026–2027',
-                desc=f'Every upcoming Singapore condo and EC launch to 2027, about {up_units:,} homes: expected dates, location, tenure, size and developer, plus what is still selling.',
-                og_desc=f'{len(upcoming)} projects and about {up_units:,} homes, from Wynwood Grand in January to Hougang Central Residences in late 2027, plus every project already launched, including Thomson Reserve.',
-                lede='A single calendar of every condo and EC launch expected between now and the end of 2027, with the facts that matter for a shortlist, and every project from 2026 that is still selling. Each name links to a project page with photos, a location map and live availability.',
-                card=f'Every condo and EC launch expected to 2027, about {up_units:,} homes, with dates, districts, tenure and developers, plus what is still selling.',
+                desc=f'Compare {len(upcoming)} upcoming Singapore condo and EC projects with about {up_units:,} homes. Check 2027 launch targets, locations and confirmed booking dates.',
+                og_desc=f'Compare {len(upcoming)} projects with about {up_units:,} homes, including Wynwood Grand, Solano Grand and the Sembawang Road EC. Check the target dates for 2027.',
+                lede='Compare upcoming private and executive condominiums by location, tenure and project size. Each project links to its latest sales information. A target quarter can move, so check for an application or booking date before planning a sale.',
+                card=f'Compare {len(upcoming)} upcoming projects with about {up_units:,} homes, from Wynwood Grand and Solano Grand to Hougang Central Residences. Check which dates are confirmed.',
                 body=body, faqs=faqs,
                 disclaimer='This calendar is general information, not investment advice. Launch timing, prices and unit mix are set by developers and change; confirm dates and terms with the developer’s sales team before committing to a purchase.',
                 related_top=[('/new-launches/', 'All new launches'), ('/calculator/', 'Affordability &amp; HDB loan calculator')])

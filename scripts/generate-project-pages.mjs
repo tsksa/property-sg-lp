@@ -1114,6 +1114,7 @@ ${layoutFaqEntries(project).map(([question, answer]) => `      <article><h3>${es
 
 export function takeSection(project) {
   const copy = content[project.slug];
+  const developer = esc(project.developer.replace(/\.$/, ''));
   if (!copy) {
     const statusCopy = project.status === 'sold-out'
       ? 'The developer has sold all homes. Check any resale or subsale listing separately.'
@@ -1127,7 +1128,7 @@ export function takeSection(project) {
     <div class="project-eyebrow">Evidence-led assessment</div>
     <h2 id="project-assessment-${esc(project.slug)}">What to verify about ${esc(project.name)}.</h2>
     <div class="project-take-body">
-      <p>${esc(project.name)} is a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${esc(project.developer)}.</p>
+      <p>${esc(project.name)} is a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${developer}.</p>
       <p>${esc(statusCopy)}</p>
       <p>Use the source list and verification date on this page as the baseline, then compare tenure, total entry price, layout and location with the three active alternatives below.</p>
     </div>
@@ -1149,14 +1150,14 @@ export function takeSection(project) {
   return `<section class="project-take reveal" aria-labelledby="joe-take-${esc(project.slug)}" data-approval="approved" data-approved-at="2026-08-02">
   <div class="project-take-inner">
     <div class="project-take-quote" aria-hidden="true">&ldquo;</div>
-    <div class="project-eyebrow">Joe’s approved take</div>
+    <div class="project-eyebrow">${copy.takeUpdated ? 'Updated project facts' : 'Joe’s approved take'}</div>
     <h2 id="joe-take-${esc(project.slug)}">Joe’s Take: ${esc(project.name)}</h2>
     <div class="project-take-body">
-      <p>This project is best suited to ${esc(copy.fit)}. The verified record places ${esc(project.name)} at ${esc(project.location)} in ${esc(project.district)}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes on a ${esc(TENURES[project.tenure].toLowerCase())} tenure by ${esc(project.developer)}. That makes buyer fit more important than a generic “best launch” label.</p>
+      <p>This project is best suited to ${esc(copy.fit)}. The verified record places ${esc(project.name)} at ${esc(project.location)} in ${esc(project.district)}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes on a ${esc(TENURES[project.tenure].toLowerCase())} tenure by ${developer}. That makes buyer fit more important than a generic “best launch” label.</p>
       <p>${esc(copy.advantage)} ${esc(marketContext)}</p>
       <p>${esc(copy.risk)} ${esc(finalChecks)}</p>
     </div>
-    <div class="project-take-sig"><span class="project-take-sig-line"><strong>Approved by Joe Tay</strong> · 2 Aug 2026</span></div>
+    <div class="project-take-sig"><span class="project-take-sig-line">${copy.takeUpdated ? 'Original commentary · ' : ''}<strong>Approved by Joe Tay</strong> · 2 Aug 2026${copy.takeUpdated ? `<br>Facts updated ${esc(formatDate(copy.takeUpdated))}` : ''}</span></div>
   </div>
 </section>`;
 }

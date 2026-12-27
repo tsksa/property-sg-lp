@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const HDB_SOURCE = 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/eligibility';
 const IRAS_SOURCE = "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property";
-const UPDATED = '2026-11-07';
+const UPDATED = '2026-12-27';
 const SLUG = 'ec-vs-private-condo-2027';
 
 function plain(html) {
@@ -185,13 +185,15 @@ test('Chinese private-condo SSD explanation preserves the same cut-off and older
   assert.match(html, /本次仅更新 SSD 说明/);
 });
 
-test('focused SSD update keeps original publication dates and aligned article update metadata', () => {
+test('EC guide refresh keeps original publication and SSD check dates separate from the article update', () => {
   for (const prefix of ['', 'zh/']) {
     const html = read(`${prefix}insights/${SLUG}.html`);
     const article = schemas(html).find(item => item['@type'] === 'Article');
     assert.ok(article, `${prefix} article schema missing`);
     assert.equal(article.datePublished, '2026-09-14');
     assert.equal(article.dateModified, UPDATED);
+    assert.ok(html.includes('<time datetime="2026-11-07">'));
+    assert.ok(html.includes(`<time datetime="${UPDATED}">`));
     assert.ok(html.includes(`<meta property="article:modified_time" content="${UPDATED}">`));
   }
   const url = `https://joetay.com/insights/${SLUG}.html`;

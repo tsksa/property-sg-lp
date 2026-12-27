@@ -427,6 +427,13 @@ test("approved Joe's Takes remain unique and unapproved legacy pages use factual
     const section = html.match(/<section class="project-take[^>]+data-approval="approved" data-approved-at="2026-08-02">([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section, `${slug}: approved take missing`);
     assert.match(section, /Approved by Joe Tay<\/strong> · 2 Aug 2026/);
+    if (CONTENT[slug].takeUpdated) {
+      assert.match(section, /Original commentary · <strong>Approved by Joe Tay/);
+      assert.match(section, /Facts updated /);
+      assert.match(html, /“Joe’s Take” was last updated on /);
+      assert.doesNotMatch(section, /Joe’s approved take/);
+    }
+    assert.doesNotMatch(section, /Pte\. Ltd\.\./);
     const body = section.match(/<div class="project-take-body">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(body, `${slug}: take body missing`);
     const copy = stripTags(body);
@@ -569,6 +576,8 @@ test('upcoming EC pages distinguish reported timing, land awards, total homes an
     const html = pageFor(project);
     const schema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     assert.equal(project.unitCount, count);
+    assert.equal(CONTENT[slug].takeUpdated, '2026-12-27');
+    assert.ok(html.includes('Facts updated 27 Dec 2026'));
     assert.equal(project.previewDate, null);
     assert.equal(project.bookingDate, null);
     assert.equal(project.launchWindow, '2027-Q1');

@@ -21,6 +21,50 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INSIGHTS_DIR = path.join(ROOT, 'insights');
 
+test('launch calendar counts match the projects, buyer answers, feeds and share graphics', () => {
+  const slug = 'new-condo-launches-2026-2027-calendar';
+  const html = fs.readFileSync(path.join(INSIGHTS_DIR, slug + '.html'), 'utf8');
+  const data = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/projects.json'), 'utf8'));
+  const table = html.split('<tbody>')[1].split('</tbody>')[0];
+  const projects = data.projects.filter(p => p.status === 'upcoming');
+  assert.equal((table.match(/<tr>/g) || []).length, projects.length);
+  for (const project of projects) {
+    const row = table.split(`/new-launches/${project.slug}.html">`)[1]?.split('</tr>')[0];
+    assert.ok(row && row.includes(`<td>${project.unitCount.toLocaleString('en-SG')}</td>`), project.slug);
+  }
+  const count = list => list.reduce((n, p) => n + p.unitCount, 0).toLocaleString('en-SG');
+  const q1 = projects.filter(p => /^2027-(Q1|0[123])/.test(p.bookingDate || p.launchWindow));
+  const ecs = q1.filter(p => p.propertyType === 'executive-condominium');
+  assert.ok(html.includes(count(projects) + ' homes'));
+  assert.ok(html.includes(count(q1) + ' homes'));
+  assert.ok(html.includes(count(ecs) + ' homes'));
+  for (const pathName of ['index.html', 'feed.xml', 'feed.json', 'article-covers.json']) {
+    const text = fs.readFileSync(path.join(INSIGHTS_DIR, pathName), 'utf8');
+    assert.ok(text.includes(count(projects)), pathName);
+    assert.doesNotMatch(text, /4,866 homes/);
+  }
+  assert.match(html, /2H 2027<\/td><th scope="row"><a href="\/new-launches\/hougang-central-residences/);
+  assert.match(html, /March 2027<\/td><th scope="row"><a href="\/new-launches\/chencharu-close/);
+  assert.doesNotMatch(html, /2,928 homes|997 homes|Oriental Pacific Holdings|4Q 2027/);
+});
+
+test('English and Chinese EC guides use the land tender dates for both eligibility changes', () => {
+  for (const folder of ['.', '../zh/insights']) {
+    const html = fs.readFileSync(path.join(INSIGHTS_DIR, folder, 'ec-vs-private-condo-2027.html'), 'utf8');
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const answers = schemas.find(s => s['@type'] === 'FAQPage').mainEntity;
+    for (const i of [0, 1, 3]) assert.ok(html.includes('<p>' + answers[i].acceptedAnswer.text + '</p>'));
+    assert.match(answers[0].acceptedAnswer.text, /24 August 2026|2026 年 8 月 24 日/);
+    assert.match(answers[1].acceptedAnswer.text, /1 October 2026|2026 年 10 月 1 日/);
+    assert.match(answers[3].acceptedAnswer.text, /8 May 2026|2026 年 5 月 8 日/);
+    for (const part of ['ec-sites-sold.pdf', 'Annex-A.pdf', 'conditions-after-buying-an-ec', 'FileID=911007',
+      'Clovelle of Woodlands', 'Fablewoode Residences', 'Oriental Pacific Development Pte. Ltd.', 'CDL Constellation</td><td>300', 'CDL Divine</td><td>430']) {
+      assert.ok(html.includes(part), part);
+    }
+    assert.doesNotMatch(html, /Oriental Pacific Holdings|<td>295<\/td>|<td>420<\/td>|2028 at the earliest|最早也要 2028/);
+  }
+});
+
 test('Q3 2026 URA guide uses final figures with consistent cover, sources and update dates', () => {
   const slug = 'q3-2026-ura-private-home-prices';
   const url = `https://joetay.com/insights/${slug}.html`;
