@@ -85,6 +85,13 @@ function setupProjects(section) {
     input.focus();
   });
   window.addEventListener('hashchange', revealLinkedProject);
+  // Following the same project a second time does not fire hashchange.
+  document.querySelector('.district-sales')?.addEventListener('click', event => {
+    if (!filtering || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a[href^="#p-"]');
+    if (link && link.hash === location.hash) revealLinkedProject();
+  });
   panel.hidden = false;
   apply();
   revealLinkedProject();

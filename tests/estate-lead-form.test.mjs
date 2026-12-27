@@ -225,7 +225,7 @@ test('every condo district page has the seller block under the price card', asyn
     assert.equal(html.split(block).length - 1, 1, `${name}: seller block missing or not as generated`);
     assert.equal(html.split('class="est-sell"').length - 1, 1, `${name}: one seller block only`);
     assert.ok(html.indexOf('class="vc') < html.indexOf(block), `${name}: seller block should follow the price card`);
-    assert.ok(html.indexOf(block) < html.indexOf('<h2>Median price by size'), `${name}: seller block should precede the size table`);
+    assert.ok(html.indexOf(block) < html.indexOf('<h2 id="district-sizes">'), `${name}: seller block should precede the size table`);
     assert.ok(html.includes(SELLER_BLOCK_CSS), `${name}: seller block styles missing`);
     assert.match(block, /href="https:\/\/wa\.me\/6581881488\?text=[^"]*District%20\d+/, `${name}: WhatsApp message names the district`);
     assert.match(block, /data-cta="whatsapp-condo-seller"/);
@@ -235,7 +235,7 @@ test('every condo district page has the seller block under the price card', asyn
   }
   assert.doesNotMatch(read('condo-prices/index.html'), /class="est-sell"/, 'the district hub has no seller block');
   const generator = read('scripts/generate-condo-pages.mjs');
-  assert.match(generator, /\$\{condoSellerBlockHtml\(\{ dn, area: areaName\.split\(','\)\[0\], hasProjects: projectList\.length > 0 \}\)\}\n  <h2>Median price by size/, 'the monthly refresh must keep emitting the block');
+  assert.match(generator, /\$\{condoSellerBlockHtml\(\{ dn, area: areaName\.split\(','\)\[0\], hasProjects: projectList\.length > 0 \}\)\}\n\$\{districtBreakdown\(/, 'the monthly refresh must keep emitting the block');
 });
 
 // The seller checklist and web fonts can move an already linked price section

@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Orchard, River Valley.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 72 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$1,225,000</td><td>$2186</td><td>141</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$2,080,000</td><td>$2398</td><td>127</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$2,880,000</td><td>$2467</td><td>148</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$4,500,000</td><td>$2473</td><td>227</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$1,225,000</td><td role="cell" data-label="Median per sq ft">$2,186</td><td role="cell" data-label="Sales">141</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$2,080,000</td><td role="cell" data-label="Median per sq ft">$2,398</td><td role="cell" data-label="Sales">127</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$2,880,000</td><td role="cell" data-label="Median per sq ft">$2,467</td><td role="cell" data-label="Sales">148</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$4,500,000</td><td role="cell" data-label="Median per sq ft">$2,473</td><td role="cell" data-label="Sales">227</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$2,389</td><td>$3,016,000</td><td>439</td></tr>
-      <tr><td>99-year leasehold</td><td>$2,407</td><td>$2,110,000</td><td>178</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$3,016,000</td><td role="cell" data-label="Median per sq ft">$2,389</td><td role="cell" data-label="Sales">439</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$2,110,000</td><td role="cell" data-label="Median per sq ft">$2,407</td><td role="cell" data-label="Sales">178</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 9 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -495,20 +498,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">NEW FUTURA</td><td>2,691 sqft</td><td>26-30</td><td>$8,500,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PATERSON SUITES</td><td>2,164 sqft</td><td>11-15</td><td>$6,350,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">URBAN SUITES</td><td>2,002 sqft</td><td>11-15</td><td>$5,688,888</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE BEAUMONT</td><td>2,207 sqft</td><td>06-10</td><td>$5,500,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">MARTIN MODERN</td><td>1,798 sqft</td><td>11-15</td><td>$5,300,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">BELLE VUE RESIDENCES</td><td>3,563 sqft</td><td>01-05</td><td>$5,068,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">BELLE VUE RESIDENCES</td><td>2,260 sqft</td><td>01-05</td><td>$4,850,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">RIVERGATE</td><td>1,464 sqft</td><td>31-35</td><td>$4,650,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">IRWELL HILL RESIDENCES</td><td>1,582 sqft</td><td>16-20</td><td>$4,500,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">KOPAR AT NEWTON</td><td>1,604 sqft</td><td>16-20</td><td>$4,480,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 9</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">NEW FUTURA</th><td role="cell" data-label="Sale price">$8,500,000</td><td role="cell" data-label="Size">2,691 sqft</td><td role="cell" data-label="Floor range">26-30</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-paterson-suites">PATERSON SUITES</a></th><td role="cell" data-label="Sale price">$6,350,000</td><td role="cell" data-label="Size">2,164 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">URBAN SUITES</th><td role="cell" data-label="Sale price">$5,688,888</td><td role="cell" data-label="Size">2,002 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">THE BEAUMONT</th><td role="cell" data-label="Sale price">$5,500,000</td><td role="cell" data-label="Size">2,207 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-martin-modern">MARTIN MODERN</a></th><td role="cell" data-label="Sale price">$5,300,000</td><td role="cell" data-label="Size">1,798 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-belle-vue-residences">BELLE VUE RESIDENCES</a></th><td role="cell" data-label="Sale price">$5,068,000</td><td role="cell" data-label="Size">3,563 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-belle-vue-residences">BELLE VUE RESIDENCES</a></th><td role="cell" data-label="Sale price">$4,850,000</td><td role="cell" data-label="Size">2,260 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-rivergate">RIVERGATE</a></th><td role="cell" data-label="Sale price">$4,650,000</td><td role="cell" data-label="Size">1,464 sqft</td><td role="cell" data-label="Floor range">31-35</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-irwell-hill-residences">IRWELL HILL RESIDENCES</a></th><td role="cell" data-label="Sale price">$4,500,000</td><td role="cell" data-label="Size">1,582 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-kopar-at-newton">KOPAR AT NEWTON</a></th><td role="cell" data-label="Sale price">$4,480,000</td><td role="cell" data-label="Size">1,604 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 9</h2>

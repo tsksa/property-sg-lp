@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Macpherson, Potong Pasir, Braddell.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 19 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$1,115,000</td><td>$2005</td><td>119</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,590,000</td><td>$2019</td><td>97</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$2,365,000</td><td>$2041</td><td>74</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$3,304,000</td><td>$1867</td><td>16</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$1,115,000</td><td role="cell" data-label="Median per sq ft">$2,005</td><td role="cell" data-label="Sales">119</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,590,000</td><td role="cell" data-label="Median per sq ft">$2,019</td><td role="cell" data-label="Sales">97</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$2,365,000</td><td role="cell" data-label="Median per sq ft">$2,041</td><td role="cell" data-label="Sales">74</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$3,304,000</td><td role="cell" data-label="Median per sq ft">$1,867</td><td role="cell" data-label="Sales">16</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,821</td><td>$1,710,000</td><td>61</td></tr>
-      <tr><td>99-year leasehold</td><td>$2,049</td><td>$1,555,000</td><td>245</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$1,710,000</td><td role="cell" data-label="Median per sq ft">$1,821</td><td role="cell" data-label="Sales">61</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,555,000</td><td role="cell" data-label="Median per sq ft">$2,049</td><td role="cell" data-label="Sales">245</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 13 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -435,20 +438,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">PARK COLONIAL</td><td>1,367 sqft</td><td>06-10</td><td>$3,730,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE WOODLEIGH RESIDENCES</td><td>1,119 sqft</td><td>11-15</td><td>$3,250,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">BLOSSOMS @ WOODLEIGH</td><td>1,410 sqft</td><td>06-10</td><td>$3,200,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARK COLONIAL</td><td>1,195 sqft</td><td>11-15</td><td>$2,770,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE POIZ RESIDENCES</td><td>1,184 sqft</td><td>11-15</td><td>$2,730,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE POIZ RESIDENCES</td><td>1,184 sqft</td><td>06-10</td><td>$2,700,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">NIN RESIDENCE</td><td>1,281 sqft</td><td>01-05</td><td>$2,600,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">ONE LEICESTER</td><td>1,249 sqft</td><td>06-10</td><td>$2,538,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">D' ALMIRA</td><td>1,539 sqft</td><td>01-05</td><td>$2,050,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">8@WOODLEIGH</td><td>958 sqft</td><td>11-15</td><td>$1,950,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 13</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-park-colonial">PARK COLONIAL</a></th><td role="cell" data-label="Sale price">$3,730,000</td><td role="cell" data-label="Size">1,367 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-woodleigh-residences">THE WOODLEIGH RESIDENCES</a></th><td role="cell" data-label="Sale price">$3,250,000</td><td role="cell" data-label="Size">1,119 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-blossoms-woodleigh">BLOSSOMS @ WOODLEIGH</a></th><td role="cell" data-label="Sale price">$3,200,000</td><td role="cell" data-label="Size">1,410 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-park-colonial">PARK COLONIAL</a></th><td role="cell" data-label="Sale price">$2,770,000</td><td role="cell" data-label="Size">1,195 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-poiz-residences">THE POIZ RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,730,000</td><td role="cell" data-label="Size">1,184 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-poiz-residences">THE POIZ RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,700,000</td><td role="cell" data-label="Size">1,184 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-nin-residence">NIN RESIDENCE</a></th><td role="cell" data-label="Sale price">$2,600,000</td><td role="cell" data-label="Size">1,281 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-one-leicester">ONE LEICESTER</a></th><td role="cell" data-label="Sale price">$2,538,000</td><td role="cell" data-label="Size">1,249 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-d-almira">D' ALMIRA</a></th><td role="cell" data-label="Sale price">$2,050,000</td><td role="cell" data-label="Size">1,539 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-8-woodleigh">8@WOODLEIGH</a></th><td role="cell" data-label="Sale price">$1,950,000</td><td role="cell" data-label="Size">958 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>Nearby HDB towns</h2>

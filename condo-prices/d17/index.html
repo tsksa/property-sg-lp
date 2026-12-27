@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Changi, Loyang, Flora.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 17 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$719,000</td><td>$1392</td><td>46</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,092,500</td><td>$1260</td><td>78</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,450,000</td><td>$1244</td><td>85</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$1,905,000</td><td>$1214</td><td>30</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$719,000</td><td role="cell" data-label="Median per sq ft">$1,392</td><td role="cell" data-label="Sales">46</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,092,500</td><td role="cell" data-label="Median per sq ft">$1,260</td><td role="cell" data-label="Sales">78</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,450,000</td><td role="cell" data-label="Median per sq ft">$1,244</td><td role="cell" data-label="Sales">85</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$1,905,000</td><td role="cell" data-label="Median per sq ft">$1,214</td><td role="cell" data-label="Sales">30</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,239</td><td>$1,505,000</td><td>112</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,291</td><td>$1,058,000</td><td>123</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$1,505,000</td><td role="cell" data-label="Median per sq ft">$1,239</td><td role="cell" data-label="Sales">112</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,058,000</td><td role="cell" data-label="Median per sq ft">$1,291</td><td role="cell" data-label="Sales">123</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 17 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -433,20 +436,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">EDELWEISS PARK CONDOMINIUM</td><td>2,465 sqft</td><td>06-10</td><td>$2,380,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE GALE</td><td>1,464 sqft</td><td>06-10</td><td>$2,150,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">FERRARIA PARK CONDOMINIUM</td><td>1,378 sqft</td><td>06-10</td><td>$1,780,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC KOMO</td><td>915 sqft</td><td>01-05</td><td>$1,550,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE INFLORA</td><td>1,033 sqft</td><td>01-05</td><td>$1,330,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HEDGES PARK CONDOMINIUM</td><td>915 sqft</td><td>01-05</td><td>$1,090,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE JOVELL</td><td>721 sqft</td><td>06-10</td><td>$1,050,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HEDGES PARK CONDOMINIUM</td><td>764 sqft</td><td>06-10</td><td>$1,010,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HEDGES PARK CONDOMINIUM</td><td>797 sqft</td><td>06-10</td><td>$1,008,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">HEDGES PARK CONDOMINIUM</td><td>797 sqft</td><td>06-10</td><td>$1,000,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 17</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-edelweiss-park-condominium">EDELWEISS PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$2,380,000</td><td role="cell" data-label="Size">2,465 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-gale">THE GALE</a></th><td role="cell" data-label="Sale price">$2,150,000</td><td role="cell" data-label="Size">1,464 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-ferraria-park-condominium">FERRARIA PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$1,780,000</td><td role="cell" data-label="Size">1,378 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-komo">PARC KOMO</a></th><td role="cell" data-label="Sale price">$1,550,000</td><td role="cell" data-label="Size">915 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-inflora">THE INFLORA</a></th><td role="cell" data-label="Sale price">$1,330,000</td><td role="cell" data-label="Size">1,033 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hedges-park-condominium">HEDGES PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$1,090,000</td><td role="cell" data-label="Size">915 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-jovell">THE JOVELL</a></th><td role="cell" data-label="Sale price">$1,050,000</td><td role="cell" data-label="Size">721 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hedges-park-condominium">HEDGES PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$1,010,000</td><td role="cell" data-label="Size">764 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hedges-park-condominium">HEDGES PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$1,008,000</td><td role="cell" data-label="Size">797 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-hedges-park-condominium">HEDGES PARK CONDOMINIUM</a></th><td role="cell" data-label="Sale price">$1,000,000</td><td role="cell" data-label="Size">797 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 17</h2>

@@ -8,6 +8,8 @@ export const projectAssets = `
 export const projectLinks = count => count ? `
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See ${count} project${count === 1 ? '' : 's'}</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>` : '';
 
@@ -49,4 +51,50 @@ export function projectSectionHtml({ dn, rows, minSales, generatedAt, comparison
   ${table(dn, rows.slice(FIRST_PAGE), true)}
   </details>` : ''}
   </section>`;
+}
+
+// All rows use the same headers on wide screens and above individual values on
+// narrow screens. The first cell labels its row even without CSS or JavaScript.
+const comparisonHeads = {
+  sizes: ['Size', 'Median price', 'Median per sq ft', 'Sales'],
+  tenure: ['Tenure', 'Median price', 'Median per sq ft', 'Sales'],
+  sales: ['Project', 'Sale price', 'Size', 'Floor range', 'Month'],
+};
+
+export function districtTable(kind, rows, projects = []) {
+  const heads = comparisonHeads[kind];
+  const links = new Map(projects.map(project => [project.project, project.id]));
+  const body = rows.map(([label, ...cells]) => {
+    if (cells.length !== heads.length - 1) throw new Error('Invalid district row');
+    const id = kind === 'sales' && links.get(label);
+    const name = id && /^p-[a-z0-9-]+$/.test(id)
+      ? `<a href="#${id}">${escapeText(label)}</a>` : escapeText(label);
+    const values = cells.map((cell, i) => {
+      const value = typeof cell === 'number' ? cell.toLocaleString('en-SG') : cell;
+      return `<td role="cell" data-label="${heads[i + 1]}">${escapeText(value)}</td>`;
+    });
+    return `      <tr role="row"><th scope="row" role="rowheader">${name}</th>${values.join('')}</tr>`;
+  }).join('\n');
+  return `<div class="tbl district-table district-${kind}"><table role="table" aria-labelledby="district-${kind}">
+    <thead role="rowgroup"><tr role="row">${heads.map(h => `<th role="columnheader" scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody role="rowgroup">
+${body}
+    </tbody>
+  </table></div>`;
+}
+
+export function districtBreakdown({ bands, tenures, generatedAt }) {
+  const month = monthLabel(generatedAt);
+  return `  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to ${month}. Only sizes with at least five sales are shown.</p>
+  ${districtTable('sizes', bands)}${tenures.length ? `
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to ${month}. The homes in each group differ in age, location and size.</p>
+  ${districtTable('tenure', tenures)}` : ''}`;
+}
+
+export function recentDistrictSales(dn, rows, projects) {
+  return `  <h2 id="district-sales">Recent condo sales in District ${dn}</h2>
+  <p class="district-period">We select ${rows.length} examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  ${districtTable('sales', rows, projects)}`;
 }

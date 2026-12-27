@@ -11,7 +11,7 @@
 // contract — so the two clusters stay maintainable as one pattern.
 
 import { projectComparison } from './lib/local-comparisons.mjs';
-import { projectAssets, projectLinks, projectSectionHtml } from './lib/condo-projects.mjs';
+import { projectAssets, projectLinks, projectSectionHtml, districtBreakdown, recentDistrictSales } from './lib/condo-projects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { siteFooterHtml } from './lib/site-footer.mjs';
@@ -256,7 +256,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 @media(max-width:600px){.cta .btns a{display:block;width:100%;text-align:center}}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
-</style>${projectCount ? projectAssets : ''}
+</style>${breadcrumbName ? projectAssets : ''}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -320,14 +320,16 @@ for (const [d, cur] of live) {
   const bandRows = SIZE_BANDS.map((band) => {
     const tx = cur.inWin.filter((r) => bandFor(r) === band);
     if (tx.length < 5) return null;
-    return `      <tr><td>${band.label}</td><td>${money(median(tx.map((r) => Number(r.price))))}</td><td>$${Math.round(median(tx.map(psf)))}</td><td>${tx.length}</td></tr>`;
-  }).filter(Boolean).join('\n');
+    return [band.label, money(median(tx.map((r) => Number(r.price)))), psfMoney(median(tx.map(psf))), tx.length];
+  }).filter(Boolean);
 
   const latest = cur.inWin
     .sort((a, b) => toYearMonth(b.contractDate).localeCompare(toYearMonth(a.contractDate)) || Number(b.price) - Number(a.price))
     .slice(0, 10)
-    .map((r) => `      <tr><td>${toYearMonth(r.contractDate)}</td><td style="text-align:left">${esc(r.project)}</td><td>${Math.round(Number(r.area) * SQM_TO_SQFT).toLocaleString('en-SG')} sqft</td><td>${esc(r.floorRange ?? '—')}</td><td>${money(Number(r.price))}</td></tr>`)
-    .join('\n');
+    .map((r) => [
+      r.project, money(Number(r.price)), `${Math.round(Number(r.area) * SQM_TO_SQFT).toLocaleString('en-SG')} sqft`,
+      r.floorRange ?? '—', monthLabel(toYearMonth(r.contractDate)),
+    ]);
 
   // adjacent live districts by number, three on each side max, capped at 6
   const nearby = [...live.keys()].filter((x) => x !== d)
@@ -353,16 +355,10 @@ for (const [d, cur] of live) {
     })),
   });
 
-  const splitSection = split.shown ? `
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>${psfMoney(split.freehold.psf)}</td><td>${money(split.freehold.med)}</td><td>${split.freehold.n}</td></tr>
-      <tr><td>99-year leasehold</td><td>${psfMoney(split.leasehold.psf)}</td><td>${money(split.leasehold.med)}</td><td>${split.leasehold.n}</td></tr>
-    </tbody>
-  </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>` : '';
+  const tenures = split.shown ? [
+    ['Freehold, 999-year or 9,999-year', money(split.freehold.med), psfMoney(split.freehold.psf), split.freehold.n],
+    ['99-year leasehold', money(split.leasehold.med), psfMoney(split.leasehold.psf), split.leasehold.n],
+  ] : [];
 
   const launches = launchesByDistrict.get(d) ?? [];
   const launchSection = launches.length ? `
@@ -393,20 +389,8 @@ ${towns.map((t) => `    <a href="/hdb-prices/${t.slug}/">${esc(t.name)} HDB resa
     mixNote: 'Weighted to the year’s mix of unit sizes and tenures, so a run of bigger or newer units selling does not show up as a price rise.',
   })}
 ${condoSellerBlockHtml({ dn, area: areaName.split(',')[0], hasProjects: projectList.length > 0 })}
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-${bandRows}
-    </tbody>
-  </table></div>${splitSection}${projectSection}
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-${latest}
-    </tbody>
-  </table></div>${launchSection}${townSection}
+${districtBreakdown({ bands: bandRows, tenures, generatedAt })}${projectSection}
+${recentDistrictSales(dn, latest, projectList)}${launchSection}${townSection}
   <h2>Nearby districts</h2>
   <div class="nearby">
 ${nearby}

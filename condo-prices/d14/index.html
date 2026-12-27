@@ -345,6 +345,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Geylang, Eunos, Paya Lebar.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 50 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -382,25 +384,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$920,000</td><td>$1800</td><td>242</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,590,000</td><td>$1879</td><td>139</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,800,000</td><td>$1529</td><td>193</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$2,524,400</td><td>$1391</td><td>46</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$920,000</td><td role="cell" data-label="Median per sq ft">$1,800</td><td role="cell" data-label="Sales">242</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,590,000</td><td role="cell" data-label="Median per sq ft">$1,879</td><td role="cell" data-label="Sales">139</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,800,000</td><td role="cell" data-label="Median per sq ft">$1,529</td><td role="cell" data-label="Sales">193</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$2,524,400</td><td role="cell" data-label="Median per sq ft">$1,391</td><td role="cell" data-label="Sales">46</td></tr>
     </tbody>
   </table></div>
-  <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Tenure</th><th>Median $psf</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Freehold, 999- and 9999-year</td><td>$1,530</td><td>$1,318,500</td><td>268</td></tr>
-      <tr><td>99-year leasehold</td><td>$1,958</td><td>$1,560,000</td><td>352</td></tr>
+  <h2 id="district-tenure">Median condo resale price by tenure</h2>
+  <p class="district-period">12 months to Nov 2026. The homes in each group differ in age, location and size.</p>
+  <div class="tbl district-table district-tenure"><table role="table" aria-labelledby="district-tenure">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tenure</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Freehold, 999-year or 9,999-year</th><td role="cell" data-label="Median price">$1,318,500</td><td role="cell" data-label="Median per sq ft">$1,530</td><td role="cell" data-label="Sales">268</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">99-year leasehold</th><td role="cell" data-label="Median price">$1,560,000</td><td role="cell" data-label="Median per sq ft">$1,958</td><td role="cell" data-label="Sales">352</td></tr>
     </tbody>
   </table></div>
-  <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
   <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 14 condo prices by project</h2>
   <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
@@ -473,20 +476,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">DAKOTA RESIDENCES</td><td>1,292 sqft</td><td>16-20</td><td>$2,800,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">WATERBANK AT DAKOTA</td><td>1,130 sqft</td><td>11-15</td><td>$2,780,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARK PLACE RESIDENCES AT PLQ</td><td>1,163 sqft</td><td>16-20</td><td>$2,730,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">SIMS URBAN OASIS</td><td>1,206 sqft</td><td>11-15</td><td>$2,600,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC ESTA</td><td>1,001 sqft</td><td>01-05</td><td>$2,550,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC ESTA</td><td>958 sqft</td><td>01-05</td><td>$2,438,888</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC ESTA</td><td>958 sqft</td><td>01-05</td><td>$2,330,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PALM LODGE</td><td>1,647 sqft</td><td>01-05</td><td>$2,100,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">SIMSVILLE</td><td>1,528 sqft</td><td>01-05</td><td>$2,060,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">EUHABITAT</td><td>1,356 sqft</td><td>01-05</td><td>$2,050,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 14</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-dakota-residences">DAKOTA RESIDENCES</a></th><td role="cell" data-label="Sale price">$2,800,000</td><td role="cell" data-label="Size">1,292 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-waterbank-at-dakota">WATERBANK AT DAKOTA</a></th><td role="cell" data-label="Sale price">$2,780,000</td><td role="cell" data-label="Size">1,130 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-park-place-residences-at-plq">PARK PLACE RESIDENCES AT PLQ</a></th><td role="cell" data-label="Sale price">$2,730,000</td><td role="cell" data-label="Size">1,163 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-sims-urban-oasis">SIMS URBAN OASIS</a></th><td role="cell" data-label="Sale price">$2,600,000</td><td role="cell" data-label="Size">1,206 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-esta">PARC ESTA</a></th><td role="cell" data-label="Sale price">$2,550,000</td><td role="cell" data-label="Size">1,001 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-esta">PARC ESTA</a></th><td role="cell" data-label="Sale price">$2,438,888</td><td role="cell" data-label="Size">958 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-esta">PARC ESTA</a></th><td role="cell" data-label="Sale price">$2,330,000</td><td role="cell" data-label="Size">958 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">PALM LODGE</th><td role="cell" data-label="Sale price">$2,100,000</td><td role="cell" data-label="Size">1,647 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-simsville">SIMSVILLE</a></th><td role="cell" data-label="Sale price">$2,060,000</td><td role="cell" data-label="Size">1,528 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-euhabitat">EUHABITAT</a></th><td role="cell" data-label="Sale price">$2,050,000</td><td role="cell" data-label="Size">1,356 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>Nearby HDB towns</h2>

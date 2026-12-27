@@ -337,6 +337,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="lede">Jurong, Boon Lay, Tuas.</p>
   <nav class="project-links" aria-label="District condo prices">
     <a href="#district-projects">See 13 projects</a>
+    <a href="#district-sizes">By size</a>
+    <a href="#district-sales">Recent sales</a>
     <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
   </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
@@ -374,14 +376,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="/valuation.html">Or request a free valuation</a>
     </div>
   </section>
-  <h2>Median price by size (last 12 months)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Size</th><th>Median price</th><th>Median $psf</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Up to 700 sqft</td><td>$1,060,000</td><td>$1993</td><td>39</td></tr>
-      <tr><td>701–1,000 sqft</td><td>$1,480,000</td><td>$1857</td><td>75</td></tr>
-      <tr><td>1,001–1,400 sqft</td><td>$1,705,000</td><td>$1533</td><td>126</td></tr>
-      <tr><td>Above 1,400 sqft</td><td>$1,950,000</td><td>$1214</td><td>46</td></tr>
+  <h2 id="district-sizes">Median condo resale price by size</h2>
+  <p class="district-period">12 months to Nov 2026. Only sizes with at least five sales are shown.</p>
+  <div class="tbl district-table district-sizes"><table role="table" aria-labelledby="district-sizes">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Median price</th><th role="columnheader" scope="col">Median per sq ft</th><th role="columnheader" scope="col">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">Up to 700 sqft</th><td role="cell" data-label="Median price">$1,060,000</td><td role="cell" data-label="Median per sq ft">$1,993</td><td role="cell" data-label="Sales">39</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">701–1,000 sqft</th><td role="cell" data-label="Median price">$1,480,000</td><td role="cell" data-label="Median per sq ft">$1,857</td><td role="cell" data-label="Sales">75</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">1,001–1,400 sqft</th><td role="cell" data-label="Median price">$1,705,000</td><td role="cell" data-label="Median per sq ft">$1,533</td><td role="cell" data-label="Sales">126</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Above 1,400 sqft</th><td role="cell" data-label="Median price">$1,950,000</td><td role="cell" data-label="Median per sq ft">$1,214</td><td role="cell" data-label="Sales">46</td></tr>
     </tbody>
   </table></div>
   <section class="condo-projects" aria-labelledby="district-projects">
@@ -412,20 +415,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   </section>
-  <h2>Most recent transactions</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-11</td><td style="text-align:left">LAKEVILLE</td><td>1,302 sqft</td><td>11-15</td><td>$2,653,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE LAKESHORE</td><td>1,335 sqft</td><td>06-10</td><td>$2,086,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">LAKE GRANDE</td><td>947 sqft</td><td>06-10</td><td>$1,986,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">THE LAKESHORE</td><td>1,141 sqft</td><td>06-10</td><td>$1,765,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">IVORY HEIGHTS</td><td>1,668 sqft</td><td>11-15</td><td>$1,700,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">IVORY HEIGHTS</td><td>1,894 sqft</td><td>01-05</td><td>$1,700,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC OASIS</td><td>1,378 sqft</td><td>16-20</td><td>$1,688,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">LAKEHOLMZ</td><td>1,249 sqft</td><td>01-05</td><td>$1,608,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">PARC OASIS</td><td>1,227 sqft</td><td>11-15</td><td>$1,530,000</td></tr>
-      <tr><td>2026-11</td><td style="text-align:left">LAKE GRANDE</td><td>775 sqft</td><td>06-10</td><td>$1,520,000</td></tr>
+  <h2 id="district-sales">Recent condo sales in District 22</h2>
+  <p class="district-period">We select 10 examples from the whole district, starting with the newest month and the highest prices in each month. For a typical price, <a href="#district-sizes">compare medians by size</a>.</p>
+  <div class="tbl district-table district-sales"><table role="table" aria-labelledby="district-sales">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">Sale price</th><th role="columnheader" scope="col">Size</th><th role="columnheader" scope="col">Floor range</th><th role="columnheader" scope="col">Month</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-lakeville">LAKEVILLE</a></th><td role="cell" data-label="Sale price">$2,653,000</td><td role="cell" data-label="Size">1,302 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-lakeshore">THE LAKESHORE</a></th><td role="cell" data-label="Sale price">$2,086,000</td><td role="cell" data-label="Size">1,335 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-lake-grande">LAKE GRANDE</a></th><td role="cell" data-label="Sale price">$1,986,000</td><td role="cell" data-label="Size">947 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-the-lakeshore">THE LAKESHORE</a></th><td role="cell" data-label="Sale price">$1,765,000</td><td role="cell" data-label="Size">1,141 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-ivory-heights">IVORY HEIGHTS</a></th><td role="cell" data-label="Sale price">$1,700,000</td><td role="cell" data-label="Size">1,668 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-ivory-heights">IVORY HEIGHTS</a></th><td role="cell" data-label="Sale price">$1,700,000</td><td role="cell" data-label="Size">1,894 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-oasis">PARC OASIS</a></th><td role="cell" data-label="Sale price">$1,688,000</td><td role="cell" data-label="Size">1,378 sqft</td><td role="cell" data-label="Floor range">16-20</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-lakeholmz">LAKEHOLMZ</a></th><td role="cell" data-label="Sale price">$1,608,000</td><td role="cell" data-label="Size">1,249 sqft</td><td role="cell" data-label="Floor range">01-05</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-parc-oasis">PARC OASIS</a></th><td role="cell" data-label="Sale price">$1,530,000</td><td role="cell" data-label="Size">1,227 sqft</td><td role="cell" data-label="Floor range">11-15</td><td role="cell" data-label="Month">Nov 2026</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><a href="#p-lake-grande">LAKE GRANDE</a></th><td role="cell" data-label="Sale price">$1,520,000</td><td role="cell" data-label="Size">775 sqft</td><td role="cell" data-label="Floor range">06-10</td><td role="cell" data-label="Month">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <h2>New launches in District 22</h2>
