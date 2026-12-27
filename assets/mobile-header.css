@@ -34,6 +34,11 @@
 /* Reserve space for the sticky header before the browser follows a fragment.
    :where() keeps page-specific offsets in charge, even on initial load. */
 :where(.jt-sh ~ main[id],.jt-sh ~ main :is(section,h2,h3,form)[id]){scroll-margin-top:88px}
+/* A scrollable table can clip the first row's scroll margin. Reserve room
+   on the page itself when a link points into a condo project table. */
+html:has(.jt-sh ~ main .ptbl tr:target){scroll-padding-top:max(96px,6rem)}
+.jt-sh ~ main .ptbl tr:target{outline:2px solid #047857;outline-offset:-2px}
+html.jt-theme-dark .jt-sh ~ main .ptbl tr:target{outline-color:#6ee7c1}
 
 /* Keep every link reachable when the menu script cannot run. */
 @media(max-width:1024px) and (scripting:none){

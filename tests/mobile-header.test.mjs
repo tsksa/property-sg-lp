@@ -61,6 +61,46 @@ test('direct answer links clear the sticky header without overriding local offse
   // Zero specificity lets the existing calculator, guide and form offsets win.
   const fallback = css.match(/:where\(\.jt-sh ~ main\[id\],\.jt-sh ~ main :is\(section,h2,h3,form\)\[id\]\)\{scroll-margin-top:(\d+)px\}/);
   assert.ok(fallback && Number(fallback[1]) >= 72, 'leave space above the linked answer');
+  assert.match(css, /html:has\(\.jt-sh ~ main \.ptbl tr:target\)\{scroll-padding-top:max\(96px,6rem\)/);
+  assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
+});
+
+test('a linked condo row opens the extra projects if the browser left them collapsed', () => {
+  const more = { open: false };
+  let visits = 0;
+  const table = { closest: selector => selector === 'details.more' ? more : null };
+  const row = {
+    closest: selector => selector === '.ptbl' ? table : null,
+    scrollIntoView({ block }) {
+      assert.equal(block, 'start');
+      assert.ok(more.open);
+      visits += 1;
+    },
+  };
+  const events = {};
+  const window = {
+    location: { pathname: '/condo-prices/d19/', hash: '#p-the-scala' },
+    addEventListener: (name, fn) => { events[name] = fn; },
+    matchMedia: () => ({ matches: false }),
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector === 'details.more .ptbl' ? table : null,
+    getElementById: id => ['p-the-scala', 'p-the-springbloom'].includes(id) ? row : null,
+  };
+  vm.runInNewContext(js, { window, document });
+  assert.equal(visits, 1);
+  events.hashchange();
+  assert.equal(visits, 1, 'let native navigation handle an already visible table');
+  more.open = false;
+  for (const hash of ['', '#district-projects', '#p-missing']) {
+    window.location.hash = hash;
+    events.hashchange();
+    assert.equal(more.open, false);
+  }
+  window.location.hash = '#p-the-springbloom';
+  events.hashchange();
+  assert.equal(visits, 2);
 });
 
 test('the shared header and contact actions reflow with enlarged text', () => {

@@ -210,6 +210,52 @@ test('feed.json item titles are raw text, not HTML-escaped', () => {
   }
 });
 
+test('District 19 comparison ties the launch dates, land sale and resale examples to dated sources', () => {
+  const slug = 'singapore-mega-launches-2027';
+  const read = name => fs.readFileSync(path.join(INSIGHTS_DIR, name), 'utf8');
+  const html = read(`${slug}.html`);
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const article = schemas.find(s => s['@type'] === 'Article');
+  const questions = schemas.find(s => s['@type'] === 'FAQPage').mainEntity;
+  assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${slug}.html`);
+  assert.equal(article.datePublished, '2026-09-13');
+  assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
+  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 27, 2026</time>`));
+  for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(html.includes(`<meta ${key} content="${article.description}">`));
+  }
+  const body = html.split('<section class="article-body"')[1].split('</section>')[0];
+  for (const url of article.citation) assert.ok(body.includes(`href="${url.replaceAll('&', '&amp;')}"`), url);
+  assert.equal(questions.length, 5);
+  for (const q of questions) {
+    assert.ok(body.includes(`<h3>${q.name}</h3>`));
+    assert.ok(body.includes(`<p>${q.acceptedAnswer.text}</p>`));
+  }
+  assert.match(body, /By Q1 2027<\/td><td>2H 2027/);
+  assert.match(body, /March 2027 is the proposed start of a separate land sale/);
+  assert.match(body, /2030 or 2031 as the target for completing the commercial space/);
+  assert.match(body, /S\$1,179 per square foot per plot ratio/);
+  assert.doesNotMatch(body, /\$2,500 psf|2,000 new homes|first plots/);
+  const table = body.match(/<table class="launch-compare launch-resales">([\s\S]*?)<\/table>/)[1];
+  const rows = [...table.matchAll(/href="\/condo-prices\/d19\/#(p-[^"]+)">[^<]+<\/a><\/th><td>(\d+)<\/td><td>S\$([\d,]+)<\/td>/g)]
+    .map(([, id, count, psf]) => [id, Number(count), Number(psf.replaceAll(',', ''))]);
+  // The figures in this article cover a fixed period. The district page rolls forward each month.
+  assert.deepEqual(rows, [
+    ['p-the-florence-residences', 109, 1904], ['p-riverfront-residences', 107, 1752],
+    ['p-the-scala', 13, 1991], ['p-the-springbloom', 11, 1652],
+  ]);
+  const gap = rows[0][2] - rows[1][2];
+  assert.ok(body.includes(`S$${gap} psf`));
+  assert.ok(body.includes(`S$${(gap * 900).toLocaleString('en-SG')}`));
+  const feed = JSON.parse(read('feed.json')).items.find(item => item.url === article.mainEntityOfPage);
+  assert.equal(feed.summary, article.description);
+  assert.equal(feed.content_text, feed.summary);
+  assert.equal(feed.date_modified, `${article.dateModified}T00:00:00+08:00`);
+  const entry = [...read('feed.xml').matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(m => m[1].includes(feed.id))[1];
+  assert.ok(entry.includes(`<updated>${feed.date_modified}</updated>`));
+  assert.ok(entry.includes(feed.summary) && read('index.html').includes(feed.summary));
+});
+
 test('MOP seller guide preserves canonical, FAQ parity, sources and consistent review dates', () => {
   const slug = 'selling-hdb-after-mop-singapore';
   const html = fs.readFileSync(path.join(INSIGHTS_DIR, `${slug}.html`), 'utf8');
