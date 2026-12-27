@@ -558,6 +558,41 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.doesNotMatch(html, /Sing Holdings \/ MCC Singapore|Expected Q3 2026/);
 });
 
+test('upcoming EC pages distinguish reported timing, land awards, total homes and booking dates', () => {
+  const zh = read('zh/new-launches/index.html');
+  const catalogue = read('new-launches/index.html');
+  for (const [slug, count, source, closed] of [
+    ['sembawang-road-ec', 265, 'edgeprop-outlook-dec2026', '11 September 2025'],
+    ['senja-close-ec', 300, 'cdl-3q2026-update', '5 August 2025'],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    const html = pageFor(project);
+    const schema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(project.unitCount, count);
+    assert.equal(project.previewDate, null);
+    assert.equal(project.bookingDate, null);
+    assert.equal(project.launchWindow, '2027-Q1');
+    assert.equal(schema.find(s => s.numberOfAccommodationUnits).numberOfAccommodationUnits, count);
+    const page = schema.find(s => s['@type'] === 'WebPage');
+    for (const id of [source, 'hdb-ec-conditions', 'hdb-ec-sites-awarded']) {
+      assert.ok(page.citation.includes(DATA.sources[id].url), id);
+    }
+    const answers = schema.filter(s => s['@type'] === 'FAQPage');
+    assert.equal(answers.length, 1);
+    const text = answers[0].mainEntity.map(a => a.acceptedAnswer.text).join(' ');
+    assert.ok(text.includes(closed));
+    assert.match(text, /8 May 2026/);
+    assert.match(text, /Temporary Occupation Permit/);
+    assert.match(text, /no confirmed e-application or booking date/);
+    assert.ok(zh.split('/new-launches/' + slug + '.html">').at(-1).split('</tr>')[0].includes(count + '</td>'));
+    assert.ok(catalogue.split('href="/new-launches/' + slug + '.html" class="nl-card"')[1].split('</a>')[0].includes(count + '</dd>'));
+    assert.doesNotMatch(html, /Oriental Pacific Holdings|Q4 timing|295 homes|302 units|302 homes/);
+  }
+  assert.ok(catalogue.includes('Reported as Fablewoode Residences'));
+  assert.ok(zh.includes('媒体称为 Fablewoode Residences'));
+  assert.match(read('new-launches/sembawang-road-ec.html'), /Oriental Pacific Development Pte\. Ltd\./);
+});
+
 test('project pages distinguish quarters from exact dates and avoid unsupported pre-launch price promises', () => {
   for (const project of DATA.projects) {
     const html = pageFor(project);

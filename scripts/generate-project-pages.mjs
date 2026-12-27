@@ -1035,7 +1035,7 @@ function searchIntentSection(project) {
     .join(' · ');
   return `<section class="project-availability project-search-intent reveal" aria-labelledby="search-intent-${esc(project.slug)}">
   <div class="project-availability-inner">
-    <div class="project-eyebrow">Official project check · ${esc(formatDate(project.searchIntent.asOf))}</div>
+    <div class="project-eyebrow">${project.reportedName ? 'Project sources checked' : 'Official project check'} · ${esc(formatDate(project.searchIntent.asOf))}</div>
     <h2${isPreLaunch(project) && project.launchTimeline?.steps?.length ? ' tabindex="-1"' : ''} id="search-intent-${esc(project.slug)}">${esc(project.searchIntent.heading)}</h2>
     <p class="project-availability-note">${esc(project.searchIntent.intro)}</p>
     <div class="project-availability-grid">

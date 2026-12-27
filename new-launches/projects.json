@@ -679,6 +679,36 @@
       "category": "developer",
       "url": "https://www.gamudaland.com.my/news/gamuda-banks-on-rm10b-in-launches-to-lift-property-sales",
       "checkedAt": "2026-12-27"
+    },
+    "hdb-ec-sites-awarded": {
+      "name": "HDB land sales for executive condominiums, page 1",
+      "category": "government",
+      "url": "https://www.hdb.gov.sg/-/media/business-partners/land-developers-and-land-users/buying-land-land-sales/sites-sold-by-hdb/ec-sites-sold.pdf?hash=60DB83045B226461EC2B9CDEC5DBECF0&sc_lang=en#page=1",
+      "checkedAt": "2026-12-27"
+    },
+    "hdb-sembawang-road-award": {
+      "name": "HDB award of the Sembawang Road site (26 September 2025)",
+      "category": "government",
+      "url": "https://www.hdb.gov.sg/hdb-pulse/news/2025/final-tender-results-chencharu-close-sembawang-road",
+      "checkedAt": "2026-12-27"
+    },
+    "cdl-3q2026-update": {
+      "name": "CDL third-quarter operational update, page 1 (11 November 2026)",
+      "category": "corporate-filing",
+      "url": "https://links.sgx.com/FileOpen/CDL%20Operational%20Update%20for%20the%20Quarter%20Ended%2030%20Sep%202026.ashx?App=Announcement&FileID=911007#page=1",
+      "checkedAt": "2026-12-27"
+    },
+    "edgeprop-outlook-dec2026": {
+      "name": "EdgeProp Singapore residential outlook for 2027 (22 December 2026)",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/singapore-2027-residential-outlook-which-launches-will-be-next-blockbusters",
+      "checkedAt": "2026-12-27"
+    },
+    "hdb-ec-conditions": {
+      "name": "HDB conditions after buying an executive condominium",
+      "category": "government",
+      "url": "https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec",
+      "checkedAt": "2026-12-27"
     }
   },
   "projects": [
@@ -2278,7 +2308,7 @@
       "region": "OCR",
       "propertyType": "executive-condominium",
       "tenure": "99-year",
-      "developer": "Oriental Pacific Holdings",
+      "developer": "Oriental Pacific Development Pte. Ltd.",
       "unitCount": 265,
       "inventoryYear": 2026,
       "previewDate": null,
@@ -2286,7 +2316,7 @@
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/sembawang-road-ec.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2301,52 +2331,86 @@
       },
       "provenance": {
         "facts": [
-          "hdb-upcoming-ec",
-          "propnex-sgx-2026-pipeline",
-          "edgeprop-sembawang-road-ec-bid"
+          "hdb-ec-sites-awarded",
+          "hdb-sembawang-road-award",
+          "edgeprop-outlook-dec2026"
         ],
         "timing": [
-          "edgeprop-sembawang-road-ec-bid"
+          "edgeprop-outlook-dec2026"
         ],
         "status": [
-          "99co-2026-guide"
+          "edgeprop-outlook-dec2026"
         ],
         "dynamics": [
           "99co-2026-guide"
         ]
       },
       "legacyInventoryEvidence": null,
-      "seoTitle": "Sembawang Road EC Launch Date & Units | PropertySG",
+      "seoTitle": "Sembawang Road EC (Fablewoode Residences) | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-27",
         "sourceIds": [
-          "edgeprop-sembawang-road-ec-bid",
-          "hdb-upcoming-ec"
+          "edgeprop-outlook-dec2026",
+          "hdb-ec-sites-awarded",
+          "hdb-sembawang-road-award",
+          "hdb-ec-conditions"
         ],
         "steps": [
           {
             "date": "2025-09-11",
             "status": "confirmed",
-            "label": "Top bid submitted for the EC site",
-            "detail": "Oriental Pacific Holdings submitted the top bid of $198 million, or $692 per square foot per plot ratio, for the Sembawang Road executive condominium site. At the time of reporting that rate would have been the first EC land bid below $700 per square foot per plot ratio. The 99-year leasehold site is planned for about 265 units."
+            "label": "Land tender closed",
+            "detail": "HDB received four bids for this executive condominium site. Its initial estimate was 265 homes."
           },
           {
-            "date": "2026-09-16",
+            "date": "2025-09-26",
             "status": "confirmed",
-            "label": "Sales status checked",
-            "detail": "No project name, unit mix, floor plans, preview date, price list or balance-unit count has been published."
+            "label": "Site awarded",
+            "detail": "HDB awarded the Sembawang Road site to Oriental Pacific Development Pte. Ltd. for $197,777,000. This is the land price for the site."
           },
           {
             "date": "2027-Q1",
             "status": "expected",
-            "label": "Planned launch",
-            "detail": "The sources cited below place the launch in the first quarter of 2027. ERA’s Eugene Lim was reported as estimating an early-2027 launch; that is an analyst estimate, not a developer announcement."
+            "label": "Estimated launch",
+            "detail": "EdgeProp’s 22 December outlook lists Fablewoode Residences on Sembawang Road for the first quarter of 2027. The developer has yet to confirm an exact sales date in the sources below."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Project name, preview and booking dates",
-            "detail": "Not announced. Executive condominium buyers must also meet HDB eligibility and income-ceiling rules, which Joe can check with you before launch."
+            "label": "Preview and booking dates",
+            "detail": "Check the developer’s sales notice for the application period, price list and booking day before making plans."
+          }
+        ]
+      },
+      "seoDescription": "EdgeProp reports Fablewoode Residences as the Sembawang Road EC with 265 planned homes in D27. Q1 2027 is an estimate. Booking dates are unconfirmed.",
+      "reportedName": "Fablewoode Residences",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-27",
+        "heading": "Fablewoode Residences on Sembawang Road",
+        "intro": "The site is a 99-year executive condominium in District 27. The land award identifies the developer. The reported name and launch timing come from EdgeProp.",
+        "sourceIds": [
+          "edgeprop-outlook-dec2026",
+          "hdb-sembawang-road-award",
+          "hdb-ec-sites-awarded",
+          "hdb-ec-conditions"
+        ],
+        "faqs": [
+          {
+            "question": "Is Fablewoode Residences the Sembawang Road EC?",
+            "answer": "Yes. EdgeProp uses Fablewoode Residences for the 265-home EC planned on Sembawang Road. HDB records the site by its street name."
+          },
+          {
+            "question": "When will the Sembawang Road EC launch?",
+            "answer": "EdgeProp estimates January to March 2027. As of 27 December 2026, the sources below give no confirmed e-application or booking date."
+          },
+          {
+            "question": "Who won the Sembawang Road EC site?",
+            "answer": "HDB awarded the 99-year site to Oriental Pacific Development Pte. Ltd. on 26 September 2025."
+          },
+          {
+            "question": "Does the 10-year minimum occupation period apply?",
+            "answer": "No. The tender closed on 11 September 2025, before HDB’s 8 May 2026 cutoff. The five-year minimum occupation period runs from the Temporary Occupation Permit (TOP) date."
           }
         ]
       }
@@ -2480,14 +2544,14 @@
       "propertyType": "executive-condominium",
       "tenure": "99-year",
       "developer": "CDL Constellation / City Developments Limited",
-      "unitCount": 302,
+      "unitCount": 300,
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/senja-close-ec.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2502,18 +2566,14 @@
       },
       "provenance": {
         "facts": [
-          "hdb-upcoming-ec",
-          "propnex-sgx-2026-pipeline",
-          "edgeprop-cdl-2026-05",
-          "edgeprop-cdl-1h2026",
-          "era-new-launch-search"
+          "cdl-3q2026-update",
+          "hdb-ec-sites-awarded"
         ],
         "timing": [
-          "edgeprop-cdl-1h2026",
-          "edgeprop-cdl-2026-05"
+          "cdl-3q2026-update"
         ],
         "status": [
-          "99co-2026-guide"
+          "cdl-3q2026-update"
         ],
         "dynamics": [
           "99co-2026-guide"
@@ -2523,36 +2583,72 @@
       "formerName": "Senja Close EC",
       "seoTitle": "Solano Grand EC (Senja Close): Launch & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-27",
         "sourceIds": [
-          "edgeprop-cdl-2026-05",
-          "edgeprop-cdl-1h2026",
-          "hdb-upcoming-ec"
+          "cdl-3q2026-update",
+          "hdb-ec-sites-awarded",
+          "hdb-ec-conditions"
         ],
         "steps": [
           {
-            "date": "2026-05-21",
+            "date": "2025-08-05",
             "status": "confirmed",
-            "label": "Two new executive condominiums lined up",
-            "detail": "City Developments flagged two new executive condominium projects alongside its Lucerne Grand condominium launch."
+            "label": "Senja Close land tender closed",
+            "detail": "The site falls under the earlier EC occupation rules because its tender closed before 8 May 2026."
           },
           {
-            "date": "2026-08-13",
+            "date": "2025-08-26",
             "status": "confirmed",
-            "label": "Launch guidance: first quarter of 2027",
-            "detail": "CDL's first-half 2026 results reporting gave Solano Grand and Wynwood Grand target launch dates in the first quarter of 2027."
+            "label": "Site awarded",
+            "detail": "HDB awarded this 99-year site in Bukit Panjang to CDL Constellation Pte. Ltd."
+          },
+          {
+            "date": "2026-11-11",
+            "status": "confirmed",
+            "label": "CDL updated its plans",
+            "detail": "The developer’s third-quarter update lists 300 homes at Solano Grand, with a launch planned for the first quarter of 2027."
           },
           {
             "date": "2027-Q1",
             "status": "expected",
-            "label": "Planned launch",
-            "detail": "A first-quarter 2027 launch is the developer’s stated target. The quarter has not been narrowed and no preview or booking date has been announced."
+            "label": "Target launch",
+            "detail": "CDL targets January to March 2027. The application period and booking day are separate dates."
           },
           {
             "date": null,
             "status": "pending",
-            "label": "Preview, booking and completion dates",
-            "detail": "Not announced. Executive condominium buyers must also meet HDB eligibility and income-ceiling rules, which Joe can check with you before launch."
+            "label": "Preview and booking dates",
+            "detail": "Check the developer’s sales notice for the application period, price list and booking day before making plans."
+          }
+        ]
+      },
+      "seoDescription": "CDL plans 300 homes at Solano Grand EC on Senja Close in Bukit Panjang. It targets Q1 2027 for launch. Preview and booking dates remain unconfirmed.",
+      "searchIntent": {
+        "state": "pre-launch",
+        "asOf": "2026-12-27",
+        "heading": "Solano Grand EC at Senja Close",
+        "intro": "CDL identifies Solano Grand as the executive condominium at Senja Close in District 23. Its November update gives a project size and a launch quarter.",
+        "sourceIds": [
+          "cdl-3q2026-update",
+          "hdb-ec-sites-awarded",
+          "hdb-ec-conditions"
+        ],
+        "faqs": [
+          {
+            "question": "How many units are planned at Solano Grand?",
+            "answer": "CDL lists 300 homes in its 11 November 2026 update. This is the total planned for the development. The number released for booking may differ."
+          },
+          {
+            "question": "When will Solano Grand launch?",
+            "answer": "CDL targets January to March 2027. As of 27 December 2026, the sources below give no confirmed e-application or booking date."
+          },
+          {
+            "question": "Who is the developer of the Senja Close EC?",
+            "answer": "HDB awarded the site to CDL Constellation Pte. Ltd. on 26 August 2025. City Developments Limited (CDL) calls the project Solano Grand."
+          },
+          {
+            "question": "Is the minimum occupation period five or ten years?",
+            "answer": "Five years from the Temporary Occupation Permit (TOP) date. The Senja Close tender closed on 5 August 2025, before HDB’s 8 May 2026 cutoff for the ten-year rule."
           }
         ]
       }
