@@ -74,6 +74,7 @@
     var tenureFilter = document.getElementById('nlTenureFilter');
     var sortControl = document.getElementById('nlSort');
     var resultCount = document.getElementById('nlResultCount');
+    var resultUnit = document.getElementById('nlResultUnit');
     var emptyState = document.getElementById('nlEmptyState');
     var emptyReset = document.getElementById('nlEmptyReset');
     var activeFilters = document.getElementById('nlActiveFilters');
@@ -117,6 +118,7 @@
         catalog.appendChild(card);
       });
       resultCount.textContent = shown;
+      if(resultUnit) resultUnit.textContent = shown === 1 ? 'project' : 'projects';
       if(activeFilters){
         var selectedCount = [statusFilter, regionFilter, typeFilter, tenureFilter].filter(function(control){ return !!control.value; }).length;
         activeFilters.textContent = selectedCount ? '(' + selectedCount + ' active)' : '';

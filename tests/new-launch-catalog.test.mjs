@@ -51,6 +51,18 @@ test('all active projects render statically and sold-out projects use the archiv
   assert.match(pages.soldOut, /data-status="sold-out"/);
 });
 
+test('a single archive entry uses singular wording and only promises a documented sales record', () => {
+  assert.match(pages.soldOut, /<strong>1<\/strong> sold-out project<\/div>/);
+  assert.match(pages.soldOut, /id="nlResultUnit">project<\/span>/);
+  assert.match(pages.index, /id="nlResultUnit">projects<\/span>/);
+  assert.match(pages.soldOut, /See the sales record and compare other projects/);
+  const old = structuredClone(DATA);
+  delete old.projects.find(project => project.status === 'sold-out').salesPosition;
+  const archive = buildCatalogPages(old).soldOut;
+  assert.doesNotMatch(archive, /See the sales record/);
+  assert.match(archive, /Compare other projects\./);
+});
+
 test('the sold-out archive pairs every sold-out project with alternatives still selling', () => {
   const section = pages.soldOut.match(/<section class="nl-alternatives[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'sold-out page has no alternatives section');

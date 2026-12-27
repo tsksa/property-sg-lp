@@ -191,7 +191,9 @@ function dynamicCopy(project) {
 }
 
 function marketVerificationCopy(project, hasDynamicFigures) {
-  if (project.status === 'sold-out') return 'See the sales record and compare other projects.';
+  if (project.status === 'sold-out') {
+    return project.salesPosition ? 'See the sales record and compare other projects.' : 'Compare other projects.';
+  }
   const asOf =
     project.priceFrom.asOf ||
     project.averagePsf.asOf ||
@@ -457,6 +459,7 @@ function bodyHtml(projects, { soldOut, alternativesPool = [] }) {
   const breadcrumb = soldOut
     ? '<a href="/">Home</a><span class="sep">›</span><a href="/new-launches/">New Launches</a><span class="sep">›</span><span aria-current="page">Sold out</span>'
     : '<a href="/">Home</a><span class="sep">›</span><span aria-current="page">New Launches</span>';
+  const projectNoun = projects.length === 1 ? 'project' : 'projects';
   const cards = projects.map(cardHtml).join('\n\n');
   return `<body data-catalog-page="${soldOut ? 'sold-out' : 'active'}">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -464,10 +467,10 @@ function bodyHtml(projects, { soldOut, alternativesPool = [] }) {
 ${siteHeaderHtml({ pagePath: soldOut ? '/new-launches/sold-out.html' : '/new-launches/' })}
 <section class="nl-hero" aria-labelledby="nl-hero-title"><div class="nl-hero-inner"><div class="eyebrow">Catalog reviewed ${esc(formatDate(JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')).inventoryAsOf))}</div><h1 id="nl-hero-title">${esc(title)}</h1><p>${esc(intro)}</p>${soldOut ? '<a href="/new-launches/" class="nl-hero-cta">Browse current projects →</a>' : '<a href="#catalog-search" class="nl-hero-cta">Search projects →</a>'}</div></section>
 ${soldOut ? '' : controlsHtml(projects)}
-<section class="nl-trust"><div class="nl-trust-inner" role="list" aria-label="Catalog summary"><div class="nl-trust-badge" role="listitem"><strong>${projects.length}</strong> ${soldOut ? 'sold-out' : 'active and upcoming'} projects</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>Source-backed</strong> project facts</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>7-day rule</strong> for dynamic figures</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>CEA R009618D</strong> · ERA Division Director</div></div></section>
+<section class="nl-trust"><div class="nl-trust-inner" role="list" aria-label="Catalog summary"><div class="nl-trust-badge" role="listitem"><strong>${projects.length}</strong> ${soldOut ? 'sold-out' : 'active and upcoming'} ${projectNoun}</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>Source-backed</strong> project facts</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>7-day rule</strong> for dynamic figures</div><div class="nl-trust-dot" aria-hidden="true"></div><div class="nl-trust-badge" role="listitem"><strong>CEA R009618D</strong> · ERA Division Director</div></div></section>
 <nav class="nl-breadcrumb" aria-label="Breadcrumb">${breadcrumb}</nav>
 <main id="main" tabindex="-1" class="nl-main">
-  <div class="nl-results-head"><div><p class="nl-controls-eyebrow">${soldOut ? 'Archive' : 'Verified directory'}</p><h2>${soldOut ? 'Sold-out projects' : 'Selling and upcoming projects'}</h2></div><p id="nlResultSummary"><strong id="nlResultCount">${projects.length}</strong> ${projects.length === 1 ? 'project' : 'projects'}</p></div>
+  <div class="nl-results-head"><div><p class="nl-controls-eyebrow">${soldOut ? 'Archive' : 'Verified directory'}</p><h2>${soldOut ? 'Sold-out projects' : 'Selling and upcoming projects'}</h2></div><p id="nlResultSummary"><strong id="nlResultCount">${projects.length}</strong> <span id="nlResultUnit">${projectNoun}</span></p></div>
   <p id="nlFilterStatus" class="sr-only" role="status" aria-live="polite"></p>
   <div id="nlEmptyState" class="nl-empty" hidden><h2>No matching projects</h2><p>Try a broader search or reset the filters.</p><button type="button" id="nlEmptyReset">Reset filters</button></div>
   <ul id="catalog" class="nl-grid" aria-label="${soldOut ? 'Sold-out Singapore projects' : 'Singapore new launch projects'}">
