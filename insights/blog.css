@@ -194,6 +194,21 @@ html.jt-theme-dark .article-body .key-facts li{color:#e8ecf3}
 .article-body th{background:var(--cream);font-weight:700;color:var(--navy);font-size:0.82rem;letter-spacing:0.3px;text-transform:uppercase}
 .article-body .resale-compare th{text-transform:none;letter-spacing:normal;font-size:.9rem}
 .article-body .resale-compare td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.article-body .loan-snapshot{margin:12px 0 16px}
+.article-body .loan-snapshot caption{text-align:left;font-weight:600;margin-bottom:10px}
+.article-body .loan-snapshot :is(td,th):not(:first-child){text-align:right}
+.article-body .loan-snapshot a{display:inline-flex;align-items:center;min-height:40px;text-decoration:underline;text-underline-offset:.18em;border:0}
+.article-body .loan-snapshot tbody th{padding-block:0}
+.article-body .loan-terms tr>:first-child{position:sticky;left:0;min-width:6.3rem;background:var(--cream);box-shadow:1px 0 0 #ded9ce}
+html.jt-theme-dark .article-body .loan-terms tr>:first-child{background:#0b1e3f;box-shadow:1px 0 0 #40506b}
+.article-body .loan-terms :is(th,td){vertical-align:top}
+.article-body .loan-terms:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:3px}
+html.jt-theme-dark .article-body .loan-terms:focus-visible{outline-color:#6ee7c1}
+@media(max-width:540px){
+  .article-body .loan-assessment :is(th,td){font-size:.875rem;padding:10px 5px;line-height:1.45;text-transform:none;letter-spacing:normal}
+  .article-body .loan-terms :is(th,td){font-size:.875rem;line-height:1.5;padding:10px}
+  .article-body .loan-terms tr>:first-child{max-width:7rem;overflow-wrap:anywhere}
+}
 .article-body .rent-ranges td:last-child{white-space:normal}
 .article-body .rent-ranges small{white-space:nowrap;font-weight:400}
 @media(max-width:540px){

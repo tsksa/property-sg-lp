@@ -4,6 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Home Loan Calculator Singapore – Repayments | PropertySG</title>
+<script data-jt-loan-link>
+// A browser can follow a guide link before the repayment result opens above it.
+// Recheck only the initial guide destination. Stop as soon as the reader interacts.
+(function () {
+  const hash = window.location.hash;
+  const destinations = ['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
+    '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title'];
+  if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts?.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      const target = document.getElementById(hash.slice(1));
+      if (!target || window.location.hash !== hash || !target.getClientRects().length) return;
+      const top = target.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(target).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>
 <meta name="description" content="Free online home loan calculator for HDB and bank loans. Check monthly repayments if rates change. S$300,000 at 2.6% for 25 years is about S$1,361 a month.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
