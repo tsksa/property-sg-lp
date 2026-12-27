@@ -1,0 +1,95 @@
+// Match words across the two visible name fields. Never send the search
+// to a service or add it to the page URL. A street number must match in full.
+const words = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+  .replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
+const streetTypes = { rd: 'road', ave: 'avenue', st: 'street', dr: 'drive', ln: 'lane', cres: 'crescent' };
+
+export function projectMatcher(query) {
+  const terms = words(query);
+  return (project, street) => {
+    const parts = words(`${project} ${street}`);
+    return terms.every(term => /^\d+$/.test(term)
+      ? parts.includes(term)
+      : parts.some(part => part.includes(term) || part === streetTypes[term]));
+  };
+}
+
+function setupProjects(section) {
+  const panel = section.querySelector('.project-filter');
+  const input = panel.querySelector('input');
+  const status = panel.querySelector('[role="status"]');
+  const more = section.querySelector('details.more');
+  const summary = more?.querySelector('summary');
+  const comparison = section.querySelector('#project-comparison');
+  const empty = section.querySelector('.project-empty');
+  const tables = [...section.querySelectorAll('.ptbl')].map(table => ({
+    table,
+    rows: [...table.querySelectorAll('tbody tr')].map(row => ({
+      row, project: row.cells[0].textContent, street: row.cells[1].textContent,
+    })),
+  }));
+  const total = tables.reduce((n, group) => n + group.rows.length, 0);
+  let filtering = false;
+  let wasOpen = false;
+
+  function apply() {
+    const query = input.value.trim();
+    const active = Boolean(query);
+    const matches = projectMatcher(query);
+    let count = 0;
+    if (more && active && !filtering) wasOpen = more.open;
+    for (const { table, rows } of tables) {
+      const before = count;
+      for (const { row, project, street } of rows) {
+        row.hidden = active && !matches(project, street);
+        if (!row.hidden) count++;
+      }
+      table.hidden = count === before;
+    }
+    if (more) {
+      more.hidden = more.querySelector('.ptbl').hidden;
+      summary.hidden = active;
+      if (active) more.open = !more.hidden;
+      else if (filtering) more.open = wasOpen;
+    }
+    if (comparison) comparison.hidden = active;
+    filtering = active;
+    empty.hidden = count > 0;
+    status.textContent = count === 0 ? 'No matching projects.'
+      : active ? `Matching projects — ${count} of ${total}.` : `Search all ${total} project${total === 1 ? '' : 's'}.`;
+  }
+
+  function reset() {
+    input.value = '';
+    apply();
+  }
+
+  function revealLinkedProject() {
+    if (!location.hash.startsWith('#p-') || !filtering) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row || !section.contains(row)) return;
+    reset();
+    if (more?.contains(row)) more.open = true;
+    // Finish fragment navigation after restoring the rows. Otherwise browser
+    // scroll anchoring can return to the previously focused search field.
+    row.tabIndex = -1;
+    row.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (location.hash === '#' + row.id && !filtering) row.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  input.addEventListener('input', apply);
+  panel.querySelector('button').addEventListener('click', () => {
+    reset();
+    input.focus();
+  });
+  window.addEventListener('hashchange', revealLinkedProject);
+  panel.hidden = false;
+  apply();
+  revealLinkedProject();
+}
+
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('.condo-projects').forEach(setupProjects);
+}

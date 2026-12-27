@@ -1,0 +1,55 @@
+/* District price pages. The directory and all project anchors also work without JS. */
+.project-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
+.project-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.project-links a:first-child{background:var(--navy);color:#fff;padding:0 14px;border-radius:10px;text-decoration:none}
+.project-links a:first-child:hover{text-decoration:underline}
+html.jt-theme-dark .project-links a:first-child{background:var(--emerald-text);color:var(--emerald-ink)}
+.condo-projects{container-type:inline-size;--project-card:#fff;--project-key:var(--navy);--project-edge:#dbe2eb}
+html.jt-theme-dark .condo-projects{--project-card:#102447;--project-key:#f8fafc;--project-edge:#314465}
+.condo-projects [hidden]{display:none!important}
+#project-period{max-width:680px;font-size:.87rem;margin-bottom:14px}
+#project-comparison,.project-empty{margin-bottom:16px}
+.project-filter{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px 12px;max-width:620px;margin-bottom:14px}
+.project-filter label{color:var(--project-key);font-weight:700;font-size:.94rem}
+.project-filter input,.project-filter button{background:var(--project-card);border:1px solid var(--muted);border-radius:9px;font:inherit;font-size:1rem;color:var(--project-key);min-height:46px;padding:8px 12px}
+.project-filter input{display:block;width:100%;min-width:0;font-weight:400;margin-top:8px;scroll-margin-block:100px}
+html.jt-theme-dark .project-filter input{border-color:var(--muted)}
+.project-filter button{font-weight:700;cursor:pointer}
+.project-filter button:hover{border-color:var(--emerald-text);color:var(--emerald-text)}
+.project-filter p{grid-column:1/-1;font-size:.875rem;color:var(--muted)}
+.project-links a:focus-visible,.condo-projects :focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+.condo-projects .more summary{color:var(--project-key);padding:12px 0;min-height:48px}
+.condo-projects .ptbl table{min-width:0;font-variant-numeric:tabular-nums}
+.condo-projects .ptbl :is(th,td){padding:12px 10px;overflow-wrap:anywhere}
+.condo-projects .ptbl tbody th{font-size:inherit;font-weight:700;text-transform:none;letter-spacing:normal;color:var(--project-key)}
+.condo-projects .ptbl tbody tr:last-child th{border-bottom:none}
+.condo-projects .ptbl td:nth-child(6){font-weight:700}
+html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);background:none}
+@media(max-width:600px){
+  main#main{padding-top:24px}
+  main .eyebrow{letter-spacing:1px;margin-bottom:12px}
+  .project-links{gap:0 12px}
+  .project-links a:first-child{padding:0 10px}
+}
+@media(max-width:57rem){
+  /* A row is one comparison. Keep column headers available to assistive technology. */
+  .condo-projects .ptbl,html.jt-theme-dark .condo-projects .ptbl{overflow:visible;border:none;background:none}
+  .condo-projects .ptbl table,.condo-projects .ptbl tbody{display:block}
+  .condo-projects .ptbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .condo-projects .ptbl tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"name name" "street street" "price rate" "tenure sales" "latest latest";gap:8px 12px;padding:15px;margin:0 0 12px;background:var(--project-card);border:1px solid var(--project-edge);border-radius:14px}
+  .condo-projects .ptbl tbody tr :is(th,td){display:block;text-align:left;padding:0;border:0;line-height:1.35}
+  .condo-projects .ptbl tbody tr th{grid-area:name;font-size:1rem}
+  .condo-projects .ptbl tbody tr td:nth-child(2){grid-area:street;color:var(--muted);margin:-5px 0 2px;font-size:.82rem}
+  .condo-projects .ptbl td:nth-child(3){grid-area:tenure}
+  .condo-projects .ptbl td:nth-child(4){grid-area:sales}
+  .condo-projects .ptbl td:nth-child(5){grid-area:rate}
+  .condo-projects .ptbl td:nth-child(6){grid-area:price}
+  .condo-projects .ptbl tbody tr td:nth-child(7){grid-area:latest;font-size:.82rem;border-top:1px solid var(--project-edge);padding-top:8px}
+  .condo-projects .ptbl tbody tr td:is(:nth-child(5),:nth-child(6)){font-size:1.1rem;font-weight:700;color:var(--project-key)}
+  .condo-projects .ptbl td:nth-child(n+3)::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-weight:500;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+  .condo-projects .ptbl td:nth-child(7)::before{display:inline;margin-right:6px}
+}
+@container (max-width:16.5rem){
+  .condo-projects .ptbl tbody tr{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "street" "price" "rate" "tenure" "sales" "latest"}
+  .project-filter{grid-template-columns:minmax(0,1fr)}
+}

@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 27 condo resale prices</h1>
-  <p class="lede">Yishun, Sembawang, Admiralty. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Yishun, Sembawang, Admiralty.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 18 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,31 +403,39 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 27 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-symphony-suites"><td>SYMPHONY SUITES</td><td>YISHUN CLOSE</td><td>99 yrs from 2014</td><td>35</td><td>$1,372</td><td>$1,188,000</td><td>Nov 2026</td></tr>
-      <tr id="p-orchid-park-condominium"><td>ORCHID PARK CONDOMINIUM</td><td>YISHUN STREET 81</td><td>99 yrs from 1991</td><td>26</td><td>$1,020</td><td>$1,040,000</td><td>Oct 2026</td></tr>
-      <tr id="p-skies-miltonia"><td>SKIES MILTONIA</td><td>MILTONIA CLOSE</td><td>99 yrs from 2012</td><td>25</td><td>$1,276</td><td>$1,273,000</td><td>Nov 2026</td></tr>
-      <tr id="p-north-park-residences"><td>NORTH PARK RESIDENCES</td><td>YISHUN CENTRAL 1</td><td>99 yrs from 2015</td><td>24</td><td>$1,930</td><td>$1,606,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-miltonia-residences"><td>THE MILTONIA RESIDENCES</td><td>MILTONIA CLOSE</td><td>99 yrs from 2010</td><td>20</td><td>$1,205</td><td>$1,165,000</td><td>Oct 2026</td></tr>
-      <tr id="p-yishun-sapphire"><td>YISHUN SAPPHIRE</td><td>CANBERRA DRIVE</td><td>99 yrs from 1998</td><td>20</td><td>$1,103</td><td>$1,359,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-commodore"><td>THE COMMODORE</td><td>CANBERRA DRIVE</td><td>99 yrs from 2020</td><td>19</td><td>$1,706</td><td>$1,600,000</td><td>Nov 2026</td></tr>
-      <tr id="p-eight-courtyards"><td>EIGHT COURTYARDS</td><td>CANBERRA DRIVE</td><td>99 yrs from 2010</td><td>19</td><td>$1,391</td><td>$1,523,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-estuary"><td>THE ESTUARY</td><td>YISHUN AVENUE 1</td><td>99 yrs from 2008</td><td>18</td><td>$1,368</td><td>$1,525,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-nautical"><td>THE NAUTICAL</td><td>JALAN SENDUDOK</td><td>99 yrs from 2011</td><td>13</td><td>$1,310</td><td>$1,430,000</td><td>Nov 2026</td></tr>
-      <tr id="p-yishun-emerald"><td>YISHUN EMERALD</td><td>CANBERRA DRIVE</td><td>99 yrs from 1998</td><td>13</td><td>$1,130</td><td>$1,315,000</td><td>Oct 2026</td></tr>
-      <tr id="p-euphony-gardens"><td>EUPHONY GARDENS</td><td>JALAN MATA AYER</td><td>99 yrs from 1998</td><td>13</td><td>$963</td><td>$1,000,888</td><td>Nov 2026</td></tr>
-      <tr id="p-seletaris"><td>SELETARIS</td><td>SEMBAWANG ROAD</td><td>Freehold</td><td>12</td><td>$1,311</td><td>$2,170,000</td><td>Nov 2026</td></tr>
-      <tr id="p-canberra-residences"><td>CANBERRA RESIDENCES</td><td>CANBERRA DRIVE</td><td>99 yrs from 2010</td><td>8</td><td>$1,230</td><td>$1,127,500</td><td>Oct 2026</td></tr>
-      <tr id="p-nine-residences"><td>NINE RESIDENCES</td><td>YISHUN AVENUE 9</td><td>99 yrs from 2013</td><td>5</td><td>$1,343</td><td>$1,250,000</td><td>Oct 2026</td></tr>
-      <tr id="p-kandis-residence"><td>KANDIS RESIDENCE</td><td>KANDIS LINK</td><td>99 yrs from 2016</td><td>5</td><td>$1,269</td><td>$970,000</td><td>Oct 2026</td></tr>
-      <tr id="p-northwood"><td>NORTHWOOD</td><td>JALAN MATA AYER</td><td>Freehold</td><td>5</td><td>$1,240</td><td>$1,637,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-wisteria"><td>THE WISTERIA</td><td>YISHUN RING ROAD</td><td>99 yrs from 2015</td><td>4</td><td>$1,400</td><td>$1,309,000</td><td>Sep 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 27 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 27 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-symphony-suites" role="row"><th scope="row" role="rowheader">SYMPHONY SUITES</th><td role="cell" data-label="Street">YISHUN CLOSE</td><td role="cell" data-label="Tenure">99 yrs from 2014</td><td role="cell" data-label="Sales">35</td><td role="cell" data-label="Median per sq ft">$1,372</td><td role="cell" data-label="Median price">$1,188,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-orchid-park-condominium" role="row"><th scope="row" role="rowheader">ORCHID PARK CONDOMINIUM</th><td role="cell" data-label="Street">YISHUN STREET 81</td><td role="cell" data-label="Tenure">99 yrs from 1991</td><td role="cell" data-label="Sales">26</td><td role="cell" data-label="Median per sq ft">$1,020</td><td role="cell" data-label="Median price">$1,040,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-skies-miltonia" role="row"><th scope="row" role="rowheader">SKIES MILTONIA</th><td role="cell" data-label="Street">MILTONIA CLOSE</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">25</td><td role="cell" data-label="Median per sq ft">$1,276</td><td role="cell" data-label="Median price">$1,273,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-north-park-residences" role="row"><th scope="row" role="rowheader">NORTH PARK RESIDENCES</th><td role="cell" data-label="Street">YISHUN CENTRAL 1</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">24</td><td role="cell" data-label="Median per sq ft">$1,930</td><td role="cell" data-label="Median price">$1,606,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-miltonia-residences" role="row"><th scope="row" role="rowheader">THE MILTONIA RESIDENCES</th><td role="cell" data-label="Street">MILTONIA CLOSE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">20</td><td role="cell" data-label="Median per sq ft">$1,205</td><td role="cell" data-label="Median price">$1,165,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-yishun-sapphire" role="row"><th scope="row" role="rowheader">YISHUN SAPPHIRE</th><td role="cell" data-label="Street">CANBERRA DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 1998</td><td role="cell" data-label="Sales">20</td><td role="cell" data-label="Median per sq ft">$1,103</td><td role="cell" data-label="Median price">$1,359,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-commodore" role="row"><th scope="row" role="rowheader">THE COMMODORE</th><td role="cell" data-label="Street">CANBERRA DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2020</td><td role="cell" data-label="Sales">19</td><td role="cell" data-label="Median per sq ft">$1,706</td><td role="cell" data-label="Median price">$1,600,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-eight-courtyards" role="row"><th scope="row" role="rowheader">EIGHT COURTYARDS</th><td role="cell" data-label="Street">CANBERRA DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">19</td><td role="cell" data-label="Median per sq ft">$1,391</td><td role="cell" data-label="Median price">$1,523,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-estuary" role="row"><th scope="row" role="rowheader">THE ESTUARY</th><td role="cell" data-label="Street">YISHUN AVENUE 1</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,368</td><td role="cell" data-label="Median price">$1,525,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-nautical" role="row"><th scope="row" role="rowheader">THE NAUTICAL</th><td role="cell" data-label="Street">JALAN SENDUDOK</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,310</td><td role="cell" data-label="Median price">$1,430,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-yishun-emerald" role="row"><th scope="row" role="rowheader">YISHUN EMERALD</th><td role="cell" data-label="Street">CANBERRA DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 1998</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,130</td><td role="cell" data-label="Median price">$1,315,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-euphony-gardens" role="row"><th scope="row" role="rowheader">EUPHONY GARDENS</th><td role="cell" data-label="Street">JALAN MATA AYER</td><td role="cell" data-label="Tenure">99 yrs from 1998</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$963</td><td role="cell" data-label="Median price">$1,000,888</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-seletaris" role="row"><th scope="row" role="rowheader">SELETARIS</th><td role="cell" data-label="Street">SEMBAWANG ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">12</td><td role="cell" data-label="Median per sq ft">$1,311</td><td role="cell" data-label="Median price">$2,170,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-canberra-residences" role="row"><th scope="row" role="rowheader">CANBERRA RESIDENCES</th><td role="cell" data-label="Street">CANBERRA DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$1,230</td><td role="cell" data-label="Median price">$1,127,500</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-nine-residences" role="row"><th scope="row" role="rowheader">NINE RESIDENCES</th><td role="cell" data-label="Street">YISHUN AVENUE 9</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,343</td><td role="cell" data-label="Median price">$1,250,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-kandis-residence" role="row"><th scope="row" role="rowheader">KANDIS RESIDENCE</th><td role="cell" data-label="Street">KANDIS LINK</td><td role="cell" data-label="Tenure">99 yrs from 2016</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,269</td><td role="cell" data-label="Median price">$970,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-northwood" role="row"><th scope="row" role="rowheader">NORTHWOOD</th><td role="cell" data-label="Street">JALAN MATA AYER</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,240</td><td role="cell" data-label="Median price">$1,637,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-wisteria" role="row"><th scope="row" role="rowheader">THE WISTERIA</th><td role="cell" data-label="Street">YISHUN RING ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,400</td><td role="cell" data-label="Median price">$1,309,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

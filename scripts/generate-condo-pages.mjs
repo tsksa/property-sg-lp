@@ -11,6 +11,7 @@
 // contract — so the two clusters stay maintainable as one pattern.
 
 import { projectComparison } from './lib/local-comparisons.mjs';
+import { projectAssets, projectLinks, projectSectionHtml } from './lib/condo-projects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { siteFooterHtml } from './lib/site-footer.mjs';
@@ -37,7 +38,6 @@ const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const psfMoney = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 const today = new Date().toISOString().slice(0, 10);
-const PROJECT_TABLE_TOP = 20; // rows beyond this sit in a collapsed <details>
 
 // ── Fetch ──
 async function fetchAllBatches() {
@@ -151,7 +151,7 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 // Links inside running text are underlined so they do not rely on colour alone.
 // Emerald stays for fills and focus rings; a filled emerald or WhatsApp-green
 // button carries the dark --emerald-ink label.
-function pageShell({ path: pagePath, titleTag, desc, h1, lede, body, breadcrumbName, extraSchema, waMessage }) {
+function pageShell({ path: pagePath, titleTag, desc, h1, lede, body, breadcrumbName, extraSchema, waMessage, projectCount = 0 }) {
   const canonical = `${SITE}${pagePath}`;
   const wa = encodeURIComponent(waMessage);
   return `<!DOCTYPE html>
@@ -256,7 +256,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 @media(max-width:600px){.cta .btns a{display:block;width:100%;text-align:center}}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
-</style>
+</style>${projectCount ? projectAssets : ''}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -264,7 +264,7 @@ ${siteHeaderHtml({ pagePath })}
 <main id="main" tabindex="-1">
   <div class="eyebrow">${breadcrumbName ? 'Official URA caveat data · Updated monthly' : 'URA resale data · Monthly'}</div>
   <h1>${h1}</h1>
-  <p class="lede">${lede}</p>${breadcrumbName ? '' : `
+  <p class="lede">${lede}</p>${breadcrumbName ? projectLinks(projectCount) : `
   <nav class="condo-jumps" aria-label="Compare condo prices">
     <a href="#districts">Find a district</a>
     <a href="#sizes">By size</a>
@@ -301,14 +301,6 @@ for (const p of JSON.parse(fs.readFileSync('new-launches/projects.json', 'utf8')
   if (!launchesByDistrict.has(key)) launchesByDistrict.set(key, []);
   launchesByDistrict.get(key).push(p);
 }
-
-const projectTableRow = (p) => `      <tr id="${p.id}"><td>${esc(p.project)}</td><td>${esc(p.street || '—')}</td><td>${esc(p.tenure)}</td><td>${p.n}</td><td>${psfMoney(p.psf)}</td><td>${money(p.med)}</td><td>${p.latest ? monthLabel(p.latest) : '—'}</td></tr>`;
-const projectTable = (list) => `<div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-${list.map(projectTableRow).join('\n')}
-    </tbody>
-  </table></div>`;
 
 const indexRows = [];
 for (const [d, cur] of live) {
@@ -352,13 +344,14 @@ for (const [d, cur] of live) {
     projects: projectList, minSales, split, dateModified: today,
   });
 
-  const projectSection = projectList.length ? `
-  <h2 id="district-projects">District ${dn} condo prices by project</h2>${projectComparison(dn, monthLabel(generatedAt), projectList)}
-  <p class="src" style="margin-bottom:12px">Projects with at least ${minSales} resale caveats in the 12 months to ${generatedAt}, most sales first. Project and street names as URA records them.</p>
-  ${projectTable(projectList.slice(0, PROJECT_TABLE_TOP))}${projectList.length > PROJECT_TABLE_TOP ? `
-  <details class="more"><summary>Show ${projectList.length - PROJECT_TABLE_TOP} more projects</summary>
-  ${projectTable(projectList.slice(PROJECT_TABLE_TOP))}
-  </details>` : ''}` : '';
+  const projectSection = projectSectionHtml({
+    dn, minSales, generatedAt,
+    comparison: projectComparison(dn, monthLabel(generatedAt), projectList),
+    rows: projectList.map(p => ({
+      id: p.id,
+      cells: [p.project, p.street || '—', p.tenure, p.n, psfMoney(p.psf), money(p.med), p.latest ? monthLabel(p.latest) : '—'],
+    })),
+  });
 
   const splitSection = split.shown ? `
   <h2>Freehold vs 99-year leasehold (last 12 months)</h2>
@@ -427,7 +420,8 @@ ${faqHtml(extraSchema[1], esc)}`;
     titleTag: fitTitle(`District ${dn} Condo Resale Prices — ${esc(areaName.split(',')[0])} | PropertySG`, `D${dn} Condo Resale Prices — ${esc(areaName.split(',')[0])} | PropertySG`),
     desc: esc(districtDescription({ dn, area: areaName.split(',')[0], med: cur.med, psf: cur.psf, n: cur.n, hasProjects: projectList.length > 0 })),
     h1: `District ${dn} condo resale prices`,
-    lede: `${areaName}. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.`,
+    lede: `${areaName}.`,
+    projectCount: projectList.length,
     body,
     breadcrumbName: `District ${dn}`,
     extraSchema,

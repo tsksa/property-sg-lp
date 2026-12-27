@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 18 condo resale prices</h1>
-  <p class="lede">Tampines, Pasir Ris, Simei. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Tampines, Pasir Ris, Simei.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 28 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,48 +403,56 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 18 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-treasure-at-tampines"><td>TREASURE AT TAMPINES</td><td>TAMPINES LANE</td><td>99 yrs from 2018</td><td>138</td><td>$1,814</td><td>$1,572,500</td><td>Nov 2026</td></tr>
-      <tr id="p-d-nest"><td>D'NEST</td><td>PASIR RIS GROVE</td><td>99 yrs from 2010</td><td>62</td><td>$1,500</td><td>$1,522,500</td><td>Nov 2026</td></tr>
-      <tr id="p-the-tapestry"><td>THE TAPESTRY</td><td>TAMPINES STREET 86</td><td>99 yrs from 2017</td><td>55</td><td>$1,765</td><td>$1,210,000</td><td>Nov 2026</td></tr>
-      <tr id="p-coco-palms"><td>COCO PALMS</td><td>PASIR RIS GROVE</td><td>99 yrs from 2008</td><td>55</td><td>$1,706</td><td>$1,660,000</td><td>Nov 2026</td></tr>
-      <tr id="p-melville-park"><td>MELVILLE PARK</td><td>SIMEI STREET 1</td><td>99 yrs from 1992</td><td>41</td><td>$965</td><td>$965,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-santorini"><td>THE SANTORINI</td><td>TAMPINES STREET 86</td><td>99 yrs from 2013</td><td>39</td><td>$1,517</td><td>$1,250,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-alps-residences"><td>THE ALPS RESIDENCES</td><td>TAMPINES STREET 86</td><td>99 yrs from 2015</td><td>39</td><td>$1,512</td><td>$1,052,800</td><td>Nov 2026</td></tr>
-      <tr id="p-the-palette"><td>THE PALETTE</td><td>PASIR RIS GROVE</td><td>99 yrs from 2010</td><td>36</td><td>$1,574</td><td>$1,644,444</td><td>Nov 2026</td></tr>
-      <tr id="p-livia"><td>LIVIA</td><td>PASIR RIS GROVE</td><td>99 yrs from 2008</td><td>34</td><td>$1,349</td><td>$1,803,444</td><td>Nov 2026</td></tr>
-      <tr id="p-ripple-bay"><td>RIPPLE BAY</td><td>PASIR RIS LINK</td><td>99 yrs from 2011</td><td>32</td><td>$1,425</td><td>$1,100,000</td><td>Oct 2026</td></tr>
-      <tr id="p-double-bay-residences"><td>DOUBLE BAY RESIDENCES</td><td>SIMEI STREET 4</td><td>99 yrs from 2008</td><td>30</td><td>$1,489</td><td>$1,870,000</td><td>Nov 2026</td></tr>
-      <tr id="p-q-bay-residences"><td>Q BAY RESIDENCES</td><td>TAMPINES STREET 86</td><td>99 yrs from 2012</td><td>28</td><td>$1,558</td><td>$1,610,000</td><td>Oct 2026</td></tr>
-      <tr id="p-waterview"><td>WATERVIEW</td><td>TAMPINES AVENUE 1</td><td>99 yrs from 2010</td><td>27</td><td>$1,514</td><td>$1,760,000</td><td>Nov 2026</td></tr>
-      <tr id="p-seastrand"><td>SEASTRAND</td><td>PASIR RIS LINK</td><td>99 yrs from 2011</td><td>25</td><td>$1,284</td><td>$1,090,000</td><td>Nov 2026</td></tr>
-      <tr id="p-eastpoint-green"><td>EASTPOINT GREEN</td><td>SIMEI STREET 3</td><td>99 yrs from 1996</td><td>24</td><td>$1,200</td><td>$1,340,000</td><td>Nov 2026</td></tr>
-      <tr id="p-savannah-condopark"><td>SAVANNAH CONDOPARK</td><td>SIMEI RISE</td><td>99 yrs from 2000</td><td>21</td><td>$1,202</td><td>$1,515,000</td><td>Nov 2026</td></tr>
-      <tr id="p-nv-residences"><td>NV RESIDENCES</td><td>PASIR RIS GROVE</td><td>99 yrs from 2008</td><td>20</td><td>$1,436</td><td>$1,088,444</td><td>Nov 2026</td></tr>
-      <tr id="p-stratum"><td>STRATUM</td><td>ELIAS ROAD</td><td>99 yrs from 2012</td><td>17</td><td>$1,357</td><td>$1,490,000</td><td>Oct 2026</td></tr>
-      <tr id="p-sea-esta"><td>SEA ESTA</td><td>PASIR RIS LINK</td><td>99 yrs from 2012</td><td>16</td><td>$1,368</td><td>$1,640,000</td><td>Nov 2026</td></tr>
-      <tr id="p-vue-8-residence"><td>VUE 8 RESIDENCE</td><td>PASIR RIS HEIGHTS</td><td>99 yrs from 2012</td><td>15</td><td>$1,524</td><td>$1,750,000</td><td>Nov 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 18 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 18 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-treasure-at-tampines" role="row"><th scope="row" role="rowheader">TREASURE AT TAMPINES</th><td role="cell" data-label="Street">TAMPINES LANE</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">138</td><td role="cell" data-label="Median per sq ft">$1,814</td><td role="cell" data-label="Median price">$1,572,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-d-nest" role="row"><th scope="row" role="rowheader">D'NEST</th><td role="cell" data-label="Street">PASIR RIS GROVE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">62</td><td role="cell" data-label="Median per sq ft">$1,500</td><td role="cell" data-label="Median price">$1,522,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-tapestry" role="row"><th scope="row" role="rowheader">THE TAPESTRY</th><td role="cell" data-label="Street">TAMPINES STREET 86</td><td role="cell" data-label="Tenure">99 yrs from 2017</td><td role="cell" data-label="Sales">55</td><td role="cell" data-label="Median per sq ft">$1,765</td><td role="cell" data-label="Median price">$1,210,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-coco-palms" role="row"><th scope="row" role="rowheader">COCO PALMS</th><td role="cell" data-label="Street">PASIR RIS GROVE</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">55</td><td role="cell" data-label="Median per sq ft">$1,706</td><td role="cell" data-label="Median price">$1,660,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-melville-park" role="row"><th scope="row" role="rowheader">MELVILLE PARK</th><td role="cell" data-label="Street">SIMEI STREET 1</td><td role="cell" data-label="Tenure">99 yrs from 1992</td><td role="cell" data-label="Sales">41</td><td role="cell" data-label="Median per sq ft">$965</td><td role="cell" data-label="Median price">$965,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-santorini" role="row"><th scope="row" role="rowheader">THE SANTORINI</th><td role="cell" data-label="Street">TAMPINES STREET 86</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">39</td><td role="cell" data-label="Median per sq ft">$1,517</td><td role="cell" data-label="Median price">$1,250,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-alps-residences" role="row"><th scope="row" role="rowheader">THE ALPS RESIDENCES</th><td role="cell" data-label="Street">TAMPINES STREET 86</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">39</td><td role="cell" data-label="Median per sq ft">$1,512</td><td role="cell" data-label="Median price">$1,052,800</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-palette" role="row"><th scope="row" role="rowheader">THE PALETTE</th><td role="cell" data-label="Street">PASIR RIS GROVE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">36</td><td role="cell" data-label="Median per sq ft">$1,574</td><td role="cell" data-label="Median price">$1,644,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-livia" role="row"><th scope="row" role="rowheader">LIVIA</th><td role="cell" data-label="Street">PASIR RIS GROVE</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">34</td><td role="cell" data-label="Median per sq ft">$1,349</td><td role="cell" data-label="Median price">$1,803,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-ripple-bay" role="row"><th scope="row" role="rowheader">RIPPLE BAY</th><td role="cell" data-label="Street">PASIR RIS LINK</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">32</td><td role="cell" data-label="Median per sq ft">$1,425</td><td role="cell" data-label="Median price">$1,100,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-double-bay-residences" role="row"><th scope="row" role="rowheader">DOUBLE BAY RESIDENCES</th><td role="cell" data-label="Street">SIMEI STREET 4</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">30</td><td role="cell" data-label="Median per sq ft">$1,489</td><td role="cell" data-label="Median price">$1,870,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-q-bay-residences" role="row"><th scope="row" role="rowheader">Q BAY RESIDENCES</th><td role="cell" data-label="Street">TAMPINES STREET 86</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">28</td><td role="cell" data-label="Median per sq ft">$1,558</td><td role="cell" data-label="Median price">$1,610,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-waterview" role="row"><th scope="row" role="rowheader">WATERVIEW</th><td role="cell" data-label="Street">TAMPINES AVENUE 1</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">27</td><td role="cell" data-label="Median per sq ft">$1,514</td><td role="cell" data-label="Median price">$1,760,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-seastrand" role="row"><th scope="row" role="rowheader">SEASTRAND</th><td role="cell" data-label="Street">PASIR RIS LINK</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">25</td><td role="cell" data-label="Median per sq ft">$1,284</td><td role="cell" data-label="Median price">$1,090,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-eastpoint-green" role="row"><th scope="row" role="rowheader">EASTPOINT GREEN</th><td role="cell" data-label="Street">SIMEI STREET 3</td><td role="cell" data-label="Tenure">99 yrs from 1996</td><td role="cell" data-label="Sales">24</td><td role="cell" data-label="Median per sq ft">$1,200</td><td role="cell" data-label="Median price">$1,340,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-savannah-condopark" role="row"><th scope="row" role="rowheader">SAVANNAH CONDOPARK</th><td role="cell" data-label="Street">SIMEI RISE</td><td role="cell" data-label="Tenure">99 yrs from 2000</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$1,202</td><td role="cell" data-label="Median price">$1,515,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-nv-residences" role="row"><th scope="row" role="rowheader">NV RESIDENCES</th><td role="cell" data-label="Street">PASIR RIS GROVE</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">20</td><td role="cell" data-label="Median per sq ft">$1,436</td><td role="cell" data-label="Median price">$1,088,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-stratum" role="row"><th scope="row" role="rowheader">STRATUM</th><td role="cell" data-label="Street">ELIAS ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">17</td><td role="cell" data-label="Median per sq ft">$1,357</td><td role="cell" data-label="Median price">$1,490,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-sea-esta" role="row"><th scope="row" role="rowheader">SEA ESTA</th><td role="cell" data-label="Street">PASIR RIS LINK</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">16</td><td role="cell" data-label="Median per sq ft">$1,368</td><td role="cell" data-label="Median price">$1,640,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-vue-8-residence" role="row"><th scope="row" role="rowheader">VUE 8 RESIDENCE</th><td role="cell" data-label="Street">PASIR RIS HEIGHTS</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">15</td><td role="cell" data-label="Median per sq ft">$1,524</td><td role="cell" data-label="Median price">$1,750,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <details class="more"><summary>Show 8 more projects</summary>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-changi-rise-condominium"><td>CHANGI RISE CONDOMINIUM</td><td>SIMEI RISE</td><td>99 yrs from 2000</td><td>11</td><td>$1,154</td><td>$1,420,000</td><td>Nov 2026</td></tr>
-      <tr id="p-my-manhattan"><td>MY MANHATTAN</td><td>SIMEI STREET 3</td><td>99 yrs from 2010</td><td>10</td><td>$1,594</td><td>$1,134,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-tropica"><td>THE TROPICA</td><td>TAMPINES AVENUE 1</td><td>99 yrs from 1996</td><td>10</td><td>$1,343</td><td>$1,754,000</td><td>Oct 2026</td></tr>
-      <tr id="p-tropical-spring"><td>TROPICAL SPRING</td><td>SIMEI STREET 4</td><td>99 yrs from 1997</td><td>10</td><td>$1,221</td><td>$1,630,000</td><td>Nov 2026</td></tr>
-      <tr id="p-elias-green"><td>ELIAS GREEN</td><td>ELIAS GREEN</td><td>99 yrs from 1991</td><td>10</td><td>$972</td><td>$1,495,000</td><td>Nov 2026</td></tr>
-      <tr id="p-ris-grandeur"><td>RIS GRANDEUR</td><td>ELIAS ROAD</td><td>Freehold</td><td>8</td><td>$1,356</td><td>$1,651,944</td><td>Nov 2026</td></tr>
-      <tr id="p-oasis-elias"><td>OASIS @ ELIAS</td><td>ELIAS ROAD</td><td>99 yrs from 2008</td><td>7</td><td>$1,277</td><td>$1,550,000</td><td>Oct 2026</td></tr>
-      <tr id="p-modena"><td>MODENA</td><td>SIMEI STREET 4</td><td>99 yrs from 1997</td><td>6</td><td>$1,266</td><td>$1,809,000</td><td>Sep 2026</td></tr>
+  <div class="tbl ptbl"><table role="table" aria-label="District 18 resale prices by project (continued)">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-changi-rise-condominium" role="row"><th scope="row" role="rowheader">CHANGI RISE CONDOMINIUM</th><td role="cell" data-label="Street">SIMEI RISE</td><td role="cell" data-label="Tenure">99 yrs from 2000</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Median per sq ft">$1,154</td><td role="cell" data-label="Median price">$1,420,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-my-manhattan" role="row"><th scope="row" role="rowheader">MY MANHATTAN</th><td role="cell" data-label="Street">SIMEI STREET 3</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,594</td><td role="cell" data-label="Median price">$1,134,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-tropica" role="row"><th scope="row" role="rowheader">THE TROPICA</th><td role="cell" data-label="Street">TAMPINES AVENUE 1</td><td role="cell" data-label="Tenure">99 yrs from 1996</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,343</td><td role="cell" data-label="Median price">$1,754,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-tropical-spring" role="row"><th scope="row" role="rowheader">TROPICAL SPRING</th><td role="cell" data-label="Street">SIMEI STREET 4</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,221</td><td role="cell" data-label="Median price">$1,630,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-elias-green" role="row"><th scope="row" role="rowheader">ELIAS GREEN</th><td role="cell" data-label="Street">ELIAS GREEN</td><td role="cell" data-label="Tenure">99 yrs from 1991</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$972</td><td role="cell" data-label="Median price">$1,495,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-ris-grandeur" role="row"><th scope="row" role="rowheader">RIS GRANDEUR</th><td role="cell" data-label="Street">ELIAS ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$1,356</td><td role="cell" data-label="Median price">$1,651,944</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-oasis-elias" role="row"><th scope="row" role="rowheader">OASIS @ ELIAS</th><td role="cell" data-label="Street">ELIAS ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,277</td><td role="cell" data-label="Median price">$1,550,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-modena" role="row"><th scope="row" role="rowheader">MODENA</th><td role="cell" data-label="Street">SIMEI STREET 4</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$1,266</td><td role="cell" data-label="Median price">$1,809,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
     </tbody>
   </table></div>
   </details>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

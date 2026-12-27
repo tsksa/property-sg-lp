@@ -272,6 +272,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -334,7 +336,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 22 condo resale prices</h1>
-  <p class="lede">Jurong, Boon Lay, Tuas. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Jurong, Boon Lay, Tuas.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 13 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -380,26 +386,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr><td>Above 1,400 sqft</td><td>$1,950,000</td><td>$1214</td><td>46</td></tr>
     </tbody>
   </table></div>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 22 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-lake-grande"><td>LAKE GRANDE</td><td>JURONG LAKE LINK</td><td>99 yrs from 2015</td><td>49</td><td>$1,928</td><td>$1,513,888</td><td>Nov 2026</td></tr>
-      <tr id="p-lakeville"><td>LAKEVILLE</td><td>JURONG LAKE LINK</td><td>99 yrs from 2013</td><td>31</td><td>$1,850</td><td>$1,835,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-lakeshore"><td>THE LAKESHORE</td><td>JURONG WEST STREET 41</td><td>99 yrs from 2002</td><td>31</td><td>$1,510</td><td>$1,700,000</td><td>Nov 2026</td></tr>
-      <tr id="p-j-gateway"><td>J GATEWAY</td><td>GATEWAY DRIVE</td><td>99 yrs from 2012</td><td>28</td><td>$2,130</td><td>$1,525,400</td><td>Oct 2026</td></tr>
-      <tr id="p-parc-oasis"><td>PARC OASIS</td><td>JURONG EAST AVENUE 1</td><td>99 yrs from 1991</td><td>27</td><td>$1,231</td><td>$1,510,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-centris"><td>THE CENTRIS</td><td>JURONG WEST CENTRAL 3</td><td>99 yrs from 2006</td><td>21</td><td>$1,647</td><td>$2,070,000</td><td>Sep 2026</td></tr>
-      <tr id="p-the-lakefront-residences"><td>THE LAKEFRONT RESIDENCES</td><td>LAKESIDE DRIVE</td><td>99 yrs from 2010</td><td>18</td><td>$1,779</td><td>$1,779,444</td><td>Nov 2026</td></tr>
-      <tr id="p-caspian"><td>CASPIAN</td><td>LAKESIDE DRIVE</td><td>99 yrs from 2008</td><td>18</td><td>$1,618</td><td>$2,057,500</td><td>Oct 2026</td></tr>
-      <tr id="p-parc-vista"><td>PARC VISTA</td><td>CORPORATION ROAD</td><td>99 yrs from 1995</td><td>18</td><td>$1,137</td><td>$1,240,500</td><td>Nov 2026</td></tr>
-      <tr id="p-the-mayfair"><td>THE MAYFAIR</td><td>JURONG EAST STREET 32</td><td>99 yrs from 1996</td><td>13</td><td>$1,222</td><td>$1,420,000</td><td>Nov 2026</td></tr>
-      <tr id="p-lakepoint-condominium"><td>LAKEPOINT CONDOMINIUM</td><td>LAKEPOINT DRIVE</td><td>99 yrs from 1983</td><td>13</td><td>$849</td><td>$1,600,000</td><td>Nov 2026</td></tr>
-      <tr id="p-ivory-heights"><td>IVORY HEIGHTS</td><td>JURONG EAST STREET 13</td><td>100 yrs from 1986</td><td>12</td><td>$1,019</td><td>$1,700,000</td><td>Nov 2026</td></tr>
-      <tr id="p-lakeholmz"><td>LAKEHOLMZ</td><td>CORPORATION ROAD</td><td>99 yrs from 2001</td><td>7</td><td>$1,351</td><td>$1,780,000</td><td>Nov 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 22 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 22 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-lake-grande" role="row"><th scope="row" role="rowheader">LAKE GRANDE</th><td role="cell" data-label="Street">JURONG LAKE LINK</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">49</td><td role="cell" data-label="Median per sq ft">$1,928</td><td role="cell" data-label="Median price">$1,513,888</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-lakeville" role="row"><th scope="row" role="rowheader">LAKEVILLE</th><td role="cell" data-label="Street">JURONG LAKE LINK</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">31</td><td role="cell" data-label="Median per sq ft">$1,850</td><td role="cell" data-label="Median price">$1,835,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-lakeshore" role="row"><th scope="row" role="rowheader">THE LAKESHORE</th><td role="cell" data-label="Street">JURONG WEST STREET 41</td><td role="cell" data-label="Tenure">99 yrs from 2002</td><td role="cell" data-label="Sales">31</td><td role="cell" data-label="Median per sq ft">$1,510</td><td role="cell" data-label="Median price">$1,700,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-j-gateway" role="row"><th scope="row" role="rowheader">J GATEWAY</th><td role="cell" data-label="Street">GATEWAY DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">28</td><td role="cell" data-label="Median per sq ft">$2,130</td><td role="cell" data-label="Median price">$1,525,400</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-parc-oasis" role="row"><th scope="row" role="rowheader">PARC OASIS</th><td role="cell" data-label="Street">JURONG EAST AVENUE 1</td><td role="cell" data-label="Tenure">99 yrs from 1991</td><td role="cell" data-label="Sales">27</td><td role="cell" data-label="Median per sq ft">$1,231</td><td role="cell" data-label="Median price">$1,510,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-centris" role="row"><th scope="row" role="rowheader">THE CENTRIS</th><td role="cell" data-label="Street">JURONG WEST CENTRAL 3</td><td role="cell" data-label="Tenure">99 yrs from 2006</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$1,647</td><td role="cell" data-label="Median price">$2,070,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-the-lakefront-residences" role="row"><th scope="row" role="rowheader">THE LAKEFRONT RESIDENCES</th><td role="cell" data-label="Street">LAKESIDE DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,779</td><td role="cell" data-label="Median price">$1,779,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-caspian" role="row"><th scope="row" role="rowheader">CASPIAN</th><td role="cell" data-label="Street">LAKESIDE DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,618</td><td role="cell" data-label="Median price">$2,057,500</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-parc-vista" role="row"><th scope="row" role="rowheader">PARC VISTA</th><td role="cell" data-label="Street">CORPORATION ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,137</td><td role="cell" data-label="Median price">$1,240,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-mayfair" role="row"><th scope="row" role="rowheader">THE MAYFAIR</th><td role="cell" data-label="Street">JURONG EAST STREET 32</td><td role="cell" data-label="Tenure">99 yrs from 1996</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,222</td><td role="cell" data-label="Median price">$1,420,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-lakepoint-condominium" role="row"><th scope="row" role="rowheader">LAKEPOINT CONDOMINIUM</th><td role="cell" data-label="Street">LAKEPOINT DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 1983</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$849</td><td role="cell" data-label="Median price">$1,600,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-ivory-heights" role="row"><th scope="row" role="rowheader">IVORY HEIGHTS</th><td role="cell" data-label="Street">JURONG EAST STREET 13</td><td role="cell" data-label="Tenure">100 yrs from 1986</td><td role="cell" data-label="Sales">12</td><td role="cell" data-label="Median per sq ft">$1,019</td><td role="cell" data-label="Median price">$1,700,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-lakeholmz" role="row"><th scope="row" role="rowheader">LAKEHOLMZ</th><td role="cell" data-label="Street">CORPORATION ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2001</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,351</td><td role="cell" data-label="Median price">$1,780,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
