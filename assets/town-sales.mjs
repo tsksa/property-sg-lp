@@ -12,9 +12,7 @@ const money = cents => '$' + (cents / 100).toLocaleString('en-SG', {
 export function parseTownSales(data, { town, to, type, count }) {
   // A cached file from a different month must not contradict the page.
   if (!data || data.town !== town || data.to !== to || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return null;
-  const start = new Date(to + '-01T00:00:00Z');
-  start.setUTCMonth(start.getUTCMonth() - 11);
-  if (data.from !== start.toISOString().slice(0, 7)) return null;
+  if (data.from !== firstMonth(to, 12)) return null;
   const entries = data.sales?.[type];
   if (!Array.isArray(entries) || !Array.isArray(data.streets) || entries.length !== count || count < 1) return null;
   const rows = [];
@@ -116,7 +114,49 @@ export function townSaleItem(sale) {
 }
 
 
-function mount(panel, rows, data, type, samples) {
+// The top table shows a recent window alongside the full year. Use the
+// published month (not today's date), and check the count and price before
+// presenting any rows as the evidence for a particular cell.
+export function comparisonSales(rows, to, { months, count, median }) {
+  if (![3, 6, 12].includes(months) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to) || count < 10) return null;
+  const from = firstMonth(to, months);
+  const sales = rows.filter(r => r.month >= from && r.month <= to);
+  return sales.length === count && matchedMedian(sales) === median ? sales : null;
+}
+
+function firstMonth(to, months) {
+  const date = new Date(to + '-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() - months + 1);
+  return date.toISOString().slice(0, 7);
+}
+
+function priceButtons(type, to, show) {
+  const table = document.querySelector('#medians table.mini');
+  const row = table?.querySelector(`th a[href="#${type}"]`)?.closest('tr');
+  const periods = [];
+  if (!row || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return periods;
+  for (const cell of Array.from(row.cells).slice(1)) {
+    const header = table.tHead?.rows[0]?.cells[cell.cellIndex]?.textContent.trim();
+    const months = Number(header?.match(/^(3|6|12) months$/)?.[1]);
+    const caption = cell.lastChild?.nodeValue?.trim();
+    const count = Number(caption?.match(/^(\d+) sales$/)?.[1]);
+    const price = cell.querySelector('b')?.textContent;
+    const cents = price && priceCents(price);
+    // A suppressed median or an unfamiliar layout stays plain text.
+    if (!months || !count || count < 10 || !cents || cents % 100) continue;
+    const button = node('button', '', 'ts-comparison');
+    button.type = 'button';
+    button.setAttribute('aria-label', `${price} ${caption} · View ${type} flat sales over ${header}`);
+    button.append(node('b', price), ' ', node('span', caption));
+    const comparison = { months, count, median: cents / 100, button };
+    periods.push(comparison);
+    button.addEventListener('click', () => show({ comparison }));
+    cell.replaceChildren(button);
+  }
+  return periods;
+}
+
+function mount(panel, rows, data, type, samples, periods, heading) {
   const filters = node('div', '', 'ts-filters');
   filters.setAttribute('role', 'search');
   filters.setAttribute('aria-label', `${type} sales`);
@@ -149,6 +189,15 @@ function mount(panel, rows, data, type, samples) {
     station.setAttribute('aria-describedby', info.id);
     filters.append(info);
   }
+  const verified = new Set(periods.filter(p => comparisonSales(rows, data.to, p)));
+  const recent = periods.find(p => p.months < 12 && verified.has(p));
+  let period;
+  if (recent) {
+    period = field('Registration period', node('select', '', 'ts-period'));
+    for (const months of [12, recent.months]) {
+      period.add(new Option(`${months} months`, firstMonth(data.to, months)));
+    }
+  }
   const order = field('Sort by', node('select'));
   for (const [value, title] of [['newest', 'Most recent'], ['low', 'Lowest price'], ['high', 'Highest price']]) {
     order.add(new Option(title, value));
@@ -171,19 +220,37 @@ function mount(panel, rows, data, type, samples) {
   const source = node('a', 'HDB resale records');
   source.href = 'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view';
   const note = node('p', '', 'ts-note');
-  note.append(source, `, ${monthLabel(data.from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
-  panel.replaceChildren(filters, status, list, pages, note);
+  const tools = node('div', '', 'ts-tools');
+  const back = node('button', 'Back to comparison', 'ts-back');
+  const toggle = node('button', 'Filter and sort', 'ts-toggle');
+  back.type = toggle.type = 'button';
+  tools.hidden = true;
+  filters.id = 'ts-filters-' + type;
+  toggle.setAttribute('aria-controls', filters.id);
+  function expand(show) {
+    filters.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    toggle.textContent = show ? 'Hide filters' : 'Filter and sort';
+  }
+  toggle.addEventListener('click', () => expand(filters.hidden));
+  tools.append(toggle, back);
+  panel.replaceChildren(tools, filters, status, list, pages, note);
 
   let page = 0;
   function render(index = 0) {
     const selected = station?.value;
-    const matches = searchTownSales(selected ? samples.get(selected) : rows, {
+    const from = period?.value || data.from;
+    const full = from === data.from;
+    heading(full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`);
+    const local = selected ? samples.get(selected) : rows;
+    const matches = searchTownSales(full ? local : local.filter(r => r.month >= from), {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
     });
+    note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
     page = index;
     const count = matches?.length || 0;
     const end = Math.min(page + pageSize, count);
-    clear.disabled = !selected && !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
+    clear.disabled = full && !selected && !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
@@ -197,6 +264,7 @@ function mount(panel, rows, data, type, samples) {
       const where = selected ? ` near ${selected} MRT` : '';
       status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
         : `No matching sales${where}. Change or clear the filters.`;
+      if (!full) status.append(node('span', `${monthLabel(from)} to ${monthLabel(data.to)}`, 'ts-dates'));
       const median = matchedMedian(matches);
       if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
     }
@@ -215,23 +283,44 @@ function mount(panel, rows, data, type, samples) {
       if (event.key === 'Enter' && !event.isComposing) showResults();
     });
   }
-  function setFilters(cap, years) {
+  function setFilters({ cap, comparison } = {}) {
     address.value = '';
-    budget.value = cap;
-    lease.value = years;
+    budget.value = cap || '';
+    lease.value = cap ? '60plus' : 'any';
     if (station) station.value = '';
     order.value = 'newest';
+    if (period) period.value = data.from;
+    if (comparison && !verified.has(comparison)) {
+      heading('');
+      budget.removeAttribute('aria-invalid');
+      list.replaceChildren();
+      note.replaceChildren();
+      pages.hidden = true;
+      clear.disabled = false;
+      status.textContent = 'The sales file does not match this comparison. Refresh the page to try again, or clear the filters for the full year.';
+      return;
+    }
+    if (period && comparison) period.value = firstMonth(data.to, comparison.months);
     render();
   }
-  for (const select of [lease, order, station]) select?.addEventListener('change', () => render());
+  for (const select of [lease, order, station, period]) select?.addEventListener('change', () => render());
   clear.addEventListener('click', () => {
-    setFilters('', 'any');
+    setFilters();
     budget.focus();
   });
   prev.addEventListener('click', () => { render(page - pageSize); showResults(); });
   next.addEventListener('click', () => { render(page + pageSize); showResults(); });
   render();
-  return cap => setFilters(cap, '60plus');
+  return choice => {
+    const button = choice.comparison?.button;
+    tools.hidden = !button;
+    expand(!button || !verified.has(choice.comparison));
+    back.onclick = button ? () => {
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'center' });
+    } : null;
+    setFilters(choice);
+  };
 }
 
 // The directory and town data can be cached independently. Only display a
@@ -318,9 +407,17 @@ function setup({ town, to, counts }) {
     details.append(summary, panel);
     intro.after(details);
     let loading = false;
-    let applyExample;
+    let applyChoice, pending;
+    function reveal(choice) {
+      if (applyChoice) applyChoice(choice);
+      else pending = choice;
+      details.open = true;
+      summary.focus({ preventScroll: true });
+      summary.scrollIntoView({ block: 'start' });
+      open();
+    }
+    const periods = priceButtons(type, to, reveal);
     const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
-    let pendingBudget;
     if (example) {
       const parent = example.parentElement;
       let actions = parent.querySelector('.ts-examples');
@@ -332,17 +429,12 @@ function setup({ town, to, counts }) {
       button.type = 'button';
       button.addEventListener('click', () => {
         const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
-        if (applyExample) applyExample(cap);
-        else pendingBudget = cap;
-        details.open = true;
-        summary.focus({ preventScroll: true });
-        summary.scrollIntoView({ block: 'start' });
-        open();
+        reveal({ cap });
       });
       actions.append(button);
     }
     async function open() {
-      if (!details.open || loading || applyExample) return;
+      if (!details.open || loading || applyChoice) return;
       loading = true;
       const progress = node('p', 'Loading registered sales…');
       progress.setAttribute('role', 'status');
@@ -354,8 +446,11 @@ function setup({ town, to, counts }) {
         if (!rows) throw new Error('Sales do not match this page');
         const samples = stationSamples(data.mrt, type, rows);
         summary.textContent = title(samples.size);
-        applyExample = mount(panel, rows, data, type, samples);
-        if (pendingBudget) applyExample(pendingBudget);
+        applyChoice = mount(panel, rows, data, type, samples, periods, text => {
+          const next = text || title(samples.size);
+          if (summary.textContent !== next) summary.textContent = next;
+        });
+        if (pending) applyChoice(pending);
         details.removeEventListener('toggle', open);
       } catch {
         summary.textContent = title(false);

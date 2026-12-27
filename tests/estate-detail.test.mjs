@@ -5,8 +5,9 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { isTownPage, labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { comparisonSales, isTownPage, labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
+import { priceCents } from '../assets/property-amount.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -252,6 +253,47 @@ test('matching medians cover the entire filtered list, keep sort order and round
   assert.equal(matchedMedian(sample([100, 200, 349, 351, 500, 600])), 4);
 });
 
+test('a town comparison requires the exact period, published count and rounded median', () => {
+  const rows = ['2027-02', '2027-01', '2026-12', '2026-11', '2026-10', '2026-08', '2026-07', '2026-02', '2026-01']
+    .flatMap((month, i) => Array.from({ length: 4 }, () => ({ month, cents: 50000050 + i * 100 })));
+  const recent = { months: 3, count: 12, median: 500003 };
+  for (const [months, count, median, first] of [[3, 12, 500003, '2026-11'], [6, 20, 500004, '2026-08'], [12, 28, 500005, '2026-02']]) {
+    const matches = comparisonSales(rows, '2027-01', { months, count, median });
+    assert.deepEqual(matches, rows.filter(r => r.month >= first && r.month <= '2027-01'));
+  }
+  for (const bad of [{ months: 1 }, { count: 11 }, { median: 500002 }]) {
+    assert.equal(comparisonSales(rows, '2027-01', { ...recent, ...bad }), null);
+  }
+  assert.equal(comparisonSales(rows.slice(4, 12), '2027-01', { months: 3, count: 8, median: 500002 }), null);
+  assert.equal(comparisonSales(rows, '2027-13', recent), null);
+});
+
+test('each numeric median in a town comparison opens the corresponding registrations', () => {
+  const towns = fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true }).filter(e => e.isDirectory());
+  let comparisons = 0;
+  for (const { name: town } of towns) {
+    const html = read(`hdb-prices/${town}/index.html`);
+    const table = html.match(/id="medians">([\s\S]*?)<\/table>/)?.[1];
+    if (!table) continue;
+    const months = [...table.matchAll(/>(\d+) months<\/th>/g)].map(match => Number(match[1]));
+    assert.equal(months.length, 2);
+    const data = JSON.parse(read(`hdb-prices/${town}/sales.json`));
+    for (const [, type, cells] of table.matchAll(/href="#([^"]+)">[^<]+<\/a><\/th>(.*?)<\/tr>/g)) {
+      const rows = parseTownSales(data, { town, type, count: data.sales[type].length, to: data.to });
+      const values = [...cells.matchAll(/<td>(.*?)<\/td>/g)];
+      assert.equal(values.length, 2);
+      for (const [i, [, value]] of values.entries()) {
+        if (value === 'Fewer than<br>10 sales') continue;
+        const [, amount, count] = value.match(/^<b>\$([\d,]+)<\/b><br>(\d+) sales$/);
+        const expected = { median: Number(amount.replaceAll(',', '')), months: months[i], count: Number(count) };
+        assert.equal(comparisonSales(rows, data.to, expected)?.length, expected.count, `${town} ${type} ${months[i]} months`);
+        comparisons++;
+      }
+    }
+  }
+  assert.ok(comparisons > 0);
+});
+
 test('the sales search runs only on the matching town, including shared links without a slash', () => {
   for (const suffix of ['', '/', '/index.html']) {
     assert.equal(isTownPage('jurong-west', '/hdb-prices/jurong-west' + suffix), true);
@@ -320,6 +362,41 @@ function townTable() {
     tBodies: [element({ rows: [row(['3-room', '$380,000', '$388,000']), row(['4-room', '$516,500', '$530,000'])] })],
   });
 }
+
+test('only displayed median counts become controls, with the visible text in the accessible name', () => {
+  const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const table = townTable();
+  const row = table.tBodies[0].rows[0];
+  table.querySelector = () => ({ closest: () => row });
+  const element = tag => ({
+    tag,
+    setAttribute(name, value) { this[name] = value; },
+    addEventListener(name, handler) { this[name] = handler; },
+    append(...items) { this.children = items; },
+  });
+  const context = { document: { createElement: element, querySelector: () => null }, priceCents };
+  vm.runInNewContext(source, context);
+  context.document.querySelector = () => table;
+  for (const cell of row.cells) {
+    cell.querySelector = () => cell;
+    cell.lastChild = { nodeValue: '38 sales' };
+    cell.replaceChildren = button => { cell.button = button; };
+  }
+  row.cells[1].querySelector = () => null;
+  row.cells[1].lastChild.nodeValue = '10 sales';
+  let chosen;
+  const options = context.priceButtons('3-room', '2026-11', choice => { chosen = choice; });
+  assert.equal(options.length, 1);
+  assert.equal(row.cells[1].button, undefined);
+  const button = row.cells[2].button;
+  assert.equal(button.type, 'button');
+  assert.ok(button['aria-label'].startsWith('$388,000 38 sales'));
+  assert.match(button['aria-label'], /3-room.*12 months/);
+  button.click();
+  assert.equal(chosen.comparison, options[0]);
+  assert.equal(chosen.comparison.count, 38);
+  assert.equal(chosen.comparison.median, 388000);
+});
 
 test('narrow comparisons use this table’s labels and retain the original row and column headers', () => {
   const table = townTable();
