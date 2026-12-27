@@ -190,7 +190,9 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   on.keydown(enter);
   assert.ok(!second.disabled);
   assert.deepEqual(listed.map(line => line.match(/floor (\d+)/)[1]), ['19', '13', '10']);
-  assert.match(listed[0], /floor 19, 67 m², .*2026-10$/);
+  assert.match(listed[0], /floor 19, 67 m², .*Oct\u00a02026$/);
+  assert.match(listed[1], /Mar\u00a02026$/);
+  assert.match(listed[2], /Nov\u00a02026$/);
   assert.doesNotMatch(listed.join(' '), /undefined|–/);
   listed.length = 0;
   elements.storey.value = '10';
@@ -205,6 +207,65 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   on.keydown(enter);
   on.submit({ preventDefault() {} });
   assert.equal(sent, 1);
+});
+
+test('changing a flat clears stale matches and cancels any enquiry still waiting to send', () => {
+  const on = {};
+  const listen = (event, fn) => { on[event] = fn; };
+  const first = { addEventListener: listen, querySelectorAll: () => [] };
+  const second = { disabled: true, hidden: true };
+  const results = { hidden: true, appendChild() {}, focus() {}, scrollIntoView() {} };
+  const show = { type: 'submit', addEventListener() {} };
+  const send = { textContent: 'Ask Joe', disabled: false };
+  const parts = { '[data-step="1"]': first, '[data-step="2"]': second, '[data-matches]': results, '[data-send]': send, '[data-show]': show };
+  const fields = { block: '351', street: 'YISHUN AVE 11', storey: '4', intent: 'Selling', name: 'Test', phone: '80000000', selling_timeline: 'Not decided yet' };
+  const elements = Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { value, options: [{ text: value }], selectedIndex: 0 }]));
+  const submit = () => on.submit({ preventDefault() {} });
+  const form = {
+    elements, addEventListener: listen, querySelector: s => parts[s] || null, getAttribute: () => '',
+    checkValidity: () => true, requestSubmit: submit,
+  };
+  let now = 0;
+  let timer;
+  let sent = 0;
+  vm.runInNewContext(read('js/flat-check.js'), {
+    document: { getElementById: () => form, addEventListener() {}, createElement: () => ({ appendChild() {} }), querySelectorAll: () => [] },
+    window: { location: { pathname: '/hdb-prices/yishun/maisonette/' } },
+    Date: class extends Date { static now() { return now; } },
+    setTimeout(fn) { timer = fn; return 1; },
+    clearTimeout(id) { assert.equal(id, 1); timer = null; },
+    fetch() { sent++; return new Promise(() => {}); },
+  });
+  submit();
+  submit();
+  assert.ok(send.disabled && timer);
+  for (const [field, value, event] of [
+    ['block', '326', 'input'], ['street', 'YISHUN RING RD', 'change'], ['storey', '7', 'change'], ['intent', 'Buying', 'change'],
+  ]) {
+    elements[field].value = value;
+    on[event]();
+    assert.ok(results.hidden && second.disabled && second.hidden, field);
+    assert.equal(show.type, 'submit');
+    assert.equal(show.textContent, 'Show matching sales');
+    assert.equal(timer, null);
+    assert.ok(!send.disabled && send.textContent === 'Ask Joe');
+    assert.equal(elements.name.value, 'Test');
+    submit();
+    assert.equal(results.hidden, false);
+    assert.equal(second.disabled, elements.intent.value === 'Buying');
+    assert.equal(sent, 0);
+  }
+  elements.intent.value = 'Selling';
+  on.change();
+  submit();
+  now = 4000;
+  // An autofill change without input or change events must also force a new comparison.
+  elements.block.value = '327';
+  submit();
+  assert.equal(sent, 0);
+  submit();
+  assert.equal(sent, 1);
+  assert.ok(first.disabled);
 });
 
 test('a block filter allows optional suffixes without treating a street number as a block', () => {

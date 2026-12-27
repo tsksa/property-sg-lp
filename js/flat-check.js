@@ -18,6 +18,8 @@
   var results = form.querySelector('[data-matches]');
   var send = form.querySelector('[data-send]');
   var show = form.querySelector('[data-show]');
+  var matchedFlat = null;
+  var pendingSend = null;
 
   function value(name) {
     var field = form.elements[name];
@@ -57,9 +59,33 @@
     return { own: own.length, total: pick.length, rows: pick.slice(0, 5) };
   }
 
+  function selection() {
+    return ['block', 'street', 'storey', 'intent'].map(value).join('\n');
+  }
+
+  function clearOldMatches() {
+    if (matchedFlat === null || matchedFlat === selection()) return;
+    matchedFlat = null;
+    results.hidden = true;
+    results.textContent = '';
+    open(second, false);
+    clearError();
+    show.type = 'submit';
+    show.textContent = 'Show matching sales';
+    // Cancel a queued enquiry even if the visitor opens the next results immediately.
+    if (pendingSend) {
+      clearTimeout(pendingSend.timer);
+      send.disabled = false;
+      send.textContent = pendingSend.label;
+      pendingSend = null;
+    }
+  }
+
   function showSales() {
+    clearOldMatches();
     var noun = form.getAttribute('data-noun');
     var found = findSales();
+    matchedFlat = selection();
     var street = value('street') === 'other' ? 'your street' : chosen('street');
     results.textContent = '';
     var lead = found.own
@@ -72,7 +98,13 @@
       var list = add(results, 'ul');
       found.rows.forEach(function (row) {
         var area = row.cells[5] && row.cells[5].textContent;
-        add(list, 'li', row.cells[3].textContent + ', Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + (area && area !== '–' ? ', ' + area : '') + ', ' + row.cells[2].textContent + ' of lease left, ' + row.cells[4].textContent);
+        var month = row.cells[4].textContent;
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+          month = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-SG', {
+            month: 'short', year: 'numeric', timeZone: 'UTC',
+          }).replace(' ', '\u00a0');
+        }
+        add(list, 'li', row.cells[3].textContent + ', Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + (area && area !== '–' ? ', ' + area : '') + ', ' + row.cells[2].textContent + ' of lease left, ' + month);
       });
     }
     var buying = value('intent') === 'Buying';
@@ -125,11 +157,11 @@
     if (window.jtObserveLeadForm) window.jtObserveLeadForm(form, { leadType: 'valuation' });
   });
   if (show) {
+    first.addEventListener('input', clearOldMatches);
+    first.addEventListener('change', clearOldMatches);
     show.addEventListener('click', function () {
       if (show.type === 'button' && valid(first)) showSales();
     });
-  }
-  if (show) {
     // Once step 2 is open, Enter in the block field would send the enquiry.
     first.addEventListener('keydown', function (event) {
       if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
@@ -143,6 +175,8 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+    // Autofill can change a selection without firing an input event.
+    if (show) clearOldMatches();
     if (second && (second.disabled || value('intent') === 'Buying')) {
       if (valid(first)) showSales();
       return;
@@ -162,7 +196,9 @@
     if (wait > 0) {
       send.disabled = true;
       send.textContent = 'Please wait…';
-      setTimeout(function () {
+      pendingSend = { label: label };
+      pendingSend.timer = setTimeout(function () {
+        pendingSend = null;
         send.disabled = false;
         send.textContent = label;
         form.requestSubmit(send);
@@ -174,6 +210,7 @@
     send.disabled = true;
     send.textContent = 'Sending…';
     var info = details();
+    if (first) first.disabled = true;
     var type = value('hdb_type') || form.getAttribute('data-hdb-type') || '';
     var payload = {
       lead_type: 'valuation',
@@ -213,6 +250,7 @@
       form.replaceWith(done);
       done.focus();
     }).catch(function () {
+      if (first) first.disabled = false;
       send.disabled = false;
       send.textContent = label;
       stage('recovery');
