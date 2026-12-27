@@ -1,28 +1,39 @@
 import { commissionEstimate } from './decision-calculations.mjs';
 
-const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = cents => (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('commissionForm');
 const output = document.getElementById('commissionOutput');
 const error = document.getElementById('commissionError');
-const fields = [...form.querySelectorAll('input')];
-form.addEventListener('input', () => {
+// Extra text fields (including a previously cached honeypot) are not amounts.
+const fields = [...form.querySelectorAll('input[type="number"]')];
+const differenceLabel = document.getElementById('commissionDifference');
+
+function clearResult() {
   output.hidden = true;
   error.textContent = '';
-  fields.forEach(field => field.removeAttribute('aria-invalid'));
-});
-form.addEventListener('change', () => { output.hidden = true; });
+  for (const field of fields) {
+    if (!field.hasAttribute('aria-invalid')) continue;
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-errormessage');
+  }
+}
+form.addEventListener('input', clearResult);
+form.addEventListener('change', clearResult);
 form.addEventListener('submit', event => {
   event.preventDefault();
-  fields.forEach(field => field.removeAttribute('aria-invalid'));
+  clearResult();
   const invalid = fields.find(field => !field.validity.valid || field.value.trim() === '' || !Number.isFinite(field.valueAsNumber));
   if (invalid) {
-    output.hidden = true;
-    error.textContent = 'Enter a sale price from S$0 to S$100,000,000, commission rates from 0% to 100%, and all-in extras from S$0 to S$1,000,000.';
+    const label = invalid.labels[0].textContent;
+    const maximum = Number(invalid.max).toLocaleString('en-SG');
+    invalid.after(error);
     invalid.setAttribute('aria-invalid', 'true');
-    invalid.focus();
+    invalid.setAttribute('aria-errormessage', error.id);
+    error.textContent = `${label} must be between 0 and ${maximum} with up to two decimal places.`;
+    invalid.focus({ preventScroll: true });
+    invalid.scrollIntoView({ block: 'center' });
     return;
   }
-  error.textContent = '';
   const salePrice = document.getElementById('commissionPrice').valueAsNumber;
   const results = ['A', 'B'].map(quote => {
     const result = commissionEstimate({
@@ -37,8 +48,14 @@ form.addEventListener('submit', event => {
     return result;
   });
   const difference = results[0].totalCents - results[1].totalCents;
-  document.getElementById('commissionDifference').textContent = difference === 0
-    ? 'Both estimates have the same total cost. Compare the agreed services and exclusions.'
-    : `Quote ${difference < 0 ? 'A' : 'B'} costs ${money(Math.abs(difference))} less on these inputs. A lower cost does not establish better service or value.`;
+  differenceLabel.textContent = difference === 0
+    ? `Both quotes cost S$${money(results[0].totalCents)} each.`
+    : `Quote ${difference < 0 ? 'A' : 'B'} costs S$${money(Math.abs(difference))} less.`;
   output.hidden = false;
+  differenceLabel.focus({ preventScroll: true });
+  output.scrollIntoView({ block: 'start' });
 });
+
+form.hidden = false;
+const fallback = document.getElementById('commissionFallback');
+if (fallback) fallback.hidden = true;

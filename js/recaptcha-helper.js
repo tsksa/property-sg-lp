@@ -15,10 +15,10 @@
 (function () {
   var SITE_KEY = '6LcIxO8sAAAAAKcaeJOtScQGH8zWW6ttbAt9hRxm';
 
-  // Sold-price GET forms never submit leads. Keep both the honeypot and
-  // the reCAPTCHA download out of these searches.
-  function isPriceSearch(form) {
-    return form.matches('form.jte-form[method="get"]');
+  // These tools never submit leads. Other forms on the same page still need
+  // the honeypot and reCAPTCHA when a visitor asks for the seller checklist.
+  function isLocalTool(form) {
+    return form.id === 'commissionForm' || form.matches('form.jte-form[method="get"]');
   }
 
   // ───── Honeypot injection ─────
@@ -26,7 +26,7 @@
     var forms = document.querySelectorAll('form');
     for (var i = 0; i < forms.length; i++) {
       var form = forms[i];
-      if (isPriceSearch(form) || form.querySelector('input[name="website_url"]')) continue;
+      if (isLocalTool(form) || form.querySelector('input[name="website_url"]')) continue;
       var wrap = document.createElement('div');
       wrap.setAttribute('aria-hidden', 'true');
       wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden';
@@ -87,7 +87,7 @@
   }
   function warmOnInteraction(e) {
     var form = e.target && e.target.closest && e.target.closest('form');
-    if (form && !isPriceSearch(form)) loadRecaptchaApi();
+    if (form && !isLocalTool(form)) loadRecaptchaApi();
   }
   document.addEventListener('focusin', warmOnInteraction, { passive: true, capture: true });
   document.addEventListener('touchstart', warmOnInteraction, { passive: true, capture: true });
