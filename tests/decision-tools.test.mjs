@@ -285,3 +285,85 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentPanel').hidden, false);
   assert.ok(get('affordabilityForm').hidden);
 });
+
+test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {
+  const html = fs.readFileSync(new URL('../insights/property-agent-commission-singapore.html', import.meta.url), 'utf8');
+  assert.match(html, /<form id="commissionForm" novalidate hidden>/);
+  assert.match(html, /id="commissionFallback".*href="#commission-worked-examples"/);
+  const inputs = [...html.matchAll(/<input type="number" id="(commission\w+)"[^>]+value="([\d.]+)"/g)];
+  assert.equal(inputs.length, 5);
+  const elements = {}, listeners = {};
+  let focused;
+  function get(id) {
+    assert.ok(html.includes(`id="${id}"`), id);
+    return elements[id] ??= {
+      id, attrs: {}, labels: [{ textContent: id }], validity: { valid: true },
+      hasAttribute(k) { return k in this.attrs; },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      removeAttribute(k) { delete this.attrs[k]; },
+      focus() { focused = id; },
+      after(el) { this.next = el; },
+      scrollIntoView() {},
+    };
+  }
+  const numbers = inputs.map(([, id, value]) => Object.assign(get(id), { value, valueAsNumber: Number(value) }));
+  const extra = { id: 'website_url_0', value: '', validity: { valid: true } };
+  Object.assign(get('commissionForm'), {
+    hidden: true,
+    querySelectorAll: s => s === 'input[type="number"]' ? numbers : [...numbers, extra],
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+  });
+  get('commissionGstA').value = get('commissionGstB').value = 'exclusive';
+  const script = fs.readFileSync(new URL('../assets/commission-comparison.mjs', import.meta.url), 'utf8');
+  vm.runInNewContext(script.replace(/^import .+;$/m, ''), { document: { getElementById: get }, commissionEstimate });
+  assert.equal(get('commissionForm').hidden, false);
+  assert.equal(get('commissionFallback').hidden, true);
+  const compare = () => listeners.submit({ preventDefault() {} });
+  compare();
+  assert.equal(get('commissionOutput').hidden, false);
+  assert.equal(get('commissionTotalA').textContent, '6,540.00');
+  assert.equal(get('commissionTotalB').textContent, '13,080.00');
+  assert.equal(get('commissionDifference').textContent, 'Quote A costs S$6,540.00 less.');
+  assert.equal(focused, 'commissionDifference');
+  const rate = get('commissionRateB');
+  rate.value = '';
+  listeners.input();
+  assert.equal(get('commissionOutput').hidden, true);
+  compare();
+  assert.equal(focused, rate.id);
+  assert.equal(rate.next, get('commissionError'));
+  assert.equal(rate.attrs['aria-invalid'], 'true');
+  assert.equal(rate.attrs['aria-errormessage'], rate.next.id);
+  Object.assign(rate, { value: '1', valueAsNumber: 1 });
+  listeners.input();
+  assert.deepEqual(rate.attrs, {});
+  assert.equal(rate.next.textContent, '');
+  compare();
+  assert.equal(get('commissionDifference').textContent, 'Both quotes cost S$6,540.00 each.');
+  get('commissionGstB').value = 'inclusive';
+  listeners.change();
+  assert.equal(get('commissionOutput').hidden, true);
+  compare();
+  assert.equal(get('commissionDifference').textContent, 'Quote B costs S$540.00 less.');
+});
+
+test('using the fee tool leaves reCAPTCHA for the actual lead form on the same guide', () => {
+  const handlers = {}, scripts = [], injected = [];
+  const form = id => ({ id, matches: () => false, querySelector: () => null, appendChild: () => injected.push(id) });
+  const quoteForm = form('commissionForm'), lead = form('checklist');
+  const document = {
+    readyState: 'interactive',
+    querySelectorAll: () => [quoteForm, lead],
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+    createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
+    head: { appendChild: s => scripts.push(s.src) },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../js/recaptcha-helper.js', import.meta.url), 'utf8'), { document, window: {} });
+  assert.deepEqual(injected, ['checklist']);
+  const interact = f => ['focusin', 'touchstart'].forEach(k => handlers[k]({ target: { closest: () => f } }));
+  interact(quoteForm);
+  assert.equal(scripts.length, 0);
+  interact(lead);
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /recaptcha\/api\.js/);
+});

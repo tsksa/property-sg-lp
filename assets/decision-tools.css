@@ -83,3 +83,46 @@ html.jt-theme-dark .decision-tool .repayment-copy{color:#6ee7c1;border-color:rgb
 html.jt-theme-dark .decision-tool .repayment-copy:hover{background:#102447;color:#6ee7c1}
 html.jt-theme-dark .repayment-copy-status{color:#6ee7c1!important}
 html.jt-theme-dark #repaymentOutput .decision-summary :is(dt,dd):first-of-type{color:#f8fafc}
+
+/* Keep quote comparison controls and tables usable within the article column. */
+.fee-jumps{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.fee-jumps a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.92rem;color:#047857;text-decoration:underline;text-underline-offset:3px}
+.fee-jumps a:first-child{background:#0b1e3f;color:white;padding:0 14px;border-radius:10px;text-decoration:none}
+.fee-jumps a{scroll-margin-block:90px}
+.fee-jumps a:focus-visible,.commission-tool :focus-visible{outline:3px solid #047857;outline-offset:3px}
+.commission-tool{margin:24px 0}
+.article-body .commission-tool h2{margin-top:0}
+.commission-tool :is(input,select){font-size:1rem;border-color:#707b87}
+.commission-tool input,.commission-tool select,.commission-tool button,#commissionOutput,#buyer-agent-fees,#commission-worked-examples{scroll-margin-block:92px}
+.commission-tool button{width:100%}
+#commissionError:empty{display:none}
+#commissionError{font-size:.9rem;line-height:1.45;margin:8px 0 0}
+#commissionDifference{font-weight:700;line-height:1.45;margin:16px 0 0;padding:14px 16px}
+#commissionOutput table{margin:0}
+#commissionOutput th{text-transform:none;letter-spacing:normal;background:none;white-space:normal}
+#commissionOutput tr:last-child{font-weight:700}
+#commissionOutput>a{display:inline-flex;align-items:center;min-height:44px}
+.commission-guide .article-body td{font-variant-numeric:tabular-nums}
+html.jt-theme-dark .fee-jumps a{color:#6ee7c1}
+html.jt-theme-dark .fee-jumps a:first-child{background:#6ee7c1;color:#04231a}
+html.jt-theme-dark .commission-tool :is(input,select){border-color:#8c9bb2}
+html.jt-theme-dark #commissionError{color:#ffb4b4}
+html.jt-theme-dark .commission-tool [aria-invalid="true"]{border-color:#ffb4b4}
+html.jt-theme-dark :is(.fee-jumps,.commission-tool) :focus-visible{outline-color:#6ee7c1}
+@media(max-width:600px){
+  .fee-jumps{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .fee-jumps a{justify-content:center;font-size:.88rem}
+  .fee-jumps a:first-child{padding:0 6px}
+  .commission-tool fieldset{padding:12px}
+  .commission-tool .decision-grid{gap:12px;margin:12px 0}
+  .commission-tool fieldset .decision-field+.decision-field{margin-top:10px}
+  .commission-guide .article-body :is(th,td){font-size:.83rem;line-height:1.45;padding:10px 5px;text-transform:none;letter-spacing:normal}
+  .commission-guide .article-body table{margin:12px 0}
+  #commissionOutput :is(th,td){padding:10px 3px}
+}
+@media(max-width:380px){
+  .commission-guide h1{font-size:1.75rem;line-height:1.12;margin-bottom:14px}
+  .commission-guide .article-lede{font-size:1.02rem;line-height:1.45}
+  .commission-tool{margin-inline:-10px;padding-inline:11px}
+  .commission-guide .article-body :is(th,td){padding-inline:3px}
+}

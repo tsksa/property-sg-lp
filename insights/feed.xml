@@ -5,7 +5,7 @@
   <link href="https://joetay.com/insights/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://joetay.com/insights/" rel="alternate" type="text/html" hreflang="en-SG"/>
   <id>https://joetay.com/insights/</id>
-  <updated>2026-12-26T00:00:00+08:00</updated>
+  <updated>2026-12-27T00:00:00+08:00</updated>
   <generator uri="https://joetay.com/">PropertySG Insights</generator>
   <author>
     <name>Joe Tay</name>
@@ -242,12 +242,12 @@
     <link href="https://joetay.com/insights/property-agent-commission-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/property-agent-commission-singapore.html</id>
     <published>2026-04-21T00:00:00+08:00</published>
-    <updated>2026-12-23T00:00:00+08:00</updated>
+    <updated>2026-12-27T00:00:00+08:00</updated>
     <author>
       <name>Joe Tay</name>
       <uri>https://joetay.com/about-joe/</uri>
     </author>
-    <summary type="text">Compare Singapore property agent fees for HDB and condo sellers, buyer-agent fees, GST and payment timing, plus what Joe Tay's 2% seller service covers.</summary>
+    <summary type="text">Compare property agent commission in Singapore with or without GST. Calculate a 2% seller fee and check who pays after a 99.co enquiry.</summary>
   </entry>
   <entry>
     <title>Selling HDB After MOP: Proceeds Calculator</title>
