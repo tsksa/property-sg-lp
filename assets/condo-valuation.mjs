@@ -1,4 +1,5 @@
 import { findProjects, validDirectory } from './condo-districts.mjs';
+import { hasProjectName } from './condo-projects.mjs';
 import { dollars, listingRates } from './listing-comparison.mjs';
 import { priceCents } from './property-amount.mjs';
 
@@ -12,8 +13,7 @@ export function condoDirectory(data) {
   const [year, end] = data.period.split('-').map(Number);
   const startLabel = month.format(Date.UTC(year, end - 12, 1));
   const endLabel = month.format(Date.UTC(year, end - 1, 1));
-  // This URA label groups unnamed apartments. It is not a single project.
-  const projects = data.projects.filter(p => p.project.trim() && p.project.trim().toUpperCase() !== 'RESIDENTIAL APARTMENTS');
+  const projects = data.projects.filter(p => hasProjectName(p.project));
   if (!projects.length) return null;
   return { projects, period: startLabel + ' to ' + endLabel };
 }
