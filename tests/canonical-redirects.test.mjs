@@ -55,3 +55,41 @@ test('a real /x.html page is never redirected to a /x/ directory', () => {
   const xml = '<loc>https://joetay.com/guide/</loc>';
   assert.deepEqual(canonicalAliasRules(xml, (urlPath) => urlPath === '/guide.html'), []);
 });
+
+test('misdirected guide URLs go directly to their article without taking over real root pages', () => {
+  const item = name => `<loc>https://joetay.com${name}</loc>`;
+  const guide = item('/insights/guide.html');
+  const alias = { from: '/guide.html', to: '/insights/guide.html' };
+  const empty = () => false;
+  const root = rules => rules.filter(r => r.from === alias.from);
+  assert.deepEqual(root(canonicalAliasRules(guide, empty)), [alias]);
+  assert.deepEqual(root(canonicalAliasRules(guide + item('/guide.html'), empty)), []);
+  assert.deepEqual(root(canonicalAliasRules(guide + item('/guide/'), empty)), [{ from: alias.from, to: '/guide/' }]);
+  for (const physical of ['/guide.html', '/guide']) {
+    assert.deepEqual(root(canonicalAliasRules(guide, p => p === physical)), []);
+  }
+  for (const other of ['/zh/insights/guide.html', '/new-launches/guide.html', '/insights/older/guide.html']) {
+    assert.deepEqual(root(canonicalAliasRules(item(other), empty)), []);
+  }
+  assert.ok(read('_redirects').includes('/hdb-valuation-explained.html /insights/hdb-valuation-explained.html 301!'));
+});
+
+test('directory links and resources resolve to the same paths with and without a trailing slash', () => {
+  const directories = [...read('sitemap.xml').matchAll(/<loc>(https:\/\/joetay\.com\/[^<]+\/)<\/loc>/g)];
+  assert.ok(directories.length > 60);
+  for (const [, canonical] of directories) {
+    const file = new URL(canonical).pathname.slice(1) + 'index.html';
+    const html = read(file).replace(/<!--[\s\S]*?-->/g, '');
+    for (const [tag] of html.matchAll(/<(?:a|link|img|source|script|video|audio|form|iframe)\b[^>]*>/gi)) {
+      for (const [, key, , raw] of tag.matchAll(/\s(href|src|action|poster|srcset)\s*=\s*(["'])(.*?)\2/gi)) {
+        const value = raw.trim();
+        if (!value || /^(?:[?#]|data:)/i.test(value)) continue;
+        const links = key === 'srcset' ? value.split(',').map(v => v.trim().split(/\s+/)[0]) : [value];
+        for (const link of links) {
+          assert.equal(new URL(link, canonical.slice(0, -1)).href, new URL(link, canonical).href,
+            `${file} resolves ${link} differently without its trailing slash`);
+        }
+      }
+    }
+  }
+});

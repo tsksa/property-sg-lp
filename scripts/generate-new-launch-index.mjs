@@ -376,12 +376,12 @@ ${soldOut ? '' : '<link rel="alternate" hreflang="zh-Hans" href="https://joetay.
 <script type="application/ld+json">${jsonForHtml(itemList)}</script>
 <script type="application/ld+json">${jsonForHtml(breadcrumbJson(soldOut))}</script>
 ${fontLinksHtml()}
-<link rel="stylesheet" href="new-launches.css">
+<link rel="stylesheet" href="/new-launches/new-launches.css">
 <!-- reCAPTCHA v3 helper — the registration modal in new-launches.js POSTs to
      submit-lead. Without this every lead arrives with no token, is flagged
      review-required, and is notified over the free-form WhatsApp path. -->
 <script src="/js/recaptcha-helper.js" defer></script>
-<script defer src="new-launches.min.js"></script>
+<script defer src="/new-launches/new-launches.min.js"></script>
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
 <noscript><style>.reveal,.reveal-stagger>*{opacity:1!important;transform:none!important}</style></noscript>
 <meta name="apple-mobile-web-app-capable" content="yes">

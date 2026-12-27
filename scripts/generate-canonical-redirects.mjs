@@ -26,6 +26,16 @@ export function canonicalAliasRules(xml, exists = fileExists) {
   for (const canonical of paths) {
     if (canonical.endsWith('.html')) {
       rules.push({ from: canonical.slice(0, -5), to: canonical });
+      // Links on /insights without the trailing slash used to resolve at
+      // the site root. Recover those exact article paths for saved links.
+      const guide = canonical.match(/^\/insights(\/[a-z0-9-]+\.html)$/);
+      if (guide) {
+        const from = guide[1];
+        const stem = from.slice(0, -5);
+        if (!paths.includes(from) && !paths.includes(stem + '/') && !exists(from) && !exists(stem)) {
+          rules.push({ from, to: canonical });
+        }
+      }
     } else if (canonical === '/') {
       rules.push({ from: '/index', to: '/' });
     } else if (canonical.endsWith('/')) {
