@@ -20,15 +20,17 @@ export const hdbPolicyArticle = {
 <div class="callout"><strong>The headline, correctly separated</strong><p>For HFE applications from 24 August 2026, the general family ceiling for subsidised HDB housing and HDB loans is $16,000; eligible singles buying alone have an $8,000 ceiling. The $18,000 limit is for qualifying new EC units, not all HDB purchases. This follows the National Day Rally announcement on 23 August.</p></div>
 
 <h2>Which income ceiling applies to you?</h2>
-<table aria-label="August 2026 housing income ceiling changes">
-  <thead><tr><th scope="col">Household or purchase</th><th scope="col">Previous</th><th scope="col">Revised</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Typical family: subsidised HDB housing / HDB loan</th><td>$14,000</td><td>$16,000</td></tr>
-    <tr><th scope="row">Eligible single buying alone: subsidised flat / Singles Grant / HDB loan</th><td>$7,000</td><td>$8,000</td></tr>
-    <tr><th scope="row">Eligible extended family where the higher ceiling applies</th><td>$21,000</td><td>$24,000; each family nucleus at most $16,000</td></tr>
-    <tr><th scope="row">New EC unit with qualifying land tender</th><td>$16,000</td><td>$18,000</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="August 2026 housing income ceiling changes" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Household or purchase</th><th scope="col" role="columnheader">Previous</th><th scope="col" role="columnheader">Revised</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Household or purchase">Typical family: subsidised HDB housing / HDB loan</th><td role="cell" data-label="Previous">$14,000</td><td role="cell" data-label="Revised">$16,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Household or purchase">Eligible single buying alone: subsidised flat / Singles Grant / HDB loan</th><td role="cell" data-label="Previous">$7,000</td><td role="cell" data-label="Revised">$8,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Household or purchase">Eligible extended family where the higher ceiling applies</th><td role="cell" data-label="Previous">$21,000</td><td role="cell" data-label="Revised">$24,000; each family nucleus at most $16,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Household or purchase">New EC unit with qualifying land tender</th><td role="cell" data-label="Previous">$16,000</td><td role="cell" data-label="Revised">$18,000</td></tr>
   </tbody>
 </table>
+</div>
 <p>These are monthly household income limits, not approved loan amounts. Flat-type and household exceptions remain: a new 99-year 2-room Flexi flat has an $8,000 ceiling, and 3-room project limits can differ. Joint singles and single buyers are not interchangeable. Use <a href="${policySources.annexA}" rel="noopener">HDB's complete household and flat-type tables (Annex A)</a> rather than applying one figure to every purchase.</p>
 
 <h2>Is the EC ceiling $18,000 for every launch?</h2>

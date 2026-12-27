@@ -579,9 +579,9 @@ test('the calculator has a crawlable explanation, no-script example and a separa
 
 test('the MOP guide example reconciles with production proceeds calculations without double-counting the deposit', () => {
   const guide = read('insights/selling-hdb-after-mop-singapore.html');
-  const table = guide.match(/<table id="mop-proceeds-example"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+  const table = guide.match(/<table id="mop-proceeds-example"[\s\S]*?<tbody role="rowgroup">([\s\S]*?)<\/tbody>/)?.[1];
   assert.ok(table, 'the worked example is readable without JavaScript');
-  const amounts = Object.fromEntries([...table.matchAll(/<th scope="row">([^<]+)<\/th><td>\$([\d,]+)<\/td>/g)]
+  const amounts = Object.fromEntries([...table.matchAll(/<th scope="row" role="rowheader" data-label="[^"]+">([^<]+)<\/th><td role="cell" data-label="[^"]+">\$([\d,]+)<\/td>/g)]
     .map(([, label, amount]) => [label, Number(amount.replaceAll(',', ''))]));
   assert.equal(Object.keys(amounts).length, 9);
   const result = netProceeds({

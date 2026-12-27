@@ -79,11 +79,11 @@ test('the guide loads the calculator and its rates agree with the printed table'
   assert.match(html, /<script type="module" src="\/assets\/ssd-calculator\.mjs"><\/script>/);
   assert.match(html, /<link rel="stylesheet" href="\/assets\/decision-tools\.css">/);
   const table = html.split('aria-label="Seller\'s Stamp Duty rates')[1].split('</table>')[0];
-  const rows = [...table.matchAll(/<th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td>/g)].map((m) => [parseInt(m[1], 10) || 0, parseInt(m[2], 10) || 0]);
+  const rows = [...table.matchAll(/<th scope="row" role="rowheader" data-label="[^"]+">[^<]+<\/th><td role="cell" data-label="[^"]+">([^<]+)<\/td><td role="cell" data-label="[^"]+">([^<]+)<\/td>/g)].map((m) => [parseInt(m[1], 10) || 0, parseInt(m[2], 10) || 0]);
   const [older, newer] = [ssdRates(at('2020-01-01')), ssdRates(at('2026-01-01'))];
   assert.deepEqual(rows, rows.map((_, i) => [older[i] ?? 0, newer[i] ?? 0]));
   assert.equal(rows.length, 5);
-  assert.equal((table.match(/<th scope="col">/g) || []).length, 3);
+  assert.equal((table.match(/<th scope="col" role="columnheader">/g) || []).length, 3);
   assert.match(html, /<form id="ssdForm" hidden novalidate autocomplete="off">/);
   assert.match(html, /<p id="ssdManual">.*href="#ssd-rates-by-purchase-date".*href="#what-ssd-is-charged-on"/);
   assert.match(html, /id="ssdMarket" type="text" inputmode="decimal" aria-describedby="ssdMarketHelp"/);

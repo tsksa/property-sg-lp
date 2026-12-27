@@ -54,8 +54,10 @@ test('the Seller’s Stamp Duty guide agrees with the stamp duty calculator and 
   const calculator = read('stamp-duty-calculator/index.html');
   // The calculator page already states the post-4 July 2025 rates; the guide must not differ.
   assert.match(calculator, /16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth/);
+  const rates = guide.match(/<table [^>]*class="ssd-rates"[^>]*>[\s\S]*?<\/table>/)[0]
+    .replace(/ role="(?:cell|rowheader)" data-label="[^"]+"/g, '');
   for (const row of ['<th scope="row">Up to 1 year</th><td>12%</td><td>16%</td>', '<th scope="row">More than 1 year, up to 2 years</th><td>8%</td><td>12%</td>', '<th scope="row">More than 2 years, up to 3 years</th><td>4%</td><td>8%</td>', '<th scope="row">More than 3 years, up to 4 years</th><td>No SSD</td><td>4%</td>']) {
-    assert.ok(guide.includes(row), `rate row missing: ${row}`);
+    assert.ok(rates.includes(row), `rate row missing: ${row}`);
   }
   assert.ok(guide.includes('8% × $1,500,000 = <strong>$120,000</strong>'));
   assert.equal(0.08 * 1_500_000, 120_000);
@@ -103,8 +105,8 @@ test('the renting guide covers approval fees, bedrooms and ECs', () => {
   const guide = read('insights/renting-out-hdb-condo-singapore.html');
   assert.match(guide, /administrative fee is \$18 for each application/);
   assert.match(guide, /\$9 for each bedroom/);
-  assert.match(guide, /<td>3-room<\/td><td>1<\/td><td>6<\/td>/);
-  assert.match(guide, /<td>4-room and bigger<\/td><td>2<\/td><td>8, reverting to 6/);
+  assert.match(guide, /<td role="cell" data-label="[^"]+">3-room<\/td><td role="cell" data-label="[^"]+">1<\/td><td role="cell" data-label="[^"]+">6<\/td>/);
+  assert.match(guide, /<td role="cell" data-label="[^"]+">4-room and bigger<\/td><td role="cell" data-label="[^"]+">2<\/td><td role="cell" data-label="[^"]+">8, reverting to 6/);
   assert.match(guide, /10 years where the land tender closed on or after 8 May 2026/);
   assert.match(guide, /register the rental with HDB within 7 days/);
 });

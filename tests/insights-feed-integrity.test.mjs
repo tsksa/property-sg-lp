@@ -86,9 +86,9 @@ test('Q3 2026 URA guide uses final figures with consistent cover, sources and up
     ['Landed homes', '+2.5%', '+2.9%'],
   ];
   for (const [label, q2, q3] of figures) {
-    assert.ok(html.includes(`<th scope="row">${label}</th><td>${q2}</td><td>${q3}</td>`), label);
+    assert.ok(html.includes(`<th scope="row" role="rowheader" data-label="Segment">${label}</th><td role="cell" data-label="Q2 2026">${q2}</td><td role="cell" data-label="Q3 2026 final figures">${q3}</td>`), label);
   }
-  assert.ok(html.includes('<th scope="col">Q3 2026 final figures</th>'));
+  assert.ok(html.includes('<th scope="col" role="columnheader">Q3 2026 final figures</th>'));
   assert.ok(html.includes(source));
   assert.ok(html.includes('23 October 2026'));
   assert.doesNotMatch(html, /URA schedules|numbers may be revised|Treat volume comparisons as provisional/);
@@ -189,8 +189,8 @@ test('HDB upgrade example separates freed cash, reusable CPF and upfront duty', 
   const tables = [...html.matchAll(/<table class="upgrade-cash"[\s\S]*?<\/table>/g)];
   assert.equal(tables.length, 2);
   const values = tables.map(([table]) => {
-    assert.equal((table.match(/<th scope="col">/g) || []).length, 2);
-    return [...table.matchAll(/<th scope="row">[^\n]+?<\/th><td>\$([\d,]+)<\/td>/g)]
+    assert.equal((table.match(/<th scope="col" role="columnheader">/g) || []).length, 2);
+    return [...table.matchAll(/<th scope="row" role="rowheader" data-label="[^"]+">[^\n]+?<\/th><td role="cell" data-label="Amount">\$([\d,]+)<\/td>/g)]
       .map(m => Number(m[1].replaceAll(',', '')));
   });
   const cash = 700_000 - 250_000 - 200_000 - 20_000;

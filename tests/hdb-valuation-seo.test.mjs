@@ -71,11 +71,11 @@ test('Chinese worked amounts match the English examples and reconcile', () => {
   const zh = read('zh/insights/hdb-valuation-explained.html');
   const example = zh.split('<h2 id="worked-example">')[1].split('<h2 id="common-mistakes">')[0];
   assert.match(example, /仅作计算示例，并非真实交易/);
-  const rows = [...example.matchAll(/<tr><th scope="row">[^<]+<\/th>([\s\S]*?)<\/tr>/g)]
-    .map(([, cells]) => [...cells.matchAll(/<td>([\d,]+) 元<\/td>/g)].map(match => Number(match[1].replaceAll(',', ''))));
-  const enTable = visible.match(/<table aria-label="Illustrative HDB price and valuation examples">([\s\S]*?)<\/table>/)[1];
-  const enRows = [...enTable.matchAll(/<tr><th scope="row">[^<]+<\/th>([\s\S]*?)<\/tr>/g)]
-    .map(([, cells]) => [...cells.matchAll(/<td>\$([\d,]+)<\/td>/g)].map(match => Number(match[1].replaceAll(',', ''))));
+  const rows = [...example.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="[^"]+">[^<]+<\/th>([\s\S]*?)<\/tr>/g)]
+    .map(([, cells]) => [...cells.matchAll(/<td role="cell" data-label="[^"]+">([\d,]+) 元<\/td>/g)].map(match => Number(match[1].replaceAll(',', ''))));
+  const enTable = visible.match(/<table aria-label="Illustrative HDB price and valuation examples" role="table">([\s\S]*?)<\/table>/)[1];
+  const enRows = [...enTable.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="[^"]+">[^<]+<\/th>([\s\S]*?)<\/tr>/g)]
+    .map(([, cells]) => [...cells.matchAll(/<td role="cell" data-label="[^"]+">\$([\d,]+)<\/td>/g)].map(match => Number(match[1].replaceAll(',', ''))));
   assert.deepEqual(rows, enRows);
   const [prices, values, bases, cash] = rows;
   for (let i = 0; i < 2; i++) {
@@ -125,9 +125,9 @@ test('published illustrative amounts reconcile for purchases above and below val
   const example = visible.split('<h2 id="a-worked-example">')[1].split('<h2 id="the-common-mistakes">')[0];
   assert.match(example, /Illustrative figures only, not actual transactions/);
   assert.match(example, /Loan approval and CPF usage limits are separate checks/);
-  const table = example.match(/<table aria-label="Illustrative HDB price and valuation examples">([\s\S]*?)<\/table>/)[1];
-  const rows = Object.fromEntries([...table.matchAll(/<tr><th scope="row">([^<]+)<\/th>([\s\S]*?)<\/tr>/g)]
-    .map(([, label, cells]) => [label, [...cells.matchAll(/<td>\$([\d,]+)<\/td>/g)].map(match => Number(match[1].replaceAll(',', '')))]));
+  const table = example.match(/<table aria-label="Illustrative HDB price and valuation examples" role="table">([\s\S]*?)<\/table>/)[1];
+  const rows = Object.fromEntries([...table.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="[^"]+">([^<]+)<\/th>([\s\S]*?)<\/tr>/g)]
+    .map(([, label, cells]) => [label, [...cells.matchAll(/<td role="cell" data-label="[^"]+">\$([\d,]+)<\/td>/g)].map(match => Number(match[1].replaceAll(',', '')))]));
   const prices = rows['Agreed purchase price'];
   const values = rows['Value determined through HDB'];
   const bases = rows['Lower of price or valuation'];
@@ -272,7 +272,7 @@ test('valuation fee intent: title, answer box, fee section and sources', () => {
   assert.ok(intro.includes('href="https://www.hdb.gov.sg/e-resale/valuation-request"'));
   assert.ok(visible.includes('href="/insights/how-to-sell-hdb-flat-singapore.html"'));
   // Only one worked-example table and one "check the data" section.
-  assert.equal((visible.match(/<table aria-label="Illustrative HDB price and valuation examples">/g) || []).length, 1);
+  assert.equal((visible.match(/<table aria-label="Illustrative HDB price and valuation examples" role="table">/g) || []).length, 1);
   assert.equal((visible.match(/<h2 id="check-the-transaction-data/g) || []).length, 1);
 });
 

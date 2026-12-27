@@ -82,14 +82,18 @@ const ARTICLES = [
 <div class="callout"><strong>Quick answer</strong><p>You generally need at least one Singapore Citizen applicant, no more than one previous HDB housing loan, income within the applicable ceiling, and no disqualifying private-property interest. HDB still performs a credit assessment, so meeting the headline rules does not guarantee the maximum loan.</p></div>
 
 <h2>Who can qualify for an HDB housing loan?</h2>
-<table aria-label="HDB housing loan eligibility requirements">
-  <tr><th>Requirement</th><th>Current rule</th></tr>
-  <tr><td>Citizenship</td><td>At least one applicant must be a Singapore Citizen.</td></tr>
-  <tr><td>Previous HDB loans</td><td>Core household members must not have taken two or more HDB housing loans.</td></tr>
-  <tr><td>Average gross monthly household income</td><td>Up to $16,000 for families, $24,000 for extended families, or $8,000 for singles under the Single Singapore Citizen Scheme.</td></tr>
-  <tr><td>Private residential property</td><td>Applicants and occupiers must not own one locally or overseas, and generally must not have disposed of one within the previous 30 months.</td></tr>
-  <tr><td>Flat lease</td><td>The remaining lease affects both CPF use and the maximum loan. A lease that does not cover the youngest applicant to age 95 can reduce the LTV limit.</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="HDB housing loan eligibility requirements" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Requirement</th><th scope="col" role="columnheader">Current rule</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Requirement">Citizenship</td><td role="cell" data-label="Current rule">At least one applicant must be a Singapore Citizen.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Previous HDB loans</td><td role="cell" data-label="Current rule">Core household members must not have taken two or more HDB housing loans.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Average gross monthly household income</td><td role="cell" data-label="Current rule">Up to $16,000 for families, $24,000 for extended families, or $8,000 for singles under the Single Singapore Citizen Scheme.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Private residential property</td><td role="cell" data-label="Current rule">Applicants and occupiers must not own one locally or overseas, and generally must not have disposed of one within the previous 30 months.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Flat lease</td><td role="cell" data-label="Current rule">The remaining lease affects both CPF use and the maximum loan. A lease that does not cover the youngest applicant to age 95 can reduce the LTV limit.</td></tr>
+  </tbody>
 </table>
+</div>
 <p>These are summaries, not a substitute for an HFE outcome. Read the <a href="${SOURCES.loan}" rel="noopener">full HDB eligibility conditions</a> before committing to a purchase.</p>
 <p><strong>Income-ceiling update checked 26 Aug 2026:</strong> these revised limits apply to HFE applications from <strong>24 August 2026</strong>. For an extended family, each family nucleus must also stay within $16,000. Existing HFE holders should check the <a href="/insights/hdb-income-ceiling-2026-ndr-changes.html">August policy changes and transition rules</a>; $18,000 is the qualifying new-EC ceiling, not the general HDB loan ceiling.</p>
 
@@ -236,11 +240,15 @@ const ARTICLES = [
     readTime: '8 min read',
     lede: 'MSR measures the housing instalment. TDSR measures all monthly debt. For an HDB purchase, the tighter result—not the larger percentage—sets the practical limit.',
     body: `
-<table aria-label="Difference between MSR and TDSR">
-  <tr><th>Ratio</th><th>What it measures</th><th>Current ceiling</th></tr>
-  <tr><td>MSR</td><td>Monthly instalments for the HDB flat or applicable executive condominium loan</td><td>30% of gross monthly income</td></tr>
-  <tr><td>TDSR</td><td>All monthly debt repayments, including the new home loan</td><td>55% of gross monthly income</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="Difference between MSR and TDSR" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ratio</th><th scope="col" role="columnheader">What it measures</th><th scope="col" role="columnheader">Current ceiling</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Ratio">MSR</td><td role="cell" data-label="What it measures">Monthly instalments for the HDB flat or applicable executive condominium loan</td><td role="cell" data-label="Current ceiling">30% of gross monthly income</td></tr>
+  <tr role="row"><td role="cell" data-label="Ratio">TDSR</td><td role="cell" data-label="What it measures">All monthly debt repayments, including the new home loan</td><td role="cell" data-label="Current ceiling">55% of gross monthly income</td></tr>
+  </tbody>
 </table>
+</div>
 
 <h2>A worked example</h2>
 <p>Take a household with $8,000 gross monthly income and a $900 monthly car loan.</p>
@@ -286,15 +294,17 @@ const ARTICLES = [
 <div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. In the ${BANK_RATES_CHECKED.label} comparison, DBS lists 1.88% for years one to three. UOB offers 3-month compounded SORA plus 0.70 percentage point for years one and two, or 2.2105% in this example. Check the cash you need before choosing a lower initial rate.</p></div>
 
 <h2 id="bank-loan-rates-today">HDB bank loan interest rates (checked ${BANK_RATES_CHECKED.label})</h2>
-<table class="loan-snapshot resale-compare">
+<div class="guide-data cols-3">
+<table class="loan-snapshot resale-compare" role="table">
   <caption>First payment on a $450,000 loan over 25 years</caption>
-  <thead><tr><th scope="col">Lender</th><th scope="col">Rate p.a.</th><th scope="col">Monthly</th></tr></thead>
-  <tbody>
-    <tr><th scope="row"><a href="${LOAN_SOURCES.hdbRate}">HDB</a></th><td>2.60%</td><td>$2,041.51</td></tr>
-    <tr><th scope="row"><a href="${LOAN_SOURCES.dbs}">DBS</a></th><td>1.88%</td><td>$1,881.16</td></tr>
-    <tr><th scope="row"><a href="${LOAN_SOURCES.uob}">UOB</a></th><td>2.2105%</td><td>$1,953.80</td></tr>
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lender</th><th scope="col" role="columnheader">Rate p.a.</th><th scope="col" role="columnheader">Monthly</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.hdbRate}">HDB</a></th><td role="cell" data-label="Rate p.a.">2.60%</td><td role="cell" data-label="Monthly">$2,041.51</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.dbs}">DBS</a></th><td role="cell" data-label="Rate p.a.">1.88%</td><td role="cell" data-label="Monthly">$1,881.16</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.uob}">UOB</a></th><td role="cell" data-label="Rate p.a.">2.2105%</td><td role="cell" data-label="Monthly">$1,953.80</td></tr>
   </tbody>
 </table>
+</div>
 <p>Compared with HDB, the first payment shown is $160.35 lower with DBS and $87.71 lower with UOB. The UOB example uses <a href="${LOAN_SOURCES.sora}">MAS’s ${SORA_LATEST.value} SORA for ${SORA_LATEST.valueDate}</a>. Rates can change. Ask for a written bank offer.</p>
 <p><strong>How much cash do you need?</strong> With a $600,000 resale price and matching valuation, a 75% bank loan requires at least $30,000 in cash. An HDB loan has no minimum cash percentage, but you still pay the resale deposit in cash. <a href="/calculator/#resaleCashPanel">Check your cash and CPF shortfall</a>.</p>
 
@@ -331,23 +341,27 @@ const ARTICLES = [
 
 <h2>3-month SORA since 2024, and when a SORA loan costs more than 2.6%</h2>
 <p>To compare with HDB, add the bank’s spread to the SORA benchmark. The table uses MAS figures for the first business day of each month shown, plus the dated observation used in the loan comparison.</p>
-<table aria-label="3-month compounded SORA, January 2024 to December 2026">
-  <tr><th>Date</th><th>3M compounded SORA</th></tr>
-  <tr><td>January 2024</td><td>3.7012%</td></tr>
-  <tr><td>October 2024</td><td>3.4966%</td></tr>
-  <tr><td>January 2025</td><td>3.0227%</td></tr>
-  <tr><td>April 2025</td><td>2.5496%</td></tr>
-  <tr><td>July 2025</td><td>2.0470%</td></tr>
-  <tr><td>October 2025</td><td>1.4489%</td></tr>
-  <tr><td>January 2026</td><td>1.1797%</td></tr>
-  <tr><td>May 2026 (lowest of the dates shown)</td><td>1.0356%</td></tr>
-  <tr><td>July 2026</td><td>1.0871%</td></tr>
-  <tr><td>September 2026</td><td>1.1905%</td></tr>
-  <tr><td>October 2026</td><td>1.2337%</td></tr>
-  <tr><td>November 2026</td><td>1.3034%</td></tr>
-  <tr><td>December 2026</td><td>1.3928%</td></tr>
-  <tr><td>${SORA_LATEST.valueDate} (example date)</td><td>${SORA_LATEST.value}</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="3-month compounded SORA, January 2024 to December 2026" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Date</th><th scope="col" role="columnheader">3M compounded SORA</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Date">January 2024</td><td role="cell" data-label="3M compounded SORA">3.7012%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">October 2024</td><td role="cell" data-label="3M compounded SORA">3.4966%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">January 2025</td><td role="cell" data-label="3M compounded SORA">3.0227%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">April 2025</td><td role="cell" data-label="3M compounded SORA">2.5496%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">July 2025</td><td role="cell" data-label="3M compounded SORA">2.0470%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">October 2025</td><td role="cell" data-label="3M compounded SORA">1.4489%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">January 2026</td><td role="cell" data-label="3M compounded SORA">1.1797%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">May 2026 (lowest of the dates shown)</td><td role="cell" data-label="3M compounded SORA">1.0356%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">July 2026</td><td role="cell" data-label="3M compounded SORA">1.0871%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">September 2026</td><td role="cell" data-label="3M compounded SORA">1.1905%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">October 2026</td><td role="cell" data-label="3M compounded SORA">1.2337%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">November 2026</td><td role="cell" data-label="3M compounded SORA">1.3034%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">December 2026</td><td role="cell" data-label="3M compounded SORA">1.3928%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">${SORA_LATEST.valueDate} (example date)</td><td role="cell" data-label="3M compounded SORA">${SORA_LATEST.value}</td></tr>
+  </tbody>
 </table>
+</div>
 <p><strong>When does a SORA loan cost more?</strong> A package at SORA + 1.00% costs more than an HDB loan once SORA is above 1.60%, assuming HDB stays at 2.60%. At SORA + 0.70%, the break-even level is 1.90%. The ${SORA_LATEST.valueDate} figure of ${SORA_LATEST.value} is 0.0895 percentage point below the first threshold. Check the spread for the year you are comparing.</p>
 <p>A CPF-OA-pegged package such as DBS's carries no SORA risk, because every stage of the published package is pegged below the CPF OA rate. Its risks are the commitment period and giving up the HDB loan for good.</p>
 
@@ -389,13 +403,17 @@ const ARTICLES = [
 
 <h2>Stress test: why a bank may lend you less than HDB</h2>
 <p>Neither lender approves a loan on today's rate. <a href="${SOURCES.loan}" rel="noopener">HDB</a> checks the 30% MSR at the higher of 3% or its own rate, which is 3% now. Banks use the higher of 4% or the package's thereafter rate, which is 4% for every package above. <a href="${LOAN_SOURCES.mas2022}" rel="noopener">MAS raised its floor to 4% and HDB brought in its 3% floor</a> from 30 September 2022.</p>
-<table class="loan-assessment" aria-label="Income needed for a $450,000 loan over 25 years under the HDB and bank stress tests">
-  <tr><th scope="col">$450,000 over 25 years</th><th scope="col">HDB loan</th><th scope="col">Bank loan</th></tr>
-  <tr><td>Rate used for the test</td><td>3%</td><td>4%</td></tr>
-  <tr><td>Test instalment</td><td>$2,133.95</td><td>$2,375.27</td></tr>
-  <tr><td>Gross monthly income needed at 30% MSR</td><td>About $7,114</td><td>About $7,918</td></tr>
-  <tr><td>Largest 25-year loan on $7,000 a month</td><td>About $442,800</td><td>About $397,900</td></tr>
+<div class="guide-data cols-3">
+<table class="loan-assessment" aria-label="Income needed for a $450,000 loan over 25 years under the HDB and bank stress tests" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">$450,000 over 25 years</th><th scope="col" role="columnheader">HDB loan</th><th scope="col" role="columnheader">Bank loan</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="$450,000 over 25 years">Rate used for the test</td><td role="cell" data-label="HDB loan">3%</td><td role="cell" data-label="Bank loan">4%</td></tr>
+  <tr role="row"><td role="cell" data-label="$450,000 over 25 years">Test instalment</td><td role="cell" data-label="HDB loan">$2,133.95</td><td role="cell" data-label="Bank loan">$2,375.27</td></tr>
+  <tr role="row"><td role="cell" data-label="$450,000 over 25 years">Gross monthly income needed at 30% MSR</td><td role="cell" data-label="HDB loan">About $7,114</td><td role="cell" data-label="Bank loan">About $7,918</td></tr>
+  <tr role="row"><td role="cell" data-label="$450,000 over 25 years">Largest 25-year loan on $7,000 a month</td><td role="cell" data-label="HDB loan">About $442,800</td><td role="cell" data-label="Bank loan">About $397,900</td></tr>
+  </tbody>
 </table>
+</div>
 <p>So a household earning $7,000 a month could borrow about $45,000 less from a bank than from HDB, before LTV, other debts and credit checks. A lower bank rate does not help if the bank will not lend enough. Banks also apply the 55% TDSR across all your debts, including car and personal loans.</p>
 
 <h2>Can you switch? HDB to bank yes, bank to HDB never</h2>

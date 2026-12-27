@@ -50,11 +50,15 @@
 @media(max-width:480px){
   .article-body .upgrade-cash{font-size:.95rem}
   .article-body .upgrade-cash :is(th,td){padding:9px 6px}
-  .article-body .order-compare thead{position:absolute;left:-9999px}
-  .article-body .order-compare :is(tr,th,td){display:block;border:0;padding:0 0 6px}
+}
+.article-body .table-wrap:has(.order-compare){container-type:inline-size}
+@container (max-width:34rem){
+  .article-body .order-compare{display:block}
+  .article-body .order-compare thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .article-body .order-compare :is(tbody,tr,th,td){display:block;border:0;padding:0 0 6px;overflow-wrap:anywhere}
+  .article-body .order-compare tbody th{white-space:normal}
   .article-body .order-compare tbody tr{padding:12px 0;border-bottom:1px solid rgba(100,116,139,.35)}
-  .article-body .order-compare td::before{font-weight:700;content:"Money: "}
-  .article-body .order-compare td:last-child::before{content:"Risk: "}
+  .article-body .order-compare td::before{display:block;font-weight:700;content:attr(data-label);content:attr(data-label) / ""}
 }
 </style>
 <script data-jt-answer-link>
@@ -279,12 +283,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="choose-sequence">Should I sell my HDB before buying a condo?</h2>
 <p>Start with the earliest payment you need to make. In the <a href="#worked-example">$1.5 million example</a>, the owners expect enough money after selling. They are still $25,000 short on the day the condo deposit is due.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Sell first, buy first or both together">
-<table class="order-compare">
-<thead><tr><th scope="col">Order</th><th scope="col">Money you need</th><th scope="col">What can go wrong</th></tr></thead>
-<tbody>
-<tr><th scope="row">Sell first</th><td>The sale pays for the deposit. A citizen with no other home pays no ABSD on the condo.</td><td>You may need <a href="/rent/">somewhere to rent</a> between homes, and may move twice.</td></tr>
-<tr><th scope="row">Buy first</th><td>The deposit and stamp duties, including any ABSD, come before the sale money. With a home loan still open, the bank can lend up to 45% of the condo’s value, not 75%.</td><td>The flat sells late or for less, or you miss the ABSD refund deadline.</td></tr>
-<tr><th scope="row">Both together</th><td>The sale money must clear in time for the condo payments. To avoid ABSD, your flat must count as sold before you buy.</td><td>One delay holds up both homes.</td></tr>
+<table class="order-compare" role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Order</th><th scope="col" role="columnheader">Money you need</th><th scope="col" role="columnheader">What can go wrong</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader" data-label="Order">Sell first</th><td role="cell" data-label="Money you need">The sale pays for the deposit. A citizen with no other home pays no ABSD on the condo.</td><td role="cell" data-label="What can go wrong">You may need <a href="/rent/">somewhere to rent</a> between homes, and may move twice.</td></tr>
+<tr role="row"><th scope="row" role="rowheader" data-label="Order">Buy first</th><td role="cell" data-label="Money you need">The deposit and stamp duties, including any ABSD, come before the sale money. With a home loan still open, the bank can lend up to 45% of the condo’s value, not 75%.</td><td role="cell" data-label="What can go wrong">The flat sells late or for less, or you miss the ABSD refund deadline.</td></tr>
+<tr role="row"><th scope="row" role="rowheader" data-label="Order">Both together</th><td role="cell" data-label="Money you need">The sale money must clear in time for the condo payments. To avoid ABSD, your flat must count as sold before you buy.</td><td role="cell" data-label="What can go wrong">One delay holds up both homes.</td></tr>
 </tbody>
 </table>
 </div>
@@ -332,25 +336,29 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="worked-example">How much cash do I need for a $1.5 million condo?</h2>
 <p><strong>In this example the owners have $45,000 left after selling but are $25,000 short if the deposit comes first.</strong> They have $50,000 in savings. The condo needs a $75,000 deposit before their flat sale completes.</p>
 <p><strong>Illustrative assumptions, not a loan offer or client result.</strong> The owners sell their HDB for $700,000. They repay a $250,000 loan, refund $200,000 to CPF and set aside $20,000 in sale costs. Assume they can reuse the full CPF refund once it arrives.</p>
-<table class="upgrade-cash" aria-label="Funds released by the HDB sale">
-  <thead><tr><th scope="col">After the HDB sale</th><th scope="col">Amount</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Sale cash after loan, CPF and costs</th><td>$230,000</td></tr>
-    <tr><th scope="row">Cash including $50,000 savings</th><td>$280,000</td></tr>
-    <tr><th scope="row">Total including $200,000 usable CPF</th><td>$480,000</td></tr>
+<div class="guide-data cols-2">
+<table class="upgrade-cash" aria-label="Funds released by the HDB sale" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">After the HDB sale</th><th scope="col" role="columnheader">Amount</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="After the HDB sale">Sale cash after loan, CPF and costs</th><td role="cell" data-label="Amount">$230,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="After the HDB sale">Cash including $50,000 savings</th><td role="cell" data-label="Amount">$280,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="After the HDB sale">Total including $200,000 usable CPF</th><td role="cell" data-label="Amount">$480,000</td></tr>
   </tbody>
 </table>
+</div>
 <p>For the condo, assume the price and market value are both $1.5 million and the bank confirms a $1,125,000 loan once the HDB loan is cleared.</p>
-<table class="upgrade-cash" aria-label="Purchase budget without Additional Buyer’s Stamp Duty">
-  <thead><tr><th scope="col">Condo budget</th><th scope="col">Amount</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Price less bank loan</th><td>$375,000</td></tr>
-    <tr><th scope="row"><a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer%27s-stamp-duty-%28bsd%29" rel="noopener">Buyer’s Stamp Duty</a></th><td>$44,600</td></tr>
-    <tr><th scope="row">Legal, moving and other costs assumed</th><td>$15,400</td></tr>
-    <tr><th scope="row">Total excluding any ABSD</th><td>$435,000</td></tr>
-    <tr><th scope="row">Left before renovation or overruns</th><td>$45,000</td></tr>
+<div class="guide-data cols-2">
+<table class="upgrade-cash" aria-label="Purchase budget without Additional Buyer’s Stamp Duty" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Condo budget</th><th scope="col" role="columnheader">Amount</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Condo budget">Price less bank loan</th><td role="cell" data-label="Amount">$375,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Condo budget"><a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer%27s-stamp-duty-%28bsd%29" rel="noopener">Buyer’s Stamp Duty</a></th><td role="cell" data-label="Amount">$44,600</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Condo budget">Legal, moving and other costs assumed</th><td role="cell" data-label="Amount">$15,400</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Condo budget">Total excluding any ABSD</th><td role="cell" data-label="Amount">$435,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Condo budget">Left before renovation or overruns</th><td role="cell" data-label="Amount">$45,000</td></tr>
   </tbody>
 </table>
+</div>
 <p>The deposit is counted once. After paying $75,000 towards the $375,000 price balance, another $300,000 remains. That balance is separate from any <a href="#absd">ABSD on a second home</a>.</p>
 <h3>Can I still borrow 75% if I buy first?</h3>
 <p>Check how your bank will count the HDB mortgage. Under <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">MAS loan limits</a>, if one existing housing loan counts, the usual maximum is 45% with at least 25% cash. On $1.5 million, that is at most $675,000 borrowed and at least $375,000 in cash. Age and loan tenure can lower the limit further.</p>

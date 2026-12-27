@@ -160,16 +160,18 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 
 <h2>SSD rates by purchase date</h2>
 <p>Your purchase date determines which column to use. Your holding period determines the rate. For an ordinary residential sale without an exemption, use the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS residential SSD rates</a> below.</p>
-<table aria-label="Seller's Stamp Duty rates by date of purchase and holding period" class="ssd-rates">
-  <thead><tr><th scope="col">Time held</th><th scope="col">Bought 11 Mar 2017 to 3 Jul 2025</th><th scope="col">Bought from 4 Jul 2025</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Up to 1 year</th><td>12%</td><td>16%</td></tr>
-    <tr><th scope="row">More than 1 year, up to 2 years</th><td>8%</td><td>12%</td></tr>
-    <tr><th scope="row">More than 2 years, up to 3 years</th><td>4%</td><td>8%</td></tr>
-    <tr><th scope="row">More than 3 years, up to 4 years</th><td>No SSD</td><td>4%</td></tr>
-    <tr><th scope="row">More than 4 years</th><td>No SSD</td><td>No SSD</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="Seller's Stamp Duty rates by date of purchase and holding period" class="ssd-rates" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Time held</th><th scope="col" role="columnheader">Bought 11 Mar 2017 to 3 Jul 2025</th><th scope="col" role="columnheader">Bought from 4 Jul 2025</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Time held">Up to 1 year</th><td role="cell" data-label="Bought 11 Mar 2017 to 3 Jul 2025">12%</td><td role="cell" data-label="Bought from 4 Jul 2025">16%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Time held">More than 1 year, up to 2 years</th><td role="cell" data-label="Bought 11 Mar 2017 to 3 Jul 2025">8%</td><td role="cell" data-label="Bought from 4 Jul 2025">12%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Time held">More than 2 years, up to 3 years</th><td role="cell" data-label="Bought 11 Mar 2017 to 3 Jul 2025">4%</td><td role="cell" data-label="Bought from 4 Jul 2025">8%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Time held">More than 3 years, up to 4 years</th><td role="cell" data-label="Bought 11 Mar 2017 to 3 Jul 2025">No SSD</td><td role="cell" data-label="Bought from 4 Jul 2025">4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Time held">More than 4 years</th><td role="cell" data-label="Bought 11 Mar 2017 to 3 Jul 2025">No SSD</td><td role="cell" data-label="Bought from 4 Jul 2025">No SSD</td></tr>
   </tbody>
 </table>
+</div>
 <p><strong>What happens on the final anniversary?</strong> IRAS gives an example of a home bought on 7 July 2025. No SSD is due on a sale from 7 July 2029. A sale one day earlier, on 6 July 2029, is still in the 4% band.</p>
 <p>The July 2025 change lengthened the holding period from three years to four and raised each rate by four percentage points. IRAS states it applies to purchases on or after 4 July 2025, with no transition period. Older bands, for homes bought before 11 March 2017, are listed on the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS Seller’s Stamp Duty page</a>.</p>
 
@@ -234,13 +236,17 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 <div class="callout"><strong>The short answer</strong><p>Price the unit from recent caveats in your project, check whether Seller’s Stamp Duty applies, grant an Option to Purchase, and let your conveyancing lawyer take the sale to completion. Your cash proceeds are the price less the outstanding loan, the CPF refund with accrued interest, any Seller’s Stamp Duty, legal fees and agent commission.</p></div>
 
 <h2>How a condo sale differs from an HDB sale</h2>
-<table aria-label="Differences between selling a private condo and selling an HDB flat">
-  <tr><th>What differs</th><th>Private condo</th><th>HDB flat</th></tr>
-  <tr><td>Who runs the process</td><td>The seller’s and buyer’s lawyers</td><td>HDB, through its resale portal</td></tr>
-  <tr><td>Option terms</td><td>Agreed between seller and buyer</td><td>Set by HDB’s Option to Purchase</td></tr>
-  <tr><td>Minimum Occupation Period</td><td>None for private condos</td><td>Must be met before selling</td></tr>
-  <tr><td>Valuation</td><td>The buyer’s bank values the unit for its loan</td><td>HDB values the flat after the option is granted</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="Differences between selling a private condo and selling an HDB flat" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What differs</th><th scope="col" role="columnheader">Private condo</th><th scope="col" role="columnheader">HDB flat</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="What differs">Who runs the process</td><td role="cell" data-label="Private condo">The seller’s and buyer’s lawyers</td><td role="cell" data-label="HDB flat">HDB, through its resale portal</td></tr>
+  <tr role="row"><td role="cell" data-label="What differs">Option terms</td><td role="cell" data-label="Private condo">Agreed between seller and buyer</td><td role="cell" data-label="HDB flat">Set by HDB’s Option to Purchase</td></tr>
+  <tr role="row"><td role="cell" data-label="What differs">Minimum Occupation Period</td><td role="cell" data-label="Private condo">None for private condos</td><td role="cell" data-label="HDB flat">Must be met before selling</td></tr>
+  <tr role="row"><td role="cell" data-label="What differs">Valuation</td><td role="cell" data-label="Private condo">The buyer’s bank values the unit for its loan</td><td role="cell" data-label="HDB flat">HDB values the flat after the option is granted</td></tr>
+  </tbody>
 </table>
+</div>
 <p>Executive condominiums are different again for their first years: they are bought under HDB rules and carry their own occupation period. If you own an HDB flat rather than a condo, start with <a href="/insights/how-to-sell-hdb-flat-singapore.html">how to sell an HDB flat</a>.</p>
 
 <h2>Step 1: check what you would owe before you price</h2>
@@ -267,15 +273,19 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 <p>Completion is commonly set 8 to 12 weeks after the option is exercised. That is a convention too, and both sides can agree a shorter or longer period, which matters if you need to line it up with your next purchase.</p>
 
 <h2>What comes out of the sale price</h2>
-<table aria-label="Deductions from a condo sale price">
-  <tr><th>Item</th><th>What to know</th></tr>
-  <tr><td>Outstanding housing loan</td><td>Repaid to your bank at completion. Check lock-in and notice terms early.</td></tr>
-  <tr><td>CPF refund</td><td>CPF Board requires the principal withdrawn and its accrued interest to be refunded to your own CPF account. It is your money, but not cash in hand.</td></tr>
-  <tr><td>Seller’s Stamp Duty</td><td>Only if you sell within the holding period.</td></tr>
-  <tr><td>Legal fees</td><td>Agreed with your law firm.</td></tr>
-  <tr><td>Agent commission</td><td>Agreed with your agent; GST is added if the agency is GST-registered.</td></tr>
-  <tr><td>Property tax and management fees</td><td>Yours up to the completion date, then the buyer’s.</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="Deductions from a condo sale price" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">What to know</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Item">Outstanding housing loan</td><td role="cell" data-label="What to know">Repaid to your bank at completion. Check lock-in and notice terms early.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">CPF refund</td><td role="cell" data-label="What to know">CPF Board requires the principal withdrawn and its accrued interest to be refunded to your own CPF account. It is your money, but not cash in hand.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Seller’s Stamp Duty</td><td role="cell" data-label="What to know">Only if you sell within the holding period.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Legal fees</td><td role="cell" data-label="What to know">Agreed with your law firm.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Agent commission</td><td role="cell" data-label="What to know">Agreed with your agent; GST is added if the agency is GST-registered.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Property tax and management fees</td><td role="cell" data-label="What to know">Yours up to the completion date, then the buyer’s.</td></tr>
+  </tbody>
 </table>
+</div>
 <p>CPF Board says that if the sale proceeds are not enough to cover the refund, you do not need to top up the shortfall in cash provided the property is sold at market value. It also counts option money you received in cash as part of the selling price.</p>
 
 <h2>If you are buying your next home as well</h2>
@@ -383,12 +393,16 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
 <h3>How many tenants</h3>
-<table aria-label="Maximum number of tenants in an HDB flat">
-  <tr><th scope="col">Flat type</th><th scope="col">Maximum tenants</th></tr>
-  <tr><td>1-room and 2-room</td><td>4</td></tr>
-  <tr><td>3-room</td><td>6</td></tr>
-  <tr><td>4-room and bigger</td><td>8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="Maximum number of tenants in an HDB flat" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Flat type</th><th scope="col" role="columnheader">Maximum tenants</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Flat type">1-room and 2-room</td><td role="cell" data-label="Maximum tenants">4</td></tr>
+  <tr role="row"><td role="cell" data-label="Flat type">3-room</td><td role="cell" data-label="Maximum tenants">6</td></tr>
+  <tr role="row"><td role="cell" data-label="Flat type">4-room and bigger</td><td role="cell" data-label="Maximum tenants">8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
+  </tbody>
 </table>
+</div>
 <p>HDB says the maximum does not apply if all the tenants renting a whole flat are from the same family unit.</p>
 <h3>Your responsibilities as owner</h3>
 <p>HDB holds the owner responsible for what happens in the flat. You must make sure only the authorised tenants live there, that they are legally residing in Singapore, that they use it only as a home and that they do not sublet it. If you live overseas during the rental, you must appoint an attorney to manage the flat, and that attorney cannot be one of the tenants.</p>
@@ -408,12 +422,16 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 
 <h2 id="renting-out-hdb-rooms">Renting out rooms in your HDB flat</h2>
 <p>You can rent out bedrooms in a 3-room or bigger flat with HDB approval. The owners and authorised occupiers must keep living there. Locking a room while the owner lives elsewhere does not qualify.</p>
-<table aria-label="HDB limits for renting out bedrooms">
-  <tr><th scope="col">Flat type</th><th scope="col">Rooms to let</th><th scope="col">People including you</th></tr>
-  <tr><td>1-room and 2-room</td><td>None</td><td>Not applicable</td></tr>
-  <tr><td>3-room</td><td>1</td><td>6</td></tr>
-  <tr><td>4-room and bigger</td><td>2</td><td>8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="HDB limits for renting out bedrooms" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Flat type</th><th scope="col" role="columnheader">Rooms to let</th><th scope="col" role="columnheader">People including you</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Flat type">1-room and 2-room</td><td role="cell" data-label="Rooms to let">None</td><td role="cell" data-label="People including you">Not applicable</td></tr>
+  <tr role="row"><td role="cell" data-label="Flat type">3-room</td><td role="cell" data-label="Rooms to let">1</td><td role="cell" data-label="People including you">6</td></tr>
+  <tr role="row"><td role="cell" data-label="Flat type">4-room and bigger</td><td role="cell" data-label="Rooms to let">2</td><td role="cell" data-label="People including you">8, reverting to 6 for a rental period that extends beyond 31 December 2028</td></tr>
+  </tbody>
 </table>
+</div>
 <ul>
   <li><strong>Approval:</strong> you need it before the tenancy starts. HDB gives the result immediately online.</li>
   <li><strong>Fee:</strong> $9 for each bedroom.</li>

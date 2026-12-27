@@ -57,13 +57,17 @@ const ARTICLES = [
 
 <h2>Who may qualify for EHG?</h2>
 <p><strong>August 2026 clarification:</strong> the higher general HDB and resale-grant income ceilings do not raise the separate EHG limits below. See the <a href="/insights/hdb-income-ceiling-2026-ndr-changes.html">HDB income-ceiling update</a> before treating a $16,000 household ceiling as EHG eligibility.</p>
-<table aria-label="Enhanced CPF Housing Grant requirements">
-  <tr><th>Requirement</th><th>Current rule</th></tr>
-  <tr><td>Applicant status</td><td>At least one core applicant must be a first-timer. Different grant shares apply to first-timer/second-timer couples and singles.</td></tr>
-  <tr><td>Employment</td><td>An applicant or eligible core member must generally have worked continuously for at least 12 months, ending two months before the HFE application, and still be working at application.</td></tr>
-  <tr><td>Income</td><td>For a first-timer family, average gross monthly household income must not exceed $9,000. For an eligible single buying alone, the assessed ceiling is $4,500.</td></tr>
-  <tr><td>Flat lease</td><td>The flat must have more than 20 years remaining. It must cover the youngest eligible core member to age 95 for the full grant; otherwise EHG is pro-rated.</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="Enhanced CPF Housing Grant requirements" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Requirement</th><th scope="col" role="columnheader">Current rule</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Requirement">Applicant status</td><td role="cell" data-label="Current rule">At least one core applicant must be a first-timer. Different grant shares apply to first-timer/second-timer couples and singles.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Employment</td><td role="cell" data-label="Current rule">An applicant or eligible core member must generally have worked continuously for at least 12 months, ending two months before the HFE application, and still be working at application.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Income</td><td role="cell" data-label="Current rule">For a first-timer family, average gross monthly household income must not exceed $9,000. For an eligible single buying alone, the assessed ceiling is $4,500.</td></tr>
+  <tr role="row"><td role="cell" data-label="Requirement">Flat lease</td><td role="cell" data-label="Current rule">The flat must have more than 20 years remaining. It must cover the youngest eligible core member to age 95 for the full grant; otherwise EHG is pro-rated.</td></tr>
+  </tbody>
 </table>
+</div>
 
 <h2>How the grant amount changes with income</h2>
 <p>For a first-timer family, the published EHG table runs from $120,000 at household income of not more than $1,500 to $5,000 at $8,501–$9,000. For a single buying alone, the maximum is half the corresponding family amount, up to $60,000.</p>
@@ -94,14 +98,18 @@ const ARTICLES = [
     readTime: '10 min read',
     lede: 'A resale-flat buyer may qualify for more than one grant, but each layer has different first-timer, income, household, property and proximity conditions.',
     body: `
-<table aria-label="Current HDB resale grant amounts">
-  <tr><th>Grant</th><th>Families</th><th>Single buying alone</th></tr>
-  <tr><td>CPF Housing Grant, 2- to 4-room resale flat</td><td>Up to $80,000</td><td>Up to $40,000</td></tr>
-  <tr><td>CPF Housing Grant, 5-room or bigger resale flat</td><td>Up to $50,000</td><td>Up to $25,000</td></tr>
-  <tr><td>Enhanced CPF Housing Grant</td><td>Up to $120,000</td><td>Up to $60,000</td></tr>
-  <tr><td>Proximity Housing Grant: live with parent/child</td><td>$30,000</td><td>$15,000</td></tr>
-  <tr><td>Proximity Housing Grant: live within 4 km</td><td>$20,000</td><td>$10,000</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="Current HDB resale grant amounts" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Grant</th><th scope="col" role="columnheader">Families</th><th scope="col" role="columnheader">Single buying alone</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Grant">CPF Housing Grant, 2- to 4-room resale flat</td><td role="cell" data-label="Families">Up to $80,000</td><td role="cell" data-label="Single buying alone">Up to $40,000</td></tr>
+  <tr role="row"><td role="cell" data-label="Grant">CPF Housing Grant, 5-room or bigger resale flat</td><td role="cell" data-label="Families">Up to $50,000</td><td role="cell" data-label="Single buying alone">Up to $25,000</td></tr>
+  <tr role="row"><td role="cell" data-label="Grant">Enhanced CPF Housing Grant</td><td role="cell" data-label="Families">Up to $120,000</td><td role="cell" data-label="Single buying alone">Up to $60,000</td></tr>
+  <tr role="row"><td role="cell" data-label="Grant">Proximity Housing Grant: live with parent/child</td><td role="cell" data-label="Families">$30,000</td><td role="cell" data-label="Single buying alone">$15,000</td></tr>
+  <tr role="row"><td role="cell" data-label="Grant">Proximity Housing Grant: live within 4 km</td><td role="cell" data-label="Families">$20,000</td><td role="cell" data-label="Single buying alone">$10,000</td></tr>
+  </tbody>
 </table>
+</div>
 <p>These are headline maximums, not an automatic package. Your HFE letter assesses the household and confirms which grants can be combined.</p>
 
 <h2>CPF Housing Grant for resale flats</h2>
@@ -164,47 +172,55 @@ const ARTICLES = [
 <p>CPF housing grants are also credited into eligible members' CPF accounts for the purchase. They are not a cash rebate.</p>
 
 <h2>How the CPF usage limit changes by purchase</h2>
-<table aria-label="CPF usage for different HDB purchases">
-  <tr><th>Purchase and loan</th><th>General CPF OA treatment</th></tr>
-  <tr><td>New HDB flat with HDB loan</td><td>OA savings may be used for the full purchase price, including the housing loan, subject to CPF rules.</td></tr>
-  <tr><td>Resale HDB flat with HDB loan</td><td>OA use is initially limited to the lower of purchase price and valuation. Further OA use for the remaining HDB loan requires each owner to meet the applicable Basic Retirement Sum condition. Cash-over-valuation is cash-only; a shorter-lease pro-rated limit cannot be extended this way.</td></tr>
-  <tr><td>HDB flat with bank loan</td><td>OA may generally be used up to the valuation limit, then up to 120% of that limit if the applicable Basic Retirement Sum condition is met.</td></tr>
+<div class="guide-data cols-2">
+<table aria-label="CPF usage for different HDB purchases" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Purchase and loan</th><th scope="col" role="columnheader">General CPF OA treatment</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Purchase and loan">New HDB flat with HDB loan</td><td role="cell" data-label="General CPF OA treatment">OA savings may be used for the full purchase price, including the housing loan, subject to CPF rules.</td></tr>
+  <tr role="row"><td role="cell" data-label="Purchase and loan">Resale HDB flat with HDB loan</td><td role="cell" data-label="General CPF OA treatment">OA use is initially limited to the lower of purchase price and valuation. Further OA use for the remaining HDB loan requires each owner to meet the applicable Basic Retirement Sum condition. Cash-over-valuation is cash-only; a shorter-lease pro-rated limit cannot be extended this way.</td></tr>
+  <tr role="row"><td role="cell" data-label="Purchase and loan">HDB flat with bank loan</td><td role="cell" data-label="General CPF OA treatment">OA may generally be used up to the valuation limit, then up to 120% of that limit if the applicable Basic Retirement Sum condition is met.</td></tr>
+  </tbody>
 </table>
+</div>
 
 <h2>A $620,000 resale flat: how much CPF and cash?</h2>
 <p><strong>In this example, a $450,000 HDB loan and $120,000 of usable CPF leave $50,000 of the flat price to pay in cash.</strong> That includes $20,000 cash-over-valuation (COV). If $5,000 has already been paid as the deposit, $45,000 of the price remains payable in cash. Fees and a cash buffer are separate.</p>
 <p>This is a hypothetical purchase, not a client case or a loan offer. Assume two buyers below 55 taking their first HDB loan, with a remaining lease covering the youngest buyer to age 95. The agreed price is $620,000 and HDB's valuation is $600,000. Assume HDB confirms a $450,000 loan to draw: 75% of the lower figure. The actual loan can be lower; use your confirmed HDB financial plan.</p>
 <p>Assume each buyer has $80,000 in OA and retains $20,000, leaving $120,000 combined for the flat price. No grants or CPF-funded fees are included. A usable CPF allocation is not the same as your full OA balance: confirm lease/usage limits and deduct retention and any CPF assigned to other costs first.</p>
-<table id="cpf-example-funding" aria-label="How the example purchase price is funded">
-  <thead><tr><th scope="col">Purchase breakdown</th><th scope="col">Amount (S$)</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Agreed purchase price</th><td>$620,000</td></tr>
-    <tr><th scope="row">HDB valuation</th><td>$600,000</td></tr>
-    <tr><th scope="row">Confirmed HDB loan</th><td>$450,000</td></tr>
-    <tr><th scope="row">Usable CPF for the price</th><td>$120,000</td></tr>
-    <tr><th scope="row">Cash for the full price</th><td>$50,000</td></tr>
-    <tr><th scope="row">Of that cash: COV</th><td>$20,000</td></tr>
-    <tr><th scope="row">Deposit already paid in cash</th><td>$5,000</td></tr>
-    <tr><th scope="row">Remaining cash for the price</th><td>$45,000</td></tr>
+<div class="guide-data cols-2">
+<table id="cpf-example-funding" aria-label="How the example purchase price is funded" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Purchase breakdown</th><th scope="col" role="columnheader">Amount (S$)</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Agreed purchase price</th><td role="cell" data-label="Amount (S$)">$620,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">HDB valuation</th><td role="cell" data-label="Amount (S$)">$600,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Confirmed HDB loan</th><td role="cell" data-label="Amount (S$)">$450,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Usable CPF for the price</th><td role="cell" data-label="Amount (S$)">$120,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Cash for the full price</th><td role="cell" data-label="Amount (S$)">$50,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Of that cash: COV</th><td role="cell" data-label="Amount (S$)">$20,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Deposit already paid in cash</th><td role="cell" data-label="Amount (S$)">$5,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Purchase breakdown">Remaining cash for the price</th><td role="cell" data-label="Amount (S$)">$45,000</td></tr>
   </tbody>
 </table>
+</div>
 <p>The price reconciles: <strong>$450,000 loan + $120,000 CPF + $50,000 cash = $620,000.</strong> The cash consists of a $30,000 gap within the valuation and $20,000 COV. The deposit is part of the $50,000, not an extra charge; do not add either the deposit or COV again.</p>
 <p>CPF Board confirms that <a href="${SOURCES.cpfDownpayment}" rel="noopener">resale option and exercise fees must be paid in cash</a>. Its <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/hdb-option-fee-and-housing-expenses-you-should-know" rel="noopener">resale-fee guide</a> states that the combined deposit cannot exceed $5,000. The $450,000 loan and OA retention assumptions follow HDB's <a href="https://www.mynicehome.gov.sg/get-started/hdb-loans-guide/" rel="noopener">housing-loan guide</a>; they are not automatic entitlements.</p>
 
 <h3>Reproduce it in the cash-readiness calculator</h3>
 <p>Open <a href="/calculator/#resaleCashPanel" data-calculator="resale_cash_readiness" data-entry-point="cpf_guide">Check resale cash needed</a> and enter the amounts below. The link opens the calculator section; it does not prefill your figures.</p>
-<table id="cpf-example-inputs" aria-label="Inputs to reproduce the CPF worked example">
-  <thead><tr><th scope="col">Calculator field</th><th scope="col">Enter (S$)</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Agreed purchase price</th><td>$620,000</td></tr>
-    <tr><th scope="row">HDB valuation</th><td>$600,000</td></tr>
-    <tr><th scope="row">Confirmed loan amount to draw</th><td>$450,000</td></tr>
-    <tr><th scope="row">Usable CPF for the flat price</th><td>$120,000</td></tr>
-    <tr><th scope="row">Option/exercise deposit already paid</th><td>$5,000</td></tr>
-    <tr><th scope="row">Cash available now</th><td>$60,000</td></tr>
-    <tr><th scope="row">Remaining costs and cash buffer</th><td>$15,000</td></tr>
+<div class="guide-data cols-2">
+<table id="cpf-example-inputs" aria-label="Inputs to reproduce the CPF worked example" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Calculator field</th><th scope="col" role="columnheader">Enter (S$)</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Agreed purchase price</th><td role="cell" data-label="Enter (S$)">$620,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">HDB valuation</th><td role="cell" data-label="Enter (S$)">$600,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Confirmed loan amount to draw</th><td role="cell" data-label="Enter (S$)">$450,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Usable CPF for the flat price</th><td role="cell" data-label="Enter (S$)">$120,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Option/exercise deposit already paid</th><td role="cell" data-label="Enter (S$)">$5,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Cash available now</th><td role="cell" data-label="Enter (S$)">$60,000</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Calculator field">Remaining costs and cash buffer</th><td role="cell" data-label="Enter (S$)">$15,000</td></tr>
   </tbody>
 </table>
+</div>
 <p>Expected result: <strong>$45,000 remaining for the price + $15,000 reserve = $60,000 cash needed from now</strong>, with no shortfall against the assumed $60,000 cash available after paying the deposit. The separate $40,000 retained in CPF is not cash on hand.</p>
 <p>The $15,000 reserve is an illustrative budget, not a fee quote or a recommended minimum. Replace it with your unpaid cash-funded stamp duties, legal/admin/valuation fees, insurance, any agreed agent fees and personal buffer. <a href="/stamp-duty-calculator/">Estimate BSD and any ABSD separately</a>; exclude costs already paid or funded by CPF. Renovation and moving costs need their own budget.</p>
 <p>To adapt the example, check your permitted CPF use with the <a href="https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage" rel="noopener">official CPF housing usage calculator</a>, then enter your confirmed figures. Our cash-readiness tool does not determine CPF or loan eligibility. For monthly repayment planning, use the <a href="/calculator/#repaymentPanel">loan repayment calculator</a>. A bank loan has separate mandatory cash rules: see <a href="hdb-downpayment-cash-cpf-grants.html">the downpayment guide</a> before changing loan type.</p>
@@ -239,11 +255,15 @@ const ARTICLES = [
     readTime: '9 min read',
     lede: 'The headline downpayment is only one part of the cash plan. Loan type, option fees, valuation, grants and available CPF OA determine what must come from your bank account.',
     body: `
-<table aria-label="HDB and bank loan downpayment comparison">
-  <tr><th>Financing</th><th>At 75% LTV</th><th>How the 25% downpayment may be paid</th></tr>
-  <tr><td>HDB housing loan</td><td>25%</td><td>CPF OA, cash or both, subject to CPF rules and available savings</td></tr>
-  <tr><td>Bank housing loan</td><td>25%</td><td>At least 5% of the lower purchase price or valuation in cash; the balance may use CPF OA or cash</td></tr>
+<div class="guide-data cols-3">
+<table aria-label="HDB and bank loan downpayment comparison" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Financing</th><th scope="col" role="columnheader">At 75% LTV</th><th scope="col" role="columnheader">How the 25% downpayment may be paid</th></tr></thead>
+  <tbody role="rowgroup">
+  <tr role="row"><td role="cell" data-label="Financing">HDB housing loan</td><td role="cell" data-label="At 75% LTV">25%</td><td role="cell" data-label="How the 25% downpayment may be paid">CPF OA, cash or both, subject to CPF rules and available savings</td></tr>
+  <tr role="row"><td role="cell" data-label="Financing">Bank housing loan</td><td role="cell" data-label="At 75% LTV">25%</td><td role="cell" data-label="How the 25% downpayment may be paid">At least 5% of the lower purchase price or valuation in cash; the balance may use CPF OA or cash</td></tr>
+  </tbody>
 </table>
+</div>
 <p>The actual loan may be below 75% after age, lease, income, debts and credit assessment. A lower approved loan increases the amount you must fund. Work the numbers for a new flat with the <a href="/bto-calculator/">BTO calculator</a> — it shows the 25% downpayment and option fee at your budget.</p>
 
 <h2>Cash items buyers often miss</h2>
