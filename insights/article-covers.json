@@ -85,8 +85,8 @@
       "chart": {
         "table": 0,
         "labelColumn": "Town",
-        "valueColumn": "Median price",
-        "caption": "Median 4-room resale price by town, April to September 2026",
+        "valueColumn": "All leases",
+        "caption": "Median 4-room resale price by town, June to November 2026",
         "highlight": "lowest3"
       }
     },
