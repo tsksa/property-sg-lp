@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/",
  "description": "Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-23",
+ "dateModified": "2026-12-27",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -73,7 +73,7 @@
    "url": "https://joetay.com/hdb-prices/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-23",
+   "dateModified": "2026-12-27",
    "creator": {
     "@type": "RealEstateAgent",
     "@id": "https://joetay.com/#agent",
@@ -284,11 +284,65 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
-.hub-tbl table{min-width:760px;font-size:0.82rem}
-.hub-tbl th,.hub-tbl td{padding:9px 10px}
+.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.town-nav a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #bdc9cf;background:#fff;border-radius:10px;font-size:.9375rem;font-weight:600}
+#compare-towns,.town-tools select,.hub-tbl a,.hub-tbl button{scroll-margin-block:94px}
+.town-tools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0}
+.town-tools label{font-weight:600}
+.town-tools select{appearance:auto;flex:auto;width:12rem;max-width:100%;min-width:0;min-height:48px;font:inherit;font-size:1rem;color:var(--navy);background:white;border:1px solid #758799;border-radius:10px;padding:6px 10px}
+.town-summary:not(:empty){font-weight:600;font-variant-numeric:tabular-nums;line-height:1.45}
+.town-help,#town-method{margin:8px 0 16px;color:var(--muted);font-size:.9rem}
+.hub-tbl{container-type:inline-size}
+.town-scroll{display:none}
+@container (max-width:759px){
+  .hub-tbl:not(.town-compact) .town-scroll{display:block;position:sticky;left:0;margin:0;padding:10px;font-size:.875rem;color:var(--muted)}
+}
+@container (max-width:21rem){
+  .hub-tbl:not(.town-compact) :is(th,td):first-child{position:static;box-shadow:none}
+}
+.hub-tbl table{min-width:760px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.hub-tbl th,.hub-tbl td{padding:0 7px;height:48px}
+.hub-tbl th{font-size:.8125rem;letter-spacing:normal;text-transform:none}
+.hub-tbl :is(th,td):first-child{position:sticky;left:0;z-index:1;background:white;box-shadow:1px 0 0 #e5e7eb}
 .hub-tbl tfoot td{font-weight:700;border-top:1px solid rgba(11,30,63,0.12)}
-.hub-tbl th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.hub-tbl th button:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+.hub-tbl a{display:inline-flex;align-items:center;min-height:44px;line-height:1.35;text-decoration:underline;text-underline-offset:.17em}
+.hub-tbl th button{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:44px;cursor:pointer;text-align:inherit}
+.hub-tbl [aria-sort="ascending"] button::after{content:" ↑";content:" ↑" / ""}
+.hub-tbl [aria-sort="descending"] button::after{content:" ↓";content:" ↓" / ""}
+.hub-tbl.town-compact table{min-width:0;font-size:1rem}
+.town-compact :is(th,td){padding:0 14px}
+.town-compact :is(th,td):first-child{position:static;box-shadow:none;width:38%}
+.town-compact th{font-size:.9375rem}
+.town-compact a{padding-block:6px}
+:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.hub-tbl:focus-visible,.hub-tbl :is(a,button):focus-visible{outline-offset:-2px}
+html.jt-theme-dark :is(.town-nav a,.town-tools select){background:#102447;border-color:#7692ab}
+html.jt-theme-dark .town-tools select{color:#f8fafc}
+html.jt-theme-dark .hub-tbl:not(.town-compact) :is(th,td):first-child{background:#102447;box-shadow:1px 0 0 #314766}
+@container (max-width:32rem){
+  .hub-tbl.town-compact table{font-size:.9375rem}
+  .town-compact :is(th,td){padding-inline:6px}
+  .town-compact th{font-size:.875rem}
+}
+@media(max-width:600px){
+  main:has(.town-nav){padding-top:22px;padding-inline:16px}
+  .town-nav{gap:6px}
+  .town-nav a{font-size:.875rem;padding:7px 9px}
+}
+@container (max-width:18rem){
+  .town-compact :is(th,td){padding-inline:4px}
+  .town-compact :is(th,td):first-child{width:auto}
+  .hub-tbl.town-compact table{font-size:.875rem}
+}
+@container (max-width:16rem){
+  .hub-tbl.town-compact :is(table,thead,tbody,tfoot){display:block}
+  .hub-tbl.town-compact tr{display:grid;grid-template-columns:3fr 2fr;border-bottom:1px solid #cbd5e1}
+  .hub-tbl.town-compact :is(th,td){height:auto;border:0;overflow-wrap:anywhere}
+  .hub-tbl.town-compact :is(th,td):first-child{grid-column:1/-1;width:auto;font-weight:600}
+  .hub-tbl.town-compact :is(th,td):nth-child(n+2){text-align:left}
+  .hub-tbl.town-compact td:last-child{text-align:right;padding-block:6px}
+  .hub-tbl.town-compact th:last-child{text-align:right}
+}
 .callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
 .callouts p{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:14px 16px}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
@@ -370,45 +424,66 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/hdb-prices/">HDB Prices by Town</a></nav>
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
-  <h1>HDB resale prices 2026: every town, every flat type</h1>
-  <p class="lede">Medians by town and flat type from every registered HDB resale transaction in the last 12 months. Pick a town for prices by street and block.</p>
+  <h1>HDB resale prices by town in 2026</h1>
+  <p class="lede">Compare 2-room to 5-room and Executive flats. Open a town to check recent sales by street and block.</p>
   <p class="src">Data to Nov 2026 (data.gov.sg) · HDB Resale Flat Prices dataset · figures cover the 12 months Dec 2025 to Nov 2026. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
-  <h2>HDB resale prices by town and flat type</h2>
-  <p class="src">12-month medians to Nov 2026. Year on year is like for like (the same flat types and lease ages compared with themselves). '–' means fewer than 10 sales of that flat type. Select a column heading to sort. <a href="#resale-budgets">Compare towns by budget and remaining lease</a>. <a href="#near-mrt">Compare prices near MRT stations</a>.</p>
-  <div class="tbl hub-tbl"><table id="town-table">
+  <nav class="town-nav" aria-label="Price comparisons">
+    <a href="#compare-towns">By flat type</a>
+    <a href="#resale-budgets">By budget</a>
+    <a href="#near-mrt">Near MRT</a>
+  </nav>
+  <h2 id="compare-towns">Compare 26 towns by flat type</h2>
+  <div class="town-tools" hidden>
+    <label for="town-view">Flat type</label>
+    <select id="town-view" aria-controls="town-table">
+      <option value="1">All flats</option>
+      <option value="4">2-room</option>
+      <option value="5">3-room</option>
+      <option value="6">4-room</option>
+      <option value="7">5-room</option>
+      <option value="8">Executive</option>
+      <option value="0">All columns</option>
+    </select>
+  </div>
+  <p class="town-summary" role="status" aria-live="polite"></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than 10 sales.<span hidden> Select a heading to sort.</span></p>
+  <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
+    <p class="town-scroll">Scroll sideways to see all columns.</p>
+    <table id="town-table">
     <thead><tr><th scope="col">Town</th><th scope="col">Median</th><th scope="col">Year on year</th><th scope="col">Median $psf</th><th scope="col">2-room</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">5-room</th><th scope="col">Executive</th><th scope="col">Sales</th></tr></thead>
     <tbody>
-      <tr><td data-v="Ang Mo Kio"><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></td><td data-v="520000">$520,000</td><td data-v="-0.3">−0.3%</td><td data-v="582">$582</td><td data-v="323000">$323,000</td><td data-v="430000">$430,000</td><td data-v="615000">$615,000</td><td data-v="981500">$981,500</td><td data-v="">–</td><td data-v="903">903</td></tr>
-      <tr><td data-v="Bedok"><a href="/hdb-prices/bedok/">Bedok</a></td><td data-v="560000">$560,000</td><td data-v="0.3">+0.3%</td><td data-v="587">$587</td><td data-v="325000">$325,000</td><td data-v="416944">$416,944</td><td data-v="600000">$600,000</td><td data-v="801500">$801,500</td><td data-v="1029000">$1,029,000</td><td data-v="1403">1,403</td></tr>
-      <tr><td data-v="Bishan"><a href="/hdb-prices/bishan/">Bishan</a></td><td data-v="850000">$850,000</td><td data-v="-0.9">−0.9%</td><td data-v="740">$740</td><td data-v="">–</td><td data-v="525000">$525,000</td><td data-v="788000">$788,000</td><td data-v="970000">$970,000</td><td data-v="1300000">$1,300,000</td><td data-v="452">452</td></tr>
-      <tr><td data-v="Bukit Batok"><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td data-v="615000">$615,000</td><td data-v="-0.4">−0.4%</td><td data-v="620">$620</td><td data-v="380000">$380,000</td><td data-v="410444">$410,444</td><td data-v="625000">$625,000</td><td data-v="815000">$815,000</td><td data-v="860000">$860,000</td><td data-v="1415">1,415</td></tr>
-      <tr><td data-v="Bukit Merah"><a href="/hdb-prices/bukit-merah/">Bukit Merah</a></td><td data-v="791000">$791,000</td><td data-v="0.5">+0.5%</td><td data-v="795">$795</td><td data-v="288889">$288,889</td><td data-v="430000">$430,000</td><td data-v="937500">$937,500</td><td data-v="1040444">$1,040,444</td><td data-v="">–</td><td data-v="961">961</td></tr>
-      <tr><td data-v="Bukit Panjang"><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td data-v="615500">$615,500</td><td data-v="-1.1">−1.1%</td><td data-v="566">$566</td><td data-v="367500">$367,500</td><td data-v="452500">$452,500</td><td data-v="570000">$570,000</td><td data-v="690000">$690,000</td><td data-v="853000">$853,000</td><td data-v="820">820</td></tr>
-      <tr><td data-v="Bukit Timah"><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td data-v="978000">$978,000</td><td data-v="-1.0">−1.0%</td><td data-v="831">$831</td><td data-v="">–</td><td data-v="480000">$480,000</td><td data-v="927500">$927,500</td><td data-v="1100000">$1,100,000</td><td data-v="1375000">$1,375,000</td><td data-v="63">63</td></tr>
-      <tr><td data-v="Central Area"><a href="/hdb-prices/central-area/">Central Area</a></td><td data-v="780000">$780,000</td><td data-v="-0.6">−0.6%</td><td data-v="833">$833</td><td data-v="">–</td><td data-v="560000">$560,000</td><td data-v="1160000">$1,160,000</td><td data-v="1480000">$1,480,000</td><td data-v="">–</td><td data-v="190">190</td></tr>
-      <tr><td data-v="Choa Chu Kang"><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></td><td data-v="593444">$593,444</td><td data-v="-0.8">−0.8%</td><td data-v="514">$514</td><td data-v="358000">$358,000</td><td data-v="435000">$435,000</td><td data-v="555000">$555,000</td><td data-v="668000">$668,000</td><td data-v="830000">$830,000</td><td data-v="1066">1,066</td></tr>
-      <tr><td data-v="Clementi"><a href="/hdb-prices/clementi/">Clementi</a></td><td data-v="620000">$620,000</td><td data-v="3.7">+3.7%</td><td data-v="631">$631</td><td data-v="">–</td><td data-v="430000">$430,000</td><td data-v="791900">$791,900</td><td data-v="1110000">$1,110,000</td><td data-v="1065000">$1,065,000</td><td data-v="529">529</td></tr>
-      <tr><td data-v="Geylang"><a href="/hdb-prices/geylang/">Geylang</a></td><td data-v="603000">$603,000</td><td data-v="0.6">+0.6%</td><td data-v="630">$630</td><td data-v="280000">$280,000</td><td data-v="381000">$381,000</td><td data-v="746444">$746,444</td><td data-v="933944">$933,944</td><td data-v="1062500">$1,062,500</td><td data-v="661">661</td></tr>
-      <tr><td data-v="Hougang"><a href="/hdb-prices/hougang/">Hougang</a></td><td data-v="635000">$635,000</td><td data-v="0.5">+0.5%</td><td data-v="603">$603</td><td data-v="385000">$385,000</td><td data-v="448000">$448,000</td><td data-v="618444">$618,444</td><td data-v="778000">$778,000</td><td data-v="960000">$960,000</td><td data-v="1284">1,284</td></tr>
-      <tr><td data-v="Jurong East"><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td data-v="525000">$525,000</td><td data-v="-1.3">−1.3%</td><td data-v="544">$544</td><td data-v="351000">$351,000</td><td data-v="405000">$405,000</td><td data-v="544000">$544,000</td><td data-v="710000">$710,000</td><td data-v="935000">$935,000</td><td data-v="495">495</td></tr>
-      <tr><td data-v="Jurong West"><a href="/hdb-prices/jurong-west/">Jurong West</a></td><td data-v="560000">$560,000</td><td data-v="-1.6">−1.6%</td><td data-v="512">$512</td><td data-v="360000">$360,000</td><td data-v="388000">$388,000</td><td data-v="530000">$530,000</td><td data-v="635000">$635,000</td><td data-v="776500">$776,500</td><td data-v="1562">1,562</td></tr>
-      <tr><td data-v="Kallang/Whampoa"><a href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></td><td data-v="730000">$730,000</td><td data-v="0.9">+0.9%</td><td data-v="723">$723</td><td data-v="329000">$329,000</td><td data-v="448000">$448,000</td><td data-v="900000">$900,000</td><td data-v="948000">$948,000</td><td data-v="1000000">$1,000,000</td><td data-v="795">795</td></tr>
-      <tr><td data-v="Marine Parade"><a href="/hdb-prices/marine-parade/">Marine Parade</a></td><td data-v="550000">$550,000</td><td data-v="2.0">+2.0%</td><td data-v="686">$686</td><td data-v="">–</td><td data-v="460000">$460,000</td><td data-v="630000">$630,000</td><td data-v="1050000">$1,050,000</td><td data-v="">–</td><td data-v="138">138</td></tr>
-      <tr><td data-v="Pasir Ris"><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td data-v="730000">$730,000</td><td data-v="0.8">+0.8%</td><td data-v="559">$559</td><td data-v="">–</td><td data-v="609000">$609,000</td><td data-v="635000">$635,000</td><td data-v="732000">$732,000</td><td data-v="925444">$925,444</td><td data-v="776">776</td></tr>
-      <tr><td data-v="Punggol"><a href="/hdb-prices/punggol/">Punggol</a></td><td data-v="672888">$672,888</td><td data-v="1.2">+1.2%</td><td data-v="693">$693</td><td data-v="396500">$396,500</td><td data-v="548000">$548,000</td><td data-v="680000">$680,000</td><td data-v="800000">$800,000</td><td data-v="825000">$825,000</td><td data-v="1746">1,746</td></tr>
-      <tr><td data-v="Queenstown"><a href="/hdb-prices/queenstown/">Queenstown</a></td><td data-v="855000">$855,000</td><td data-v="4.7">+4.7%</td><td data-v="993">$993</td><td data-v="300000">$300,000</td><td data-v="467500">$467,500</td><td data-v="1038000">$1,038,000</td><td data-v="1250000">$1,250,000</td><td data-v="">–</td><td data-v="832">832</td></tr>
-      <tr><td data-v="Sembawang"><a href="/hdb-prices/sembawang/">Sembawang</a></td><td data-v="600000">$600,000</td><td data-v="-0.1">−0.1%</td><td data-v="599">$599</td><td data-v="380000">$380,000</td><td data-v="520000">$520,000</td><td data-v="600000">$600,000</td><td data-v="640000">$640,000</td><td data-v="762500">$762,500</td><td data-v="900">900</td></tr>
-      <tr><td data-v="Sengkang"><a href="/hdb-prices/sengkang/">Sengkang</a></td><td data-v="660000">$660,000</td><td data-v="-0.5">−0.5%</td><td data-v="628">$628</td><td data-v="390000">$390,000</td><td data-v="544000">$544,000</td><td data-v="640000">$640,000</td><td data-v="695000">$695,000</td><td data-v="845000">$845,000</td><td data-v="1808">1,808</td></tr>
-      <tr><td data-v="Serangoon"><a href="/hdb-prices/serangoon/">Serangoon</a></td><td data-v="660944">$660,944</td><td data-v="1.1">+1.1%</td><td data-v="648">$648</td><td data-v="">–</td><td data-v="460000">$460,000</td><td data-v="649000">$649,000</td><td data-v="838000">$838,000</td><td data-v="1120000">$1,120,000</td><td data-v="406">406</td></tr>
-      <tr><td data-v="Tampines"><a href="/hdb-prices/tampines/">Tampines</a></td><td data-v="720000">$720,000</td><td data-v="1.1">+1.1%</td><td data-v="622">$622</td><td data-v="426444">$426,444</td><td data-v="490000">$490,000</td><td data-v="665000">$665,000</td><td data-v="815888">$815,888</td><td data-v="980000">$980,000</td><td data-v="2165">2,165</td></tr>
-      <tr><td data-v="Toa Payoh"><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td data-v="825000">$825,000</td><td data-v="-0.6">−0.6%</td><td data-v="797">$797</td><td data-v="280000">$280,000</td><td data-v="375000">$375,000</td><td data-v="1021000">$1,021,000</td><td data-v="1060000">$1,060,000</td><td data-v="980000">$980,000</td><td data-v="1051">1,051</td></tr>
-      <tr><td data-v="Woodlands"><a href="/hdb-prices/woodlands/">Woodlands</a></td><td data-v="585000">$585,000</td><td data-v="-1.0">−1.0%</td><td data-v="522">$522</td><td data-v="377000">$377,000</td><td data-v="410000">$410,000</td><td data-v="545888">$545,888</td><td data-v="653944">$653,944</td><td data-v="915000">$915,000</td><td data-v="1896">1,896</td></tr>
-      <tr><td data-v="Yishun"><a href="/hdb-prices/yishun/">Yishun</a></td><td data-v="537000">$537,000</td><td data-v="-2.1">−2.1%</td><td data-v="562">$562</td><td data-v="363000">$363,000</td><td data-v="430000">$430,000</td><td data-v="550000">$550,000</td><td data-v="690000">$690,000</td><td data-v="910000">$910,000</td><td data-v="1605">1,605</td></tr>
+      <tr><td data-v="Ang Mo Kio"><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></td><td data-v="520000">$520,000</td><td data-v="-0.3">−0.3%</td><td data-v="582">$582</td><td data-v="323000" data-n="25"><a href="/hdb-prices/ang-mo-kio/#2-room" aria-label="Ang Mo Kio 2-room median $323,000">$323,000</a></td><td data-v="430000" data-n="413"><a href="/hdb-prices/ang-mo-kio/#3-room" aria-label="Ang Mo Kio 3-room median $430,000">$430,000</a></td><td data-v="615000" data-n="300"><a href="/hdb-prices/ang-mo-kio/#4-room" aria-label="Ang Mo Kio 4-room median $615,000">$615,000</a></td><td data-v="981500" data-n="158"><a href="/hdb-prices/ang-mo-kio/#5-room" aria-label="Ang Mo Kio 5-room median $981,500">$981,500</a></td><td data-v="">–</td><td data-v="903">903</td></tr>
+      <tr><td data-v="Bedok"><a href="/hdb-prices/bedok/">Bedok</a></td><td data-v="560000">$560,000</td><td data-v="0.3">+0.3%</td><td data-v="587">$587</td><td data-v="325000" data-n="22"><a href="/hdb-prices/bedok/#2-room" aria-label="Bedok 2-room median $325,000">$325,000</a></td><td data-v="416944" data-n="508"><a href="/hdb-prices/bedok/#3-room" aria-label="Bedok 3-room median $416,944">$416,944</a></td><td data-v="600000" data-n="556"><a href="/hdb-prices/bedok/#4-room" aria-label="Bedok 4-room median $600,000">$600,000</a></td><td data-v="801500" data-n="242"><a href="/hdb-prices/bedok/#5-room" aria-label="Bedok 5-room median $801,500">$801,500</a></td><td data-v="1029000" data-n="75"><a href="/hdb-prices/bedok/#executive" aria-label="Bedok Executive median $1,029,000">$1,029,000</a></td><td data-v="1403">1,403</td></tr>
+      <tr><td data-v="Bishan"><a href="/hdb-prices/bishan/">Bishan</a></td><td data-v="850000">$850,000</td><td data-v="-0.9">−0.9%</td><td data-v="740">$740</td><td data-v="">–</td><td data-v="525000" data-n="60"><a href="/hdb-prices/bishan/#3-room" aria-label="Bishan 3-room median $525,000">$525,000</a></td><td data-v="788000" data-n="211"><a href="/hdb-prices/bishan/#4-room" aria-label="Bishan 4-room median $788,000">$788,000</a></td><td data-v="970000" data-n="129"><a href="/hdb-prices/bishan/#5-room" aria-label="Bishan 5-room median $970,000">$970,000</a></td><td data-v="1300000" data-n="51"><a href="/hdb-prices/bishan/#executive" aria-label="Bishan Executive median $1,300,000">$1,300,000</a></td><td data-v="452">452</td></tr>
+      <tr><td data-v="Bukit Batok"><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td data-v="615000">$615,000</td><td data-v="-0.4">−0.4%</td><td data-v="620">$620</td><td data-v="380000" data-n="91"><a href="/hdb-prices/bukit-batok/#2-room" aria-label="Bukit Batok 2-room median $380,000">$380,000</a></td><td data-v="410444" data-n="326"><a href="/hdb-prices/bukit-batok/#3-room" aria-label="Bukit Batok 3-room median $410,444">$410,444</a></td><td data-v="625000" data-n="594"><a href="/hdb-prices/bukit-batok/#4-room" aria-label="Bukit Batok 4-room median $625,000">$625,000</a></td><td data-v="815000" data-n="331"><a href="/hdb-prices/bukit-batok/#5-room" aria-label="Bukit Batok 5-room median $815,000">$815,000</a></td><td data-v="860000" data-n="73"><a href="/hdb-prices/bukit-batok/#executive" aria-label="Bukit Batok Executive median $860,000">$860,000</a></td><td data-v="1415">1,415</td></tr>
+      <tr><td data-v="Bukit Merah"><a href="/hdb-prices/bukit-merah/">Bukit Merah</a></td><td data-v="791000">$791,000</td><td data-v="0.5">+0.5%</td><td data-v="795">$795</td><td data-v="288889" data-n="35"><a href="/hdb-prices/bukit-merah/#2-room" aria-label="Bukit Merah 2-room median $288,889">$288,889</a></td><td data-v="430000" data-n="311"><a href="/hdb-prices/bukit-merah/#3-room" aria-label="Bukit Merah 3-room median $430,000">$430,000</a></td><td data-v="937500" data-n="416"><a href="/hdb-prices/bukit-merah/#4-room" aria-label="Bukit Merah 4-room median $937,500">$937,500</a></td><td data-v="1040444" data-n="190"><a href="/hdb-prices/bukit-merah/#5-room" aria-label="Bukit Merah 5-room median $1,040,444">$1,040,444</a></td><td data-v="">–</td><td data-v="961">961</td></tr>
+      <tr><td data-v="Bukit Panjang"><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td data-v="615500">$615,500</td><td data-v="-1.1">−1.1%</td><td data-v="566">$566</td><td data-v="367500" data-n="12"><a href="/hdb-prices/bukit-panjang/#2-room" aria-label="Bukit Panjang 2-room median $367,500">$367,500</a></td><td data-v="452500" data-n="102"><a href="/hdb-prices/bukit-panjang/#3-room" aria-label="Bukit Panjang 3-room median $452,500">$452,500</a></td><td data-v="570000" data-n="381"><a href="/hdb-prices/bukit-panjang/#4-room" aria-label="Bukit Panjang 4-room median $570,000">$570,000</a></td><td data-v="690000" data-n="238"><a href="/hdb-prices/bukit-panjang/#5-room" aria-label="Bukit Panjang 5-room median $690,000">$690,000</a></td><td data-v="853000" data-n="87"><a href="/hdb-prices/bukit-panjang/#executive" aria-label="Bukit Panjang Executive median $853,000">$853,000</a></td><td data-v="820">820</td></tr>
+      <tr><td data-v="Bukit Timah"><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td data-v="978000">$978,000</td><td data-v="-1.0">−1.0%</td><td data-v="831">$831</td><td data-v="">–</td><td data-v="480000" data-n="11"><a href="/hdb-prices/bukit-timah/#3-room" aria-label="Bukit Timah 3-room median $480,000">$480,000</a></td><td data-v="927500" data-n="20"><a href="/hdb-prices/bukit-timah/#4-room" aria-label="Bukit Timah 4-room median $927,500">$927,500</a></td><td data-v="1100000" data-n="21"><a href="/hdb-prices/bukit-timah/#5-room" aria-label="Bukit Timah 5-room median $1,100,000">$1,100,000</a></td><td data-v="1375000" data-n="11"><a href="/hdb-prices/bukit-timah/#executive" aria-label="Bukit Timah Executive median $1,375,000">$1,375,000</a></td><td data-v="63">63</td></tr>
+      <tr><td data-v="Central Area"><a href="/hdb-prices/central-area/">Central Area</a></td><td data-v="780000">$780,000</td><td data-v="-0.6">−0.6%</td><td data-v="833">$833</td><td data-v="">–</td><td data-v="560000" data-n="67"><a href="/hdb-prices/central-area/#3-room" aria-label="Central Area 3-room median $560,000">$560,000</a></td><td data-v="1160000" data-n="90"><a href="/hdb-prices/central-area/#4-room" aria-label="Central Area 4-room median $1,160,000">$1,160,000</a></td><td data-v="1480000" data-n="28"><a href="/hdb-prices/central-area/#5-room" aria-label="Central Area 5-room median $1,480,000">$1,480,000</a></td><td data-v="">–</td><td data-v="190">190</td></tr>
+      <tr><td data-v="Choa Chu Kang"><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></td><td data-v="593444">$593,444</td><td data-v="-0.8">−0.8%</td><td data-v="514">$514</td><td data-v="358000" data-n="19"><a href="/hdb-prices/choa-chu-kang/#2-room" aria-label="Choa Chu Kang 2-room median $358,000">$358,000</a></td><td data-v="435000" data-n="71"><a href="/hdb-prices/choa-chu-kang/#3-room" aria-label="Choa Chu Kang 3-room median $435,000">$435,000</a></td><td data-v="555000" data-n="510"><a href="/hdb-prices/choa-chu-kang/#4-room" aria-label="Choa Chu Kang 4-room median $555,000">$555,000</a></td><td data-v="668000" data-n="361"><a href="/hdb-prices/choa-chu-kang/#5-room" aria-label="Choa Chu Kang 5-room median $668,000">$668,000</a></td><td data-v="830000" data-n="105"><a href="/hdb-prices/choa-chu-kang/#executive" aria-label="Choa Chu Kang Executive median $830,000">$830,000</a></td><td data-v="1066">1,066</td></tr>
+      <tr><td data-v="Clementi"><a href="/hdb-prices/clementi/">Clementi</a></td><td data-v="620000">$620,000</td><td data-v="3.7">+3.7%</td><td data-v="631">$631</td><td data-v="">–</td><td data-v="430000" data-n="221"><a href="/hdb-prices/clementi/#3-room" aria-label="Clementi 3-room median $430,000">$430,000</a></td><td data-v="791900" data-n="210"><a href="/hdb-prices/clementi/#4-room" aria-label="Clementi 4-room median $791,900">$791,900</a></td><td data-v="1110000" data-n="80"><a href="/hdb-prices/clementi/#5-room" aria-label="Clementi 5-room median $1,110,000">$1,110,000</a></td><td data-v="1065000" data-n="12"><a href="/hdb-prices/clementi/#executive" aria-label="Clementi Executive median $1,065,000">$1,065,000</a></td><td data-v="529">529</td></tr>
+      <tr><td data-v="Geylang"><a href="/hdb-prices/geylang/">Geylang</a></td><td data-v="603000">$603,000</td><td data-v="0.6">+0.6%</td><td data-v="630">$630</td><td data-v="280000" data-n="17"><a href="/hdb-prices/geylang/#2-room" aria-label="Geylang 2-room median $280,000">$280,000</a></td><td data-v="381000" data-n="310"><a href="/hdb-prices/geylang/#3-room" aria-label="Geylang 3-room median $381,000">$381,000</a></td><td data-v="746444" data-n="240"><a href="/hdb-prices/geylang/#4-room" aria-label="Geylang 4-room median $746,444">$746,444</a></td><td data-v="933944" data-n="78"><a href="/hdb-prices/geylang/#5-room" aria-label="Geylang 5-room median $933,944">$933,944</a></td><td data-v="1062500" data-n="16"><a href="/hdb-prices/geylang/#executive" aria-label="Geylang Executive median $1,062,500">$1,062,500</a></td><td data-v="661">661</td></tr>
+      <tr><td data-v="Hougang"><a href="/hdb-prices/hougang/">Hougang</a></td><td data-v="635000">$635,000</td><td data-v="0.5">+0.5%</td><td data-v="603">$603</td><td data-v="385000" data-n="41"><a href="/hdb-prices/hougang/#2-room" aria-label="Hougang 2-room median $385,000">$385,000</a></td><td data-v="448000" data-n="251"><a href="/hdb-prices/hougang/#3-room" aria-label="Hougang 3-room median $448,000">$448,000</a></td><td data-v="618444" data-n="586"><a href="/hdb-prices/hougang/#4-room" aria-label="Hougang 4-room median $618,444">$618,444</a></td><td data-v="778000" data-n="269"><a href="/hdb-prices/hougang/#5-room" aria-label="Hougang 5-room median $778,000">$778,000</a></td><td data-v="960000" data-n="137"><a href="/hdb-prices/hougang/#executive" aria-label="Hougang Executive median $960,000">$960,000</a></td><td data-v="1284">1,284</td></tr>
+      <tr><td data-v="Jurong East"><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td data-v="525000">$525,000</td><td data-v="-1.3">−1.3%</td><td data-v="544">$544</td><td data-v="351000" data-n="10"><a href="/hdb-prices/jurong-east/#2-room" aria-label="Jurong East 2-room median $351,000">$351,000</a></td><td data-v="405000" data-n="185"><a href="/hdb-prices/jurong-east/#3-room" aria-label="Jurong East 3-room median $405,000">$405,000</a></td><td data-v="544000" data-n="144"><a href="/hdb-prices/jurong-east/#4-room" aria-label="Jurong East 4-room median $544,000">$544,000</a></td><td data-v="710000" data-n="119"><a href="/hdb-prices/jurong-east/#5-room" aria-label="Jurong East 5-room median $710,000">$710,000</a></td><td data-v="935000" data-n="37"><a href="/hdb-prices/jurong-east/#executive" aria-label="Jurong East Executive median $935,000">$935,000</a></td><td data-v="495">495</td></tr>
+      <tr><td data-v="Jurong West"><a href="/hdb-prices/jurong-west/">Jurong West</a></td><td data-v="560000">$560,000</td><td data-v="-1.6">−1.6%</td><td data-v="512">$512</td><td data-v="360000" data-n="29"><a href="/hdb-prices/jurong-west/#2-room" aria-label="Jurong West 2-room median $360,000">$360,000</a></td><td data-v="388000" data-n="313"><a href="/hdb-prices/jurong-west/#3-room" aria-label="Jurong West 3-room median $388,000">$388,000</a></td><td data-v="530000" data-n="611"><a href="/hdb-prices/jurong-west/#4-room" aria-label="Jurong West 4-room median $530,000">$530,000</a></td><td data-v="635000" data-n="471"><a href="/hdb-prices/jurong-west/#5-room" aria-label="Jurong West 5-room median $635,000">$635,000</a></td><td data-v="776500" data-n="138"><a href="/hdb-prices/jurong-west/#executive" aria-label="Jurong West Executive median $776,500">$776,500</a></td><td data-v="1562">1,562</td></tr>
+      <tr><td data-v="Kallang/Whampoa"><a href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></td><td data-v="730000">$730,000</td><td data-v="0.9">+0.9%</td><td data-v="723">$723</td><td data-v="329000" data-n="10"><a href="/hdb-prices/kallang-whampoa/#2-room" aria-label="Kallang/Whampoa 2-room median $329,000">$329,000</a></td><td data-v="448000" data-n="320"><a href="/hdb-prices/kallang-whampoa/#3-room" aria-label="Kallang/Whampoa 3-room median $448,000">$448,000</a></td><td data-v="900000" data-n="317"><a href="/hdb-prices/kallang-whampoa/#4-room" aria-label="Kallang/Whampoa 4-room median $900,000">$900,000</a></td><td data-v="948000" data-n="133"><a href="/hdb-prices/kallang-whampoa/#5-room" aria-label="Kallang/Whampoa 5-room median $948,000">$948,000</a></td><td data-v="1000000" data-n="15"><a href="/hdb-prices/kallang-whampoa/#executive" aria-label="Kallang/Whampoa Executive median $1,000,000">$1,000,000</a></td><td data-v="795">795</td></tr>
+      <tr><td data-v="Marine Parade"><a href="/hdb-prices/marine-parade/">Marine Parade</a></td><td data-v="550000">$550,000</td><td data-v="2.0">+2.0%</td><td data-v="686">$686</td><td data-v="">–</td><td data-v="460000" data-n="68"><a href="/hdb-prices/marine-parade/#3-room" aria-label="Marine Parade 3-room median $460,000">$460,000</a></td><td data-v="630000" data-n="37"><a href="/hdb-prices/marine-parade/#4-room" aria-label="Marine Parade 4-room median $630,000">$630,000</a></td><td data-v="1050000" data-n="32"><a href="/hdb-prices/marine-parade/#5-room" aria-label="Marine Parade 5-room median $1,050,000">$1,050,000</a></td><td data-v="">–</td><td data-v="138">138</td></tr>
+      <tr><td data-v="Pasir Ris"><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td data-v="730000">$730,000</td><td data-v="0.8">+0.8%</td><td data-v="559">$559</td><td data-v="">–</td><td data-v="609000" data-n="20"><a href="/hdb-prices/pasir-ris/#3-room" aria-label="Pasir Ris 3-room median $609,000">$609,000</a></td><td data-v="635000" data-n="292"><a href="/hdb-prices/pasir-ris/#4-room" aria-label="Pasir Ris 4-room median $635,000">$635,000</a></td><td data-v="732000" data-n="250"><a href="/hdb-prices/pasir-ris/#5-room" aria-label="Pasir Ris 5-room median $732,000">$732,000</a></td><td data-v="925444" data-n="208"><a href="/hdb-prices/pasir-ris/#executive" aria-label="Pasir Ris Executive median $925,444">$925,444</a></td><td data-v="776">776</td></tr>
+      <tr><td data-v="Punggol"><a href="/hdb-prices/punggol/">Punggol</a></td><td data-v="672888">$672,888</td><td data-v="1.2">+1.2%</td><td data-v="693">$693</td><td data-v="396500" data-n="134"><a href="/hdb-prices/punggol/#2-room" aria-label="Punggol 2-room median $396,500">$396,500</a></td><td data-v="548000" data-n="191"><a href="/hdb-prices/punggol/#3-room" aria-label="Punggol 3-room median $548,000">$548,000</a></td><td data-v="680000" data-n="888"><a href="/hdb-prices/punggol/#4-room" aria-label="Punggol 4-room median $680,000">$680,000</a></td><td data-v="800000" data-n="510"><a href="/hdb-prices/punggol/#5-room" aria-label="Punggol 5-room median $800,000">$800,000</a></td><td data-v="825000" data-n="23"><a href="/hdb-prices/punggol/#executive" aria-label="Punggol Executive median $825,000">$825,000</a></td><td data-v="1746">1,746</td></tr>
+      <tr><td data-v="Queenstown"><a href="/hdb-prices/queenstown/">Queenstown</a></td><td data-v="855000">$855,000</td><td data-v="4.7">+4.7%</td><td data-v="993">$993</td><td data-v="300000" data-n="24"><a href="/hdb-prices/queenstown/#2-room" aria-label="Queenstown 2-room median $300,000">$300,000</a></td><td data-v="467500" data-n="374"><a href="/hdb-prices/queenstown/#3-room" aria-label="Queenstown 3-room median $467,500">$467,500</a></td><td data-v="1038000" data-n="330"><a href="/hdb-prices/queenstown/#4-room" aria-label="Queenstown 4-room median $1,038,000">$1,038,000</a></td><td data-v="1250000" data-n="97"><a href="/hdb-prices/queenstown/#5-room" aria-label="Queenstown 5-room median $1,250,000">$1,250,000</a></td><td data-v="">–</td><td data-v="832">832</td></tr>
+      <tr><td data-v="Sembawang"><a href="/hdb-prices/sembawang/">Sembawang</a></td><td data-v="600000">$600,000</td><td data-v="-0.1">−0.1%</td><td data-v="599">$599</td><td data-v="380000" data-n="84"><a href="/hdb-prices/sembawang/#2-room" aria-label="Sembawang 2-room median $380,000">$380,000</a></td><td data-v="520000" data-n="101"><a href="/hdb-prices/sembawang/#3-room" aria-label="Sembawang 3-room median $520,000">$520,000</a></td><td data-v="600000" data-n="401"><a href="/hdb-prices/sembawang/#4-room" aria-label="Sembawang 4-room median $600,000">$600,000</a></td><td data-v="640000" data-n="246"><a href="/hdb-prices/sembawang/#5-room" aria-label="Sembawang 5-room median $640,000">$640,000</a></td><td data-v="762500" data-n="68"><a href="/hdb-prices/sembawang/#executive" aria-label="Sembawang Executive median $762,500">$762,500</a></td><td data-v="900">900</td></tr>
+      <tr><td data-v="Sengkang"><a href="/hdb-prices/sengkang/">Sengkang</a></td><td data-v="660000">$660,000</td><td data-v="-0.5">−0.5%</td><td data-v="628">$628</td><td data-v="390000" data-n="69"><a href="/hdb-prices/sengkang/#2-room" aria-label="Sengkang 2-room median $390,000">$390,000</a></td><td data-v="544000" data-n="133"><a href="/hdb-prices/sengkang/#3-room" aria-label="Sengkang 3-room median $544,000">$544,000</a></td><td data-v="640000" data-n="863"><a href="/hdb-prices/sengkang/#4-room" aria-label="Sengkang 4-room median $640,000">$640,000</a></td><td data-v="695000" data-n="617"><a href="/hdb-prices/sengkang/#5-room" aria-label="Sengkang 5-room median $695,000">$695,000</a></td><td data-v="845000" data-n="126"><a href="/hdb-prices/sengkang/#executive" aria-label="Sengkang Executive median $845,000">$845,000</a></td><td data-v="1808">1,808</td></tr>
+      <tr><td data-v="Serangoon"><a href="/hdb-prices/serangoon/">Serangoon</a></td><td data-v="660944">$660,944</td><td data-v="1.1">+1.1%</td><td data-v="648">$648</td><td data-v="">–</td><td data-v="460000" data-n="97"><a href="/hdb-prices/serangoon/#3-room" aria-label="Serangoon 3-room median $460,000">$460,000</a></td><td data-v="649000" data-n="188"><a href="/hdb-prices/serangoon/#4-room" aria-label="Serangoon 4-room median $649,000">$649,000</a></td><td data-v="838000" data-n="69"><a href="/hdb-prices/serangoon/#5-room" aria-label="Serangoon 5-room median $838,000">$838,000</a></td><td data-v="1120000" data-n="52"><a href="/hdb-prices/serangoon/#executive" aria-label="Serangoon Executive median $1,120,000">$1,120,000</a></td><td data-v="406">406</td></tr>
+      <tr><td data-v="Tampines"><a href="/hdb-prices/tampines/">Tampines</a></td><td data-v="720000">$720,000</td><td data-v="1.1">+1.1%</td><td data-v="622">$622</td><td data-v="426444" data-n="10"><a href="/hdb-prices/tampines/#2-room" aria-label="Tampines 2-room median $426,444">$426,444</a></td><td data-v="490000" data-n="388"><a href="/hdb-prices/tampines/#3-room" aria-label="Tampines 3-room median $490,000">$490,000</a></td><td data-v="665000" data-n="947"><a href="/hdb-prices/tampines/#4-room" aria-label="Tampines 4-room median $665,000">$665,000</a></td><td data-v="815888" data-n="631"><a href="/hdb-prices/tampines/#5-room" aria-label="Tampines 5-room median $815,888">$815,888</a></td><td data-v="980000" data-n="185"><a href="/hdb-prices/tampines/#executive" aria-label="Tampines Executive median $980,000">$980,000</a></td><td data-v="2165">2,165</td></tr>
+      <tr><td data-v="Toa Payoh"><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td data-v="825000">$825,000</td><td data-v="-0.6">−0.6%</td><td data-v="797">$797</td><td data-v="280000" data-n="21"><a href="/hdb-prices/toa-payoh/#2-room" aria-label="Toa Payoh 2-room median $280,000">$280,000</a></td><td data-v="375000" data-n="424"><a href="/hdb-prices/toa-payoh/#3-room" aria-label="Toa Payoh 3-room median $375,000">$375,000</a></td><td data-v="1021000" data-n="428"><a href="/hdb-prices/toa-payoh/#4-room" aria-label="Toa Payoh 4-room median $1,021,000">$1,021,000</a></td><td data-v="1060000" data-n="161"><a href="/hdb-prices/toa-payoh/#5-room" aria-label="Toa Payoh 5-room median $1,060,000">$1,060,000</a></td><td data-v="980000" data-n="17"><a href="/hdb-prices/toa-payoh/#executive" aria-label="Toa Payoh Executive median $980,000">$980,000</a></td><td data-v="1051">1,051</td></tr>
+      <tr><td data-v="Woodlands"><a href="/hdb-prices/woodlands/">Woodlands</a></td><td data-v="585000">$585,000</td><td data-v="-1.0">−1.0%</td><td data-v="522">$522</td><td data-v="377000" data-n="33"><a href="/hdb-prices/woodlands/#2-room" aria-label="Woodlands 2-room median $377,000">$377,000</a></td><td data-v="410000" data-n="215"><a href="/hdb-prices/woodlands/#3-room" aria-label="Woodlands 3-room median $410,000">$410,000</a></td><td data-v="545888" data-n="889"><a href="/hdb-prices/woodlands/#4-room" aria-label="Woodlands 4-room median $545,888">$545,888</a></td><td data-v="653944" data-n="566"><a href="/hdb-prices/woodlands/#5-room" aria-label="Woodlands 5-room median $653,944">$653,944</a></td><td data-v="915000" data-n="193"><a href="/hdb-prices/woodlands/#executive" aria-label="Woodlands Executive median $915,000">$915,000</a></td><td data-v="1896">1,896</td></tr>
+      <tr><td data-v="Yishun"><a href="/hdb-prices/yishun/">Yishun</a></td><td data-v="537000">$537,000</td><td data-v="-2.1">−2.1%</td><td data-v="562">$562</td><td data-v="363000" data-n="49"><a href="/hdb-prices/yishun/#2-room" aria-label="Yishun 2-room median $363,000">$363,000</a></td><td data-v="430000" data-n="412"><a href="/hdb-prices/yishun/#3-room" aria-label="Yishun 3-room median $430,000">$430,000</a></td><td data-v="550000" data-n="790"><a href="/hdb-prices/yishun/#4-room" aria-label="Yishun 4-room median $550,000">$550,000</a></td><td data-v="690000" data-n="278"><a href="/hdb-prices/yishun/#5-room" aria-label="Yishun 5-room median $690,000">$690,000</a></td><td data-v="910000" data-n="71"><a href="/hdb-prices/yishun/#executive" aria-label="Yishun Executive median $910,000">$910,000</a></td><td data-v="1605">1,605</td></tr>
     </tbody>
     <tfoot>
-      <tr><td>Singapore</td><td data-v="635000">$635,000</td><td data-v="0.2">+0.2%</td><td data-v="601">$601</td><td data-v="375000">$375,000</td><td data-v="440000">$440,000</td><td data-v="630000">$630,000</td><td data-v="745000">$745,000</td><td data-v="915000">$915,000</td><td data-v="25922">25,922</td></tr>
+      <tr><td>Singapore</td><td data-v="635000">$635,000</td><td data-v="0.2">+0.2%</td><td data-v="601">$601</td><td data-v="375000" data-n="753">$375,000</td><td data-v="440000" data-n="5892">$440,000</td><td data-v="630000" data-n="11239">$630,000</td><td data-v="745000" data-n="6305">$745,000</td><td data-v="915000" data-n="1714">$915,000</td><td data-v="25922">25,922</td></tr>
     </tfoot>
   </table></div>
+  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
   <div class="callouts">
     <p><strong>Cheapest town for a 4-room resale flat</strong><br><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a>: median $530,000 across 611 sales.</p>
     <p><strong>Most expensive town for a 4-room resale flat</strong><br><a href="/hdb-prices/central-area/#4-room">Central Area</a>: median $1,160,000 across 90 sales.</p>
@@ -418,31 +493,104 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   (function () {
     var table = document.getElementById('town-table');
     if (!table || !table.tBodies.length) return;
-    var heads = table.tHead.rows[0].cells;
+    var heads = Array.from(table.tHead.rows[0].cells);
     var body = table.tBodies[0];
-    Array.prototype.forEach.call(heads, function (th, col) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = th.textContent;
-      th.textContent = '';
-      th.appendChild(btn);
-      btn.addEventListener('click', function () {
-        var asc = th.getAttribute('aria-sort') !== 'ascending';
-        Array.prototype.forEach.call(heads, function (h) { h.removeAttribute('aria-sort'); });
-        th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-        var rows = Array.prototype.slice.call(body.rows);
-        rows.sort(function (a, b) {
-          var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
-          if (x === y) return 0;
-          if (x === '') return 1;
-          if (y === '') return -1;
-          var nx = Number(x), ny = Number(y);
-          var cmp = isNaN(nx) || isNaN(ny) ? x.localeCompare(y) : nx - ny;
-          return asc ? cmp : -cmp;
-        });
-        rows.forEach(function (row) { body.appendChild(row); });
+    var view = document.getElementById('town-view');
+    var container = table.parentElement;
+    var sales = heads.length - 1;
+    var names = heads.map(function (head) { return head.textContent; });
+    var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
+      return { row: row, total: row.cells[sales].getAttribute('data-v') };
+    });
+
+    function sortBy(col, asc) {
+      heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
+      heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      var rows = Array.from(body.rows);
+      rows.sort(function (a, b) {
+        var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
+        if (x === y) return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+        if (x === '') return 1;
+        if (y === '') return -1;
+        var cmp = col === 0 ? x.localeCompare(y) : Number(x) - Number(y);
+        return asc ? cmp : -cmp;
+      });
+      rows.forEach(function (row) { body.appendChild(row); });
+    }
+
+    // Keep the table hierarchy when enlarged text needs two lines per row.
+    table.setAttribute('role', 'table');
+    Array.from(table.children).forEach(function (part) { part.setAttribute('role', 'rowgroup'); });
+    Array.from(table.rows).forEach(function (row) {
+      row.setAttribute('role', 'row');
+      Array.from(row.cells).forEach(function (cell, i) {
+        cell.setAttribute('role', cell.tagName === 'TH' ? 'columnheader' : i ? 'cell' : 'rowheader');
       });
     });
+    heads.forEach(function (th, col) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      th.replaceChildren(btn);
+      btn.addEventListener('click', function () {
+        sortBy(col, th.getAttribute('aria-sort') !== 'ascending');
+        remember();
+      });
+    });
+
+    var applied;
+    function showView() {
+      applied = view.value;
+      var col = Number(view.value);
+      var selected = view.options[view.selectedIndex].text;
+      container.classList.toggle('town-compact', col !== 0);
+      heads.forEach(function (th, i) {
+        th.hidden = !!col && i !== 0 && i !== col && i !== sales;
+        th.firstChild.textContent = col && i === col ? 'Median' : names[i];
+      });
+      records.forEach(function (item) {
+        var cells = item.row.cells;
+        var count = col > 1 ? cells[col].getAttribute('data-n') : item.total;
+        cells[sales].setAttribute('data-v', count || '');
+        cells[sales].textContent = count ? Number(count).toLocaleString('en-SG') : '–';
+        heads.forEach(function (th, i) { cells[i].hidden = th.hidden; });
+      });
+      var sg = table.tFoot.rows[0].cells;
+      var median = sg[col || 1].textContent;
+      document.querySelector('.town-summary').textContent = 'Singapore · ' +
+        (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than 10 sales' :
+          median + ' median · ' + sg[sales].textContent + ' sales');
+      document.getElementById('town-method').hidden = !!col;
+      sortBy(0, true);
+    }
+
+    // On Back, some browsers restore the select but not the table it controls.
+    function remember() {
+      var sorted = table.querySelector('th[aria-sort]');
+      var state = { view: applied, sort: sorted.cellIndex, asc: sorted.getAttribute('aria-sort') === 'ascending' };
+      try {
+        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '');
+      } catch (_) { /* The selector still works with restricted history. */ }
+    }
+    var saved = history.state && history.state.townPrices;
+    var chosen = !!saved && Array.from(view.options).some(function (o) { return o.value === saved.view; });
+    view.value = chosen ? saved.view : (table.scrollWidth > container.clientWidth ? '1' : '0');
+    view.parentElement.hidden = false;
+    document.querySelector('.town-help span').hidden = false;
+    // Keep an explicit selection, including a request to scroll the full table.
+    view.addEventListener('change', function () { chosen = true; showView(); remember(); });
+    showView();
+    if (chosen && Number.isInteger(saved.sort) && heads[saved.sort] && !heads[saved.sort].hidden) {
+      sortBy(saved.sort, saved.asc);
+    }
+    window.addEventListener('pageshow', function () { view.value = applied; });
+    function fitTable() {
+      if (!chosen && view.value === '0' && table.scrollWidth > container.clientWidth) {
+        view.value = '1';
+        showView();
+      }
+    }
+    window.addEventListener('resize', fitTable);
+    if (document.fonts) document.fonts.ready.then(fitTable);
   })();
   </script>
   <section id="resale-budgets">
