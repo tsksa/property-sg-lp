@@ -58,6 +58,19 @@ html.jt-theme-dark :is(.stat .k,.stat .d,.src,.np-summary,.g-toc-grid a,.town-ca
 html.jt-theme-dark :is(.tbl,.np-table-wrap) :is(th,td){color:#e8ecf3;border-color:rgba(255,255,255,.1)}
 html.jt-theme-dark :is(.tbl,.np-table-wrap) th{color:#a3adba;background:#0b1e3f}
 html.jt-theme-dark .faq-item summary{color:#f8fafc}
+
+/* Resale summaries shared by HDB town and condo district pages. */
+html.jt-theme-dark .vc{background:#102447;border-color:rgba(255,255,255,.12);box-shadow:none}
+html.jt-theme-dark .vc :is(.vc-v,.vc-range strong,.vc-facts dd,.vc-trend strong){color:#f8fafc}
+html.jt-theme-dark .vc-facts dd.up{color:#34d399}html.jt-theme-dark .vc-facts dd.down{color:#fbbf24}
+html.jt-theme-dark :is(.vc .vc-k,.vc-ck,.vc-facts dt,.vc-note,.vc-cs,.vc-range,.vc-trend){color:#c1cad8}
+html.jt-theme-dark .vc-facts{border-top-color:rgba(255,255,255,.12)}
+html.jt-theme-dark .vc-svg .vc-grid{stroke:rgba(255,255,255,.12)}
+html.jt-theme-dark .vc-svg .vc-axis{fill:#c1cad8}
+html.jt-theme-dark .vc-svg .vc-line{stroke:#34d399}
+html.jt-theme-dark .vc-svg .vc-area{fill:rgba(52,211,153,0.14)}
+html.jt-theme-dark .vc-svg .vc-dot{fill:#34d399;stroke:#102447}
+
 html.jt-theme-dark a.cta{background:#12b886;color:#052e22}
 
 @media(max-width:1024px){

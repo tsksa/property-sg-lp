@@ -315,9 +315,13 @@ export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMon
   </section>`;
 }
 
+// Use the width of the summary (its chart can sit alongside it) to keep
+// the price together. Reflow the facts and long place names for larger text.
+// The shared site theme supplies the dark colours once for every district.
 export const VALUE_CARD_CSS = `
 .vc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;background:#fff;border:1px solid rgba(11,30,63,0.1);border-radius:18px;padding:26px 28px;margin:26px 0 34px;box-shadow:0 1px 2px rgba(11,30,63,0.04),0 8px 28px rgba(11,30,63,0.06)}
-.vc-main{min-width:0}
+.vc-main{min-width:0;container-type:inline-size}
+main:has(>.vc){overflow-wrap:anywhere}
 .vc .vc-k{font-family:'DM Sans',sans-serif;font-size:0.74rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5f6b7a;margin:0}
 .vc-v{font-family:'Fraunces',Georgia,serif;font-size:clamp(2.3rem,6vw,3.1rem);font-weight:700;letter-spacing:-1px;line-height:1.05;color:var(--navy);margin:8px 0 6px;font-variant-numeric:tabular-nums}
 .vc-range{color:#3d4756;font-size:0.95rem}
@@ -341,14 +345,11 @@ export const VALUE_CARD_CSS = `
 .vc-trend strong{color:var(--navy)}
 @media(max-width:760px){.vc{grid-template-columns:1fr;gap:22px;padding:22px 18px}}
 @media(max-width:420px){.vc-facts{gap:8px}.vc-facts dd{font-size:1.1rem}.vc-facts dt{font-size:0.64rem;letter-spacing:0.4px}}
-html.jt-theme-dark .vc{background:#102447;border-color:rgba(255,255,255,.12);box-shadow:none}
-html.jt-theme-dark :is(.vc-v,.vc-range strong,.vc-facts dd,.vc-trend strong){color:#f8fafc}
-html.jt-theme-dark .vc-facts dd.up{color:#34d399}html.jt-theme-dark .vc-facts dd.down{color:#fbbf24}
-html.jt-theme-dark :is(.vc .vc-k,.vc-ck,.vc-facts dt,.vc-note,.vc-cs,.vc-range,.vc-trend){color:#c1cad8}
-html.jt-theme-dark .vc-facts{border-top-color:rgba(255,255,255,.12)}
-html.jt-theme-dark .vc-svg .vc-grid{stroke:rgba(255,255,255,.12)}
-html.jt-theme-dark .vc-svg .vc-axis{fill:#c1cad8}
-html.jt-theme-dark .vc-svg .vc-line{stroke:#34d399}
-html.jt-theme-dark .vc-svg .vc-area{fill:rgba(52,211,153,0.14)}
-html.jt-theme-dark .vc-svg .vc-dot{fill:#34d399;stroke:#102447}
+.vc-v{font-size:min(clamp(2.3rem,6vw,3.1rem),17.5cqi)}
+@container (max-width:14.5rem){
+  .vc-facts{grid-template-columns:minmax(0,1fr);gap:12px}
+  .vc-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:2px 10px;flex-wrap:wrap}
+  .vc-facts dt{letter-spacing:0.4px}
+  .vc-facts dd{margin:0}
+}
 `;
