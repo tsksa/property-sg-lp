@@ -470,6 +470,55 @@
       "category": "developer",
       "url": "https://www.cdlhomes.com.sg/lucernegrand/floorplans/amp/",
       "checkedAt": "2026-12-24"
+    },
+    "housing-coastal-cabana-nov-2026": {
+      "name": "URA developer sales via Housing, Coastal Cabana (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/coastal-cabana",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "99co-nov-2026-sales": {
+      "name": "99.co, November EC developer sales",
+      "category": "publisher-reporting",
+      "url": "https://www.99.co/singapore/insider/november-2026-developers-sales/",
+      "reportMonth": "2026-11",
+      "publishedAt": "2026-12-15",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-rivelle-tampines-nov-2026": {
+      "name": "URA developer sales via Housing, Rivelle Tampines (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/rivelle-tampines",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "edgeprop-rivelle-april-ballot": {
+      "name": "EdgeProp, Rivelle Tampines second ballot",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/rivelle-tampines-fully-sold-within-month-making-it-2026s-best-selling-ec",
+      "publishedAt": "2026-04-25",
+      "checkedAt": "2026-12-27"
+    },
+    "sim-lian-rivelle": {
+      "name": "Sim Lian, Rivelle Tampines",
+      "category": "developer",
+      "url": "https://www.simlian.com.sg/property/rivelletampines/",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-tengah-garden-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Tengah Garden Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/tengah-garden-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "edgeprop-2026-bestsellers": {
+      "name": "EdgeProp, 2026 project sales review",
+      "category": "publisher-reporting",
+      "url": "https://www.edgeprop.sg/property-news/what-compelled-buyers-bestsellers-2026",
+      "publishedAt": "2026-12-21",
+      "checkedAt": "2026-12-27"
     }
   },
   "projects": [
@@ -489,7 +538,7 @@
       "launchWindow": "2025-12",
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/coastal-cabana.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -511,15 +560,20 @@
           "99co-2026-guide"
         ],
         "status": [
-          "edgeprop-new-launches",
-          "99co-new-launches"
+          "housing-coastal-cabana-nov-2026",
+          "99co-nov-2026-sales"
         ],
         "dynamics": [
           "edgeprop-new-launches",
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-coastal-cabana-nov-2026",
+        "launched": 748,
+        "sold": 637
+      }
     },
     {
       "slug": "newport-residences",
@@ -676,9 +730,9 @@
       "previewDate": "2026-03-06",
       "bookingDate": "2026-03-21",
       "launchWindow": null,
-      "status": "sold-out",
+      "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/rivelle-tampines.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -694,20 +748,29 @@
       "provenance": {
         "facts": [
           "hdb-upcoming-ec",
-          "propnex-sgx-2026-pipeline"
+          "propnex-sgx-2026-pipeline",
+          "sim-lian-rivelle"
         ],
         "timing": [
           "99co-2026-guide"
         ],
         "status": [
-          "edgeprop-new-launches",
-          "theedge-rivelle-sold-out"
+          "housing-rivelle-tampines-nov-2026",
+          "99co-nov-2026-sales"
         ],
         "dynamics": [
           "edgeprop-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "seoTitle": "Rivelle Tampines EC Balance Units & Sales | PropertySG",
+      "seoDescription": "Rivelle Tampines EC has 572 homes in District 18. Compare the April ballot with November 2026 sales and check which units Sim Lian can offer now.",
+      "salesPosition": {
+        "sourceId": "housing-rivelle-tampines-nov-2026",
+        "launched": 572,
+        "sold": 556,
+        "ballotSourceId": "edgeprop-rivelle-april-ballot"
+      }
     },
     {
       "slug": "pinery-residences",
@@ -773,7 +836,7 @@
       "launchWindow": null,
       "status": "sold-out",
       "canonicalUrl": "https://joetay.com/new-launches/tengah-garden-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -795,15 +858,20 @@
           "99co-2026-guide"
         ],
         "status": [
-          "edgeprop-new-launches",
-          "99co-new-launches"
+          "housing-tengah-garden-residences-nov-2026",
+          "edgeprop-2026-bestsellers"
         ],
         "dynamics": [
           "edgeprop-new-launches",
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-tengah-garden-residences-nov-2026",
+        "launched": 863,
+        "sold": 863
+      }
     },
     {
       "slug": "vela-bay",

@@ -154,6 +154,17 @@ body[data-catalog-page="sold-out"] .nl-grid{grid-template-columns:minmax(0,380px
 .project-launch-links{display:flex;flex-wrap:wrap;gap:4px 22px;margin:-8px 0 18px}
 .project-launch-links a{color:#fff;font-size:.92rem;line-height:1.5;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
 .project-availability h2[id]{scroll-margin-top:96px}
+.project-launch-links[aria-label="Sales records"] a{display:inline-flex;align-items:center;min-height:44px}
+.project-sales.project-availability{padding:clamp(28px,5vw,56px) max(16px,4vw)}
+.project-sales .project-availability-inner{max-width:760px}
+.project-sales.project-availability h2{margin-bottom:16px;font-size:clamp(1.45rem,3vw,2rem)}
+.project-sales.project-availability p{font-size:1rem}
+.project-sales.project-availability p+p{margin-top:12px}
+.project-sales a,.project-faq .project-availability-note a{text-decoration:underline;text-underline-offset:3px}
+html.jt-theme-dark .project-sales{background:#071632;border-color:#314365}
+html.jt-theme-dark .project-sales :is(h2,strong){color:#f8fafc}
+html.jt-theme-dark .project-sales :is(p,.project-eyebrow){color:#c1cad8}
+html.jt-theme-dark .project-sales a{color:#6ee7c1}
 
 /* ── Developer / credibility strip (all detail pages) ── */
 .project-dev-strip{background:#fff;padding:44px 24px;border-bottom:1px solid var(--line)}

@@ -164,7 +164,12 @@ function formatMoney(value) {
   return `$${new Intl.NumberFormat('en-SG').format(value)}`;
 }
 
+function statusLabel(project) {
+  return project.salesPosition && project.status === 'selling' ? 'Sales opened' : STATUS_LABELS[project.status];
+}
+
 function priceCopy(project) {
+  if (project.status === 'selling' && project.salesPosition) return 'Check current availability';
   if (project.priceFrom.value != null) {
     return `From ${formatMoney(project.priceFrom.value)}`;
   }
@@ -186,6 +191,7 @@ function dynamicCopy(project) {
 }
 
 function marketVerificationCopy(project, hasDynamicFigures) {
+  if (project.status === 'sold-out') return 'See the sales record and compare other projects.';
   const asOf =
     project.priceFrom.asOf ||
     project.averagePsf.asOf ||
@@ -226,7 +232,7 @@ function cardHtml(project, index) {
           ${cardImage(project)
             ? `<img src="${esc(cardImage(project))}" width="600" height="315" alt="" loading="lazy" decoding="async">`
             : `<span class="nl-card-monogram">${esc(project.name.slice(0, 2).toUpperCase())}</span>`}
-          <span class="nl-card-badge ${project.status === 'upcoming' ? 'new' : ''}">${esc(STATUS_LABELS[project.status])}</span>
+          <span class="nl-card-badge ${project.status === 'upcoming' ? 'new' : ''}">${esc(statusLabel(project))}</span>
         </div>
         <div class="nl-card-body">
           <div class="nl-card-meta">
