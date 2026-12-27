@@ -284,7 +284,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><a href="/insights/hdb-valuation-explained.html">HDB valuation and COV</a><span>When HDB values a flat and what cash over valuation means for you.</span></li>
   <li><a href="/neighbour-prices/">Sold prices by block</a><span>Recent registered HDB sales by block and street or postal code.</span></li>
   <li><a href="/condo-prices/">Condo prices by district</a><span>Resale prices per square foot from URA caveats.</span></li>
-  <li><a href="/calculator/">Affordability calculator</a><span>The loan, CPF and cash a purchase price needs.</span></li>
+  <li><a href="/calculator/#hdb-budget">HDB flat budget calculator</a><span>Estimate a flat price from your income, CPF and cash.</span></li>
   <li><a href="/stamp-duty-calculator/">Stamp duty calculator</a><span>Buyer’s Stamp Duty and ABSD on your purchase.</span></li>
 </ul>
 <p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,

@@ -184,10 +184,13 @@ test('a second mortgage quote uses the same principal and term and stays out of 
     select.replaceChildren = (...options) => { select.options = options; };
   }
   const repaymentMode = { value: 'repayment', checked: true };
-  const jump = { addEventListener(name, listener) { this[name] = listener; } };
-  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, window:{}, document:{
+  const budgetMode = { set checked(value) { repaymentMode.checked = !value; } };
+  const jump = { hash: '#home-loan-rate-change', addEventListener(name, listener) { this[name] = listener; } };
+  const win = { location: { hash: '' }, addEventListener: jump.addEventListener };
+  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, window:win, document:{
     getElementById:get, createElement:element,
-    querySelector:selector => selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,
+    querySelector:selector => selector.includes('value="affordability"') ? budgetMode
+      : selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,
     querySelectorAll:selector => selector.includes('#home-loan-rate-change') ? [jump] : [],
   }});
   vm.runInContext(js.replace(/^import .*$/m, ''), context);
@@ -284,6 +287,26 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   jump.click({});
   assert.equal(get('repaymentPanel').hidden, false);
   assert.ok(get('affordabilityForm').hidden);
+  jump.hash = '#hdb-budget';
+  jump.click({ metaKey: true });
+  assert.equal(get('repaymentPanel').hidden, false);
+  jump.click({});
+  assert.equal(get('affordabilityForm').hidden, false);
+  assert.equal(get('affordabilityResults').hidden, false);
+  assert.equal(get('affordabilityDisclaimer').hidden, false);
+  assert.ok(get('repaymentPanel').hidden);
+  win.location.hash = '#resaleCashPanel';
+  win.hashchange();
+  assert.ok(get('repaymentPanel').hidden);
+  win.location.hash = '#repaymentPanel';
+  const panel = get('repaymentPanel');
+  panel.getClientRects = () => panel.hidden ? [] : [{}];
+  let scrolls = 0;
+  panel.scrollIntoView = () => { scrolls++; assert.equal(panel.hidden, false); };
+  win.hashchange();
+  win.hashchange();
+  assert.equal(scrolls, 1);
+  assert.equal(get('affordabilityForm').hidden, true);
 });
 
 test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {

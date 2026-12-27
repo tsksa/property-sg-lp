@@ -190,7 +190,7 @@ def a1():
 <ol>
   <li>Look up your own block's recent sales on <a href="/neighbour-prices/">neighbour prices</a> and your town page on <a href="/hdb-prices/">HDB prices by town</a>.</li>
   <li>Get a <a href="/valuation.html">free valuation</a> that accounts for your remaining lease, floor and condition, not just the town median.</li>
-  <li>If you are selling to upgrade, check the numbers on the next home with the <a href="/calculator/">affordability calculator</a> and read <a href="selling-hdb-after-mop-singapore.html">selling after MOP</a>.</li>
+  <li>If you are selling to upgrade, <a href="/calculator/#repaymentPanel">estimate your next monthly repayment</a> and read <a href="selling-hdb-after-mop-singapore.html">selling after MOP</a>.</li>
 </ol>
 <p><a href="/#book">Book a call with me</a> to go through your block's numbers. If you are comparing agents, <a href="property-agent-commission-singapore.html">the commission guide</a> sets out what the fee should cover.</p>
 
@@ -285,7 +285,7 @@ def a2():
 <ol>
   <li>Check what your target flats actually sold for on <a href="/neighbour-prices/">neighbour prices</a> or the <a href="/hdb-prices/">town price pages</a>.</li>
   <li>Get a <a href="/valuation.html">valuation</a> for the home you are selling, whether it is private or HDB.</li>
-  <li>Run the bank loan limit that will apply to you through the <a href="/calculator/">affordability calculator</a> before you commit to an order of sale.</li>
+  <li>Ask your bank to confirm your loan limit for each order of sale. Use the quoted amount, term and rate to <a href="/calculator/#repaymentPanel">compare monthly repayments</a>. The HDB flat budget tool assumes a first housing loan and can overstate your budget if another housing loan is outstanding.</li>
 </ol>
 <p><a href="/#book">Book a call with me</a> to work out the sell-first or buy-first order for your household. If you need two agents for two transactions, <a href="property-agent-commission-singapore.html">the commission guide</a> explains what each fee should cover.</p>
 
@@ -298,7 +298,7 @@ def a2():
         ('Do I pay ABSD if I buy an HDB resale flat before selling my condo?', 'IRAS’s published answer for a Singapore citizen downgrading from private property is that ABSD remission is given upfront, because HDB requires the private property to be sold within six months. Buyer’s stamp duty still applies. Permanent residents and unusual ownership structures should confirm with IRAS.'),
         ('Can a private property owner take a bank loan for an HDB flat?', 'Yes, and it is the only loan available under the new route. The bank limit is 75% of the price or valuation with no other outstanding housing loan, but falls to 45% if the private property still has a mortgage, so many owners sell or redeem the mortgage first.'),
     ]
-    return dict(slug='15-month-wait-out-removed-private-owners-hdb', title='15-Month Wait-Out Removed: What Owners Do Now', cat='Housing policy', mins=7, modified='2026-10-31',
+    return dict(slug='15-month-wait-out-removed-private-owners-hdb', title='15-Month Wait-Out Removed: What Owners Do Now', cat='Housing policy', mins=7, modified='2026-12-27',
                 headline='The 15-month wait-out is gone: what private owners and HDB sellers should do now',
                 crumb='15-month wait-out removed',
                 desc='Since 28 July 2026, private owners can buy a resale flat without grants or an HDB loan with no 15-month wait. Conditions, ABSD, loan limits and next steps.',
@@ -307,7 +307,7 @@ def a2():
                 card='Private owners can now buy any resale flat straight away. The conditions that remain, ABSD, bank loan limits and whether to sell or buy first.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general education, not legal, tax or financial advice. HDB decides eligibility, IRAS decides stamp duty and banks decide loans on your own circumstances. Check the official sources linked above before you sign an option to purchase.',
-                related_top=[('/calculator/', 'Affordability &amp; HDB loan calculator'), ('/stamp-duty-calculator/', 'Stamp duty calculator')])
+                related_top=[('/calculator/#repaymentPanel', 'Monthly repayment calculator'), ('/stamp-duty-calculator/', 'Stamp duty calculator')])
 ARTICLES.append(('15-month-wait-out-removed-private-owners-hdb', a2))
 
 # ================================================================ 3. cheapest 4-room / 5-room
@@ -362,7 +362,7 @@ def a3():
 
 <h2 id="your-next-steps">Your next steps</h2>
 <ol>
-  <li>Set a price ceiling with the <a href="/calculator/">affordability calculator</a>, including grants and your CPF balance.</li>
+  <li>Use the <a href="/calculator/#hdb-budget">HDB flat budget calculator</a> to estimate a price ceiling. Enter usable CPF funds only once. The tool does not determine which grants you qualify for.</li>
   <li>Shortlist two or three towns from the tables and open each town page for street-level prices.</li>
   <li>Get your <a href="hfe-letter-singapore-guide.html">HFE letter</a> before you view seriously, so you know your grants and loan.</li>
   <li>If you are also selling, get a <a href="/valuation.html">valuation</a> and check the <a href="how-long-to-sell-hdb-singapore-2026.html">selling timeline</a>.</li>
@@ -384,7 +384,7 @@ def a3():
         ('Why are some mature-town 4-room flats so cheap?', 'Because they are old. Ang Mo Kio’s median 4-room resale flat had 54 years of lease left and Bedok’s 60, which pulls their medians down. Among flats with 70 or more years left, the medians were $985,528 in Ang Mo Kio and $898,000 in Bedok.'),
         ('What is the cheapest 4-room HDB flat sold recently?', 'The lowest 4-room price between April and September 2026 was $385,000 in Woodlands. Flats at that level are nearly always in the oldest blocks, so check the remaining lease, CPF usage limits and loan eligibility before treating a low price as a bargain.'),
     ]
-    return dict(slug='cheapest-4-room-5-room-hdb-resale-flats', title='Cheapest 4-Room and 5-Room HDB Resale Towns', cat='Buying', mins=7, modified='2026-10-31',
+    return dict(slug='cheapest-4-room-5-room-hdb-resale-flats', title='Cheapest 4-Room and 5-Room HDB Resale Towns', cat='Buying', mins=7, modified='2026-12-27',
                 headline='The cheapest towns for 4-room and 5-room HDB resale flats in 2026, and when cheap means an old lease',
                 crumb='Cheapest 4-room and 5-room resale flats',
                 desc='Every town ranked by median 4-room and 5-room resale price, April to September 2026, with remaining lease and prices for flats with 70+ years left.',
@@ -393,7 +393,7 @@ def a3():
                 card='Every town ranked by median 4-room and 5-room price over six months, with lease left and like-for-like prices for flats with 70+ years.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general market information, not financial advice. Medians describe past transactions; grants, CPF usage and loans are decided by HDB, CPF Board and banks on your own application. Verify your eligibility before you commit.',
-                related_top=[('/hdb-prices/', 'HDB resale prices by town'), ('/calculator/', 'Affordability &amp; HDB loan calculator')])
+                related_top=[('/hdb-prices/', 'HDB resale prices by town'), ('/calculator/#hdb-budget', 'HDB flat budget calculator')])
 ARTICLES.append(('cheapest-4-room-5-room-hdb-resale-flats', a3))
 
 # ================================================================ 4. rental market 3Q 2026
@@ -658,7 +658,7 @@ def a5():
 <h2 id="how-to-time-a-purchase-around-the-calendar">How to time a purchase around the calendar</h2>
 <ul>
   <li><strong>Sort out your HDB sale first.</strong> Most buyers of these projects are selling an HDB flat. A married couple who are Singapore citizens can buy first, pay ABSD and get it refunded if they sell the flat within six months of the new condo's TOP or CSC, whichever is earlier. The deadline is strict. <a href="how-long-to-sell-hdb-singapore-2026.html">How long it takes to sell</a> and <a href="selling-hdb-after-mop-singapore.html">selling after MOP</a> set out the sale timeline.</li>
-  <li><strong>Get your loan limit before the preview.</strong> Booking a unit takes a 5% booking fee on the day, so have a bank's in-principle loan approval ready. Run the <a href="/calculator/">affordability calculator</a> and read <a href="msr-vs-tdsr-singapore.html">MSR vs TDSR</a> before you visit a show flat. <a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a> explains why new condos need a bank loan.</li>
+  <li><strong>Get your loan limit before the preview.</strong> Booking a unit takes a 5% booking fee on the day, so have a bank's in-principle loan approval ready. Use your bank’s quote to <a href="/calculator/#repaymentPanel">estimate monthly repayments</a> and read <a href="msr-vs-tdsr-singapore.html">MSR vs TDSR</a> before you visit a show flat. <a href="hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a> explains why new condos need a bank loan.</li>
   <li><strong>Compare with resale.</strong> Several suburban launches sit near older condos and large HDB estates. Check the <a href="/condo-prices/">condo prices by district</a> and <a href="hdb-resale-prices-2q-2026-by-town.html">HDB resale prices by town</a> before accepting a launch price per square foot.</li>
   <li><strong>Price the stamp duty.</strong> The <a href="/stamp-duty-calculator/">stamp duty calculator</a> works out buyer's stamp duty and any ABSD, which depends on what you already own when you buy.</li>
 </ul>
@@ -698,7 +698,7 @@ def a5():
                 card=f'Compare {len(upcoming)} upcoming projects with about {up_units:,} homes, from Wynwood Grand and Solano Grand to Hougang Central Residences. Check which dates are confirmed.',
                 body=body, faqs=faqs,
                 disclaimer='This calendar is general information, not investment advice. Launch timing, prices and unit mix are set by developers and change; confirm dates and terms with the developer’s sales team before committing to a purchase.',
-                related_top=[('/new-launches/', 'All new launches'), ('/calculator/', 'Affordability &amp; HDB loan calculator')])
+                related_top=[('/new-launches/', 'All new launches'), ('/calculator/#repaymentPanel', 'Monthly repayment calculator')])
 ARTICLES.append(('new-condo-launches-2026-2027-calendar', a5))
 
 # ---------------------------------------------------------------- assemble

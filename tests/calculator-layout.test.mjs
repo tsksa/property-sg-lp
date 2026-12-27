@@ -36,7 +36,7 @@ test('a guide link stays on the cash or repayment section after the initial resu
     await new Promise(resolve => setImmediate(resolve));
     return calls;
   }
-  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title']) {
+  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title', '#hdb-budget']) {
     assert.deepEqual(await visit({hash}), [['start', 'instant']]);
   }
   for (const cancel of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'pagehide', 'hashchange']) {
@@ -105,4 +105,24 @@ test('the affordability card stays in its grid row above the resale cash panel',
   const positions = html.match(/(?:\.calc-results|#affordabilityResults)\s*\{[^}]*\}/g);
   assert.ok(positions?.length);
   assert.doesNotMatch(positions.join('\n'), /position:\s*(?:sticky|fixed|absolute)/);
+});
+
+test('budget links are for HDB buyers and private home links lead to repayment estimates', () => {
+  assert.match(html, /id="hdb-budget" tabindex="-1">\s*<fieldset[^>]+id="calculatorModes"/);
+  assert.match(html, /id="budgetFallback"[^>]*>[^<]*<a href="#loan-rules">/);
+  for (const path of ['buy/index.html', 'insights/cheapest-4-room-5-room-hdb-resale-flats.html',
+    'insights/hdb-downpayment-cash-cpf-grants.html', 'insights/msr-vs-tdsr-singapore.html']) {
+    assert.ok(read(path).includes('href="/calculator/#hdb-budget"'), path);
+  }
+  for (const path of [
+    'insights/ec-vs-private-condo-2027.html', 'insights/sell-hdb-first-or-buy-condo-first.html',
+    'insights/q3-2026-ura-private-home-prices.html', 'insights/15-month-wait-out-removed-private-owners-hdb.html',
+    'insights/new-condo-launches-2026-2027-calendar.html', 'insights/singapore-mega-launches-2027.html',
+    ...fs.readdirSync(new URL('../condo-prices/', import.meta.url)).filter(name => /^d[0-9]{2}$/.test(name))
+      .map(name => `condo-prices/${name}/index.html`),
+  ]) {
+    const page = read(path).split('data-jt-site-footer')[0];
+    assert.ok(page.includes('href="/calculator/#repaymentPanel"'), path);
+    assert.doesNotMatch(page, /href="\/calculator\/#hdb-budget"|href="\/calculator\/"[^>]*>[^<]*affordability/i, path);
+  }
 });

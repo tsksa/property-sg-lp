@@ -232,15 +232,44 @@ function changeMode() {
   document.getElementById('repaymentPanel').hidden = !repayment;
   for (const id of ['affordabilityForm', 'affordabilityResults', 'affordabilityDisclaimer']) document.getElementById(id).hidden = repayment;
 }
-modes.addEventListener('change', changeMode);
+modes.addEventListener('change', () => {
+  changeMode();
+  // If someone switches tools after following a direct link, keep the URL
+  // pointing at the visible tool without creating a history entry or scrolling.
+  if (modeForHash(window.location.hash) && window.history) {
+    const hash = document.getElementById('repaymentPanel').hidden ? '#hdb-budget' : '#repaymentPanel';
+    try { window.history.replaceState(window.history.state, '', hash); } catch { /* Navigation can be restricted. */ }
+  }
+});
+
+function modeForHash(hash) {
+  if (hash === '#hdb-budget') return 'affordability';
+  if (['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings'].includes(hash)) return 'repayment';
+}
+
+function revealMode(hash) {
+  const mode = modeForHash(hash);
+  if (!mode) return;
+  document.querySelector(`[name="calculatorMode"][value="${mode}"]`).checked = true;
+  changeMode();
+}
+
 // Reveal the target before native fragment navigation scrolls to it.
-for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"]')) {
+for (const link of document.querySelectorAll('a[href="#home-loan-rate-change"], a[href="#repaymentPanel"], a[href="#refinancing-savings"], a[href="#hdb-budget"]')) {
   link.addEventListener('click', event => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    document.querySelector('[name="calculatorMode"][value="repayment"]').checked = true;
-    changeMode();
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+    revealMode(link.hash);
   });
 }
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash;
+  if (!modeForHash(hash)) return;
+  const target = document.getElementById(hash.slice(1));
+  const hidden = !target.getClientRects().length;
+  revealMode(hash);
+  if (hidden) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+});
+revealMode(window.location.hash);
 modes.disabled = false;
 document.getElementById('repaymentSubmit').disabled = false;
 document.getElementById('useHdbRate').disabled = false;
