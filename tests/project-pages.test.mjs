@@ -411,6 +411,14 @@ test("approved Joe's Takes remain unique and unapproved legacy pages use factual
     if (!CONTENT[slug]) {
       assert.match(html, /data-approval="not-required"/);
       assert.match(html, /Evidence-led assessment/);
+      const section = takeSection(project);
+      assert.doesNotMatch(section, /selling now/i);
+      if (project.status === 'selling') {
+        assert.match(section, /Sales have opened\. Confirm which homes remain/);
+        const soldOut = takeSection({ ...project, status: 'sold-out' });
+        assert.match(soldOut, /sold all homes/);
+        assert.doesNotMatch(soldOut, /Sales have opened/);
+      }
       assert.doesNotMatch(html, /Joe’s approved take|Approved by Joe Tay/);
       continue;
     }

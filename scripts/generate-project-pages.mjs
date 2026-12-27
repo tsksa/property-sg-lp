@@ -1131,17 +1131,19 @@ ${layoutFaqEntries(project).map(([question, answer]) => `      <article><h3>${es
 export function takeSection(project) {
   const copy = content[project.slug];
   if (!copy) {
-    const statusCopy = project.status !== 'upcoming'
-      ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
-      : datesConfirmed(project)
-        ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
-        : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
+    const statusCopy = project.status === 'sold-out'
+      ? 'The developer has sold all homes. Check any resale or subsale listing separately.'
+      : project.status === 'selling'
+        ? 'Sales have opened. Confirm which homes remain with the developer before relying on a price or choosing a stack.'
+        : datesConfirmed(project)
+          ? `The developer has confirmed the launch timing: ${launchCopy(project)}. Treat any price, layout or availability claim outside the verified sources as provisional.`
+          : 'The developer has confirmed the project, while launch timing and sale materials remain subject to release. Treat any price, layout or availability claim outside the verified sources as provisional.';
     return `<section class="project-take reveal" aria-labelledby="project-assessment-${esc(project.slug)}" data-approval="not-required">
   <div class="project-take-inner">
     <div class="project-eyebrow">Evidence-led assessment</div>
     <h2 id="project-assessment-${esc(project.slug)}">What to verify about ${esc(project.name)}.</h2>
     <div class="project-take-body">
-      <p>${esc(project.name)} is recorded as ${esc(STATUSES[project.status].toLowerCase())}: a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${esc(project.developer)}.</p>
+      <p>${esc(project.name)} is a ${esc(TENURES[project.tenure].toLowerCase())} ${esc(PROPERTY_TYPES[project.propertyType].toLowerCase())} at ${esc(project.location)} with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes by ${esc(project.developer)}.</p>
       <p>${esc(statusCopy)}</p>
       <p>Use the source list and verification date on this page as the baseline, then compare tenure, total entry price, layout and location with the three active alternatives below.</p>
     </div>
