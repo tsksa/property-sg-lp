@@ -129,8 +129,8 @@ test('the rental comparison separates whole-flat tenants from bedroom occupants'
   assert.match(options[2], /31 December 2028.*eight.*2029.*six/);
   assert.match(options[2], /two bedrooms, for \$9 each/);
   assert.match(options[2], /seven people.*December 2028.*exceeds.*January 2029/);
-  assert.match(comparison, /whole flat belong to one family.*limit does not apply.*bedroom rentals the occupancy limit still applies/);
-  assert.match(comparison, /owners and authorised occupiers must continue living in the flat/);
+  assert.match(comparison, /whole flat belong to one family.*limit does not apply\.?<\/p>/);
+  assert.match(comparison, /When renting out bedrooms, the owners and authorised occupiers must continue living in the flat.*occupancy limit applies even if the tenants are all in one family/);
   const item = JSON.parse(read('insights/feed.json')).items.find(i => i.url.endsWith('/renting-out-hdb-condo-singapore.html'));
   const date = ARTICLES.find(a => a.category === 'Renting out').modified;
   assert.equal(item.date_modified.slice(0, 10), date);
