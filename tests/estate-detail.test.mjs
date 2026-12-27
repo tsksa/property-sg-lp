@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
+import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,7 +68,7 @@ test('thin groups show no median, and one lease band is described rather than co
   assert.equal(st.lease.find((b) => b.n === 4).med, null);
   assert.equal(st.floors.find((b) => b.n === 4).med, null);
   const html = detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st, window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
-  assert.match(html, /<td class="l">Bukit Batok Central<\/td><td>–<\/td><td>4<\/td>/);
+  assert.match(html, /<span data-street-sales="BT BATOK CTRL">Bukit Batok Central<\/span><\/td><td role="cell" data-label="Median">–<\/td><td role="cell" data-label="Sales">4<\/td>/);
   assert.match(html, /between 58 and 90 years left when it sold/);
   assert.doesNotMatch(html, /Rent it out|Move to a|undefined|NaN/);
   const [, faq] = detailSchema({ page, t: 'Bukit Batok', st, canonical: 'https://joetay.com/x/', window12, dateModified: '2026-12-27', DATASET: 'd' });
@@ -165,4 +166,59 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   on.keydown(enter);
   on.submit({ preventDefault() {} });
   assert.equal(sent, 1);
+});
+
+test('a block filter allows optional suffixes without treating a street number as a block', () => {
+  const example = (query, block) => saleFilter(query)(block, 'BOON LAY AVE', 'Boon Lay Avenue');
+  for (const q of ['217', 'Blk 217b', 'Block #217 b', '217-b', 'Block 217B', 'blk.217b boon lay', '217b BOON LAY AVE']) {
+    assert.equal(example(q, '217B'), true, q);
+  }
+  assert.equal(example('217-a', '217B'), false);
+  assert.equal(example('217a', '217B'), false);
+  assert.equal(example('217', '2170'), false);
+  assert.equal(example('217B', '217'), false);
+  assert.equal(example('217B Boon Lay Drive', '217B'), false);
+  assert.equal(example('   ', '217B'), true);
+  assert.equal(example('***', '217B'), false);
+  assert.equal(example("['", '217B'), false);
+});
+
+test('street filters accept expanded and abbreviated HDB addresses and keep numbered streets distinct', () => {
+  const isMatch = (source, q) => saleFilter(q)('228', source, streetName(source));
+  for (const q of ['Bukit Batok', 'Bt Batok st 11', 'bukit batok ST11', 'street 11', 'ST 11', '228 Bt Batok']) {
+    assert.ok(isMatch('BT BATOK ST 11', q), q);
+  }
+  assert.ok(isMatch('BT BATOK CTRL', 'central'));
+  assert.ok(isMatch('YISHUN RING RD', 'ring road'));
+  assert.ok(isMatch('YISHUN RING RD', 'Yishun ri'));
+  assert.ok(!isMatch('YISHUN AVE 11', 'ave 1'));
+  assert.ok(!isMatch('BT BATOK ST 11', '11'));
+  assert.ok(!isMatch('BT BATOK WEST AVE 2', 'east'));
+  assert.ok(!isMatch('YISHUN RING RD', 'road ring'));
+});
+
+test('the full list stays separate from the price request and every street can select its sales', () => {
+  for (const { html, dir } of pages) {
+    assert.ok(html.includes('<script type="module" src="/assets/estate-sales.mjs"></script>'));
+    assert.equal(html.split('id="sales-filter"').length, 2);
+    assert.equal(html.split('id="sale-records"').length, 2);
+    const filter = html.match(/<div id="sales-filter"[^>]* hidden>([\s\S]*?)<\/p>\s*<\/div>/)[1];
+    assert.ok(filter.includes('aria-controls="sale-records"'));
+    assert.doesNotMatch(filter, /\bname=|type="tel"|type="email"/);
+    const shortcuts = html.match(/<nav class="sales-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    for (const id of ['all-sales', 'by-street']) assert.ok(shortcuts.includes('href="#' + id + '"'));
+    const labels = new Map([...html.matchAll(/data-street-sales="([^"]+)">([^<]+)<\/span>/g)].map(m => [m[1], m[2]]));
+    const records = html.slice(html.indexOf('id="sale-records"'));
+    assert.equal((records.match(/<tr data-b=/g) || []).length, (html.match(/<tr data-b=/g) || []).length);
+    for (const [, block, street] of records.matchAll(/<tr data-b="([^"]+)" data-s="([^"]+)"/g)) {
+      assert.ok(labels.has(street), dir + ': ' + street);
+      assert.ok(saleFilter(labels.get(street))(block, street, labels.get(street)));
+    }
+    for (const table of html.matchAll(/<table class="sales" role="table">([\s\S]*?)<\/table>/g)) {
+      assert.equal((table[1].match(/role="columnheader"/g) || []).length, 5);
+      for (const [, row] of table[1].matchAll(/<tr[^>]+role="row">(<td.*)<\/tr>/g)) {
+        assert.equal((row.match(/role="cell" data-label=/g) || []).length, 5);
+      }
+    }
+  }
 });
