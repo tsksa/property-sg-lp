@@ -52,3 +52,39 @@ test('Chinese EC scroll regions keep the table names in the page language', () =
     assert.match(regionName, /[\u3400-\u9fff]/, 'scroll region needs a Chinese accessible name');
   }
 });
+
+test('launch and EC rows use their real column headings on phones', () => {
+  for (const [page, count] of [
+    ['insights/new-condo-launches-2026-2027-calendar.html', 2],
+    ['insights/ec-vs-private-condo-2027.html', 3],
+    ['zh/insights/ec-vs-private-condo-2027.html', 3],
+    ['zh/new-launches/index.html', 4],
+  ]) {
+    const html = fs.readFileSync(new URL(page, root), 'utf8');
+    const tables = [...html.matchAll(/<table [^>]*class="launch-rows[^"]*" role="table">([\s\S]*?)<\/table>/g)];
+    assert.equal(tables.length, count, page);
+    for (const [, table] of tables) {
+      const heads = [...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(m => m[1]);
+      assert.ok(heads.length >= 3, page);
+      assert.match(table, /<thead role="rowgroup"><tr role="row">/);
+      const body = table.split('<tbody role="rowgroup">')[1];
+      const rows = [...body.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)];
+      assert.ok(rows.length && rows.length === body.split('</tr>').length - 1, page);
+      for (const [, row] of rows) {
+        const cells = [...row.matchAll(/<th scope="row" role="rowheader">|<td role="cell" data-label="([^"]+)">/g)];
+        assert.equal(cells.filter(c => !c[1]).length, 1, page);
+        assert.equal(cells.length, heads.length, page);
+        for (const [i, cell] of cells.entries()) {
+          if (cell[1]) assert.equal(cell[1], heads[i], page);
+          else assert.match(heads[i], /^(Project|Site|Rule|Benchmark|项目|地段|规则|基准)$/);
+        }
+      }
+    }
+    const skips = [...html.matchAll(/<a class="launch-skip" href="#([^"]+)">([^<]+)<\/a>/g)];
+    assert.equal(skips.length, 2, page);
+    for (const link of skips) {
+      assert.ok(html.indexOf('<h2 id="' + link[1] + '">', link.index) > link.index, link[1]);
+      assert.match(link[2], page.startsWith('zh/') ? /跳至/ : /Skip to/);
+    }
+  }
+});

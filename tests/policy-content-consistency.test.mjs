@@ -148,10 +148,10 @@ for (const term of ['bto', 'mop']) {
 }
 
 function privateCondoCell(html, rowLabel) {
-  const row = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
-    .find(match => match[1].includes(`<th scope="row">${rowLabel}</th>`))?.[1];
+  const row = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+    .find(match => match[1].includes(`<th scope="row" role="rowheader">${rowLabel}</th>`))?.[1];
   assert.ok(row, `missing comparison row ${rowLabel}`);
-  const cells = [...row.matchAll(/<td>([\s\S]*?)<\/td>/g)];
+  const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)];
   assert.equal(cells.length, 2, 'comparison must preserve separate EC and private-condo columns');
   return plain(cells[1][1]);
 }

@@ -1174,7 +1174,8 @@ test('project totals and both catalogues separate residential and commercial uni
     assert.match(pageFor(project), note);
     for (const file of ['zh/new-launches/index.html', 'insights/new-condo-launches-2026-2027-calendar.html']) {
       const row = read(file).split('href="/new-launches/' + slug + '.html">').find(s => s.startsWith(project.name.split(' - ')[0]));
-      assert.ok(row && row.split('</tr>')[0].includes('<td>' + homes + '</td>'), file + ' ' + slug);
+      const label = file.startsWith('zh/') ? '单位数' : 'Homes';
+      assert.ok(row && row.split('</tr>')[0].includes(`data-label="${label}">${homes}</td>`), file + ' ' + slug);
     }
     const card = read('new-launches/index.html').split('data-catalog-item').find(s => s.includes('href="/new-launches/' + slug + '.html"'));
     assert.ok(card?.includes('<dt>Units</dt><dd>' + homes + '</dd>'), slug);
