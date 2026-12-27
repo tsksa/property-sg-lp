@@ -240,25 +240,24 @@
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-/* The homepage landmark uses the main role, outside mobile-header.css's main
-   selector. Add clearance only when the sticky header grows with text. */
+/* Keep anchor targets below the sticky header as text grows. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
 #main,#main > section[id]{scroll-margin-top:max(0px,3em - 88px)}
 #main{overflow-wrap:anywhere}
-/* Above the two-column phone layout, let the 170px town columns grow with text. */
+/* Scale 170px tracks with text above phone widths. */
 @media(width > 600px){
   #main .jt-pl-towns{grid-template-columns:repeat(auto-fill,minmax(min(100%,10.625rem),1fr))}
 }
 @media(max-width:600px){
   #main .jt-pl-inner{container:home-prices / inline-size}
-  /* Keep the two columns unless enlarged type would split even short names. */
+  /* Stack only when enlarged names need more room. */
   @container home-prices (width < 16.5rem){
     #main .jt-pl-towns{grid-template-columns:minmax(0,1fr)}
   }
 }
 #main .jt-pl-towns a{overflow-wrap:anywhere}
 :root{--navy:#0b1e3f;--navy-deep:#061430;--emerald:#10b981;--emerald-aa:#047857;--emerald-dark:#065f46;--cream:#faf6ec;--cream-warm:#f5efdf}
-/* Size-matched local fallbacks: this page does not preload the web fonts, so the hero text paints first in a local font scaled to DM Sans/Fraunces metrics and the swap moves nothing (scripts/lib/self-hosted-fonts.mjs). Arial/Georgia cover iOS, macOS and Windows; Liberation (Arial- and Times-compatible) covers Linux; Roboto/Noto Serif cover Android. */
+/* Match DM Sans and Fraunces before swap on desktop, Android and iOS. See scripts/lib/self-hosted-fonts.mjs. */
 @font-face{font-family:'DM Sans Fallback';src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('LiberationSans'),local('Arimo');size-adjust:104.76%;ascent-override:94.69%;descent-override:29.59%;line-gap-override:0%}@font-face{font-family:'DM Sans Fallback Android';src:local('Roboto'),local('Roboto Regular'),local('Roboto-Regular');size-adjust:105.12%;ascent-override:94.37%;descent-override:29.49%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback';src:local('Georgia');size-adjust:87.03%;ascent-override:112.37%;descent-override:29.3%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Linux';src:local('Liberation Serif'),local('LiberationSerif'),local('Tinos');size-adjust:95.36%;ascent-override:102.56%;descent-override:26.74%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Android';src:local('Noto Serif'),local('NotoSerif'),local('NotoSerif-Regular');size-adjust:80.14%;ascent-override:122.03%;descent-override:31.82%;line-gap-override:0%}
 body{font-family:'DM Sans','DM Sans Fallback','DM Sans Fallback Android',sans-serif;color:#111;background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{text-decoration:none;color:inherit}
@@ -345,8 +344,7 @@ html.jt-theme-dark .hero-consult input::placeholder{color:#cbd5e1}
 .calendly-show:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 body.dark-mode .calendly-show{color:#fff;border-color:rgba(255,255,255,.3)}
 .trust-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);opacity:0.8;box-shadow:0 0 10px rgba(16,185,129,0.6)}
-/* JOE-393: on phones the four steps and the six guides swipe sideways, like the
-   reviews, instead of stacking into two and a half screens each. */
+/* JOE-393. Swipe through steps and guides on phones. */
 @media(max-width:640px){
   .process-timeline{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;padding:4px 4px 14px;margin:0 -4px;grid-template-columns:none!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .process-timeline::before,.process-timeline::after{display:none!important}
@@ -481,9 +479,7 @@ body.dark-mode .advisor-photo-wrap{background:linear-gradient(135deg,#0a1736,#06
 .testi-note{margin:28px auto 0;max-width:560px;text-align:center;font-size:0.88rem;color:#888;line-height:1.6}
 body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
 .testi-card{background:#fff;padding:48px 36px;border:1px solid #eee;border-radius:16px;transition:all .3s}
-/* The newest review leads the band and is flagged (JOE-400). The tint is
-   layered over the card's own white so the card keeps its background in dark
-   mode, where the rest of the band stays white too. */
+/* JOE-400. Keep the featured review tint over white in both themes. */
 .testi-featured{border-color:rgba(16,185,129,.55);box-shadow:0 10px 34px rgba(11,30,63,.1);background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(255,255,255,0) 130px),#fff}
 .testi-flag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#047857;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:100px;padding:5px 12px;margin-bottom:12px}
 .testi-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.06)}
@@ -501,9 +497,7 @@ body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
 .faq-question .faq-icon{font-size:1.5rem;transition:transform .3s;color:#767676;font-weight:300}
 .faq-item.open .faq-icon{transform:rotate(45deg)}
 .faq-answer{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease}
-/* Budget is measured, not guessed: the longest answer renders to 343px at a 320px
-   viewport (the narrowest supported width) — see the FAQ_ANSWER_MAX_CHARS guard in
-   check-consistency.mjs, which fails CI before a longer answer can silently clip here. */
+/* Longest answer at 320px needs 343px. See FAQ_ANSWER_MAX_CHARS in check-consistency.mjs. */
 .faq-item.open .faq-answer{max-height:460px;padding-bottom:28px}
 .faq-answer p{font-size:0.9rem;color:#4b5568;line-height:1.7}
 .faq-answer a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:3px}
@@ -661,8 +655,7 @@ body.dark-mode .footer-bottom{color:rgba(232,236,243,0.75)}
 body.dark-mode .footer-newsletter-form input[type=email]{background:rgba(255,255,255,0.04);border-color:#94a3b8;color:#fff}
 body.dark-mode .footer-newsletter-form input[type=email]::placeholder{color:#cbd5e1}
 body.dark-mode .footer-newsletter-form input[type=email]:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.14)}
-/* Dark label on the bright emerald, as on the header CTA: white on #10b981
-   measured 2.54:1 here (13 Nov 2026), failing WCAG AA. #04231a gives 6.5:1. */
+/* Dark text on emerald gives 6.5:1 contrast. White only gives 2.54:1. */
 body.dark-mode .footer-newsletter-form button{background:var(--emerald);color:#04231a}
 body.dark-mode .footer-newsletter-form button:hover{background:#0ea371;color:#04231a}
 @media(max-width:720px){
@@ -673,8 +666,7 @@ body.dark-mode .footer-newsletter-form button:hover{background:#0ea371;color:#04
   .footer-newsletter-form input[type=email]{min-width:0;width:100%}
   .footer-newsletter-form button{width:100%;padding:14px}
   .footer-bottom{flex-direction:column;gap:6px;font-size:0.74rem}
-  /* On touch these standalone links measured 22px tall with an 8px gap (13 Nov
-     2026). Pad each to a 44px row target, as the site-sections footer does. */
+  /* Give standalone footer links 44px touch targets. */
   .footer-sitelinks{row-gap:0!important}
   .footer-sitelinks a{display:inline-block;padding:11px 0}
 }
@@ -780,11 +772,7 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
 .cookie-banner #cookieDecline{background:transparent;border:1px solid rgba(255,255,255,0.35);font-weight:600;color:rgba(255,255,255,0.85)}
 .cookie-banner #cookieDecline:hover{border-color:rgba(255,255,255,0.6)}
 .cookie-banner button:hover{background:var(--emerald-dark)}
-/* Anchored to the top on mobile. Bottom-anchored, it sat just above the sticky call
-   bar — which is exactly where the hero form's submit button sits — so the banner
-   covered the primary lead form until dismissed. There is no height that avoids
-   that collision, because both are pinned to the same edge. At the top it briefly
-   overlaps the hero headline instead, which costs nothing. */
+/* Show consent at the top on phones so it clears the form and sticky call bar. */
 @media(max-width:768px){.cookie-banner{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);transform:none;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px;border-radius:12px;gap:10px;font-size:0.76rem;line-height:1.4}.cookie-actions{display:grid;grid-template-columns:1fr 1fr}.cookie-banner button{width:100%;min-height:44px;padding:9px 12px;font-size:0.8rem}body:has(.mobile-bar:not(.mobile-bar--hero)) .cookie-banner{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
 /* ── Hero: secondary valuation CTA link + OR divider ── */
@@ -821,8 +809,7 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
   }
   .mobile-bar .mb-number{display:none}
   .wa-float{display:none}
-  /* Two lines of Call Joe at .92rem × 1.25, plus the button padding,
-     bar padding, border and the phone's home-indicator inset. */
+  /* Allow two lines, padding, border and the safe area. */
   html{--home-contact-space:calc(max(66px,39px + 2.3em) + env(safe-area-inset-bottom));scroll-padding-bottom:var(--home-contact-space)}
   body{padding-bottom:var(--home-contact-space)}
   .back-to-top{font-size:1rem;bottom:calc(var(--home-contact-space) + 12px);right:18px}
@@ -850,19 +837,13 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
   .hero-form{margin:0 auto}
 }
 @media(max-width:768px){
-  /* 92px still leaves 25px of clear space below the 67px-tall fixed nav; the
-     reclaimed 12px is what brings the submit button clear of the sticky call bar. */
+  /* Leave 25px below the fixed nav and keep submit clear of the call bar. */
   .hero{padding:24px 20px 48px;min-height:100svh}
   .hero h1{letter-spacing:-.7px;margin-bottom:12px;text-wrap:balance;font-variation-settings:"opsz" 54,"SOFT" 50}
   .hero-inner{gap:4px}
   .hero-tag{margin-bottom:10px}
   .hero .hero-desc{margin-bottom:14px}
-  /* The hero packed 995px of content into an 831px viewport that also carries 84px
-     of sticky chrome, so the submit button landed below the fold and the consent
-     banner covered the name and phone fields — the primary lead form was unusable
-     on a first mobile visit. The testimonial and the form intro are the two lowest
-     value elements here: the testimonial repeats in the reviews section, and the
-     form heading already says what the intro says. Desktop keeps both. */
+  /* Hide duplicate copy on phones to keep the form above the fold. */
   .hero-testimonial{display:none}
   .hero-form-intro{display:none}
   .hero-form{padding:22px;border-radius:16px}
@@ -881,9 +862,7 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
   .cta-primary,.cta-secondary{width:100%;justify-content:center}
 }
 
-/* ═══════════════════════════════════════════════════════
-   UI POLISH — world-class touches
-   ═══════════════════════════════════════════════════════ */
+/* Finishing touches */
 
 /* — Gradient keyword accent (hero & section headlines) — */
 .accent{background:linear-gradient(120deg,var(--emerald) 0%,#34d399 50%,var(--emerald) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:accentShimmer 6s ease-in-out infinite;font-weight:700}
@@ -940,9 +919,7 @@ body.dark-mode .testimonials::before{background:linear-gradient(180deg,rgba(3,10
 .section-eyebrow::before{content:"";width:24px;height:1px;background:currentColor;opacity:0.5}
 .hero-tag::before{display:none}
 
-/* ═══════════════════════════════════════════════════════
-   LEAD-GEN ENHANCEMENTS
-   ═══════════════════════════════════════════════════════ */
+/* Enquiry links */
 
 /* Hero inline trust row */
 .hero-trust{display:inline-flex;align-items:center;gap:16px;margin:-6px auto 28px;padding:9px 20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:100px;backdrop-filter:blur(10px);font-size:0.82rem;color:rgba(255,255,255,0.9);flex-wrap:wrap;justify-content:center}
@@ -1034,9 +1011,7 @@ body.dark-mode .calendly-inline-wrap{background:#13294d;border-color:rgba(255,25
 body.dark-mode .calendly-inline-wrap-head{color:rgba(232,236,243,0.55)}
 
 /* ── Objection-handler section ── */
-/* min() so the 360px track floor cannot exceed the available width. At 375px the
-   content box is 327px, so a hard 360px minimum widened the whole document to
-   384px and every section scrolled sideways. */
+/* Cap the 360px minimum to prevent overflow on narrow phones. */
 
 /* ── FAQ polish ── */
 .faq-item{position:relative;transition:background-color .25s}
@@ -1047,11 +1022,7 @@ body.dark-mode .calendly-inline-wrap-head{color:rgba(232,236,243,0.55)}
 body.dark-mode .faq-item:hover{background:rgba(16,185,129,0.04)}
 body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0.06),transparent 60%)}
 
-/* ── Mobile length diet ──
-   Measured 7 Sep 2026: 21,139 px tall at 375 px wide, with reviews alone at
-   4,152 px. Nothing is removed. Reviews become a swipeable row, the four
-   concern cards and the process steps lose their desktop padding, and the
-   section rhythm tightens from 72 px to 56 px. */
+/* Compact mobile spacing and use a swipeable review row. */
 @media(max-width:720px){
   .section{padding:56px 20px}
   .process{padding:60px 20px}
