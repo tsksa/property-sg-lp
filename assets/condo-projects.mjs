@@ -4,6 +4,11 @@ const words = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, ''
   .replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
 const streetTypes = { rd: 'road', ave: 'avenue', st: 'street', dr: 'drive', ln: 'lane', cres: 'crescent' };
 
+// This label appears on different streets and does not identify a development.
+export function hasProjectName(name) {
+  return typeof name === 'string' && !!name.trim() && !/^residential\s+apartments$/i.test(name.trim());
+}
+
 export function projectMatcher(query) {
   const terms = words(query);
   if (!terms.length) return null;

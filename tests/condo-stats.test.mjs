@@ -101,6 +101,28 @@ test('tenure: URA wording shortened for the table and grouped for the split', ()
   assert.equal(tenureKind(''), null);
 });
 
+test('sales without a project name count in market figures but never rank as a development', () => {
+  const sales = [
+    ...['RESIDENTIAL APARTMENTS', ' Residential  Apartments ', '', undefined].flatMap(name => [
+      sale(name, { price: '900000', street: 'One Street' }), sale(name, { price: '900000', street: 'Other Street' }),
+    ]),
+    sale('Park Residential Apartments'), sale('Park Residential Apartments'),
+    sale('Upper Court', { price: '2100000' }), sale('Upper Court', { price: '2100000' }),
+  ];
+  const months = ['2026-07'];
+  const district = windowStats(sales, months);
+  assert.equal(district.n, 12);
+  assert.equal(district.med, 900000);
+  assert.equal(singaporeSummary(sales, months).n, 12);
+  const projects = projectRows(district.inWin, 2);
+  assert.deepEqual(projects.map(p => p.project).sort(), ['Park Residential Apartments', 'Upper Court']);
+  const [, low] = projectFaqs({ dn: 12, projects, minSales: 2, generatedAt: months[0] });
+  assert.match(low.acceptedAnswer.text, /Park Residential Apartments had the lowest median/);
+  const html = districtTable('sales', [['RESIDENTIAL APARTMENTS', '$900,000', '700 sqft', '01-05', 'Jul 2026']]);
+  assert.match(html, />Project name unavailable<\/th>/);
+  assert.ok(html.includes('$900,000') && !html.includes('href='));
+});
+
 test('project rows: grouped by project, floored, sorted by sales, unique anchors', () => {
   const rows = [
     sale('Alpha Residences', { price: '1000000', contractDate: '0326' }),
@@ -563,6 +585,8 @@ test('each islandwide project links to the same district, row, price, PSF, sales
     }
   }
   assert.deepEqual(data, projectIndex(period, published));
+  assert.ok(!published.some(p => !p.project.trim() || /^residential\s+apartments$/i.test(p.project.trim())));
+  assert.ok(hub.includes('href="/valuation.html#condo-valuation"'));
   assert.ok(published.length > 0);
   assert.equal(new Set(data.projects.map(p => p.district + '/' + p.id)).size, published.length);
   for (const p of data.projects.slice(0, 3)) {

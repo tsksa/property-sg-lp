@@ -22,10 +22,10 @@ export function projectHighlights(index, month, esc) {
   return `
   <section id="project-examples" aria-labelledby="project-examples-title">
     <h2 id="project-examples-title">Condo projects with the most resales</h2>
-    <p>These projects were among the most frequently traded of the ${projects.length.toLocaleString('en-SG')} listed here in the 12 months to ${esc(month)}.</p>
+    <p>We list ${projects.length.toLocaleString('en-SG')} project entries across the districts for the 12 months to ${esc(month)}. Sales without a project name count towards district and national figures only.</p>
     <ul>
 ${links.join('\n')}
     </ul>
-    <p>Each figure covers units of different sizes and floors. For a specific home, <a href="/valuation.html?propType=Condo%20%2F%20Apartment">request a condo valuation</a>.</p>
+    <p>Each median covers different sizes and floors. <a href="/valuation.html#condo-valuation">Compare an asking price with project sales</a> or <a href="/valuation.html?propType=Condo%20%2F%20Apartment">request a condo valuation</a>.</p>
   </section>`;
 }

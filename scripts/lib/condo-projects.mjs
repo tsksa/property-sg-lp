@@ -1,4 +1,5 @@
 import { monthLabel } from './condo-stats.mjs';
+import { hasProjectName } from '../../assets/condo-projects.mjs';
 
 // Keep every price and project link readable before the optional filter runs.
 export const projectAssets = `
@@ -66,6 +67,7 @@ export function districtTable(kind, rows, projects = []) {
   const links = new Map(projects.map(project => [project.project, project.id]));
   const body = rows.map(([label, ...cells]) => {
     if (cells.length !== heads.length - 1) throw new Error('Invalid district row');
+    if (kind === 'sales' && !hasProjectName(label)) label = 'Project name unavailable';
     const id = kind === 'sales' && links.get(label);
     const name = id && /^p-[a-z0-9-]+$/.test(id)
       ? `<a href="#${id}">${escapeText(label)}</a>` : escapeText(label);

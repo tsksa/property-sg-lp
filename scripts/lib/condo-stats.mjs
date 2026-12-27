@@ -5,6 +5,8 @@
 // contractDate (MMYY), district ('01'..'28'), propertyType, typeOfSale
 // ('1' new sale, '2' sub sale, '3' resale), noOfUnits.
 
+import { hasProjectName } from '../../assets/condo-projects.mjs';
+
 export const SQM_TO_SQFT = 10.7639;
 
 /** URA contractDate 'MMYY' → 'YYYY-MM' (dataset spans ~5 years, all 20xx). */
@@ -144,6 +146,8 @@ export function projectRows(inWin, minSales) {
   const groups = new Map();
   for (const r of inWin) {
     const key = r.project;
+    // Keep these caveats in the district and national totals only.
+    if (!hasProjectName(key)) continue;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
