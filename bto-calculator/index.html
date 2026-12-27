@@ -226,18 +226,19 @@ html.jt-theme-dark .calc-form :is(input,select){border-color:#8593a7}
 .calc-results{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);padding:26px 24px;border-radius:16px;color:#fff;min-width:0;overflow-wrap:anywhere;box-shadow:0 12px 40px rgba(11,30,63,0.18)}
 .calc-results-head{display:flex;align-items:center;gap:8px;font-size:0.72rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px}
 .calc-results-head::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.22)}
-.calc-result{margin-bottom:13px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,0.08)}
+/* Size the largest dollar amounts against their own result row, even in the two-column view. */
+.calc-result{container-type:inline-size;margin-bottom:13px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,0.08)}
 .calc-result:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .calc-result-label{font-size:0.75rem;color:#c1cad8;font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
 .calc-result-value{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;font-weight:700;color:#fff;letter-spacing:-0.8px;line-height:1.1}
-.calc-result-value.big{font-size:2.3rem;color:var(--emerald);text-shadow:0 2px 20px rgba(16,185,129,0.25)}
+.calc-result-value.big{font-size:2.3rem;font-size:min(2.3rem,16cqi);color:var(--emerald);text-shadow:0 2px 20px rgba(16,185,129,0.25)}
 .calc-result-detail{font-size:0.86rem;color:#dbe5ef;margin-top:4px;line-height:1.45}
 #budgetCaution{color:#ffe2a8;margin-top:10px}
 #timelineDetail span{display:block;margin-top:8px}
 #timelineDetail br{display:none}
 #btoBreakdown .calc-result:not(:last-child, [hidden]){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
 #btoBreakdown .calc-result-label{margin:0 auto 0 0}
-#btoBreakdown .calc-result-value{font-size:1.48rem}
+#btoBreakdown .calc-result-value{font-size:1.48rem;font-size:min(1.48rem,16cqi);flex-shrink:0;max-width:100%}
 #btoBreakdown .calc-result-detail{width:100%}
 #btoBreakdown .calc-result-value,#btoBreakdown .calc-result-detail{font-variant-numeric:tabular-nums}
 .calc-results .calc-copy-status:empty{min-height:0;margin:0}
