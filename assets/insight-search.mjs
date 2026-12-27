@@ -13,6 +13,8 @@ function words(value) {
 const keepS = new Set(['news', 'means', 'proceeds', 'tampines', 'raffles', 'woodlands', 'eunos', 'tuas']);
 function topic(word) {
   if (word === 'ecs') return 'ec';
+  // Keep the original spelling available for partial matches while typing.
+  if (/^(?:submissions?|submitting)$/.test(word)) return 'submit';
   if (!/^[a-z]{3,}s$/.test(word) || keepS.has(word) || /(?:ss|is|us)$/.test(word)) return word;
   if (/[^aeiou]ies$/.test(word)) return word.slice(0, -3) + 'y';
   if (/(?:ss|[xz]|[cs]h)es$/.test(word)) return word.slice(0, -2);
@@ -81,8 +83,23 @@ function directory() {
   ];
 }
 
+// Keep the full FAQ in the document. Search links to its answers and the next steps beneath them.
+function faqDirectory() {
+  const answers = Array.from(document.querySelectorAll('.faq-question'), link => ({
+    href: link.href,
+    title: link.textContent.trim(),
+    kind: 'Answer',
+    detail: link.closest('h3').nextElementSibling.textContent,
+  }));
+  const tools = Array.from(document.querySelectorAll('.faq-next'), link => ({
+    href: link.href, title: link.textContent.trim(), kind: 'Guide or tool', detail: topics[link.pathname] ?? '',
+  }));
+  return [...answers, ...tools];
+}
+
 function setup(box) {
-  const entries = directory();
+  const faq = box.hasAttribute('data-faq-search');
+  const entries = faq ? faqDirectory() : directory();
   if (!entries.length) return;
   const search = box.querySelector('[role="search"]');
   const input = search.querySelector('input');
@@ -114,6 +131,7 @@ function setup(box) {
     more.textContent = `Show all ${matches.length} results`;
     if (!query) status.textContent = '';
     else if (matches.length) status.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'}`;
+    else if (faq) status.textContent = 'No results. Try “valuation”, “MOP” or “rent”.';
     else {
       const district = words(query).find(word => /^d(?:0[1-9]|1\d|2[0-8])$/.test(word));
       const missing = district && !entries.some(entry => entry.href.endsWith(`/condo-prices/${district}/`));

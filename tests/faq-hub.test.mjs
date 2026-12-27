@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { findGuides } from '../assets/insight-search.mjs';
 import { FAQ_DESCRIPTION, FAQ_TITLE, FAQ_TOPICS, faqHubHtml, faqsOf, loadTopics, questionId } from '../scripts/generate-faq-hub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,4 +87,61 @@ test('the hub is a normal indexable page, reachable from the footer and the site
   assert.doesNotMatch(html, /"@type": "FAQPage"/);
   assert.ok(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes('<loc>https://joetay.com/faq/</loc>'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'scripts/lib/site-footer.mjs'), 'utf8').includes("['/faq/',"));
+});
+
+test('the FAQ can be searched locally without hiding or replacing its text and links', () => {
+  assert.match(html, /<a class="guide-browse" href="#faq-topics-title">/);
+  assert.match(html, /<div role="search" aria-label="Property questions" hidden>/);
+  assert.match(html, /id="guide-search" type="search" aria-label="[^"]+" aria-controls="guide-results"/);
+  assert.ok(html.includes('<p role="status"></p>'));
+  assert.equal((html.match(/class="faq-back" href="#faq-lookup"/g) || []).length, loadTopics().length);
+  assert.ok(html.includes('<script type="module" src="/assets/insight-search.mjs"></script>'));
+  const script = fs.readFileSync(path.join(ROOT, 'assets/insight-search.mjs'), 'utf8');
+  assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|localStorage|sessionStorage|gtag\(|\.innerHTML/);
+});
+
+test('next steps take each property question to a real section and distinguish a request from a result', () => {
+  const steps = [...html.matchAll(/<h3 id="([^"]+)"><a class="faq-question"[^\n]+\n<p>[^\n]+<\/p>\n<a class="faq-next" href="([^"]+)">([^<]+)<\/a>/g)];
+  const links = new Map(steps.map(([, id, href]) => [id, href]));
+  assert.equal(links.size, 15);
+  assert.equal(links.size, html.match(/class="faq-next"/g).length);
+  for (const [, id, href] of steps) {
+    const [page, target] = href.split('#');
+    const file = page.endsWith('/') ? page + 'index.html' : page;
+    assert.ok(fs.readFileSync(path.join(ROOT, file), 'utf8').includes(`id="${target}"`), id);
+  }
+  assert.equal(links.get('when-does-hdb-valuation-happen'), '/sell/guide/#hdb-valuation-request');
+  assert.equal(links.get('how-much-is-the-hdb-option-fee'), '/buy/#hdb-option-calculator');
+  assert.equal(links.get('where-can-i-check-my-hdb-valuation-result-and-how-long-does-it-take'), '/insights/hdb-valuation-explained.html#hdb-valuation-result');
+  assert.equal(links.get('can-a-seller-get-an-official-hdb-valuation-before-listing'), '/insights/hdb-valuation-explained.html#home-valuation');
+  assert.equal(links.get('what-is-cash-over-valuation-cov'), '/insights/hdb-valuation-explained.html#cov-calculator');
+});
+
+test('valuation questions and guide links agree on submission, fee, result and calculator searches', () => {
+  const tools = [...html.matchAll(/<a class="faq-next" href="([^"]+)">([^<]+)<\/a>/g)]
+    .map(([, href, title]) => ({ href, title, kind: 'Guide or tool', detail: '' }));
+  const answers = loadTopics().flatMap(topic => topic.faqs.map(([title, detail]) => ({ title, detail, kind: 'Answer' })));
+  for (const [query, id] of [
+    ['HDB valuation submission', 'hdb-valuation-request'], ['how to submit HDB valuation', 'hdb-valuation-request'],
+    ['HDB valuation fee', 'hdb-valuation-fee'], ['HDB valuation report', 'hdb-valuation-result'],
+    ['HDB valuation calculator', 'hdb-valuation-calculator'], ['valuation deadline', 'hdb-option-calculator'],
+    ['home valuation', 'home-valuation'], ['property valuation', 'home-valuation'],
+  ]) {
+    const [first] = findGuides([...answers, ...tools], query);
+    assert.ok(first?.href?.endsWith('#' + id), query);
+  }
+});
+
+test('partial submission searches keep matches on original question and guide text', () => {
+  const answer = { title: 'Where can I check the result?', kind: 'Answer', detail: 'Ten working days from submission' };
+  const guide = { title: 'Submitting an HDB request', kind: 'Guide', detail: '' };
+  for (const entry of [answer, guide]) {
+    const word = entry === answer ? 'submission' : 'submitting';
+    for (let i = 3; i <= word.length; i++) {
+      assert.deepEqual(findGuides([entry], word.slice(0, i)), [entry], word.slice(0, i));
+    }
+    for (const term of ['submit', 'submission', 'submissions', 'submitting']) {
+      assert.deepEqual(findGuides([entry], term), [entry], term);
+    }
+  }
 });
