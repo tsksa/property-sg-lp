@@ -266,7 +266,8 @@ a{text-decoration:none;color:inherit}
 *:focus{outline:none}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 .hero-form input:focus-visible,.hero-form select:focus-visible,.exit-popup-form input:focus-visible{outline:2px solid var(--emerald);outline-offset:0;border-color:var(--emerald)}
-.faq-question:focus-visible{outline-offset:4px}
+.faq-question:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.faq-question,.faq-answer a{scroll-margin-block:100px 132px}
 
 /* ── Progress Bar ── */
 .progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--emerald),var(--navy));z-index:200;width:0;transition:width .1s linear}
@@ -493,12 +494,11 @@ body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
 .faq{background:#fff}
 .faq-list{max-width:700px;margin:40px 0 0}
 .faq-item{border-bottom:1px solid #eee}
-.faq-question{width:100%;display:flex;justify-content:space-between;align-items:center;padding:28px 0;background:none;border:none;cursor:pointer;font-family:'Fraunces',Georgia,serif;font-size:1.1rem;font-weight:600;text-align:left;color:#111;letter-spacing:-0.3px}
-.faq-question .faq-icon{font-size:1.5rem;transition:transform .3s;color:#767676;font-weight:300}
-.faq-item.open .faq-icon{transform:rotate(45deg)}
-.faq-answer{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease}
-/* Longest answer at 320px needs 343px. See FAQ_ANSWER_MAX_CHARS in check-consistency.mjs. */
-.faq-item.open .faq-answer{max-height:460px;padding-bottom:28px}
+.faq-question{width:100%;display:flex;justify-content:space-between;gap:12px;list-style:none;line-height:1.35;overflow-wrap:anywhere;align-items:center;padding:28px 0;background:none;border:none;cursor:pointer;font-family:'Fraunces',Georgia,serif;font-size:1.1rem;font-weight:600;text-align:left;color:#111;letter-spacing:-0.3px}
+.faq-question::-webkit-details-marker{display:none}
+.faq-question .faq-icon{flex:none;font-size:1.5rem;transition:transform .3s;color:#767676;font-weight:300}
+.faq-item[open] .faq-icon{transform:rotate(45deg)}
+.faq-answer{padding:6px 0 28px;overflow-wrap:anywhere}
 .faq-answer p{font-size:0.9rem;color:#4b5568;line-height:1.7}
 .faq-answer a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:3px}
 
@@ -1016,11 +1016,11 @@ body.dark-mode .calendly-inline-wrap-head{color:rgba(232,236,243,0.55)}
 /* ── FAQ polish ── */
 .faq-item{position:relative;transition:background-color .25s}
 .faq-item::before{content:"";position:absolute;left:-16px;top:16px;bottom:16px;width:3px;background:var(--emerald);border-radius:100px;transform:scaleY(0);transform-origin:center;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.faq-item.open::before{transform:scaleY(1)}
+.faq-item[open]::before{transform:scaleY(1)}
 .faq-item:hover{background:rgba(16,185,129,0.02)}
-.faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0.04),transparent 60%)}
+.faq-item[open]{background:linear-gradient(90deg,rgba(16,185,129,0.04),transparent 60%)}
 body.dark-mode .faq-item:hover{background:rgba(16,185,129,0.04)}
-body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0.06),transparent 60%)}
+body.dark-mode .faq-item[open]{background:linear-gradient(90deg,rgba(16,185,129,0.06),transparent 60%)}
 
 /* Compact mobile spacing and use a swipeable review row. */
 @media(max-width:720px){
@@ -1581,34 +1581,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h2 id="faq-title" class="reveal">Selling or renting out your home in Singapore</h2>
     <p class="faq-more reveal">Selling an HDB flat? The <a href="/sell/#seller-questions">step-by-step seller questions</a> are on the sell page.</p>
     <div class="faq-list">
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-7" aria-controls="faq-answer-7" aria-expanded="false">How can I estimate my HDB flat’s value before selling?<span class="faq-icon">+</span></button>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-7" aria-controls="faq-answer-7">How can I estimate my HDB flat’s value before selling?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-7" role="region" aria-labelledby="faq-question-7"><p><a href="/neighbour-prices/#block-search">Search by block and street</a> for recent sales of your flat type. Compare floor area and storey, then check the remaining lease and condition. At Block 640 Ang Mo Kio Avenue 6, two sales of 91 m² four-room flats were registered at $528,000 in June 2026 and $560,000 in October 2026. That $32,000 gap is why I check several sales before suggesting an asking price. <a href="#block-sales-example">See the HDB sales example</a> or <a href="/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built">see how I estimate a flat’s value</a>.</p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-6" aria-controls="faq-answer-6" aria-expanded="false">Is a free home valuation the same as HDB’s Request for Value?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-6" aria-controls="faq-answer-6">Is a free home valuation the same as HDB’s Request for Value?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-6" role="region" aria-labelledby="faq-question-6"><p>No. My free estimate helps you decide what to ask before you list. HDB’s Request for Value is a separate step for the buyer after the seller grants an Option to Purchase. A calculator can show the gap between the agreed price and a valuation you enter, but it cannot predict HDB’s figure. <a href="/sell/guide/#valuation-request-details">Check the HDB valuation fee and deadline</a> or <a href="/insights/hdb-valuation-explained.html#cov-calculator">calculate cash over valuation</a>.</p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-3" aria-controls="faq-answer-3" aria-expanded="false">How do I set the asking rent for my condo?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-3" aria-controls="faq-answer-3">How do I set the asking rent for my condo?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3"><p>Start with recent leases for similar units in the same development. Compare size, furnishing, floor and lease length. If a larger unit rents for more, check the rent per square foot as well as the total monthly rent before you set your asking price. <a href="/insights/renting-out-hdb-condo-singapore.html">Read the landlord’s guide to renting out a home</a>.</p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-1" aria-controls="faq-answer-1" aria-expanded="false">What are your commission rates?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-1" aria-controls="faq-answer-1">What are your commission rates?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1"><p>No single commission rate is fixed in Singapore. My quoted fee for a full-service sale is 2%. Commission rates are negotiable in Singapore, so I document the scope, expenses and whether GST is included before you commit. Rental and commercial work are quoted case by case. <a href="/insights/property-agent-commission-singapore.html">Compare the fee and scope →</a></p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-2" aria-controls="faq-answer-2" aria-expanded="false">How long does it take to sell or rent?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-2" aria-controls="faq-answer-2">How long does it take to sell or rent?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2"><p>On average, my clients secure a buyer within 4-8 weeks and a tenant within 15 days. Timeline depends on property type, location, and pricing — I'll give you a realistic estimate during consultation.</p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-4" aria-controls="faq-answer-4" aria-expanded="false">What's included in the free consultation?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-4" aria-controls="faq-answer-4">What's included in the free consultation?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4"><p>A 30-minute session with a dedicated advisor covering property valuation, market analysis, pricing strategy, and a recommended action plan. Absolutely no obligation to proceed.</p></div>
-      </div>
-      <div class="faq-item reveal">
-        <button type="button" class="faq-question" id="faq-question-5" aria-controls="faq-answer-5" aria-expanded="false">How fast do you reply?<span class="faq-icon">+</span></button>
+      </details>
+      <details class="faq-item reveal">
+        <summary class="faq-question" id="faq-question-5" aria-controls="faq-answer-5">How fast do you reply?<span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-question-5"><p>Typically within 1 hour during 9am–9pm. Direct WhatsApp to me — not routed through an office line. See <a href="/glossary/">property terms glossary →</a> while you wait.</p></div>
-      </div>
+      </details>
     </div>
     <p class="faq-footer reveal" style="max-width:700px;margin-top:32px;font-size:0.9rem;color:#888">Still have questions? <a href="#book" style="color:var(--emerald);font-weight:600">Book a free 30-min call →</a></p>
   </div>
@@ -2557,19 +2557,6 @@ if('IntersectionObserver' in window){
   document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
   document.body.classList.add('watch-reveals');
 }
-
-// FAQ accordion
-document.querySelectorAll('.faq-question').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    const item=btn.parentElement;
-    const wasOpen=item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i=>{
-      i.classList.remove('open');
-      i.querySelector('.faq-question').setAttribute('aria-expanded','false');
-    });
-    if(!wasOpen){item.classList.add('open');btn.setAttribute('aria-expanded','true');}
-  });
-});
 
 // ── Parallax on Testimonials ──
 const testiSection=document.querySelector('.testimonials');

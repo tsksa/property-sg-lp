@@ -335,7 +335,13 @@ test('homepage valuation and rental answers are readable in HTML and link to the
   const faq = schemasOf(html).find((s) => s['@type'] === 'FAQPage');
   const profile = schemasOf(read('about-joe/index.html')).find((s) => s['@type'] === 'ProfilePage');
   assert.equal(faq.author['@id'], profile.mainEntity['@id']);
-  const items = html.match(/<div class="faq-item reveal">[\s\S]*?<\/div>\s*<\/div>/g);
+  const items = html.match(/<details class="faq-item reveal">[\s\S]*?<\/details>/g);
+  assert.doesNotMatch(html, /\.faq-answer\s*\{[^}]*(?:max-height|overflow:hidden)/);
+  assert.match(html, /\.faq-item\[open\] \.faq-icon\{/);
+  for (const item of items) {
+    assert.match(item, /<summary class="faq-question" id="faq-question-(\d+)" aria-controls="faq-answer-\1">[^<]+<span class="faq-icon" aria-hidden="true">\+<\/span><\/summary>\s*<div class="faq-answer" id="faq-answer-\1" role="region" aria-labelledby="faq-question-\1">/);
+    assert.doesNotMatch(item, /aria-expanded=|onclick=/);
+  }
   assert.equal(items.length, faq.mainEntity.length);
   for (const entry of faq.mainEntity) {
     const item = items.find((block) => textOf(block).includes(entry.name));
