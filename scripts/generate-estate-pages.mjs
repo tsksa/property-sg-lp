@@ -31,7 +31,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  buyerPriceTable, compareSmallFlats, compareFourRoomLeases, linkToAskingPrice, BUYER_PRICE_CSS,
+  buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -406,7 +406,7 @@ for (const town of towns) {
 
   // Newest full month first, a mix of flat types — see recentSales().
   const latest = recentSales(recs, window12)
-    .map((r) => `<tr><td>${r.month}</td><td style="text-align:left">${esc(title(r.flat_type))} · Blk ${esc(r.block)} ${esc(title(r.street_name))}</td><td>${esc(r.storey_range)}</td><td>${money(Number(r.resale_price))}</td></tr>`)
+    .map((r) => `<tr><td>${r.month}</td><td class="l">${esc(title(r.flat_type))} · Blk ${esc(r.block)} ${esc(title(r.street_name))}</td><td>${esc(r.storey_range)}</td><td>${money(Number(r.resale_price))}</td></tr>`)
     .join('\n      ');
 
   const models = qualifyingModels(cur.inWin);
@@ -428,12 +428,13 @@ for (const town of towns) {
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
-  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, compareLeases, esc });
+  const compareThreeSizes = compareLeases || (compareFloorAreas(t) && Boolean(priceTable));
+  const guide = buyerGuide({ t, types, hasMaisonette: models.some(row => /maisonette/i.test(row.model)), nearStations, compareFourSizes, compareThreeSizes, esc });
   const buyer = guide ? '' : buyerSection({ t, esc });
-  // A shorter guide leaves room for the lease comparison. Keep the same
+  // A shorter guide leaves room for the price comparison. Keep the same
   // block threshold as the original buyer note unless the guide costs more.
   const buyerBytes = guide ? Buffer.byteLength(guide) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
-  const reserved = compareLeases ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc }))) : buyerBytes;
+  const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc }))) : buyerBytes;
   const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
@@ -467,7 +468,7 @@ ${detail}${streetTable}
 ${blocks.html}
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
-    <thead><tr><th>Month</th><th style="text-align:left">Flat</th><th>Storey</th><th>Price</th></tr></thead>
+    <thead><tr><th>Month</th><th class="l">Flat</th><th>Storey</th><th>Price</th></tr></thead>
     <tbody>
       ${latest}
     </tbody>
@@ -491,10 +492,10 @@ ${faqHtml(extraSchema[1], esc)}`;
     h1: `${t} HDB resale prices`,
     priceTable,
     // Keep the price comparison within the page budget without dropping block sales.
-    schemaIndent: compareFourSizes || compareLeases || (t === 'Woodlands' && priceTable) ? 0 : 1,
+    schemaIndent: compareFourSizes || compareThreeSizes || (t === 'Woodlands' && priceTable) ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
     srcLine: priceTable
-      ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last 3 months are part of that total.`
+      ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last ${recentPriceMonths(t)} months are part of that total.`
       : `${freshness} · HDB Resale Flat Prices dataset · figures below cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated.`,
     body: bodyWithFaq,
     breadcrumbName: t,
