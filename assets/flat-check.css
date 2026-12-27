@@ -16,7 +16,7 @@
 .fc [data-matches]{margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#f1f5f2}
 .fc [data-matches] ul{margin:0 0 8px;padding-left:20px}
 .fc .fc-err{margin-top:12px;font-weight:600;color:#b42318}
-.fc .fc-done{padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
+.fc .fc-done{scroll-margin:110px;padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
 @media(max-width:600px){.fc{padding:20px 16px}.fc-row{grid-template-columns:1fr}.fc button{width:100%}}
 html.jt-theme-dark .fc{background:#102447;border-color:rgba(255,255,255,.18);color:#e2e8f0}
 html.jt-theme-dark .fc :is(h2,h3,legend,label){color:#f8fafc}
