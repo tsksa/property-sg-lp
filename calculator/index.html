@@ -406,7 +406,7 @@ html.jt-theme-dark .calc-other-tools a{color:#6ee7c1;outline-color:#6ee7c1}
 #bankChecks{border:0;min-width:0;margin:0;padding:0}
 #bankChecks legend{font-size:1rem;color:var(--navy);font-weight:700;margin-bottom:12px}
 #affordabilityForm .calc-field input{scroll-margin-top:150px}
-#budgetProblem{margin:-4px 0 14px;color:#9f1c12;font-size:.9rem;font-weight:600;line-height:1.45}
+.budget-problem{margin:-4px 0 14px;color:#9f1c12;font-size:.9rem;font-weight:600;line-height:1.45}
 #affordabilityResults{position:relative;overflow-wrap:anywhere}
 #affordabilityResults .calc-edit,#affordabilityResults .calc-edit:visited{display:inline-flex;align-items:center;min-height:44px;color:#6ee7c1;font-size:.86rem;text-decoration:underline;margin-bottom:6px}
 #affordabilityResults .calc-results-head{margin:0;color:#6ee7c1}
@@ -419,7 +419,7 @@ html.jt-theme-dark #affordabilityForm .calc-loan-type label{background:#102447;c
 html.jt-theme-dark #affordabilityForm .calc-loan-type input:checked+label{background:#083933;border-color:#6ee7c1;box-shadow:inset 0 0 0 1px #6ee7c1}
 html.jt-theme-dark #affordabilityForm .calc-field input{border-color:#93a0b4}
 html.jt-theme-dark #affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#fca5a5}
-html.jt-theme-dark #affordabilityForm #budgetProblem{color:#fecaca}
+html.jt-theme-dark #affordabilityForm .budget-problem{color:#fecaca}
 html.jt-theme-dark #affordabilityForm :focus-visible,html.jt-theme-dark #affordabilityForm .calc-loan-type input:focus-visible+label{outline-color:#6ee7c1}
 @media(max-width:860px){
   .calc-budget-quick{display:block;min-height:44px;margin:0 0 10px}
@@ -766,43 +766,49 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <div class="calc-field">
       <label for="income">Monthly household income <span class="hint">gross, before CPF</span></label>
-      <input type="number" id="income" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="8000" placeholder="e.g. 8000">
+      <input type="number" id="income" min="0" step="0.01" inputmode="decimal" required aria-errormessage="incomeProblem" value="8000" placeholder="e.g. 8000">
     </div>
+    <p class="budget-problem" id="incomeProblem" hidden></p>
     <div class="calc-row">
       <div class="calc-field">
         <label for="cash">Cash (S$)</label>
-        <input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="50000" placeholder="50000">
+        <input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cashProblem" value="50000" placeholder="50000">
       </div>
       <div class="calc-field">
         <label for="cpfOA">Usable CPF OA (S$)</label>
-        <input type="number" id="cpfOA" min="0" step="0.01" inputmode="decimal" required aria-errormessage="budgetProblem" value="80000" placeholder="80000">
+        <input type="number" id="cpfOA" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cpfOAProblem" value="80000" placeholder="80000">
       </div>
     </div>
+    <p class="budget-problem" id="cashProblem" hidden></p>
+    <p class="budget-problem" id="cpfOAProblem" hidden></p>
     <div class="calc-row">
       <div class="calc-field">
         <label for="age">Age for loan tenure</label>
-        <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="35" placeholder="35" required aria-describedby="ageHelp" aria-errormessage="budgetProblem">
+        <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="35" placeholder="35" required aria-describedby="ageHelp" aria-errormessage="ageProblem">
       </div>
       <div class="calc-field">
         <label for="tenure">Requested years</label>
-        <input type="number" id="tenure" min="1" max="25" step="1" inputmode="numeric" value="25" placeholder="25" required aria-describedby="ageHelp" aria-errormessage="budgetProblem">
+        <input type="number" id="tenure" min="1" max="25" step="1" inputmode="numeric" value="25" placeholder="25" required aria-describedby="ageHelp" aria-errormessage="tenureProblem">
       </div>
     </div>
+    <p class="budget-problem" id="ageProblem" hidden></p>
+    <p class="budget-problem" id="tenureProblem" hidden></p>
     <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
     <fieldset id="bankChecks" hidden disabled>
       <legend>Bank assessment</legend>
       <div class="calc-field">
         <label for="otherDebt">Other monthly debt payments (S$)</label>
-        <input type="number" id="otherDebt" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="debtHelp" aria-errormessage="budgetProblem">
+        <input type="number" id="otherDebt" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="debtHelp" aria-errormessage="otherDebtProblem">
         <p class="sub" id="debtHelp">Include car loans and credit card repayments. Enter 0 if you have none.</p>
       </div>
+      <p class="budget-problem" id="otherDebtProblem" hidden></p>
       <div class="calc-field">
         <label for="bankRate">Bank assessment rate (%)</label>
-        <input type="number" id="bankRate" min="0" max="100" step="0.0001" inputmode="decimal" value="4" required aria-describedby="bankRateHelp" aria-errormessage="budgetProblem">
+        <input type="number" id="bankRate" min="0" max="100" step="0.0001" inputmode="decimal" value="4" required aria-describedby="bankRateHelp" aria-errormessage="bankRateProblem">
         <p class="sub" id="bankRateHelp">Start at 4%. Enter the highest rate your bank may charge outside promotional periods if it’s higher. <a href="#bank-loan-example">See an example</a>.</p>
       </div>
+      <p class="budget-problem" id="bankRateProblem" hidden></p>
     </fieldset>
-    <p id="budgetProblem" hidden></p>
   </div>
   <aside class="calc-results" id="affordabilityResults" aria-live="polite" tabindex="-1" hidden>
     <div class="calc-results-head">Your affordability</div>
@@ -1307,15 +1313,14 @@ function recalc(trackResult = false){
   const input = id => document.getElementById(id);
   const values = {};
   let problem = '';
-  let invalidId = '';
   function read(id, message, valid) {
     const field = input(id);
     const value = Number(field.value);
     const ok = field.value.trim() !== '' && Number.isFinite(value) && field.validity?.valid !== false && valid(value);
-    if (!ok && !problem) {
-      problem = message;
-      invalidId = id;
-    }
+    if (!ok && !problem) problem = message;
+    const error = input(id + 'Problem');
+    error.hidden = ok;
+    error.textContent = ok ? '' : message;
     field.setAttribute('aria-invalid', String(!ok));
     values[id] = value;
   }
@@ -1333,12 +1338,7 @@ function recalc(trackResult = false){
   const waLink = input('calcWhatsapp');
   const quick = input('budgetQuick');
   input('budgetAction').textContent = problem ? 'Find field ↓' : 'See breakdown ↓';
-  input('budgetProblem').hidden = !problem;
-  input('budgetProblem').textContent = problem;
   if (problem) {
-    const field = input(invalidId);
-    const group = field.closest('.calc-row') || field.closest('.calc-field');
-    group.after(input('budgetProblem'));
     for (const id of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment']) input(id).textContent = '—';
     for (const id of ['maxPriceBinding', 'maxLoanDetail', 'monthlyDetail', 'downpaymentDetail']) input(id).textContent = '';
     input('maxPriceDetail').textContent = problem;

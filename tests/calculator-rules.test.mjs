@@ -21,7 +21,6 @@ function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
   const elements = new Map(Object.entries(values).map(([id, value]) => [id, {
     value: String(value), validity: { valid: tracking.valid !== false },
     setAttribute(name, value) { this[name] = value; },
-    closest() { return { after() {} }; },
   }]));
   const document = {
     getElementById(id) {
@@ -97,8 +96,8 @@ test('a missing or invalid amount cannot create a budget, draft or tracking even
       for (const value of ['', ' ', -1, '1e999', '2oops', 'NaN', 1e16]) {
         const view = renderAffordability({ [id]: value }, loan, { events, interacted: true });
         assert.equal(view(id, 'aria-invalid'), 'true', id);
-        assert.equal(view('budgetProblem', 'hidden'), false);
-        assert.equal(view('maxPriceDetail'), view('budgetProblem'));
+        assert.equal(view(id + 'Problem', 'hidden'), false);
+        assert.equal(view('maxPriceDetail'), view(id + 'Problem'));
         for (const key of ['maxPrice', 'maxLoan', 'downpayment', 'monthlyPayment']) assert.equal(view(key), '—');
         assert.doesNotMatch(decodeURIComponent(view('calcWhatsapp', 'href')), /budget|tenure|\$/);
       }
@@ -107,6 +106,26 @@ test('a missing or invalid amount cannot create a budget, draft or tracking even
   assert.equal(events.length, 0);
   assert.equal(renderAffordability({ otherDebt: '', bankRate: '' })('maxPrice'), '$280,000');
   assert.equal(renderAffordability({ bankRate: 101 }, 'Bank')('maxPrice'), '—');
+});
+
+test('invalid budget fields each explain their own error when several entries are missing', () => {
+  const labels = { income: /income/, cash: /cash/, cpfOA: /CPF/, age: /age/, tenure: /years/, otherDebt: /debt/, bankRate: /assessment rate/ };
+  const blank = Object.fromEntries(Object.keys(labels).map(id => [id, '']));
+  const incomplete = renderAffordability(blank, 'Bank');
+  const complete = renderAffordability({}, 'Bank');
+  for (const [id, label] of Object.entries(labels)) {
+    const error = id + 'Problem';
+    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
+    assert.ok(field.includes('aria-errormessage="' + error + '"'));
+    assert.equal(html.split('id="' + error + '"').length, 2);
+    assert.equal(incomplete(error, 'hidden'), false);
+    assert.match(incomplete(error), label);
+    assert.equal(complete(error, 'hidden'), true);
+    assert.equal(complete(error), '');
+  }
+  assert.equal(incomplete('maxPriceDetail'), incomplete('incomeProblem'));
+  const partial = renderAffordability({ ...blank, income: 8000 }, 'Bank');
+  assert.equal(partial('maxPriceDetail'), partial('cashProblem'));
 });
 
 test('the bank budget counts existing debts and uses the higher of the thereafter rate and the MAS floor', () => {
@@ -143,7 +162,7 @@ test('the budget fields allow the worked salary and fractional debt payments', (
     const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
     assert.match(field, /step="0\.01"/);
     assert.match(field, /required/);
-    assert.match(field, /aria-errormessage="budgetProblem"/);
+    assert.ok(field.includes('aria-errormessage="' + id + 'Problem"'));
   }
   assert.match(html, /id="bankChecks" hidden disabled/);
   assert.match(html, /id="bankRate" min="0" max="100" step="0\.0001"/);
