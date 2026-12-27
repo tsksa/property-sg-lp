@@ -287,7 +287,7 @@ test('condo sellers get district sales and the correct SSD window for each purch
 test('seller dates keep the cooling period, exercise deadline, second filing and acceptance distinct', () => {
   const section = read('sell/index.html').split('id="seller-questions"')[1].split('</section>')[0];
   assert.match(section, /Intent to Sell personally.*at least 7 days after registration.*valid HDB Flat Eligibility/);
-  assert.match(section, /agreed deadline.*7 calendar days.*8 weeks after HDB accepts/);
+  assert.match(section, /agreed deadline in Clause 12.*7 calendar days of the first submission.*whichever comes first.*8 weeks after HDB accepts/);
   assert.match(section, /S\$1 to S\$1,000.*4pm on the 21st calendar day.*cannot exceed S\$5,000/);
   assert.match(section, /href="\/buy\/#hdb-option-calculator"/);
   assert.match(section, /#hdb-sale-proceeds-calculator"/);
