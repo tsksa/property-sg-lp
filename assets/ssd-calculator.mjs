@@ -1,11 +1,19 @@
 // Seller's Stamp Duty from a purchase date, a sale date and a price (JOE-504).
 // Rates and counting follow IRAS's "Seller's Stamp Duty (SSD) for Residential
-// Property" page, read 24 Dec 2026. IRAS's three examples are in the tests.
+// Property" and "Stamp Duty" rates pages, checked 27 Dec 2026.
 // Dates are plain calendar dates held at midnight UTC, so the reader's own time
 // zone never moves one by a day.
 
 const NEW_RULES = Date.UTC(2025, 6, 4); // bought on or after 4 Jul 2025
 const OLD_RULES = Date.UTC(2017, 2, 11); // bought 11 Mar 2017 to 3 Jul 2025
+
+/** Accept pasted Singapore amounts. Reject broken digit groups and partial cents. */
+export function ssdAmount(value) {
+  const match = /^(?:S?\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/i.exec(value.trim());
+  if (!match) return null;
+  const cents = Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  return cents >= 100 && cents <= 100_000_000 * 100 ? cents / 100 : null;
+}
 
 /** The date `years` years after `ms`; 29 Feb becomes 1 Mar in an ordinary year. */
 export function anniversary(ms, years) {
@@ -25,22 +33,26 @@ export function ssdRates(bought) {
  * anniversary starts the next year. `onAnniversary` marks a sale on an earlier
  * anniversary, a case IRAS's page gives no example for.
  */
-export function sellerStampDuty({ bought, sold, price }) {
+export function sellerStampDuty({ bought, sold, price, marketValue = null }) {
   if (![bought, sold, price].every(Number.isFinite) || price <= 0) throw new RangeError('Enter both dates and a price.');
+  if (marketValue !== null && (!Number.isFinite(marketValue) || marketValue <= 0)) throw new RangeError('Check the market value.');
   if (sold < bought) throw new RangeError('The sale date must be on or after the purchase date.');
+  const basis = Math.max(price, marketValue ?? price);
   const rates = ssdRates(bought);
   if (!rates) {
     // Older rules ran for four years at most, so any sale from 11 Mar 2021 is clear.
-    if (sold >= Date.UTC(2021, 2, 11)) return { rate: 0, duty: 0, freeFrom: null, next: null, onAnniversary: false };
+    if (sold >= Date.UTC(2021, 2, 11)) return { basis, rate: 0, duty: 0, freeFrom: null, next: null, onAnniversary: false };
     throw new RangeError('This calculator covers homes bought from 11 March 2017. See the IRAS page for older rates.');
   }
   let years = 0;
   while (years < rates.length && sold >= anniversary(bought, years + 1)) years += 1;
-  const dutyAt = (rate) => Math.floor(Math.round(price * 100) * rate / 10000);
+  // A positive duty has a S$1 minimum. An out-of-period sale still has no SSD.
+  const dutyAt = (rate) => rate ? Math.max(1, Math.floor(Math.round(basis * 100) * rate / 10000)) : 0;
   const rate = rates[years] ?? 0;
   const duty = dutyAt(rate);
   const nextRate = rates[years + 1] ?? 0;
   return {
+    basis,
     rate,
     duty,
     freeFrom: anniversary(bought, rates.length),
@@ -52,48 +64,71 @@ export function sellerStampDuty({ bought, sold, price }) {
 const form = globalThis.document?.getElementById('ssdForm');
 if (form) {
   const $ = (id) => document.getElementById(id);
-  const money = (n) => 'S$' + n.toLocaleString('en-SG');
+  const money = (n) => 'S$' + n.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
   const day = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const fields = [$('ssdBought'), $('ssdSold'), $('ssdPrice')];
+  const fields = [$('ssdBought'), $('ssdSold'), $('ssdPrice'), $('ssdMarket')];
+  const [bought, sold, price, market] = fields;
+  const error = $('ssdError');
+  const output = $('ssdOutput');
   const clear = () => {
-    $('ssdOutput').hidden = true;
-    $('ssdError').textContent = '';
-    fields.forEach((f) => f.removeAttribute('aria-invalid'));
+    output.hidden = true;
+    error.textContent = '';
+    fields.forEach((f) => {
+      f.removeAttribute('aria-invalid');
+      f.setAttribute('aria-describedby', f.id + 'Help');
+    });
   };
   const fail = (field, message) => {
-    $('ssdError').textContent = message;
+    field.after(error);
+    error.textContent = message;
     field.setAttribute('aria-invalid', 'true');
-    field.focus();
+    field.setAttribute('aria-describedby', 'ssdError ' + field.id + 'Help');
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: 'center' });
   };
   form.addEventListener('input', clear);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     clear();
-    const invalid = fields.find((f) => !f.validity.valid || f.value === '');
-    if (invalid) {
-      fail(invalid, invalid === $('ssdPrice') ? 'Enter a price from S$1 to S$100,000,000.' : 'Enter a complete date.');
-      return;
-    }
+    const invalid = [bought, sold].find((f) => !f.validity.valid || f.value === '');
+    if (invalid) return fail(invalid, 'Enter a complete date from 1960 to 2100.');
+    if (sold.valueAsNumber < bought.valueAsNumber) return fail(sold, 'The sale date must be on or after the purchase date.');
+    const salePrice = ssdAmount(price.value);
+    const marketValue = ssdAmount(market.value);
+    const amountHelp = 'Enter S$1 to S$100,000,000 with up to 2 decimal places.';
+    if (salePrice === null) return fail(price, amountHelp);
+    if (market.value.trim() && marketValue === null) return fail(market, amountHelp + ' Leave blank if unknown.');
     let result;
     try {
-      result = sellerStampDuty({ bought: $('ssdBought').valueAsNumber, sold: $('ssdSold').valueAsNumber, price: $('ssdPrice').valueAsNumber });
-    } catch (error) {
-      fail($('ssdSold').valueAsNumber < $('ssdBought').valueAsNumber ? $('ssdSold') : $('ssdBought'), error.message);
-      return;
+      result = sellerStampDuty({ bought: bought.valueAsNumber, sold: sold.valueAsNumber, price: salePrice, marketValue });
+    } catch (err) {
+      return fail(bought, err.message);
     }
+    $('ssdBasis').textContent = money(result.basis);
+    $('ssdBasisLabel').textContent = result.basis > salePrice ? 'Market value used' : 'Sale price used';
     $('ssdRate').textContent = result.rate ? `${result.rate}%` : 'No SSD';
     $('ssdDuty').textContent = money(result.duty);
     const notes = [];
     if (result.next) {
-      notes.push(result.next.rate
-        ? `Selling on or after ${day.format(result.next.from)} lowers the rate to ${result.next.rate}% and saves ${money(result.next.saves)} at this price.`
-        : `Selling on or after ${day.format(result.next.from)} means no SSD, which saves ${money(result.next.saves)} at this price.`);
-      if (result.next.rate) notes.push(`No SSD applies from ${day.format(result.freeFrom)}.`);
+      if (result.next.rate) {
+        notes.push(`The next rate is ${result.next.rate}% from ${day.format(result.next.from)}.`);
+        notes.push(result.next.saves
+          ? `At the same value, SSD falls by ${money(result.next.saves)}.`
+          : 'At the same value, the rounded duty stays the same.');
+        notes.push(`No SSD applies from ${day.format(result.freeFrom)}.`);
+      } else {
+        notes.push(`No SSD applies from ${day.format(result.next.from)}. At the same value, that saves ${money(result.next.saves)}.`);
+      }
+      if (marketValue === null) notes.push('This assumes market value is no higher than your sale price.');
     } else {
       notes.push('This sale date falls outside the holding period.');
     }
     if (result.onAnniversary) notes.push('Your sale date falls exactly on an anniversary. IRAS gives no example for that day, so ask your lawyer to confirm the rate.');
     $('ssdNote').textContent = notes.join(' ');
-    $('ssdOutput').hidden = false;
+    output.hidden = false;
+    output.scrollIntoView({ block: 'nearest' });
   });
+  // The guide keeps a usable manual method until the module is ready.
+  form.hidden = false;
+  $('ssdManual').hidden = true;
 }

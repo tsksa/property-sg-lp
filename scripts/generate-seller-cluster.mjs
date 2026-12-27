@@ -43,6 +43,7 @@ function visibleDate(iso) {
 export const SOURCES = {
   irasSsd: "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property",
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
+  irasStampTiming: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties',
   irasRentalIncome: 'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out',
   uraRenting: 'https://www.ura.gov.sg/Corporate/Property/Residential/Renting-Property',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
@@ -64,64 +65,134 @@ const DISCLAIMER = 'This guide is general education, not legal, tax or financial
 export const ARTICLES = [
   {
     slug: 'seller-stamp-duty-singapore',
-    title: 'Seller’s Stamp Duty Singapore: Rates & Rules | PropertySG',
-    headline: 'Seller’s Stamp Duty in Singapore: rates, holding period and who pays',
-    description: 'Work out Seller’s Stamp Duty from your dates and price. Rates before and after 4 July 2025, how IRAS counts the holding period and which sales are exempt.',
+    title: 'Seller’s Stamp Duty Singapore: SSD Calculator | PropertySG',
+    headline: 'Seller’s Stamp Duty in Singapore: rates and calculator',
+    description: 'Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.',
     category: 'Selling',
     readTime: '6 min read',
-    modified: '2026-12-24',
+    modified: '2026-12-27',
     module: '/assets/ssd-calculator.mjs',
-    lede: 'Seller’s Stamp Duty is charged when you sell a home within a set holding period. The rate depends on the date you bought it, and the rules changed on 4 July 2025.',
+    lede: 'For a home bought from 4 July 2025, Seller’s Stamp Duty (SSD) starts at 16% and falls to 12%, 8% and 4% over four years. Use the higher of the sale price and market value.',
+    shortcutClass: 'seller-jumps',
+    shortcutLabel: 'Seller’s Stamp Duty checks',
+    shortcuts: [
+      ['#ssd-calculator', 'Calculate SSD'],
+      ['#ssd-rates-by-purchase-date', 'Rate table'],
+      ['#does-ssd-apply-to-hdb-flats', 'HDB rules'],
+      ['#sales-that-are-exempt', 'Exemptions'],
+    ],
+    stabilizeAnswerLinks: true,
+    extraCss: `
+.ssd-tool .decision-grid{gap:14px 18px;margin:14px 0}
+.ssd-tool .decision-help,.ssd-tool .decision-error{margin:5px 0 0;font-size:.86rem;line-height:1.45}
+.ssd-tool .decision-error:empty{display:none}
+.ssd-tool .decision-field :is(label,input,button),.ssd-tool button,#ssdOutput{scroll-margin-block:100px}
+.ssd-tool .decision-field input{min-width:0;font-size:1rem}
+.ssd-tool .decision-field label{line-height:1.35}
+.ssd-tool button{width:100%}
+.ssd-tool #ssd-calculator{margin:0;line-height:1.2;scroll-margin-top:114px}
+.ssd-tool .decision-summary{margin:16px 0 0;line-height:1.4}
+.ssd-tool .decision-summary dl{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 12px;font-variant-numeric:tabular-nums;align-items:baseline}
+.ssd-tool .decision-summary dd{text-align:right;margin:0}
+.ssd-tool #ssdDuty{font-size:1.25rem}
+.ssd-tool #ssdNote{margin:12px 0 0;font-size:.94rem;line-height:1.5}
+.ssd-tool .ssd-scope{margin:14px 0 0;font-size:.875rem;line-height:1.5}
+html.jt-theme-dark .ssd-tool{background:#102447;border-color:#40506b}
+html.jt-theme-dark .ssd-tool .decision-error{color:#fecaca}
+html.jt-theme-dark .ssd-tool [aria-invalid="true"]{border-color:#fca5a5}
+html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
+.article-body .ssd-rates :is(th,td){letter-spacing:normal;text-transform:none;line-height:1.45;font-size:.92rem}
+.article-body .ssd-rates tr>:not(:first-child){text-align:center}
+@media(max-width:600px){
+  .ssd-tool .decision-grid{gap:10px}
+  .article-body .ssd-rates :is(th,td){padding:10px 5px;font-size:.875rem}
+  .article-body .ssd-rates th:first-child{width:39%}
+  .ssd-tool .decision-summary{padding:12px}
+  .ssd-tool .decision-summary dl{gap:6px 10px}
+}
+@media(max-width:360px){
+  .ssd-tool .decision-summary dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .ssd-tool .decision-summary dd{text-align:left;margin-bottom:6px}
+}`,
     body: `
-<div class="callout"><strong>The short answer</strong><p>For a home bought <strong>on or after 4 July 2025</strong>, Seller’s Stamp Duty (SSD) applies for <strong>four years</strong>: 16% if you sell within the first year, 12% in the second, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 the holding period is three years, at 12%, 8% and 4%. After the holding period there is no SSD.</p></div>
-
-<section class="decision-tool" aria-labelledby="ssd-calculator">
-  <h2 id="ssd-calculator" style="margin-top:0">Seller’s Stamp Duty calculator</h2>
-  <p>Enter your dates and price to see the duty, and when the rate next falls. Nothing you type is sent or saved.</p>
-  <form id="ssdForm" novalidate>
+<section class="decision-tool ssd-tool" aria-labelledby="ssd-calculator">
+  <h2 id="ssd-calculator">Seller’s Stamp Duty calculator</h2>
+  <p id="ssdManual">Multiply the higher of your selling price and market value by the <a href="#ssd-rates-by-purchase-date">rate for your dates</a>. Round down to whole dollars, with a $1 minimum if duty applies. <a href="#what-ssd-is-charged-on">See the worked example</a>.</p>
+  <form id="ssdForm" hidden novalidate autocomplete="off">
     <div class="decision-grid">
-      <div class="decision-field"><label for="ssdBought">Date you bought</label><input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp ssdError"><p class="decision-help" id="ssdBoughtHelp">Usually the date you accepted the Option to Purchase.</p></div>
-      <div class="decision-field"><label for="ssdSold">Date you sell</label><input id="ssdSold" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdSoldHelp ssdError"><p class="decision-help" id="ssdSoldHelp">Usually the date your buyer accepts the option, not completion.</p></div>
-      <div class="decision-field"><label for="ssdPrice">Price or market value (S$)</label><input id="ssdPrice" type="number" inputmode="decimal" min="1" max="100000000" step="any" required aria-describedby="ssdPriceHelp ssdError"><p class="decision-help" id="ssdPriceHelp">Use whichever is higher.</p></div>
+      <div class="decision-field">
+        <label for="ssdBought">Date you bought</label>
+        <input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp">
+        <p class="decision-help" id="ssdBoughtHelp">Usually when you accepted the option. For a new HDB flat, use the Agreement for Lease.</p>
+      </div>
+      <div class="decision-field">
+        <label for="ssdSold">Date you sell</label>
+        <input id="ssdSold" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdSoldHelp">
+        <p class="decision-help" id="ssdSoldHelp">Usually when your buyer accepts the option. <a href="#how-the-holding-period-is-counted">Check which dates count</a>.</p>
+      </div>
+      <div class="decision-field">
+        <label for="ssdPrice">Sale price (S$)</label>
+        <input id="ssdPrice" type="text" inputmode="decimal" required aria-describedby="ssdPriceHelp">
+        <p class="decision-help" id="ssdPriceHelp">Enter your agreed or expected price.</p>
+      </div>
+      <div class="decision-field">
+        <label for="ssdMarket">Market value (S$, optional)</label>
+        <input id="ssdMarket" type="text" inputmode="decimal" aria-describedby="ssdMarketHelp">
+        <p class="decision-help" id="ssdMarketHelp">Use the value at the sale date. We calculate on the higher figure.</p>
+      </div>
     </div>
-    <button type="submit">Work out my SSD</button>
+    <button type="submit">Calculate SSD</button>
     <p class="decision-error" id="ssdError" role="alert"></p>
   </form>
   <div class="decision-summary" id="ssdOutput" role="status" hidden>
-    <dl><dt>SSD rate</dt><dd id="ssdRate"></dd><dt>Seller’s Stamp Duty</dt><dd id="ssdDuty"></dd></dl>
-    <p id="ssdNote" style="margin:14px 0 0"></p>
+    <dl>
+      <dt id="ssdBasisLabel">Value used</dt><dd id="ssdBasis"></dd>
+      <dt>SSD rate</dt><dd id="ssdRate"></dd>
+      <dt>Estimated duty</dt><dd id="ssdDuty"></dd>
+    </dl>
+    <p id="ssdNote"></p>
   </div>
-  <p class="decision-help" style="margin-bottom:0">An estimate for one purchase date. Homes bought in parts, inherited or transferred within a family are dated differently, and some sales are <a href="#sales-that-are-exempt">exempt</a>.</p>
+  <p class="ssd-scope">Your figures stay in this browser. This estimate uses one purchase date. Check <a href="#sales-that-are-exempt">exemptions</a> and ask your lawyer about inherited homes, transfers or shares bought on different dates.</p>
 </section>
 
 <h2>What Seller’s Stamp Duty is</h2>
 <p>SSD is a duty the seller pays when a residential property is sold or disposed of within the holding period. IRAS applies it to residential properties and residential land acquired on or after 20 February 2010. It is separate from the Buyer’s Stamp Duty and Additional Buyer’s Stamp Duty a purchaser pays; use the <a href="/stamp-duty-calculator/">stamp duty calculator</a> for those.</p>
 
 <h2>SSD rates by purchase date</h2>
-<p>The rate is fixed by the date you bought the property, not the date you sell it. These are the two bands that cover almost every home sold today.</p>
-<table aria-label="Seller's Stamp Duty rates by date of purchase and holding period">
-  <tr><th>Holding period when you sell</th><th>Bought 11 Mar 2017 to 3 Jul 2025</th><th>Bought on or after 4 Jul 2025</th></tr>
-  <tr><td>Up to 1 year</td><td>12%</td><td>16%</td></tr>
-  <tr><td>More than 1 year, up to 2 years</td><td>8%</td><td>12%</td></tr>
-  <tr><td>More than 2 years, up to 3 years</td><td>4%</td><td>8%</td></tr>
-  <tr><td>More than 3 years, up to 4 years</td><td>No SSD</td><td>4%</td></tr>
-  <tr><td>More than 4 years</td><td>No SSD</td><td>No SSD</td></tr>
+<p>Your purchase date determines which column to use. Your holding period determines the rate. For an ordinary residential sale without an exemption, use the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS residential SSD rates</a> below.</p>
+<table aria-label="Seller's Stamp Duty rates by date of purchase and holding period" class="ssd-rates">
+  <thead><tr><th scope="col">Time held</th><th scope="col">Bought 11 Mar 2017 to 3 Jul 2025</th><th scope="col">Bought from 4 Jul 2025</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Up to 1 year</th><td>12%</td><td>16%</td></tr>
+    <tr><th scope="row">More than 1 year, up to 2 years</th><td>8%</td><td>12%</td></tr>
+    <tr><th scope="row">More than 2 years, up to 3 years</th><td>4%</td><td>8%</td></tr>
+    <tr><th scope="row">More than 3 years, up to 4 years</th><td>No SSD</td><td>4%</td></tr>
+    <tr><th scope="row">More than 4 years</th><td>No SSD</td><td>No SSD</td></tr>
+  </tbody>
 </table>
+<p><strong>What happens on the final anniversary?</strong> IRAS gives an example of a home bought on 7 July 2025. No SSD is due on a sale from 7 July 2029. A sale one day earlier, on 6 July 2029, is still in the 4% band.</p>
 <p>The July 2025 change lengthened the holding period from three years to four and raised each rate by four percentage points. IRAS states it applies to purchases on or after 4 July 2025, with no transition period. Older bands, for homes bought before 11 March 2017, are listed on the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS Seller’s Stamp Duty page</a>.</p>
 
 <h2>How the holding period is counted</h2>
-<p>The period runs from the date of purchase to the date of sale. IRAS treats the purchase date as, in most cases, the date the Option to Purchase was accepted or the Sale and Purchase Agreement was signed; for a new HDB flat it is the date of the Agreement for Lease. The sale date is set the same way: usually the date your buyer accepts the option or signs the agreement, not the completion date.</p>
-<p>That detail matters near an anniversary. A sale agreed one week before the third or fourth anniversary of your purchase is taxed at the higher band, even if completion falls after it.</p>
-
+<p>Check both contracts before you count years. The <a href="${SOURCES.irasSsd}" rel="noopener">IRAS date rules</a> depend on how you bought and sold.</p>
+<ul>
+  <li><strong>Purchase.</strong> Usually use the date you accepted the Option to Purchase (OTP). For a new HDB flat, use the date of the Agreement for Lease.</li>
+  <li><strong>Sale.</strong> Usually use the date your buyer accepts the OTP. A later completion or key handover does not move that date.</li>
+  <li><strong>Conditional option.</strong> If the OTP depends on signing a Sale and Purchase Agreement, check the agreement date with your conveyancer before using the option date.</li>
+</ul>
 <h2>What SSD is charged on</h2>
-<p>SSD is charged on the selling price or the market value at the date of sale, whichever is higher, and rounded down to the nearest dollar.</p>
-<div class="callout"><strong>Worked example</strong><p>You bought a condo in August 2025 and agree to sell it for $1,500,000 in October 2027. The holding period is more than two years and not more than three, so the rate is 8%. SSD is 8% × $1,500,000 = <strong>$120,000</strong>. Had the sale been agreed after the fourth anniversary, in or after August 2029, there would be no SSD.</p></div>
+<p>IRAS uses the higher of the selling price and market value on the date of sale. Multiply by the rate, then <a href="${SOURCES.irasStampRates}" rel="noopener">round down to the nearest dollar</a>. The minimum is $1 when duty applies.</p>
+<div class="callout"><strong>How much is SSD on a $1.5 million condo?</strong>
+<p>Suppose you bought in August 2025 and sell in October 2027. In year three the rate is 8%. If market value is no higher than your $1,500,000 price, SSD is 8% × $1,500,000 = <strong>$120,000</strong>.</p>
+<p>If the market value is $1,550,000 instead, use that figure. At 8%, you pay <strong>$124,000</strong>, which is $4,000 more.</p></div>
+<p>Still deciding on a price? <a href="/condo-prices/">Compare condo sales by district</a> or <a href="/valuation.html" data-cta-location="ssd_price_check" data-lead-type="valuation">ask Joe for a price range</a>. An agent’s estimate is not an official tax valuation.</p>
 
 <h2>Who pays, and when</h2>
-<p>The seller pays. IRAS requires payment within 14 days of the sale contract being executed, says stamp duty payment cannot be deferred, and charges a late-payment penalty. In practice your conveyancing lawyer pays it from the sale proceeds or asks you for the funds, so budget for it before you grant an option.</p>
+<p>The seller pays. For a sale contract executed in Singapore, pay <a href="${SOURCES.irasStampTiming}" rel="noopener">within <strong>14 days</strong> of execution</a>. Ask your lawyer to confirm the funds and payment date before you commit. Completion can come after the payment deadline.</p>
 
 <h2>Does SSD apply to HDB flats?</h2>
-<p>Yes. HDB flats are residential property, and IRAS says that meeting the Minimum Occupation Period does not remove SSD if the sale falls within the holding period. For most owners the five-year MOP is longer than the SSD holding period, so the two rarely overlap, but they can where a flat is sold early with HDB’s approval. See <a href="/insights/selling-hdb-after-mop-singapore.html">selling an HDB flat after MOP</a> for how MOP itself is counted.</p>
+<p>Yes. Many HDB owners sell after the SSD period has passed, but meeting the Minimum Occupation Period (MOP) alone does not settle the tax question. Check the purchase date and any later change in your share of the flat.</p>
+<p>For a new HDB flat, the SSD clock starts at the Agreement for Lease. HDB counts occupation from legal completion. See <a href="/insights/selling-hdb-after-mop-singapore.html">selling after MOP</a> and <a href="${SOURCES.irasSsd}" rel="noopener">IRAS’s rules for HDB and replacement flats</a>.</p>
 
 <h2>Sales that are exempt</h2>
 <p>IRAS lists a small number of exemptions, including:</p>
@@ -143,12 +214,12 @@ export const ARTICLES = [
 </ol>
 
 <h2>Official sources and review date</h2>
-<p>Reviewed 24 Dec 2026 against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
+<p>Reviewed 27 Dec 2026 against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
     faqs: [
       ['How much is Seller’s Stamp Duty in Singapore?', 'For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value.'],
-      ['How long must I hold a property to avoid SSD?', 'More than four years if you bought on or after 4 July 2025, and more than three years if you bought between 11 March 2017 and 3 July 2025. IRAS counts from the date of purchase to the date of sale, which is usually the date the option is accepted or the agreement is signed, not the completion date.'],
-      ['Who pays Seller’s Stamp Duty, and when is it due?', 'The seller pays. IRAS requires payment within 14 days of the sale contract being executed and says payment cannot be deferred. Your conveyancing lawyer normally arranges it from the sale proceeds.'],
-      ['Does Seller’s Stamp Duty apply to HDB flats?', 'Yes. IRAS says meeting the Minimum Occupation Period does not remove SSD if the sale falls within the holding period. Because the usual five-year MOP is longer than the SSD holding period, the two rarely overlap in practice.'],
+      ['How long must I hold a property to avoid SSD?', 'The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. In the IRAS example, a purchase on 7 July 2025 has no SSD on a sale from 7 July 2029. Check the option or agreement dates before you sign.'],
+      ['Who pays Seller’s Stamp Duty, and when is it due?', 'The seller pays. For a sale contract executed in Singapore, pay within 14 days of execution. Confirm when your lawyer needs the funds because completion may be later.'],
+      ['Does Seller’s Stamp Duty apply to HDB flats?', 'Yes. Many HDB owners sell after the SSD holding period, but meeting the Minimum Occupation Period alone does not remove SSD. For a new flat the SSD period starts on the date of the Agreement for Lease. Check any later change of ownership with your lawyer.'],
     ],
   },
   {
@@ -231,6 +302,8 @@ export const ARTICLES = [
     readTime: '8 min read',
     breadcrumb: 'Rental rules',
     lede: 'Only Singapore Citizen owners who meet the minimum occupation period can apply to HDB to rent out a whole flat. Plus and Prime flats are excluded.',
+    shortcutClass: 'rent-jumps',
+    shortcutLabel: 'Rental rules by property',
     shortcuts: [
       ['#hdb-rental-limits', 'Fees and limits'],
       ['#hdb-rental-quota', 'Block quota'],
@@ -574,7 +647,7 @@ ${siteHeaderHtml({ pagePath: `/insights/${article.slug}.html` })}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">${esc(article.breadcrumb || article.headline)}</span></div>
 <header class="article-header"><div class="article-meta-top"><span class="cat">${esc(article.category)}</span><span class="dot" aria-hidden="true">·</span><span>${article.readTime}</span><span class="dot" aria-hidden="true">·</span><time datetime="${article.modified || publishedOn}">${article.modified ? `Updated ${visibleDate(article.modified)}` : visibleDate(publishedOn)}</time></div>
 <h1 id="article-title">${esc(article.headline)}</h1><p class="article-lede">${esc(article.lede)}</p>${article.shortcuts ? `
-<nav class="rent-jumps" aria-label="Rental rules by property">
+<nav class="${article.shortcutClass}" aria-label="${esc(article.shortcutLabel)}">
 ${article.shortcuts.map(([href, label]) => `  <a href="${href}">${esc(label)}</a>`).join('\n')}
 </nav>` : ''}
 ${BYLINE}</header>

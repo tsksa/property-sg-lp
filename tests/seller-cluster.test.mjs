@@ -54,7 +54,7 @@ test('the Seller’s Stamp Duty guide agrees with the stamp duty calculator and 
   const calculator = read('stamp-duty-calculator/index.html');
   // The calculator page already states the post-4 July 2025 rates; the guide must not differ.
   assert.match(calculator, /16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth/);
-  for (const row of ['<td>Up to 1 year</td><td>12%</td><td>16%</td>', '<td>More than 1 year, up to 2 years</td><td>8%</td><td>12%</td>', '<td>More than 2 years, up to 3 years</td><td>4%</td><td>8%</td>', '<td>More than 3 years, up to 4 years</td><td>No SSD</td><td>4%</td>']) {
+  for (const row of ['<th scope="row">Up to 1 year</th><td>12%</td><td>16%</td>', '<th scope="row">More than 1 year, up to 2 years</th><td>8%</td><td>12%</td>', '<th scope="row">More than 2 years, up to 3 years</th><td>4%</td><td>8%</td>', '<th scope="row">More than 3 years, up to 4 years</th><td>No SSD</td><td>4%</td>']) {
     assert.ok(guide.includes(row), `rate row missing: ${row}`);
   }
   assert.ok(guide.includes('8% × $1,500,000 = <strong>$120,000</strong>'));
