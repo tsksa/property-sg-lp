@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 8 condo resale prices</h1>
-  <p class="lede">Little India, Farrer Park. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Little India, Farrer Park.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 17 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,30 +403,38 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 8 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-uptown-farrer"><td>UPTOWN @ FARRER</td><td>PERUMAL ROAD</td><td>99 yrs from 2017</td><td>21</td><td>$1,958</td><td>$1,375,000</td><td>Oct 2026</td></tr>
-      <tr id="p-citylights"><td>CITYLIGHTS</td><td>JELLICOE ROAD</td><td>99 yrs from 2004</td><td>19</td><td>$2,026</td><td>$1,910,000</td><td>Nov 2026</td></tr>
-      <tr id="p-cityscape-farrer-park"><td>CITYSCAPE @FARRER PARK</td><td>MERGUI ROAD</td><td>Freehold</td><td>15</td><td>$1,689</td><td>$1,810,000</td><td>Nov 2026</td></tr>
-      <tr id="p-kerrisdale"><td>KERRISDALE</td><td>STURDEE ROAD</td><td>99 yrs from 1998</td><td>15</td><td>$1,658</td><td>$2,058,000</td><td>Nov 2026</td></tr>
-      <tr id="p-city-square-residences"><td>CITY SQUARE RESIDENCES</td><td>KITCHENER LINK</td><td>Freehold</td><td>14</td><td>$2,189</td><td>$2,580,000</td><td>Nov 2026</td></tr>
-      <tr id="p-piccadilly-grand"><td>PICCADILLY GRAND</td><td>NORTHUMBERLAND ROAD</td><td>99 yrs from 2021</td><td>13</td><td>$2,395</td><td>$2,738,000</td><td>Nov 2026</td></tr>
-      <tr id="p-residential-apartments"><td>RESIDENTIAL APARTMENTS</td><td>JOO AVENUE</td><td>Freehold</td><td>9</td><td>$1,364</td><td>$1,969,000</td><td>Jul 2026</td></tr>
-      <tr id="p-sturdee-residences"><td>STURDEE RESIDENCES</td><td>BEATTY ROAD</td><td>99 yrs from 2015</td><td>7</td><td>$2,198</td><td>$2,080,000</td><td>Nov 2026</td></tr>
-      <tr id="p-forte-suites"><td>FORTE SUITES</td><td>MERGUI ROAD</td><td>Freehold</td><td>6</td><td>$1,830</td><td>$1,250,000</td><td>Aug 2026</td></tr>
-      <tr id="p-the-citron-residences"><td>THE CITRON RESIDENCES</td><td>MARNE ROAD</td><td>Freehold</td><td>4</td><td>$1,908</td><td>$1,350,000</td><td>Aug 2026</td></tr>
-      <tr id="p-kentish-green"><td>KENTISH GREEN</td><td>OXFORD ROAD</td><td>99 yrs from 1995</td><td>4</td><td>$1,320</td><td>$1,565,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-ranz"><td>THE RANZ</td><td>RANGOON ROAD</td><td>Freehold</td><td>3</td><td>$2,258</td><td>$1,750,000</td><td>Oct 2026</td></tr>
-      <tr id="p-mera-springs"><td>MERA SPRINGS</td><td>CARLISLE ROAD</td><td>Freehold</td><td>3</td><td>$2,052</td><td>$2,540,000</td><td>Nov 2026</td></tr>
-      <tr id="p-jool-suites"><td>JOOL SUITES</td><td>SING JOO WALK</td><td>Freehold</td><td>3</td><td>$1,707</td><td>$790,000</td><td>Oct 2026</td></tr>
-      <tr id="p-soho-188"><td>SOHO 188</td><td>RACE COURSE ROAD</td><td>Freehold</td><td>3</td><td>$1,704</td><td>$820,000</td><td>Jun 2026</td></tr>
-      <tr id="p-vanadium"><td>VANADIUM</td><td>HERTFORD ROAD</td><td>Freehold</td><td>3</td><td>$1,635</td><td>$1,415,000</td><td>Sep 2026</td></tr>
-      <tr id="p-the-urbanite"><td>THE URBANITE</td><td>HERTFORD ROAD</td><td>Freehold</td><td>3</td><td>$1,576</td><td>$1,100,000</td><td>Sep 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 8 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 8 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-uptown-farrer" role="row"><th scope="row" role="rowheader">UPTOWN @ FARRER</th><td role="cell" data-label="Street">PERUMAL ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2017</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$1,958</td><td role="cell" data-label="Median price">$1,375,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-citylights" role="row"><th scope="row" role="rowheader">CITYLIGHTS</th><td role="cell" data-label="Street">JELLICOE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2004</td><td role="cell" data-label="Sales">19</td><td role="cell" data-label="Median per sq ft">$2,026</td><td role="cell" data-label="Median price">$1,910,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-cityscape-farrer-park" role="row"><th scope="row" role="rowheader">CITYSCAPE @FARRER PARK</th><td role="cell" data-label="Street">MERGUI ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">15</td><td role="cell" data-label="Median per sq ft">$1,689</td><td role="cell" data-label="Median price">$1,810,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-kerrisdale" role="row"><th scope="row" role="rowheader">KERRISDALE</th><td role="cell" data-label="Street">STURDEE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1998</td><td role="cell" data-label="Sales">15</td><td role="cell" data-label="Median per sq ft">$1,658</td><td role="cell" data-label="Median price">$2,058,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-city-square-residences" role="row"><th scope="row" role="rowheader">CITY SQUARE RESIDENCES</th><td role="cell" data-label="Street">KITCHENER LINK</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">14</td><td role="cell" data-label="Median per sq ft">$2,189</td><td role="cell" data-label="Median price">$2,580,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-piccadilly-grand" role="row"><th scope="row" role="rowheader">PICCADILLY GRAND</th><td role="cell" data-label="Street">NORTHUMBERLAND ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2021</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$2,395</td><td role="cell" data-label="Median price">$2,738,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-residential-apartments" role="row"><th scope="row" role="rowheader">RESIDENTIAL APARTMENTS</th><td role="cell" data-label="Street">JOO AVENUE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">9</td><td role="cell" data-label="Median per sq ft">$1,364</td><td role="cell" data-label="Median price">$1,969,000</td><td role="cell" data-label="Latest sale">Jul 2026</td></tr>
+      <tr id="p-sturdee-residences" role="row"><th scope="row" role="rowheader">STURDEE RESIDENCES</th><td role="cell" data-label="Street">BEATTY ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$2,198</td><td role="cell" data-label="Median price">$2,080,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-forte-suites" role="row"><th scope="row" role="rowheader">FORTE SUITES</th><td role="cell" data-label="Street">MERGUI ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$1,830</td><td role="cell" data-label="Median price">$1,250,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-the-citron-residences" role="row"><th scope="row" role="rowheader">THE CITRON RESIDENCES</th><td role="cell" data-label="Street">MARNE ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,908</td><td role="cell" data-label="Median price">$1,350,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-kentish-green" role="row"><th scope="row" role="rowheader">KENTISH GREEN</th><td role="cell" data-label="Street">OXFORD ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,320</td><td role="cell" data-label="Median price">$1,565,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-ranz" role="row"><th scope="row" role="rowheader">THE RANZ</th><td role="cell" data-label="Street">RANGOON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$2,258</td><td role="cell" data-label="Median price">$1,750,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-mera-springs" role="row"><th scope="row" role="rowheader">MERA SPRINGS</th><td role="cell" data-label="Street">CARLISLE ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$2,052</td><td role="cell" data-label="Median price">$2,540,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-jool-suites" role="row"><th scope="row" role="rowheader">JOOL SUITES</th><td role="cell" data-label="Street">SING JOO WALK</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,707</td><td role="cell" data-label="Median price">$790,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-soho-188" role="row"><th scope="row" role="rowheader">SOHO 188</th><td role="cell" data-label="Street">RACE COURSE ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,704</td><td role="cell" data-label="Median price">$820,000</td><td role="cell" data-label="Latest sale">Jun 2026</td></tr>
+      <tr id="p-vanadium" role="row"><th scope="row" role="rowheader">VANADIUM</th><td role="cell" data-label="Street">HERTFORD ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,635</td><td role="cell" data-label="Median price">$1,415,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-the-urbanite" role="row"><th scope="row" role="rowheader">THE URBANITE</th><td role="cell" data-label="Street">HERTFORD ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,576</td><td role="cell" data-label="Median price">$1,100,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

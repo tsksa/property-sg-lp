@@ -272,6 +272,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -334,7 +336,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 7 condo resale prices</h1>
-  <p class="lede">Bugis, Beach Road, Rochor. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Bugis, Beach Road, Rochor.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 12 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -367,25 +373,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr><td>Above 1,400 sqft</td><td>$3,100,000</td><td>$1940</td><td>16</td></tr>
     </tbody>
   </table></div>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 7 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 2 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-concourse-skyline"><td>CONCOURSE SKYLINE</td><td>BEACH ROAD</td><td>99 yrs from 2008</td><td>22</td><td>$1,921</td><td>$2,365,000</td><td>Nov 2026</td></tr>
-      <tr id="p-duo-residences"><td>DUO RESIDENCES</td><td>FRASER STREET</td><td>99 yrs from 2011</td><td>21</td><td>$2,230</td><td>$2,245,000</td><td>Oct 2026</td></tr>
-      <tr id="p-city-gate"><td>CITY GATE</td><td>BEACH ROAD</td><td>99 yrs from 2014</td><td>21</td><td>$2,126</td><td>$1,538,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-m"><td>THE M</td><td>MIDDLE ROAD</td><td>99 yrs from 2019</td><td>13</td><td>$2,491</td><td>$1,645,000</td><td>Nov 2026</td></tr>
-      <tr id="p-midtown-bay"><td>MIDTOWN BAY</td><td>BEACH ROAD</td><td>99 yrs from 2018</td><td>7</td><td>$3,299</td><td>$2,468,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-bencoolen"><td>THE BENCOOLEN</td><td>BENCOOLEN STREET</td><td>99 yrs from 1995</td><td>7</td><td>$1,672</td><td>$1,600,000</td><td>Oct 2026</td></tr>
-      <tr id="p-southbank"><td>SOUTHBANK</td><td>NORTH BRIDGE ROAD</td><td>99 yrs from 2006</td><td>6</td><td>$1,917</td><td>$1,800,000</td><td>Nov 2026</td></tr>
-      <tr id="p-burlington-square"><td>BURLINGTON SQUARE</td><td>BENCOOLEN STREET</td><td>99 yrs from 1996</td><td>5</td><td>$1,642</td><td>$1,538,000</td><td>Sep 2026</td></tr>
-      <tr id="p-sunshine-plaza"><td>SUNSHINE PLAZA</td><td>PRINSEP LINK</td><td>99 yrs from 1997</td><td>4</td><td>$1,448</td><td>$1,630,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-plaza"><td>THE PLAZA</td><td>BEACH ROAD</td><td>99 yrs from 1968</td><td>4</td><td>$1,215</td><td>$932,500</td><td>May 2026</td></tr>
-      <tr id="p-south-beach-residences"><td>SOUTH BEACH RESIDENCES</td><td>BEACH ROAD</td><td>99 yrs from 2007</td><td>2</td><td>$3,158</td><td>$5,490,000</td><td>Nov 2026</td></tr>
-      <tr id="p-midtown-modern"><td>MIDTOWN MODERN</td><td>TAN QUEE LAN STREET</td><td>99 yrs from 2019</td><td>2</td><td>$2,978</td><td>$3,735,000</td><td>Nov 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 2 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 7 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 2 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 7 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-concourse-skyline" role="row"><th scope="row" role="rowheader">CONCOURSE SKYLINE</th><td role="cell" data-label="Street">BEACH ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">22</td><td role="cell" data-label="Median per sq ft">$1,921</td><td role="cell" data-label="Median price">$2,365,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-duo-residences" role="row"><th scope="row" role="rowheader">DUO RESIDENCES</th><td role="cell" data-label="Street">FRASER STREET</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$2,230</td><td role="cell" data-label="Median price">$2,245,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-city-gate" role="row"><th scope="row" role="rowheader">CITY GATE</th><td role="cell" data-label="Street">BEACH ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2014</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$2,126</td><td role="cell" data-label="Median price">$1,538,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-m" role="row"><th scope="row" role="rowheader">THE M</th><td role="cell" data-label="Street">MIDDLE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2019</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$2,491</td><td role="cell" data-label="Median price">$1,645,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-midtown-bay" role="row"><th scope="row" role="rowheader">MIDTOWN BAY</th><td role="cell" data-label="Street">BEACH ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$3,299</td><td role="cell" data-label="Median price">$2,468,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-bencoolen" role="row"><th scope="row" role="rowheader">THE BENCOOLEN</th><td role="cell" data-label="Street">BENCOOLEN STREET</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,672</td><td role="cell" data-label="Median price">$1,600,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-southbank" role="row"><th scope="row" role="rowheader">SOUTHBANK</th><td role="cell" data-label="Street">NORTH BRIDGE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2006</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$1,917</td><td role="cell" data-label="Median price">$1,800,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-burlington-square" role="row"><th scope="row" role="rowheader">BURLINGTON SQUARE</th><td role="cell" data-label="Street">BENCOOLEN STREET</td><td role="cell" data-label="Tenure">99 yrs from 1996</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,642</td><td role="cell" data-label="Median price">$1,538,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-sunshine-plaza" role="row"><th scope="row" role="rowheader">SUNSHINE PLAZA</th><td role="cell" data-label="Street">PRINSEP LINK</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,448</td><td role="cell" data-label="Median price">$1,630,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-plaza" role="row"><th scope="row" role="rowheader">THE PLAZA</th><td role="cell" data-label="Street">BEACH ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1968</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,215</td><td role="cell" data-label="Median price">$932,500</td><td role="cell" data-label="Latest sale">May 2026</td></tr>
+      <tr id="p-south-beach-residences" role="row"><th scope="row" role="rowheader">SOUTH BEACH RESIDENCES</th><td role="cell" data-label="Street">BEACH ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2007</td><td role="cell" data-label="Sales">2</td><td role="cell" data-label="Median per sq ft">$3,158</td><td role="cell" data-label="Median price">$5,490,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-midtown-modern" role="row"><th scope="row" role="rowheader">MIDTOWN MODERN</th><td role="cell" data-label="Street">TAN QUEE LAN STREET</td><td role="cell" data-label="Tenure">99 yrs from 2019</td><td role="cell" data-label="Sales">2</td><td role="cell" data-label="Median per sq ft">$2,978</td><td role="cell" data-label="Median price">$3,735,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 20 condo resale prices</h1>
-  <p class="lede">Bishan, Ang Mo Kio, Thomson. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Bishan, Ang Mo Kio, Thomson.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 24 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,44 +403,52 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 20 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-jadescape"><td>JADESCAPE</td><td>SHUNFU ROAD</td><td>99 yrs from 2018</td><td>70</td><td>$2,318</td><td>$1,795,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-panorama"><td>THE PANORAMA</td><td>ANG MO KIO AVENUE 2</td><td>99 yrs from 2013</td><td>38</td><td>$2,137</td><td>$2,135,500</td><td>Nov 2026</td></tr>
-      <tr id="p-braddell-view"><td>BRADDELL VIEW</td><td>BRADDELL HILL</td><td>102 yrs from 1978</td><td>29</td><td>$1,057</td><td>$1,788,888</td><td>Nov 2026</td></tr>
-      <tr id="p-thomson-three"><td>THOMSON THREE</td><td>BRIGHT HILL DRIVE</td><td>99 yrs from 2012</td><td>26</td><td>$2,159</td><td>$2,289,444</td><td>Nov 2026</td></tr>
-      <tr id="p-sky-vue"><td>SKY VUE</td><td>BISHAN STREET 15</td><td>99 yrs from 2013</td><td>24</td><td>$2,228</td><td>$1,785,000</td><td>Nov 2026</td></tr>
-      <tr id="p-centro-residences"><td>CENTRO RESIDENCES</td><td>ANG MO KIO AVENUE 8</td><td>99 yrs from 2007</td><td>21</td><td>$2,024</td><td>$2,020,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-gardens-at-bishan"><td>THE GARDENS AT BISHAN</td><td>SIN MING WALK</td><td>99 yrs from 1997</td><td>19</td><td>$1,823</td><td>$2,200,000</td><td>Nov 2026</td></tr>
-      <tr id="p-thomson-impressions"><td>THOMSON IMPRESSIONS</td><td>LORONG PUNTONG</td><td>99 yrs from 2015</td><td>18</td><td>$2,130</td><td>$1,599,000</td><td>Nov 2026</td></tr>
-      <tr id="p-thomson-grand"><td>THOMSON GRAND</td><td>SIN MING WALK</td><td>99 yrs from 2010</td><td>18</td><td>$1,870</td><td>$2,571,444</td><td>Nov 2026</td></tr>
-      <tr id="p-grandeur-8"><td>GRANDEUR 8</td><td>ANG MO KIO CENTRAL 3</td><td>99 yrs from 2002</td><td>17</td><td>$1,516</td><td>$1,845,000</td><td>Nov 2026</td></tr>
-      <tr id="p-clover-by-the-park"><td>CLOVER BY THE PARK</td><td>BISHAN STREET 25</td><td>99 yrs from 2007</td><td>16</td><td>$2,000</td><td>$2,775,000</td><td>Nov 2026</td></tr>
-      <tr id="p-bishan-park-condominium"><td>BISHAN PARK CONDOMINIUM</td><td>SIN MING WALK</td><td>99 yrs from 1991</td><td>13</td><td>$1,471</td><td>$2,000,000</td><td>Nov 2026</td></tr>
-      <tr id="p-lakeview-estate"><td>LAKEVIEW ESTATE</td><td>UPPER THOMSON ROAD</td><td>99 yrs from 1977</td><td>12</td><td>$1,049</td><td>$1,694,000</td><td>Sep 2026</td></tr>
-      <tr id="p-sky-habitat"><td>SKY HABITAT</td><td>BISHAN STREET 15</td><td>99 yrs from 2011</td><td>11</td><td>$2,037</td><td>$2,730,000</td><td>Nov 2026</td></tr>
-      <tr id="p-seasons-view"><td>SEASONS VIEW</td><td>PEMIMPIN DRIVE</td><td>99 yrs from 1996</td><td>11</td><td>$1,529</td><td>$1,745,000</td><td>Sep 2026</td></tr>
-      <tr id="p-rafflesia-condominium"><td>RAFFLESIA CONDOMINIUM</td><td>BISHAN STREET 21</td><td>99 yrs from 1997</td><td>7</td><td>$1,653</td><td>$2,120,000</td><td>Sep 2026</td></tr>
-      <tr id="p-goldenhill-park-condominium"><td>GOLDENHILL PARK CONDOMINIUM</td><td>MEI HWAN DRIVE</td><td>Freehold</td><td>6</td><td>$2,530</td><td>$3,400,000</td><td>Oct 2026</td></tr>
-      <tr id="p-floraview"><td>FLORAVIEW</td><td>ANG MO KIO STREET 66</td><td>Freehold</td><td>6</td><td>$1,372</td><td>$1,085,000</td><td>Oct 2026</td></tr>
-      <tr id="p-three-11"><td>THREE 11</td><td>UPPER THOMSON ROAD</td><td>Freehold</td><td>5</td><td>$2,159</td><td>$2,100,000</td><td>Aug 2026</td></tr>
-      <tr id="p-flame-tree-park"><td>FLAME TREE PARK</td><td>SIN MING AVENUE</td><td>Freehold</td><td>5</td><td>$2,044</td><td>$3,475,000</td><td>Oct 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 20 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 20 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-jadescape" role="row"><th scope="row" role="rowheader">JADESCAPE</th><td role="cell" data-label="Street">SHUNFU ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">70</td><td role="cell" data-label="Median per sq ft">$2,318</td><td role="cell" data-label="Median price">$1,795,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-panorama" role="row"><th scope="row" role="rowheader">THE PANORAMA</th><td role="cell" data-label="Street">ANG MO KIO AVENUE 2</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">38</td><td role="cell" data-label="Median per sq ft">$2,137</td><td role="cell" data-label="Median price">$2,135,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-braddell-view" role="row"><th scope="row" role="rowheader">BRADDELL VIEW</th><td role="cell" data-label="Street">BRADDELL HILL</td><td role="cell" data-label="Tenure">102 yrs from 1978</td><td role="cell" data-label="Sales">29</td><td role="cell" data-label="Median per sq ft">$1,057</td><td role="cell" data-label="Median price">$1,788,888</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-thomson-three" role="row"><th scope="row" role="rowheader">THOMSON THREE</th><td role="cell" data-label="Street">BRIGHT HILL DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">26</td><td role="cell" data-label="Median per sq ft">$2,159</td><td role="cell" data-label="Median price">$2,289,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-sky-vue" role="row"><th scope="row" role="rowheader">SKY VUE</th><td role="cell" data-label="Street">BISHAN STREET 15</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">24</td><td role="cell" data-label="Median per sq ft">$2,228</td><td role="cell" data-label="Median price">$1,785,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-centro-residences" role="row"><th scope="row" role="rowheader">CENTRO RESIDENCES</th><td role="cell" data-label="Street">ANG MO KIO AVENUE 8</td><td role="cell" data-label="Tenure">99 yrs from 2007</td><td role="cell" data-label="Sales">21</td><td role="cell" data-label="Median per sq ft">$2,024</td><td role="cell" data-label="Median price">$2,020,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-gardens-at-bishan" role="row"><th scope="row" role="rowheader">THE GARDENS AT BISHAN</th><td role="cell" data-label="Street">SIN MING WALK</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">19</td><td role="cell" data-label="Median per sq ft">$1,823</td><td role="cell" data-label="Median price">$2,200,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-thomson-impressions" role="row"><th scope="row" role="rowheader">THOMSON IMPRESSIONS</th><td role="cell" data-label="Street">LORONG PUNTONG</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$2,130</td><td role="cell" data-label="Median price">$1,599,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-thomson-grand" role="row"><th scope="row" role="rowheader">THOMSON GRAND</th><td role="cell" data-label="Street">SIN MING WALK</td><td role="cell" data-label="Tenure">99 yrs from 2010</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,870</td><td role="cell" data-label="Median price">$2,571,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-grandeur-8" role="row"><th scope="row" role="rowheader">GRANDEUR 8</th><td role="cell" data-label="Street">ANG MO KIO CENTRAL 3</td><td role="cell" data-label="Tenure">99 yrs from 2002</td><td role="cell" data-label="Sales">17</td><td role="cell" data-label="Median per sq ft">$1,516</td><td role="cell" data-label="Median price">$1,845,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-clover-by-the-park" role="row"><th scope="row" role="rowheader">CLOVER BY THE PARK</th><td role="cell" data-label="Street">BISHAN STREET 25</td><td role="cell" data-label="Tenure">99 yrs from 2007</td><td role="cell" data-label="Sales">16</td><td role="cell" data-label="Median per sq ft">$2,000</td><td role="cell" data-label="Median price">$2,775,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-bishan-park-condominium" role="row"><th scope="row" role="rowheader">BISHAN PARK CONDOMINIUM</th><td role="cell" data-label="Street">SIN MING WALK</td><td role="cell" data-label="Tenure">99 yrs from 1991</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,471</td><td role="cell" data-label="Median price">$2,000,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-lakeview-estate" role="row"><th scope="row" role="rowheader">LAKEVIEW ESTATE</th><td role="cell" data-label="Street">UPPER THOMSON ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1977</td><td role="cell" data-label="Sales">12</td><td role="cell" data-label="Median per sq ft">$1,049</td><td role="cell" data-label="Median price">$1,694,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-sky-habitat" role="row"><th scope="row" role="rowheader">SKY HABITAT</th><td role="cell" data-label="Street">BISHAN STREET 15</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Median per sq ft">$2,037</td><td role="cell" data-label="Median price">$2,730,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-seasons-view" role="row"><th scope="row" role="rowheader">SEASONS VIEW</th><td role="cell" data-label="Street">PEMIMPIN DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 1996</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Median per sq ft">$1,529</td><td role="cell" data-label="Median price">$1,745,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-rafflesia-condominium" role="row"><th scope="row" role="rowheader">RAFFLESIA CONDOMINIUM</th><td role="cell" data-label="Street">BISHAN STREET 21</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,653</td><td role="cell" data-label="Median price">$2,120,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-goldenhill-park-condominium" role="row"><th scope="row" role="rowheader">GOLDENHILL PARK CONDOMINIUM</th><td role="cell" data-label="Street">MEI HWAN DRIVE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$2,530</td><td role="cell" data-label="Median price">$3,400,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-floraview" role="row"><th scope="row" role="rowheader">FLORAVIEW</th><td role="cell" data-label="Street">ANG MO KIO STREET 66</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$1,372</td><td role="cell" data-label="Median price">$1,085,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-three-11" role="row"><th scope="row" role="rowheader">THREE 11</th><td role="cell" data-label="Street">UPPER THOMSON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,159</td><td role="cell" data-label="Median price">$2,100,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-flame-tree-park" role="row"><th scope="row" role="rowheader">FLAME TREE PARK</th><td role="cell" data-label="Street">SIN MING AVENUE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,044</td><td role="cell" data-label="Median price">$3,475,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
     </tbody>
   </table></div>
   <details class="more"><summary>Show 4 more projects</summary>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-bishan-point"><td>BISHAN POINT</td><td>BRIGHT HILL DRIVE</td><td>99 yrs from 1997</td><td>5</td><td>$1,856</td><td>$1,738,000</td><td>Sep 2026</td></tr>
-      <tr id="p-faber-garden-condominium"><td>FABER GARDEN CONDOMINIUM</td><td>ANGKLONG LANE</td><td>Freehold</td><td>4</td><td>$1,893</td><td>$3,593,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-windsor"><td>THE WINDSOR</td><td>ONTARIO AVENUE</td><td>Freehold</td><td>4</td><td>$1,678</td><td>$3,450,000</td><td>Nov 2026</td></tr>
-      <tr id="p-far-horizon-gardens"><td>FAR HORIZON GARDENS</td><td>ANG MO KIO AVENUE 9</td><td>99 yrs from 1982</td><td>4</td><td>$1,062</td><td>$1,725,000</td><td>Jul 2026</td></tr>
+  <div class="tbl ptbl"><table role="table" aria-label="District 20 resale prices by project (continued)">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-bishan-point" role="row"><th scope="row" role="rowheader">BISHAN POINT</th><td role="cell" data-label="Street">BRIGHT HILL DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,856</td><td role="cell" data-label="Median price">$1,738,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-faber-garden-condominium" role="row"><th scope="row" role="rowheader">FABER GARDEN CONDOMINIUM</th><td role="cell" data-label="Street">ANGKLONG LANE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,893</td><td role="cell" data-label="Median price">$3,593,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-windsor" role="row"><th scope="row" role="rowheader">THE WINDSOR</th><td role="cell" data-label="Street">ONTARIO AVENUE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,678</td><td role="cell" data-label="Median price">$3,450,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-far-horizon-gardens" role="row"><th scope="row" role="rowheader">FAR HORIZON GARDENS</th><td role="cell" data-label="Street">ANG MO KIO AVENUE 9</td><td role="cell" data-label="Tenure">99 yrs from 1982</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,062</td><td role="cell" data-label="Median price">$1,725,000</td><td role="cell" data-label="Latest sale">Jul 2026</td></tr>
     </tbody>
   </table></div>
   </details>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

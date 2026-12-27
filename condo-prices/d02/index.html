@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 2 condo resale prices</h1>
-  <p class="lede">Tanjong Pagar, Chinatown. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Tanjong Pagar, Chinatown.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 16 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,29 +403,37 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 2 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 2 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-icon"><td>ICON</td><td>GOPENG STREET</td><td>99 yrs from 2002</td><td>33</td><td>$1,765</td><td>$1,177,500</td><td>Oct 2026</td></tr>
-      <tr id="p-76-shenton"><td>76 SHENTON</td><td>SHENTON WAY</td><td>99 yrs from 2007</td><td>17</td><td>$1,985</td><td>$1,205,000</td><td>Oct 2026</td></tr>
-      <tr id="p-altez"><td>ALTEZ</td><td>ENGGOR STREET</td><td>99 yrs from 2008</td><td>14</td><td>$2,241</td><td>$2,452,377</td><td>Nov 2026</td></tr>
-      <tr id="p-skysuites-anson"><td>SKYSUITES@ANSON</td><td>ENGGOR STREET</td><td>99 yrs from 2008</td><td>13</td><td>$2,248</td><td>$1,400,000</td><td>Nov 2026</td></tr>
-      <tr id="p-sky-everton"><td>SKY EVERTON</td><td>EVERTON ROAD</td><td>Freehold</td><td>10</td><td>$2,931</td><td>$2,590,000</td><td>Oct 2026</td></tr>
-      <tr id="p-spottiswoode-residences"><td>SPOTTISWOODE RESIDENCES</td><td>SPOTTISWOODE PARK ROAD</td><td>Freehold</td><td>9</td><td>$2,240</td><td>$1,350,000</td><td>Sep 2026</td></tr>
-      <tr id="p-spottiswoode-18"><td>SPOTTISWOODE 18</td><td>SPOTTISWOODE PARK ROAD</td><td>Freehold</td><td>8</td><td>$2,393</td><td>$1,197,500</td><td>Nov 2026</td></tr>
-      <tr id="p-spottiswoode-park"><td>SPOTTISWOODE PARK</td><td>SPOTTISWOODE PARK ROAD</td><td>99 yrs from 1973</td><td>7</td><td>$993</td><td>$1,100,000</td><td>Nov 2026</td></tr>
-      <tr id="p-wallich-residence"><td>WALLICH RESIDENCE</td><td>WALLICH STREET</td><td>99 yrs from 2011</td><td>6</td><td>$3,000</td><td>$3,389,000</td><td>Oct 2026</td></tr>
-      <tr id="p-spottiswoode-suites"><td>SPOTTISWOODE SUITES</td><td>SPOTTISWOODE PARK ROAD</td><td>Freehold</td><td>5</td><td>$2,331</td><td>$1,038,000</td><td>Sep 2026</td></tr>
-      <tr id="p-eon-shenton"><td>EON SHENTON</td><td>SHENTON WAY</td><td>99 yrs from 2011</td><td>5</td><td>$2,220</td><td>$1,380,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-beacon"><td>THE BEACON</td><td>CANTONMENT ROAD</td><td>99 yrs from 2004</td><td>5</td><td>$1,776</td><td>$1,915,000</td><td>Oct 2026</td></tr>
-      <tr id="p-international-plaza"><td>INTERNATIONAL PLAZA</td><td>ANSON ROAD</td><td>99 yrs from 1970</td><td>5</td><td>$1,147</td><td>$1,428,888</td><td>Oct 2026</td></tr>
-      <tr id="p-the-arris"><td>THE ARRIS</td><td>YAN KIT ROAD</td><td>Freehold</td><td>3</td><td>$2,424</td><td>$2,400,000</td><td>Sep 2026</td></tr>
-      <tr id="p-dorsett-residences"><td>DORSETT RESIDENCES</td><td>NEW BRIDGE ROAD</td><td>99 yrs from 2009</td><td>3</td><td>$2,230</td><td>$1,536,000</td><td>Oct 2026</td></tr>
-      <tr id="p-lumiere"><td>LUMIERE</td><td>MISTRI ROAD</td><td>99 yrs from 2006</td><td>2</td><td>$1,593</td><td>$1,045,000</td><td>Nov 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 2 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 2 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 2 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 2 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-icon" role="row"><th scope="row" role="rowheader">ICON</th><td role="cell" data-label="Street">GOPENG STREET</td><td role="cell" data-label="Tenure">99 yrs from 2002</td><td role="cell" data-label="Sales">33</td><td role="cell" data-label="Median per sq ft">$1,765</td><td role="cell" data-label="Median price">$1,177,500</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-76-shenton" role="row"><th scope="row" role="rowheader">76 SHENTON</th><td role="cell" data-label="Street">SHENTON WAY</td><td role="cell" data-label="Tenure">99 yrs from 2007</td><td role="cell" data-label="Sales">17</td><td role="cell" data-label="Median per sq ft">$1,985</td><td role="cell" data-label="Median price">$1,205,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-altez" role="row"><th scope="row" role="rowheader">ALTEZ</th><td role="cell" data-label="Street">ENGGOR STREET</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">14</td><td role="cell" data-label="Median per sq ft">$2,241</td><td role="cell" data-label="Median price">$2,452,377</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-skysuites-anson" role="row"><th scope="row" role="rowheader">SKYSUITES@ANSON</th><td role="cell" data-label="Street">ENGGOR STREET</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$2,248</td><td role="cell" data-label="Median price">$1,400,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-sky-everton" role="row"><th scope="row" role="rowheader">SKY EVERTON</th><td role="cell" data-label="Street">EVERTON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$2,931</td><td role="cell" data-label="Median price">$2,590,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-spottiswoode-residences" role="row"><th scope="row" role="rowheader">SPOTTISWOODE RESIDENCES</th><td role="cell" data-label="Street">SPOTTISWOODE PARK ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">9</td><td role="cell" data-label="Median per sq ft">$2,240</td><td role="cell" data-label="Median price">$1,350,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-spottiswoode-18" role="row"><th scope="row" role="rowheader">SPOTTISWOODE 18</th><td role="cell" data-label="Street">SPOTTISWOODE PARK ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$2,393</td><td role="cell" data-label="Median price">$1,197,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-spottiswoode-park" role="row"><th scope="row" role="rowheader">SPOTTISWOODE PARK</th><td role="cell" data-label="Street">SPOTTISWOODE PARK ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1973</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$993</td><td role="cell" data-label="Median price">$1,100,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-wallich-residence" role="row"><th scope="row" role="rowheader">WALLICH RESIDENCE</th><td role="cell" data-label="Street">WALLICH STREET</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$3,000</td><td role="cell" data-label="Median price">$3,389,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-spottiswoode-suites" role="row"><th scope="row" role="rowheader">SPOTTISWOODE SUITES</th><td role="cell" data-label="Street">SPOTTISWOODE PARK ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,331</td><td role="cell" data-label="Median price">$1,038,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-eon-shenton" role="row"><th scope="row" role="rowheader">EON SHENTON</th><td role="cell" data-label="Street">SHENTON WAY</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,220</td><td role="cell" data-label="Median price">$1,380,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-beacon" role="row"><th scope="row" role="rowheader">THE BEACON</th><td role="cell" data-label="Street">CANTONMENT ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2004</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,776</td><td role="cell" data-label="Median price">$1,915,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-international-plaza" role="row"><th scope="row" role="rowheader">INTERNATIONAL PLAZA</th><td role="cell" data-label="Street">ANSON ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1970</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,147</td><td role="cell" data-label="Median price">$1,428,888</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-arris" role="row"><th scope="row" role="rowheader">THE ARRIS</th><td role="cell" data-label="Street">YAN KIT ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$2,424</td><td role="cell" data-label="Median price">$2,400,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-dorsett-residences" role="row"><th scope="row" role="rowheader">DORSETT RESIDENCES</th><td role="cell" data-label="Street">NEW BRIDGE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2009</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$2,230</td><td role="cell" data-label="Median price">$1,536,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-lumiere" role="row"><th scope="row" role="rowheader">LUMIERE</th><td role="cell" data-label="Street">MISTRI ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2006</td><td role="cell" data-label="Sales">2</td><td role="cell" data-label="Median per sq ft">$1,593</td><td role="cell" data-label="Median price">$1,045,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

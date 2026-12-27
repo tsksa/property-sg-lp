@@ -11,6 +11,8 @@ import {
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { findDistricts } from '../assets/condo-districts.mjs';
+import { projectMatcher } from '../assets/condo-projects.mjs';
+import { projectAssets, projectLinks, projectSectionHtml } from '../scripts/lib/condo-projects.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
 import { POSTAL_SECTORS, DISTRICT_TOWNS, hdbTownsForDistrict } from '../scripts/lib/district-town-map.mjs';
 
@@ -355,4 +357,64 @@ test('district search matches aliases and whole district numbers, and sorts nume
   assert.deepEqual(results('', 'psf'), [19, 12, 1]);
   assert.deepEqual(results('', 'district'), [1, 12, 19]);
   assert.deepEqual(rows.map(r => r.number), [1, 19, 12]);
+});
+
+test('project filtering stays off until the search has a letter or number', () => {
+  for (const q of ['', '   ', '---', ' @ # ', '’', '...']) assert.equal(projectMatcher(q), null, q);
+});
+
+test('project matching combines words across names and streets and keeps street numbers exact', () => {
+  const row = ['D’LEEDON', 'LEEDON HEIGHTS'];
+  for (const q of [" d'LeÉdon ", 'dleedon', 'heights leedon', 'leedon-hei']) {
+    assert.equal(projectMatcher(q)(...row), true, q);
+  }
+  assert.equal(projectMatcher('florence hougang ave 2')('THE FLORENCE RESIDENCES', 'HOUGANG AVENUE 2'), true);
+  assert.equal(projectMatcher('AVE 1')('A', 'HOUGANG AVENUE 10'), false);
+  assert.equal(projectMatcher('ave 1')('A', 'HOUGANG AVENUE 1'), true);
+  assert.equal(projectMatcher('upper rd')('A', 'UPPER SERANGOON ROAD'), true);
+  assert.equal(projectMatcher('serangoon gardens')(...row), false);
+  assert.equal(projectMatcher('斯')(...row), false);
+});
+
+test('the district finder keeps the complete accessible table and stable project links without JavaScript', () => {
+  const rows = Array.from({ length: 21 }, (_, n) => ({
+    id: `p-test-${n}`, cells: ['A&B <C>', 'A ROAD', 'Freehold', 5, '$1,800', '$1,800,000', 'Sep 2026'],
+  }));
+  const section = list => projectSectionHtml({ dn: 19, rows: list, minSales: 3, generatedAt: '2026-09' });
+  assert.equal(section([]), '');
+  assert.equal(projectLinks(0), '');
+  assert.doesNotMatch(section(rows.slice(1)), /<details/);
+  const html = section(rows);
+  assert.match(html, /Show 1 more project<\/summary>/);
+  assert.match(html, /<summary>.*[\s\S]+id="p-test-20"/);
+  assert.match(html, /<th scope="row" role="rowheader">A&amp;B &lt;C&gt;<\/th>/);
+  assert.match(html, /role="search"[^>]* hidden>/);
+  assert.equal((html.match(/scope="col"/g) || []).length, 14);
+  assert.equal((html.match(/data-label="Median price"/g) || []).length, 21);
+  assert.throws(() => section([{ ...rows[0], id: 'p-"' }]), /Invalid project row/);
+});
+
+test('all district project shortcuts, tables, and monthly generator agree', () => {
+  const base = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const dir = path.join(base, 'condo-prices');
+  const generator = fs.readFileSync(path.join(base, 'scripts/generate-condo-pages.mjs'), 'utf8');
+  assert.ok(generator.includes('projectSectionHtml({'));
+  assert.ok(generator.includes('projectCount: projectList.length'));
+  const pages = fs.readdirSync(dir).filter(name => /^d\d\d$/.test(name));
+  assert.ok(pages.length > 0);
+  for (const d of pages) {
+    const html = fs.readFileSync(path.join(dir, d, 'index.html'), 'utf8');
+    if (!html.includes('id="district-projects"')) {
+      assert.ok(!html.includes('href="#district-projects"'), d);
+      continue;
+    }
+    const ids = [...html.matchAll(/<tr id="(p-[^"]+)" role="row">/g)].map(match => match[1]);
+    assert.ok(ids.length > 0, d);
+    assert.equal(new Set(ids).size, ids.length, d);
+    assert.ok(html.includes(projectLinks(ids.length)), d);
+    assert.ok(html.includes(projectAssets), d);
+    assert.equal((html.match(/data-label="Median price"/g) || []).length, ids.length, d);
+    assert.equal((html.match(/data-label="Latest sale"/g) || []).length, ids.length, d);
+    assert.equal(html.includes('<details class="more">'), ids.length > 20, d);
+  }
 });

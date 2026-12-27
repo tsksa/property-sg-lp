@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 1 condo resale prices</h1>
-  <p class="lede">Raffles Place, Marina, Cecil. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Raffles Place, Marina, Cecil.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 11 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,24 +403,32 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 1 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 2 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-marina-one-residences"><td>MARINA ONE RESIDENCES</td><td>MARINA WAY</td><td>99 yrs from 2011</td><td>50</td><td>$1,880</td><td>$1,429,500</td><td>Nov 2026</td></tr>
-      <tr id="p-the-sail-marina-bay"><td>THE SAIL @ MARINA BAY</td><td>MARINA BOULEVARD</td><td>99 yrs from 2002</td><td>31</td><td>$2,095</td><td>$1,980,000</td><td>Nov 2026</td></tr>
-      <tr id="p-v-on-shenton"><td>V ON SHENTON</td><td>SHENTON WAY</td><td>99 yrs from 2011</td><td>18</td><td>$1,855</td><td>$1,375,000</td><td>Nov 2026</td></tr>
-      <tr id="p-marina-bay-residences"><td>MARINA BAY RESIDENCES</td><td>MARINA BOULEVARD</td><td>99 yrs from 2005</td><td>10</td><td>$2,401</td><td>$3,941,500</td><td>Oct 2026</td></tr>
-      <tr id="p-one-shenton"><td>ONE SHENTON</td><td>SHENTON WAY</td><td>99 yrs from 2005</td><td>10</td><td>$1,849</td><td>$1,650,000</td><td>Nov 2026</td></tr>
-      <tr id="p-emerald-garden"><td>EMERALD GARDEN</td><td>CLUB STREET</td><td>999 yrs from 1827</td><td>7</td><td>$2,310</td><td>$2,860,000</td><td>Sep 2026</td></tr>
-      <tr id="p-marina-bay-suites"><td>MARINA BAY SUITES</td><td>CENTRAL BOULEVARD</td><td>99 yrs from 2007</td><td>7</td><td>$1,909</td><td>$3,000,000</td><td>Sep 2026</td></tr>
-      <tr id="p-the-clift"><td>THE CLIFT</td><td>MCCALLUM STREET</td><td>99 yrs from 2004</td><td>5</td><td>$1,878</td><td>$980,000</td><td>Oct 2026</td></tr>
-      <tr id="p-people-s-park-complex"><td>PEOPLE'S PARK COMPLEX</td><td>PARK ROAD</td><td>99 yrs from 1968</td><td>5</td><td>$1,123</td><td>$1,200,000</td><td>Nov 2026</td></tr>
-      <tr id="p-riverwalk-apartments"><td>RIVERWALK APARTMENTS</td><td>UPPER CIRCULAR ROAD</td><td>99 yrs from 1980</td><td>4</td><td>$1,910</td><td>$1,702,500</td><td>Nov 2026</td></tr>
-      <tr id="p-robinson-suites"><td>ROBINSON SUITES</td><td>ROBINSON ROAD</td><td>Freehold</td><td>2</td><td>$2,328</td><td>$1,292,500</td><td>Jun 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 2 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 1 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 2 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 1 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-marina-one-residences" role="row"><th scope="row" role="rowheader">MARINA ONE RESIDENCES</th><td role="cell" data-label="Street">MARINA WAY</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">50</td><td role="cell" data-label="Median per sq ft">$1,880</td><td role="cell" data-label="Median price">$1,429,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-sail-marina-bay" role="row"><th scope="row" role="rowheader">THE SAIL @ MARINA BAY</th><td role="cell" data-label="Street">MARINA BOULEVARD</td><td role="cell" data-label="Tenure">99 yrs from 2002</td><td role="cell" data-label="Sales">31</td><td role="cell" data-label="Median per sq ft">$2,095</td><td role="cell" data-label="Median price">$1,980,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-v-on-shenton" role="row"><th scope="row" role="rowheader">V ON SHENTON</th><td role="cell" data-label="Street">SHENTON WAY</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$1,855</td><td role="cell" data-label="Median price">$1,375,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-marina-bay-residences" role="row"><th scope="row" role="rowheader">MARINA BAY RESIDENCES</th><td role="cell" data-label="Street">MARINA BOULEVARD</td><td role="cell" data-label="Tenure">99 yrs from 2005</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$2,401</td><td role="cell" data-label="Median price">$3,941,500</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-one-shenton" role="row"><th scope="row" role="rowheader">ONE SHENTON</th><td role="cell" data-label="Street">SHENTON WAY</td><td role="cell" data-label="Tenure">99 yrs from 2005</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,849</td><td role="cell" data-label="Median price">$1,650,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-emerald-garden" role="row"><th scope="row" role="rowheader">EMERALD GARDEN</th><td role="cell" data-label="Street">CLUB STREET</td><td role="cell" data-label="Tenure">999 yrs from 1827</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$2,310</td><td role="cell" data-label="Median price">$2,860,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-marina-bay-suites" role="row"><th scope="row" role="rowheader">MARINA BAY SUITES</th><td role="cell" data-label="Street">CENTRAL BOULEVARD</td><td role="cell" data-label="Tenure">99 yrs from 2007</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,909</td><td role="cell" data-label="Median price">$3,000,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-the-clift" role="row"><th scope="row" role="rowheader">THE CLIFT</th><td role="cell" data-label="Street">MCCALLUM STREET</td><td role="cell" data-label="Tenure">99 yrs from 2004</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,878</td><td role="cell" data-label="Median price">$980,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-people-s-park-complex" role="row"><th scope="row" role="rowheader">PEOPLE'S PARK COMPLEX</th><td role="cell" data-label="Street">PARK ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1968</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,123</td><td role="cell" data-label="Median price">$1,200,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-riverwalk-apartments" role="row"><th scope="row" role="rowheader">RIVERWALK APARTMENTS</th><td role="cell" data-label="Street">UPPER CIRCULAR ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1980</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,910</td><td role="cell" data-label="Median price">$1,702,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-robinson-suites" role="row"><th scope="row" role="rowheader">ROBINSON SUITES</th><td role="cell" data-label="Street">ROBINSON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">2</td><td role="cell" data-label="Median per sq ft">$2,328</td><td role="cell" data-label="Median price">$1,292,500</td><td role="cell" data-label="Latest sale">Jun 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

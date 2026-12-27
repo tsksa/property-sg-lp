@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 26 condo resale prices</h1>
-  <p class="lede">Upper Thomson, Springleaf, Mandai. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Upper Thomson, Springleaf, Mandai.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 9 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,22 +403,30 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 26 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 2 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-meadows-peirce"><td>MEADOWS @ PEIRCE</td><td>UPPER THOMSON ROAD</td><td>Freehold</td><td>16</td><td>$1,702</td><td>$2,525,000</td><td>Oct 2026</td></tr>
-      <tr id="p-castle-green"><td>CASTLE GREEN</td><td>YIO CHU KANG ROAD</td><td>99 yrs from 1993</td><td>15</td><td>$1,381</td><td>$1,370,000</td><td>Oct 2026</td></tr>
-      <tr id="p-seasons-park"><td>SEASONS PARK</td><td>YIO CHU KANG ROAD</td><td>99 yrs from 1995</td><td>13</td><td>$1,317</td><td>$1,430,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-calrose"><td>THE CALROSE</td><td>YIO CHU KANG ROAD</td><td>Freehold</td><td>10</td><td>$2,013</td><td>$2,840,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-essence"><td>THE ESSENCE</td><td>CHONG KUO ROAD</td><td>99 yrs from 2018</td><td>9</td><td>$1,477</td><td>$1,008,888</td><td>Sep 2026</td></tr>
-      <tr id="p-bullion-park"><td>BULLION PARK</td><td>LENTOR LOOP</td><td>Freehold</td><td>7</td><td>$1,535</td><td>$1,900,000</td><td>Nov 2026</td></tr>
-      <tr id="p-thomson-grove"><td>THOMSON GROVE</td><td>YIO CHU KANG ROAD</td><td>Freehold</td><td>5</td><td>$1,527</td><td>$2,683,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-brooks-i"><td>THE BROOKS I</td><td>SPRINGSIDE WALK</td><td>Freehold</td><td>3</td><td>$1,548</td><td>$1,550,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-brooks-ii"><td>THE BROOKS II</td><td>SPRINGSIDE GREEN</td><td>Freehold</td><td>2</td><td>$1,536</td><td>$1,175,000</td><td>Jun 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 2 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 26 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 2 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 26 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-meadows-peirce" role="row"><th scope="row" role="rowheader">MEADOWS @ PEIRCE</th><td role="cell" data-label="Street">UPPER THOMSON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">16</td><td role="cell" data-label="Median per sq ft">$1,702</td><td role="cell" data-label="Median price">$2,525,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-castle-green" role="row"><th scope="row" role="rowheader">CASTLE GREEN</th><td role="cell" data-label="Street">YIO CHU KANG ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1993</td><td role="cell" data-label="Sales">15</td><td role="cell" data-label="Median per sq ft">$1,381</td><td role="cell" data-label="Median price">$1,370,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-seasons-park" role="row"><th scope="row" role="rowheader">SEASONS PARK</th><td role="cell" data-label="Street">YIO CHU KANG ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,317</td><td role="cell" data-label="Median price">$1,430,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-calrose" role="row"><th scope="row" role="rowheader">THE CALROSE</th><td role="cell" data-label="Street">YIO CHU KANG ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$2,013</td><td role="cell" data-label="Median price">$2,840,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-essence" role="row"><th scope="row" role="rowheader">THE ESSENCE</th><td role="cell" data-label="Street">CHONG KUO ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">9</td><td role="cell" data-label="Median per sq ft">$1,477</td><td role="cell" data-label="Median price">$1,008,888</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-bullion-park" role="row"><th scope="row" role="rowheader">BULLION PARK</th><td role="cell" data-label="Street">LENTOR LOOP</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,535</td><td role="cell" data-label="Median price">$1,900,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-thomson-grove" role="row"><th scope="row" role="rowheader">THOMSON GROVE</th><td role="cell" data-label="Street">YIO CHU KANG ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,527</td><td role="cell" data-label="Median price">$2,683,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-brooks-i" role="row"><th scope="row" role="rowheader">THE BROOKS I</th><td role="cell" data-label="Street">SPRINGSIDE WALK</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,548</td><td role="cell" data-label="Median price">$1,550,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-brooks-ii" role="row"><th scope="row" role="rowheader">THE BROOKS II</th><td role="cell" data-label="Street">SPRINGSIDE GREEN</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">2</td><td role="cell" data-label="Median per sq ft">$1,536</td><td role="cell" data-label="Median price">$1,175,000</td><td role="cell" data-label="Latest sale">Jun 2026</td></tr>
     </tbody>
   </table></div>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

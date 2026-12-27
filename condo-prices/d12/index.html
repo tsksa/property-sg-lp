@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 12 condo resale prices</h1>
-  <p class="lede">Balestier, Toa Payoh, Serangoon Road. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Balestier, Toa Payoh, Serangoon Road.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 37 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,57 +403,65 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 12 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-eight-riversuites"><td>EIGHT RIVERSUITES</td><td>WHAMPOA EAST</td><td>99 yrs from 2011</td><td>56</td><td>$1,888</td><td>$1,500,000</td><td>Nov 2026</td></tr>
-      <tr id="p-gem-residences"><td>GEM RESIDENCES</td><td>LORONG 5 TOA PAYOH</td><td>99 yrs from 2015</td><td>37</td><td>$2,050</td><td>$1,520,000</td><td>Nov 2026</td></tr>
-      <tr id="p-trevista"><td>TREVISTA</td><td>LORONG 3 TOA PAYOH</td><td>99 yrs from 2008</td><td>17</td><td>$2,099</td><td>$2,460,000</td><td>Nov 2026</td></tr>
-      <tr id="p-riverbay"><td>RIVERBAY</td><td>MAR THOMA ROAD</td><td>999 yrs from 1882</td><td>14</td><td>$1,611</td><td>$914,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-interweave"><td>THE INTERWEAVE</td><td>KIM KEAT ROAD</td><td>Freehold</td><td>9</td><td>$1,539</td><td>$1,045,000</td><td>Oct 2026</td></tr>
-      <tr id="p-okio"><td>OKIO</td><td>BALESTIER ROAD</td><td>Freehold</td><td>8</td><td>$1,784</td><td>$797,500</td><td>Aug 2026</td></tr>
-      <tr id="p-beacon-heights"><td>BEACON HEIGHTS</td><td>MAR THOMA ROAD</td><td>999 yrs from 1882</td><td>8</td><td>$1,497</td><td>$1,199,000</td><td>Oct 2026</td></tr>
-      <tr id="p-verticus"><td>VERTICUS</td><td>JALAN KEMAMAN</td><td>Freehold</td><td>7</td><td>$2,323</td><td>$1,680,000</td><td>Oct 2026</td></tr>
-      <tr id="p-vista-residences"><td>VISTA RESIDENCES</td><td>JALAN DATOH</td><td>Freehold</td><td>7</td><td>$2,135</td><td>$3,050,000</td><td>Oct 2026</td></tr>
-      <tr id="p-jui-residences"><td>JUI RESIDENCES</td><td>SERANGOON ROAD</td><td>Freehold</td><td>7</td><td>$1,991</td><td>$1,358,888</td><td>Oct 2026</td></tr>
-      <tr id="p-the-arte"><td>THE ARTE</td><td>JALAN RAJA UDANG</td><td>Freehold</td><td>7</td><td>$1,976</td><td>$3,050,000</td><td>Aug 2026</td></tr>
-      <tr id="p-prestige-heights"><td>PRESTIGE HEIGHTS</td><td>BALESTIER ROAD</td><td>Freehold</td><td>7</td><td>$1,765</td><td>$690,000</td><td>Sep 2026</td></tr>
-      <tr id="p-the-mezzo"><td>THE MEZZO</td><td>BALESTIER ROAD</td><td>Freehold</td><td>7</td><td>$1,617</td><td>$905,000</td><td>Nov 2026</td></tr>
-      <tr id="p-oleander-towers"><td>OLEANDER TOWERS</td><td>LORONG 1 TOA PAYOH</td><td>99 yrs from 1995</td><td>7</td><td>$1,611</td><td>$1,855,000</td><td>Sep 2026</td></tr>
-      <tr id="p-kallang-riverside"><td>KALLANG RIVERSIDE</td><td>KAMPONG BUGIS</td><td>Freehold</td><td>6</td><td>$2,407</td><td>$2,429,000</td><td>Aug 2026</td></tr>
-      <tr id="p-one-st-michael-s"><td>ONE ST MICHAEL'S</td><td>ST. MICHAEL'S ROAD</td><td>Freehold</td><td>5</td><td>$1,890</td><td>$2,280,000</td><td>Aug 2026</td></tr>
-      <tr id="p-neem-tree"><td>NEEM TREE</td><td>JALAN KEMAMAN</td><td>Freehold</td><td>5</td><td>$1,789</td><td>$810,000</td><td>Oct 2026</td></tr>
-      <tr id="p-regent-residences"><td>REGENT RESIDENCES</td><td>SERANGOON ROAD</td><td>Freehold</td><td>5</td><td>$1,709</td><td>$1,380,000</td><td>Oct 2026</td></tr>
-      <tr id="p-va-residences"><td>VA RESIDENCES</td><td>BOON TECK ROAD</td><td>Freehold</td><td>5</td><td>$1,597</td><td>$850,000</td><td>Nov 2026</td></tr>
-      <tr id="p-skysuites17"><td>SKYSUITES17</td><td>JALAN RAJAH</td><td>Freehold</td><td>4</td><td>$1,977</td><td>$734,000</td><td>Nov 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 12 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 12 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-eight-riversuites" role="row"><th scope="row" role="rowheader">EIGHT RIVERSUITES</th><td role="cell" data-label="Street">WHAMPOA EAST</td><td role="cell" data-label="Tenure">99 yrs from 2011</td><td role="cell" data-label="Sales">56</td><td role="cell" data-label="Median per sq ft">$1,888</td><td role="cell" data-label="Median price">$1,500,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-gem-residences" role="row"><th scope="row" role="rowheader">GEM RESIDENCES</th><td role="cell" data-label="Street">LORONG 5 TOA PAYOH</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">37</td><td role="cell" data-label="Median per sq ft">$2,050</td><td role="cell" data-label="Median price">$1,520,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-trevista" role="row"><th scope="row" role="rowheader">TREVISTA</th><td role="cell" data-label="Street">LORONG 3 TOA PAYOH</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">17</td><td role="cell" data-label="Median per sq ft">$2,099</td><td role="cell" data-label="Median price">$2,460,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-riverbay" role="row"><th scope="row" role="rowheader">RIVERBAY</th><td role="cell" data-label="Street">MAR THOMA ROAD</td><td role="cell" data-label="Tenure">999 yrs from 1882</td><td role="cell" data-label="Sales">14</td><td role="cell" data-label="Median per sq ft">$1,611</td><td role="cell" data-label="Median price">$914,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-interweave" role="row"><th scope="row" role="rowheader">THE INTERWEAVE</th><td role="cell" data-label="Street">KIM KEAT ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">9</td><td role="cell" data-label="Median per sq ft">$1,539</td><td role="cell" data-label="Median price">$1,045,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-okio" role="row"><th scope="row" role="rowheader">OKIO</th><td role="cell" data-label="Street">BALESTIER ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$1,784</td><td role="cell" data-label="Median price">$797,500</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-beacon-heights" role="row"><th scope="row" role="rowheader">BEACON HEIGHTS</th><td role="cell" data-label="Street">MAR THOMA ROAD</td><td role="cell" data-label="Tenure">999 yrs from 1882</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$1,497</td><td role="cell" data-label="Median price">$1,199,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-verticus" role="row"><th scope="row" role="rowheader">VERTICUS</th><td role="cell" data-label="Street">JALAN KEMAMAN</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$2,323</td><td role="cell" data-label="Median price">$1,680,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-vista-residences" role="row"><th scope="row" role="rowheader">VISTA RESIDENCES</th><td role="cell" data-label="Street">JALAN DATOH</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$2,135</td><td role="cell" data-label="Median price">$3,050,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-jui-residences" role="row"><th scope="row" role="rowheader">JUI RESIDENCES</th><td role="cell" data-label="Street">SERANGOON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,991</td><td role="cell" data-label="Median price">$1,358,888</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-arte" role="row"><th scope="row" role="rowheader">THE ARTE</th><td role="cell" data-label="Street">JALAN RAJA UDANG</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,976</td><td role="cell" data-label="Median price">$3,050,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-prestige-heights" role="row"><th scope="row" role="rowheader">PRESTIGE HEIGHTS</th><td role="cell" data-label="Street">BALESTIER ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,765</td><td role="cell" data-label="Median price">$690,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-the-mezzo" role="row"><th scope="row" role="rowheader">THE MEZZO</th><td role="cell" data-label="Street">BALESTIER ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,617</td><td role="cell" data-label="Median price">$905,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-oleander-towers" role="row"><th scope="row" role="rowheader">OLEANDER TOWERS</th><td role="cell" data-label="Street">LORONG 1 TOA PAYOH</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">7</td><td role="cell" data-label="Median per sq ft">$1,611</td><td role="cell" data-label="Median price">$1,855,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-kallang-riverside" role="row"><th scope="row" role="rowheader">KALLANG RIVERSIDE</th><td role="cell" data-label="Street">KAMPONG BUGIS</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">6</td><td role="cell" data-label="Median per sq ft">$2,407</td><td role="cell" data-label="Median price">$2,429,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-one-st-michael-s" role="row"><th scope="row" role="rowheader">ONE ST MICHAEL'S</th><td role="cell" data-label="Street">ST. MICHAEL'S ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,890</td><td role="cell" data-label="Median price">$2,280,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-neem-tree" role="row"><th scope="row" role="rowheader">NEEM TREE</th><td role="cell" data-label="Street">JALAN KEMAMAN</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,789</td><td role="cell" data-label="Median price">$810,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-regent-residences" role="row"><th scope="row" role="rowheader">REGENT RESIDENCES</th><td role="cell" data-label="Street">SERANGOON ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,709</td><td role="cell" data-label="Median price">$1,380,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-va-residences" role="row"><th scope="row" role="rowheader">VA RESIDENCES</th><td role="cell" data-label="Street">BOON TECK ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$1,597</td><td role="cell" data-label="Median price">$850,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-skysuites17" role="row"><th scope="row" role="rowheader">SKYSUITES17</th><td role="cell" data-label="Street">JALAN RAJAH</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,977</td><td role="cell" data-label="Median price">$734,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
   <details class="more"><summary>Show 17 more projects</summary>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-de-royale"><td>DE ROYALE</td><td>JALAN RAMA RAMA</td><td>Freehold</td><td>4</td><td>$1,949</td><td>$2,464,444</td><td>Jul 2026</td></tr>
-      <tr id="p-the-verve"><td>THE VERVE</td><td>JALAN RAJAH</td><td>Freehold</td><td>4</td><td>$1,609</td><td>$710,000</td><td>Oct 2026</td></tr>
-      <tr id="p-d-lotus"><td>D'LOTUS</td><td>LORONG AMPAS</td><td>Freehold</td><td>4</td><td>$1,593</td><td>$1,126,944</td><td>Aug 2026</td></tr>
-      <tr id="p-riverside-melodies"><td>RIVERSIDE MELODIES</td><td>ST. MICHAEL'S ROAD</td><td>Freehold</td><td>4</td><td>$1,582</td><td>$2,315,000</td><td>Oct 2026</td></tr>
-      <tr id="p-casa-fortuna"><td>CASA FORTUNA</td><td>AH HOOD ROAD</td><td>Freehold</td><td>4</td><td>$1,463</td><td>$1,237,500</td><td>Nov 2026</td></tr>
-      <tr id="p-m66"><td>M66</td><td>MOONSTONE LANE</td><td>Freehold</td><td>4</td><td>$1,448</td><td>$1,221,500</td><td>Nov 2026</td></tr>
-      <tr id="p-parc-haven"><td>PARC HAVEN</td><td>LORONG LIMAU</td><td>Freehold</td><td>4</td><td>$1,411</td><td>$1,560,000</td><td>Oct 2026</td></tr>
-      <tr id="p-residential-apartments"><td>RESIDENTIAL APARTMENTS</td><td>KIM KEAT CLOSE</td><td>Freehold</td><td>4</td><td>$1,238</td><td>$1,605,000</td><td>Aug 2026</td></tr>
-      <tr id="p-the-riverine-by-the-park"><td>THE RIVERINE BY THE PARK</td><td>KALLANG ROAD</td><td>Freehold</td><td>3</td><td>$2,127</td><td>$2,770,000</td><td>Oct 2026</td></tr>
-      <tr id="p-shaw-plaza-twin-heights"><td>SHAW PLAZA - TWIN HEIGHTS</td><td>BALESTIER ROAD</td><td>Freehold</td><td>3</td><td>$1,774</td><td>$2,520,000</td><td>Sep 2026</td></tr>
-      <tr id="p-one-dusun-residences"><td>ONE DUSUN RESIDENCES</td><td>JALAN DUSUN</td><td>Freehold</td><td>3</td><td>$1,759</td><td>$1,155,000</td><td>Oct 2026</td></tr>
-      <tr id="p-suites-topaz"><td>SUITES @ TOPAZ</td><td>TOPAZ ROAD</td><td>Freehold</td><td>3</td><td>$1,725</td><td>$675,000</td><td>Sep 2026</td></tr>
-      <tr id="p-nova-88"><td>NOVA 88</td><td>BHAMO ROAD</td><td>Freehold</td><td>3</td><td>$1,683</td><td>$1,540,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-viridian"><td>THE VIRIDIAN</td><td>JALAN AMPAS</td><td>Freehold</td><td>3</td><td>$1,643</td><td>$1,538,888</td><td>Sep 2026</td></tr>
-      <tr id="p-riviera-38"><td>RIVIERA 38</td><td>MAR THOMA ROAD</td><td>999 yrs from 1882</td><td>3</td><td>$1,609</td><td>$1,380,000</td><td>Sep 2026</td></tr>
-      <tr id="p-moonstone-residences"><td>MOONSTONE RESIDENCES</td><td>MOONSTONE LANE</td><td>Freehold</td><td>3</td><td>$1,566</td><td>$1,885,000</td><td>Jun 2026</td></tr>
-      <tr id="p-bliss-loft"><td>BLISS LOFT</td><td>KIM KEAT CLOSE</td><td>Freehold</td><td>3</td><td>$1,412</td><td>$1,140,000</td><td>Aug 2026</td></tr>
+  <div class="tbl ptbl"><table role="table" aria-label="District 12 resale prices by project (continued)">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-de-royale" role="row"><th scope="row" role="rowheader">DE ROYALE</th><td role="cell" data-label="Street">JALAN RAMA RAMA</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,949</td><td role="cell" data-label="Median price">$2,464,444</td><td role="cell" data-label="Latest sale">Jul 2026</td></tr>
+      <tr id="p-the-verve" role="row"><th scope="row" role="rowheader">THE VERVE</th><td role="cell" data-label="Street">JALAN RAJAH</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,609</td><td role="cell" data-label="Median price">$710,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-d-lotus" role="row"><th scope="row" role="rowheader">D'LOTUS</th><td role="cell" data-label="Street">LORONG AMPAS</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,593</td><td role="cell" data-label="Median price">$1,126,944</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-riverside-melodies" role="row"><th scope="row" role="rowheader">RIVERSIDE MELODIES</th><td role="cell" data-label="Street">ST. MICHAEL'S ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,582</td><td role="cell" data-label="Median price">$2,315,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-casa-fortuna" role="row"><th scope="row" role="rowheader">CASA FORTUNA</th><td role="cell" data-label="Street">AH HOOD ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,463</td><td role="cell" data-label="Median price">$1,237,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-m66" role="row"><th scope="row" role="rowheader">M66</th><td role="cell" data-label="Street">MOONSTONE LANE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,448</td><td role="cell" data-label="Median price">$1,221,500</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-parc-haven" role="row"><th scope="row" role="rowheader">PARC HAVEN</th><td role="cell" data-label="Street">LORONG LIMAU</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,411</td><td role="cell" data-label="Median price">$1,560,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-residential-apartments" role="row"><th scope="row" role="rowheader">RESIDENTIAL APARTMENTS</th><td role="cell" data-label="Street">KIM KEAT CLOSE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,238</td><td role="cell" data-label="Median price">$1,605,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
+      <tr id="p-the-riverine-by-the-park" role="row"><th scope="row" role="rowheader">THE RIVERINE BY THE PARK</th><td role="cell" data-label="Street">KALLANG ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$2,127</td><td role="cell" data-label="Median price">$2,770,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-shaw-plaza-twin-heights" role="row"><th scope="row" role="rowheader">SHAW PLAZA - TWIN HEIGHTS</th><td role="cell" data-label="Street">BALESTIER ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,774</td><td role="cell" data-label="Median price">$2,520,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-one-dusun-residences" role="row"><th scope="row" role="rowheader">ONE DUSUN RESIDENCES</th><td role="cell" data-label="Street">JALAN DUSUN</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,759</td><td role="cell" data-label="Median price">$1,155,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-suites-topaz" role="row"><th scope="row" role="rowheader">SUITES @ TOPAZ</th><td role="cell" data-label="Street">TOPAZ ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,725</td><td role="cell" data-label="Median price">$675,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-nova-88" role="row"><th scope="row" role="rowheader">NOVA 88</th><td role="cell" data-label="Street">BHAMO ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,683</td><td role="cell" data-label="Median price">$1,540,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-viridian" role="row"><th scope="row" role="rowheader">THE VIRIDIAN</th><td role="cell" data-label="Street">JALAN AMPAS</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,643</td><td role="cell" data-label="Median price">$1,538,888</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-riviera-38" role="row"><th scope="row" role="rowheader">RIVIERA 38</th><td role="cell" data-label="Street">MAR THOMA ROAD</td><td role="cell" data-label="Tenure">999 yrs from 1882</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,609</td><td role="cell" data-label="Median price">$1,380,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-moonstone-residences" role="row"><th scope="row" role="rowheader">MOONSTONE RESIDENCES</th><td role="cell" data-label="Street">MOONSTONE LANE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,566</td><td role="cell" data-label="Median price">$1,885,000</td><td role="cell" data-label="Latest sale">Jun 2026</td></tr>
+      <tr id="p-bliss-loft" role="row"><th scope="row" role="rowheader">BLISS LOFT</th><td role="cell" data-label="Street">KIM KEAT CLOSE</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,412</td><td role="cell" data-label="Median price">$1,140,000</td><td role="cell" data-label="Latest sale">Aug 2026</td></tr>
     </tbody>
   </table></div>
   </details>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>

@@ -280,6 +280,8 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 </style>
+<link rel="stylesheet" href="/assets/condo-projects.css">
+<script type="module" src="/assets/condo-projects.mjs"></script>
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-theme.js"></script>
 <link rel="stylesheet" href="/assets/mobile-header.css" data-jt-mobile-header-assets>
@@ -342,7 +344,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official URA caveat data · Updated monthly</div>
   <h1>District 3 condo resale prices</h1>
-  <p class="lede">Queenstown, Tiong Bahru, Alexandra. Every figure comes from caveats actually lodged with URA — no estimates, no modelling.</p>
+  <p class="lede">Queenstown, Tiong Bahru, Alexandra.</p>
+  <nav class="project-links" aria-label="District condo prices">
+    <a href="#district-projects">See 27 projects</a>
+    <a href="/valuation.html?propType=Condo%20%2F%20Apartment">Value my condo</a>
+  </nav>
   <p class="src"><span class="fresh">Data to Nov 2026 (URA) · updated 24 Dec 2026</span><br>Source: <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch" rel="noopener">URA private residential caveats</a> (PMI_Resi_Transaction) · latest full month 2026-11 · resale condominiums and apartments only, single-unit deals · figures use the last 12 months unless stated. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -397,47 +403,55 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src" style="margin:8px 0 0">Not like for like: the two groups differ in age, location and unit size.</p>
+  <section class="condo-projects" aria-labelledby="district-projects">
   <h2 id="district-projects">District 3 condo prices by project</h2>
-  <p class="src" style="margin-bottom:12px">Projects with at least 3 resale caveats in the 12 months to 2026-11, most sales first. Project and street names as URA records them.</p>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-stirling-residences"><td>STIRLING RESIDENCES</td><td>STIRLING ROAD</td><td>99 yrs from 2017</td><td>101</td><td>$2,422</td><td>$1,540,000</td><td>Nov 2026</td></tr>
-      <tr id="p-avenue-south-residence"><td>AVENUE SOUTH RESIDENCE</td><td>SILAT AVENUE</td><td>99 yrs from 2018</td><td>49</td><td>$2,168</td><td>$1,600,000</td><td>Nov 2026</td></tr>
-      <tr id="p-queens-peak"><td>QUEENS PEAK</td><td>DUNDEE ROAD</td><td>99 yrs from 2015</td><td>41</td><td>$2,241</td><td>$1,670,800</td><td>Nov 2026</td></tr>
-      <tr id="p-commonwealth-towers"><td>COMMONWEALTH TOWERS</td><td>COMMONWEALTH AVENUE</td><td>99 yrs from 2013</td><td>38</td><td>$2,302</td><td>$1,641,944</td><td>Nov 2026</td></tr>
-      <tr id="p-echelon"><td>ECHELON</td><td>ALEXANDRA VIEW</td><td>99 yrs from 2012</td><td>32</td><td>$2,249</td><td>$1,856,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-crest"><td>THE CREST</td><td>PRINCE CHARLES CRESCENT</td><td>99 yrs from 2012</td><td>30</td><td>$1,993</td><td>$2,415,000</td><td>Nov 2026</td></tr>
-      <tr id="p-principal-garden"><td>PRINCIPAL GARDEN</td><td>PRINCE CHARLES CRESCENT</td><td>99 yrs from 2014</td><td>25</td><td>$2,224</td><td>$1,770,000</td><td>Nov 2026</td></tr>
-      <tr id="p-artra"><td>ARTRA</td><td>ALEXANDRA VIEW</td><td>99 yrs from 2016</td><td>20</td><td>$2,474</td><td>$2,560,000</td><td>Nov 2026</td></tr>
-      <tr id="p-alex-residences"><td>ALEX RESIDENCES</td><td>ALEXANDRA VIEW</td><td>99 yrs from 2013</td><td>20</td><td>$2,296</td><td>$2,073,444</td><td>Nov 2026</td></tr>
-      <tr id="p-highline-residences"><td>HIGHLINE RESIDENCES</td><td>KIM TIAN ROAD</td><td>99 yrs from 2013</td><td>18</td><td>$2,527</td><td>$2,386,000</td><td>Oct 2026</td></tr>
-      <tr id="p-river-place"><td>RIVER PLACE</td><td>HAVELOCK ROAD</td><td>99 yrs from 1995</td><td>17</td><td>$1,803</td><td>$1,800,000</td><td>Nov 2026</td></tr>
-      <tr id="p-margaret-ville"><td>MARGARET VILLE</td><td>MARGARET DRIVE</td><td>99 yrs from 2017</td><td>16</td><td>$2,315</td><td>$1,906,000</td><td>Nov 2026</td></tr>
-      <tr id="p-alexis"><td>ALEXIS</td><td>ALEXANDRA ROAD</td><td>Freehold</td><td>16</td><td>$1,819</td><td>$979,000</td><td>Nov 2026</td></tr>
-      <tr id="p-the-metropolitan-condominium"><td>THE METROPOLITAN CONDOMINIUM</td><td>ALEXANDRA VIEW</td><td>99 yrs from 2006</td><td>13</td><td>$2,025</td><td>$2,800,000</td><td>Oct 2026</td></tr>
-      <tr id="p-tanglin-view"><td>TANGLIN VIEW</td><td>PRINCE CHARLES CRESCENT</td><td>99 yrs from 1997</td><td>13</td><td>$1,887</td><td>$2,160,000</td><td>Nov 2026</td></tr>
-      <tr id="p-riviere"><td>RIVIERE</td><td>JIAK KIM STREET</td><td>99 yrs from 2018</td><td>11</td><td>$2,857</td><td>$3,260,000</td><td>Oct 2026</td></tr>
-      <tr id="p-the-anchorage"><td>THE ANCHORAGE</td><td>ALEXANDRA ROAD</td><td>Freehold</td><td>11</td><td>$2,024</td><td>$2,930,000</td><td>Nov 2026</td></tr>
-      <tr id="p-queens"><td>QUEENS</td><td>STIRLING ROAD</td><td>99 yrs from 1998</td><td>10</td><td>$1,967</td><td>$2,329,000</td><td>Nov 2026</td></tr>
-      <tr id="p-central-green-condominium"><td>CENTRAL GREEN CONDOMINIUM</td><td>JALAN MEMBINA</td><td>99 yrs from 1992</td><td>10</td><td>$1,768</td><td>$2,309,000</td><td>Nov 2026</td></tr>
-      <tr id="p-one-pearl-bank"><td>ONE PEARL BANK</td><td>PEARL BANK</td><td>99 yrs from 2019</td><td>8</td><td>$2,463</td><td>$1,850,000</td><td>Oct 2026</td></tr>
+  <p class="src" id="project-period">Projects with at least 3 resale caveats in the 12 months to Nov 2026, most sales first. Names follow URA records.</p>
+  <div class="project-filter" role="search" aria-label="District 3 condo prices" hidden>
+    <label>Project or street<input type="search" autocomplete="off" maxlength="100" spellcheck="false" aria-describedby="project-period"></label>
+    <button type="button">Clear</button>
+    <p role="status"></p>
+  </div>
+  <p class="project-empty" hidden>Try a shorter name or <a href="/condo-prices/#districts">check another district</a>. Projects with fewer than 3 qualifying sales are excluded.</p>
+  <div class="tbl ptbl"><table role="table" aria-label="District 3 resale prices by project">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-stirling-residences" role="row"><th scope="row" role="rowheader">STIRLING RESIDENCES</th><td role="cell" data-label="Street">STIRLING ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2017</td><td role="cell" data-label="Sales">101</td><td role="cell" data-label="Median per sq ft">$2,422</td><td role="cell" data-label="Median price">$1,540,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-avenue-south-residence" role="row"><th scope="row" role="rowheader">AVENUE SOUTH RESIDENCE</th><td role="cell" data-label="Street">SILAT AVENUE</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">49</td><td role="cell" data-label="Median per sq ft">$2,168</td><td role="cell" data-label="Median price">$1,600,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-queens-peak" role="row"><th scope="row" role="rowheader">QUEENS PEAK</th><td role="cell" data-label="Street">DUNDEE ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2015</td><td role="cell" data-label="Sales">41</td><td role="cell" data-label="Median per sq ft">$2,241</td><td role="cell" data-label="Median price">$1,670,800</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-commonwealth-towers" role="row"><th scope="row" role="rowheader">COMMONWEALTH TOWERS</th><td role="cell" data-label="Street">COMMONWEALTH AVENUE</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">38</td><td role="cell" data-label="Median per sq ft">$2,302</td><td role="cell" data-label="Median price">$1,641,944</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-echelon" role="row"><th scope="row" role="rowheader">ECHELON</th><td role="cell" data-label="Street">ALEXANDRA VIEW</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">32</td><td role="cell" data-label="Median per sq ft">$2,249</td><td role="cell" data-label="Median price">$1,856,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-crest" role="row"><th scope="row" role="rowheader">THE CREST</th><td role="cell" data-label="Street">PRINCE CHARLES CRESCENT</td><td role="cell" data-label="Tenure">99 yrs from 2012</td><td role="cell" data-label="Sales">30</td><td role="cell" data-label="Median per sq ft">$1,993</td><td role="cell" data-label="Median price">$2,415,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-principal-garden" role="row"><th scope="row" role="rowheader">PRINCIPAL GARDEN</th><td role="cell" data-label="Street">PRINCE CHARLES CRESCENT</td><td role="cell" data-label="Tenure">99 yrs from 2014</td><td role="cell" data-label="Sales">25</td><td role="cell" data-label="Median per sq ft">$2,224</td><td role="cell" data-label="Median price">$1,770,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-artra" role="row"><th scope="row" role="rowheader">ARTRA</th><td role="cell" data-label="Street">ALEXANDRA VIEW</td><td role="cell" data-label="Tenure">99 yrs from 2016</td><td role="cell" data-label="Sales">20</td><td role="cell" data-label="Median per sq ft">$2,474</td><td role="cell" data-label="Median price">$2,560,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-alex-residences" role="row"><th scope="row" role="rowheader">ALEX RESIDENCES</th><td role="cell" data-label="Street">ALEXANDRA VIEW</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">20</td><td role="cell" data-label="Median per sq ft">$2,296</td><td role="cell" data-label="Median price">$2,073,444</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-highline-residences" role="row"><th scope="row" role="rowheader">HIGHLINE RESIDENCES</th><td role="cell" data-label="Street">KIM TIAN ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2013</td><td role="cell" data-label="Sales">18</td><td role="cell" data-label="Median per sq ft">$2,527</td><td role="cell" data-label="Median price">$2,386,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-river-place" role="row"><th scope="row" role="rowheader">RIVER PLACE</th><td role="cell" data-label="Street">HAVELOCK ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1995</td><td role="cell" data-label="Sales">17</td><td role="cell" data-label="Median per sq ft">$1,803</td><td role="cell" data-label="Median price">$1,800,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-margaret-ville" role="row"><th scope="row" role="rowheader">MARGARET VILLE</th><td role="cell" data-label="Street">MARGARET DRIVE</td><td role="cell" data-label="Tenure">99 yrs from 2017</td><td role="cell" data-label="Sales">16</td><td role="cell" data-label="Median per sq ft">$2,315</td><td role="cell" data-label="Median price">$1,906,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-alexis" role="row"><th scope="row" role="rowheader">ALEXIS</th><td role="cell" data-label="Street">ALEXANDRA ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">16</td><td role="cell" data-label="Median per sq ft">$1,819</td><td role="cell" data-label="Median price">$979,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-the-metropolitan-condominium" role="row"><th scope="row" role="rowheader">THE METROPOLITAN CONDOMINIUM</th><td role="cell" data-label="Street">ALEXANDRA VIEW</td><td role="cell" data-label="Tenure">99 yrs from 2006</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$2,025</td><td role="cell" data-label="Median price">$2,800,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-tanglin-view" role="row"><th scope="row" role="rowheader">TANGLIN VIEW</th><td role="cell" data-label="Street">PRINCE CHARLES CRESCENT</td><td role="cell" data-label="Tenure">99 yrs from 1997</td><td role="cell" data-label="Sales">13</td><td role="cell" data-label="Median per sq ft">$1,887</td><td role="cell" data-label="Median price">$2,160,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-riviere" role="row"><th scope="row" role="rowheader">RIVIERE</th><td role="cell" data-label="Street">JIAK KIM STREET</td><td role="cell" data-label="Tenure">99 yrs from 2018</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Median per sq ft">$2,857</td><td role="cell" data-label="Median price">$3,260,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
+      <tr id="p-the-anchorage" role="row"><th scope="row" role="rowheader">THE ANCHORAGE</th><td role="cell" data-label="Street">ALEXANDRA ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Median per sq ft">$2,024</td><td role="cell" data-label="Median price">$2,930,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-queens" role="row"><th scope="row" role="rowheader">QUEENS</th><td role="cell" data-label="Street">STIRLING ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1998</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,967</td><td role="cell" data-label="Median price">$2,329,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-central-green-condominium" role="row"><th scope="row" role="rowheader">CENTRAL GREEN CONDOMINIUM</th><td role="cell" data-label="Street">JALAN MEMBINA</td><td role="cell" data-label="Tenure">99 yrs from 1992</td><td role="cell" data-label="Sales">10</td><td role="cell" data-label="Median per sq ft">$1,768</td><td role="cell" data-label="Median price">$2,309,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-one-pearl-bank" role="row"><th scope="row" role="rowheader">ONE PEARL BANK</th><td role="cell" data-label="Street">PEARL BANK</td><td role="cell" data-label="Tenure">99 yrs from 2019</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$2,463</td><td role="cell" data-label="Median price">$1,850,000</td><td role="cell" data-label="Latest sale">Oct 2026</td></tr>
     </tbody>
   </table></div>
   <details class="more"><summary>Show 7 more projects</summary>
-  <div class="tbl ptbl"><table>
-    <thead><tr><th>Project</th><th>Street</th><th>Tenure</th><th>Sales</th><th>Median $psf</th><th>Median price</th><th>Latest sale</th></tr></thead>
-    <tbody>
-      <tr id="p-ascentia-sky"><td>ASCENTIA SKY</td><td>ALEXANDRA VIEW</td><td>99 yrs from 2008</td><td>8</td><td>$1,999</td><td>$2,890,000</td><td>Sep 2026</td></tr>
-      <tr id="p-the-regency-at-tiong-bahru"><td>THE REGENCY AT TIONG BAHRU</td><td>CHAY YAN STREET</td><td>Freehold</td><td>5</td><td>$2,561</td><td>$3,280,000</td><td>Nov 2026</td></tr>
-      <tr id="p-meraprime"><td>MERAPRIME</td><td>JALAN BUKIT HO SWEE</td><td>99 yrs from 2003</td><td>5</td><td>$2,300</td><td>$2,830,000</td><td>Nov 2026</td></tr>
-      <tr id="p-domain-21"><td>DOMAIN 21</td><td>DELTA ROAD</td><td>99 yrs from 2004</td><td>5</td><td>$2,061</td><td>$1,950,000</td><td>Sep 2026</td></tr>
-      <tr id="p-alessandrea"><td>ALESSANDREA</td><td>ALEXANDRA ROAD</td><td>Freehold</td><td>4</td><td>$2,045</td><td>$2,190,000</td><td>Sep 2026</td></tr>
-      <tr id="p-emerald-park"><td>EMERALD PARK</td><td>INDUS ROAD</td><td>99 yrs from 1991</td><td>4</td><td>$1,558</td><td>$1,504,000</td><td>Nov 2026</td></tr>
-      <tr id="p-queensway-tower"><td>QUEENSWAY TOWER</td><td>QUEENSWAY</td><td>Freehold</td><td>3</td><td>$1,374</td><td>$2,278,000</td><td>Nov 2026</td></tr>
+  <div class="tbl ptbl"><table role="table" aria-label="District 3 resale prices by project (continued)">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Tenure</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median per sq ft</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Latest sale</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr id="p-ascentia-sky" role="row"><th scope="row" role="rowheader">ASCENTIA SKY</th><td role="cell" data-label="Street">ALEXANDRA VIEW</td><td role="cell" data-label="Tenure">99 yrs from 2008</td><td role="cell" data-label="Sales">8</td><td role="cell" data-label="Median per sq ft">$1,999</td><td role="cell" data-label="Median price">$2,890,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-the-regency-at-tiong-bahru" role="row"><th scope="row" role="rowheader">THE REGENCY AT TIONG BAHRU</th><td role="cell" data-label="Street">CHAY YAN STREET</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,561</td><td role="cell" data-label="Median price">$3,280,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-meraprime" role="row"><th scope="row" role="rowheader">MERAPRIME</th><td role="cell" data-label="Street">JALAN BUKIT HO SWEE</td><td role="cell" data-label="Tenure">99 yrs from 2003</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,300</td><td role="cell" data-label="Median price">$2,830,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-domain-21" role="row"><th scope="row" role="rowheader">DOMAIN 21</th><td role="cell" data-label="Street">DELTA ROAD</td><td role="cell" data-label="Tenure">99 yrs from 2004</td><td role="cell" data-label="Sales">5</td><td role="cell" data-label="Median per sq ft">$2,061</td><td role="cell" data-label="Median price">$1,950,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-alessandrea" role="row"><th scope="row" role="rowheader">ALESSANDREA</th><td role="cell" data-label="Street">ALEXANDRA ROAD</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$2,045</td><td role="cell" data-label="Median price">$2,190,000</td><td role="cell" data-label="Latest sale">Sep 2026</td></tr>
+      <tr id="p-emerald-park" role="row"><th scope="row" role="rowheader">EMERALD PARK</th><td role="cell" data-label="Street">INDUS ROAD</td><td role="cell" data-label="Tenure">99 yrs from 1991</td><td role="cell" data-label="Sales">4</td><td role="cell" data-label="Median per sq ft">$1,558</td><td role="cell" data-label="Median price">$1,504,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
+      <tr id="p-queensway-tower" role="row"><th scope="row" role="rowheader">QUEENSWAY TOWER</th><td role="cell" data-label="Street">QUEENSWAY</td><td role="cell" data-label="Tenure">Freehold</td><td role="cell" data-label="Sales">3</td><td role="cell" data-label="Median per sq ft">$1,374</td><td role="cell" data-label="Median price">$2,278,000</td><td role="cell" data-label="Latest sale">Nov 2026</td></tr>
     </tbody>
   </table></div>
   </details>
+  </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Month</th><th style="text-align:left">Project</th><th>Size</th><th>Floor</th><th>Price</th></tr></thead>
