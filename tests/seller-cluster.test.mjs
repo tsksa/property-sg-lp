@@ -109,6 +109,35 @@ test('the renting guide covers approval fees, bedrooms and ECs', () => {
   assert.match(guide, /register the rental with HDB within 7 days/);
 });
 
+test('the rental comparison separates whole-flat tenants from bedroom occupants', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  const links = guide.match(/<nav class="rent-jumps"[\s\S]*?<\/nav>/)[0];
+  assert.ok(guide.indexOf(links) < guide.indexOf('data-jt-article-cover'));
+  for (const id of ['hdb-rental-limits', 'hdb-rental-quota', 'renting-out-a-whole-hdb-flat',
+    'renting-out-hdb-rooms', 'renting-out-an-ec', 'renting-out-a-private-condo-or-house']) {
+    assert.ok(links.includes(`href="#${id}"`), id);
+    assert.equal(guide.split(`<h2 id="${id}"`).length, 2, id);
+  }
+  const comparison = guide.split('<h2 id="hdb-rental-limits">')[1].split('<h2')[0];
+  assert.match(comparison, /\$18 per whole-flat application/);
+  assert.match(comparison, /\$9 per bedroom/);
+  assert.ok(comparison.includes('href="#hdb-rental-application"') && comparison.includes('href="/rent-out/"'));
+  const options = [...comparison.matchAll(/<details>([\s\S]*?)<\/details>/g)].map(m => m[1]);
+  assert.equal(options.length, 3);
+  assert.match(options[0], /four tenants.*does not allow separate bedroom rentals/);
+  assert.match(options[1], /one bedroom for a \$9 application fee.*six-person limit includes the owners, authorised occupiers and tenants/);
+  assert.match(options[2], /31 December 2028.*eight.*2029.*six/);
+  assert.match(options[2], /two bedrooms, for \$9 each/);
+  assert.match(options[2], /seven people.*December 2028.*exceeds.*January 2029/);
+  assert.match(comparison, /whole flat belong to one family.*limit does not apply.*bedroom rentals the occupancy limit still applies/);
+  assert.match(comparison, /owners and authorised occupiers must continue living in the flat/);
+  const item = JSON.parse(read('insights/feed.json')).items.find(i => i.url.endsWith('/renting-out-hdb-condo-singapore.html'));
+  const date = ARTICLES.find(a => a.category === 'Renting out').modified;
+  assert.equal(item.date_modified.slice(0, 10), date);
+  const entry = read('insights/feed.xml').split(`<id>${item.url}</id>`)[1].split('</entry>')[0];
+  assert.ok(entry.includes(`<updated>${item.date_modified}</updated>`));
+});
+
 test('the index, feeds, sitemap and FAQ hub discover every new guide', () => {
   const surfaces = {
     'insights/index.html': read('insights/index.html'),
