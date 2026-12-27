@@ -38,7 +38,7 @@ test('the mega-launches and English/Chinese EC articles use focusable, labelled 
   for (const page of ['insights/singapore-mega-launches-2027.html', 'insights/ec-vs-private-condo-2027.html', 'zh/insights/ec-vs-private-condo-2027.html']) {
     const html = fs.readFileSync(new URL(page, root), 'utf8');
     const tables = html.match(/<table\b/g).length;
-    const regions = html.match(/<div class="table-scroll" role="region" aria-label="[^"]+" tabindex="0" style="overflow-x:auto">\s*<table\b/g) || [];
+    const regions = html.match(/<div class="table-scroll(?: guide-data cols-3)?" role="region" aria-label="[^"]+" tabindex="0" style="overflow-x:auto">\s*<table\b/g) || [];
     assert.equal(regions.length, tables, page);
   }
 });
@@ -105,12 +105,13 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/sell-hdb-first-or-buy-condo-first.html', 2],
     ['insights/seller-stamp-duty-singapore.html', 1],
     ['insights/selling-hdb-after-mop-singapore.html', 1],
+    ['insights/singapore-mega-launches-2027.html', 2],
     ['insights/use-cpf-buy-hdb-flat-singapore.html', 3],
     ['zh/insights/hdb-valuation-explained.html', 1],
   ]);
   for (const page of pages) {
     const html = fs.readFileSync(new URL(page, root), 'utf8');
-    const tables = [...html.matchAll(/<div class="[^"]*\bguide-data cols-(\d)">\s*<table([^>]*)>([\s\S]*?)<\/table>/g)];
+    const tables = [...html.matchAll(/<div class="[^"]*\bguide-data cols-(\d)"[^>]*>\s*<table([^>]*)>([\s\S]*?)<\/table>/g)];
     if (expected.has(page)) {
       assert.equal(tables.length, expected.get(page), page);
       expected.delete(page);

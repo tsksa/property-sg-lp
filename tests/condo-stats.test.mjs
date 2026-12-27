@@ -400,6 +400,8 @@ test('condo finder keeps the published prices, sales and all district links in p
     assert.ok(html.includes(`<h2 id="${section}" tabindex="-1">`));
   }
   assert.match(html, /class="district-find"[^>]* hidden>/);
+  assert.ok(html.includes('#district-list,#project-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,14.375rem),1fr))}'));
+  assert.ok(html.includes('font-size:min(1.16rem,14cqi)'));
   assert.match(html, /type="module" src="\/assets\/condo-districts\.mjs"/);
   assert.ok(html.includes('/valuation.html?propType=' + encodeURIComponent('Condo / Apartment')));
   const cards = [...html.matchAll(/<a class="town-card" href="\/condo-prices\/d(\d\d)\/"([^>]*)>([\s\S]*?)<\/a>/g)];
@@ -458,6 +460,14 @@ test('project matching combines words across names and streets and keeps street 
   assert.equal(projectMatcher('upper rd')('A', 'UPPER SERANGOON ROAD'), true);
   assert.equal(projectMatcher('serangoon gardens')(...row), false);
   assert.equal(projectMatcher('斯')(...row), false);
+});
+
+test('district resale amounts stay together when tables change to labelled project cards', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'assets/condo-projects.css'), 'utf8');
+  assert.match(css, /\.condo-projects\{[^}]*container-type:inline-size/);
+  assert.ok(css.includes('.condo-projects .ptbl tbody td:is(:nth-child(5),:nth-child(6)){white-space:nowrap}'));
+  assert.match(css, /@container \(max-width:54rem\)\{[\s\S]*?\.condo-projects \.ptbl tbody tr\{display:grid;/);
+  assert.match(css, /\.ptbl td:nth-child\(n\+3\)::before\{[^}]*white-space:normal/);
 });
 
 test('the district finder keeps the complete accessible table and stable project links without JavaScript', () => {

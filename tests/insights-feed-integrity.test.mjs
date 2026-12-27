@@ -305,13 +305,16 @@ test('District 19 comparison ties the launch dates, land sale and resale example
     assert.ok(body.includes(`<h3>${q.name}</h3>`));
     assert.ok(body.includes(`<p>${q.acceptedAnswer.text}</p>`));
   }
-  assert.match(body, /By Q1 2027<\/td><td>2H 2027/);
+  const intro = body.split('<table class="launch-compare" role="table">')[0];
+  assert.ok(intro.includes('<a href="/new-launches/chuan-grove.html">One Chuan Grove</a>'));
+  assert.ok(intro.includes('<a href="/new-launches/hougang-central-residences.html">Hougang Central</a>'));
+  assert.match(body, /data-label="One Chuan Grove">By Q1 2027<\/td><td role="cell" data-label="Hougang Central">2H 2027/);
   assert.match(body, /March 2027 is the proposed start of a separate land sale/);
   assert.match(body, /2030 or 2031 as the target for completing the commercial space/);
   assert.match(body, /S\$1,179 per square foot per plot ratio/);
   assert.doesNotMatch(body, /\$2,500 psf|2,000 new homes|first plots/);
-  const table = body.match(/<table class="launch-compare launch-resales">([\s\S]*?)<\/table>/)[1];
-  const rows = [...table.matchAll(/href="\/condo-prices\/d19\/#(p-[^"]+)">[^<]+<\/a><\/th><td>(\d+)<\/td><td>S\$([\d,]+)<\/td>/g)]
+  const table = body.match(/<table class="launch-compare launch-resales" role="table">([\s\S]*?)<\/table>/)[1];
+  const rows = [...table.matchAll(/href="\/condo-prices\/d19\/#(p-[^"]+)">[^<]+<\/a><\/th><td role="cell" data-label="Sales">(\d+)<\/td><td role="cell" data-label="Median psf">S\$([\d,]+)<\/td>/g)]
     .map(([, id, count, psf]) => [id, Number(count), Number(psf.replaceAll(',', ''))]);
   // The figures in this article cover a fixed period. The district page rolls forward each month.
   assert.deepEqual(rows, [

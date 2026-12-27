@@ -206,12 +206,13 @@ html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
 .district-find button{background:none;border:0;cursor:pointer;font-weight:700;color:var(--emerald-text);text-decoration:underline;padding:0 6px}
 .district-find :is(input,select,button):focus-visible,.town-grid .town-card:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
 .district-find [role=status]{font-size:.92rem;color:var(--muted);grid-column:1/-1}
+#district-list,#project-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,14.375rem),1fr))}
 .town-grid .town-card[hidden]{display:none}
-.town-grid .town-card{display:flex;flex-direction:column;gap:12px}
+.town-grid .town-card{container-type:inline-size;display:flex;flex-direction:column;gap:12px}
 .town-grid .t{display:flex;align-items:baseline;gap:10px;line-height:1.4}
 .town-grid .code{flex:none;white-space:nowrap;font-size:.86rem;color:var(--emerald-text);background:rgba(16,185,129,.08);padding:4px 7px;border-radius:6px}
 .town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
-.town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-variant-numeric:tabular-nums}
+.town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-size:min(1.16rem,14cqi);font-variant-numeric:tabular-nums}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
 @media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}

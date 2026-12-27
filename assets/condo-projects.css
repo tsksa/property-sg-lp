@@ -24,6 +24,7 @@ html.jt-theme-dark .project-filter input{border-color:var(--muted)}
 .condo-projects .ptbl tbody th{font-size:inherit;font-weight:700;text-transform:none;letter-spacing:normal;color:var(--project-key)}
 .condo-projects .ptbl tbody tr:last-child th{border-bottom:none}
 .condo-projects .ptbl td:nth-child(6){font-weight:700}
+.condo-projects .ptbl tbody td:is(:nth-child(5),:nth-child(6)){white-space:nowrap}
 html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);background:none}
 @media(max-width:600px){
   main#main{padding-top:24px}
@@ -32,7 +33,7 @@ html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);backg
   .project-links a{justify-content:center}
   .project-links a:first-child{padding:0 8px}
 }
-@media(max-width:57rem){
+@container (max-width:54rem){
   /* A row is one comparison. Keep column headers available to assistive technology. */
   .condo-projects .ptbl,html.jt-theme-dark .condo-projects .ptbl{overflow:visible;border:none;background:none}
   .condo-projects .ptbl table,.condo-projects .ptbl tbody{display:block}
@@ -47,10 +48,10 @@ html.jt-theme-dark .condo-projects .ptbl tbody th{color:var(--project-key);backg
   .condo-projects .ptbl td:nth-child(6){grid-area:price}
   .condo-projects .ptbl tbody tr td:nth-child(7){grid-area:latest;font-size:.82rem;border-top:1px solid var(--project-edge);padding-top:8px}
   .condo-projects .ptbl tbody tr td:is(:nth-child(5),:nth-child(6)){font-size:1.1rem;font-weight:700;color:var(--project-key)}
-  .condo-projects .ptbl td:nth-child(n+3)::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-weight:500;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+  .condo-projects .ptbl td:nth-child(n+3)::before{display:block;white-space:normal;content:attr(data-label);content:attr(data-label) / "";font-weight:500;font-size:.8rem;color:var(--muted);margin-bottom:2px}
   .condo-projects .ptbl td:nth-child(7)::before{display:inline;margin-right:6px}
 }
-@container (max-width:16.5rem){
+@container (max-width:18rem){
   .condo-projects .ptbl tbody tr{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "street" "price" "rate" "tenure" "sales" "latest"}
   .project-filter{grid-template-columns:minmax(0,1fr)}
 }
