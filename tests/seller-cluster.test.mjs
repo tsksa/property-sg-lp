@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
+import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -138,6 +139,63 @@ test('the rental comparison separates whole-flat tenants from bedroom occupants'
   assert.equal(item.date_modified.slice(0, 10), date);
   const entry = read('insights/feed.xml').split(`<id>${item.url}</id>`)[1].split('</entry>')[0];
   assert.ok(entry.includes(`<updated>${item.date_modified}</updated>`));
+});
+
+test('the occupancy check enhances the linked rental guide without collecting tenant details', () => {
+  const path = 'insights/renting-out-hdb-condo-singapore.html';
+  const guide = read(path);
+  assert.ok(read('rent-out/index.html').includes(`href="/${path}#hdb-rental-limits">Check how many people can stay`));
+  const section = guide.split('<h2 id="hdb-rental-limits">')[1].split('<div class="rent-choice">')[0];
+  assert.match(section, /<details class="rent-count" id="rent-count" hidden>/);
+  assert.match(section, /type="module" src="\/assets\/hdb-rental-limit\.mjs"/);
+  assert.match(section, /HDB must approve the rental/);
+  assert.doesNotMatch(section, /<form|<textarea|<input(?! type="radio")/);
+  assert.deepEqual([...section.matchAll(/name="(\w+)" value="(\w+)"/g)].map(m => m.slice(1)), [
+    ['rental', 'flat'], ['rental', 'rooms'], ['size', 'small'], ['size', 'three'], ['size', 'large'],
+    ['end', 'through'], ['end', 'later'],
+  ]);
+  assert.match(section, /By 31 Dec 2028[\s\S]*In 2029 or later/);
+  assert.match(section, /aria-describedby="rent-includes"/);
+  assert.match(section, /role="status" aria-atomic="true"/);
+  assert.match(section, /<button type="button">Start again/);
+});
+
+test('only whole-flat rentals have a single-family exception and count tenants alone', () => {
+  for (const [size, end, cap] of [['small', '', 4], ['three', '', 6], ['large', 'through', 8], ['large', 'later', 6]]) {
+    const [title, exception, rules] = rentalLimit({ rental: 'flat', size, end, staying: '5' });
+    assert.equal(title, `Usual limit of ${cap} tenants`);
+    assert.match(exception, /same family unit/);
+    assert.match(rules, /Minimum Occupation Period.*Plus or Prime/);
+  }
+  assert.match(rentalLimit({ rental: 'rooms', size: 'small' })[0], /No separate bedroom/);
+});
+
+test('bedroom rentals count everyone and use the lower cap for leases ending from 2029', () => {
+  for (const [size, end, cap] of [['three', 'through', 6], ['large', 'through', 8], ['large', 'later', 6]]) {
+    const count = staying => rentalLimit({ rental: 'rooms', size, end, staying });
+    for (const invalid of [undefined, '', '0', '-1', '1.5', 'more']) {
+      assert.equal(count(invalid)[0], `${cap} people in total`);
+    }
+    for (let i = 1; i <= 8; i++) {
+      const [title, detail, rule] = count(String(i));
+      if (i > cap) assert.equal(title, `Above the ${cap}-person limit`);
+      else {
+        const places = cap - i;
+        if (places === 0) assert.match(title, /^No places left/);
+        else if (places === 1) assert.match(title, /^1 more person fits/);
+        else assert.ok(title.startsWith(`${places} more people fit`));
+        assert.ok(detail.includes(`${cap} people in total − ${i} staying = ${places} `));
+      }
+      assert.match(rule, /authorised occupiers.*built by HDB.*even if all tenants are family/);
+      assert.match(rule, size === 'three' ? /one bedroom/ : /up to two bedrooms/);
+    }
+    assert.equal(count('9+')[0], `Above the ${cap}-person limit`);
+  }
+  assert.match(rentalLimit({})[0], /Choose what/);
+  assert.match(rentalLimit({ rental: 'flat', size: 'unknown' })[0], /Choose the flat size/);
+  for (const rental of ['rooms', 'flat']) {
+    assert.match(rentalLimit({ rental, size: 'large', end: 'unknown', staying: '3' })[0], /Choose when/);
+  }
 });
 
 test('the index, feeds, sitemap and FAQ hub discover every new guide', () => {
