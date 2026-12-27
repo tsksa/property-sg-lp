@@ -1067,7 +1067,7 @@ test('upcoming projects keep the precision of the cited launch guidance in timel
   assert.ok(chinese.includes(`"dateModified": "${updated}"`));
   assert.match(chinese, /chencharu-close\.html.*Gamuda_Financial_Results_Q1FY27\.pdf#page=9">发展商目标为 2027 年 3 月/);
   const hougang = read('new-launches/hougang-central-residences.html');
-  assert.match(hougang, /CapitaLand targets completion in 2030 or 2031/);
+  assert.match(hougang, /2030 or 2031 as the completion target for the commercial space/);
   assert.match(hougang, /Joint%20Tender\.pdf#page=3/);
   assert.doesNotMatch(hougang, /Not announced<\/span><div><h3>[^<]*completion/);
   assert.match(read('new-launches/new-launches.css'), /,\.project-availability-note a\{text-decoration:underline/);
