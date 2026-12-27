@@ -43,7 +43,8 @@
     "name": "PropertySG",
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
-  }
+  },
+  "dateModified": "2026-12-27"
 }
 </script>
 <script type="application/ld+json">
@@ -131,6 +132,32 @@
 .article-body h2[id]{scroll-margin-top:84px}
 html.jt-theme-dark .article-body ul.sg-links li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}
+.article{overflow-wrap:anywhere;min-width:0}
+.article-body .callout[id]{scroll-margin-top:96px}
+.article-body .lease-compare :is(button,input){max-width:100%;scroll-margin-block:110px 100px}
+.article-body .lease-compare input{font-size:max(1rem,16px)}
+.article-body .lease-compare legend{max-width:100%}
+.lease-compare .lease-controls{display:flex;gap:10px;flex-wrap:wrap}
+.lease-compare .lease-controls [hidden]{display:none}
+.lease-compare :is(.lease-example,.clear-example){background:transparent;color:inherit;border:1px solid #8296a5}
+.lease-compare [role=status]:not(:empty){scroll-margin-block:100px}
+.lease-compare .lease-controls button{padding-inline:14px;line-height:1.4}
+.lease-case{margin:16px 0}
+.lease-case summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.lease-case summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.article .seller-jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.article .seller-jumps a{line-height:1.35;min-height:48px}
+@media(max-width:720px){
+  .article .seller-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .article .article-header{margin-bottom:24px;padding-bottom:22px}
+  .article .article-lede{margin-bottom:16px}
+  .article-body ul.industrial-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .article-body ul.industrial-actions li a{display:flex;align-items:center;padding:12px;line-height:1.4;height:100%;text-wrap:balance;border-bottom:0}
+}
+@media(max-width:360px){
+  .article .article-cta{padding:24px 14px}
+  .article .article-cta a{padding-inline:12px}
+}
 .article-body ul.industrial-actions li{padding:0}
 .article-body ul.industrial-actions a{display:block;margin:0;padding:14px 16px;min-height:46px}
 .lease-compare{padding:clamp(14px,3vw,24px);border:1px solid #8296a5;border-radius:16px;background:rgba(16,185,129,.045)}
@@ -215,9 +242,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span aria-current="page">Commercial rental yield</span></div>
 <header class="article-header">
 <h1 id="article-title">Commercial rental yield after vacancy and expenses</h1><p class="article-lede">Monthly rent of S$4,000 on a S$1 million purchase gives 4.8% gross yield at full occupancy. One unpaid month and S$8,000 of owner costs bring the income yield down to 3.6% in this example.</p>
+<nav class="seller-jumps" aria-label="Industrial property tools">
+  <a href="#yield">Rental yield</a>
+  <a href="#example">Worked example</a>
+  <a href="#rent-evidence">Check rent</a>
+  <a href="#questions">Yield questions</a>
+</nav>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <section class="article-body" aria-labelledby="article-title">
-<h2 id="yield">What if a tenant takes longer to move in?</h2>
+<h2 id="yield">Commercial rental yield calculator</h2>
 <p>Use the headline rent for a full month. Count both vacancy and rent-free periods as unpaid months, without counting any month twice. Enter only expenses the owner bears, including maintenance, insurance, property tax and repairs. Leave out loan payments.</p>
 <form class="lease-compare" data-yield hidden aria-label="Commercial rental yield">
 <fieldset><legend>Try your own figures</legend>
@@ -232,13 +265,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </form>
 <script type="module" src="/assets/commercial-yield.mjs"></script>
 <p>Your figures stay in this browser. The sample inputs are illustrative. Both yields use purchase price alone as the denominator. They exclude acquisition costs, financing, income tax and changes in property value.</p>
-<h2>How to check the calculation</h2>
+<h2 id="example">How to check the calculation</h2>
 <ol>
 <li><strong>Full occupancy.</strong> S$4,000 × 12 gives S$48,000. Divide by S$1 million and multiply by 100 to get 4.8%.</li>
 <li><strong>One unpaid month.</strong> Eleven paid months bring in S$44,000. After S$8,000 of expenses the owner has S$36,000, or 3.6% of the price.</li>
 <li><strong>One more month empty.</strong> The same expenses leave S$32,000. The yield falls to 3.2%. Check whether that gap would change your offer.</li>
 </ol>
-<h2>Which rent should I use?</h2>
+<h2 id="rent-evidence">Which rent should I use?</h2>
 <p><strong>Office or shop.</strong> Check <a href="https://eservice.ura.gov.sg/property-market-information/pmiCommercialRentalStatsByStreet">URA’s office and retail rents by street</a>. URA publishes a median when a street has at least two buildings and three relevant contracts in the quarter. A missing figure may reflect too little data. Compare the floor, frontage and unit size before relying on a street figure.</p>
 <p><strong>Industrial unit.</strong> Check the lease, next rent change, expiry date and who covers repairs. Use the <a href="/industrial/transactions-rents/">industrial transaction and rent guide</a> to compare offers. For a vacant unit, test a slower move-in and a lower rent separately.</p>
 <p><strong>Buying with a tenant.</strong> Ask for the rent schedule and any incentives. A headline figure of S$4,000 with a free month yields less first-year income than S$3,800 paid for all 12 months. The second lease brings in S$1,600 more before expenses.</p>
@@ -250,7 +283,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>When owner expenses exceed rent collected, the property produces a loss for that period. A vacant unit can still incur maintenance charges and other costs.</p>
 <h3>Does the calculator include my loan payments?</h3>
 <p>No. It compares property income on the same basis across different financing arrangements. Review loan payments and cash needed for the purchase separately.</p>
-<p><em>Reviewed on 19 December 2026.</em></p>
+<p><em>Reviewed on 19 December 2026. Yield example and calculator checked on 27 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.</p></div>
 <div class="article-cta">
   <h3>Comparing two commercial units?</h3>
