@@ -112,12 +112,41 @@ test('insights hub and feeds use the same search-focused title', () => {
 test('no seller or landlord page presents a commission rate as the industry standard', () => {
   for (const file of ['index.html', 'sell/index.html', 'sell-hdb/singapore/index.html', 'zh/sell-hdb/index.html', 'rent-out/index.html']) {
     const html = read(file);
-    assert.doesNotMatch(html, /industry[ -]standard|standard (commission|rate)|行业标准/i, `${file} presents a commission rate as a standard`);
+    assert.doesNotMatch(html, /industry[ -]standard|standard (commission|rate|fee)|行业标准|标准收费|标准费率/i, `${file} presents a commission rate as a standard`);
   }
   for (const file of ['sell/index.html', 'sell-hdb/singapore/index.html']) {
     assert.match(read(file), /No commission rate is fixed in Singapore/, `${file} lost the negotiable-commission wording`);
   }
   assert.match(read('zh/sell-hdb/index.html'), /中介佣金没有固定费率/);
+});
+
+test('both HDB seller pages show the same conditional quote totals and sources', () => {
+  const fee = 600000 * 2 / 100;
+  const gst = fee * 9 / 100;
+  const formatted = amount => amount.toLocaleString('en-SG');
+  const tool = 'insights/property-agent-commission-singapore.html';
+  assert.ok(read(tool).includes('id="commissionToolTitle"'));
+  for (const file of ['sell-hdb/singapore/index.html', 'zh/sell-hdb/index.html']) {
+    const html = read(file);
+    const hero = html.match(/<h1>[\s\S]+?<\/h1>\s*<p class="lp-hero-desc">.*?<\/p>/)[0];
+    assert.doesNotMatch(hero, /above valuation|高出估价/i);
+    assert.match(hero, /href="#sect-why"/);
+    assert.ok(html.includes('<h2 id="sect-why">'));
+    const example = html.split('<section class="lp-fee-example"')[1].split('</section>')[0];
+    assert.match(example, /S\$600,000|60 万新元/);
+    const rows = [...example.matchAll(/<dt>(.*?)<\/dt>\s*<dd><strong>(.*?)<\/strong>(.*?)<\/dd>/g)];
+    assert.equal(rows.length, 2);
+    assert.match(rows[0][1], /2% includes GST|2% 已含消费税/);
+    assert.match(rows[1][1], /9% GST is added|另加 9% 消费税/);
+    const amounts = text => text.match(/[\d,]+/g);
+    assert.deepEqual(rows.map(row => amounts(row[2])).flat(), [fee, fee + gst].map(formatted));
+    assert.deepEqual(amounts(rows[1][3]), [fee, gst].map(formatted));
+    assert.ok(example.includes(`href="/${tool}#commissionToolTitle"`));
+    assert.ok(example.includes('href="https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/"'));
+    assert.ok(example.includes('href="https://www.iras.gov.sg/taxes/goods-services-tax-'));
+    const answer = html.match(/<h3>[^<]*2%[^<]*<\/h3>\s*<p>(.*?)<\/p>/)[1];
+    for (const total of [fee, fee + gst]) assert.ok(answer.includes(formatted(total)));
+  }
 });
 
 // Joe's rental commission is paid by the landlord. /rent-out/ used to tell
