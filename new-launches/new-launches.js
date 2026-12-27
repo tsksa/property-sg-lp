@@ -1,6 +1,46 @@
 (function(){
   'use strict';
 
+  // Use the same token rules for the static generator's filterProjects and
+  // the browser. Never let D1 match D10 or EC match a word like "sector".
+  function searchTokens(query){
+    return String(query || '').toLowerCase()
+      .replace(/[^\p{L}0-9]+/gu, ' ')
+      .replace(/\b(?:d|district)\s*0?([1-9]\d?)\b/g, 'd$1')
+      .replace(/\b(?:executive|exec)\s+condo(?:minium)?s?\b/g, 'ec')
+      .replace(/\bcondominiums?\b/g, 'condo')
+      .replace(/\b(q[1-4]) *(20\d\d)\b/g, '$2$1')
+      .replace(/\b(20\d\d) +(q[1-4])\b/g, '$1$2')
+      .trim().split(/\s+/).filter(Boolean);
+  }
+
+  function matchesWord(words, term){
+    if(/^(?:d?\d+|ecs?|condos?)$/.test(term)) return words.includes(term);
+    return words.some(function(word){ return word.startsWith(term); });
+  }
+
+  // A number alone or with filters such as "17 EC" means a district.
+  // When the query names a project, developer or street, keep its numbers
+  // literal. A full name word like "Land" beats a prefix of "landed".
+  function matchesSearch(fields, terms){
+    var names = fields.names.split(' ');
+    var filters = fields.filters.split(' ');
+    var hasName = terms.some(function(term){
+      if(/^d\d+$/.test(term)) return true;
+      if(/^\d+$/.test(term) || filters.includes(term)) return false;
+      return names.includes(term) || !matchesWord(filters, term);
+    });
+    return terms.every(function(term){
+      if(!hasName && /^(?:0?[1-9]|1\d|2[0-8])$/.test(term)) return filters.includes('d' + Number(term));
+      return matchesWord(names, term) || matchesWord(filters, term);
+    });
+  }
+
+  if(typeof document === 'undefined'){
+    if(typeof module !== 'undefined') module.exports = { searchTokens, matchesSearch };
+    return;
+  }
+
   // Progress bar + sticky nav + back-to-top scroll behaviour
   var progress = document.querySelector('.nl-progress');
   var topbar = document.querySelector('.nl-topbar');
@@ -78,6 +118,7 @@
     var emptyState = document.getElementById('nlEmptyState');
     var emptyReset = document.getElementById('nlEmptyReset');
     var activeFilters = document.getElementById('nlActiveFilters');
+    var previousSort = 'default';
 
     function compareText(a, b){
       return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
@@ -85,10 +126,11 @@
 
     function compareCards(a, b){
       var mode = sortControl.value;
+      if(mode === 'name') return compareText(a, b);
       if(mode === 'newest'){
         var aDate = a.getAttribute('data-launch-date');
         var bDate = b.getAttribute('data-launch-date');
-        if(aDate && bDate && aDate !== bDate) return bDate.localeCompare(aDate);
+        if(aDate && bDate) return bDate.localeCompare(aDate) || compareText(a, b);
         if(aDate) return -1;
         if(bDate) return 1;
         return compareText(a, b);
@@ -96,32 +138,42 @@
       if(mode === 'price'){
         var aPrice = a.getAttribute('data-price');
         var bPrice = b.getAttribute('data-price');
-        if(aPrice && bPrice && Number(aPrice) !== Number(bPrice)) return Number(aPrice) - Number(bPrice);
+        if(aPrice && bPrice) return Number(aPrice) - Number(bPrice) || defaultOrder(a, b);
         if(aPrice) return -1;
         if(bPrice) return 1;
       }
+      return defaultOrder(a, b);
+    }
+
+    function defaultOrder(a, b){
       return Number(a.getAttribute('data-default-order')) - Number(b.getAttribute('data-default-order'));
     }
 
     function applyCatalogControls(announce){
-      var query = search.value.trim().toLowerCase();
+      var terms = searchTokens(search.value);
       var shown = 0;
-      cards.sort(compareCards).forEach(function(card){
+      if(previousSort !== sortControl.value){
+        cards.sort(compareCards).forEach(function(card){ catalog.appendChild(card); });
+        previousSort = sortControl.value;
+      }
+      cards.forEach(function(card){
         var visible =
-          (!query || card.getAttribute('data-search').indexOf(query) !== -1) &&
+          matchesSearch({
+            names: card.getAttribute('data-search'),
+            filters: card.getAttribute('data-search-filters') || '',
+          }, terms) &&
           (!statusFilter.value || card.getAttribute('data-status') === statusFilter.value) &&
           (!regionFilter.value || card.getAttribute('data-region') === regionFilter.value) &&
           (!typeFilter.value || card.getAttribute('data-property-type') === typeFilter.value) &&
           (!tenureFilter.value || card.getAttribute('data-tenure') === tenureFilter.value);
         card.hidden = !visible;
         if(visible) shown++;
-        catalog.appendChild(card);
       });
       resultCount.textContent = shown;
       if(resultUnit) resultUnit.textContent = shown === 1 ? 'project' : 'projects';
       if(activeFilters){
         var selectedCount = [statusFilter, regionFilter, typeFilter, tenureFilter].filter(function(control){ return !!control.value; }).length;
-        activeFilters.textContent = selectedCount ? '(' + selectedCount + ' active)' : '';
+        activeFilters.textContent = selectedCount ? '(' + selectedCount + ')' : '';
         if(sortControl.value !== 'default') activeFilters.textContent += ' · sorted';
       }
       emptyState.hidden = shown !== 0;
@@ -133,18 +185,40 @@
       }
     }
 
-    catalogForm.addEventListener('input', function(){ applyCatalogControls(true); });
-    catalogForm.addEventListener('submit', function(event){ event.preventDefault(); applyCatalogControls(true); });
-    catalogForm.addEventListener('change', function(){ applyCatalogControls(true); });
+    search.addEventListener('input', function(){ applyCatalogControls(true); });
+    catalogForm.addEventListener('change', function(event){
+      if(event.target !== search) applyCatalogControls(true);
+    });
+    catalogForm.addEventListener('submit', function(event){
+      event.preventDefault();
+      applyCatalogControls(true);
+      var target = catalog.hidden ? emptyState : catalog.querySelector('li:not([hidden]) a');
+      if(target){
+        target.focus({ preventScroll:true });
+        // Firefox may scroll the search input back into view as the Enter
+        // key finishes. Position the result once the browser has settled.
+        window.requestAnimationFrame(function(){
+          if(document.activeElement === target) target.scrollIntoView({ block:'start' });
+        });
+      }
+    });
     catalogForm.addEventListener('reset', function(){
-      window.setTimeout(function(){ applyCatalogControls(true); }, 0);
+      window.setTimeout(function(){
+        applyCatalogControls(true);
+        search.focus();
+      }, 0);
     });
     if(emptyReset){
       emptyReset.addEventListener('click', function(){
         catalogForm.reset();
-        search.focus();
       });
     }
+    // Restored inputs can differ from their original HTML on back navigation.
+    window.addEventListener('pageshow', function(){ applyCatalogControls(false); });
+    applyCatalogControls(false);
+    catalogForm.hidden = false;
+    var fallback = document.getElementById('nlSearchFallback');
+    if(fallback) fallback.hidden = true;
   }
 
   // Smooth scroll for anchor links with sticky-nav offset.

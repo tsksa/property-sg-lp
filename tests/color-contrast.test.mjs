@@ -543,10 +543,10 @@ const cases = [
     background: ['.blog-footer', 'background'],
   },
   {
-    name: 'new-launch hero eyebrow',
+    name: 'new-launch upcoming badge',
     file: 'new-launches/new-launches.css',
-    foreground: ['.nl-hero .eyebrow', 'color'],
-    background: ['.nl-hero .eyebrow', 'background', '#ffffff'],
+    foreground: ['.nl-card-badge', 'color'],
+    background: ['.nl-card-badge.new', 'background'],
   },
   // JOE-449: the insights guide panels and the project-page alternatives kept
   // light surfaces under the dark theme's light text. Pin each restated colour

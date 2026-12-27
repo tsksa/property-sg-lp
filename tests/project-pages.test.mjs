@@ -922,8 +922,10 @@ test('selling projects do not describe the launch as provisional or expected', (
     if (project.status !== 'selling') continue;
     const html = pageFor(project);
     assert.doesNotMatch(html, /Provisional launch window|Expected launch/, `${project.slug}: selling page still hedges the launch`);
-    const card = index.split(`href="/new-launches/${project.slug}.html"`).pop();
-    const launch = card.match(/<dt>Launch<\/dt><dd>([^<]*)<\/dd>/)?.[1] ?? '';
+    const card = index.split(`href="/new-launches/${project.slug}.html" class="nl-card"`)[1]?.split('</a>')[0];
+    assert.ok(card, `${project.slug}: missing directory card`);
+    const launch = card.match(/<dt>Launch<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1].replace(/<[^>]+>/g, '');
+    assert.ok(launch, `${project.slug}: missing launch details`);
     assert.doesNotMatch(launch, /^(Expected|Provisional)/, `${project.slug}: catalog says "${launch}"`);
     if (!project.previewDate && !project.bookingDate && project.launchWindow) {
       assert.match(launch, /^Launched /, `${project.slug}: catalog should record the launch as happened`);
