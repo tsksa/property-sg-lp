@@ -120,10 +120,12 @@ test('virtual tour cards and accessible names match their actual Matterport walk
 
 test('mobile jump links can scroll clear of the fixed enquiry bar and phone inset', () => {
   const css = read('new-launches/new-launches.css');
-  const bar = css.indexOf('.nl-mobile-cta{display:flex}');
+  const bar = css.indexOf('.nl-mobile-cta{display:flex;');
   assert.ok(bar >= 0);
   const rule = css.slice(bar, css.indexOf('\n}', bar));
-  assert.match(rule, /html\{scroll-padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
+  assert.match(rule, /--nl-contact-space:calc\(max\(72px,37px \+ 1\.82rem\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(rule, /scroll-padding-bottom:var\(--nl-contact-space\)/);
+  assert.match(rule, /body\{padding-bottom:var\(--nl-contact-space\)/);
 });
 
 test('phone layout keeps the gallery in two columns and the enquiry bar at 44px', () => {

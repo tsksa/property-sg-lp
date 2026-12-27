@@ -203,6 +203,8 @@ test('mobile contact bar stays out of the hero enquiry path', () => {
   assert.match(homepage, /class="mobile-bar mobile-bar--hero"/);
   assert.match(homepage, /mobileContactBar\.classList\.toggle\('mobile-bar--hero',entry\.isIntersecting\)/);
   assert.match(homepage, /\.mobile-bar\.mobile-bar--hero\{[^}]*visibility:hidden;pointer-events:none/);
+  assert.match(homepage, /\.mobile-bar \.mb-call \.mb-label\{font:inherit\}/);
+  assert.match(homepage, /@container quick-contact [^@]*\.mobile-bar a svg\{display:none\}/);
 });
 
 test('hero form uses concise, privacy-forward reassurance', () => {

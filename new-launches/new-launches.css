@@ -81,7 +81,7 @@ html.jt-theme-dark .nl-main :is(.nl-sources,.nl-alternatives,.nl-card-link,.nl-c
 /* Avoid a second scroll container between the table and the viewport. */
 body[data-catalog-page="active"]:not(.jt-mobile-nav-open){overflow-x:clip}
 body:has(.nl-sales):not(.nl-sales-clear) :is(.nl-to-top,.nl-wa-float){visibility:hidden;pointer-events:none}
-.nl-sales thead{position:sticky;top:65px;z-index:1}
+.nl-sales thead{position:sticky;top:var(--jt-header-height,65px);z-index:1}
 .nl-sales tbody a{scroll-margin-top:72px}
 @media(max-width:1024px){.nl-sales thead{top:61px}}
 .nl-sales{container-type:inline-size}
@@ -649,16 +649,16 @@ body.nl-modal-open{overflow:hidden}
 .nl-mobile-cta .tertiary{background:var(--navy);color:#fff}
 .nl-mobile-cta svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 @media(max-width:640px){
-  .nl-mobile-cta{display:flex}
-  /* Keep focused links clear of the fixed enquiry bar. */
-  html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .nl-mobile-cta{display:flex;container:project-contacts / inline-size}
+  /* Leave room for the two-line E-Brochure label at large text sizes. */
+  html{--nl-contact-space:calc(max(72px,37px + 1.82rem) + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--nl-contact-space)}
   .nl-wa-float{display:none}
   /* .nl-mobile-cta itself adds env(safe-area-inset-bottom) to its own
      padding; mirror that inset into body padding and the back-to-top
      button so the bottom of the page + the back-to-top control both
      clear iOS's home-indicator on iPhone X+. */
   .nl-to-top{bottom:calc(144px + env(safe-area-inset-bottom,0px));width:38px;height:38px}
-  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body{padding-bottom:var(--nl-contact-space)}
 }
 
 /* ── Scroll reveal ── */
@@ -733,6 +733,12 @@ body.nl-modal-open{overflow:hidden}
 @media(max-width:380px){
   .nl-mobile-cta a{font-size:0.68rem}
   .nl-mobile-cta svg{display:none}
+}
+@container project-contacts (width < 17rem){
+  .nl-mobile-cta a{padding:8px 3px}
+  .nl-mobile-cta a.secondary{flex-grow:1.3}
+  .nl-mobile-cta a.tertiary{flex-grow:.72}
+  .nl-mobile-cta a svg{display:none}
 }
 
 /* Screen-reader-only utility for live-region announcements

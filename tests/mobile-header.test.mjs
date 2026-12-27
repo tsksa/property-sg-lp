@@ -63,6 +63,17 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.ok(fallback && Number(fallback[1]) >= 72, 'leave space above the linked answer');
 });
 
+test('the shared header and contact actions reflow with enlarged text', () => {
+  assert.match(css, /\.jt-sh-inner\{container:site-header \/ inline-size/);
+  assert.match(css, /@container site-header \(width < 60rem\)\{\s*\.jt-sh \.jt-sh-nav\{display:grid;grid-template-columns:repeat\(4,max-content\)/);
+  assert.match(css, /@container site-header \(width < 22rem\)[^@]*\.jt-sh-nav>a\.jt-sh-cta\{white-space:normal!important/);
+  assert.match(css, /\.jt-sh \.jt-sh-inner\{min-height:calc\(var\(--jt-header-height\) - 1px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[^@]*html,body,\.jt-sh,\.jt-sh \*[^}]*transition:none!important/);
+  const launches = read('new-launches/new-launches.css');
+  assert.match(launches, /\.nl-sales thead\{position:sticky;top:var\(--jt-header-height,65px\)/);
+  assert.match(launches, /@container project-contacts [^@]*\.nl-mobile-cta a\.secondary\{flex-grow:1\.3\}/);
+});
+
 test('mobile controls and destinations retain comfortable touch targets', () => {
   assert.match(css, /\.jt-mh-toggle\{[^}]*width:44px;height:44px/);
   assert.match(css, /\.jt-mh-context-cta\{[^}]*min-height:44px!important/);
@@ -96,8 +107,8 @@ test('the bottom bar is phone-only, tappable, and lifts the consent banner clear
   assert.match(css, /\.jt-bb\{display:none\}/);
   assert.match(css, /@media\(max-width:768px\)\{\s*\.jt-bb:not\(\[hidden\]\)\{display:flex;position:fixed/);
   assert.match(css, /\.jt-bb a\{[^}]*min-height:48px/);
-  assert.match(css, /body\.jt-bb-on \.jt-cb,body\.jt-bb-on \.back-to-top\{bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)\}/);
-  assert.match(css, /body\.jt-bb-on\{padding-bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)\}/);
+  assert.match(css, /body\.jt-bb-on \.jt-cb,body\.jt-bb-on \.back-to-top\{bottom:calc\(var\(--jt-bar-height\) \+ 12px \+ env\(safe-area-inset-bottom\)\)\}/);
+  assert.match(css, /body\.jt-bb-on\{--jt-bar-height:max\(65px,17px \+ 2\.25rem\);padding-bottom:calc\(var\(--jt-bar-height\) \+ env\(safe-area-inset-bottom\)\)\}/);
 });
 
 test('the contact bar cannot intercept a loan choice when the previous field blurs mid-tap', () => {

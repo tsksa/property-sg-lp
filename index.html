@@ -772,9 +772,13 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
 .mobile-bar .mb-wa{background:#075e54;color:#fff}
 .mobile-bar svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
 @media(max-width:768px){
-  .mobile-bar{display:flex}
+  .mobile-bar{display:flex;container:quick-contact / inline-size}
   .mobile-bar.mobile-bar--hero{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:0;visibility:hidden;pointer-events:none}
-  .mobile-bar a{padding:11px 12px}
+  .mobile-bar a{padding:11px 12px;line-height:1.2;min-height:46px}
+  @container quick-contact (width < 14rem){
+    .mobile-bar a{padding-inline:6px}
+    .mobile-bar a svg{display:none}
+  }
   .mobile-bar .mb-number{display:none}
   .wa-float{display:none}
   /* The mobile-bar adds env(safe-area-inset-bottom) to its own bottom
@@ -782,7 +786,7 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
      body's padding-bottom so the last row of content also clears the bar
      on notched iPhones — without this the final paragraph or CTA on
      mobile gets hidden behind the bar by however many points the inset is. */
-  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(max(66px,39px + 1.2rem) + env(safe-area-inset-bottom))}
 }
 
 /* ── Scroll Animations ── */
@@ -919,10 +923,10 @@ body.dark-mode .testimonials::before{background:linear-gradient(180deg,rgba(3,10
 .hero-testimonial cite{font-style:normal;display:block;color:#dce6f4;font-size:0.8rem;margin-top:7px;letter-spacing:0.2px}
 
 
-/* Mobile sticky bar — show phone number */
-.mobile-bar .mb-call{flex-direction:row;gap:10px;align-items:center;text-align:left}
-.mobile-bar .mb-call .mb-stack{display:flex;flex-direction:column;line-height:1.1}
-.mobile-bar .mb-call .mb-label{font-size:0.64rem;opacity:0.7;font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+/* Keep the two contact labels at the same readable size. */
+.mobile-bar .mb-call{flex-direction:row;gap:10px;align-items:center;text-align:center}
+.mobile-bar .mb-call .mb-stack{display:flex;flex-direction:column;line-height:1.25}
+.mobile-bar .mb-call .mb-label{font:inherit}
 .mobile-bar .mb-call .mb-number{font-size:0.92rem;font-weight:700;letter-spacing:0.1px}
 
 /* Advisor section — Calendly CTA button */

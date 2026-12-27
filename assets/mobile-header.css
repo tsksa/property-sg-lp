@@ -3,6 +3,34 @@
 .jt-mh-logo-name{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.15rem;letter-spacing:-.5px}
 .jt-mh-logo-brand{font-family:'DM Sans',Arial,sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.88)}
 
+/* Compare the available width with the visitor's text size. Keep the
+   desktop link order when the row has to split. The sales table uses
+   the same header height, including its one-pixel border. */
+.jt-sh-inner{container:site-header / inline-size}
+@media(width > 1024px){
+  :root{--jt-header-height:max(65px,45px + 1.25rem)}
+  .jt-sh .jt-sh-inner{min-height:calc(var(--jt-header-height) - 1px)}
+  .jt-sh .jt-sh-nav>a:not(.jt-sh-cta){line-height:1.25}
+  @container site-header (width < 60rem){
+    .jt-sh .jt-sh-nav{display:grid;grid-template-columns:repeat(4,max-content);gap:2px 18px;justify-items:center}
+    .jt-sh .jt-sh-nav>a.jt-sh-cta{padding-block:4px}
+    .jt-sh .jt-theme-toggle{padding-block:4px}
+    .jt-sh .jt-mh-logo-brand{display:none}
+  }
+}
+@media(max-width:1024px){
+  @container site-header (width < 22rem){
+    .jt-sh .jt-mh-logo-brand{display:none}
+    .jt-sh .jt-sh-logo{flex-shrink:1;white-space:normal;line-height:1.18;text-align:center}
+    .jt-sh .jt-sh-nav.jt-mh-source-nav{flex:0 1 auto!important;min-width:min-content}
+    .jt-sh .jt-sh-nav>a.jt-sh-cta{white-space:normal!important;text-align:center;padding:5px 10px!important;line-height:1.05}
+  }
+  @container site-header (width < 15rem){
+    .jt-sh .jt-sh-logo .jt-mh-logo-name{font-size:1rem;padding-block:3px}
+    .jt-sh .jt-sh-nav>a.jt-sh-cta{padding-block:4px!important}
+  }
+}
+
 /* Reserve space for the sticky header before the browser follows a fragment.
    :where() keeps page-specific offsets in charge, even on initial load. */
 :where(.jt-sh ~ main[id],.jt-sh ~ main :is(section,h2,h3,form)[id]){scroll-margin-top:88px}
@@ -44,14 +72,15 @@
 .jt-bb{display:none}
 @media(max-width:768px){
   .jt-bb:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:150;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(250,246,236,.97);border-top:1px solid rgba(11,30,63,.12);box-shadow:0 -4px 20px rgba(11,30,63,.1)}
-  .jt-bb a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-family:'DM Sans',Arial,sans-serif;font-size:.92rem;font-weight:700;line-height:1;text-decoration:none}
-  .jt-bb a.jt-bb-wa{background:#10b981;color:#04231a}
+  .jt-bb a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-family:'DM Sans',Arial,sans-serif;font-size:.92rem;font-weight:700;line-height:1.22;text-align:center;text-decoration:none}
+  .jt-bb a.jt-bb-wa{flex-grow:1.35;background:#10b981;color:#04231a}
   .jt-bb a.jt-bb-call{background:#0b1e3f;color:#fff}
   .jt-bb a:focus-visible{outline:2px solid #047857;outline-offset:2px}
   html.jt-theme-dark .jt-bb:not([hidden]){background:rgba(6,20,48,.97);border-top-color:rgba(255,255,255,.1);box-shadow:0 -4px 20px rgba(0,0,0,.3)}
   html.jt-theme-dark .jt-bb a.jt-bb-call{background:#fff;color:#0b1e3f}
-  body.jt-bb-on{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-  body.jt-bb-on .jt-cb,body.jt-bb-on .back-to-top{bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* Two lines at .92rem and 1.22 line height need 2.25rem. */
+  body.jt-bb-on{--jt-bar-height:max(65px,17px + 2.25rem);padding-bottom:calc(var(--jt-bar-height) + env(safe-area-inset-bottom))}
+  body.jt-bb-on .jt-cb,body.jt-bb-on .back-to-top{bottom:calc(var(--jt-bar-height) + 12px + env(safe-area-inset-bottom))}
   body.jt-mobile-nav-open .jt-bb:not([hidden]){display:none}
 }
 
@@ -68,5 +97,7 @@
 }
 
 @media(prefers-reduced-motion:reduce){
-  .jt-mh-toggle span{transition:none}
+  /* Some pages shorten all transitions to 0.01ms. Even that can leave a
+     container query using the old text size after a change in Firefox. */
+  html,body,.jt-sh,.jt-sh *,.jt-bb,.jt-bb a,.mobile-bar,.mobile-bar *{transition:none!important}
 }
