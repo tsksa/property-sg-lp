@@ -57,8 +57,10 @@ test('prompts are tracked, unique per guide, and link to pages that exist', () =
     assert.equal(block.split(tracked).length - 1, 2, `${slug}: both buttons must be tracked`);
     const wa = block.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1];
     assert.equal(decodeURIComponent(wa.slice(`${WHATSAPP}?text=`.length)), cta.wa, slug);
-    const file = cta.href.endsWith('/') ? `${cta.href.slice(1)}index.html` : cta.href.slice(1);
+    const [route, fragment] = cta.href.split('#');
+    const file = route.endsWith('/') ? `${route.slice(1)}index.html` : route.slice(1);
     assert.ok(fs.existsSync(path.join(ROOT, file)), `${slug}: ${cta.href} does not exist`);
+    if (fragment) assert.ok(read(file).includes(`id="${fragment}"`), `${slug}: missing ${fragment}`);
     assert.doesNotMatch(cta.heading + cta.text + cta.waLabel + cta.label, /[<>&"]/, `${slug}: copy must not need escaping`);
   }
 });

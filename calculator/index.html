@@ -9,7 +9,7 @@
 // Recheck only the initial guide destination. Stop as soon as the reader interacts.
 (function () {
   const hash = window.location.hash;
-  const destinations = ['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
+  const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
     '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
@@ -277,7 +277,7 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit{scroll-margin-top:96px}
+#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit{scroll-margin-top:96px}
 #cash-after-deposit{margin:24px 0 8px}
 #cash-after-deposit~p{margin-top:10px}
 #rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -335,7 +335,7 @@ html.jt-theme-dark .calc-other-tools a{color:#6ee7c1;outline-color:#6ee7c1}
 @media(max-width:768px){.calc-field input,.calc-field select{font-size:16px}}
 
 .calc-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.calc-loan-type{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.calc-loan-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:8px;margin-bottom:22px}
 .calc-loan-type input{position:absolute;width:1px;height:1px;opacity:0}
 .calc-loan-type input:focus-visible+label{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .calc-loan-type label{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;cursor:pointer;transition:all .15s;text-align:center;font-size:0.88rem;font-weight:600;color:#555}
@@ -393,7 +393,7 @@ html.jt-theme-dark .calc-other-tools a{color:#6ee7c1;outline-color:#6ee7c1}
 .calc-guide .calc-byline{font-size:.88rem;color:#475569;margin-bottom:12px}
 .calc-guide .calc-byline a{text-decoration:underline}
 #affordabilityForm,#affordabilityResults,.calc-field{min-width:0}
-#affordabilityForm .calc-row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#affordabilityForm .calc-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));align-items:end}
 #affordabilityForm .calc-field input,.calc-loan-type label{border-color:#7e8893}
 #affordabilityForm .calc-field input:focus{border-color:var(--emerald-aa)}
 #affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#b42318}
@@ -478,15 +478,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .back-to-top:hover{background:rgba(11,30,63,1)}
 @media(max-width:1120px){#backToTop{display:none}}
 .back-to-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none}
-#calculatorModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#hdb-budget{grid-column:1/-1;min-width:0}
+#budgetFallback{display:none}
+#hdb-budget:target #calculatorModes:disabled + #budgetFallback{display:block}
+#calculatorModes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:8px;min-width:0}
 #calculatorModes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#calculatorModes label{display:flex;justify-content:center;padding:8px 12px;min-height:48px;border:1px solid #6c7989;border-radius:10px;background:#fff;color:var(--navy);line-height:1.25;font-weight:600;text-wrap:balance}
+#calculatorModes label{overflow-wrap:anywhere;display:flex;justify-content:center;padding:8px 12px;min-height:48px;border:1px solid #6c7989;border-radius:10px;background:#fff;color:var(--navy);line-height:1.25;font-weight:600;text-wrap:balance}
 #calculatorModes input{flex:none}
+#affordabilityForm label{overflow-wrap:anywhere}
 #calculatorModes label:has(:checked){background:#e6f8f0;color:var(--emerald-dark);border-color:var(--emerald-aa);box-shadow:inset 0 0 0 1px var(--emerald-aa)}
 #calculatorModes label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
 #repaymentTitle{font-size:1.35rem;line-height:1.3}
 #repaymentPanel .repayment-intro{margin-top:6px;line-height:1.45}
-#repaymentForm .decision-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#repaymentForm .decision-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(45%,7rem)),1fr));gap:14px;margin-top:16px}
 #repaymentForm .decision-field{display:flex;flex-direction:column}
 #repaymentForm .decision-field label{line-height:1.4}
 #repaymentPrincipal,#repaymentYears{margin-top:auto}
@@ -530,7 +534,7 @@ html.jt-theme-dark #repaymentForm input[aria-invalid="true"]{border-color:#fca5a
   #calculatorModes,#repaymentForm .decision-grid{grid-template-columns:minmax(0,1fr)}
 }
 </style>
-<noscript><style>#calculatorModes,#repaymentForm,#repaymentPanel .repayment-intro,#repaymentPanel .decision-placeholder{display:none}</style></noscript>
+<noscript><style>#hdb-budget:not(:target),#calculatorModes,#repaymentForm,#repaymentPanel .repayment-intro,#repaymentPanel .decision-placeholder{display:none}</style></noscript>
 <style>
 /* WCAG 2.3.3 — respect user's reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
@@ -619,18 +623,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
-  <fieldset class="decision-modes" id="calculatorModes" tabindex="-1" disabled>
-    <legend>What would you like to calculate?</legend>
-    <label><input type="radio" name="calculatorMode" value="repayment" checked> Monthly repayment</label>
-    <label><input type="radio" name="calculatorMode" value="affordability"> How much can I afford?</label>
-  </fieldset>
+  <div id="hdb-budget" tabindex="-1">
+    <fieldset class="decision-modes" id="calculatorModes" tabindex="-1" disabled>
+      <legend>What would you like to calculate?</legend>
+      <label><input type="radio" name="calculatorMode" value="repayment" checked> Monthly repayment</label>
+      <label><input type="radio" name="calculatorMode" value="affordability"> HDB flat budget</label>
+    </fieldset>
+    <p class="decision-help" id="budgetFallback">If the HDB flat budget tool doesn’t load, <a href="#loan-rules">check the loan limits</a> or <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/budget-for-a-flat">plan your budget with HDB</a>.</p>
+  </div>
   <section class="decision-tool" id="repaymentPanel" aria-labelledby="repaymentTitle" tabindex="-1">
     <h2 id="repaymentTitle">Monthly loan repayment</h2>
     <div class="repayment-quick">
       <a href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden><span id="repaymentQuick"></span><span>Breakdown ↓</span></a>
       <span id="repaymentHint"><a href="#worked-example-title">See a worked example ↓</a></span>
     </div>
-    <p class="repayment-intro">Enter what you’ll borrow. No contact details needed.</p>
+    <p class="repayment-intro">The example uses the HDB rate. For a bank loan, enter the quoted amount, term and rate. No contact details needed.</p>
     <div class="decision-layout">
     <div class="decision-inputs">
     <form id="repaymentForm" novalidate>
@@ -757,7 +764,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="calc-budget-quick">
       <button type="button" id="budgetJump"><strong id="budgetQuick"></strong><span id="budgetAction">See breakdown ↓</span></button>
     </div>
-    <p class="sub">Replace the example figures with yours. Enter 0 where needed. Calculations stay in your browser.</p>
+    <p class="sub">For an HDB flat with an HDB loan or a first bank loan. Replace the examples with your figures. Enter 0 where needed. Calculations stay in your browser.</p>
     <div class="calc-loan-type" role="radiogroup" aria-label="Loan type">
       <input type="radio" id="loanHDB" name="loanType" value="HDB" checked>
       <label for="loanHDB">HDB loan<span class="type-sub">Concessionary · 2.6%</span></label>
@@ -955,12 +962,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-27">27 Dec 2026</time></p>
     <p class="guide-intro">Use the estimate to set a realistic viewing budget, then confirm your eligibility and loan amount through an HDB Flat Eligibility (HFE) application before committing to a flat.</p>
     <h3>Choose the right HDB calculator estimate</h3>
-    <p><strong>Already know your loan amount?</strong> Start with Monthly repayment to see the instalment, interest and balance schedule. <strong>Still choosing a flat budget?</strong> Select How much can I afford? and enter income, cash, CPF and existing debts. A repayment you can calculate is not automatically a loan you qualify for.</p>
+    <p><strong>Already know your loan amount?</strong> Start with <a href="#repaymentPanel">Monthly repayment</a> to see the instalment, interest and balance schedule. <strong>Still choosing a flat budget?</strong> Select <a href="#hdb-budget">HDB flat budget</a> and enter income, cash, CPF and existing debts. A repayment you can calculate is not automatically a loan you qualify for.</p>
     <p>For a BTO or resale purchase, use the <a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment guide</a> to separate the purchase price, loan and upfront funds. Keep <a href="/insights/property-agent-commission-singapore.html#buyer-agent-fees">any separately agreed buyer-agent fee</a> and moving-in costs outside the housing-loan estimate.</p>
     <h3>Using it as a home loan calculator for a bank loan</h3>
     <p><strong>Monthly repayment</strong> works for any home loan: enter the loan amount, the tenure (up to 30 years in this tool) and the rate your bank quoted, instead of the HDB preset, to see the instalment, total interest and balance over time.</p>
     <p><strong>How do I compare two mortgage quotes?</strong> Enter the loan amount and term once, then enter both annual rates in the <a href="#repaymentPanel">home loan calculator</a>. Compare the monthly instalments and total interest. Each estimate assumes a constant rate for the full term. Check the fees, lock-in period and rate after any promotion in each offer. See <a href="https://www.moneysense.gov.sg/how-home-loans-work/">MoneySense on home loans</a>.</p>
-    <p><strong>How much can I afford?</strong> with <strong>Bank loan</strong> selected models a first housing loan on an HDB flat. It uses the 4% MAS floor, the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. If your bank’s highest non-promotional rate is above 4%, enter it in Bank assessment rate. This can reduce the loan amount. For a condo or other private home, the 30% MSR does not apply. Ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
+    <p><strong>HDB flat budget</strong> with <strong>Bank loan</strong> selected models a first housing loan on an HDB flat. It uses the 4% MAS floor, the 30% Mortgage Servicing Ratio and the 55% Total Debt Servicing Ratio, with at least 5% of the price in cash. If your bank’s highest non-promotional rate is above 4%, enter it in Bank assessment rate. This can reduce the loan amount. For a condo or other private home, the 30% MSR does not apply. Ask the bank for an in-principle approval. Before choosing, compare <a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a>.</p>
     <div class="calc-guide-block">
       <h3 id="worked-example-title" tabindex="-1">How much is the monthly instalment on a S$450,000 HDB loan?</h3>
       <p>A S$450,000 loan costs <strong>S$2,041.51 a month</strong> over 25 years if the annual interest rate stays at 2.6%. HDB reviews its rate quarterly.</p>
@@ -979,7 +986,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>The HDB rate is 2.6% for January to March 2027. The 3% and 4% figures illustrate how the assessment floors compare if each rate applied for the entire loan.</p>
       <p>At 2.6%, you still owe S$381,742.57 after 5 years and S$304,020.01 after 10. If the rate were 4% for the whole term instead, you would pay S$333.76 more each month.</p>
       <p><strong>Income needed:</strong> under the 30% MSR, the full S$450,000 loan takes about S$7,114 a month at HDB&#39;s 3% test and about S$7,918 a month at a bank&#39;s 4% test. The <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#stress-test-why-a-bank-may-lend-you-less-than-hdb">stress-test section of the HDB loan vs bank loan guide</a> explains the gap.</p>
-      <p>Try a 25-year term for a buyer aged 35 with no other debts. Enter S$7,114 of income, S$120,000 of usable CPF and S$30,000 of cash under How much can I afford? and the HDB loan result is S$600,000. Switch to Bank loan and it drops to S$554,329. The buyer can still use all S$150,000 towards the price, adding it to an estimated bank loan of S$404,329.</p>
+      <p>Try a 25-year term for a buyer aged 35 with no other debts. Enter S$7,114 of income, S$120,000 of usable CPF and S$30,000 of cash under <a href="#hdb-budget">HDB flat budget</a> and the HDB loan result is S$600,000. Switch to Bank loan and it drops to S$554,329. The buyer can still use all S$150,000 towards the price, adding it to an estimated bank loan of S$404,329.</p>
     </div>
     <div class="calc-guide-block">
       <h3 id="bank-loan-example" tabindex="-1">How much can I borrow for an HDB flat on S$8,000 a month?</h3>

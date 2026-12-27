@@ -416,7 +416,7 @@ ${recentDistrictSales(dn, latest, projectList)}${launchSection}${townSection}
   <div class="nearby">
 ${nearby}
   </div>
-  <p class="src" style="margin-top:18px">Buying an HDB instead? See <a href="/hdb-prices/">HDB prices by town</a>. Check what a purchase really costs with the <a href="/stamp-duty-calculator/">stamp duty calculator</a> and <a href="/calculator/">affordability calculator</a>, or look terms up in the <a href="/glossary/">glossary</a>. Back to <a href="/condo-prices/">all districts</a>.</p>
+  <p class="src" style="margin-top:18px">Buying an HDB instead? See <a href="/hdb-prices/">HDB prices by town</a>. For a condo, use your bank’s quote to <a href="/calculator/#repaymentPanel">estimate monthly repayments</a>. Use the <a href="/stamp-duty-calculator/">stamp duty calculator</a> or look up terms in the <a href="/glossary/">glossary</a>. Back to <a href="/condo-prices/">all districts</a>.</p>
 ${faqHtml(extraSchema[1], esc)}`;
 
   fs.mkdirSync(`${OUT}/d${d}`, { recursive: true });
