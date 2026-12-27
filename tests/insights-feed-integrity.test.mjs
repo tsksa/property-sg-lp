@@ -225,6 +225,31 @@ function slugFromUrl(url) {
   return path.basename(new URL(url).pathname, '.html');
 }
 
+test('Atom and JSON Feed preserve each guide’s publication and update dates', () => {
+  const xml = fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.xml'), 'utf8');
+  const feed = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.json'), 'utf8'));
+  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(match => match[1]);
+  const byId = new Map(entries.map(entry => [entry.match(/<id>([^<]+)<\/id>/)[1], entry]));
+  assert.equal(byId.size, entries.length, 'duplicate Atom ID');
+  assert.equal(entries.length, feed.items.length);
+  for (const item of feed.items) {
+    const slug = slugFromUrl(item.url);
+    const entry = byId.get(item.id);
+    assert.ok(entry, `${slug} must appear once in both feeds`);
+    byId.delete(item.id);
+    const html = fs.readFileSync(path.join(INSIGHTS_DIR, `${slug}.html`), 'utf8');
+    const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1])).find(row => row['@type'] === 'Article');
+    assert.equal(item.id, article.mainEntityOfPage, slug);
+    assert.equal(item.url, item.id, slug);
+    assert.ok(html.includes(`<time datetime="${article.dateModified}">`), slug);
+    assert.equal(item.date_published, `${article.datePublished}T00:00:00+08:00`, slug);
+    assert.equal(item.date_modified, `${article.dateModified}T00:00:00+08:00`, slug);
+    assert.ok(entry.includes(`<published>${item.date_published}</published>`), slug);
+    assert.ok(entry.includes(`<updated>${item.date_modified}</updated>`), slug);
+  }
+});
+
 test('feed.xml entry titles match their source article title exactly once-decoded', () => {
   const xml = fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.xml'), 'utf8');
   const entryRe = /<entry>([\s\S]*?)<\/entry>/g;
