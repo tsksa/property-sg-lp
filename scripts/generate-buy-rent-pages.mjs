@@ -134,7 +134,22 @@ html.jt-theme-dark #main .article{background:transparent}
 #listing-answer span:first-child{font-weight:700}
 #listing-answer span+span{margin-top:8px}
 #listing-answer b{font-size:1.0625rem;display:block}
-.listing-method{margin-bottom:18px}
+.listing-method{margin-bottom:18px;container-type:inline-size}
+#three-room-budget{margin-bottom:10px}
+.article-body .budget-example{margin:14px 0 18px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.budget-example caption{text-align:left;font-size:.9rem;font-weight:600;margin-bottom:8px}
+.article-body .budget-example :is(th,td){padding:9px 6px;line-height:1.35;text-align:center;text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
+.article-body .budget-example th{font-size:.9rem}
+.article-body .budget-example th:first-child{text-align:left;width:46%}
+.article-body .budget-example tbody th{font-weight:500;background:transparent;color:inherit}
+.budget-example tbody tr:last-child{font-weight:700}
+@container (max-width:18rem){
+  .article-body .budget-example,.budget-example :is(caption,tbody,tr){display:block}
+  .budget-example thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .article-body .budget-example th:first-child{display:block;width:100%;font-weight:700}
+  .article-body .budget-example td{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+  .budget-example td::before{content:attr(data-town);font-weight:400}
+}
 .listing-method summary{cursor:pointer;color:#047857;font-weight:600;min-height:44px;padding-block:9px}
 .article-body .listing-method p{margin:0 0 12px}
 :is(.listing-method summary,.listing-check input,.listing-check select,.listing-check button):focus-visible{outline:3px solid #047857;outline-offset:2px}
@@ -237,6 +252,22 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
   <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
 </ol>
+<details class="listing-method">
+  <summary id="three-room-budget">Could S$400,000 buy a 3-room flat of at least 70 m²?</summary>
+  <p>Yes. Even with a 60-year minimum for the remaining lease, <strong>17 sales in Jurong West and five in Bukit Batok</strong> met both limits. For smaller flats, Bukit Batok had more sales within the same budget and lease range.</p>
+  <table class="budget-example" role="table">
+    <caption>3-room sales, December 2025 to November 2026</caption>
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Apply each limit in turn</th><th scope="col" role="columnheader">Bukit Batok</th><th scope="col" role="columnheader">Jurong West</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">S$400,000 or less</th><td role="cell" data-town="Bukit Batok">118</td><td role="cell" data-town="Jurong West">191</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Also 60 yrs or more left</th><td role="cell" data-town="Bukit Batok">46</td><td role="cell" data-town="Jurong West">17</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Also 70 m² or more</th><td role="cell" data-town="Bukit Batok">5</td><td role="cell" data-town="Jurong West">17</td></tr>
+    </tbody>
+  </table>
+  <p>All 17 Jurong West flats measured 73 m². Twelve were on Street 91 and five on Street 92.</p>
+  <p>Check the sales in <a href="/hdb-prices/bukit-batok/3-room/#by-size">Bukit Batok</a> or <a href="/hdb-prices/jurong-west/3-room/#by-size">Jurong West</a>. Choose “70 or more” under floor area, enter 400k and select “60 or more” under lease.</p>
+  <p>The <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB records</a> show approximate floor areas and leases at registration. Check today’s asking price and remaining lease separately.</p>
+</details>
 <h2 id="compare-listings">Compare two asking prices</h2>
 <p>Divide the asking price by the floor area in square feet to get the price per square foot (PSF). For a listing in square metres, multiply the area by about 10.764 first.</p>
 <form class="listing-check" aria-label="Compare two asking prices" autocomplete="off" novalidate hidden>

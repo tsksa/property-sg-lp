@@ -88,8 +88,14 @@ test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', ()
     .map((m) => JSON.parse(m[1])).find((s) => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${Q3}.html`);
   assert.equal(article.datePublished, '2026-10-31');
-  assert.equal(article.dateModified, '2026-12-23');
-  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 23, 2026</time>`));
+  assert.equal(article.dateModified, '2026-12-27');
+  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 27, 2026</time>`));
+  const feed = JSON.parse(fs.readFileSync(new URL('../insights/feed.json', import.meta.url), 'utf8'));
+  const item = feed.items.find(i => i.url === article.mainEntityOfPage);
+  assert.equal(item.date_modified, article.dateModified + 'T00:00:00+08:00');
+  const atom = fs.readFileSync(new URL('../insights/feed.xml', import.meta.url), 'utf8');
+  const entry = atom.split('<entry>').find(s => s.includes('<id>' + item.url + '</id>'));
+  assert.ok(entry.includes('<updated>' + item.date_modified + '</updated>'));
 });
 
 // The open registration file is revised over time. Keep the 23 Dec download
@@ -128,6 +134,16 @@ test('3Q examples count flats with enough lease within the stated price limit', 
     assert.ok(html.includes(`href="${path}#${type}">${town} ${type}</a>`));
     const target = fs.readFileSync(new URL(`..${path}index.html`, import.meta.url), 'utf8');
     assert.ok(target.includes(`id="${type}"`));
+  }
+});
+
+test('quarterly floor areas are dated separately from each town’s rolling sales', () => {
+  const section = read(Q3).split('id="three-room-size"')[1].split('<h2')[0];
+  assert.match(section, /Jurong West, five 3-room flats.*July to September 2026.*73 m².*Jurong West Street 91/);
+  assert.match(section, /36 Bukit Batok 3-room flats.*\$400,000 or less, 13.*60 years left.*60 to 69 m²/);
+  assert.match(section, /For a full year of sales/);
+  for (const town of ['jurong-west', 'bukit-batok']) {
+    assert.ok(section.includes('href="/hdb-prices/' + town + '/3-room/#by-size"'));
   }
 });
 

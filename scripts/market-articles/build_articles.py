@@ -147,6 +147,10 @@ def a1():
 </table>
 <p>These are registered prices and remaining leases at the time of sale. The 60-year cutoff is an example for comparing the flats. Select a town and flat type to compare the same budget over 12 months, or <a href="/buy/#resale-listings">check a current asking price against recent sales</a>.</p>
 
+<h3 id="three-room-size">Which 3-room flats had at least 70 m² and 60 years left for $400,000 or less?</h3>
+<p>In Jurong West, five 3-room flats met all three limits from July to September 2026. All measured 73 m² and were on Jurong West Street 91. Of the 36 Bukit Batok 3-room flats sold for $400,000 or less, 13 had at least 60 years left. Those 13 ranged from 60 to 69 m².</p>
+<p>For a full year of sales, compare 3-room prices by floor area in <a href="/hdb-prices/jurong-west/3-room/#by-size">Jurong West</a> and <a href="/hdb-prices/bukit-batok/3-room/#by-size">Bukit Batok</a>. HDB floor areas are approximate.</p>
+
 <h2 id="why-some-town-medians-moved">Why some town medians moved</h2>
 <p>The Central Area’s 4-room median fell 38% from a year earlier to $830,000. The median remaining lease fell from 84 years to 58. With just 23 sales each quarter, a handful of newer flats can change the result substantially.</p>
 <p>In Toa Payoh, the 4-room median rose 3.8% to $1,023,500. Flats with at least 90 years left made up 61% of sales, up from 40% a year earlier. In Queenstown the median rose 7.8%, while the median remaining lease grew from 86 to 89 years. Neither change tells you how much an individual flat gained.</p>
@@ -204,7 +208,7 @@ def a1():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>First published 31 October 2026. Updated the sales tables on 23 December 2026. Official figures come from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026), the <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/20261001-Flash-Estimate-of-3rd-Quarter-2026-Resale-Price-Index-and-Upcoming-Flat-Supply" rel="noopener">flash estimate</a> (1 October 2026) and HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/removal-of-the-15-month-wait-out-period-for-private-residential-property-owners" rel="noopener">wait-out announcement</a> (28 July 2026) for MOP supply. The town table, lease comparisons, budget counts and monthly medians use HDB’s <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale flat prices dataset</a> on data.gov.sg (Singapore Open Data Licence), downloaded 23 December 2026, grouped by registration month.</p>
+<p>First published 31 October 2026. Updated the sales tables on 23 December 2026 and added the floor area comparison on 27 December 2026. Official figures come from HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> (23 October 2026), the <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/20261001-Flash-Estimate-of-3rd-Quarter-2026-Resale-Price-Index-and-Upcoming-Flat-Supply" rel="noopener">flash estimate</a> (1 October 2026) and HDB's <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/removal-of-the-15-month-wait-out-period-for-private-residential-property-owners" rel="noopener">wait-out announcement</a> (28 July 2026) for MOP supply. The town table, lease comparisons, budget counts and monthly medians use HDB’s <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale flat prices dataset</a> on data.gov.sg (Singapore Open Data Licence), downloaded 23 December 2026, grouped by registration month.</p>
 '''
     faqs = [
         ('Did HDB resale prices fall in 3Q 2026?', 'Barely. HDB’s Resale Price Index fell 0.1% in the third quarter of 2026 to 202.5, its third small quarterly fall in a row. Resale transactions rose 19.5% on the quarter to 7,645, so more flats sold at almost the same prices.'),
@@ -213,7 +217,7 @@ def a1():
         ('How many HDB flats sold for $1 million or more in 3Q 2026?', '596 flats sold for $1 million or more between July and September 2026 in HDB’s transaction records, a record, up from 490 in the second quarter. Toa Payoh, Queenstown and Bukit Merah had the most.'),
     ]
     return dict(slug='hdb-resale-prices-3q-2026-by-town', title='HDB Resale Prices 3Q 2026 by Town', cat='Market data', mins=8,
-                published='2026-10-31', modified='2026-12-23',
+                published='2026-10-31', modified='2026-12-27',
                 headline='HDB resale prices in 3Q 2026 by town: more flats sold, prices barely moved',
                 crumb='HDB resale prices 3Q 2026',
                 desc='Compare HDB resale prices by town in 3Q 2026. See how many flats sold within budget in Jurong West and Queenstown, plus October and November medians.',
