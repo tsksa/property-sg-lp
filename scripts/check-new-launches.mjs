@@ -320,8 +320,13 @@ export function validateNewLaunchData(
         fail(`${label}.factsReview must be an object`);
       } else {
         if (!isIsoDate(review.checkedAt)) fail(`${label}.factsReview.checkedAt must be a real ISO date`);
-        if (review.expectedVacantPossession !== undefined && !isIsoDate(review.expectedVacantPossession)) {
-          fail(`${label}.factsReview.expectedVacantPossession must be a real ISO date`);
+        for (const field of ['expectedVacantPossession', 'noticeOfVacantPossession']) {
+          if (review[field] !== undefined && !isIsoDate(review[field])) {
+            fail(`${label}.factsReview.${field} must be a real ISO date`);
+          }
+        }
+        if (review.noticeOfVacantPossession && review.expectedVacantPossession) {
+          fail(`${label}.factsReview must distinguish a notice date from an expected handover`);
         }
         for (const field of ['address', 'locationNote', 'expectedTop']) {
           if (typeof review[field] !== 'string' || !review[field].trim()) {

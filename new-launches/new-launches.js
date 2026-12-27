@@ -73,6 +73,14 @@
 
   // Scroll reveal
   if('IntersectionObserver' in window){
+    // Keep the rightmost sales figures readable, including on a direct link.
+    var comparison = document.querySelector('.nl-sales');
+    if(comparison){
+      var salesObserver = new IntersectionObserver(function(entries){
+        document.body.classList.toggle('nl-sales-clear', !entries[entries.length - 1].isIntersecting);
+      });
+      salesObserver.observe(comparison);
+    }
     // On smaller screens the floating buttons can cover the form controls.
     var enquiryCard = document.querySelector('.project-form-card');
     if(enquiryCard && (toTop || document.querySelector('.nl-wa-float'))){

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
 import catalogSearch from '../new-launches/new-launches.js';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
@@ -115,7 +116,7 @@ function searchFields(project) {
   const dates = [project.previewDate, project.bookingDate];
   if (!dates.some(Boolean)) dates.push(project.launchWindow);
   const names = normalise([
-    project.name, project.formerName, project.developer, project.location,
+    project.name, project.formerName, project.developer, project.location, project.factsReview?.address,
     /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
   ]);
   const filters = normalise([
@@ -272,7 +273,7 @@ function cardHtml(project, index, alternative = false) {
             <div><dt>Tenure</dt><dd>${esc(TENURE_LABELS[project.tenure] || project.tenure)}</dd></div>
             <div><dt>Units</dt><dd>${new Intl.NumberFormat('en-SG').format(project.unitCount)}</dd></div>
             <div class="wide"><dt>Launch</dt><dd>${launchTimingHtml(project)}</dd></div>
-            <div class="wide"><dt>Verified</dt><dd><time datetime="${esc(project.verifiedAt)}">${esc(formatDate(project.verifiedAt))}</time></dd></div>
+            <div class="wide"><dt>${project.salesPosition ? 'Sales status checked' : 'Verified'}</dt><dd><time datetime="${esc(project.verifiedAt)}">${esc(formatDate(project.verifiedAt))}</time></dd></div>
           </dl>
           <div class="nl-card-market">
             <strong>${esc(priceCopy(project))}</strong>
@@ -336,7 +337,7 @@ function controlsHtml(projects) {
   const propertyTypes = [...new Set(projects.map((project) => project.propertyType))].sort();
   const tenures = [...new Set(projects.map((project) => project.tenure))].sort();
   const priced = projects.filter(project => project.priceFrom?.value != null);
-  return `<section id="catalog-search" class="nl-catalog-controls" aria-label="Find a project">
+  return `<section id="catalog-search" class="nl-catalog-controls" aria-label="Find a project" tabindex="-1">
   <div class="nl-catalog-controls-inner">
     <p id="nlSearchFallback">Browse all projects below or use Find on this page to look up a name, district or developer.</p>
     <form id="nlCatalogControls" class="nl-controls-form" role="search" hidden>
@@ -468,7 +469,68 @@ ${items}
 `;
 }
 
-function bodyHtml(projects, { soldOut, alternativesPool = [] }) {
+// Show only recorded projects, including the archive. Keep different months
+// in separate tables when a report is updated one development at a time.
+function salesComparisonHtml(projects, sources) {
+  const groups = new Map();
+  for (const project of projects) {
+    if (!project.salesPosition) continue;
+    const month = sources[project.salesPosition.sourceId].reportMonth;
+    if (!groups.has(month)) groups.set(month, []);
+    groups.get(month).push(project);
+  }
+  if (!groups.size) return '';
+  const nf = new Intl.NumberFormat('en-SG');
+  const labels = ['Sold', 'Released, unsold', 'Not yet released'];
+  // Keep the same order and labels for the table and its large-text layout.
+  const cells = ({ sold, remaining, pending }) => [sold, remaining, pending]
+    .map((value, i) => `<td role="cell" data-label="${labels[i]}">${nf.format(value)}</td>`).join('');
+  const headings = ['Project', ...labels].map(label => `<th role="columnheader" scope="col">${label}</th>`).join('');
+  const tables = [...groups.keys()].sort().reverse().map(key => {
+    const month = formatLaunchWindowLabel(key);
+    const group = groups.get(key).sort((a, b) => a.name.localeCompare(b.name));
+    const total = { sold: 0, remaining: 0, pending: 0 };
+    let example;
+    const rows = group.map(project => {
+      const { sold, remaining, pending } = salesBreakdown(project);
+      if (remaining > 0 && pending > (example?.pending ?? 0)) {
+        example = { name: project.name, pending, remaining };
+      }
+      total.sold += sold;
+      total.remaining += remaining;
+      total.pending += pending;
+      return `        <tr role="row">
+          <th role="rowheader" scope="row"><a href="${esc(salesPositionHref(project))}">${esc(project.name)}</a></th>
+          ${cells({ sold, remaining, pending })}
+        </tr>`;
+    }).join('\n');
+    const homes = total.sold + total.remaining + total.pending;
+    const count = group.length === 1 ? '1 project' : `${group.length} projects`;
+    const scope = group.length === 1 ? 'at the project below' : `across the ${count} below`;
+    const held = total.pending ? `Developers had yet to release ${nf.format(total.pending)} more.` : 'All homes had been released.';
+    return `    <p>At the end of <strong>${esc(month)}</strong>, ${nf.format(total.remaining)} released ${total.remaining === 1 ? 'home was' : 'homes were'} still unsold ${scope}. ${held}</p>
+${example ? `    <p>At ${esc(example.name)}, ${nf.format(example.pending + example.remaining)} homes were unsold. The developer had put ${nf.format(example.remaining)} of those on sale and had yet to release ${nf.format(example.pending)}.</p>
+` : ''}    <table role="table">
+      <caption>${esc(month)} · ${nf.format(homes)} homes in ${count}</caption>
+      <thead role="rowgroup"><tr role="row">${headings}</tr></thead>
+      <tbody role="rowgroup">
+${rows}
+      </tbody>
+      <tfoot role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Total</th>${cells(total)}</tr></tfoot>
+    </table>`;
+  });
+  return `  <section class="nl-sources nl-sales" aria-labelledby="sales">
+    <h2 id="sales" tabindex="-1">How many new launch units were released but unsold?</h2>
+${tables.join('\n')}
+    <p>This comparison includes sold-out projects in this directory. Select a project to see its source and ask for a current unit list before booking.</p>
+    <p>A developer may release homes in stages. To count released homes that remained unsold, subtract the number sold from the number put on sale. Subtracting sales from the whole project also counts unreleased homes.</p>
+    <p>Figures from <a href="${URA_SALES}">URA developer sales</a> via <a href="https://housing.platform.sg/new-launches">Housing’s monthly project records</a>, under the <a href="${DATA_LICENCE}">Singapore Open Data Licence v1.0</a>. Sales count options issued through the end of the month.</p>
+    <p><a href="/new-launches/#catalog-search">Back to project search</a></p>
+  </section>
+`;
+}
+
+function bodyHtml(projects, { soldOut, alternativesPool = [], comparison = '' }) {
   const title = soldOut ? 'Sold-out new launches in Singapore' : 'New launch condos and ECs in Singapore';
   const upcoming = projects.filter(project => project.status === 'upcoming').length;
   const launched = projects.length - upcoming;
@@ -492,7 +554,7 @@ ${siteHeaderHtml({ pagePath: soldOut ? '/new-launches/sold-out.html' : '/new-lau
         <p>By <a href="/about-joe/">Joe Tay</a></p>
       </div>
       <h1 id="nl-hero-title">${esc(title)}</h1>
-      <p class="nl-overview">${intro} See the <a href="/insights/new-condo-launches-2026-2027-calendar.html">launch calendar</a>.</p>
+      <p class="nl-overview">${intro} See the <a href="/insights/new-condo-launches-2026-2027-calendar.html">launch calendar</a>${comparison ? ' or <a href="/new-launches/#sales">compare project sales</a>' : ''}.</p>
     </div>
   </header>
 ${soldOut ? '' : controlsHtml(projects)}
@@ -510,7 +572,7 @@ ${soldOut ? '' : controlsHtml(projects)}
   <ul id="catalog" class="nl-grid" aria-label="${soldOut ? 'Sold-out Singapore projects' : 'Singapore new launch projects'}">
 ${cards}
   </ul>
-${soldOut ? soldOutAlternativesHtml(projects, alternativesPool) : ''}  <section class="nl-sources" aria-labelledby="nl-sources-title">
+${soldOut ? soldOutAlternativesHtml(projects, alternativesPool) : comparison}  <section class="nl-sources" aria-labelledby="nl-sources-title">
     <h2 id="nl-sources-title">${soldOut ? 'Can I still buy from the developer?' : 'Does “sales opened” mean I can book a unit?'}</h2>
     <p>${soldOut
       ? 'A sold-out listing means the developer had no unsold units at the last check. Ask whether any units have returned to the developer before making plans.'
@@ -546,7 +608,7 @@ export function buildCatalogPages(data) {
   const soldTitle = 'Sold-out New Launch Condos & ECs in Singapore | PropertySG';
   const soldDescription = 'Check which Singapore projects sold out, when each was reviewed and which other new launches to compare by district and region.';
   return {
-    index: `${headHtml({ title: activeTitle, description: activeDescription, canonical: 'https://joetay.com/new-launches/', itemList: itemListJson(active, 'https://joetay.com/new-launches/', activeTitle), soldOut: false })}\n${bodyHtml(active, { soldOut: false })}`,
+    index: `${headHtml({ title: activeTitle, description: activeDescription, canonical: 'https://joetay.com/new-launches/', itemList: itemListJson(active, 'https://joetay.com/new-launches/', activeTitle), soldOut: false })}\n${bodyHtml(active, { soldOut: false, comparison: salesComparisonHtml([...active, ...soldOut], data.sources) })}`,
     soldOut: `${headHtml({ title: soldTitle, description: soldDescription, canonical: 'https://joetay.com/new-launches/sold-out.html', itemList: itemListJson(soldOut, 'https://joetay.com/new-launches/sold-out.html', soldTitle), soldOut: true })}\n${bodyHtml(soldOut, { soldOut: true, alternativesPool: active })}`,
     active,
     soldOutProjects: soldOut,

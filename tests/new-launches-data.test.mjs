@@ -108,6 +108,17 @@ test('project fact reviews require dated sources, an address and completion word
   }
 });
 
+test('a notice of vacant possession needs a real date and cannot replace the expected handover', () => {
+  const data = clone();
+  const review = data.projects.find(({ slug }) => slug === 'pinery-residences').factsReview;
+  assert.equal(review.noticeOfVacantPossession, '2031-10-09');
+  review.noticeOfVacantPossession = '2031-09-31';
+  assert.ok(validate(data).some(error => error.includes('pinery-residences.factsReview.noticeOfVacantPossession')));
+  review.noticeOfVacantPossession = '2031-10-09';
+  review.expectedVacantPossession = '2031-10-09';
+  assert.ok(validate(data).some(error => error.includes('pinery-residences.factsReview must distinguish')));
+});
+
 test('developer completion milestones require a quarter, real possession date and checked source', () => {
   const data = clone();
   const completion = data.projects.find(({ slug }) => slug === 'lucerne-grand').completion;

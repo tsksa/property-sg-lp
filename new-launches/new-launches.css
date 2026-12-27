@@ -77,6 +77,57 @@ html.jt-theme-dark .nl-main :is(.nl-sources,.nl-alternatives,.nl-card-link,.nl-c
 .nl-card-item{min-width:0}
 .nl-card-item[hidden]{display:none!important}
 
+/* A four-column table keeps related values together even on small phones. */
+/* Avoid a second scroll container between the table and the viewport. */
+body[data-catalog-page="active"]:not(.jt-mobile-nav-open){overflow-x:clip}
+body:has(.nl-sales):not(.nl-sales-clear) :is(.nl-to-top,.nl-wa-float){visibility:hidden;pointer-events:none}
+.nl-sales thead{position:sticky;top:65px;z-index:1}
+.nl-sales tbody a{scroll-margin-top:72px}
+@media(max-width:1024px){.nl-sales thead{top:61px}}
+.nl-sales{container-type:inline-size}
+.nl-sales h2{scroll-margin-top:6px}
+.nl-sales table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-variant-numeric:tabular-nums;line-height:1.4;text-align:right;color:var(--navy)}
+.nl-sales caption{padding:12px;text-align:left;font-weight:700;background:var(--navy);color:#fff;border-radius:10px 10px 0 0}
+.nl-sales :is(th,td){padding:10px 14px;border-bottom:1px solid #d9dfe5}
+.nl-sales th:first-child{text-align:left}
+.nl-sales thead th{font-size:.9rem;vertical-align:bottom}
+.nl-sales :is(thead,tfoot){background:var(--cream);font-weight:700}
+.nl-sales tbody a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.nl-sales tbody th{padding-block:3px}
+.nl-sales tbody tr:is(:hover,:focus-within){background:#f1f9f6}
+html.jt-theme-dark .nl-sales table{color:#e8ecf3}
+html.jt-theme-dark .nl-sales :is(th,td){border-color:#344665}
+html.jt-theme-dark .nl-sales :is(thead,tfoot,tbody tr:hover,tbody tr:focus-within){background:#102447}
+@media(max-width:680px){
+  .nl-sales table{font-size:.91rem;table-layout:fixed}
+  .nl-sales :is(th,td){padding:9px 5px;overflow-wrap:anywhere}
+  .nl-sales thead th{font-size:.85rem}
+  .nl-sales thead th:first-child{width:42%}
+  .nl-sales thead th:nth-child(2){width:16%}
+  .nl-sales thead th:nth-child(3){width:22%}
+  .nl-sales tbody th{padding-block:2px}
+}
+@container (width < 22rem){
+  .nl-sales table{font-size:.84rem}
+  .nl-sales :is(th,td){padding-inline:3px}
+  .nl-sales thead th{font-size:.76rem}
+  .nl-sales thead th:first-child{width:38%}
+  .nl-sales thead th:nth-child(2){width:16%}
+  .nl-sales thead th:nth-child(3){width:24%}
+}
+
+/* At large text sizes put each value beside its label. Keep the column
+   headers available to readers navigating by table coordinates. */
+@container (width < 18rem){
+  .nl-sales :is(table,caption,tbody,tfoot,tr,th){display:block}
+  .nl-sales thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  .nl-sales :is(caption,th){overflow-wrap:anywhere;padding:10px}
+  .nl-sales :is(th,td){border:0}
+  .nl-sales td{display:flex;justify-content:space-between;gap:8px;padding:4px 10px;white-space:nowrap}
+  .nl-sales td::before{content:attr(data-label);content:attr(data-label) / "";text-align:left;white-space:normal;min-width:0}
+  .nl-sales tr{padding-bottom:10px;border-bottom:1px solid #8193a5}
+}
+
 /* ── Card ── */
 .nl-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s cubic-bezier(.2,.8,.2,1),border-color .3s;text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative;min-width:0;height:100%}
 .nl-card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -24px rgba(11,30,63,0.22);text-decoration:none;border-color:rgba(16,185,129,0.3)}

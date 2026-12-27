@@ -519,6 +519,135 @@
       "url": "https://www.edgeprop.sg/property-news/what-compelled-buyers-bestsellers-2026",
       "publishedAt": "2026-12-21",
       "checkedAt": "2026-12-27"
+    },
+    "housing-newport-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Newport Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/newport-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-narra-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Narra Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/narra-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-river-modern-nov-2026": {
+      "name": "URA developer sales via Housing, River Modern (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/river-modern",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-pinery-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Pinery Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/pinery-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-vela-bay-nov-2026": {
+      "name": "URA developer sales via Housing, Vela Bay (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/vela-bay",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-hudson-place-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Hudson Place Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/hudson-place-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-lentor-gardens-residences-nov-2026": {
+      "name": "URA developer sales via Housing, Lentor Gardens Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/lentor-gardens-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-dunearn-house-nov-2026": {
+      "name": "URA developer sales via Housing, Dunearn House (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/dunearn-house",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-thomson-reserve-nov-2026": {
+      "name": "URA developer sales via Housing, Thomson Reserve (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/thomson-reserve",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-lucerne-grand-nov-2026": {
+      "name": "URA developer sales via Housing, Lucerne Grand (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/lucerne-grand",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-amberwood-at-holland-nov-2026": {
+      "name": "URA developer sales via Housing, Amberwood at Holland (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/amberwood-at-holland",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-the-serra-residences-nov-2026": {
+      "name": "URA developer sales via Housing, The Serra Residences (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/the-serra-residences",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-faber-residence-nov-2026": {
+      "name": "URA developer sales via Housing, Faber Residence (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/faber-residence",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-zyon-grand-nov-2026": {
+      "name": "URA developer sales via Housing, Zyon Grand (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/zyon-grand",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "housing-w-residences-marina-view-nov-2026": {
+      "name": "URA developer sales via Housing, W Residences Marina View - Singapore (November 2026)",
+      "category": "portal-corroboration",
+      "url": "https://housing.platform.sg/project/w-residences-marina-view-singapore",
+      "reportMonth": "2026-11",
+      "checkedAt": "2026-12-27"
+    },
+    "hoihup-pinery-portfolio": {
+      "name": "Hoi Hup Realty, Pinery Residences",
+      "category": "developer",
+      "url": "https://www.hoihup.com/Portfolio-Detail/71/-",
+      "checkedAt": "2026-12-27"
+    },
+    "pinery-developer-brochure": {
+      "name": "Pinery Residences developer brochure, p. 26 (PDF via SG Realty)",
+      "category": "developer",
+      "url": "https://sgrealty.com.sg/brochures/pinery-residences.pdf#page=26",
+      "checkedAt": "2026-12-27"
+    },
+    "edgeprop-pinery-site": {
+      "name": "EdgeProp, Pinery Residences addresses",
+      "category": "portal-corroboration",
+      "url": "https://www.edgeprop.sg/new-launches/pinery-residences",
+      "checkedAt": "2026-12-27"
+    },
+    "era-pinery-units": {
+      "name": "ERA, Pinery Residences",
+      "category": "portal-corroboration",
+      "url": "https://propertyportal.era.com.sg/new-launches/detail/69692558",
+      "checkedAt": "2026-12-27"
     }
   },
   "projects": [
@@ -591,7 +720,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/newport-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -613,13 +742,19 @@
           "99co-2026-guide"
         ],
         "status": [
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-newport-residences-nov-2026"
         ],
         "dynamics": [
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-newport-residences-nov-2026",
+        "launched": 246,
+        "sold": 206
+      }
     },
     {
       "slug": "narra-residences",
@@ -637,7 +772,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/narra-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -660,13 +795,19 @@
           "99co-2026-guide"
         ],
         "status": [
-          "edgeprop-new-launches"
+          "edgeprop-new-launches",
+          "housing-narra-residences-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-narra-residences-nov-2026",
+        "launched": 540,
+        "sold": 237
+      }
     },
     {
       "slug": "river-modern",
@@ -686,7 +827,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/river-modern.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -708,13 +849,19 @@
           "99co-2026-guide"
         ],
         "status": [
-          "edgeprop-new-launches"
+          "edgeprop-new-launches",
+          "housing-river-modern-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-river-modern-nov-2026",
+        "launched": 455,
+        "sold": 434
+      }
     },
     {
       "slug": "rivelle-tampines",
@@ -788,7 +935,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/pinery-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -804,21 +951,56 @@
       "provenance": {
         "facts": [
           "ura-uncompleted-projects",
-          "propnex-sgx-2026-pipeline"
+          "propnex-sgx-2026-pipeline",
+          "hoihup-pinery-portfolio",
+          "pinery-developer-brochure",
+          "edgeprop-pinery-site",
+          "era-pinery-units"
         ],
         "timing": [
           "99co-2026-guide"
         ],
         "status": [
           "edgeprop-new-launches",
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-pinery-residences-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches",
           "99co-new-launches"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-pinery-residences-nov-2026",
+        "launched": 588,
+        "sold": 556
+      },
+      "factsReview": {
+        "checkedAt": "2026-12-27",
+        "address": "922, 924, 926, 928, 930 and 932 Bedok Reservoir Road",
+        "locationNote": "The residential blocks are at 922, 924, 926, 928, 930 and 932 Bedok Reservoir Road. Tampines Street 94 is the site name. The commercial address is 91 Tampines Street 94.",
+        "expectedTop": "Q2 2030",
+        "noticeOfVacantPossession": "2031-10-09",
+        "sources": [
+          {
+            "sourceId": "hoihup-pinery-portfolio",
+            "note": "Hoi Hup lists 588 homes, a 99-year lease and District 18."
+          },
+          {
+            "sourceId": "pinery-developer-brochure",
+            "note": "The lease runs from 7 January 2025. The brochure lists 9 October 2031 for notice of vacant possession."
+          },
+          {
+            "sourceId": "edgeprop-pinery-site",
+            "note": "Residential blocks on Bedok Reservoir Road and a separate commercial address at 91 Tampines Street 94."
+          },
+          {
+            "sourceId": "era-pinery-units",
+            "note": "Residential address, total homes, developer, layouts and an estimated TOP in Q2 2030."
+          }
+        ]
+      }
     },
     {
       "slug": "tengah-garden-residences",
@@ -889,7 +1071,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/vela-bay.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -913,7 +1095,8 @@
         ],
         "status": [
           "edgeprop-new-launches",
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-vela-bay-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches",
@@ -946,6 +1129,11 @@
         "units": 11,
         "medianPsf": 2868,
         "note": "The median covers all sizes sold. For example, if two 592 sq ft homes are quoted $100 psf apart, their prices differ by $59,200. Compare homes with similar views and floor levels."
+      },
+      "salesPosition": {
+        "sourceId": "housing-vela-bay-nov-2026",
+        "launched": 515,
+        "sold": 399
       }
     },
     {
@@ -964,7 +1152,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/hudson-place-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -987,7 +1175,8 @@
         ],
         "status": [
           "edgeprop-new-launches",
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-hudson-place-residences-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches",
@@ -1000,6 +1189,11 @@
         "units": 11,
         "medianPsf": 2614,
         "note": "Compare a 646 sq ft Premium and a 689 sq ft Premium + Study. At the same price per sq ft, the extra 43 sq ft would raise the total by 6.7%. Ask for both quotes on similar floors."
+      },
+      "salesPosition": {
+        "sourceId": "housing-hudson-place-residences-nov-2026",
+        "launched": 327,
+        "sold": 249
       }
     },
     {
@@ -1018,7 +1212,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/lentor-gardens-residences.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1042,7 +1236,8 @@
         ],
         "status": [
           "edgeprop-new-launches",
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-lentor-gardens-residences-nov-2026"
         ],
         "dynamics": [
           "edgeprop-new-launches",
@@ -1055,6 +1250,11 @@
         "units": 17,
         "medianPsf": 2387,
         "note": "The 872 sq ft three-bedroom Compact and 936 sq ft Compact + Study differ by 64 sq ft. Compare the full asking prices for those two layouts before using the project median as a guide."
+      },
+      "salesPosition": {
+        "sourceId": "housing-lentor-gardens-residences-nov-2026",
+        "launched": 499,
+        "sold": 340
       }
     },
     {
@@ -1075,7 +1275,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/dunearn-house.html",
-      "verifiedAt": "2026-09-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1098,7 +1298,8 @@
           "99co-new-launches"
         ],
         "status": [
-          "99co-new-launches"
+          "99co-new-launches",
+          "housing-dunearn-house-nov-2026"
         ],
         "dynamics": [
           "99co-new-launches"
@@ -1131,6 +1332,11 @@
         "units": 212,
         "averagePsf": 3140,
         "note": "Comparing two-bedroom homes? The 614 sq ft Premium adds 87 sq ft to the standard 527 sq ft layout. The 657–678 sq ft + Study adds another 43–64 sq ft across the whole home. Compare the total prices for similar floors and views."
+      },
+      "salesPosition": {
+        "sourceId": "housing-dunearn-house-nov-2026",
+        "launched": 380,
+        "sold": 274
       }
     },
     {
@@ -1149,7 +1355,7 @@
       "launchWindow": "2026-Q4",
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/thomson-reserve.html",
-      "verifiedAt": "2026-11-09",
+      "verifiedAt": "2026-12-27",
       "seoTitle": "Thomson Reserve Balance Units & Unit Mix | PropertySG",
       "seoDescription": "Thomson Reserve launched on 31 Oct 2026 and sold 90.1% that weekend. Official unit mix of 1,268 homes (no dual-key layouts) and how to check balance units.",
       "priceFrom": {
@@ -1176,7 +1382,8 @@
           "edgeprop-thomson-reserve-launch-sales"
         ],
         "status": [
-          "edgeprop-thomson-reserve-launch-sales"
+          "edgeprop-thomson-reserve-launch-sales",
+          "housing-thomson-reserve-nov-2026"
         ],
         "dynamics": [
           "99co-2026-guide"
@@ -1256,6 +1463,11 @@
         "units": 126,
         "medianPsf": 2845,
         "note": "The October report recorded 1,029 sales at a median of $2,865 psf. The developers counted 1,143 sales over launch weekend. Adding November’s figure to that weekend count would exceed the 1,268 homes in the project."
+      },
+      "salesPosition": {
+        "sourceId": "housing-thomson-reserve-nov-2026",
+        "launched": 1268,
+        "sold": 1155
       }
     },
     {
@@ -1274,7 +1486,7 @@
       "launchWindow": "2026-10",
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/lucerne-grand.html",
-      "verifiedAt": "2026-11-09",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1302,7 +1514,8 @@
         ],
         "status": [
           "99co-2026-guide",
-          "edgeprop-lucerne-grand-launch"
+          "edgeprop-lucerne-grand-launch",
+          "housing-lucerne-grand-nov-2026"
         ],
         "dynamics": [
           "99co-2026-guide",
@@ -1372,6 +1585,11 @@
         "expectedVacantPossession": "2031-12-07",
         "asOf": "2026-12-24",
         "sourceId": "cdl-construction-progress"
+      },
+      "salesPosition": {
+        "sourceId": "housing-lucerne-grand-nov-2026",
+        "launched": 570,
+        "sold": 429
       }
     },
     {
@@ -1502,7 +1720,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/amberwood-at-holland.html",
-      "verifiedAt": "2026-10-04",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1525,13 +1743,19 @@
           "stackedhomes-amberwood-preview"
         ],
         "status": [
-          "simlian-portfolio"
+          "simlian-portfolio",
+          "housing-amberwood-at-holland-nov-2026"
         ],
         "dynamics": [
           "99co-2026-guide"
         ]
       },
-      "legacyInventoryEvidence": null
+      "legacyInventoryEvidence": null,
+      "salesPosition": {
+        "sourceId": "housing-amberwood-at-holland-nov-2026",
+        "launched": 70,
+        "sold": 36
+      }
     },
     {
       "slug": "the-serra-residences",
@@ -1549,7 +1773,7 @@
       "launchWindow": "2026-Q4",
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/the-serra-residences.html",
-      "verifiedAt": "2026-10-16",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -1575,7 +1799,8 @@
         "status": [
           "far-east-the-serra",
           "propnex-sgx-2026-pipeline",
-          "fareast-serra-launch-release"
+          "fareast-serra-launch-release",
+          "housing-the-serra-residences-nov-2026"
         ],
         "dynamics": [
           "far-east-the-serra"
@@ -1608,6 +1833,11 @@
             "detail": "Far East Organization expects the development to obtain its Temporary Occupation Permit in the fourth quarter of 2030."
           }
         ]
+      },
+      "salesPosition": {
+        "sourceId": "housing-the-serra-residences-nov-2026",
+        "launched": 90,
+        "sold": 27
       }
     },
     {
@@ -2284,7 +2514,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/faber-residence.html",
-      "verifiedAt": "2026-11-09",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2308,7 +2538,8 @@
         ],
         "status": [
           "guocoland-fy2026-half-year",
-          "faber-current-sales-directory"
+          "faber-current-sales-directory",
+          "housing-faber-residence-nov-2026"
         ],
         "dynamics": [
           "faber-current-sales-directory"
@@ -2321,6 +2552,11 @@
           "guocoland-fy2026-half-year",
           "faber-current-sales-directory"
         ]
+      },
+      "salesPosition": {
+        "sourceId": "housing-faber-residence-nov-2026",
+        "launched": 399,
+        "sold": 386
       }
     },
     {
@@ -2339,7 +2575,7 @@
       "launchWindow": null,
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/zyon-grand.html",
-      "verifiedAt": "2026-11-09",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2364,7 +2600,8 @@
         ],
         "status": [
           "cdl-q1-2026-operational-update",
-          "zyon-current-sales-directory"
+          "zyon-current-sales-directory",
+          "housing-zyon-grand-nov-2026"
         ],
         "dynamics": [
           "zyon-current-sales-directory"
@@ -2377,6 +2614,11 @@
           "cdl-q1-2026-operational-update",
           "zyon-current-sales-directory"
         ]
+      },
+      "salesPosition": {
+        "sourceId": "housing-zyon-grand-nov-2026",
+        "launched": 706,
+        "sold": 642
       }
     },
     {
@@ -2395,7 +2637,7 @@
       "launchWindow": "2025-10",
       "status": "selling",
       "canonicalUrl": "https://joetay.com/new-launches/w-residences-marina-view.html",
-      "verifiedAt": "2026-11-09",
+      "verifiedAt": "2026-12-27",
       "priceFrom": {
         "value": null,
         "asOf": null
@@ -2421,7 +2663,8 @@
         "status": [
           "ioi-properties-2025-annual-report",
           "w-residences-developer-site",
-          "w-current-inventory-directory"
+          "w-current-inventory-directory",
+          "housing-w-residences-marina-view-nov-2026"
         ],
         "dynamics": [
           "w-current-inventory-directory"
@@ -2435,6 +2678,11 @@
           "w-residences-developer-site",
           "w-current-inventory-directory"
         ]
+      },
+      "salesPosition": {
+        "sourceId": "housing-w-residences-marina-view-nov-2026",
+        "launched": 100,
+        "sold": 16
       }
     },
     {

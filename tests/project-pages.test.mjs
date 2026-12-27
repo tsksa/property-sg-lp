@@ -196,9 +196,9 @@ test('pilot copy and facts stay specific and distinguish fact checks from dated 
   const vela = read('new-launches/vela-bay.html');
   const pinery = read('new-launches/pinery-residences.html');
   assert.match(stripTags(vela), /A coastal address\. A longer-term decision\./);
-  assert.match(vela, /Core facts checked 5 Oct 2026<br>Sales status checked 16 Sept 2026/);
+  assert.match(vela, /Core facts checked 5 Oct 2026<br>Sales status checked 27 Dec 2026/);
   assert.match(stripTags(pinery), /Tampines living\. Find the right fit\./);
-  assert.match(pinery, /Core facts checked 16 Sept 2026<br>Sales status checked 16 Sept 2026/);
+  assert.match(pinery, /Core facts checked 27 Dec 2026<br>Sales status checked 27 Dec 2026/);
   const brief = pinery.match(/<section class="project-pilot-brief"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(brief, /\d+% sold|high sold percentage|limited units|coastal recreation/i);
 });
@@ -213,7 +213,7 @@ test('Vela Bay links checked evidence and distinguishes the site from its develo
     'https://propertyportal.era.com.sg/new-launches/detail/52114373',
   ]) assert.ok(sources.includes(`href="${url}"`), `missing source ${url}`);
   assert.match(html, /Facts and source links checked 5 Oct 2026/);
-  assert.match(html, /Sales at Vela Bay had opened by 16 Sept 2026/);
+  assert.match(html, /116 of 515 released homes remained unsold/);
   assert.match(html, /Project address<\/div><div class="project-factsheet-val">1 &amp; 3 Bayshore Walk/);
   assert.match(html, /"streetAddress": "1 & 3 Bayshore Walk"/);
   assert.match(html, /Bayshore Road is the site location used in the launch guide/);
@@ -292,6 +292,69 @@ test('dated project reports show a historical balance separately from availabili
   }
 });
 
+test('partly released projects never advertise unreleased homes as bookable', () => {
+  for (const [slug, total, sold, released, pending] of [
+    ['w-residences-marina-view', 683, 16, 84, 583],
+    ['amberwood-at-holland', 212, 36, 34, 142],
+    ['the-serra-residences', 133, 27, 63, 43],
+  ]) {
+    const project = DATA.projects.find(p => p.slug === slug);
+    const html = pageFor(project);
+    assert.equal(project.unitCount, total);
+    assert.equal(project.salesPosition.sold, sold);
+    assert.equal(project.salesPosition.launched, sold + released);
+    const availability = projectFaqEntries(project).find(([question]) => question.startsWith('Is '))[1];
+    assert.ok(availability.includes(`${released} of ${sold + released} released homes remained unsold`));
+    assert.ok(availability.includes(`had yet to release ${pending} more`));
+    assert.ok(html.includes(availability));
+    assert.doesNotMatch(availability, /available now|can still book|are left for sale/);
+  }
+});
+
+test('each launched project has a single month-end report on its page and a dated district link', () => {
+  const handBuilt = [];
+  for (const project of DATA.projects) {
+    const { slug, status, district } = project;
+    const html = pageFor(project);
+    if (status === 'upcoming') {
+      assert.doesNotMatch(html, /class="project-availability project-sales"/);
+      continue;
+    }
+    const report = DATA.sources[project.salesPosition.sourceId];
+    assert.equal((html.match(/class="project-availability project-sales"/g) || []).length, 1, slug);
+    assert.ok(html.includes(`href="/new-launches/${slug}.html#balance-${slug}"`));
+    assert.ok(html.includes(`id="balance-${slug}" tabindex="-1"`));
+    assert.ok(html.includes('href="/new-launches/#sales"'));
+    assert.ok(html.includes(`href="${report.url}"`));
+    const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(([, json]) => JSON.parse(json)).find(s => s['@type'] === 'WebPage');
+    assert.equal(page.dateModified, project.verifiedAt);
+    assert.ok(page.citation.includes(report.url), slug);
+    if (status !== 'selling') continue;
+    const districtHtml = read(`condo-prices/${district.toLowerCase()}/index.html`);
+    const link = districtHtml.split(`<li><a href="/new-launches/${slug}.html"`)[1]?.split('</li>')[0];
+    assert.match(link, /Sales opened \(as of 27 Dec 2026\)/, slug);
+    if (html.includes('data-generated-project-page="true"')) continue;
+    handBuilt.push(slug);
+    const rebuilt = refreshExistingPage(html, project);
+    assert.equal((rebuilt.match(/class="project-availability project-sales"/g) || []).length, 1);
+    assert.equal((rebuilt.match(/id="projectForm"/g) || []).length, 1);
+    assert.equal(refreshExistingPage(rebuilt, project), rebuilt, slug);
+  }
+  assert.equal(handBuilt.length, 5);
+});
+
+test('Pinery distinguishes residential addresses and the expected TOP from notice of vacant possession', () => {
+  const page = read('new-launches/pinery-residences.html');
+  assert.match(page, /922, 924, 926, 928, 930 and 932 Bedok Reservoir Road/);
+  assert.match(page, /91 Tampines Street 94/);
+  assert.match(page, /9 Oct 2031 for notice of vacant possession.*\(TOP\) in Q2 2030/);
+  assert.doesNotMatch(page, /29 Apr 2030/);
+  assert.match(page, /https:\/\/www\.hoihup\.com\/Portfolio-Detail\/71\//);
+  assert.match(page, /pinery-residences\.pdf#page=26/);
+  assert.match(page, /32 of 588 released homes remained unsold/);
+});
+
 test('Vela Bay confirmation matches the visible response window and preserves focus and analytics', () => {
   const html = read('new-launches/vela-bay.html');
   const response = 'Typically within 1 hour during 9am–9pm.';
@@ -331,7 +394,11 @@ test('manifest pages expose the verified dataset contract', () => {
     assert.match(html, new RegExp(`<link rel="canonical" href="${project.canonicalUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">`));
     assert.match(html, /"@type"\s*:\s*"Residence"/);
     assert.match(html, /"@type"\s*:\s*"BreadcrumbList"/);
-    assert.match(html, /Verified \d{1,2} [A-Z][a-z]{2,4} 2026/);
+    const label = project.salesPosition ? 'Sales status checked' : 'Verified';
+    const date = new Date(project.verifiedAt).toLocaleDateString('en-SG', {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    });
+    assert.ok(html.includes(`<strong>${label} ${date}</strong>`), slug);
     assert.match(html, /Verification source categories/);
   }
 });
@@ -537,7 +604,9 @@ test('Lucerne Grand separates CDL indicative TOP from expected vacant possession
   assert.equal(completion.sourceId, 'cdl-construction-progress');
   const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((match) => JSON.parse(match[1])).find((schema) => schema['@type'] === 'WebPage');
-  assert.equal(page.dateModified, completion.asOf);
+  assert.equal(page.dateModified, project.verifiedAt);
+  assert.equal(completion.asOf, '2026-12-24');
+  assert.ok(page.dateModified >= completion.asOf);
   assert.ok(page.citation.includes(sourceUrls[completion.sourceId]));
   for (const [id, url] of Object.entries(sourceUrls)) {
     assert.ok(launchTimeline.sourceIds.includes(id));
@@ -774,8 +843,15 @@ test('project citations match the visible fact review sources', () => {
     const sources = html.match(/<div class="project-source-list"[\s\S]*?<\/section>/)[0];
     const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .map(match => JSON.parse(match[1])).find(schema => schema['@type'] === 'WebPage');
-    assert.deepEqual(page.citation, project.factsReview.sources.map(({ sourceId }) => DATA.sources[sourceId].url));
-    for (const url of page.citation) assert.ok(sources.includes(`href="${url}"`), url);
+    const facts = project.factsReview.sources.map(({ sourceId }) => DATA.sources[sourceId].url);
+    const sales = [
+      DATA.sources[project.salesPosition.sourceId].url,
+      'https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice',
+    ];
+    assert.deepEqual(page.citation, [...facts, ...sales]);
+    const report = html.match(/<section class="project-availability project-sales"[\s\S]*?<\/section>/)[0];
+    for (const url of facts) assert.ok(sources.includes(`href="${url}"`), url);
+    for (const url of sales) assert.ok(report.includes(`href="${url}"`), url);
   }
 });
 
