@@ -73,6 +73,10 @@ function btoEstimate(loanType, overrides = {}) {
     if (!fields.has(id)) fields.set(id, {});
     return fields.get(id);
   };
+  for (const id of ['income', 'savings', 'age']) {
+    get(id).setAttribute = (key, value) => { get(id)[key] = value; };
+    get(id).setCustomValidity = message => { get(id).validationMessage = message; };
+  }
   const document = {getElementById: get, querySelector: () => ({value: loanType})};
   const code = html.slice(html.indexOf('const EHG_FAMILY_TIERS'), html.indexOf('let recalcTimer'));
   const run = vm.runInNewContext(code + '\n() => { recalc(); return resultSummary; }', {document});
@@ -117,6 +121,101 @@ test('option fees match the published HDB schedule', () => {
   assert.match(html, /<option value="1000">3-room<\/option>/);
   assert.match(html, /<option value="2000" selected>4-room<\/option>/);
   assert.match(html, /\$500 for a 2-room Flexi flat, \$1,000 for a 3-room flat, and \$2,000 for a 4-room/);
+});
+
+test('blank or invalid numbers never leave a first-timer budget, grant, copy or draft behind', () => {
+  const {get, run} = btoEstimate('HDB');
+  get('firstTimer').checked = true;
+  for (const [id, invalid] of [
+    ['income', ['', '0', '-5', 'eight', '6,00', '2e5', '100.123', '99999999999999999']],
+    ['savings', ['', '-1', '60,00', '$', '0.005', 'Infinity']],
+    ['age', ['', '20', '65']],
+  ]) {
+    const old = get(id).value;
+    for (const value of invalid) {
+      assert.match(run(), /Estimated EHG included: \$30,000/);
+      get(id).value = value;
+      assert.equal(run(), '', id + ' ' + value);
+      assert.equal(get(id)['aria-invalid'], 'true');
+      assert.equal(get(id + 'Error').hidden, false);
+      assert.equal(get('ehgRow').hidden, true);
+      assert.equal(get('copyResult').hidden, true);
+      assert.equal(get('btoBreakdown').hidden, true);
+      for (const field of ['maxBudget', 'loanAmount', 'monthlyPay', 'ehgValue', 'downpayment', 'tlOption', 'tlSigning', 'tlKeys']) {
+        assert.equal(get(field).textContent, '—');
+      }
+      assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /\$|tenure/);
+      get(id).value = old;
+    }
+    assert.match(run(), /Maximum flat budget: \$520,000/);
+    assert.equal(get(id)['aria-invalid'], 'false');
+    assert.equal(get('copyResult').hidden, false);
+    assert.equal(get('btoBreakdown').hidden, false);
+  }
+});
+
+test('cash for booking or bank signing cannot come from projected grants', () => {
+  for (const fee of [500, 1000, 2000]) {
+    const {get, run} = btoEstimate('HDB', {flatType: fee, savings: 0});
+    get('firstTimer').checked = true;
+    for (const savings of [0, fee - 0.01]) {
+      get('savings').value = String(savings);
+      assert.equal(run(), '');
+      assert.match(get('btoError').textContent, /in cash to book/);
+      assert.equal(get('maxBudget').textContent, '—');
+    }
+    get('savings').value = String(fee);
+    assert.match(run(), /in cash when booking/);
+    assert.equal(get('btoError').hidden, true);
+  }
+  const {get, run} = btoEstimate('Bank', {savings: '7,499.99'});
+  get('firstTimer').checked = true;
+  assert.equal(run(), '');
+  assert.match(get('btoError').textContent, /\$7,500 in cash/);
+  get('savings').value = 'S$7,500';
+  assert.match(run(), /Maximum flat budget: \$150,000/);
+  assert.match(get('tlSigning').textContent, /\$7,500 in cash/);
+});
+
+test('family grant steps, rounded totals and project caveats survive copying', () => {
+  const {get, run} = btoEstimate('HDB', {income: 'S$7,000.00', savings: '$60,000.50'});
+  get('firstTimer').checked = true;
+  assert.match(run(), /Estimated EHG included: \$30,000/);
+  get('income').value = '7,000.01';
+  assert.match(run(), /Estimated EHG included: \$25,000/);
+  assert.equal(get('maxBudget').textContent, '$340,002');
+  assert.equal(get('loanAmount').textContent, '$255,002');
+  assert.equal(get('downpayment').textContent, '$85,000');
+  assert.match(run(), /Estimated downpayment: \$85,000/);
+  get('flatType').value = '500';
+  get('income').value = '8000';
+  run();
+  assert.equal(get('budgetCaution').hidden, true);
+  assert.equal(get('flatHelp').hidden, false);
+  get('income').value = '8000.01';
+  assert.match(run(), /\$8,000.*2-room Flexi/);
+  get('flatType').value = '1000';
+  assert.match(run(), /3-room project ceiling/);
+  assert.equal(get('flatHelp').hidden, true);
+  get('flatType').value = '2000';
+  get('income').value = '16000.01';
+  assert.match(run(), /usual \$16,000 family ceiling/);
+  assert.equal(get('ehgValue').textContent, '$0');
+  get('firstTimer').checked = false;
+  get('income').value = '7000';
+  run();
+  assert.equal(get('budgetCaution').hidden, true);
+  assert.equal(get('ehgValue').textContent, '');
+});
+
+test('a static budget and schedule stay reachable when interactive estimates are unavailable', () => {
+  assert.match(html, /<fieldset class="calc-form" id="btoInputs" [^>]*disabled>/);
+  assert.match(html, /<noscript>[^]*?href="#bto-examples-title"[^]*?href="#bto-staggered-title"[^]*?<\/noscript>/);
+  assert.match(html, /href="#btoResults" data-jt-result-actions/);
+  assert.match(html, /id="btoResults"[^>]* data-jt-result-actions/);
+  assert.match(html, /href="#btoInputs"/);
+  assert.match(html, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+enhanced-cpf-housing-grant"/);
+  assert.doesNotMatch(html, /before the November BTO exercise closes/);
 });
 
 test('every FAQPage answer is rendered visibly on the page, verbatim', () => {

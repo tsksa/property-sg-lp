@@ -164,9 +164,9 @@
     bar.append(whatsapp, call);
     document.body.append(bar);
 
-    // The general contact bar can cover a result-specific WhatsApp draft.
+    // Some calculators also need to keep the amounts above their actions clear.
     // Several actions can be visible together, or swap when a buyer changes tools.
-    const actions = document.querySelectorAll('.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask');
+    const actions = document.querySelectorAll('.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask, [data-jt-result-actions]');
     if (actions.length && 'IntersectionObserver' in window) {
       const inView = new Set();
       const observer = new IntersectionObserver(entries => {

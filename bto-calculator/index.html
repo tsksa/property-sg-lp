@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HDB BTO Calculator — Budget & Downpayment 2026 | PropertySG</title>
-<meta name="description" content="Free HDB BTO calculator — see your maximum flat budget, 25% downpayment, option fee and monthly repayment on current HDB loan rules. No sign-up.">
+<meta name="description" content="Estimate your HDB BTO budget, downpayment and monthly instalment. Check the cash option fee and what you pay at signing and key collection.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB BTO Calculator — Budget & Downpayment | Joe Tay">
-<meta property="og:description" content="See your maximum BTO budget, downpayment split, option fee and monthly repayment in seconds — current HDB rules, free tool.">
+<meta property="og:description" content="See how savings, income and the first-timer family grant affect your BTO budget. Check what you pay at booking, signing and key collection.">
 <meta property="og:url" content="https://joetay.com/bto-calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Joe Tay, Division Director at ERA Realty Network — PropertySG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB BTO Calculator — Budget & Downpayment | Joe Tay">
-<meta name="twitter:description" content="See your maximum BTO budget, downpayment split, option fee and monthly repayment in seconds — current HDB rules, free tool.">
+<meta name="twitter:description" content="See how savings, income and the first-timer family grant affect your BTO budget. Check what you pay at booking, signing and key collection.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -37,8 +37,8 @@
   "@type": "WebPage",
   "name": "HDB BTO Calculator — Budget & Downpayment | Joe Tay",
   "url": "https://joetay.com/bto-calculator/",
-  "dateModified": "2026-12-23",
-  "description": "Free HDB BTO calculator — maximum flat budget, 25% downpayment, option fee and monthly repayment on current HDB loan rules.",
+  "dateModified": "2026-12-27",
+  "description": "Estimate your HDB BTO budget, downpayment and monthly instalment. Check the option fee, first-timer family grant and payment schedule.",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -73,7 +73,8 @@
  "featureList": [
   "Maximum BTO flat budget from income (30% Mortgage Servicing Ratio)",
   "Loan amount at the 75% HDB loan-to-value limit",
-  "Downpayment and option fee by flat type",
+  "Estimated downpayment and cash option fee by flat type",
+  "Optional Enhanced CPF Housing Grant estimate for first-timer families",
   "Monthly repayment at the HDB concessionary rate",
   "Payment timeline — booking, Agreement for Lease, key collection"
  ],
@@ -116,12 +117,12 @@
   {
    "@type": "Question",
    "name": "How much is the BTO option fee?",
-   "acceptedAnswer": {"@type": "Answer", "text": "$500 for a 2-room Flexi flat, $1,000 for a 3-room flat, and $2,000 for a 4-room, 5-room or 3Gen flat, payable when you book the flat. The option fee counts towards your downpayment."}
+   "acceptedAnswer": {"@type": "Answer", "text": "$500 for a 2-room Flexi flat, $1,000 for a 3-room flat, and $2,000 for a 4-room, 5-room or 3Gen flat, payable in cash when you book the flat. The option fee counts towards your downpayment."}
   },
   {
    "@type": "Question",
    "name": "What income ceiling applies to BTO flats?",
-   "acceptedAnswer": {"@type": "Answer", "text": "The household income ceiling is $16,000 a month for families buying a new flat, up from $14,000 after HDB's August 2026 revision ($24,000 for extended families, with each family nucleus at most $16,000). Singles and buyers of a 99-year 2-room Flexi flat have different ceilings. You also need a valid HDB Flat Eligibility (HFE) letter before you can apply."}
+   "acceptedAnswer": {"@type": "Answer", "text": "The household income ceiling is $16,000 a month for families buying a new flat, up from $14,000 after HDB's August 2026 revision ($24,000 for extended families, with each family nucleus at most $16,000). For a 99-year 2-room Flexi flat the ceiling is $8,000. For a 3-room flat, check the project for an $8,000 or $16,000 limit. Singles have different eligibility rules. You also need a valid HDB Flat Eligibility (HFE) letter before you can apply."}
   },
   {
    "@type": "Question",
@@ -163,39 +164,85 @@ a:hover{text-decoration:underline}
 .calc-hero h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.75rem,3.8vw,2.35rem);font-weight:600;letter-spacing:-0.8px;line-height:1.12;margin-bottom:10px;color:var(--navy)}
 .calc-hero p{font-size:1rem;color:#555;line-height:1.55;max-width:560px;margin:0 auto}
 
-.calc-main{max-width:1000px;margin:0 auto;padding:48px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:36px}
-@media(max-width:860px){.calc-main{grid-template-columns:1fr;padding:32px 20px 56px}}
+.calc-main{max-width:1000px;margin:0 auto;padding:28px 24px 36px;align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:36px}
+@media(max-width:860px){.calc-main{grid-template-columns:minmax(0,1fr);padding:18px 16px 24px;gap:18px}}
 
-.calc-form{background:#fff;padding:36px 32px;border-radius:16px;border:1px solid #eee;box-shadow:0 4px 20px rgba(11,30,63,0.04)}
+.calc-form{min-width:0;background:#fff;padding:26px 28px;border-radius:16px;border:1px solid #eee;box-shadow:0 4px 20px rgba(11,30,63,0.04)}
 .calc-form h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--navy);margin-bottom:6px;letter-spacing:-0.3px}
-.calc-form .sub{font-size:0.88rem;color:#666;margin-bottom:28px}
-.calc-form #ageHelp{margin:8px 0 18px;line-height:1.5}
+.calc-form .sub{font-size:0.88rem;color:#555;line-height:1.45;margin-bottom:18px}
+.calc-form :is(#ageHelp,#flatHelp,#savingsHelp,#grantHelp){margin:5px 0 14px;font-size:.83rem}
+.calc-form a,.calc-main noscript a,.bto-edit{text-decoration:underline;text-underline-offset:.17em}
+.calc-hero .bto-links{font-size:.875rem;margin-top:8px;font-weight:600}
+.calc-main noscript{grid-column:1/-1}
+.bto-pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+.bto-pair .calc-field{margin-bottom:0}
+.bto-pair select,.bto-pair input{height:46px;min-width:0}
+.bto-grant label[for]{display:flex;gap:10px;align-items:start;cursor:pointer}
+.bto-grant input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--emerald-aa);margin-top:2px}
+.calc-form .field-error{font-size:.875rem;color:#9b2626;margin:5px 0 10px;line-height:1.4}
+.calc-form input[aria-invalid=true]{border-color:#9b2626}
+html.jt-theme-dark .calc-form .field-error{color:#fecaca}
+html.jt-theme-dark .calc-form input[aria-invalid=true]{border-color:#fecaca}
+.calc-form :is(input,select):focus-visible{outline:2px solid var(--emerald-aa);outline-offset:2px}
+html.jt-theme-dark .calc-form :is(input,select):focus-visible,html.jt-theme-dark .calc-count input:focus-visible+label{outline-color:#6ee7c1}
+.bto-jump,.bto-edit{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.9rem}
+.bto-edit{color:#6ee7c1;justify-content:center;width:100%}
+#btoInputs,#btoResults,#bto-assumptions,#bto-examples-title,#bto-staggered-title{scroll-margin-top:78px}
+#btoInputs:disabled .bto-jump{display:none}
+@media(min-width:861px){.bto-jump,.bto-edit{display:none}}
+@media(max-width:860px){
+  .calc-hero{padding:18px 18px 16px}
+  .calc-hero .eyebrow{margin-bottom:6px}
+  .calc-hero p{font-size:.93rem;line-height:1.45}
+  .calc-form{padding:20px 18px 12px}
+  .calc-form .bto-grant{margin-bottom:0}
+  .calc-form .sub{margin-bottom:14px}
+  .calc-main .calc-results{padding:24px 20px 16px}
+  .bto-pair .calc-field select{padding-inline:8px}
+}
+@media(max-width:360px){
+  .calc-main{padding-inline:10px}
+  .calc-form,.calc-main .calc-results{padding-inline:14px}
+  .bto-pair{gap:8px;grid-template-columns:1fr 1.65fr}
+}
 #ageHelp a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.15em}
-.calc-field{margin-bottom:22px}
-.calc-field label{display:block;font-size:0.82rem;font-weight:600;color:#333;margin-bottom:6px;letter-spacing:0.2px}
-.calc-field .hint{font-size:0.72rem;color:#767676;font-weight:400;margin-left:6px}
-.calc-field input,.calc-field select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ddd;font-family:inherit;font-size:0.95rem;outline:none;transition:border .15s;background:#fff}
+.calc-field{margin-bottom:15px}
+.calc-field label,#loanTypeLabel{display:block;font-size:0.875rem;font-weight:600;color:#333;margin-bottom:6px;letter-spacing:0.2px}
+.calc-field .hint{font-size:0.8rem;color:#595959;font-weight:400;margin-left:6px}
+.calc-field input,.calc-field select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #8895a3;font-family:inherit;font-size:0.95rem;outline:none;transition:border .15s;background:#fff}
 .calc-field input:focus,.calc-field select:focus{border-color:var(--emerald)}
 /* Below 16px iOS zooms the viewport on focus and breaks the layout mid-entry. */
 @media(max-width:768px){.calc-field input,.calc-field select{font-size:16px}}
 
-.calc-count{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:22px}
+.calc-count{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .calc-count input{position:absolute;width:1px;height:1px;opacity:0}
 .calc-count input:focus-visible+label{outline:3px solid var(--emerald-aa);outline-offset:3px}
 .calc-count label{display:flex;align-items:center;justify-content:center;padding:12px 8px;border:1.5px solid #ddd;border-radius:10px;cursor:pointer;transition:all .15s;text-align:center;font-size:0.85rem;font-weight:600;color:#555}
-.calc-count input:checked + label{border-color:var(--emerald);background:rgba(16,185,129,0.06);color:var(--navy)}
-.calc-count.disabled{opacity:0.4;pointer-events:none}
+.calc-count input:checked + label{box-shadow:inset 0 0 0 1px var(--emerald-aa);border-color:var(--emerald-aa);background:rgba(16,185,129,0.06);color:var(--navy)}
+.calc-count input:checked + label::before{content:"✓";margin-right:5px}
+html.jt-theme-dark #loanTypeLabel{color:#f8fafc}
+html.jt-theme-dark .calc-form :is(input,select){border-color:#8593a7}
 
-.calc-results{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);padding:36px 30px;border-radius:16px;color:#fff;position:sticky;top:24px;height:fit-content;box-shadow:0 12px 40px rgba(11,30,63,0.18)}
+.calc-results{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);padding:26px 24px;border-radius:16px;color:#fff;min-width:0;overflow-wrap:anywhere;box-shadow:0 12px 40px rgba(11,30,63,0.18)}
 .calc-results-head{display:flex;align-items:center;gap:8px;font-size:0.72rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px}
 .calc-results-head::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,0.22)}
-.calc-result{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.calc-result{margin-bottom:13px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,0.08)}
 .calc-result:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
-.calc-result-label{font-size:0.74rem;color:rgba(255,255,255,0.6);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.calc-result-label{font-size:0.75rem;color:#c1cad8;font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
 .calc-result-value{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;font-weight:700;color:#fff;letter-spacing:-0.8px;line-height:1.1}
 .calc-result-value.big{font-size:2.3rem;color:var(--emerald);text-shadow:0 2px 20px rgba(16,185,129,0.25)}
-.calc-result-detail{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px;line-height:1.5}
-.calc-cta{margin-top:28px;padding:18px 20px;background:var(--emerald-aa);border-radius:10px;text-align:center}
+.calc-result-detail{font-size:0.86rem;color:#dbe5ef;margin-top:4px;line-height:1.45}
+#budgetCaution{color:#ffe2a8;margin-top:10px}
+#timelineDetail span{display:block;margin-top:8px}
+#timelineDetail br{display:none}
+#btoBreakdown .calc-result:not(:last-child, [hidden]){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
+#btoBreakdown .calc-result-label{margin:0 auto 0 0}
+#btoBreakdown .calc-result-value{font-size:1.48rem}
+#btoBreakdown .calc-result-detail{width:100%}
+#btoBreakdown .calc-result-value,#btoBreakdown .calc-result-detail{font-variant-numeric:tabular-nums}
+.calc-results .calc-copy-status:empty{min-height:0;margin:0}
+.bto-jump,.bto-edit,.calc-field :is(input,select),.calc-cta a,.calc-copy{scroll-margin-block:90px}
+.calc-cta{margin-top:18px;padding:14px;background:var(--emerald-aa);border-radius:10px;text-align:center}
 .calc-cta p{font-size:0.82rem;color:#fff;margin-bottom:12px;line-height:1.5}
 .calc-cta a{display:block;background:#fff;color:var(--navy);padding:11px 18px;border-radius:8px;font-weight:700;font-size:0.92rem;text-decoration:none;transition:background .2s}
 .calc-cta a:hover{background:#f0faf5;text-decoration:none}
@@ -205,7 +252,12 @@ a:hover{text-decoration:underline}
 .calc-copy[hidden]{display:none}.calc-copy:focus-visible{outline:3px solid #fff;outline-offset:3px}.calc-copy:disabled{cursor:wait}
 .calc-copy-status{font-size:0.875rem;line-height:1.5;color:#fff;margin-top:8px;min-height:3em}
 
-.calc-disclaimer{max-width:1000px;margin:0 auto;padding:0 24px 48px;font-size:0.82rem;color:#666;line-height:1.6;text-align:center}
+.calc-disclaimer{max-width:760px;margin:0 auto;padding:0 24px 34px;font-size:.93rem;color:#444;line-height:1.6}
+.calc-disclaimer h2{font:600 1.45rem 'Fraunces',Georgia,serif;color:var(--navy)}
+html.jt-theme-dark .calc-disclaimer h2{color:#f8fafc}
+.calc-disclaimer p{margin-top:12px}
+.calc-disclaimer a{color:var(--emerald-dark);font-weight:600}
+.calc-disclaimer p:last-child{font-size:.85rem}
 .calc-disclaimer strong{color:#555}
 
 .calc-faq{max-width:760px;margin:0 auto;padding:0 24px 56px}
@@ -340,83 +392,103 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="calc-hero-inner">
     <div class="eyebrow">HDB BTO Calculator</div>
     <h1 id="page-hero-title">What can you afford at the next BTO launch?</h1>
-    <p>Enter your income, savings and age. See your maximum flat budget, the 25% downpayment, your option fee and monthly repayment — on current HDB rules. Buying resale instead? Use the <a href="/calculator/">HDB loan calculator</a>, and check <a href="/stamp-duty-calculator/">stamp duty</a> for either.</p>
+    <p>On a $240,000 BTO flat, a 75% loan leaves a <strong>$60,000 downpayment</strong>. Estimate your budget or check <a href="#bto-staggered-title">when to pay</a>.</p>
+    <p class="bto-links"><a href="#bto-examples-title">Examples by income</a> · <a href="/calculator/">Resale HDB loan calculator</a></p>
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
-  <div class="calc-form">
-    <h2>Your numbers</h2>
-    <p class="sub">All calculations happen locally in your browser — nothing is sent or stored.</p>
+  <noscript><p>Enable JavaScript to change the estimate, or use the <a href="#bto-examples-title">budget examples</a> and <a href="#bto-staggered-title">payment schedule</a> below.</p></noscript>
+  <fieldset class="calc-form" id="btoInputs" aria-labelledby="bto-input-title" tabindex="-1" disabled>
+    <h2 id="bto-input-title">Your numbers</h2>
+    <p class="sub">Edit the example in SGD. Calculations stay in your browser.</p>
     <div class="calc-field">
-      <label for="income">Monthly household income <span class="hint">gross, before CPF</span></label>
-      <input type="number" id="income" min="0" step="100" inputmode="numeric" value="7000" placeholder="e.g. 7000">
+      <label for="income">Monthly household income <span class="hint">before CPF</span></label>
+      <input type="text" id="income" inputmode="decimal" value="7,000" placeholder="e.g. 7,000" required aria-errormessage="incomeError">
+      <p class="field-error" id="incomeError" hidden>Enter monthly income above $0, for example 7,000.</p>
     </div>
     <div class="calc-field">
-      <label for="savings">Savings for downpayment <span class="hint">cash + CPF Ordinary Account</span></label>
-      <input type="number" id="savings" min="0" step="1000" inputmode="numeric" value="60000" placeholder="e.g. 60000">
+      <label for="savings">Downpayment savings <span class="hint">cash + CPF OA</span></label>
+      <input type="text" id="savings" inputmode="decimal" value="60,000" placeholder="e.g. 60,000" required aria-errormessage="savingsError" aria-describedby="savingsHelp">
+      <p class="field-error" id="savingsError" hidden>Enter savings in dollars and cents, for example 60,000.</p>
+      <p id="savingsHelp" class="sub">Include the cash option fee. Exclude grants, stamp duty and legal costs.</p>
     </div>
-    <div class="calc-field">
-      <label for="age">Age for loan tenure</label>
-      <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="30" aria-describedby="ageHelp">
-      <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="/calculator/#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
+    <div class="bto-pair">
+      <div class="calc-field">
+        <label for="age">Age for loan</label>
+        <input type="number" id="age" min="21" max="64" step="any" inputmode="decimal" value="30" required aria-describedby="ageHelp" aria-errormessage="ageError">
+        <p class="field-error" id="ageError" hidden>Enter an age from 21 to 64.</p>
+      </div>
+      <div class="calc-field">
+        <label for="flatType">Flat type</label>
+        <select id="flatType" aria-describedby="flatHelp">
+          <option value="500">2-room Flexi</option>
+          <option value="1000">3-room</option>
+          <option value="2000" selected>4-room</option>
+          <option value="2000">5-room / 3Gen</option>
+        </select>
+      </div>
     </div>
+    <p class="sub" id="ageHelp">Joint buyers use average age for HDB and income-weighted age for a bank. <a href="/calculator/#joint-loan-age">Check your loan age</a>.</p>
+    <p class="sub" id="flatHelp" hidden>For a 99-year lease. You cannot take a housing loan for a <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">short-lease 2-room Flexi flat</a>.</p>
     <div class="calc-field">
-      <label for="flatType">Flat type <span class="hint">sets your option fee</span></label>
-      <select id="flatType">
-        <option value="500">2-room Flexi</option>
-        <option value="1000">3-room</option>
-        <option value="2000" selected>4-room</option>
-        <option value="2000">5-room / 3Gen</option>
-      </select>
-    </div>
-    <div class="calc-field">
-      <label id="loanTypeLabel">Financing</label>
-      <div class="calc-count" role="radiogroup" aria-labelledby="loanTypeLabel" style="grid-template-columns:1fr 1fr">
+      <div id="loanTypeLabel">Financing</div>
+      <div class="calc-count" role="radiogroup" aria-labelledby="loanTypeLabel">
         <input type="radio" id="loanHDB" name="loanType" value="HDB" checked>
         <label for="loanHDB">HDB loan</label>
         <input type="radio" id="loanBank" name="loanType" value="Bank">
         <label for="loanBank">Bank loan</label>
       </div>
     </div>
-    <div class="calc-field">
-      <label for="firstTimer" style="display:flex;align-items:center;gap:10px;cursor:pointer">
-        <input type="checkbox" id="firstTimer" style="width:auto;min-width:18px;min-height:18px">
-        <span>First-timer family — include the Enhanced CPF Housing Grant <span class="hint">needs 12 months&#39; continuous employment; conditions apply</span></span>
+    <div class="calc-field bto-grant">
+      <label for="firstTimer">
+        <input type="checkbox" id="firstTimer" aria-describedby="grantHelp">
+        <span>Include the Enhanced CPF Housing Grant (EHG) for a first-timer family</span>
       </label>
+      <p id="grantHelp" class="sub">A core member needs 12 months&#39; continuous employment and must still be working at HFE application. <a href="#bto-assumptions">Check the grant conditions</a>.</p>
     </div>
-  </div>
-  <aside class="calc-results" aria-live="polite">
-    <div class="calc-results-head">Your BTO budget</div>
-    <div class="calc-result">
+    <p class="field-error" id="btoError" hidden></p>
+    <a class="bto-jump" href="#btoResults" data-jt-result-actions>View budget and payments ↓</a>
+  </fieldset>
+  <aside class="calc-results" id="btoResults" aria-labelledby="bto-result-title" tabindex="-1" data-jt-result-actions>
+    <h2 class="calc-results-head" id="bto-result-title">Your BTO budget</h2>
+    <div class="calc-result" role="status" aria-atomic="true">
       <div class="calc-result-label">Maximum flat budget</div>
       <div class="calc-result-value big" id="maxBudget">$—</div>
-      <div class="calc-result-detail" id="maxBudgetDetail">Enter your income and savings</div>
+      <div class="calc-result-detail" id="maxBudgetDetail">Use the examples below if the calculator does not load.</div>
+      <p class="calc-result-detail" id="budgetCaution" hidden></p>
     </div>
-    <div class="calc-result">
-      <div class="calc-result-label">Loan amount</div>
-      <div class="calc-result-value" id="loanAmount">$—</div>
-      <div class="calc-result-detail" id="loanDetail"></div>
-    </div>
-    <div class="calc-result" id="ehgRow" hidden>
-      <div class="calc-result-label">Enhanced CPF Housing Grant</div>
-      <div class="calc-result-value" id="ehgValue">$—</div>
-      <div class="calc-result-detail" id="ehgDetail"></div>
-    </div>
-    <div class="calc-result">
-      <div class="calc-result-label">Monthly repayment</div>
-      <div class="calc-result-value" id="monthlyPay">$—</div>
-      <div class="calc-result-detail" id="monthlyDetail"></div>
-    </div>
-    <div class="calc-result">
-      <div class="calc-result-label">Standard payment timeline</div>
-      <div class="calc-result-detail" id="timelineDetail" style="margin-top:2px">
-        <span id="tlOption">—</span><br>
-        <span id="tlSigning">—</span><br>
-        <span id="tlKeys">—</span>
+    <div id="btoBreakdown" hidden>
+      <div class="calc-result">
+        <div class="calc-result-label">Loan amount</div>
+        <div class="calc-result-value" id="loanAmount">$—</div>
+        <div class="calc-result-detail" id="loanDetail"></div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label">Downpayment</div>
+        <div class="calc-result-value" id="downpayment">$—</div>
+        <div class="calc-result-detail" id="downpaymentDetail"></div>
+      </div>
+      <div class="calc-result" id="ehgRow" hidden>
+        <div class="calc-result-label">Family grant (EHG)</div>
+        <div class="calc-result-value" id="ehgValue">$—</div>
+        <div class="calc-result-detail" id="ehgDetail"></div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label">Monthly repayment</div>
+        <div class="calc-result-value" id="monthlyPay">$—</div>
+        <div class="calc-result-detail" id="monthlyDetail"></div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label">Standard payment timeline</div>
+        <div class="calc-result-detail" id="timelineDetail" style="margin-top:2px">
+          <span id="tlOption">—</span><br>
+          <span id="tlSigning">—</span><br>
+          <span id="tlKeys">—</span>
+        </div>
       </div>
     </div>
     <div class="calc-cta">
-      <p>Planning a BTO application, or weighing BTO against resale? I'll walk through your numbers with you — free, no obligation.</p>
+      <p>Comparing BTO with resale? Ask Joe Tay to check your budget and cash payments.</p>
       <a href="/#book">Book a free 30-min call →</a>
       <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20BTO%20calculator"
          id="calcWhatsapp"
@@ -426,17 +498,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
          rel="noopener"
          data-cta="whatsapp-calculator"
          onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'bto-calculator',page:'bto-calculator'});">
-        WhatsApp Joe your numbers →
+        WhatsApp Joe about BTO →
       </a>
     </div>
     <button type="button" id="copyResult" class="calc-copy" aria-describedby="copyResultStatus" hidden>Copy result</button>
     <p id="copyResultStatus" class="calc-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <a class="bto-edit" href="#btoInputs">Edit your numbers ↑</a>
   </aside>
 </main>
-<div class="calc-disclaimer">
-  <p><strong>Planning estimate only.</strong> For an HDB loan, the calculator uses the 3% assessment floor, the 30% Mortgage Servicing Ratio and a 2.6% repayment rate. Your <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter" target="_blank" rel="noopener">HDB Flat Eligibility (HFE) letter</a> confirms your HDB financing. For a bank loan, it assumes a 4% assessment rate, no other debts or housing loans, and enough cash for at least 5% of the price. Check those assumptions with the bank, especially if you have other debts or a higher rate after a promotion.</p>
-  <p>The Enhanced CPF Housing Grant is included only when you tick the first-timer box, as an estimate from HDB’s published table — see the <a href="/insights/enhanced-cpf-housing-grant-singapore.html">EHG guide</a>; your eligibility and grant amount are confirmed in your HFE letter. Verify your final figures with HDB or with me before you apply.</p>
-</div>
+<section class="calc-disclaimer" id="bto-assumptions" aria-labelledby="bto-assumptions-title">
+  <h2 id="bto-assumptions-title">What the BTO estimate assumes</h2>
+  <p><strong>Planning estimate only.</strong> Your <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter">HDB Flat Eligibility (HFE) letter</a> confirms your flat eligibility, grants and HDB loan. Check the <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families">income ceiling for your flat and household</a>. Allow separately for <a href="/stamp-duty-calculator/">stamp duty</a> and legal fees.</p>
+  <p><strong>Cash and CPF.</strong> You need <a href="https://www.mynicehome.gov.sg/get-started/hdb-bto-sbf-buying-guide/">cash for the option fee</a> at booking. It counts towards the downpayment. The calculator combines cash and CPF Ordinary Account (OA) savings. Check how much is available in cash. Figures are rounded to whole dollars.</p>
+  <p><strong>Family grant.</strong> Only tick the box for a first-timer family. HDB uses average gross household income over the months worked in the 12-month period ending two months before the HFE application. Use that average for the estimate. The ceiling is $9,000. The full grant assumes the lease covers the youngest core member to age 95. Check <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/enhanced-cpf-housing-grant">HDB’s EHG conditions</a> and <a href="/insights/enhanced-cpf-housing-grant-singapore.html">grant amounts by income</a>.</p>
+  <p><strong>Loan and monthly instalment.</strong> We assume a 99-year lease, no other debts or housing loans, a 75% loan limit and a 30% Mortgage Servicing Ratio. The term is capped at 25 years or the whole years remaining to age 65, whichever is shorter. We assess an <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">HDB loan at 3%</a> and show repayment at the <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate">2.6% concessionary rate</a>. For a bank loan, we use the <a href="https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/ppd/notice-645/21082025-notice-645_tdsr---notice-2025-clean.pdf#page=15">4% assessment floor</a>. A higher rate after a promotion can reduce the loan. Use your bank’s quote for actual repayments.</p>
+  <p>Calculator updated <time datetime="2026-12-27">27 December 2026</time>.</p>
+</section>
 <div class="calc-faq">
   <h2>Common questions</h2>
   <details>
@@ -449,11 +526,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
   <details>
     <summary>How much is the BTO option fee?</summary>
-    <p>$500 for a 2-room Flexi flat, $1,000 for a 3-room flat, and $2,000 for a 4-room, 5-room or 3Gen flat, payable when you book the flat. The option fee counts towards your downpayment.</p>
+    <p>$500 for a 2-room Flexi flat, $1,000 for a 3-room flat, and $2,000 for a 4-room, 5-room or 3Gen flat, payable in cash when you book the flat. The option fee counts towards your downpayment.</p>
   </details>
   <details>
     <summary>What income ceiling applies to BTO flats?</summary>
-    <p>The household income ceiling is $16,000 a month for families buying a new flat, up from $14,000 after HDB's August 2026 revision ($24,000 for extended families, with each family nucleus at most $16,000). Singles and buyers of a 99-year 2-room Flexi flat have different ceilings. You also need a valid HDB Flat Eligibility (HFE) letter before you can apply.</p>
+    <p>The household income ceiling is $16,000 a month for families buying a new flat, up from $14,000 after HDB's August 2026 revision ($24,000 for extended families, with each family nucleus at most $16,000). For a 99-year 2-room Flexi flat the ceiling is $8,000. For a 3-room flat, check the project for an $8,000 or $16,000 limit. Singles have different eligibility rules. You also need a valid HDB Flat Eligibility (HFE) letter before you can apply.</p>
   </details>
   <details>
     <summary>How much is the Enhanced CPF Housing Grant (EHG)?</summary>
@@ -498,13 +575,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </tbody>
     </table>
   </div>
-  <p>In most rows the downpayment, not income, sets the budget: savings can only cover 25% of the price, so $100,000 supports at most a $400,000 flat however much you earn. At $4,000 a month with the full EHG, the loan limit binds instead. Enter your own numbers above, and confirm your loan and grant amounts with your <a href="/insights/hfe-letter-singapore-guide.html">HFE letter</a>.</p>
+  <p>With $100,000 for a 25% downpayment, your maximum price is $400,000 before grants. At $4,000 a month with $60,000 saved and an $80,000 EHG, the estimated loan of $253,052 limits your budget to $393,052. Enter your own numbers above, and confirm your loan and grant amounts with your <a href="/insights/hfe-letter-singapore-guide.html">HFE letter</a>.</p>
 </section>
 <div class="calc-faq calc-plan" aria-labelledby="plan-financing-title">
   <h2 id="plan-financing-title">Plan the financing</h2>
   <ul class="calc-links">
     <li><a href="/insights/hdb-loan-eligibility-singapore.html">HDB loan eligibility</a><span>Who qualifies, and the income ceilings from 24 August 2026.</span></li>
-    <li><a href="/insights/hfe-letter-singapore-guide.html">HFE letter guide</a><span>Get the letter before the November BTO exercise closes.</span></li>
+    <li><a href="/insights/hfe-letter-singapore-guide.html">HFE letter guide</a><span>Check when to apply and what the letter confirms before you apply for a flat.</span></li>
     <li><a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment: cash, CPF and grants</a><span>How the 25% is actually paid on a new flat.</span></li>
     <li><a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a><span>Rate, cash portion and the one-way switch.</span></li>
     <li><a href="/insights/hdb-income-ceiling-2026-ndr-changes.html">HDB income ceiling 2026</a><span>What changed on 24 August and who it affects.</span></li>
@@ -641,6 +718,7 @@ const EHG_FAMILY_TIERS = [
 ];
 
 function ehgFamilyGrant(income) {
+  if (!Number.isFinite(income) || income <= 0) return 0;
   for (const tier of EHG_FAMILY_TIERS) {
     if (income <= tier.upTo) return tier.grant;
   }
@@ -664,25 +742,57 @@ const monthlyInstalment = (principal, annualRate, years) => {
   return principal * r / (1 - (1 + r) ** -n);
 };
 
+const field = id => document.getElementById(id);
+function dollars(value) {
+  const match = /^(?:S?\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/i.exec(value.trim());
+  if (!match) return null;
+  const cents = Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  return Number.isSafeInteger(cents * 100) ? cents / 100 : null;
+}
+
+function checkField(id, valid) {
+  const error = field(id + 'Error');
+  field(id).setCustomValidity(valid ? '' : error.textContent);
+  field(id).setAttribute('aria-invalid', String(!valid));
+  error.hidden = valid;
+}
+
+function setContact(message) {
+  field('calcWhatsapp').href = `https://wa.me/6581881488?text=${encodeURIComponent(message)}`;
+}
+
 let resultSummary = '';
-function recalc(trackResult = false) {
-  const income = Math.max(0, parseFloat(document.getElementById('income').value) || 0);
-  const savings = Math.max(0, parseFloat(document.getElementById('savings').value) || 0);
-  const age = Number(document.getElementById('age').value);
-  const optionFee = parseInt(document.getElementById('flatType').value, 10);
+function clearEstimate(message) {
+  resultSummary = '';
+  for (const id of ['maxBudget', 'loanAmount', 'monthlyPay', 'downpayment', 'ehgValue', 'tlOption', 'tlSigning', 'tlKeys']) {
+    field(id).textContent = '—';
+  }
+  for (const id of ['loanDetail', 'monthlyDetail', 'ehgDetail', 'downpaymentDetail', 'budgetCaution']) {
+    field(id).textContent = '';
+  }
+  field('btoBreakdown').hidden = true;
+  field('ehgRow').hidden = true;
+  field('budgetCaution').hidden = true;
+  field('copyResult').hidden = true;
+  field('maxBudgetDetail').textContent = message;
+  setContact('Hi Joe, I used the BTO calculator');
+}
+
+function recalc() {
+  const income = dollars(field('income').value);
+  const savings = dollars(field('savings').value);
+  const age = Number(field('age').value);
+  const optionFee = Number(field('flatType').value);
   const loanType = document.querySelector('[name="loanType"]:checked').value;
-  const waLink = document.getElementById('calcWhatsapp');
-  if (!Number.isFinite(age) || age < 21 || age > 64) {
-    for (const id of ['maxBudget', 'loanAmount', 'monthlyPay', 'tlOption', 'tlSigning', 'tlKeys']) {
-      document.getElementById(id).textContent = '—';
-    }
-    document.getElementById('maxBudgetDetail').textContent =
-      'This estimate covers ages 21 to 64. For a different term or age, check with HDB or your bank.';
-    document.getElementById('loanDetail').textContent = '';
-    document.getElementById('monthlyDetail').textContent = '';
-    document.getElementById('ehgRow').hidden = true;
-    resultSummary = '';
-    if (waLink) waLink.href = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20BTO%20calculator';
+  const ageValid = Number.isFinite(age) && age >= 21 && age <= 64;
+  checkField('income', income > 0);
+  checkField('savings', savings !== null);
+  checkField('age', ageValid);
+  field('flatHelp').hidden = optionFee !== 500;
+  field('btoError').textContent = '';
+  field('btoError').hidden = true;
+  if (income === null || income <= 0 || savings === null || !ageValid) {
+    clearEstimate('Check the highlighted fields to see a budget and payment schedule.');
     return;
   }
 
@@ -693,11 +803,11 @@ function recalc(trackResult = false) {
   const marketRate = loanType === 'HDB' ? 0.026 : annualRate;
 
   const msrMax = income * 0.30;
-  const maxLoan = income > 0 ? amortisedLoan(msrMax, annualRate, tenure) : 0;
+  const maxLoan = amortisedLoan(msrMax, annualRate, tenure);
 
   // The EHG is disbursed into CPF OA and can fund the downpayment, so it
   // behaves like extra savings in the budget arithmetic.
-  const firstTimer = document.getElementById('firstTimer').checked;
+  const firstTimer = field('firstTimer').checked;
   const ehg = firstTimer ? ehgFamilyGrant(income) : 0;
   const funds = savings + ehg;
 
@@ -707,99 +817,106 @@ function recalc(trackResult = false) {
   // funds alone also cap the price at funds / 0.25.
   const maxPrice = Math.min(maxLoan + funds, funds / (1 - ltv));
   const loan = Math.min(maxLoan, maxPrice * ltv);
-  const downpayment = maxPrice - loan;
-  const monthly = loan > 0 ? monthlyInstalment(loan, marketRate, tenure) : 0;
+  // Use the same whole-dollar totals for the display, timeline and clipboard.
+  const downpayment = Math.round(maxPrice) - Math.round(loan);
+  const signing = Math.round(maxPrice * (loanType === 'HDB' ? 0.10 : 0.20));
+  const atKeys = downpayment - signing;
+  const cashAtSigning = Math.ceil(Math.round(maxPrice) / 20);
 
-  const ehgRow = document.getElementById('ehgRow');
-  ehgRow.hidden = !firstTimer;
-  if (firstTimer) {
-    document.getElementById('ehgValue').textContent = fmt(ehg);
-    document.getElementById('ehgDetail').textContent = ehg > 0
-      ? 'paid into CPF OA — included in your budget above'
-      : 'income above the $9,000 EHG ceiling';
+  // CPF and grants do not replace the cash needed for booking or a bank loan.
+  // The combined savings entry is an upper bound on the cash available.
+  let shortfall = '';
+  if (savings < optionFee) {
+    shortfall = `You need ${fmt(optionFee)} in cash to book this flat. CPF and grants cannot pay the option fee.`;
+  } else if (signing < optionFee) {
+    shortfall = 'The booking fee exceeds the estimated payment at signing. Check the schedule with HDB.';
+  } else if (loanType === 'Bank' && savings < cashAtSigning) {
+    shortfall = `The grant-based estimate would need ${fmt(cashAtSigning)} in cash by signing. Your savings are lower. Check a smaller purchase with your bank.`;
+  }
+  if (shortfall) {
+    field('btoError').textContent = shortfall;
+    field('btoError').hidden = false;
+    clearEstimate(shortfall);
+    return;
   }
 
-  document.getElementById('maxBudget').textContent = fmt(maxPrice);
-  document.getElementById('loanAmount').textContent = fmt(loan);
-  document.getElementById('monthlyPay').textContent = fmt(monthly);
-
-  if (income > 0 && funds > 0) {
-    const bound = maxPrice === funds / (1 - ltv) ? 'limited by your 25% downpayment' : 'limited by what you can borrow';
-    document.getElementById('maxBudgetDetail').textContent = bound;
-    document.getElementById('loanDetail').textContent =
-      `${loanType} loan, ${tenure}-year tenure, eligibility at ${(annualRate * 100).toFixed(1)}%`;
-    document.getElementById('monthlyDetail').textContent =
-      loanType === 'HDB'
-        ? `at ${(marketRate * 100).toFixed(1)}% — HDB concessionary rate`
-        : `at the ${(marketRate * 100).toFixed(1)}% MAS stress rate, not the rate you will pay — use your bank's quoted rate for your actual instalment`;
-    // The option fee counts towards the standard 10% / 20% due by signing.
-    // Reconcile the remaining contribution to the displayed whole-dollar totals.
-    const signing = Math.round(maxPrice * (loanType === 'HDB' ? 0.10 : 0.20));
-    const atKeys = Math.round(maxPrice) - Math.round(loan) - signing;
-    document.getElementById('tlOption').textContent = `1. Book flat and pay the ${fmt(optionFee)} option fee.`;
-    document.getElementById('tlSigning').textContent = signing >= optionFee
-      ? `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(Math.ceil(Math.round(maxPrice) / 20))} in cash by then.` : ''}`
-      : 'Check the booking fee and your available funds with HDB.';
-    document.getElementById('tlKeys').textContent = signing >= optionFee
-      ? `3. At key collection, cover ${fmt(atKeys)} plus the ${fmt(loan)} loan.` : '';
-  } else {
-    document.getElementById('maxBudgetDetail').textContent = 'Enter your income and savings';
-    document.getElementById('loanDetail').textContent = '';
-    document.getElementById('monthlyDetail').textContent = '';
-    document.getElementById('tlOption').textContent = '—';
-    document.getElementById('tlSigning').textContent = '—';
-    document.getElementById('tlKeys').textContent = '—';
+  const monthly = monthlyInstalment(loan, marketRate, tenure);
+  const caution = [];
+  if (optionFee !== 500 && income > 16000) {
+    caution.push('Above the usual $16,000 family ceiling. Check your household and project eligibility with HDB.');
   }
+  if (optionFee === 500 && income > 8000) {
+    caution.push('Above the $8,000 household income ceiling for a 99-year 2-room Flexi flat.');
+  } else if (optionFee === 1000 && income > 8000) {
+    caution.push('Check the 3-room project ceiling. Some projects have an $8,000 limit.');
+  }
+  field('budgetCaution').textContent = caution.join(' ');
+  field('budgetCaution').hidden = !caution.length;
+  field('maxBudget').textContent = fmt(maxPrice);
+  field('maxBudgetDetail').textContent = maxPrice === funds / (1 - ltv)
+    ? 'Limited by your 25% downpayment.' : 'Limited by what you can borrow.';
+  field('loanAmount').textContent = fmt(loan);
+  field('loanDetail').textContent = `${loanType} loan, ${tenure}-year tenure, assessed at ${(annualRate * 100).toFixed(1)}%.`;
+  field('downpayment').textContent = fmt(downpayment);
+  field('downpaymentDetail').textContent = `Includes the ${fmt(optionFee)} cash option fee. Stamp duty and legal fees are extra.`;
+  field('btoBreakdown').hidden = false;
+  field('ehgRow').hidden = !firstTimer;
+  field('ehgValue').textContent = firstTimer ? fmt(ehg) : '';
+  field('ehgDetail').textContent = !firstTimer ? '' : ehg > 0
+    ? 'Included in the downpayment if approved. Check your HFE letter.'
+    : 'Income above the $9,000 EHG ceiling.';
+  field('monthlyPay').textContent = fmt(monthly);
+  field('monthlyDetail').textContent = loanType === 'HDB'
+    ? 'At the 2.6% HDB concessionary rate.'
+    : 'At the 4.0% MAS assessment floor. Use your bank’s quote for actual repayments.';
 
-  resultSummary = income > 0 && maxPrice > 0 ? [
+  field('tlOption').textContent = `1. Pay ${fmt(optionFee)} in cash when booking.`;
+  field('tlSigning').textContent = `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(cashAtSigning)} in cash by then.` : ''}`;
+  field('tlKeys').textContent = `3. Pay ${fmt(atKeys)} at key collection. The loan covers ${fmt(loan)}.`;
+
+  resultSummary = [
     'Joe Tay BTO budget estimate (SGD)',
     `Maximum flat budget: ${fmt(maxPrice)}`,
+    ...caution,
     `Estimated EHG included: ${fmt(ehg)}`,
     `Estimated loan: ${fmt(loan)} (${loanType}, ${tenure} years)`,
     `Eligibility interest rate: ${(annualRate * 100).toFixed(1)}% p.a.`,
     `Estimated downpayment: ${fmt(downpayment)}`,
-    `Estimated monthly repayment: ${fmt(monthly)} at ${(marketRate * 100).toFixed(1)}% p.a.${loanType === 'HDB' ? '' : ' (MAS stress rate; your bank quote sets the actual rate)'}`,
-    'Planning estimate only; EHG eligibility is not verified. HFE/lender approval determines actual financing. Stamp duty and other costs are not included.',
+    ...['tlOption', 'tlSigning', 'tlKeys'].map(id => field(id).textContent),
+    `Estimated monthly repayment: ${fmt(monthly)} at ${(marketRate * 100).toFixed(1)}% p.a.${loanType === 'HDB' ? '' : ' (MAS assessment floor, check the actual bank quote)'}`,
+    'Planning estimate only. Confirm eligibility, grants and financing with HDB or the lender. Stamp duty and other costs are excluded.',
     'https://joetay.com/bto-calculator/',
-  ].join('\n') : '';
-  if (waLink) {
-    const waText = income > 0 && maxPrice > 0
-      ? `Hi Joe, the BTO calculator shows my max budget is ~${fmt(maxPrice)} (${loanType} loan, ${tenure}-year tenure). Can you help me plan my application?`
-      : 'Hi Joe, I used the BTO calculator';
-    waLink.href = `https://wa.me/6581881488?text=${encodeURIComponent(waText)}`;
-  }
-  const trackingFields = trackResult ? [...document.querySelectorAll('.calc-form input[type="number"]')] : [];
-  if (trackResult && trackingFields.every(el => el.value.trim() !== '' && el.validity.valid) && income > 0 && funds > 0 && Number.isFinite(maxPrice)) {
-    window.jtTrackCalculator?.('bto', 'result');
-  }
+  ].join('\n');
+  field('copyResult').hidden = false;
+  setContact(`Hi Joe, the BTO calculator shows an estimated budget of ${fmt(maxPrice)} (${loanType} loan, ${tenure}-year tenure). Can you help me check eligibility and cash payments?`);
 }
 
-let recalcTimer = null;
-function scheduleRecalc() {
-  if (recalcTimer) clearTimeout(recalcTimer);
-  recalcTimer = setTimeout(() => { recalcTimer = null; recalc(true); }, 250);
+// Update the displayed figures and enquiry draft immediately. Only defer analytics.
+let recalcTimer;
+function update() {
+  clearTimeout(recalcTimer);
+  recalc();
+  window.jtTrackCalculator?.('bto', 'start');
+  if (resultSummary) recalcTimer = setTimeout(() => window.jtTrackCalculator?.('bto', 'result'), 250);
 }
-
-['income', 'savings'].forEach((id) =>
-  document.getElementById(id).addEventListener('input', scheduleRecalc));
-document.getElementById('age').addEventListener('input', () => recalc(true));
-document.getElementById('flatType').addEventListener('change', recalc);
-document.getElementById('firstTimer').addEventListener('change', recalc);
-document.querySelectorAll('[name="loanType"]').forEach((el) => el.addEventListener('change', recalc));
-
-document.querySelectorAll('.calc-form input, .calc-form select').forEach(el => {
-  el.addEventListener('input', () => window.jtTrackCalculator?.('bto', 'start'));
-  el.addEventListener('change', () => window.jtTrackCalculator?.('bto', 'start'));
+for (const id of ['income', 'savings', 'age']) field(id).addEventListener('input', update);
+for (const id of ['flatType', 'firstTimer']) field(id).addEventListener('change', update);
+document.querySelectorAll('[name="loanType"]').forEach(el => el.addEventListener('change', update));
+window.addEventListener('pageshow', () => {
+  clearTimeout(recalcTimer);
+  field('copyResultStatus').textContent = '';
+  recalc();
 });
 
-recalc();
 attachResultCopy({
-  button: document.getElementById('copyResult'),
-  status: document.getElementById('copyResultStatus'),
+  button: field('copyResult'),
+  status: field('copyResultStatus'),
   fields: [...document.querySelectorAll('.calc-form input, .calc-form select')],
   buildSummary: () => { recalc(); return resultSummary; },
   calculator: 'bto',
 });
+recalc();
+field('btoInputs').disabled = false;
 </script>
 <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
   <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 14 12 8 18 14"/></svg>
