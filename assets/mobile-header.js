@@ -113,6 +113,22 @@
 
   document.querySelectorAll(HEADER_SELECTOR).forEach(enhanceHeader);
 
+  // Project links can point past the first 20 rows. Leave native fragment
+  // navigation alone when the browser has already revealed the disclosure.
+  if (document.querySelector('details.more .ptbl')) {
+    const revealProject = () => {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#p-')) return;
+      const row = document.getElementById(hash.slice(1));
+      const more = row?.closest('.ptbl')?.closest('details.more');
+      if (!more || more.open) return;
+      more.open = true;
+      row.scrollIntoView({ block: 'start' });
+    };
+    revealProject();
+    window.addEventListener('hashchange', revealProject);
+  }
+
   // Bottom WhatsApp / Call bar on phones (audit U2). The header pill is at the
   // top of the screen, the hardest place to reach one-handed, and there was no
   // call option without opening the menu. Shown after the first scroll, hidden

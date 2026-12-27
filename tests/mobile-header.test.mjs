@@ -65,6 +65,44 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
 });
 
+test('a linked condo row opens the extra projects if the browser left them collapsed', () => {
+  const more = { open: false };
+  let visits = 0;
+  const table = { closest: selector => selector === 'details.more' ? more : null };
+  const row = {
+    closest: selector => selector === '.ptbl' ? table : null,
+    scrollIntoView({ block }) {
+      assert.equal(block, 'start');
+      assert.ok(more.open);
+      visits += 1;
+    },
+  };
+  const events = {};
+  const window = {
+    location: { pathname: '/condo-prices/d19/', hash: '#p-the-scala' },
+    addEventListener: (name, fn) => { events[name] = fn; },
+    matchMedia: () => ({ matches: false }),
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector === 'details.more .ptbl' ? table : null,
+    getElementById: id => ['p-the-scala', 'p-the-springbloom'].includes(id) ? row : null,
+  };
+  vm.runInNewContext(js, { window, document });
+  assert.equal(visits, 1);
+  events.hashchange();
+  assert.equal(visits, 1, 'let native navigation handle an already visible table');
+  more.open = false;
+  for (const hash of ['', '#district-projects', '#p-missing']) {
+    window.location.hash = hash;
+    events.hashchange();
+    assert.equal(more.open, false);
+  }
+  window.location.hash = '#p-the-springbloom';
+  events.hashchange();
+  assert.equal(visits, 2);
+});
+
 test('the shared header and contact actions reflow with enlarged text', () => {
   assert.match(css, /\.jt-sh-inner\{container:site-header \/ inline-size/);
   assert.match(css, /@container site-header \(width < 60rem\)\{\s*\.jt-sh \.jt-sh-nav\{display:grid;grid-template-columns:repeat\(4,max-content\)/);
