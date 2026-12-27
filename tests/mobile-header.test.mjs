@@ -168,7 +168,7 @@ test('calculator actions stay clear of the quick contact bar until the last one 
   };
   const document = {
     querySelectorAll(selector) {
-      return selector === '.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask' ? actions : [];
+      return selector === '.calc-cta, .repayment-action-grid, .calc-copy, .cov-ask, [data-jt-result-actions]' ? actions : [];
     },
     querySelector: selector => selector.includes('a.jt-sh-cta') ? {href: 'https://wa.me/'} : null,
     createElement: () => ({setAttribute() {}, append() {}}),
