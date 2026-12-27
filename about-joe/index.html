@@ -118,6 +118,15 @@
 .ai-split .ai-node{width:100%}
 #ai-team .ai-flow-note{text-align:center;color:#fbe2a8;font-weight:700;margin:34px auto 0;max-width:620px}
 @media(max-width:720px){.ai-flow{padding:58px 0}.ai-split{grid-template-columns:1fr;gap:44px;padding:18px 12px}.ai-split>.ai-branch+.ai-branch{border-top:1.5px dashed rgba(136,225,199,.4);padding-top:22px;margin-top:-22px}}
+.section h2{overflow-wrap:anywhere}
+.section .proof{overflow-wrap:anywhere;hyphens:auto}
+.section .wrap{container-type:inline-size;overflow-wrap:anywhere}
+@container (max-width:42rem){
+  .section :is(.cards,.verify-grid,.articles){grid-template-columns:1fr}
+}
+@container (max-width:12rem){
+  .section .wrap h2{font-size:1.4rem}
+}
 #verify-agent,#joe-tay{scroll-margin-top:96px}
 a.credential,#verify-agent + p a{text-decoration:underline;text-underline-offset:3px}
 #verify-agent + p a{color:inherit;font-weight:700}
