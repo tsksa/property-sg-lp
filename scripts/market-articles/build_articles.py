@@ -551,16 +551,24 @@ def a5():
         p = P[slug]
         name = p['name'].replace(' - Singapore', '')
         return f'<a href="/new-launches/{slug}.html">{esc(name)}</a>'
-    def facts(slug):
+    columns = ('When', 'Project', 'Location', 'District', 'Type', 'Tenure', 'Homes', 'Developer')
+    headers = ''.join(f'<th scope="col" role="columnheader">{label}</th>' for label in columns)
+    head = f'<thead role="rowgroup"><tr role="row">{headers}</tr></thead>'
+    def row(when, slug, note=''):
         p = P[slug]
         tenure = 'Freehold' if p['tenure'] == 'freehold' else '99-year'
         kind = 'EC' if p['propertyType'] == 'executive-condominium' else 'Condo'
-        return f"<td>{p['district']} · {p['region']}</td><td>{kind}</td><td>{tenure}</td><td>{p['unitCount']:,}</td>"
-    def row(when, slug, note=''):
-        p = P[slug]
-        extra = f"<br><small>{note}</small>" if note else ''
-        return f"    <tr><td>{when}</td><th scope=\"row\">{link(slug)}{extra}</th><td>{esc(p['location'])}</td>{facts(slug)}<td>{esc(p['developer'])}</td></tr>"
-    head = '<thead><tr><th scope="col">When</th><th scope="col">Project</th><th scope="col">Location</th><th scope="col">District</th><th scope="col">Type</th><th scope="col">Tenure</th><th scope="col">Homes</th><th scope="col">Developer</th></tr></thead>'
+        extra = f"<br><small>{esc(note)}</small>" if note else ''
+        fields = (when, link(slug) + extra, p['location'], f"{p['district']} · {p['region']}",
+                  kind, tenure, f"{p['unitCount']:,}", p['developer'])
+        # Use the same headings for the phone labels and the full-width table.
+        assert len(fields) == len(columns)
+        cells = ''.join(
+            f'<th scope="row" role="rowheader">{value}</th>' if label == 'Project'
+            else f'<td role="cell" data-label="{label}">{esc(value)}</td>'
+            for label, value in zip(columns, fields)
+        )
+        return f'    <tr role="row">{cells}</tr>'
     upcoming = [
         ('Booking 16 Jan 2027', 'woodlands-drive-17-ec', 'E-applications 11\u201327 Dec 2026'),
         ('March 2027', 'chencharu-close', 'Formerly listed as Chencharu Close'),
@@ -602,10 +610,11 @@ def a5():
 
 <h2 id="upcoming-launches-september-2026-to-2027">Upcoming launches: January to December 2027</h2>
 <p>Ordered by expected launch. "Homes" is the developer's or planning figure; ECs are marked so eligible buyers can find them quickly.</p>
+<a class="launch-skip" href="#already-launched-selling-and-sold-out">Skip to projects already launched</a>
 <div class="table-scroll" style="overflow-x:auto">
-<table aria-label="Upcoming new condo and EC launches in Singapore, 2027">
+<table aria-label="Upcoming new condo and EC launches in Singapore, 2027" class="launch-rows launch-calendar" role="table">
   {head}
-  <tbody>
+  <tbody role="rowgroup">
 {up_rows}
   </tbody>
 </table>
@@ -635,10 +644,11 @@ def a5():
 <h2 id="already-launched-selling-and-sold-out">Already launched: selling and sold out</h2>
 <p>These projects have launched, most of them in 2026. Tengah Garden Residences had sold all 863 homes by the end of November 2026. The table shows the total number of homes in each project, including those already sold. Lentor Gardens has 499 homes and three separate commercial units. Check a current developer price list for available stacks and prices.</p>
 <p><strong>Is Rivelle Tampines sold out?</strong> The April ballot drew a sell-out report. The <a href="https://www.99.co/singapore/insider/november-2026-developers-sales/" rel="noopener">November EC sales report</a> later recorded 16 launched but unsold homes at Rivelle Tampines and 111 at Coastal Cabana. <a href="/new-launches/rivelle-tampines.html#balance-rivelle-tampines">Compare the two dates</a> and ask the developer which units you can book today.</p>
+<a class="launch-skip" href="#how-to-time-a-purchase-around-the-calendar">Skip to purchase timing tips</a>
 <div class="table-scroll" style="overflow-x:auto">
-<table aria-label="New condo and EC projects already launched, selling or sold out">
+<table aria-label="New condo and EC projects already launched, selling or sold out" class="launch-rows launch-calendar" role="table">
   {head}
-  <tbody>
+  <tbody role="rowgroup">
 {la_rows}
   </tbody>
 </table>

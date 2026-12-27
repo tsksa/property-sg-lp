@@ -25,12 +25,12 @@ test('launch calendar counts match the projects, buyer answers, feeds and share 
   const slug = 'new-condo-launches-2026-2027-calendar';
   const html = fs.readFileSync(path.join(INSIGHTS_DIR, slug + '.html'), 'utf8');
   const data = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/projects.json'), 'utf8'));
-  const table = html.split('<tbody>')[1].split('</tbody>')[0];
+  const table = html.split('<tbody role="rowgroup">')[1].split('</tbody>')[0];
   const projects = data.projects.filter(p => p.status === 'upcoming');
-  assert.equal((table.match(/<tr>/g) || []).length, projects.length);
+  assert.equal((table.match(/<tr role="row">/g) || []).length, projects.length);
   for (const project of projects) {
     const row = table.split(`/new-launches/${project.slug}.html">`)[1]?.split('</tr>')[0];
-    assert.ok(row && row.includes(`<td>${project.unitCount.toLocaleString('en-SG')}</td>`), project.slug);
+    assert.ok(row && row.includes(`<td role="cell" data-label="Homes">${project.unitCount.toLocaleString('en-SG')}</td>`), project.slug);
   }
   const count = list => list.reduce((n, p) => n + p.unitCount, 0).toLocaleString('en-SG');
   const q1 = projects.filter(p => /^2027-(Q1|0[123])/.test(p.bookingDate || p.launchWindow));
@@ -43,8 +43,8 @@ test('launch calendar counts match the projects, buyer answers, feeds and share 
     assert.ok(text.includes(count(projects)), pathName);
     assert.doesNotMatch(text, /4,866 homes/);
   }
-  assert.match(html, /2H 2027<\/td><th scope="row"><a href="\/new-launches\/hougang-central-residences/);
-  assert.match(html, /March 2027<\/td><th scope="row"><a href="\/new-launches\/chencharu-close/);
+  assert.match(html, /2H 2027<\/td><th scope="row" role="rowheader"><a href="\/new-launches\/hougang-central-residences/);
+  assert.match(html, /March 2027<\/td><th scope="row" role="rowheader"><a href="\/new-launches\/chencharu-close/);
   assert.doesNotMatch(html, /2,928 homes|997 homes|Oriental Pacific Holdings|4Q 2027/);
 });
 
@@ -61,11 +61,12 @@ test('English and Chinese EC guides use the land tender dates for both eligibili
     assert.match(answers[0].acceptedAnswer.text, /24 August 2026|2026 年 8 月 24 日/);
     assert.match(answers[1].acceptedAnswer.text, /1 October 2026|2026 年 10 月 1 日/);
     assert.match(answers[3].acceptedAnswer.text, /8 May 2026|2026 年 5 月 8 日/);
+    const rows = html.replace(/<td\b[^>]*>/g, '<td>');
     for (const part of ['ec-sites-sold.pdf', 'Annex-A.pdf', 'conditions-after-buying-an-ec', 'FileID=911007',
       'Clovelle of Woodlands', 'Fablewoode Residences', 'Oriental Pacific Development Pte. Ltd.', 'CDL Constellation</td><td>300', 'CDL Divine</td><td>430']) {
-      assert.ok(html.includes(part), part);
+      assert.ok(rows.includes(part), part);
     }
-    assert.doesNotMatch(html, /Oriental Pacific Holdings|<td>295<\/td>|<td>420<\/td>|2028 at the earliest|最早也要 2028/);
+    assert.doesNotMatch(rows, /Oriental Pacific Holdings|<td>295<\/td>|<td>420<\/td>|2028 at the earliest|最早也要 2028/);
   }
 });
 

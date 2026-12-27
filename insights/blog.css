@@ -251,6 +251,43 @@ html.jt-theme-dark .article-body .loan-terms:focus-visible{outline-color:#6ee7c1
 html.jt-theme-dark .article-body :is(th,td){color:#e8ecf3;border-color:rgba(255,255,255,.1)}
 html.jt-theme-dark .article-body th{color:#a3adba;background:#0b1e3f}
 
+/* Launch directories and EC comparisons keep the same cells at every size. */
+.article-body .launch-skip{display:inline-block;min-height:44px;padding-block:10px;font-size:.9375rem;line-height:1.5;font-weight:600;text-decoration:underline;text-underline-offset:.17em;border:0;scroll-margin-block:90px}
+.article-body .table-scroll:has(.launch-rows){container-type:inline-size}
+.article-body .launch-rows{margin:12px 0 24px;font-variant-numeric:tabular-nums}
+.article-body .launch-rows :is(th,td){vertical-align:top;font-size:.9375rem;line-height:1.5;text-transform:none;letter-spacing:normal;padding:12px 10px}
+.article-body .launch-rows th small{display:block;margin-top:4px;font-size:.875rem;font-weight:400}
+.article-body .launch-rows th br{display:none}
+.article-body .launch-rows a{text-decoration:underline;text-underline-offset:.17em;border:0;scroll-margin-block:90px}
+.article-body .launch-calendar :is(th,td){font-size:.875rem;padding-inline:6px}
+.article-body :is(.launch-skip,.table-scroll:has(.launch-rows),.launch-rows a):focus-visible{outline:2px solid var(--emerald-aa);outline-offset:-2px}
+html.jt-theme-dark .article-body :is(.launch-skip,.table-scroll:has(.launch-rows),.launch-rows a):focus-visible{outline-color:#6ee7c1}
+@container (width > 42rem){
+  .article-body .launch-calendar :is(td:nth-child(6),td:nth-child(7)){white-space:nowrap}
+}
+@container (max-width:42rem){
+  .article-body .launch-rows{display:block}
+  .article-body .launch-rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .article-body .launch-rows tbody{display:grid;gap:16px}
+  .article-body .launch-rows tbody tr{display:grid;min-width:0;border:1px solid #dedbd4;border-radius:12px;overflow:hidden}
+  .article-body .launch-rows tbody :is(th,td){border:0;min-width:0;overflow-wrap:anywhere;padding:10px 14px;font-size:.9375rem}
+  .article-body .launch-rows tbody th{font-size:1rem;padding-block:14px}
+  .article-body .launch-rows tbody a{display:inline-block;min-height:44px;padding-block:10px;margin-block:-10px}
+  .article-body .launch-rows td{display:grid;grid-template-columns:35% minmax(0,1fr);gap:0 12px;align-items:baseline}
+  .article-body .launch-rows tbody td+td{border-top:1px solid #edeae5}
+  .article-body .launch-rows td::before{content:attr(data-label);content:attr(data-label) / "";color:#435573;font-size:.875rem;font-weight:600}
+  .article-body .launch-calendar td:first-child{background:var(--cream);padding-bottom:0}
+  .article-body .launch-calendar tbody th{padding-top:10px}
+  .article-body .launch-rules td{grid-template-columns:1fr;row-gap:4px}
+  html.jt-theme-dark .article-body .launch-rows :is(tr,td+td){border-color:#324761}
+  html.jt-theme-dark .article-body .launch-rows tbody th{color:#f1f5f9}
+  html.jt-theme-dark .article-body .launch-rows td::before{color:#b9cce2}
+  html.jt-theme-dark .article-body .launch-calendar td:first-child{background:#0b1e3f}
+}
+@container (max-width:17rem){
+  .article-body .launch-rows td{grid-template-columns:1fr;row-gap:4px}
+}
+
 /* ── Article CTA ── */
 .article-cta{margin:56px 0 0;padding:40px 36px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);border-radius:16px;color:#fff;text-align:center}
 .article-cta h3{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;font-weight:600;letter-spacing:-0.3px;margin-bottom:10px;color:#fff}
