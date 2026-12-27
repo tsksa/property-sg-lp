@@ -1,3 +1,5 @@
+import { projectMatcher } from './condo-projects.mjs';
+
 // Keep all district links in the HTML. Filtering and sorting work locally on
 // the same rounded prices, unit rates and counts a reader sees on each card.
 export function findDistricts(rows, query, sort) {
@@ -16,13 +18,65 @@ export function findDistricts(rows, query, sort) {
   });
 }
 
+// The published list has no unit or owner details. Load it once per page on
+// the first non-empty search. The terms never leave the browser.
+const numberQuery = /^(?:district|d)?\s*(\d{1,2})$/i;
+const pageSize = 8;
+
+export function findProjects(projects, query, sort) {
+  const value = query.trim();
+  const only = value.match(numberQuery);
+  const prefix = value.match(/^(?:district|d)\s*(\d{1,2})\s+(.+)$/i);
+  const district = (only || prefix)?.[1];
+  const match = only ? null : projectMatcher(prefix ? prefix[2] : value);
+  if (!district && !match) return [];
+  return projects.filter(p =>
+    (!district || Number(p.district) === Number(district)) && (!match || match(p.project, p.street))
+  ).sort((a, b) => {
+    const diff = sort === 'price' ? a.price - b.price : sort === 'psf' ? a.psf - b.psf
+      : sort === 'sales' ? b.sales - a.sales : Number(a.district) - Number(b.district);
+    return diff || b.sales - a.sales || a.project.localeCompare(b.project);
+  });
+}
+
+export function validDirectory(data, period, expected, districts) {
+  return data?.period === period && Array.isArray(data.projects) && data.projects.length === expected
+    && data.projects.every(p => p && typeof p.district === 'string' && /^\d{2}$/.test(p.district)
+      && districts.has(Number(p.district)) && typeof p.id === 'string' && /^p-[a-z0-9-]+$/.test(p.id)
+      && typeof p.project === 'string' && p.project && typeof p.street === 'string'
+      && [p.sales, p.price, p.psf].every(n => Number.isSafeInteger(n) && n > 0));
+}
+
+function projectCard(p) {
+  const card = document.createElement('a');
+  card.className = 'town-card';
+  card.href = `/condo-prices/d${p.district}/#${p.id}`;
+  const title = document.createElement('strong');
+  title.textContent = p.project;
+  const street = document.createElement('span');
+  street.textContent = `D${p.district} · ${p.street}`;
+  const metrics = document.createElement('span');
+  metrics.className = 'm';
+  const price = document.createElement('strong');
+  price.textContent = `$${p.price.toLocaleString('en-SG')} median`;
+  metrics.append(price, ` $${p.psf.toLocaleString('en-SG')} psf · ${p.sales.toLocaleString('en-SG')} sales`);
+  card.append(title, street, metrics);
+  return card;
+}
+
 function enableFinder(panel) {
   const input = panel.querySelector('input');
   const sort = panel.querySelector('select');
   const clear = panel.querySelector('button');
   const status = panel.querySelector('[role="status"]');
   const grid = document.getElementById('district-list');
-  if (!grid || !input || !sort || !clear || !status) return;
+  const results = document.getElementById('project-results');
+  const list = document.getElementById('project-list');
+  const offline = document.querySelector('.project-offline');
+  const more = results?.querySelector('button');
+  const retry = offline?.querySelector('button');
+  const examples = document.getElementById('project-examples');
+  if (!grid || !input || !sort || !clear || !status || !list || !more || !retry) return;
   const rows = [...grid.querySelectorAll('.town-card')].map(card => ({
     card,
     number: Number(card.dataset.district),
@@ -31,29 +85,86 @@ function enableFinder(panel) {
     psf: Number(card.dataset.psf),
     sales: Number(card.dataset.sales),
   }));
+  const districts = new Set(rows.map(row => row.number));
+  const expected = Number(panel.dataset.projects);
+  let projects;
+  let loading = false;
+  let failed = false;
+  let matches = [];
 
-  function update() {
-    const matches = findDistricts(rows, input.value, sort.value);
-    for (const row of rows) row.card.hidden = !matches.includes(row);
-    for (const row of matches) grid.append(row.card);
-    status.textContent = matches.length
-      ? `${matches.length} district${matches.length === 1 ? '' : 's'}`
-      : `No matches. Try an area or district number. Only districts with at least ${panel.dataset.minimum} sales are listed.`;
+  async function load() {
+    loading = true;
+    try {
+      const response = await fetch('/condo-prices/projects.json', { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Project search is unavailable');
+      const data = await response.json();
+      if (!validDirectory(data, panel.dataset.period, expected, districts)) throw new Error('Project index mismatch');
+      projects = data.projects;
+    } catch {
+      failed = true;
+    } finally {
+      loading = false;
+    }
+    // Read the current terms again. A slow response must not undo a reset.
+    update();
   }
 
-  function reset() {
+  function showMore() {
+    const start = list.childElementCount;
+    for (const p of matches.slice(start, start + pageSize)) list.append(projectCard(p));
+    more.hidden = list.childElementCount >= matches.length;
+  }
+
+  function update() {
+    const query = /[\p{L}\p{N}]/u.test(input.value) ? input.value.trim() : '';
+    const areas = findDistricts(rows, query, sort.value);
+    for (const row of rows) row.card.hidden = !areas.includes(row);
+    for (const row of areas) grid.append(row.card);
+    matches = projects && query ? findProjects(projects, query, sort.value) : [];
+    list.replaceChildren();
+    results.hidden = !matches.length;
+    offline.hidden = !query || !failed;
+    if (examples) examples.hidden = !!query;
+    if (matches.length) showMore();
+    const count = (n, label) => `${n.toLocaleString('en-SG')} ${label}${n === 1 ? '' : 's'}`;
+    const areaCount = count(areas.length, 'district');
+    if (!query) {
+      status.textContent = `${areaCount} · ${count(expected, 'project')} available to search`;
+      return;
+    }
+    if (!projects && !failed && !loading) load();
+    if (loading) status.textContent = `${areaCount} · Searching projects…`;
+    else if (failed) status.textContent = `${areaCount} · Project search unavailable`;
+    else if (matches.length || areas.length) {
+      status.textContent = [areas.length && areaCount, matches.length && count(matches.length, 'project')]
+        .filter(Boolean).join(' · ');
+    } else if (numberQuery.test(query)) {
+      status.textContent = `No matching district. Try D01 to D28. Only districts with at least ${panel.dataset.minimum} resales are listed.`;
+    } else status.textContent = 'No matches. Try a shorter name or a district. Projects need at least two or three sales to appear, depending on the district.';
+  }
+
+  input.addEventListener('input', update);
+  sort.addEventListener('change', update);
+  clear.addEventListener('click', () => {
     input.value = '';
     sort.value = 'district';
     update();
     input.focus();
-  }
-  input.addEventListener('input', update);
-  sort.addEventListener('change', update);
-  clear.addEventListener('click', reset);
+  });
+  retry.addEventListener('click', () => {
+    failed = false;
+    update();
+    input.focus();
+  });
+  more.addEventListener('click', () => {
+    const before = list.childElementCount;
+    showMore();
+    list.children[before]?.focus();
+  });
   input.addEventListener('keydown', event => {
     if (event.isComposing) return;
     if (event.key === 'Enter' || event.key === 'ArrowDown') {
-      const first = grid.querySelector('a:not([hidden])');
+      const first = grid.querySelector('a:not([hidden])') || list.querySelector('a');
       if (first) {
         event.preventDefault();
         first.focus({ preventScroll: true });
