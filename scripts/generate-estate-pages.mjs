@@ -21,6 +21,7 @@ import {
   nearbyTownsBlock,
   newLaunchesBlock,
   readingBlock,
+  REQUEST_FOR_VALUE,
   projectsByDistrictFromFile,
   NEARBY_TOWNS,
   ESTATE_LINKING_CSS,
@@ -581,6 +582,7 @@ ${guide ? guide + '\n' : ''}${sellerBlockHtml(t, esc)}
       ${typeRows}
     </tbody>
   </table></div>
+  ${REQUEST_FOR_VALUE}
 ${detail}${streetTable}
 ${blocks.html}
   <h2>Most recent transactions</h2>
@@ -894,6 +896,7 @@ ${budgets}
 ${nearMrt}
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>
+  ${REQUEST_FOR_VALUE}
   <div class="cta">\n    <h2>Can your budget reach your target town?</h2>\n    <p>Use your household income, cash and CPF to estimate your HDB loan, maximum property budget and monthly repayment.</p>\n    <div class="btns"><a class="primary" href="/calculator/">Use the HDB loan calculator →</a></div>\n  </div>\n${faqHtml(hubSchema[1], esc)}`,
   breadcrumbName: null,
   extraSchema: hubSchema,

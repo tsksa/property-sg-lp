@@ -7,6 +7,7 @@
 
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
+import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
 import { remainingYears, LEASE_BANDS } from './estate-sections.mjs';
 
 export const DETAIL_PAGES = [
@@ -244,6 +245,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   parts.push(`  <section id="for-sale">
   <h2>Buying a ${esc(t)} ${page.noun}?</h2>
   <p>These are registered sales, not flats for sale now. Use them to judge an asking price, then <a href="/calculator/">estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
+  ${REQUEST_FOR_VALUE}
   </section>`);
 
   if (tx.length > LIST_ALL_UP_TO) {

@@ -152,6 +152,9 @@ export function newLaunchesBlock(slug, townTitle, projectsByDistrict, esc) {
   return `  <h2>New launches near ${esc(townTitle)}</h2>\n  <ul class="link-list">\n${items}\n  </ul>`;
 }
 
+// The agency estimate and the official Request for Value serve different purposes.
+export const REQUEST_FOR_VALUE = '<p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>';
+
 // JOE-448: town pages answer "<town> HDB resale price" searches from sellers
 // but linked only articles and tools, never the selling service itself.
 //
@@ -163,7 +166,7 @@ export function newLaunchesBlock(slug, townTitle, projectsByDistrict, esc) {
 export const OLD_LEASE_SHARE = 0.4;
 
 export function readingBlock(townTitle, esc, profile = null) {
-  const valuation = '<li><a href="/insights/hdb-valuation-explained.html">How agents actually price a flat</a></li>';
+  const valuation = '<li><a href="/insights/hdb-valuation-explained.html">HDB valuation and COV calculator</a></li>';
   const howLong = '<li><a href="/insights/how-long-to-sell-hdb-singapore-2026.html">How long it takes to sell in 2026</a></li>';
   const mop = '<li><a href="/insights/selling-hdb-after-mop-singapore.html">Selling after MOP: the 5-step timeline</a></li>';
   let articles = [valuation, howLong, mop];
@@ -175,10 +178,10 @@ export function readingBlock(townTitle, esc, profile = null) {
   return `  <h2>Useful reading for ${esc(townTitle)} sellers</h2>
   <ul class="link-list">
     <li>Selling a flat in ${esc(townTitle)}? <a href="/sell-hdb/singapore/">HDB selling service</a></li>
-    <li><a href="/valuation.html">Free valuation</a></li>
+    <li><a href="/valuation.html">Joe’s free price estimate</a></li>
     <li><a href="/insights/how-to-sell-hdb-flat-singapore.html">How to sell your HDB flat, step by step</a></li>
     ${articles.join('\n    ')}
-    <li><a href="/insights/property-agent-commission-singapore.html">What that 2% commission covers</a></li>
+    <li><a href="/insights/property-agent-commission-singapore.html">Compare commission quotes</a></li>
     <li><a href="/calculator/">HDB loan calculator</a></li>
     <li><a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan: rates and downpayment</a></li>
     <li><a href="/glossary/">Property glossary — CPF, OTP, MOP &amp; more</a></li>

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  REQUEST_FOR_VALUE,
   TOWN_DISTRICT,
   UNMAPPED_DISTRICT_FALLBACK,
   newLaunchesBlock,
@@ -83,18 +84,41 @@ test('townsForDistrict reverses TOWN_DISTRICT and adds the fallback town', () =>
 
 // JOE-448: town pages answer sellers' "<town> HDB resale price" searches but
 // linked only articles and tools, never the selling service or valuation.
-test('every town page links the HDB selling service and the free valuation first', () => {
+test('town reading lists distinguish an agent estimate, HDB valuation and negotiable commission', () => {
   const block = readingBlock('Bedok', esc);
   const items = [...block.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
   assert.equal(items[0], 'Selling a flat in Bedok? <a href="/sell-hdb/singapore/">HDB selling service</a>');
-  assert.equal(items[1], '<a href="/valuation.html">Free valuation</a>');
+  assert.equal(items[1], '<a href="/valuation.html">Joe’s free price estimate</a>');
 
   const towns = fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
   assert.ok(towns.length >= 20);
   for (const town of towns) {
     const html = fs.readFileSync(path.join(ROOT, 'hdb-prices', town, 'index.html'), 'utf8');
     assert.match(html, /<li>Selling a flat in [^<?]+\? <a href="\/sell-hdb\/singapore\/">HDB selling service<\/a><\/li>/, `${town}: no selling-service link`);
-    assert.ok(html.includes('<li><a href="/valuation.html">Free valuation</a></li>'), `${town}: no valuation link`);
+    assert.ok(html.includes(`<li>${items[1]}</li>`), `${town}: no agent estimate link`);
+    assert.match(html, /href="\/insights\/property-agent-commission-singapore\.html">Compare commission quotes<\/a>/, town);
+    assert.doesNotMatch(html, /What that 2% commission covers/, town);
+  }
+});
+
+test('the HDB price comparisons lead to the buyer’s Request for Value deadline', () => {
+  const guide = fs.readFileSync(path.join(ROOT, 'sell/guide/index.html'), 'utf8');
+  assert.match(guide, /id="hdb-valuation-request"[\s\S]*?How to submit an HDB valuation request/);
+  assert.match(REQUEST_FOR_VALUE, /HDB’s value can differ from the median/);
+  assert.match(REQUEST_FOR_VALUE, /Buying with CPF or a loan\? Submit your <a href="\/sell\/guide\/#hdb-valuation-request">HDB valuation request<\/a> by the next working day after the Option Date\./);
+  const base = path.join(ROOT, 'hdb-prices');
+  const pages = fs.readdirSync(base, { recursive: true }).filter(p => p.endsWith('index.html'));
+  assert.ok(pages.length >= 30 && pages.includes('index.html'));
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(base, page), 'utf8');
+    const main = html.split('<main ')[1].split('</main>')[0];
+    assert.equal(main.split(REQUEST_FOR_VALUE).length, 2, page);
+    assert.equal(html.split('href="/sell/guide/#hdb-valuation-request"').length, 2, page);
+    if (page.split(path.sep).length === 2) {
+      assert.match(main.split(REQUEST_FOR_VALUE)[0], /<h2>Median price by flat type[^<]+<\/h2>[\s\S]*?<\/table><\/div>\s*$/, page);
+    } else if (page !== 'index.html') {
+      assert.ok(main.split('<section id="for-sale">')[1].split('</section>')[0].includes(REQUEST_FOR_VALUE), page);
+    }
   }
 });
 
@@ -109,7 +133,7 @@ test('the reading list names the HDB loan calculator and varies two links by lea
   assert.match(plain, /<li><a href="\/insights\/how-to-sell-hdb-flat-singapore\.html">How to sell your HDB flat, step by step<\/a><\/li>/);
 
   const third = (block) => [...block.matchAll(/<li>([\s\S]*?)<\/li>/g)][3][1];
-  assert.match(third(plain), /hdb-valuation-explained\.html">How agents actually price a flat/);
+  assert.match(third(plain), /hdb-valuation-explained\.html">HDB valuation and COV calculator/);
   assert.match(third(readingBlock('Bedok', esc, { under60: 0.55, over80: 0.1 })), /hdb-valuation-explained\.html">Older lease\?/);
   assert.match(third(readingBlock('Punggol', esc, { under60: 0, over80: 0.7 })), /selling-hdb-after-mop-singapore\.html">Just past MOP\?/);
   for (const profile of [null, { under60: 0.55, over80: 0 }, { under60: 0, over80: 0.7 }]) {
