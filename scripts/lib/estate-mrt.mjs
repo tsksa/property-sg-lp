@@ -6,6 +6,8 @@ import { MIN_TYPE_SALES, remainingYears } from './estate-sections.mjs';
 const comparisonTypes = new Map([
   ['Sembawang', '4-room'], ['Jurong West', '5-room'],
   ['Queenstown', '4-room'], ['Woodlands', '4-room'],
+  ['Bukit Batok', '3-room'], ['Hougang', '4-room'],
+  ['Jurong East', '3-room'], ['Yishun', '3-room'],
 ]);
 const median = values => quantile(values, 0.5);
 const money = price => '$' + Math.round(price).toLocaleString('en-SG');
@@ -51,10 +53,27 @@ export function mrtComparison(town, types, groups) {
   if (rows.length < 2) return null;
   rows.sort((a, b) => a.price - b.price || a.station.localeCompare(b.station));
   const slug = town.toLowerCase().replaceAll(' ', '-');
-  return { town, id, slug, anchor: 'mrt-' + slug, rows };
+  return { town, id, slug, anchor: 'mrt-' + slug, rows, stationByBlock: index };
 }
 
-export function mrtNote(comparison, latestFullMonth) {
+// Use the positions in the final date-sorted sales file so that opening
+// a station shows exactly the sample used in the static comparison.
+export function stationSales({ id, rows, stationByBlock }, data) {
+  const stations = rows.map(({ station, n, price }) => {
+    const indices = [];
+    data.sales[id].forEach(([, block, street], i) => {
+      if (stationByBlock.get(blockKey(data.streets[street][0], block)) === station) indices.push(i);
+    });
+    const medianPrice = Math.round(price);
+    if (indices.length !== n || Math.round(median(indices.map(i => data.sales[id][i][6]))) !== medianPrice) {
+      throw new Error(`Inconsistent ${id} sales near ${station} MRT`);
+    }
+    return { name: station, medianPrice, indices };
+  });
+  return { type: id, stations };
+}
+
+export function mrtNote(comparison, latestFullMonth, esc) {
   if (!comparison) return '';
   const { town, id, anchor, rows } = comparison;
   const link = `/hdb-prices/#${anchor}`;
@@ -74,19 +93,37 @@ export function mrtNote(comparison, latestFullMonth) {
     return `
   <p><strong>What did 5-room flats near Pioneer and Boon Lay MRT sell for?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, the median was ${money(pioneer.price)} near Pioneer (${pioneer.n} sales) and ${money(boonLay.price)} near Boon Lay (${boonLay.n} sales). We used 500 m in a straight line from an exit. <a href="${link}">Compare remaining leases and check the HDB, SLA and LTA data</a>.</p>`;
   }
+  if (['Hougang', 'Bukit Batok', 'Yishun', 'Jurong East'].includes(town)) {
+    if (rows.length > 2) {
+      // Keep the note short enough for the block index even if coverage grows.
+      const low = money(rows[0].price), high = money(rows.at(-1).price);
+      const range = low === high ? `were all ${low}` : `ranged from ${low} to ${high}`;
+      return `
+  <p>Within 500 m of an MRT exit in a straight line, median ${id} prices ${range} in the 12 months to ${monthLabel(latestFullMonth)}. <a href="${link}">Compare all ${rows.length} stations</a>.</p>`;
+    }
+    const sales = rows.map(r => `${money(r.price)} near ${esc(r.station)} (${r.n} sales)`);
+    return `
+  <p>Within 500 m of an MRT exit in a straight line, median ${id} prices were ${sales.join(' and ')} in the 12 months to ${monthLabel(latestFullMonth)}. <a href="${link}">Compare remaining leases</a>.</p>`;
+  }
   return `
   <p><a href="${link}">Compare ${id} resale prices and leases near MRT stations in ${town}</a>.</p>`;
 }
 
 export function mrtTables({ comparisons, latestFullMonth, accessed, DATASET, esc }) {
   if (!comparisons.length) return '';
+  const fields = ['Median price', 'Sales', 'Lease left'];
+  const row = r => {
+    const values = [money(r.price), r.n, r.lease == null ? '–' : r.lease + ' yrs'];
+    const cells = values.map((v, i) => `<td role="cell" data-mrt-label="${fields[i]}">${v}</td>`);
+    return `        <tr role="row"><th scope="row" role="rowheader">${esc(r.station)}</th>${cells.join('')}</tr>`;
+  };
   const tables = comparisons.map(({ town, id, slug, anchor, rows }) => `
     <h3 id="${anchor}">${esc(town)} · ${id} flats</h3>
     <p class="src">Within 500 m of an exit in a straight line · 12 months to ${monthLabel(latestFullMonth)}</p>
-    <div class="tbl"><table class="mini" aria-labelledby="${anchor}">
-      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
-      <tbody>
-${rows.map(r => `        <tr><td class="l">${esc(r.station)}</td><td>${money(r.price)}</td><td>${r.n}</td><td>${r.lease == null ? '–' : r.lease + ' yrs'}</td></tr>`).join('\n')}
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="${anchor}">
+      <thead role="rowgroup"><tr role="row">${['MRT station', ...fields].map(f => `<th scope="col" role="columnheader">${f}</th>`).join('')}</tr></thead>
+      <tbody role="rowgroup">
+${rows.map(row).join('\n')}
       </tbody>
     </table></div>
     <p class="src"><a href="/hdb-prices/${slug}/#${id}">See ${id} sales across ${esc(town)}</a> · <a href="#mrt-method">How we measured distance</a></p>`);

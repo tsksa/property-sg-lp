@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
-import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationSales } from '../scripts/lib/estate-mrt.mjs';
+import { matchedMedian, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
   buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
@@ -972,6 +973,15 @@ test('station medians match town, street, block and flat type, including repeate
     latestFullMonth:'2026-06',models:[],n:200,nearStations:false}), null);
 });
 
+test('a third eligible station contributes to the whole price range, including ties', () => {
+  const comparison = { town: 'Hougang', id: '4-room', anchor: 'mrt-hougang' };
+  const note = prices => mrtNote({ ...comparison, rows: prices.map(price => ({ price })) }, '2026-11', esc);
+  const range = note([501000, 520000, 610000]);
+  assert.match(range, /ranged from \$501,000 to \$610,000/);
+  assert.match(range, /href="\/hdb-prices\/#mrt-hougang">Compare all 3 stations/);
+  assert.match(note([500000, 500000, 500000]), /were all \$500,000/);
+});
+
 test('MRT comparisons link both ways, retain source and period, and omit thin samples', () => {
   const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/hdb-mrt-blocks.json'), 'utf8'));
   const seen = new Set();
@@ -993,16 +1003,47 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
   assert.match(section, /Singapore Land Authority/);
   assert.match(section, /data\.gov\.sg\/open-data-licence/);
   assert.match(section, /onemap\.gov\.sg\/legal\/opendatalicence\.html/);
-  for (const slug of ['sembawang','jurong-west','queenstown','woodlands']) {
+  const threeRoom = ['bukit-batok', 'jurong-east', 'yishun'];
+  for (const slug of ['sembawang','jurong-west','queenstown','woodlands','hougang', ...threeRoom]) {
     const town = readTown(slug);
-    const id = slug === 'jurong-west' ? '5-room' : '4-room';
+    const id = slug === 'jurong-west' ? '5-room' : threeRoom.includes(slug) ? '3-room' : '4-room';
     const group = section.split(`<h3 id="mrt-${slug}">`)[1].split('<h3')[0];
     assert.ok(group.includes(`/hdb-prices/${slug}/#${id}`));
     assert.ok(group.includes('12 months to ' + month));
-    const sales = [...group.matchAll(/<td>\$[\d,]+<\/td><td>(\d+)<\/td>/g)];
+    assert.ok(group.includes(`role="table" aria-labelledby="mrt-${slug}"`));
+    assert.equal((group.match(/role="columnheader"/g) || []).length, 4);
+    const sales = [...group.matchAll(/data-mrt-label="Sales">(\d+)<\/td>/g)];
     assert.ok(sales.length >= 2 && sales.every(([, n]) => Number(n) >= MIN_TYPE_SALES));
     const detail = town.split(`<section data-est="type" id="${id}">`)[1].split('</section>')[0];
     assert.ok(detail.includes(`/hdb-prices/#mrt-${slug}`));
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices', slug, 'sales.json'), 'utf8'));
+    const rows = parseTownSales(data, { town: slug, to: data.to, type: id, count: data.sales[id].length });
+    const samples = stationSamples(data.mrt, id, rows);
+    assert.equal(samples.size, sales.length, slug);
+    const locations = map.groups.filter(g => g.town.toLowerCase().replaceAll(' ', '-') === slug);
+    const tx = rows.map(r => ({ block: r.block, street_name: r.raw, resale_price: r.cents / 100 }));
+    const comparison = mrtComparison(locations[0].town, [{ id, tx }], locations);
+    assert.deepEqual(stationSales(comparison, data), data.mrt);
+    for (const [name, selected] of samples) {
+      const blocks = locations.filter(g => g.station === name);
+      assert.deepEqual(selected, rows.filter(r => blocks.some(g => g.street === r.raw && g.blocks.includes(r.block))));
+      const price = '$' + matchedMedian(selected).toLocaleString('en-SG');
+      const sample = group.split(`role="rowheader">${name}</th>`)[1].split('</tr>')[0];
+      assert.ok(sample.includes(`data-mrt-label="Median price">${price}</td>`), name);
+      assert.ok(sample.includes(`data-mrt-label="Sales">${selected.length}</td>`), name);
+      assert.ok(sample.includes('data-mrt-label="Lease left"'), name);
+    }
+    if (threeRoom.includes(slug) || slug === 'hougang') {
+      assert.match(detail, /500 m of an MRT exit in a straight line/);
+      assert.ok(detail.includes('12 months to ' + month));
+      if (samples.size > 2) {
+        assert.ok(detail.includes(`Compare all ${samples.size} stations`));
+      } else {
+        for (const [name, selected] of samples) {
+          assert.ok(detail.includes(`$${matchedMedian(selected).toLocaleString('en-SG')} near ${name} (${selected.length} sales)`));
+        }
+      }
+    }
   }
   assert.match(readTown('sembawang'), /href="#sembawang-mrt"[\s\S]*id="sembawang-mrt"/);
 });

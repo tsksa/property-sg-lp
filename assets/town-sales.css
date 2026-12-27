@@ -38,6 +38,8 @@ html.jt-theme-dark .town-sales {
 .town-sales :focus-visible { outline: 3px solid var(--emerald-text); outline-offset: 3px; }
 .town-sales .ts-body { padding: clamp(12px, 3vw, 20px); }
 .town-sales .ts-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.town-sales .ts-filters .ts-distance { flex-basis: 100%; margin: 0; color: var(--ts-muted); font-size: .92rem; }
+.town-sales .ts-distance a { text-decoration: underline; text-underline-offset: 3px; }
 .town-sales label { min-width: 0; flex: 1 1 12rem; font-size: .9rem; font-weight: 700; }
 .town-sales :is(input,select,button) {
   min-height: 44px;

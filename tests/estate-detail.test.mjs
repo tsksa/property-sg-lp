@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { labelTownTable, matchedMedian, parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
+import { labelTownTable, matchedMedian, parseTownSales, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -345,6 +345,30 @@ test('keep the native comparison when column labels cannot be assigned unambiguo
     assert.equal(JSON.stringify(table), before);
     assert.equal(table.classList.size, 0);
   }
+});
+
+test('station filters use complete, distinct samples for the correct type or fall back to the whole town', () => {
+  const type = '3-room';
+  const rows = Array.from({ length: 24 }, (_, i) => ({
+    block: String(i % 4), raw: i < 12 ? 'A ST' : 'B ST', street: i < 12 ? 'A Street' : 'B Street',
+    cents: (300000 + 1000 * i) * 100, years: 50 + i,
+  }));
+  const a = { name: 'North', medianPrice: 305500, indices: Array.from({length:12}, (_, i) => i) };
+  const b = { name: 'South', medianPrice: 317500, indices: a.indices.map(i => i + 12) };
+  const mrt = { type, stations: [a, b] };
+  const locations = stationSamples(mrt, type, rows);
+  assert.deepEqual(locations.get('North'), rows.slice(0, 12));
+  assert.deepEqual(searchTownSales(locations.get('South'), { budget: '315k', address: '1', lease: '60plus' }), [rows[13]]);
+  assert.equal(stationSamples(null, type, rows).size, 0);
+  assert.equal(stationSamples(mrt, '4-room', rows).size, 0);
+  assert.equal(stationSamples({ type, stations: [a] }, type, rows).size, 0);
+  for (const invalid of [
+    null, { ...b, name: 'North' }, { ...b, name: '<invalid>' }, { ...b, medianPrice: 1 },
+    { ...b, indices: b.indices.slice(0, 9) }, { ...b, indices: [...b.indices, 23] },
+    { ...b, indices: [...b.indices, 24] }, { ...b, indices: [...b.indices].reverse() },
+    { ...a, name: 'South' },
+  ]) assert.equal(stationSamples({ type, stations: [a, invalid] }, type, rows).size, 0);
+  assert.equal(stationSamples(mrt, type, rows.map(r => ({ ...r, block: '1' }))).size, 0);
 });
 
 test('each town offers exactly the registered sales in its published flat types and month window', () => {

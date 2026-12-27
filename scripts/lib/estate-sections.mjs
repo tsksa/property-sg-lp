@@ -632,6 +632,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
   </table></div>`}${notes[s.id] || ''}${priceCheck(t, s.id)}
   </section>`;
     // Leave room for the price comparison without dropping block rows.
+    if (t === 'Hougang' && notes['4-room']) return section.replace(/\n +(?=<)/g, '\n');
     return section.includes('data-ts-budget') ? section.replace(/\n +(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, '\n') : section;
   }).join('\n');
 }

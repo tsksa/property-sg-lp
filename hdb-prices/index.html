@@ -271,8 +271,24 @@ section[data-est] p{margin-bottom:10px}
 #near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
 #near-mrt p{margin:10px 0 14px}
 #near-mrt table.mini :is(th,td){padding:9px 6px}
-#near-mrt table.mini th{letter-spacing:.3px}
-@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}
+#near-mrt table.mini thead th{letter-spacing:.3px}
+#near-mrt table.mini tbody th{font:inherit;color:inherit;letter-spacing:normal;text-transform:none}
+#near-mrt table.mini tr:last-child th[scope=row]{border:0}
+#near-mrt .tbl{container:mrt-prices / inline-size}
+@media(max-width:380px){#near-mrt .tbl{margin-inline:-8px}#near-mrt table.mini{font-size:.8rem}#near-mrt table.mini thead th{font-size:.65rem}#near-mrt table.mini :is(th,td){padding:8px 4px}}
+@container mrt-prices (max-width:21rem){
+ #near-mrt table.mini,#near-mrt table.mini :is(tbody,tr){display:block;width:100%}
+ #near-mrt table.mini thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #near-mrt table.mini tbody tr{padding:10px 12px}
+ #near-mrt table.mini tbody tr+tr{border-top:1px solid var(--muted)}
+ #near-mrt table.mini tbody :is(th,td){display:flow-root;border:0;padding:3px 0;white-space:normal;overflow-wrap:anywhere}
+ #near-mrt table.mini tbody th{font-weight:700}
+ #near-mrt table.mini td::before{content:attr(data-mrt-label);content:attr(data-mrt-label) / "";float:left;color:var(--muted);margin-right:12px}
+}
+@container mrt-prices (max-width:14rem){
+ #near-mrt table.mini td{text-align:left}
+ #near-mrt table.mini td::before{float:none;display:block;font-size:.8em}
+}
 #resale-budgets{scroll-margin-top:88px}
 #resale-budgets p{margin:10px 0 14px}
 #resale-budgets table.mini :is(th,td){padding:9px 6px}
@@ -754,55 +770,95 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section id="near-mrt">
     <h2>How much did HDB flats near MRT stations sell for?</h2>
     <p>Compare the median resale price and remaining lease for flats within 500 m of an MRT exit in a straight line. The walk can be longer. Flat size, age and storey can also affect the price.</p>
-    <p><a href="#mrt-jurong-west">Jurong West</a> · <a href="#mrt-queenstown">Queenstown</a> · <a href="#mrt-sembawang">Sembawang</a> · <a href="#mrt-woodlands">Woodlands</a></p>
+    <p><a href="#mrt-bukit-batok">Bukit Batok</a> · <a href="#mrt-hougang">Hougang</a> · <a href="#mrt-jurong-east">Jurong East</a> · <a href="#mrt-jurong-west">Jurong West</a> · <a href="#mrt-queenstown">Queenstown</a> · <a href="#mrt-sembawang">Sembawang</a> · <a href="#mrt-woodlands">Woodlands</a> · <a href="#mrt-yishun">Yishun</a></p>
+    <h3 id="mrt-bukit-batok">Bukit Batok · 3-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-bukit-batok">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Bukit Gombak</th><td role="cell" data-mrt-label="Median price">$408,000</td><td role="cell" data-mrt-label="Sales">69</td><td role="cell" data-mrt-label="Lease left">60 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Bukit Batok</th><td role="cell" data-mrt-label="Median price">$418,000</td><td role="cell" data-mrt-label="Sales">35</td><td role="cell" data-mrt-label="Lease left">57 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/bukit-batok/#3-room">See 3-room sales across Bukit Batok</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-hougang">Hougang · 4-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-hougang">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Hougang</th><td role="cell" data-mrt-label="Median price">$605,000</td><td role="cell" data-mrt-label="Sales">53</td><td role="cell" data-mrt-label="Lease left">60 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Buangkok</th><td role="cell" data-mrt-label="Median price">$618,888</td><td role="cell" data-mrt-label="Sales">15</td><td role="cell" data-mrt-label="Lease left">63 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/hougang/#4-room">See 4-room sales across Hougang</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-jurong-east">Jurong East · 3-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-jurong-east">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Chinese Garden</th><td role="cell" data-mrt-label="Median price">$400,000</td><td role="cell" data-mrt-label="Sales">25</td><td role="cell" data-mrt-label="Lease left">56 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Jurong East</th><td role="cell" data-mrt-label="Median price">$416,500</td><td role="cell" data-mrt-label="Sales">20</td><td role="cell" data-mrt-label="Lease left">55 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/jurong-east/#3-room">See 3-room sales across Jurong East</a> · <a href="#mrt-method">How we measured distance</a></p>
     <h3 id="mrt-jurong-west">Jurong West · 5-room flats</h3>
     <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
-    <div class="tbl"><table class="mini" aria-labelledby="mrt-jurong-west">
-      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
-      <tbody>
-        <tr><td class="l">Pioneer</td><td>$633,000</td><td>91</td><td>74 yrs</td></tr>
-        <tr><td class="l">Lakeside</td><td>$669,000</td><td>16</td><td>70 yrs</td></tr>
-        <tr><td class="l">Boon Lay</td><td>$670,000</td><td>51</td><td>73 yrs</td></tr>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-jurong-west">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Pioneer</th><td role="cell" data-mrt-label="Median price">$633,000</td><td role="cell" data-mrt-label="Sales">91</td><td role="cell" data-mrt-label="Lease left">74 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Lakeside</th><td role="cell" data-mrt-label="Median price">$669,000</td><td role="cell" data-mrt-label="Sales">16</td><td role="cell" data-mrt-label="Lease left">70 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Boon Lay</th><td role="cell" data-mrt-label="Median price">$670,000</td><td role="cell" data-mrt-label="Sales">51</td><td role="cell" data-mrt-label="Lease left">73 yrs</td></tr>
       </tbody>
     </table></div>
     <p class="src"><a href="/hdb-prices/jurong-west/#5-room">See 5-room sales across Jurong West</a> · <a href="#mrt-method">How we measured distance</a></p>
     <h3 id="mrt-queenstown">Queenstown · 4-room flats</h3>
     <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
-    <div class="tbl"><table class="mini" aria-labelledby="mrt-queenstown">
-      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
-      <tbody>
-        <tr><td class="l">Buona Vista</td><td>$750,000</td><td>16</td><td>59.5 yrs</td></tr>
-        <tr><td class="l">Holland Village</td><td>$939,000</td><td>23</td><td>70 yrs</td></tr>
-        <tr><td class="l">Commonwealth</td><td>$1,009,334</td><td>38</td><td>81 yrs</td></tr>
-        <tr><td class="l">Queenstown</td><td>$1,044,000</td><td>100</td><td>89 yrs</td></tr>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-queenstown">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Buona Vista</th><td role="cell" data-mrt-label="Median price">$750,000</td><td role="cell" data-mrt-label="Sales">16</td><td role="cell" data-mrt-label="Lease left">59.5 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Holland Village</th><td role="cell" data-mrt-label="Median price">$939,000</td><td role="cell" data-mrt-label="Sales">23</td><td role="cell" data-mrt-label="Lease left">70 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Commonwealth</th><td role="cell" data-mrt-label="Median price">$1,009,334</td><td role="cell" data-mrt-label="Sales">38</td><td role="cell" data-mrt-label="Lease left">81 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Queenstown</th><td role="cell" data-mrt-label="Median price">$1,044,000</td><td role="cell" data-mrt-label="Sales">100</td><td role="cell" data-mrt-label="Lease left">89 yrs</td></tr>
       </tbody>
     </table></div>
     <p class="src"><a href="/hdb-prices/queenstown/#4-room">See 4-room sales across Queenstown</a> · <a href="#mrt-method">How we measured distance</a></p>
     <h3 id="mrt-sembawang">Sembawang · 4-room flats</h3>
     <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
-    <div class="tbl"><table class="mini" aria-labelledby="mrt-sembawang">
-      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
-      <tbody>
-        <tr><td class="l">Sembawang</td><td>$545,000</td><td>90</td><td>73 yrs</td></tr>
-        <tr><td class="l">Canberra</td><td>$710,000</td><td>79</td><td>91 yrs</td></tr>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-sembawang">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Sembawang</th><td role="cell" data-mrt-label="Median price">$545,000</td><td role="cell" data-mrt-label="Sales">90</td><td role="cell" data-mrt-label="Lease left">73 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Canberra</th><td role="cell" data-mrt-label="Median price">$710,000</td><td role="cell" data-mrt-label="Sales">79</td><td role="cell" data-mrt-label="Lease left">91 yrs</td></tr>
       </tbody>
     </table></div>
     <p class="src"><a href="/hdb-prices/sembawang/#4-room">See 4-room sales across Sembawang</a> · <a href="#mrt-method">How we measured distance</a></p>
     <h3 id="mrt-woodlands">Woodlands · 4-room flats</h3>
     <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
-    <div class="tbl"><table class="mini" aria-labelledby="mrt-woodlands">
-      <thead><tr><th scope="col">MRT station</th><th scope="col">Median price</th><th scope="col">Sales</th><th scope="col">Lease left</th></tr></thead>
-      <tbody>
-        <tr><td class="l">Marsiling</td><td>$545,000</td><td>73</td><td>66 yrs</td></tr>
-        <tr><td class="l">Admiralty</td><td>$560,000</td><td>157</td><td>70 yrs</td></tr>
-        <tr><td class="l">Woodlands</td><td>$587,000</td><td>106</td><td>69 yrs</td></tr>
-        <tr><td class="l">Woodlands South</td><td>$588,000</td><td>66</td><td>73 yrs</td></tr>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-woodlands">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Marsiling</th><td role="cell" data-mrt-label="Median price">$545,000</td><td role="cell" data-mrt-label="Sales">73</td><td role="cell" data-mrt-label="Lease left">66 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Admiralty</th><td role="cell" data-mrt-label="Median price">$560,000</td><td role="cell" data-mrt-label="Sales">157</td><td role="cell" data-mrt-label="Lease left">70 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Woodlands</th><td role="cell" data-mrt-label="Median price">$587,000</td><td role="cell" data-mrt-label="Sales">106</td><td role="cell" data-mrt-label="Lease left">69 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Woodlands South</th><td role="cell" data-mrt-label="Median price">$588,000</td><td role="cell" data-mrt-label="Sales">66</td><td role="cell" data-mrt-label="Lease left">73 yrs</td></tr>
       </tbody>
     </table></div>
     <p class="src"><a href="/hdb-prices/woodlands/#4-room">See 4-room sales across Woodlands</a> · <a href="#mrt-method">How we measured distance</a></p>
+    <h3 id="mrt-yishun">Yishun · 3-room flats</h3>
+    <p class="src">Within 500 m of an exit in a straight line · 12 months to Nov 2026</p>
+    <div class="tbl"><table class="mini" role="table" aria-labelledby="mrt-yishun">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Yishun</th><td role="cell" data-mrt-label="Median price">$431,500</td><td role="cell" data-mrt-label="Sales">88</td><td role="cell" data-mrt-label="Lease left">58 yrs</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Khatib</th><td role="cell" data-mrt-label="Median price">$460,000</td><td role="cell" data-mrt-label="Sales">37</td><td role="cell" data-mrt-label="Lease left">60 yrs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src"><a href="/hdb-prices/yishun/#3-room">See 3-room sales across Yishun</a> · <a href="#mrt-method">How we measured distance</a></p>
     <h3 id="mrt-method">How we matched flats to stations</h3>
     <p>We matched <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered HDB sales</a> by town, street and block. We counted a block only when all its address points shared a postcode and had their nearest exit at the same MRT station within 500 m. We show stations with at least 10 sales across three or more blocks for the selected flat type. Lease left is the median number of whole years remaining at registration.</p>
-    <p class="src">Location data accessed 2026-12-23 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+    <p class="src">Location data accessed 2026-12-27 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
   </section>
   <h2>Selling? Check what flats like yours transacted for</h2>
   <p>Town medians mix every block and storey. Open your town for sales by flat type, street and block, look up <a href="/neighbour-prices/">your own block's sold prices</a>, or ask me for a <a href="/valuation.html">free valuation</a> based on the sales nearest your flat.</p>
