@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -203,6 +204,101 @@ test('sellers can reach the applicable deadlines, fees, prices and cash estimate
     assert.ok(application.includes(fact), fact);
   }
   assert.match(read(mop), /Fresh Start Housing Scheme it is 20 years/);
+});
+
+test('sellers can register with HDB and read the conditions without the date tool', () => {
+  const dashboard = 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard';
+  for (const file of [GUIDE, ARTICLE, 'insights/selling-hdb-after-mop-singapore.html']) {
+    const html = read(file).split('<body')[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.ok(html.includes('href="' + dashboard + '"'), file);
+    assert.match(html, /My Flat Dashboard<\/a>, choose <strong>I am a seller<\/strong> and sign in with Singpass/);
+    if (file !== GUIDE) assert.ok(html.includes('href="/' + GUIDE + '#intent-to-sell"'));
+  }
+  const step = read(GUIDE).split('<h2 id="intent-to-sell">')[1].split('<h2')[0];
+  assert.match(step, /An owner must register personally.*One owner can register for all co-owners/);
+  assert.match(step, /at least 7 days.*HDB tells you the first date/);
+  assert.match(step, /12 months.*grant the OTP and when you submit/);
+  assert.match(step, /id="intent-dates"[^>]* hidden>/);
+  assert.match(step, /src="\/assets\/intent-dates\.js" defer/);
+  assert.match(step, /role="status" id="intent-result"/);
+  assert.doesNotMatch(step, /<form\b/);
+});
+
+test('the seller date check counts forwards and backwards and never predicts HDB approval', () => {
+  const input = () => ({
+    type: 'date', value: '', validity: {},
+    get valueAsNumber() { return Date.parse(this.value); },
+    set valueAsNumber(n) {
+      assert.ok(Number.isNaN(n));
+      this.value = '';
+      this.validity.badInput = false;
+    },
+    setAttribute(name, value) { this[name] = value; },
+    addEventListener(name, fn) { this[name] = fn; },
+    focus() { this.focused = true; },
+  });
+  const start = input();
+  const plan = input();
+  const clear = input();
+  const result = { dataset: {} };
+  const fields = {
+    'intent-dates': { hidden: true }, 'intent-registered': start, 'intent-option': plan,
+    'intent-result': result, 'intent-clear': clear,
+  };
+  const source = read('assets/intent-dates.js');
+  const run = () => vm.runInNewContext(source, { document: { getElementById: id => fields[id] } });
+  plan.type = 'text';
+  run();
+  assert.equal(fields['intent-dates'].hidden, true);
+  plan.type = 'date';
+  run();
+  assert.equal(fields['intent-dates'].hidden, false);
+  assert.equal(clear.disabled, true);
+  plan.value = '2027-01-05';
+  plan.input();
+  assert.match(result.textContent, /Register by 29 December 2026/);
+  start.value = '2026-12-30';
+  start.input();
+  assert.match(result.textContent, /6 days.*too soon.*6 January 2027/);
+  assert.equal(result.dataset.warning, 'true');
+  plan.value = '2027-01-06';
+  plan.input();
+  assert.match(result.textContent, /7 days.*minimum.*resale application/);
+  assert.equal(result.dataset.warning, 'false');
+  plan.value = start.value;
+  plan.input();
+  assert.match(result.textContent, /0 days.*too soon/);
+  plan.value = '2027-12-30';
+  plan.input();
+  assert.match(result.textContent, /365 days.*12 months.*Ask HDB/);
+  start.value = '2028-02-23';
+  start.input();
+  assert.match(result.textContent, /before registration/);
+  plan.value = '';
+  plan.input();
+  assert.match(result.textContent, /1 March 2028/);
+  start.value = '';
+  start.validity.badInput = true;
+  start.keyup();
+  assert.equal(start['aria-invalid'], 'true');
+  assert.match(result.textContent, /complete date/);
+  assert.equal(clear.disabled, false);
+  clear.click();
+  assert.equal(start['aria-invalid'], 'false');
+  assert.equal(clear.disabled, true);
+  plan.validity.badInput = true;
+  plan.blur();
+  assert.equal(plan['aria-invalid'], 'true');
+  clear.click();
+  assert.equal(plan['aria-invalid'], 'false');
+  start.value = '2028-02-29';
+  start.input();
+  assert.equal(start['aria-invalid'], 'false');
+  assert.match(result.textContent, /7 March 2028/);
+  clear.click();
+  assert.ok(clear.disabled && start.focused);
+  assert.equal(start.value + plan.value, '');
+  assert.match(result.textContent, /Enter either date/);
 });
 
 test('how-to-sell guide tables and FAQ stay legible on phones and in dark mode', () => {
