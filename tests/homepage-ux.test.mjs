@@ -255,6 +255,19 @@ test('homepage, seller and landlord FAQ data match the visible questions and ans
   assert.match(read('sell/index.html'), /<th scope="row">After OTP signed<\/th>/);
 });
 
+test('both HDB seller headers keep call and language links reachable at narrow widths', () => {
+  const css = read('sell-hdb/singapore/ads-landing.css');
+  assert.match(css, /\.lp-topbar-inner\{[^}]*flex-wrap:wrap/);
+  assert.match(css, /\.lp-logo,\.lp-phone,\.lp-lang\{min-height:44px/);
+  assert.match(css, /\.lp-topbar \.lp-lang\{[^}]*white-space:nowrap/);
+  assert.match(css, /\.lp-phone:lang\(zh\)::after\{content:"致电"/);
+  for (const [page, twin] of [['sell-hdb/singapore', 'zh/sell-hdb'], ['zh/sell-hdb', 'sell-hdb/singapore']]) {
+    const body = read(`${page}/index.html`).split('<body')[1].split('<main')[0];
+    assert.ok(body.includes('href="tel:+6581881488" class="lp-phone"'));
+    assert.ok(body.includes(`href="/${twin}/"`));
+  }
+});
+
 test('owner pages link to dated, sourced answers below the first form and before the last', () => {
   for (const [page, target] of [['sell', 'seller-questions'], ['rent-out', 'rental-questions']]) {
     const html = read(`${page}/index.html`);
