@@ -11,6 +11,7 @@ import {
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { findDistricts, findProjects, validDirectory } from '../assets/condo-districts.mjs';
+import { compareCondo, condoDirectory } from '../assets/condo-valuation.mjs';
 import { projectRecord, projectIndex, projectHighlights } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
@@ -484,6 +485,63 @@ test('project index exposes only rounded published values, rejects stale or unsa
   assert.ok(html.includes('/condo-prices/d05/#p-sample">A &amp; &lt;B&gt;</a>'));
   assert.ok(html.includes('3 resales at a median of $1,200,000.'));
   assert.equal(projectHighlights({ projects: [] }), '');
+});
+
+test('valuation example compares total and unit prices separately and leaves a dated answer without JavaScript', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'valuation.html'), 'utf8');
+  const answer = page.split('id="condo-valuation"')[1].split('</section>')[0];
+  assert.match(page, /href="#condo-valuation"/);
+  assert.ok(!page.split('id="valForm"')[1].split('</form>')[0].includes('id="cv-'));
+  for (const text of [
+    'How do I get a free condo valuation?', 'href="#valForm"', 'href="/condo-prices/#districts"',
+    'https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch',
+    'Some sales have no caveat', 'December 2025 to November 2026',
+    'href="/condo-prices/d05/#p-parc-clematis">138 Parc Clematis resales',
+    '$1,710,000', '$2,285 per sq ft', '$1,800,000 for 800 sq ft',
+    '$2,250 per sq ft', '$90,000 above', '$35 below',
+  ]) assert.ok(answer.includes(text), text);
+  assert.deepEqual(compareCondo({ price: 1710000, psf: 2285 }, { price: '1.8m', area: '800', unit: 'sqft' }), {
+    rate: 'S$2,250 per sq ft',
+    text: 'Your asking price is S$90,000 above the project median. Your price per sq ft is S$35 below the published median per sq ft.',
+  });
+});
+
+test('valuation preserves cents and unit conversions and refuses malformed prices and areas', () => {
+  const project = { price: 1000000, psf: 929 };
+  const input = { price: '1,000,000', area: '100', unit: 'sqm' };
+  assert.deepEqual(compareCondo(project, input), {
+    rate: 'S$929.03 per sq ft',
+    text: 'Your asking price matches the project median. Your price per sq ft is S$0.03 above the published median per sq ft.',
+  });
+  assert.match(compareCondo(project, { ...input, price: '999999.99' }).text, /S\$0\.01 below/);
+  for (const bad of [{ price: '1,00,000' }, { price: '-1' }, { price: '0' }, { area: '' },
+    { area: '0' }, { area: '9.0001' }, { unit: 'ft' }]) {
+    assert.equal(compareCondo(project, { ...input, ...bad }), null);
+  }
+});
+
+test('valuation keeps different districts separate, excludes unnamed groups and validates the rolling year', () => {
+  const p = { district: '15', id: 'p-park', project: 'PARK', street: 'PARK LANE', price: 1000000, psf: 1200, sales: 4 };
+  const other = { ...p, district: '16', sales: 2 };
+  const group = { ...p, project: ' Residential Apartments ' };
+  const index = { period: '2026-01', projects: [p, group, other] };
+  assert.deepEqual(condoDirectory(index), { period: 'Feb 2025 to Jan 2026', projects: [p, other] });
+  for (const bad of [null, {}, { ...index, period: '2026-13' }, { ...index, period: '2026-00' },
+    { ...index, projects: [group] }, { ...index, projects: [p, { ...other, id: '../other' }] },
+    { ...index, projects: [{ ...p, district: '29' }] }, { ...index, projects: [{ ...p, psf: -1 }] }]) {
+    assert.equal(condoDirectory(bad), null);
+  }
+});
+
+test('all named projects in the current public directory can be found and compared with their published rate', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'condo-prices', 'projects.json'), 'utf8'));
+  const { projects } = condoDirectory(data);
+  assert.deepEqual(projects, data.projects.filter(p => p.project.trim() && !/^residential apartments$/i.test(p.project.trim())));
+  for (const p of projects) {
+    assert.ok(findProjects(projects, p.project, 'sales').includes(p), p.project);
+    const result = compareCondo(p, { price: String(p.psf * 1000), area: '1000', unit: 'sqft' });
+    assert.match(result.text, /per sq ft matches the published median/, p.project);
+  }
 });
 
 test('each islandwide project links to the same district, row, price, PSF, sales and month as its published table', () => {

@@ -38,7 +38,7 @@
  "name": "Free property valuation in Singapore",
  "url": "https://joetay.com/valuation.html",
  "description": "Get a free estimate for your HDB flat, condo, landed or commercial property. Joe Tay will compare recent sales and WhatsApp you a price range within 24 hours.",
- "dateModified": "2026-12-27T07:18:00+08:00",
+ "dateModified": "2026-12-27T22:45:00+08:00",
  "inLanguage": "en-SG",
  "isPartOf": {
   "@type": "WebSite",
@@ -125,6 +125,41 @@ main>*{min-width:0}
 .val-seller-guide{font-size:.9rem;line-height:1.6;margin:0 0 20px}
 .val-seller-guide a{text-decoration:underline;text-underline-offset:.18em}
 .val-estimate{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:16px;padding:22px;max-width:460px;margin-top:4px}
+.val-checks{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap;overflow-wrap:anywhere}
+.val-checks details{min-width:0;max-width:100%}
+.val-checks details[open]{flex-basis:100%}
+.val-checks>a{display:inline-flex;align-items:center;min-height:44px;color:var(--emerald-aa);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+html.jt-theme-dark .val-checks>a{color:#6ee7c1}
+#condo-valuation{max-width:760px;overflow-wrap:anywhere}
+#condo-valuation h4{margin:16px 0 4px;font-size:1.04rem}
+#condo-valuation p+p{margin-top:8px}
+#condo-valuation,#condo-valuation :is(input,button,select,a,h4){scroll-margin-block:100px}
+.cv-check{--cv-bg:#fff;--cv-text:#102447;--cv-link:#05644c;--cv-light:#eff8f3;--cv-edge:#718096;--cv-error:#a21c14;
+  background:var(--cv-bg);color:var(--cv-text);line-height:1.5;max-width:600px;border:1px solid #b4cfc5;border-radius:14px;margin:16px 0;padding:clamp(14px,4vw,22px)}
+html.jt-theme-dark .cv-check{--cv-bg:#102447;--cv-text:#f1f5f9;--cv-link:#83f5ce;--cv-light:#0a3743;--cv-edge:#94a3b8;--cv-error:#fda4af;border-color:#456073}
+.cv-check [hidden]{display:none}
+.cv-check label,.cv-check dd{display:block;font-weight:700}
+.cv-check :is(input,select,button){font:inherit;color:inherit;border:1px solid var(--cv-edge);border-radius:9px;background:var(--cv-bg);min-height:46px;padding:9px 12px;width:100%;margin-top:6px}
+.cv-check input::placeholder{color:var(--cv-text);opacity:.72}
+.cv-check button{cursor:pointer;font-weight:600}
+.cv-check :is(input,button,select,a,h4):focus-visible,.val-checks>a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.cv-check dl,.cv-check .cv-size,.cv-check .cv-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:12px}
+.cv-check dl>div,.cv-check .cv-size>div{flex:1 1 9rem;min-width:0}
+.cv-check .cv-size>div:last-child{flex:1 1 6rem}
+.cv-check dl>div,#cv-answer:not(:empty){padding:12px;border-radius:10px;background:var(--cv-light)}
+.cv-check dd,#cv-answer strong{color:var(--cv-link);font-size:1.14rem}
+.cv-check dd{font-variant-numeric:tabular-nums}
+.cv-check [aria-invalid=true]{border-color:var(--cv-error)}
+.cv-check [role=status]:not(:empty){margin:10px 0}
+#cv-options button{text-align:left}
+#cv-options button:hover{background:var(--cv-light)}
+#cv-options button span,#cv-answer strong{display:block}
+#cv-options button span,#cv-sample,#cv-hint{font-size:.93rem;font-weight:400}
+#cv-compare{background:var(--cv-link);color:var(--cv-bg);border:0}
+#cv-compare:focus-visible{outline-color:var(--cv-link)}
+#cv-reset{width:auto;background:none;color:var(--cv-link);margin:0;border:none;text-decoration:underline}
+.cv-check .cv-actions{margin-bottom:0}
+.cv-check .cv-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .val-lookup summary{cursor:pointer;color:var(--emerald-aa);font-weight:600;min-height:44px;padding:10px 0}
 .val-lookup summary:focus-visible{outline:2px solid var(--emerald-aa);outline-offset:3px}
 html.jt-theme-dark .val-lookup summary{color:#6ee7c1;outline-color:#6ee7c1}
@@ -437,8 +472,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="val-eyebrow">Free · No obligation · 2 min</div>
     <h1>Free property valuation in Singapore</h1>
     <p class="val-lede">Joe Tay compares recent sales and sends you a free <a href="#valuation-types">price estimate</a> on WhatsApp within 24 hours. Start with your property type and postal code.</p>
+    <div class="val-checks">
     <details class="val-lookup">
-      <summary>Check HDB sales first (optional)</summary>
+      <summary>See HDB sales</summary>
     <div class="val-estimate jte" data-jt-estimate data-context="valuation" id="valEstimate">
       <h2 class="jte-heading" id="valEstimateTitle">Check your block's recent sales first</h2>
       <p class="jte-intro"><span data-jte-fallback><a class="jte-link" href="/neighbour-prices/#block-search">Search by block and street</a> or enter your postal code. </span>No name or phone needed.</p>
@@ -455,6 +491,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <section class="jte-result" hidden aria-label="Sold prices for your block"></section>
     </div>
     </details>
+    <a href="#condo-valuation">See condo sales</a>
+    </div>
   </div>
   <div class="val-card">
     <form id="valForm" method="post" novalidate aria-label="Free property valuation form" data-lead-type="valuation" data-inline-errors>
@@ -635,13 +673,52 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <h3>How accurate is an online home valuation?</h3>
   <p>An online estimate is most useful when similar homes nearby have sold recently. It gives you a starting range. A buyer may pay more or less for your unit’s view, layout or condition.</p>
   <p>For an HDB flat, check <a href="/neighbour-prices/#block-search">sold prices in your block</a> for the same flat type. Compare floor area, storey and remaining lease. If sales are scarce, widen the search to your street before using a <a href="/hdb-prices/">town median</a>.</p>
-  <p>For a condo, look up <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch">URA’s private home transactions</a> for your project. Start with units of a similar size and floor level. Use <a href="/condo-prices/">district prices</a> for context.</p>
   <h3>Why does the estimate show a narrower range than the sales?</h3>
   <p>Six 4-room flats at Block 640 Ang Mo Kio Avenue 6 sold for <strong>$500,000 to $568,000</strong> from December 2025 to November 2026. The median was <strong>$560,000</strong>. The calculator’s middle 50% was <strong>$536,000 to $566,000</strong>. Those endpoints are calculated from the six prices, so they can fall between actual sales.</p>
   <p>Two 91 m² flats on storeys 4–6 sold for $568,000 in April and $528,000 in June 2026. <a href="/neighbour-prices/#block-example">Compare the six sales</a> before choosing one as the basis for your asking price.</p>
   <h3>What if HDB values the flat below the agreed price?</h3>
   <p>The buyer pays the difference in cash. For example, a $570,000 purchase with an HDB value of $550,000 means $20,000 in cash over valuation. <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate the cash gap</a> or <a href="/sell/guide/#valuation-request-details">check the HDB valuation request steps</a>.</p>
-  <p class="val-guide-src">Checked <time datetime="2026-12-27T07:18:00+08:00">27 Dec 2026</time> against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value">HDB’s Request for Value rules</a>, <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers">CPF’s resale buyer guide</a> and <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB resale records</a>.</p>
+  <div id="condo-valuation" role="region" aria-labelledby="condo-heading">
+    <h3 id="condo-heading">How do I get a free condo valuation?</h3>
+    <p><a href="#valForm">Ask Joe for a free price estimate</a> based on recent sales of similar homes. To check an asking price yourself, compare the total price and price per square foot with resales in the same project. Look for units of a similar size and floor level.</p>
+    <div class="cv-check" id="cv-check" hidden>
+      <label for="cv-search">Find your condo or apartment</label>
+      <p id="cv-hint">Search by project or street. Your search and figures stay in this browser.</p>
+      <input type="search" id="cv-search" autocomplete="off" spellcheck="false" placeholder="e.g. Parc Clematis" aria-describedby="cv-hint">
+      <p id="cv-status" role="status" aria-atomic="true"></p>
+      <button type="button" id="cv-retry" hidden>Try again</button>
+      <div id="cv-options"></div>
+      <div id="cv-selection" hidden>
+        <h4 id="cv-name" tabindex="-1"></h4>
+        <p id="cv-period"></p>
+        <dl>
+          <div><dt>Median price</dt><dd id="cv-median"></dd></div>
+          <div><dt>Median per sq ft</dt><dd id="cv-psf"></dd></div>
+        </dl>
+        <p id="cv-sample"></p>
+        <a id="cv-source">View the project in the district table</a>
+        <h4>How does your asking price compare?</h4>
+        <label for="cv-price">Asking price (S$)</label>
+        <input id="cv-price" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,800,000">
+        <div class="cv-size">
+          <div><label for="cv-area">Floor area</label><input id="cv-area" inputmode="decimal" autocomplete="off" placeholder="e.g. 800"></div>
+          <div><label for="cv-unit">Area unit</label><select id="cv-unit" autocomplete="off"><option value="sqft">sq ft</option><option value="sqm">m²</option></select></div>
+        </div>
+        <button type="button" id="cv-compare">Compare prices</button>
+        <p id="cv-answer" role="status" aria-atomic="true"></p>
+        <p>These figures combine different homes. Check the actual floor, facing and condition before setting your price. Your bank may use a different valuation.</p>
+        <div class="cv-actions">
+          <a href="#valForm">Ask Joe for a free estimate</a>
+          <button type="button" id="cv-reset">Start again</button>
+        </div>
+      </div>
+    </div>
+    <p>Check <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch">URA’s private home transactions</a> or <a href="/condo-prices/#districts">browse condo prices by district</a>. We use resale caveats for condos and apartments. Some sales have no caveat. New sales and executive condominiums are excluded.</p>
+    <h4>Can a condo cost more overall but less per square foot?</h4>
+    <p>Yes. From December 2025 to November 2026, <a href="/condo-prices/d05/#p-parc-clematis">138 Parc Clematis resales</a> had a median price of <strong>$1,710,000</strong> and a median of <strong>$2,285 per sq ft</strong>.</p>
+    <p>Suppose you ask $1,800,000 for 800 sq ft. That works out to $2,250 per sq ft. Your price is <strong>$90,000 above</strong> the project median overall and <strong>$35 below</strong> the median per sq ft. The two medians can come from different units.</p>
+  </div>
+  <p class="val-guide-src">Checked <time datetime="2026-12-27T22:45:00+08:00">27 Dec 2026</time> against <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value">HDB’s Request for Value rules</a>, <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers">CPF’s resale buyer guide</a> and <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB resale records</a>.</p>
 </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
@@ -1289,6 +1366,33 @@ showStep(0,false);
 </script>
 <script src="/assets/block-alert.js" defer></script>
 <script type="module" src="/assets/block-estimate.js"></script>
+<script type="module">
+  // Keep the project directory and comparison code off the initial page load.
+  const check = document.getElementById('cv-check');
+  const search = check.querySelector('#cv-search');
+  const retry = check.querySelector('#cv-retry');
+  const status = check.querySelector('#cv-status');
+  let loading = false;
+  async function start() {
+    retry.hidden = true;
+    status.textContent = search.value.trim() ? 'Loading resale prices…' : '';
+    if (loading || !search.value.trim()) return;
+    loading = true;
+    try {
+      const { setupComparison } = await import('/assets/condo-valuation.mjs');
+      await setupComparison(check);
+      search.removeEventListener('input', start);
+    } catch {
+      loading = false;
+      status.textContent = search.value.trim() ? 'Project search is unavailable. Try again or use the district prices below.' : '';
+      retry.hidden = !search.value.trim();
+    }
+  }
+  retry.addEventListener('click', () => { search.focus(); start(); });
+  search.addEventListener('input', start);
+  check.hidden = false;
+  start();
+</script>
 <script src="/assets/conversion-tracking.js" defer></script>
 <div class="jt-cb" data-jt-consent-banner id="jtConsentBanner" role="region" aria-labelledby="jtConsentBannerHeading">
   <p><strong id="jtConsentBannerHeading">Your cookie choice</strong> — Accept optional cookies for Google analytics and Google/Meta advertising, including personalization. No thanks keeps optional tracking off. Browsing is not consent. <a href="/privacy-policy.html">Privacy Policy &amp; withdrawal</a>.</p>
