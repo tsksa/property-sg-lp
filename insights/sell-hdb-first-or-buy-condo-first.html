@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sell HDB First or Buy Condo First? SG Guide | PropertySG</title>
-<meta name="description" content="Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.">
+<meta name="description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Sell HDB First or Buy Condo First? SG Guide">
-<meta property="og:description" content="Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.">
+<meta property="og:description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
 <meta property="og:url" content="https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/sell-hdb-first-or-buy-condo-first.jpg">
@@ -23,12 +23,12 @@
 <meta property="og:image:alt" content="Sell HDB first or buy condo first?: $480,000 illustrative funds after sale; $25,000 illustrative deposit shortfall before sale.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sell HDB First or Buy Condo First? SG Guide">
-<meta name="twitter:description" content="Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.">
+<meta name="twitter:description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/sell-hdb-first-or-buy-condo-first.jpg">
 <meta name="twitter:image:alt" content="Sell HDB first or buy condo first?: $480,000 illustrative funds after sale; $25,000 illustrative deposit shortfall before sale.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-09-20">
-<meta property="article:modified_time" content="2026-11-16">
+<meta property="article:modified_time" content="2026-12-27">
 <meta property="article:section" content="Buying">
 
 
@@ -37,6 +37,44 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
+<style>
+.article-body .upgrade-cash{margin:16px 0 20px;font-size:1rem;line-height:1.45}
+.article-body .upgrade-cash :is(th,td){font-size:inherit;letter-spacing:normal;text-transform:none;padding:10px 12px;vertical-align:top}
+.article-body .upgrade-cash tbody th{font-weight:500;background:transparent}
+.article-body .upgrade-cash :last-child:is(th,td){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.article-body .upgrade-cash tbody tr:last-child :is(th,td){font-weight:750;border-bottom:2px solid}
+@media(max-width:480px){
+  .article-body .upgrade-cash{font-size:.95rem}
+  .article-body .upgrade-cash :is(th,td){padding:9px 6px}
+}
+</style>
+<script data-jt-answer-link>
+(function () {
+  const fragment = window.location.hash;
+  if (!fragment || !document.fonts || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      if (window.location.hash !== fragment) return;
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      if (!heading) return;
+      const top = heading.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
@@ -48,9 +86,9 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Sell HDB First or Buy Condo First? SG Guide",
-  "description": "Plan an HDB-to-condo upgrade: compare selling first and buying first, CPF refunds, ABSD conditions, cash timing and a worked budget example.",
+  "description": "Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.",
   "datePublished": "2026-09-20",
-  "dateModified": "2026-11-16",
+  "dateModified": "2026-12-27",
   "inLanguage": "en-SG",
   "author": {
     "@type": "Person",
@@ -90,6 +128,46 @@
       "position": 3,
       "name": "HDB-to-condo upgrade",
       "item": "https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I buy a condo without selling my fully paid HDB flat?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Paying off the loan does not shorten your Minimum Occupation Period (MOP). After the MOP, you can generally keep the flat if at least one flat owner is a Singapore citizen. If all owners are Singapore permanent residents, you must notify HDB before the condo option is exercised and sell the flat within six months of acquiring the local condo, even if it is still under construction."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much ABSD do I pay if I buy the condo first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Singapore citizen buying a second residential property in Singapore generally pays 20% ABSD on the higher of the price and market value. If both are $1.5 million, that is $300,000 in ABSD. A fully paid HDB flat still counts. Joint buyers and other residency profiles may face a different rate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much of my HDB sale can I use for the condo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Deduct your remaining loan, CPF housing refund and selling costs from the sale price to estimate cash. Add only the CPF amount available for the new purchase. Check when each amount will arrive before you agree to a deposit date."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I stay in my HDB after selling it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HDB may allow up to three months after resale completion if you have committed to buy a completed home in Singapore, the buyer agrees and HDB approves. Both parties must declare the arrangement in their resale applications. Buying a unit still under construction does not meet the completed-home condition."
+      }
     }
   ]
 }
@@ -153,8 +231,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">HDB-to-condo upgrade</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Buying</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-11-16">Updated Nov 16, 2026</time></div>
-<h1 id="article-title">Sell your HDB first or buy a condo first?</h1><p class="article-lede">The right sequence depends on when your money becomes available, where you will live between homes, and whether you qualify for tax remission. Start with a dated cash plan before committing to the next property.</p>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Buying</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
+<h1 id="article-title">Sell your HDB first or buy a condo first?</h1><p class="article-lede">Sell first if you need the flat’s proceeds for your condo deposit. Buying first can work if you can pay the deposit, stamp duties and both loans while you wait for a sale.</p>
+<nav class="seller-jumps" aria-label="HDB to condo decisions">
+  <a href="#eligibility">Keep my HDB?</a>
+  <a href="#worked-example">Cash needed</a>
+  <a href="#absd">ABSD and refund</a>
+  <a href="#timeline">Moving dates</a>
+</nav>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/sell-hdb-first-or-buy-condo-first-640.webp 640w, /img/insights/sell-hdb-first-or-buy-condo-first.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/sell-hdb-first-or-buy-condo-first.jpg" srcset="/img/insights/sell-hdb-first-or-buy-condo-first-640.jpg 640w, /img/insights/sell-hdb-first-or-buy-condo-first.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="Sell HDB first or buy condo first?: $480,000 illustrative funds after sale; $25,000 illustrative deposit shortfall before sale." fetchpriority="high" decoding="async"></picture></figure>
 <section class="article-body" aria-labelledby="article-title">
@@ -162,33 +246,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <details>
     <summary class="article-toc-title" id="article-toc-title">On this page <span>8 sections</span></summary>
   <ol>
-    <li><a href="#choose-sequence">Which sequence fits your household?</a></li>
-    <li><a href="#eligibility">Check the HDB restrictions before committing</a></li>
-    <li><a href="#absd">Buying first: do not assume ABSD will be refunded</a></li>
-    <li><a href="#cash-cpf">Separate cash proceeds from CPF refunds</a></li>
-    <li><a href="#worked-example">Worked example: enough overall, but not necessarily on time</a></li>
-    <li><a href="#timeline">Build the timeline around money and keys</a></li>
-    <li><a href="#stress-test">Test a delay before you sign</a></li>
+    <li><a href="#choose-sequence">Should I sell my HDB before buying a condo?</a></li>
+    <li><a href="#eligibility">Can I buy a condo without selling my fully paid HDB flat?</a></li>
+    <li><a href="#absd">How much ABSD do I pay if I buy the condo first?</a></li>
+    <li><a href="#cash-cpf">How much of my HDB sale can I use for the condo?</a></li>
+    <li><a href="#worked-example">How much cash do I need for a $1.5 million condo?</a></li>
+    <li><a href="#timeline">Can I stay in my HDB after selling it?</a></li>
+    <li><a href="#stress-test">What if my flat sells for $50,000 less?</a></li>
     <li><a href="#discuss-plan">Discuss your sale-and-purchase timeline with Joe</a></li>
   </ol>
   </details>
 </nav>
-<p><strong>Reviewed 16 Nov 2026</strong> against HDB's <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/acquiring-private-property" rel="noopener">acquiring private property</a> and <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-planning/managing-the-sale-of-flat" rel="noopener">managing the sale</a> pages and its extension-of-stay conditions (updated 19 February 2026), IRAS's <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/appeals-refunds-reliefs-and-remissions/common-stamp-duty-remissions-and-reliefs-for-property/remission-of-absd-for-a-married-couple" rel="noopener">ABSD remission for a married couple</a> (updated 13 August 2026) and CPF Board's <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/selling-your-flat-age-55-cpf-refund" rel="noopener">CPF refund rules from age 55</a> (updated 22 June 2026). This guide covers moving from an HDB flat to a private condo. A new executive condominium has separate eligibility and disposal rules. Confirm your own eligibility, tax treatment and financing with HDB, IRAS, CPF Board, your lender and conveyancing lawyer.</p>
+<p><strong>Reviewed 27 Dec 2026</strong> against HDB, IRAS, MAS and CPF Board rules for a private condo. A <a href="ec-vs-private-condo-2027.html">new executive condominium</a> has separate eligibility and disposal rules.</p>
 <aside class="key-facts" aria-labelledby="key-facts-title">
 <p class="key-facts-title" id="key-facts-title">Key facts</p>
 <ul>
-  <li>HDB lists a 5-year MOP for Standard or unclassified resale flats and 10 years for Plus or Prime resale flats. Check yours in MyHDB before buying private property.</li>
-  <li>ABSD remission for a married couple needs a joint purchase with at least one Singapore citizen, and the first home sold within 6 months of buying a completed condo (from TOP or CSC, whichever is earlier, for an uncompleted one).</li>
-  <li>Your selling price is not spendable cash: the loan is repaid, and the CPF you used returns to your CPF account with accrued interest.</li>
-  <li>HDB may allow an extension of stay of up to 3 months after completion, only with the buyer's agreement and HDB's approval, and only if you have committed to buy a completed home.</li>
+  <li>A fully paid HDB flat still counts as a home you own. Check your Minimum Occupation Period (MOP) and who can retain the flat.</li>
+  <li>Pay any Additional Buyer’s Stamp Duty (ABSD) due when buying first. Treat a potential refund as money you cannot use for the deposit.</li>
+  <li>Confirm when the bank will release the sale cash and how much of the CPF refund you can use. These amounts may arrive on different days.</li>
+  <li>Agree where to live if your buyer collects the keys before you can move in.</li>
 </ul>
 </aside>
-<h2 id="choose-sequence">Which sequence fits your household?</h2>
-<p><strong>Selling first is usually the more manageable starting point if your condo purchase depends on the HDB proceeds.</strong> It gives you a firmer budget, but you may need temporary accommodation. Buying first can secure a particular home and reduce moving disruption, but only works if you can fund the overlap without assuming a quick sale or a tax refund.</p>
+<h2 id="choose-sequence">Should I sell my HDB before buying a condo?</h2>
+<p>Start with the earliest payment you need to make. In the <a href="#worked-example">$1.5 million example</a>, the owners expect enough money after selling. They are still $25,000 short on the day the condo deposit is due.</p>
 <ul>
-<li><strong>Sell first:</strong> establish the sale price, loan redemption and CPF refund, then confirm the cash and usable CPF available for the next purchase. Budget for <a href="/rent/">renting between homes</a>, storage and a second move if the dates do not align.</li>
-<li><strong>Buy first:</strong> secure financing and funds for deposits, taxes and both properties before signing. Stress-test a slower sale and a lower selling price.</li>
-<li><strong>Coordinate both:</strong> work backwards from the two completion dates with your lawyer. A signed sale does not mean the proceeds are already available.</li>
+  <li><strong>Sell first</strong> if you need that money. Confirm when it arrives and allow for <a href="/rent/">rent between homes</a>, storage and a second move.</li>
+  <li><strong>Buy first</strong> if you can cover the overlap and have a backup plan for a slower or cheaper sale. Ask your bank to assess the new mortgage with the existing loan still in place.</li>
+  <li><strong>Coordinate both</strong> if the sellers and buyers can agree on dates. Ask your lawyer to confirm which payments have cleared by each deadline.</li>
 </ul>
 <div data-jt-checklist></div>
 <script src="/js/recaptcha-helper.js" defer></script>
@@ -201,43 +285,63 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20would%20like%20to%20discuss%20my%20HDB-to-condo%20sale-and-purchase%20timeline." target="_blank" rel="noopener" data-cta-location="insights_sell_first_mid" data-lead-type="upgrader">Discuss my timeline with Joe</a>
   </div>
 </div>
-<h2 id="eligibility">Check the HDB restrictions before committing</h2>
-<p>Check your actual Minimum Occupation Period and flat conditions in MyHDB. HDB lists a five-year MOP for unclassified/Standard resale flats and ten years for Plus/Prime resale flats. Restrictions cover acquiring private residential property, not just selling the flat. Citizenship and flat type also affect whether you can retain the HDB after buying privately; an all-SPR household must notify HDB before exercising the private property's OTP and is subject to disposal requirements. Do not assume every household can keep both homes.</p>
-<p>Source: <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/acquiring-private-property">HDB: acquiring private property</a>.</p>
-<h2 id="absd">Buying first: do not assume ABSD will be refunded</h2>
-<p>A temporary overlap can create ABSD exposure. Ask your lawyer to establish the applicable ownership count, buyer profiles and acquisition/disposal dates before you exercise an OTP.</p>
-<p>The married-couple concession requires a joint purchase in both spouses' names only, with at least one Singapore citizen. Other conditions include each spouse owning no more than one residential property at purchase, paying ABSD first, remaining married, keeping ownership of the replacement unchanged and acquiring no other residential property in between.</p>
+<h2 id="eligibility">Can I buy a condo without selling my fully paid HDB flat?</h2>
+<p>Paying off the loan does not shorten your Minimum Occupation Period (MOP). After the MOP, you can generally keep the flat if at least one flat owner is a Singapore citizen. If all owners are Singapore permanent residents, you must notify HDB before the condo option is exercised and sell the flat within six months of acquiring the local condo, even if it is still under construction.</p>
+<p><strong>Before exercising the Option to Purchase (OTP)</strong>, check your actual MOP date in MyHDB. It is usually five years for Standard or unclassified flats and ten for Plus or Prime. Special schemes can differ. Periods away from the flat can extend the wait. The restriction covers owners, spouses and listed occupiers, including purchases of new launches.</p>
+<p><strong>Planning to move into the condo?</strong> If you keep the flat, HDB requires you to continue living there unless it approves whole-flat rental first. Plus and Prime flats cannot be rented out in full. Check <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/acquiring-private-property" rel="noopener">HDB’s purchase and retention rules</a>, the <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/conditions-after-buying-a-resale-flat" rel="noopener">conditions after buying a resale flat</a> and <a href="renting-out-hdb-condo-singapore.html#hdb-rental-limits">whole-flat rental eligibility</a>.</p>
+<h2 id="absd">How much ABSD do I pay if I buy the condo first?</h2>
+<p>A Singapore citizen buying a second residential property in Singapore generally pays 20% ABSD on the higher of the price and market value. If both are $1.5 million, that is $300,000 in ABSD. A fully paid HDB flat still counts. Joint buyers and other residency profiles may face a different rate.</p>
+<p><strong>When does the HDB stop counting?</strong> A listing or a buyer’s offer is too early. Under <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer%27s-stamp-duty-%28absd%29" rel="noopener">IRAS property count rules</a>, a sale contract with the buyer’s option exercised can exclude the flat before legal completion. Ask your lawyer to confirm the order of the two binding agreements. Sale money may still arrive later.</p>
+<h3>When can a married couple get a refund?</h3>
+<p>Budget to pay ABSD first. The <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/appeals-refunds-reliefs-and-remissions/common-stamp-duty-remissions-and-reliefs-for-property/remission-of-absd-for-a-married-couple" rel="noopener">married-couple rules</a> require at least one Singapore citizen and a purchase in both spouses’ names only. Each spouse must own at most one home when buying the replacement. Check the deadline for selling the first home.</p>
 <ul>
-<li><strong>Completed condo:</strong> the first property must be sold within six months of the second property's purchase date.</li>
-<li><strong>Uncompleted condo:</strong> the six-month sale period runs from TOP or CSC, whichever is earlier.</li>
+  <li><strong>Completed condo.</strong> Sell within six months of buying the condo.</li>
+  <li><strong>Condo under construction at purchase.</strong> Sell within six months of the Temporary Occupation Permit or Certificate of Statutory Completion (TOP or CSC, whichever is earlier).</li>
 </ul>
-<p>The refund application deadline is six months after sale; qualifying declared cases may be refunded automatically. Have your lawyer confirm the process. Listing your HDB is not a sale, and these tax dates are not simply moving-day dates. A single buyer should not assume this married-couple concession applies.</p>
-<p>Source and full conditions: <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/appeals-refunds-reliefs-and-remissions/common-stamp-duty-remissions-and-reliefs-for-property/remission-of-absd-for-a-married-couple">IRAS: ABSD remission for a married couple</a>. Use the <a href="/stamp-duty-calculator/">stamp-duty calculator</a> for an estimate, then confirm your actual liability.</p>
-<h2 id="cash-cpf">Separate cash proceeds from CPF refunds</h2>
-<p>Your selling price is not your spendable cash. Deduct the outstanding housing loan, CPF principal used and accrued interest, and sale costs. CPF refunds return to CPF accounts, not your bank account. The amount available for another home depends on the applicable CPF rules, including age and retirement requirements.</p>
-<p>For owners aged 55 or above, retirement-account requirements can affect how much refunded CPF remains available for housing. Obtain the actual refund figures and usable balances; do not count the same refund as both cash proceeds and purchase funding.</p>
-<p>Sources: <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/selling-your-flat-age-55-cpf-refund">CPF Board: selling before and after age 55</a> and <a href="https://www.cpf.gov.sg/service/article/when-i-sell-my-existing-property-what-can-i-do-with-the-sale-proceeds-that-are-refunded-to-my-cpf-accounts">using refunded sale proceeds</a>.</p>
-<h2 id="worked-example">Worked example: enough overall, but not necessarily on time</h2>
-<p><strong>Illustrative assumptions, not a loan offer or client result:</strong> an HDB sells for $700,000; outstanding loan is $250,000; CPF refund is $200,000; sale costs reserved are $20,000. The owners have another $50,000 cash. Assume the full $200,000 CPF refund is confirmed usable for their next home after it arrives.</p>
-<ul>
-<li>Cash from sale: $700,000 − $250,000 − $200,000 − $20,000 = <strong>$230,000</strong>.</li>
-<li>Cash after adding existing savings: $230,000 + $50,000 = <strong>$280,000</strong>.</li>
-<li>Total cash and usable CPF after sale: $280,000 + $200,000 = <strong>$480,000</strong>.</li>
-</ul>
-<p>Now assume a $1.5 million condo with a lender-confirmed $1.125 million loan. The price balance is $375,000. Add an illustrative $60,000 reserve for BSD, legal costs, moving and other purchase costs, <strong>excluding any ABSD</strong>: total funds needed are $435,000. This leaves $45,000 before ABSD, renovation and any costs exceeding that reserve. Replace every assumption with your own quotes and confirmations.</p>
-<p>If a $75,000 deposit is paid toward that $375,000 price balance, the remaining price balance is $300,000. The deposit is counted once. Before the HDB sale, however, the household has only $50,000 cash in this example: even that assumed deposit is $25,000 short. The eventual $480,000 does not solve an earlier payment deadline.</p>
-<p>This example does not determine the permitted loan or minimum cash contribution. The bank must confirm both, taking existing housing loans and the borrowers' circumstances into account. Our <a href="/calculator/">affordability calculator</a> can help frame an initial discussion; its HDB resale cash-readiness tool is not a private-condo approval assessment.</p>
-<h2 id="timeline">Build the timeline around money and keys</h2>
+<p>You must remain married and keep the replacement ownership unchanged through the sale. Neither spouse may acquire another home in the meantime. Ask your lawyer to record your plan to sell and claim a refund when stamping the purchase. Confirm whether IRAS will process it automatically. If an application is needed, file within six months after selling. These are tax rules. HDB’s <a href="#eligibility">disposal deadline for permanent residents</a> runs separately.</p>
+<p>Single Singapore citizens aged 55 or over who buy a lower-value replacement can check the <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/appeals-refunds-reliefs-and-remissions/common-stamp-duty-remissions-and-reliefs-for-property/absd-concession-for-single-singapore-citizen-%28sc%29-seniors" rel="noopener">separate senior concession</a>. To test the example, enter $1,500,000 in the <a href="/stamp-duty-calculator/">stamp duty calculator</a> and compare the first and second home for a citizen.</p>
+<h2 id="cash-cpf">How much of my HDB sale can I use for the condo?</h2>
+<p>Deduct your remaining loan, CPF housing refund and selling costs from the sale price to estimate cash. Add only the CPF amount available for the new purchase. Check when each amount will arrive before you agree to a deposit date.</p>
+<p>Start with your CPF principal and accrued interest. A property pledge can increase the refund. From age 55, part or all of the refund may go towards the Full Retirement Sum in your Retirement Account. Check your available Ordinary Account balance before counting on the refund.</p>
+<p>Use the <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">HDB sale proceeds calculator</a>. Check CPF Board’s guides to <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home" rel="noopener">sale proceeds</a>, <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/selling-your-flat-age-55-cpf-refund" rel="noopener">refunds from age 55</a> and <a href="https://www.cpf.gov.sg/service/article/when-i-sell-my-existing-property-what-can-i-do-with-the-sale-proceeds-that-are-refunded-to-my-cpf-accounts" rel="noopener">using the money for housing</a>.</p>
+<h2 id="worked-example">How much cash do I need for a $1.5 million condo?</h2>
+<p><strong>In this example the owners have $45,000 left after selling but are $25,000 short if the deposit comes first.</strong> They have $50,000 in savings. The condo needs a $75,000 deposit before their flat sale completes.</p>
+<p><strong>Illustrative assumptions, not a loan offer or client result.</strong> The owners sell their HDB for $700,000. They repay a $250,000 loan, refund $200,000 to CPF and set aside $20,000 in sale costs. Assume they can reuse the full CPF refund once it arrives.</p>
+<table class="upgrade-cash" aria-label="Funds released by the HDB sale">
+  <thead><tr><th scope="col">After the HDB sale</th><th scope="col">Amount</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Sale cash after loan, CPF and costs</th><td>$230,000</td></tr>
+    <tr><th scope="row">Cash including $50,000 savings</th><td>$280,000</td></tr>
+    <tr><th scope="row">Total including $200,000 usable CPF</th><td>$480,000</td></tr>
+  </tbody>
+</table>
+<p>For the condo, assume the price and market value are both $1.5 million and the bank confirms a $1,125,000 loan once the HDB loan is cleared.</p>
+<table class="upgrade-cash" aria-label="Purchase budget without Additional Buyer’s Stamp Duty">
+  <thead><tr><th scope="col">Condo budget</th><th scope="col">Amount</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Price less bank loan</th><td>$375,000</td></tr>
+    <tr><th scope="row"><a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer%27s-stamp-duty-%28bsd%29" rel="noopener">Buyer’s Stamp Duty</a></th><td>$44,600</td></tr>
+    <tr><th scope="row">Legal, moving and other costs assumed</th><td>$15,400</td></tr>
+    <tr><th scope="row">Total excluding any ABSD</th><td>$435,000</td></tr>
+    <tr><th scope="row">Left before renovation or overruns</th><td>$45,000</td></tr>
+  </tbody>
+</table>
+<p>The deposit is counted once. After paying $75,000 towards the $375,000 price balance, another $300,000 remains. That balance is separate from any <a href="#absd">ABSD on a second home</a>.</p>
+<h3>Can I still borrow 75% if I buy first?</h3>
+<p>Check how your bank will count the HDB mortgage. Under <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">MAS loan limits</a>, if one existing housing loan counts, the usual maximum is 45% with at least 25% cash. On $1.5 million, that is at most $675,000 borrowed and at least $375,000 in cash. Age and loan tenure can lower the limit further.</p>
+<p>Ask the lender to confirm both scenarios in writing. The <a href="/calculator/">affordability calculator</a> can help with planning. Its HDB resale cash estimate is not a private-condo approval assessment.</p>
+<h2 id="timeline">Can I stay in my HDB after selling it?</h2>
+<p>HDB may allow up to three months after resale completion if you have committed to buy a completed home in Singapore, the buyer agrees and HDB approves. Both parties must declare the arrangement in their resale applications. Buying a unit still under construction does not meet the completed-home condition.</p>
+<p>Read the <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay" rel="noopener">HDB extension conditions</a>. Check the <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-planning/managing-the-sale-of-flat" rel="noopener">sale arrangements</a> and <a href="how-long-to-sell-hdb-singapore-2026.html">HDB selling timeline</a> before choosing your dates.</p>
 <ol>
 <li><strong>Before committing:</strong> confirm MOP, an achievable selling range, CPF refund figures, lender assessment and tax position.</li>
 <li><strong>Before exercising the purchase OTP:</strong> list each deposit, stamp-duty and completion payment with its due date and funding source. Ask your lawyer to confirm when sale cash and CPF can actually be used.</li>
 <li><strong>Before agreeing completion dates:</strong> arrange accommodation, renovation access, storage and a fallback if either transaction slips.</li>
 <li><strong>After sale:</strong> reconcile actual cash/CPF receipts and complete any applicable remission steps within the required time.</li>
 </ol>
-<p>HDB permits a temporary extension of stay of up to three months after resale completion, subject to its conditions and the buyer's agreement, where the seller has committed to buy a completed property in Singapore. It is not an automatic entitlement or a solution for waiting years for a new launch.</p>
-<p>Source: <a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-planning/managing-the-sale-of-flat">HDB: managing the sale and extension of stay</a>. See also the <a href="how-long-to-sell-hdb-singapore-2026.html">HDB selling timeline</a>.</p>
-<h2 id="stress-test">Test a delay before you sign</h2>
-<p>Run the plan again with a lower HDB sale price, a delayed completion and higher temporary housing costs. For a new launch, allow for progressive payments and a later handover. If the plan needs a bridging loan, ask the lender for eligibility, costs and repayment conditions before relying on it. If ABSD remission is essential, treat meeting every condition as a separate requirement, not a promised inflow.</p>
+<h2 id="stress-test">What if my flat sells for $50,000 less?</h2>
+<p>At $650,000 with the same deductions, the sale leaves $180,000 in cash. Add savings and usable CPF and you have $430,000. The $45,000 cushion becomes a <strong>$5,000 shortfall</strong> before any ABSD, renovation or extra rent.</p>
+<p>Allow for delays and temporary housing. For a new launch, check progressive payments and handover dates. Before relying on a bridging loan, confirm the cost, repayment terms and eligibility with your lender.</p>
 <p>Check <a href="/hdb-prices/">recent HDB resale prices</a> and <a href="/condo-prices/">condo transaction data</a> before setting the budget. Browse <a href="/new-launches/">new launches</a> only after deciding whether your move needs a completed home.</p>
 <h2 id="discuss-plan">Discuss your sale-and-purchase timeline with Joe</h2>
 <p>Bring your flat type and town, target condo budget, approximate outstanding loan and intended move date. We can map the sequence and identify which figures your bank and lawyer need to confirm. You do not need to send identity documents or account statements to start.</p>

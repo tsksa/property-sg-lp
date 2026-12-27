@@ -112,6 +112,44 @@ test('upgrader guide preserves funding and tax caveats and discoverability', () 
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.ok(article.mainEntityOfPage.endsWith('/' + slug + '.html'));
   assert.equal(article.datePublished, '2026-09-20');
+  assert.equal(article.dateModified, '2026-12-27');
+  assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
+  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 27, 2026</time>`));
+  const faq = schemas.find(s => s['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 4);
+  for (const entry of faq.mainEntity) {
+    assert.ok(html.includes(`>${entry.name}</h2>\n<p>${entry.acceptedAnswer.text}</p>`), entry.name);
+  }
+  const jumps = html.match(/<nav class="seller-jumps"[\s\S]*?<\/nav>/)[0];
+  for (const id of ['eligibility', 'worked-example', 'absd', 'timeline']) {
+    assert.ok(jumps.includes(`href="#${id}"`));
+    assert.ok(html.includes(`<h2 id="${id}">`));
+  }
+  assert.match(html, /notify HDB before the condo option is exercised/);
+  assert.match(html, /within six months of acquiring the local condo, even if it is still under construction/);
+  assert.ok(html.includes('https://www.mas.gov.sg/'));
+  assert.ok(html.includes('selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator'));
+});
+
+test('HDB upgrade example separates freed cash, reusable CPF and upfront duty', () => {
+  const html = fs.readFileSync(path.join(INSIGHTS_DIR, 'sell-hdb-first-or-buy-condo-first.html'), 'utf8');
+  const tables = [...html.matchAll(/<table class="upgrade-cash"[\s\S]*?<\/table>/g)];
+  assert.equal(tables.length, 2);
+  const values = tables.map(([table]) => {
+    assert.equal((table.match(/<th scope="col">/g) || []).length, 2);
+    return [...table.matchAll(/<th scope="row">[^\n]+?<\/th><td>\$([\d,]+)<\/td>/g)]
+      .map(m => Number(m[1].replaceAll(',', '')));
+  });
+  const cash = 700_000 - 250_000 - 200_000 - 20_000;
+  const usable = cash + 50_000 + 200_000;
+  assert.deepEqual(values[0], [cash, cash + 50_000, usable]);
+  const priceBalance = 1_500_000 - 1_125_000;
+  const bsd = (180_000 + 180_000 * 2 + 640_000 * 3 + 500_000 * 4) / 100;
+  const needed = priceBalance + bsd + 15_400;
+  assert.deepEqual(values[1], [priceBalance, bsd, 15_400, needed, usable - needed]);
+  assert.ok(html.includes('$300,000 in ABSD'));
+  assert.ok(html.includes('$25,000 short if the deposit comes first'));
+  assert.ok(html.includes('$5,000 shortfall'));
 });
 
 function decodeHtmlEntities(s) {
