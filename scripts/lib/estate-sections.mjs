@@ -540,15 +540,26 @@ function sizeComparison({ t, id, budget, matches, types }) {
     const areas = rows.map(r => Number(r.floor_area_sqm));
     const years = rows.map(remainingYears);
     if (years.some(y => y === null || y < 0) || areas.some(a => !Number.isFinite(a) || a <= 0)) return null;
-    const long = years.filter(y => y >= 60).length;
+    const prices = rows.filter((_, i) => years[i] >= 60).map(priceOf);
+    const long = prices.length;
     const count = long === rows.length ? `all ${long}` : `${long} of ${rows.length}`;
-    return { area: Math.round(median(areas) * 10) / 10, count };
+    return {
+      area: Math.round(median(areas) * 10) / 10, count,
+      price: long >= MIN_TYPE_SALES ? median(prices) : null,
+    };
   }
   const small = describe(alternatives);
   const large = describe(matches);
   if (!small || !large) return null;
+  const question = `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`;
+  if (small.price && large.price) {
+    return [
+      question,
+      `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">Median floor areas were ${small.area} m² for <a href="#${smaller}">${smaller} flats</a> and ${large.area} m² for ${id}. With at least 60 years left on the lease, median prices were ${money(small.price)} for ${smaller} (${small.count}) and ${money(large.price)} for ${id} (${large.count}).</span>`,
+    ];
+  }
   return [
-    `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`,
+    question,
     `For <a href="#${smaller}">${smaller} flats</a>, the median floor area was ${small.area}\u00a0sqm and ${small.count} had at least 60 years left on the lease.`,
     `For ${id} flats, the median was ${large.area}\u00a0sqm and ${large.count} had at least 60 years left.`,
   ];
@@ -608,7 +619,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .slice(0, recent)
       .map((r) => `<tr><td>${r.month}</td><td class="l">Blk ${esc(r.block)} ${esc(titleCase(r.street_name))}</td><td>${esc(storeys(r.storey_range))}</td><td>${money(priceOf(r))}</td></tr>`)
       .join('\n      ');
-    return `  <section data-est="type" id="${s.id}">
+    const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
   <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
   ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
@@ -620,6 +631,8 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     </tbody>
   </table></div>`}${notes[s.id] || ''}${priceCheck(t, s.id)}
   </section>`;
+    // Leave room for the price comparison without dropping block rows.
+    return section.includes('data-ts-budget') ? section.replace(/\n +(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, '\n') : section;
   }).join('\n');
 }
 
