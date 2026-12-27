@@ -111,8 +111,8 @@ test('BSD and ABSD are rounded down separately with the IRAS $1 minimum', () => 
   assert.equal(absd, 49999);
   assert.equal(bsd + absd, 74598);
 
-  assert.match(html, /const bsd = roundDuty\(calcBSD\(price\)\);/);
-  assert.match(html, /const absd = roundDuty\(price \* absdRate\);/);
+  assert.match(html, /const bsd = valid \? roundDuty\(breakdown\.duty\) : 0;/);
+  assert.match(html, /const absd = valid \? roundDuty\(cents \* rate \/ 10000\) : 0;/);
   assert.match(html, /const total = bsd \+ absd;/);
 });
 
@@ -165,7 +165,8 @@ test('visible FAQs exactly mirror the FAQPage structured data', () => {
   const schema = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map((match) => JSON.parse(match[1])).find((node) => node['@type'] === 'FAQPage');
   assert.ok(schema, 'missing FAQPage');
-  const visible = [...html.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)]
+  const questions = html.split('<h2>Common questions</h2>')[1].split('</div>')[0];
+  const visible = [...questions.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)]
     .map(([, q, a]) => [stripTags(q).replaceAll('&amp;', '&'), stripTags(a).replaceAll('&amp;', '&')]);
   assert.deepEqual(visible, schema.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]));
   assert.equal(schema.mainEntity.length, 7);
@@ -176,4 +177,31 @@ test('the title and H1 name the calculator for the queries it ranks for', () => 
   assert.equal(title, 'Stamp Duty Calculator Singapore 2026: BSD, ABSD | PropertySG');
   assert.ok(title.length <= 60);
   assert.match(html, /<h1 id="page-hero-title">Stamp duty calculator: BSD and ABSD<\/h1>/);
+});
+
+test('the page accepts SGD amounts and sums the BSD bands before rounding', () => {
+  const source = html.slice(html.indexOf('const BSD_TIERS'), html.indexOf('const field = id'));
+  const live = Function('"use strict";' + source + ';return { priceInCents, calcBSD, roundDuty };')();
+  for (const [display, cents, expected] of [
+    ['S$0.01', 1, 1], ['$180,000.01', 18_000_001, 1800], ['360000', 36_000_000, 5400],
+    ['655,400', 65_540_000, 14262], ['999999.99', 99_999_999, 24599],
+    ['S$ 1,000,000', 100_000_000, 24600], ['1,500,000', 150_000_000, 44600],
+    ['3000000', 300_000_000, 119600], ['3,500,000.50', 350_000_050, 149600],
+  ]) {
+    assert.equal(live.priceInCents(display), cents);
+    assert.equal(live.roundDuty(live.calcBSD(cents).duty), expected, display);
+  }
+});
+
+test('the buyer guide states the scope of the count, treaty exception and dates', () => {
+  assert.match(html, /Exclude overseas homes/);
+  assert.match(html, /joint or partial interests/);
+  assert.match(html, /US nationals and nationals or permanent residents of Iceland, Liechtenstein, Norway or Switzerland/);
+  assert.match(html, /href="https:\/\/www\.iras\.gov\.sg\/[^"]*foreigners-eligible-for-absd-remission/);
+  assert.match(html, /30 days after the document is received in Singapore/);
+  assert.match(html, /\$229,390 in ABSD.*\$14,262 of BSD.*\$243,652/);
+  assert.match(html, /<noscript>.*href="#stamp-duty-rates-title"/);
+  const checked = html.match(/Checked against IRAS on <time datetime="([\d-]+)">/)?.[1];
+  assert.ok(checked);
+  assert.ok(html.includes('"dateModified": "' + checked + '"'));
 });
