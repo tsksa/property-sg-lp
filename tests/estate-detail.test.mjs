@@ -143,7 +143,7 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   let now = 0;
   vm.runInNewContext(read('js/flat-check.js'), {
     window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
-    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(10, '2026-11'), sale(13, '2026-03'), sale(19, '2026-10')], createElement: node },
+    document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(19, '2026-10'), sale(13, '2026-03'), sale(10, '2026-11')], createElement: node },
     Date: class extends Date { static now() { return now; } },
     fetch: () => { sent += 1; return new Promise(() => {}); },
   });
@@ -152,7 +152,10 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   on.keydown(enter);
   assert.ok(!second.disabled);
   assert.deepEqual(listed, ['19', '13', '10']);
+  listed.length = 0;
+  elements.storey.value = '10';
   on.keydown(enter);
+  assert.deepEqual(listed, ['10', '13', '19']);
   assert.deepEqual([prevented, searches, sent], [2, 2, 0]);
   elements.intent.value = 'Buying';
   on.submit({ preventDefault() {} });

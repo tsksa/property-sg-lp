@@ -46,8 +46,11 @@
     var own = rows.filter(function (row) {
       return row.getAttribute('data-b').toUpperCase() === value('block').toUpperCase();
     });
-    // 13 is the open-ended "13 and above" choice, so higher floors match it equally.
-    var near = function (row) { return Math.abs(Math.min(Number(row.getAttribute('data-f')), 13) - floor); };
+    // 13 is the open-ended "13 and above" choice, so every higher floor matches it.
+    var near = function (row) {
+      var sold = Number(row.getAttribute('data-f'));
+      return floor === 13 && sold > 13 ? 0 : Math.abs(sold - floor);
+    };
     var pick = (own.length ? own : rows).sort(function (a, b) {
       return near(a) - near(b) || b.cells[4].textContent.localeCompare(a.cells[4].textContent);
     });
