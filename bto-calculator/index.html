@@ -828,8 +828,6 @@ function recalc() {
   let shortfall = '';
   if (savings < optionFee) {
     shortfall = `You need ${fmt(optionFee)} in cash to book this flat. CPF and grants cannot pay the option fee.`;
-  } else if (signing < optionFee) {
-    shortfall = 'The booking fee exceeds the estimated payment at signing. Check the schedule with HDB.';
   } else if (loanType === 'Bank' && savings < cashAtSigning) {
     shortfall = `The grant-based estimate would need ${fmt(cashAtSigning)} in cash by signing. Your savings are lower. Check a smaller purchase with your bank.`;
   }
@@ -871,8 +869,15 @@ function recalc() {
     : 'At the 4.0% MAS assessment floor. Use your bank’s quote for actual repayments.';
 
   field('tlOption').textContent = `1. Pay ${fmt(optionFee)} in cash when booking.`;
-  field('tlSigning').textContent = `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(cashAtSigning)} in cash by then.` : ''}`;
-  field('tlKeys').textContent = `3. Pay ${fmt(atKeys)} at key collection. The loan covers ${fmt(loan)}.`;
+  // A low budget can put the standard signing share below the booking fee.
+  // Keep the budget, but do not invent a refund or a negative payment.
+  if (signing < optionFee) {
+    field('tlSigning').textContent = '2. The option fee exceeds the standard signing amount. Confirm the split with HDB.';
+    field('tlKeys').textContent = '3. Check the remaining payment with HDB before key collection.';
+  } else {
+    field('tlSigning').textContent = `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(cashAtSigning)} in cash by then.` : ''}`;
+    field('tlKeys').textContent = `3. Pay ${fmt(atKeys)} at key collection. The loan covers ${fmt(loan)}.`;
+  }
 
   resultSummary = [
     'Joe Tay BTO budget estimate (SGD)',

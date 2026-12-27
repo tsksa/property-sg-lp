@@ -177,6 +177,23 @@ test('cash for booking or bank signing cannot come from projected grants', () =>
   assert.match(get('tlSigning').textContent, /\$7,500 in cash/);
 });
 
+test('a payable option fee above the signing share keeps the budget without a negative instalment', () => {
+  for (const loan of ['HDB', 'Bank']) {
+    const {get, run} = btoEstimate(loan, {savings: 2100});
+    const summary = run();
+    assert.equal(get('maxBudget').textContent, '$8,400');
+    assert.equal(get('loanAmount').textContent, '$6,300');
+    assert.equal(get('downpayment').textContent, '$2,100');
+    assert.equal(get('copyResult').hidden, false);
+    assert.match(decodeURIComponent(get('calcWhatsapp').href), /\$8,400/);
+    assert.match(summary, /option fee exceeds the standard signing amount/);
+    assert.doesNotMatch(get('tlSigning').textContent + get('tlKeys').textContent, /\$/);
+    get('savings').value = '60,000';
+    assert.match(run(), /more at signing/);
+    assert.match(get('tlKeys').textContent, /loan covers \$180,000/);
+  }
+});
+
 test('family grant steps, rounded totals and project caveats survive copying', () => {
   const {get, run} = btoEstimate('HDB', {income: 'S$7,000.00', savings: '$60,000.50'});
   get('firstTimer').checked = true;
