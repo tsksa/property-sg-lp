@@ -587,6 +587,7 @@ body.dark-mode footer a{color:rgba(232,236,243,0.75)}
 .book-choice h3{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:var(--navy);margin:0 0 6px;letter-spacing:-0.2px}
 .book-choice p{font-size:0.9rem;color:#666;margin:0 0 20px;line-height:1.5;flex:1}
 .book-choice-cta{font-size:0.85rem;font-weight:600;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;transition:gap .25s}
+.book-choice-cta::after{content:"→" / ""}
 .book-choice:hover .book-choice-cta{gap:10px}
 .book-choice-primary{background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);color:#fff;border-color:transparent}
 .book-choice-primary:hover{border-color:transparent;box-shadow:0 18px 40px -14px rgba(37,211,102,0.45)}
@@ -1290,9 +1291,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <h2 id="next-move-title">Before you choose an asking price.</h2>
       <p>Compare HDB sales by flat type, floor and month. You can skip the postal code shown in the video.</p>
       <nav class="jt-motion-tools" aria-label="HDB resale price tools">
-        <a href="/neighbour-prices/#block-search" data-motion-lookup>Check sales by block and street<span aria-hidden="true">→</span></a>
-        <a href="/buy/#compare-listings">Compare two asking prices<span aria-hidden="true">→</span></a>
-        <a href="/hdb-prices/#resale-budgets">Find HDB sales within budget<span aria-hidden="true">→</span></a>
+        <a href="/neighbour-prices/#block-search" data-motion-lookup>Check sales by block and street</a>
+        <a href="/buy/#compare-listings">Compare two asking prices</a>
+        <a href="/hdb-prices/#resale-budgets">Find HDB sales within budget</a>
       </nav>
       <p class="jt-motion-note">Includes AI-generated narration in Singapore English.</p>
       <details id="next-move-transcript"><summary>Read the narration and visual transcript</summary>
@@ -1555,7 +1556,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>WhatsApp Joe</h3>
         <p>Typical reply within 1 hour during 9am–9pm. Send a message, get a call back on your schedule.</p>
-        <span class="book-choice-cta">Open WhatsApp <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Open WhatsApp</span>
       </a>
       <a onclick="try { gtag('event', 'conversion', { 'send_to': 'AW-18046717591/SpQdCOKs7ascEJedrJ1D', 'value': 50.0, 'currency': 'SGD' }); } catch(e) { console.warn('gtag conversion failed:', e); } return true;" href="tel:+6581881488" class="book-choice">
         <div class="book-choice-icon" aria-hidden="true">
@@ -1563,7 +1564,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>Call Joe directly</h3>
         <p>+65 8188 1488 · Available 9am–9pm daily. Talk it through right now.</p>
-        <span class="book-choice-cta">Tap to call <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Tap to call</span>
       </a>
       <a onclick="if(typeof gtag==='function')gtag('event','calendly_cta_click',{cta_location:'book-modal'});" href="https://calendly.com/joetay78/30min" id="openCalendly" class="book-choice" target="_blank" rel="noopener">
         <div class="book-choice-icon" aria-hidden="true">
@@ -1571,7 +1572,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>Schedule later</h3>
         <p>Pick a 30-minute slot via calendar — perfect if you're mid-work and want a set time.</p>
-        <span class="book-choice-cta">Open calendar <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Open calendar</span>
         <p class="book-choice-avail">9am–9pm · 7 days a week</p>
       </a>
     </div>

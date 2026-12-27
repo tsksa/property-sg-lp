@@ -227,6 +227,7 @@ test('the homepage groups its content in one main landmark and links directly to
   assert.match(section, /id="next-move"/);
   assert.match(html, /#heroEstimate \.jte-form\{container:home-address \/ inline-size\}/);
   assert.match(html, /@container home-address \(max-width:16rem\)\{\s*#heroBlockFields:not\(\[hidden\]\)\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.doesNotMatch(html, /<span aria-hidden="true">→<\/span>/, 'decorative arrows leave room in the homepage DOM budget');
   assert.equal((html.match(/<main\b/g) || []).length, 1);
   assert.match(html, /<main id="main" tabindex="-1">\s*<section class="hero"[\s\S]+<\/main>\s*<footer>/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
