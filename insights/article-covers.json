@@ -96,11 +96,11 @@
       "figures": [
         {
           "value": "$16,000",
-          "label": "ceiling on every EC you can buy to 2027"
+          "label": "tenders closed before 24 Aug 2026"
         },
         {
           "value": "$18,000",
-          "label": "the new ceiling, which won't apply to them"
+          "label": "tenders closed on or after 24 Aug 2026"
         }
       ]
     },
@@ -276,15 +276,15 @@
     },
     {
       "slug": "new-condo-launches-2026-2027-calendar",
-      "title": "Every condo and EC launch to 2027",
+      "title": "Singapore condo and EC launches for 2027",
       "figures": [
         {
-          "value": "4,866",
-          "label": "homes, roughly, due to launch"
+          "value": "4,864",
+          "label": "homes across nine tracked projects"
         },
         {
-          "value": "5%",
-          "label": "booking fee on launch day"
+          "value": "995",
+          "label": "homes at the three ECs targeting Q1"
         }
       ]
     },

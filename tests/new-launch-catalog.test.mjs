@@ -161,6 +161,10 @@ test('buyers can combine district, location, developer, date and home type in ei
   assert.deepEqual(found('condominium'), found('condo'));
   assert.equal(found('condo').length, pages.active.filter(p => p.propertyType === 'condominium').length);
   assert.deepEqual(found('Q1 2027 EC'), ['sembawang-road-ec', 'senja-close-ec', 'woodlands-drive-17-ec']);
+  assert.deepEqual(found('Fablewoode Residences'), found('Sembawang Road EC'));
+  assert.deepEqual(found('D27 Fablewoode EC'), ['sembawang-road-ec']);
+  assert.deepEqual(found('Oriental Pacific Development'), ['sembawang-road-ec']);
+  assert.deepEqual(found('Senja Close EC'), ['senja-close-ec']);
   assert.deepEqual(found('Q1 2027'), found('2027 Q1'));
   assert.deepEqual(found('CDL 2027 Q1'), ['senja-close-ec', 'woodlands-drive-17-ec']);
   assert.deepEqual(found('Q1 2027'), found('1Q2027'));

@@ -121,7 +121,7 @@ function searchFields(project) {
   const dates = [project.previewDate, project.bookingDate];
   if (!dates.some(Boolean)) dates.push(project.launchWindow);
   const names = normalise([
-    project.name, project.formerName, project.developer, project.location, project.factsReview?.address,
+    project.name, project.formerName, project.reportedName, project.developer, project.location, project.factsReview?.address,
     /City Developments Limited/i.test(project.developer) ? 'CDL' : '',
   ]);
   const filters = normalise([
@@ -253,7 +253,7 @@ function cardHtml(project, index, alternative = false) {
             <span class="dot" aria-hidden="true">·</span>
             <span>${esc(PROPERTY_TYPE_LABELS[project.propertyType] || project.propertyType)}</span>
           </div>
-          <p class="nl-card-location">${esc(project.location)} · ${esc(project.developer)}</p>
+          <p class="nl-card-location">${project.reportedName ? `Reported as ${esc(project.reportedName)}<br>` : ''}${esc(project.location)} · ${esc(project.developer)}</p>
           <dl class="nl-card-facts">
             <div><dt>Tenure</dt><dd>${esc(TENURE_LABELS[project.tenure] || project.tenure)}</dd></div>
             <div><dt>Units</dt><dd>${new Intl.NumberFormat('en-SG').format(project.unitCount)}</dd></div>
