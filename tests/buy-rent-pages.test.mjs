@@ -12,7 +12,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/webapp\/BR12AWNCQuota\/$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -230,9 +230,12 @@ test('the dated two-town example distinguishes price, lease and floor area', () 
 
 test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
   const section = read('buy/index.html').split('<h2 id="resale-listings">')[1].split('<h2 id="offer-budget">')[0];
-  for (const url of [SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/#5-room', '/hdb-prices/queenstown/#4-room']) {
+  for (const url of [SOURCES.hdbFindFlat, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/#5-room', '/hdb-prices/queenstown/#4-room']) {
     assert.ok(section.includes('href="' + url + '"'));
   }
+  assert.equal(SOURCES.hdbFindFlat, 'https://homes.hdb.gov.sg/home/finding-a-flat');
+  assert.match(section, /Mode of sale.*Resale.*More filters.*remaining lease and floor range/);
+  assert.match(section, /asking price.*valid HFE letter.*contact the seller or their agent through HDB/);
   assert.match(section, /youngest buyer is 30.*age 90.*age 100.*age 95/);
   const [, link] = section.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer"/);
   assert.equal(new URL(link).origin, 'https://wa.me');
