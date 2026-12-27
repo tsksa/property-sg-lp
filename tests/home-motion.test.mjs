@@ -252,8 +252,8 @@ test('the walkthrough opens block search, respects ordinary links and pauses pla
   const heroForm = { hidden: true };
   let method = 'heroPostal';
   const methods = { hidden: true };
-  let scrolled = false;
-  const heroEstimate = { hidden: false, scrollIntoView() { scrolled = true; }, querySelector(selector) {
+  let scrollTarget;
+  const heroEstimate = { hidden: false, querySelector(selector) {
     if (selector === '[data-jte-methods]') return methods;
     assert.equal(selector, '.jte-form input:enabled');
     return elements[method];
@@ -264,7 +264,10 @@ test('the walkthrough opens block search, respects ordinary links and pauses pla
     heroEstimate,
     'hero-name': { focus() { focused = 'hero-name'; } },
     heroPostal: { focus() { focused = 'heroPostal'; } },
-    heroBlock: { focus() { focused = 'heroBlock'; } },
+    heroBlock: {
+      focus() { focused = 'heroBlock'; },
+      scrollIntoView(options) { scrollTarget = [focused, options.block]; },
+    },
     heroModeBlock: { click() { method = 'heroBlock'; } },
     heroTalkLink: { addEventListener(name, fn) { clicks.talk = fn; } },
     heroBackToEstimate: { addEventListener(name, fn) { clicks.back = fn; } },
@@ -309,7 +312,7 @@ test('the walkthrough opens block search, respects ordinary links and pauses pla
   h.video.currentTime = 12;
   lookup();
   assert.equal(handled, 1);
-  assert.equal(scrolled, true);
+  assert.deepEqual(scrollTarget, ['heroBlock', 'center'], 'keep the focused input in view on short screens');
   assert.equal(heroForm.hidden, true, 'the consultation form closes');
   assert.equal(heroEstimate.hidden, false, 'the lookup is restored');
   assert.equal(focused, 'heroBlock');
