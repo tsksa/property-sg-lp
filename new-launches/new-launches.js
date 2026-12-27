@@ -240,6 +240,11 @@
       if(href.length < 2 || href === '#') return;
       var target = document.querySelector(href);
       if(!target) return;
+      if(href === '#projectForm'){
+        // Explicit requests are handled by the delegated listener below.
+        if(!a.hasAttribute('data-lead')) interceptLead(e, isVvipAnchor(a) ? 'vvip' : 'interest');
+        return;
+      }
       e.preventDefault();
       var top = target.getBoundingClientRect().top + window.pageYOffset - 80;
       window.scrollTo({top:top, behavior:'smooth'});
@@ -548,48 +553,97 @@
   }
 
   // Route all VVIP / E-Brochure / Interest CTAs through a form.
-  // 1) Explicit markers: elements with data-lead="vvip|ebrochure|interest".
-  // 2) Heuristic fallback: catch legacy WhatsApp e-brochure links and
-  //    anchors to #projectForm / #register / #projectForm by button text.
-  function interceptLead(e, intent, el){
-    var inlineForm = document.getElementById('projectForm');
-    if(inlineForm){
-      e.preventDefault();
-      // Scroll to inline form
-      var top = inlineForm.getBoundingClientRect().top + window.pageYOffset - 80;
-      window.scrollTo({top:top, behavior:'smooth'});
-      // Tag the form (dataset) AND set a hidden input so page-level submit
-      // handlers that read form.request_type.value pick it up automatically.
-      inlineForm.dataset.requestType = intent;
-      var hidden = inlineForm.querySelector('input[name="request_type"]');
+  // Keep the form label, submitted request type and keyboard destination
+  // together. General enquiries also reset a previous brochure selection.
+  function showProjectForm(form, intent){
+    var first = form.querySelector('input[name="name"]:enabled');
+    var target = first || form.querySelector('.pf-success h3, .pf-direct:not([hidden]) a[href]');
+    if(!target) return false;
+    var submit = form.querySelector('button[type="submit"]');
+    if(first && submit && !submit.disabled){
+      form.dataset.requestType = intent;
+      var hidden = form.querySelector('input[name="request_type"]');
       if(!hidden){
         hidden = document.createElement('input');
         hidden.type = 'hidden';
         hidden.name = 'request_type';
-        inlineForm.appendChild(hidden);
+        form.appendChild(hidden);
       }
       hidden.value = intent;
-      // Surface intent via a small floating label at the top of the form card
-      var card = inlineForm.closest('.project-form-card');
-      if(card){
-        var tag = card.querySelector('.pf-intent');
-        if(!tag){
-          tag = document.createElement('div');
-          tag.className = 'pf-intent';
-          var h = card.querySelector('h3');
-          if(h) h.parentNode.insertBefore(tag, h);
+
+      var tag = form.querySelector('.pf-intent');
+      if(tag) tag.remove();
+      if(submit.dataset.enquiryText) submit.textContent = submit.dataset.enquiryText;
+      if(intent !== 'interest'){
+        tag = document.createElement('div');
+        tag.className = 'pf-intent';
+        var label = document.createElement('span');
+        label.setAttribute('role', 'status');
+        tag.appendChild(label);
+        var change = document.createElement('button');
+        change.type = 'button';
+        change.textContent = 'Remove';
+        change.setAttribute('aria-label', 'Remove ' + INTENT_COPY[intent].eyebrow + ' request');
+        change.addEventListener('click', function(){
+          if(!submit.disabled) showProjectForm(form, 'interest');
+        });
+        tag.appendChild(change);
+        form.insertBefore(tag, form.firstChild);
+        label.textContent = INTENT_COPY[intent].eyebrow + ' request';
+        if(intent === 'ebrochure'){
+          submit.dataset.enquiryText = submit.textContent;
+          submit.textContent = 'Request e-brochure →';
         }
-        tag.textContent = INTENT_COPY[intent] ? INTENT_COPY[intent].eyebrow + ' request' : 'Registration';
       }
-      setTimeout(function(){
-        var firstInput = inlineForm.querySelector('input[name="name"]');
-        if(firstInput) firstInput.focus({preventScroll:true});
-      }, 420);
+    }
+    // A timer can steal focus back after the visitor has already moved on.
+    var card = form.closest('.project-form-card') || form;
+    var top = card.getBoundingClientRect().top - 12;
+    // Show the heading when it fits, but keep the name field and submit
+    // button within reach on a short phone, above the fixed enquiry bar.
+    var bar = document.querySelector('.nl-mobile-cta');
+    var bottom = window.innerHeight - (bar ? bar.offsetHeight : 0) - 12;
+    if(first && submit) top = Math.max(top, submit.getBoundingClientRect().bottom - bottom);
+    var anchor = form.querySelector('.pf-intent') || target;
+    top = Math.min(top, anchor.getBoundingClientRect().top - 20);
+    top = Math.max(top, target.getBoundingClientRect().bottom - Math.min(bottom, 330));
+    window.scrollTo({top:top + window.pageYOffset, behavior:'instant'});
+    target.focus({preventScroll:true});
+    return true;
+  }
+
+  function interceptLead(e, intent){
+    if(!Object.prototype.hasOwnProperty.call(INTENT_COPY, intent)) return;
+    var form = document.getElementById('projectForm');
+    if(form){
+      if(showProjectForm(form, intent)) e.preventDefault();
       return;
     }
-    // No inline form → open modal
     e.preventDefault();
     openModal(intent, getPageProject());
+  }
+
+  // A brochure opens the form only once it can accept an enquiry. Keep the
+  // original prefilled WhatsApp link when the form script fails or after
+  // confirmation. Tracking should see the destination the buyer actually uses.
+  function enableBrochureForm(link, form){
+    if(!form.querySelector('input[name="name"]:enabled') || !('MutationObserver' in window)) return;
+    var direct = link.getAttribute('href');
+    link.setAttribute('href', window.location.pathname + '#projectForm');
+    link.removeAttribute('target');
+    link.setAttribute('data-lead', 'ebrochure');
+    link.setAttribute('data-cta-location', 'brochure_request');
+    link.setAttribute('data-lead-type', 'new_launch_registration');
+    var observer = new MutationObserver(function(){
+      if(!form.querySelector('.pf-success')) return;
+      observer.disconnect();
+      link.setAttribute('href', direct);
+      link.setAttribute('target', '_blank');
+      link.removeAttribute('data-lead');
+      link.removeAttribute('data-cta-location');
+      link.removeAttribute('data-lead-type');
+    });
+    observer.observe(form, {childList:true});
   }
 
   // Explicit data-lead bindings
@@ -597,16 +651,10 @@
     var el = e.target.closest('[data-lead]');
     if(!el) return;
     var intent = el.getAttribute('data-lead');
-    interceptLead(e, intent, el);
+    interceptLead(e, intent);
   });
 
-  // Heuristic: catch legacy CTAs we haven't annotated yet
-  function isEBrochureLink(a){
-    var href = (a.getAttribute('href') || '').toLowerCase();
-    var text = (a.textContent || '').toLowerCase();
-    if(href.indexOf('wa.me') === -1) return false;
-    return text.indexOf('e-brochure') !== -1 || text.indexOf('brochure') !== -1 || href.indexOf('e-brochure') !== -1 || href.indexOf('brochure') !== -1;
-  }
+  // Preview and registration anchors on older pages without an inline form.
   function isVvipAnchor(a){
     var href = (a.getAttribute('href') || '').toLowerCase();
     var text = (a.textContent || '').toLowerCase();
@@ -615,13 +663,18 @@
   }
   document.querySelectorAll('a[href]').forEach(function(a){
     if(a.hasAttribute('data-lead')) return;
-    if(isEBrochureLink(a)){
-      a.addEventListener('click', function(e){ interceptLead(e, 'ebrochure', a); });
+    if(a.getAttribute('data-cta') === 'brochure-request'){
+      var form = document.getElementById('projectForm');
+      if(!form){
+        a.addEventListener('click', function(e){ interceptLead(e, 'ebrochure'); });
+      } else {
+        document.addEventListener('DOMContentLoaded', function(){ enableBrochureForm(a, form); });
+      }
     } else if(isVvipAnchor(a)){
       // Only route VVIP intent through modal when there's no inline form.
       // If an inline form exists, default smooth-scroll behaviour is fine.
       if(!document.getElementById('projectForm')){
-        a.addEventListener('click', function(e){ interceptLead(e, 'vvip', a); });
+        a.addEventListener('click', function(e){ interceptLead(e, 'vvip'); });
       }
     }
   });

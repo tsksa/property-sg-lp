@@ -48,7 +48,11 @@ function harness(slug, { sharedHelper = true } = {}) {
     static now() { return now; }
   }
   const submit = {
-    innerHTML: 'Send enquiry →', textContent: 'Send enquiry →', disabled: false,
+    // These buttons contain plain text. The shared wait helper restores
+    // innerHTML before the submit handler reads textContent for retries.
+    innerHTML: 'Send enquiry →', disabled: false,
+    get textContent() { return this.innerHTML; },
+    set textContent(value) { this.innerHTML = value; },
     parentNode: { insertBefore(node) { nodes.push(node); } },
   };
   const fields = {
@@ -61,6 +65,7 @@ function harness(slug, { sharedHelper = true } = {}) {
   let formHtml = '';
   const form = {
     ...fields,
+    dataset: {},
     get innerHTML() { return formHtml; },
     set innerHTML(value) {
       formHtml = value;
@@ -88,7 +93,7 @@ function harness(slug, { sharedHelper = true } = {}) {
     Object.assign(form, {
       elements: fields,
       hasAttribute: (key) => Object.hasOwn(attributes, key),
-      getAttribute: (key) => attributes[key] || null,
+      getAttribute: (key) => key === 'data-request-type' ? form.dataset.requestType : attributes[key] || null,
       checkValidity: () => valid,
       requestSubmit: () => listeners.get('submit')({ target: form, preventDefault() {} }),
     });
@@ -220,6 +225,34 @@ test('shared project form keeps inputs and allows a retry on any unconfirmed res
     await h.respond(1);
     assert.equal(h.analytics.length, 1);
     assert.match(h.form.innerHTML, /Enquiry received/);
+  }
+});
+
+test('brochure requests retain the selected intent through the wait, failure and retry', async () => {
+  for (const slug of [...projects.map(([id]) => id), 'rivelle-tampines']) {
+    for (const sharedHelper of [true, false]) {
+      const h = harness(slug, { sharedHelper });
+      h.form.request_type = { value: 'ebrochure' };
+      h.form.dataset.requestType = 'ebrochure';
+      h.submit.textContent = 'Request e-brochure →';
+      h.fireSubmit();
+      await h.advanceTo(serverFloor - 1);
+      assert.equal(h.calls.length, 0);
+      await h.advanceTo(serverFloor + 1);
+      assert.equal(h.calls.length, 1);
+      assert.equal(h.calls[0].payload.request_type, 'ebrochure', slug);
+      await h.respond(0, 'network');
+      assert.equal(h.analytics.length, 0);
+      assert.equal(h.submit.disabled, false);
+      assert.equal(h.submit.textContent, 'Request e-brochure →', slug);
+      h.fireSubmit();
+      await h.advanceTo(serverFloor + 2);
+      assert.equal(h.calls[1].payload.request_type, 'ebrochure', slug);
+      await h.respond(1);
+      assert.match(h.form.innerHTML, /E-brochure request received\./);
+      assert.doesNotMatch(h.form.innerHTML, /tour links?|You're registered/);
+      assert.equal(h.analytics.filter(call => call[2] === 'generate_lead').length, 1);
+    }
   }
 });
 
