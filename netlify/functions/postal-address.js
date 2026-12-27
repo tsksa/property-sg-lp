@@ -1,11 +1,27 @@
 // POST /api/postal-address. Configure ONEMAP_EMAIL and ONEMAP_PASSWORD
-// in Netlify Functions. Only the token is reused across warm invocations.
+// in Netlify Functions. Never cache visitor lookups.
 const api = 'https://www.onemap.gov.sg/api/';
 const reply = (statusCode, data) => ({
   statusCode,
   headers: {'Content-Type':'application/json', 'Cache-Control':'no-store'},
   body: JSON.stringify(data),
 });
+
+// Load the public, dated HDB snapshot only on a sales-tool fallback. Keep
+// suggestions out of OneMap results, lead autofill and price alert addresses.
+let blockIndex;
+function suggestedBlock(postal) {
+  if (!blockIndex) {
+    const {source, streets} = require('./lib/hdb-postal-blocks.json');
+    blockIndex = new Map();
+    for (const [street, rows] of Object.entries(streets)) {
+      for (const [code, block] of Object.entries(rows)) {
+        blockIndex.set(code, {block, street, accessed:source.accessed});
+      }
+    }
+  }
+  return blockIndex.get(postal);
+}
 
 // Log only fixed failure categories. Never include the input, provider response,
 // credentials, token, request URL or exception text in diagnostics.
@@ -41,11 +57,15 @@ function createHandler(request, env, report = () => {}) {
   return async event => {
     if (event.httpMethod !== 'POST') return reply(405, {error:'method'});
     if (!/^application\/json(?:;|$)/i.test(event.headers?.['content-type'] || event.headers?.['Content-Type'] || '')) return reply(415, {error:'json'});
-    let postal;
-    try { postal = JSON.parse(event.body).postal; } catch { /* invalid request */ }
+    let postal, suggestBlock;
+    try { ({postal, suggestBlock} = JSON.parse(event.body)); } catch { /* invalid request */ }
     if (typeof postal !== 'string' || !/^\d{6}$/.test(postal)) return reply(400, {error:'postal'});
     const unavailable = (reason, timeout = false) => {
       try { report(reason); } catch { /* Logging must not break the fallback. */ }
+      if (suggestBlock === true && reason !== 'search-mismatch') {
+        const suggestion = suggestedBlock(postal);
+        if (suggestion) return reply(200, {results:[], suggestion});
+      }
       return timeout ? reply(504, {error:'timeout'}) : reply(503, {error:'unavailable'});
     };
     if (!env.ONEMAP_EMAIL || !env.ONEMAP_PASSWORD) return unavailable('configuration');

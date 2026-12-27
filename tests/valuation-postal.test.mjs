@@ -253,10 +253,65 @@ test('a manual sales check can suggest HDB without replacing a valuation draft o
 });
 
 import postalService from '../netlify/functions/postal-address.js';
+import { blockAddress, abbrevRoad } from '../assets/block-estimate-core.mjs';
 
 const request = {httpMethod:'POST', headers:{'content-type':'application/json'}, body:'{"postal":"012345"}'};
 const account = {ONEMAP_EMAIL:'test@example.org', ONEMAP_PASSWORD:'test-only'};
 const token = value => Response.json({access_token:value, expiry_timestamp:Date.now()/1000+3600});
+
+const salesRequest = (postal, suggestBlock = true) => ({...request, body:JSON.stringify({postal, suggestBlock})});
+
+test('every dated HDB suggestion is unique and can use the existing manual sales lookup', () => {
+  const {source, streets} = JSON.parse(read('netlify/functions/lib/hdb-postal-blocks.json'));
+  assert.match(source.accessed, /^\d{4}-\d\d-\d\d$/);
+  assert.equal(source.sources.length, 3);
+  const codes = new Set(), addresses = new Set();
+  for (const [street, rows] of Object.entries(streets)) {
+    assert.equal(abbrevRoad(street), street);
+    for (const [postal, block] of Object.entries(rows)) {
+      assert.match(postal, /^\d{6}$/);
+      assert.deepEqual(blockAddress(block, street), {block, road:street, building:''});
+      assert.ok(!codes.has(postal) && !addresses.has(block+' '+street));
+      codes.add(postal);
+      addresses.add(block+' '+street);
+    }
+  }
+  assert.equal(codes.size, 10817);
+});
+
+test('only opted-in sales searches get a separate suggestion during an outage', async () => {
+  const logs = [];
+  const handler = postalService.createHandler(assert.fail, {}, (...args) => logs.push(args));
+  for (const [postal, block, street] of [['560640','640','ANG MO KIO AVE 6'], ['085201','1B','CANTONMENT RD']]) {
+    const result = await handler(salesRequest(postal));
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.headers['Cache-Control'], 'no-store');
+    assert.deepEqual(JSON.parse(result.body), {results:[], suggestion:{block, street, accessed:'2026-12-27'}});
+  }
+  assert.deepEqual(logs, [['configuration'], ['configuration']]);
+  for (const event of [{...request, body:'{"postal":"560640"}'}, salesRequest('560640', false),
+    salesRequest('560640', 'true'), salesRequest('000000')]) {
+    const result = await handler(event);
+    assert.equal(result.statusCode, 503);
+    assert.deepEqual(JSON.parse(result.body), {error:'unavailable'});
+  }
+  assert.equal((await handler(salesRequest(560640))).statusCode, 400);
+  const timeout = postalService.createHandler(async () => {throw new DOMException('slow','TimeoutError');}, account);
+  assert.equal((await timeout(salesRequest('000000'))).statusCode, 504);
+  assert.equal(JSON.parse((await timeout(salesRequest('560640'))).body).suggestion.block, '640');
+});
+
+test('an authoritative result, no match or conflicting postal response never triggers a suggestion', async () => {
+  const row = {POSTAL:'560640', BLK_NO:'640', ROAD_NAME:'ANG MO KIO AVENUE 6', BUILDING:'NIL'};
+  for (const [reply, expected] of [
+    [{results:[row]}, {results:[row]}],
+    [{results:[],found:0}, {results:[]}],
+    [{results:[{...row, POSTAL:'000000'}]}, {error:'unavailable'}],
+  ]) {
+    const lookup = postalService.createHandler(async url => url.includes('getToken') ? token('test') : Response.json(reply), account);
+    assert.deepEqual(JSON.parse((await lookup(salesRequest('560640'))).body), expected);
+  }
+});
 
 test('address service validates input and keeps provider errors separate from no match', async () => {
   const noCall = () => {throw Error('unexpected request');};

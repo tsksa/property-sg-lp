@@ -582,6 +582,7 @@ var goBtn = document.getElementById('npGo');
 var addrBox = document.getElementById('npAddr');
 var errBox = document.getElementById('npError');
 var invalidField;
+var suggestionCard;
 var loading = document.getElementById('npLoading');
 var results = document.getElementById('results');
 var resultsHead = document.getElementById('resultsHead');
@@ -605,6 +606,10 @@ function setError(msg, field){
   if(field) field.focus();
 }
 function clearError(){
+  if(suggestionCard){
+    suggestionCard.remove();
+    suggestionCard = null;
+  }
   if(invalidField){
     invalidField.removeAttribute('aria-invalid');
     if(invalidField === streetInput) invalidField.setAttribute('aria-describedby', 'npStreetHint');
@@ -633,11 +638,12 @@ function fetchJSON(url, timeoutMs){
 function lookupAddress(code){
   return fetch('/api/postal-address', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+      body:JSON.stringify({postal:code, suggestBlock:true}), signal:AbortSignal.timeout(15000)
     }).then(function(res){
     if(!res.ok) throw Error(res.status === 504 ? 'timeout' : 'address');
     return res.json();
   }).then(function(data){
+    if(data?.suggestion && data.results?.length === 0) return {suggestion:data.suggestion};
     var r = data && data.results && data.results[0];
     if(!r || !r.BLK_NO || !r.ROAD_NAME) return null;
     return { block: String(r.BLK_NO).trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING || '' };
@@ -840,6 +846,19 @@ function startSearch(e){
   var search = byBlock ? Promise.resolve(manualAddress) : lookupAddress(code);
   return search.then(function(a){
       if(!a) throw {user:'Postal code not found. Check the digits or use the block and street search.'};
+      if(a.suggestion){
+        return import('/assets/block-suggestion.mjs').then(function(module){
+          setBusy(false);
+          if(postalInput.value.replace(/\D/g, '') !== code) return null;
+          suggestionCard = module.offerBlock(form, postalInput, a.suggestion, function(address, search){
+            blockInput.value = address.block;
+            streetInput.value = address.road;
+            if(search) manual.requestSubmit();
+            else blockInput.focus();
+          });
+          return null;
+        });
+      }
       addr = a;
       addrBox.textContent = '';
       var lbl = document.createElement('strong');
@@ -851,6 +870,7 @@ function startSearch(e){
       return fetchSales(addr, fetchJSON);
     })
     .then(function(sales){
+      if(sales === null) return;
       if(byBlock && !validSalesRecords(sales.block).length && !validSalesRecords(sales.street).length){
         throw {user:'No matching sales found. Check the spelling or try the HDB street abbreviation.'};
       }

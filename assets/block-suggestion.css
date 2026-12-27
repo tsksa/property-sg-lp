@@ -1,0 +1,17 @@
+/* The saved address only appears after a live postal lookup fails. */
+.jt-block-check{--check-ink:#0b1e3f;--check-accent:#006449;--check-line:#99c9ba;--check-bg:#f0faf6;
+  min-width:0;max-width:100%;box-sizing:border-box;margin:12px 0 0;padding:clamp(12px,3vw,18px);
+  background:var(--check-bg);border:1px solid var(--check-line);border-radius:14px;text-align:left;
+  overflow-wrap:anywhere;color:var(--check-ink);font-size:1rem;line-height:1.5}
+html.jt-theme-dark .jt-block-check{--check-ink:#f8fafc;--check-accent:#80f1ce;--check-line:#337467;--check-bg:#0a3040}
+.jt-block-check h3,.jt-block-check p,.jt-block-check small{display:block;color:var(--check-ink);font:inherit;letter-spacing:normal;margin:0}
+.jt-block-check h3{font-size:1.12em;line-height:1.3;font-weight:750;scroll-margin-top:96px}
+.jt-block-check p{margin-top:6px}
+.jt-block-check>div{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.jt-block-check button{flex:1 1 10em;min-width:0;min-height:46px;border:1px solid #047857;border-radius:10px;
+  background:#047857;color:white;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;white-space:normal}
+.jt-block-check button+button{color:var(--check-accent);background:transparent;border-color:currentColor}
+.jt-block-check button:hover{text-decoration:underline;text-underline-offset:3px}
+.jt-block-check small{font-size:.84em;border-top:1px solid var(--check-line);padding-top:10px}
+.jt-block-check small a{color:var(--check-accent);text-decoration:underline;text-underline-offset:2px}
+.jt-block-check :focus-visible{outline:3px solid var(--check-accent);outline-offset:3px}

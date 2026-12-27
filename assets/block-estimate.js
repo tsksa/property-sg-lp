@@ -60,13 +60,14 @@ async function fetchJSON(url, timeoutMs = 12000, retries = 2) {
   }
 }
 
-async function lookupAddress(code) {
+async function lookupAddress(code, suggestBlock) {
   const res = await fetch('/api/postal-address', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+      body:JSON.stringify({postal:code, suggestBlock}), signal:AbortSignal.timeout(15000)
     });
   if (!res.ok) throw Error(res.status === 504 ? 'timeout' : 'address');
   const data = await res.json();
+  if (suggestBlock && data?.suggestion && data.results?.length === 0) return { suggestion: data.suggestion };
   const r = data?.results?.[0];
   if (!r || !r.ROAD_NAME) return null;
   return { block: String(r.BLK_NO || '').trim(), road: String(r.ROAD_NAME).trim(), building: r.BUILDING && r.BUILDING !== 'NIL' ? String(r.BUILDING) : '' };
@@ -428,7 +429,10 @@ function mount(root) {
   }
   const alignStart = !!methods || root.dataset.scrollOnResult === 'start';
   let generation = 0;
+  let suggestionCard;
   const setError = (msg, invalid = false) => {
+    suggestionCard?.remove();
+    suggestionCard = null;
     error.textContent = msg;
     error.hidden = !msg;
     input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
@@ -468,7 +472,7 @@ function mount(root) {
     const fallback = root.querySelector('[data-jte-fallback]');
     if (fallback && (!inUse || root.dataset.context === 'home')) fallback.hidden = true;
     form.addEventListener('input', () => {
-      if (!error.hidden) setError('');
+      if (!error.hidden || suggestionCard) setError('');
       if (root.classList.contains('has-result')) clearResult(root);
     });
   }
@@ -499,8 +503,21 @@ function mount(root) {
     status.textContent = 'Looking up official sales…';
     track('estimate_search', { context: root.dataset.context || '' });
     try {
-      const addr = manual || await lookupAddress(postal);
+      const addr = manual || await lookupAddress(postal, !!methods);
       if (current !== generation) return;
+      if (addr?.suggestion && methods) {
+        const { offerBlock } = await import('./block-suggestion.mjs');
+        if (current !== generation || input.value !== postal) return;
+        suggestionCard = offerBlock(form, input, addr.suggestion, (address, search) => {
+          if (current !== generation) return;
+          methods.querySelector('[value="block"]').click();
+          input.value = address.block;
+          street.value = address.road;
+          if (search) form.requestSubmit();
+          else input.focus();
+        });
+        return;
+      }
       if (!addr) { track('estimate_error', {reason:'not_found'}); setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
       const fetched = await fetchSales(addr, fetchJSON);
       if (current !== generation) return;
