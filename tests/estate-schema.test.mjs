@@ -1195,7 +1195,9 @@ test('each town directs buyers to HDB’s live listings separately from its regi
   for (const town of townDirs()) {
     const section = readTown(town).split('data-est="buyer" id="for-sale">')[1].split('</section>')[0];
     const name = section.match(/flats for sale in (.+?)\?/)[1];
-    assert.ok(section.includes('href="https://homes.hdb.gov.sg/home/finding-a-flat"'), town);
+    // Both layouts underline unclassed links inside paragraphs.
+    assert.ok(section.includes('<p><a href="https://homes.hdb.gov.sg/home/finding-a-flat"'), town);
+    assert.ok(readTown(town).includes('main p a:not([class])'), town);
     const location = town === 'central-area' ? 'Central' : name;
     assert.ok(section.includes('Set Mode of sale to Resale and Location to ' + location + '.'), town);
     assert.match(section, /registered sales, not live listings/);

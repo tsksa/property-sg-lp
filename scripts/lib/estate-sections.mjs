@@ -763,7 +763,7 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 function findListings(town) {
   // The Flat Portal calls the resale dataset’s Central Area “Central”.
   const location = town === 'Central Area' ? 'Central' : town;
-  return `<a class="est-sell-alt" href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.`;
+  return `<a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.`;
 }
 
 // Keep the shortcuts tied to sections that qualified in this month's data.
