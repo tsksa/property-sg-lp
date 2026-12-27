@@ -391,12 +391,82 @@ const BUYER_BUDGETS = {
   Yishun: { '2-room': 350000, '3-room': 400000 },
 };
 
+// Group exact sale prices once per refresh. Towns with unpublished samples
+// contribute to Singapore totals without adding a link or town-level result.
+export function budgetSales({ inWin, indexRows, latestFullMonth, types }) {
+  const towns = new Map(indexRows.map(row => [row.town, row]));
+  const sales = {};
+  for (const ft of types) {
+    const records = inWin.filter(row => row.flat_type === ft);
+    if (records.length < MIN_TYPE_SALES || records.some(r => {
+      const years = remainingYears(r);
+      return !r.town || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0 || years === null || years < 0;
+    })) continue;
+    const groups = new Map();
+    for (const r of records) {
+      const price = priceOf(r);
+      const years = remainingYears(r);
+      const row = towns.get(titleCase(r.town));
+      const town = row?.types[ft] ? row : null;
+      if (!groups.has(town)) groups.set(town, new Map());
+      const prices = groups.get(town);
+      const bin = prices.get(price) || [price, 0, 0];
+      bin[1]++;
+      if (years >= 60) bin[2]++;
+      prices.set(price, bin);
+    }
+    sales[typeId(ft)] = [...groups].map(([town, prices]) => ({
+      town: town?.town || null,
+      slug: town?.s || null,
+      prices: [...prices.values()].sort((a, b) => a[0] - b[0]),
+    }));
+  }
+  return { to: latestFullMonth, sales };
+}
+
+function budgetFinder({ sales, latestFullMonth, totals }) {
+  if (!sales) return '';
+  const options = FLAT_TYPES.filter(ft => sales[typeId(ft)] && totals[ft])
+    .map(ft => `            <option value="${typeId(ft)}" data-count="${totals[ft].n}"${ft === '4 ROOM' ? ' selected' : ''}>${typeLabel(ft)}</option>`);
+  if (!options.length) return '';
+  return `
+    <div class="budget-finder" hidden data-month="${latestFullMonth}" data-period="${monthLabel(latestFullMonth)}" data-min="${MIN_TYPE_SALES}">
+      <form aria-label="Compare recorded sales by budget" autocomplete="off" novalidate>
+        <label for="budget-type">Flat type
+          <select id="budget-type">
+${options.join('\n')}
+          </select>
+        </label>
+        <label for="budget-price">Maximum price (S$)
+          <input id="budget-price" type="text" inputmode="decimal" placeholder="e.g. 550,000" required aria-describedby="budget-error">
+        </label>
+        <button type="submit" aria-controls="budget-result">Compare towns</button>
+      </form>
+      <p id="budget-error" role="alert"></p>
+      <div id="budget-result">
+        <p role="status" aria-atomic="true"></p>
+        <div class="budget-matches" hidden>
+          <p>Choose a town for recent sales. The last column counts sales within budget with at least 60 years left on the lease.</p>
+          <div class="tbl">
+            <table role="table" aria-label="Sales at or below your price">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Town</th><th role="columnheader" scope="col">In budget</th><th role="columnheader" scope="col" aria-label="In budget with at least 60 years left on the lease">60+ yrs left</th></tr></thead>
+              <tbody role="rowgroup"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="budget-next" hidden><button type="button">Change price</button> <a href="/buy/#resale-listings">Check current listings</a></p>
+      </div>
+    </div>
+    <script type="module" src="/assets/hdb-budget.mjs"></script>`;
+}
+
 // Use every transaction in the national denominator, including towns too
 // small to show separately. Only link to published flat-type sections.
-export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc }) {
+export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc, salesByType, totals }) {
   const scenarios = [['3 ROOM', 400000], ['2 ROOM', 350000], ['4 ROOM', 550000], ['5 ROOM', 600000]];
   const count = n => n.toLocaleString('en-SG');
   const panels = [];
+  let example = '';
   for (const [ft, budget] of scenarios) {
     const sales = inWin.filter(r => r.flat_type === ft);
     if (sales.some(r => !r.town || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) continue;
@@ -417,6 +487,11 @@ export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc }
     if (ranked.length < 2) continue;
     const towns = ranked.filter((row, i) => i < 6 || row.n === ranked[5].n);
     const first = towns[0];
+    if (ft === '4 ROOM' && first.n > towns[1].n) {
+      example = 'In the 12 months to ' + monthLabel(latestFullMonth) + ', ' + count(matches.length) +
+        ' 4-room flats sold for ' + money(budget) + ' or less. ' + esc(first.town) +
+        ' had the most sales at that price or below (' + count(first.n) + ').';
+    }
     const longer = towns.reduce((a, b) => b.long > a.long ? b : a);
     const comparison = first.long === 0 && longer.long >= MIN_TYPE_SALES
       ? `
@@ -437,9 +512,11 @@ ${rows.join('\n')}
   if (!panels.length) return '';
   return `  <section id="resale-budgets">
     <h2>Which towns had the most HDB resale flats within budget?</h2>
-    <p>The last column shows how many flats within each budget had at least 60 years left on the lease at sale.</p>
+    <p>${example || 'Compare recorded sales in the 12 months to ' + monthLabel(latestFullMonth) + '.'}</p>${budgetFinder({ sales: salesByType, latestFullMonth, totals })}
+    <h3>Examples by flat type</h3>
+    <p>The last column counts flats within budget that had at least 60 years left on the lease at sale.</p>
 ${panels.join('\n')}
-    <p>We ranked towns by the number of <a href="https://data.gov.sg/datasets/${DATASET}/view">registered HDB sales</a> within each budget. The tables show the top six, including ties. Towns need at least ${MIN_TYPE_SALES} qualifying sales to appear.</p>
+    <p>We ranked towns by the number of <a href="https://data.gov.sg/datasets/${DATASET}/view">registered HDB sales</a> within each budget. These examples show the top six towns, including ties. Towns need at least ${MIN_TYPE_SALES} qualifying sales to appear.</p>
     <p><a href="/buy/#resale-listings">Check current listings and compare leases</a> before making an offer.</p>
   </section>`;
 }

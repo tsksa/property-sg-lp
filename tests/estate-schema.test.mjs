@@ -4,12 +4,13 @@ import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { mrtComparison, mrtNote, mrtTables } from '../scripts/lib/estate-mrt.mjs';
 import {
   buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections,
-  DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -1215,5 +1216,121 @@ test('buyer snippets fall back without a reliable median and price checks match 
       assert.ok(url.searchParams.get('text').includes(id));
       assert.match(link, /data-cta-location="estate_[a-z0-9_]+" data-lead-type="hdb_buyer"/);
     }
+  }
+});
+
+test('the price selector links only published samples and pairs each median with its own sales count', () => {
+  const hub = readHub();
+  assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
+  assert.ok(hub.includes('<select id="town-view" aria-controls="town-table">'));
+  assert.ok(hub.includes('class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns"'));
+  // Only full views pin the first column. Both views need a readable dark surface.
+  assert.match(hub, /\.hub-tbl:where\(:not\(\.town-compact\)\) :is\(th,td\):first-child\{position:sticky/);
+  assert.ok(hub.includes('html.jt-theme-dark .hub-tbl :is(th,td):first-child{background:#102447}'));
+  // Sorting on desktop is an explicit choice too, even if fonts finish loading later.
+  assert.match(hub, /sortBy\(col, th\.getAttribute\('aria-sort'\) !== 'ascending'\);\s*remember\(\);/);
+  assert.match(hub, /function remember\(\) \{\s*chosen = true;/);
+  const table = hub.split('<table id="town-table">')[1].split('</table>')[0];
+  const columns = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m => m[1]);
+  const choices = [...hub.split('<select id="town-view"')[1].split('</select>')[0]
+    .matchAll(/<option value="(\d+)">([^<]+)<\/option>/g)].map(m => [Number(m[1]), m[2]]);
+  assert.deepEqual(choices, [[1, 'All flats'], [4, '2-room'], [5, '3-room'], [6, '4-room'], [7, '5-room'], [8, 'Executive'], [0, 'All columns']]);
+  const rows = [...table.matchAll(/<tr><td data-v="[^"]*"><a href="\/hdb-prices\/([a-z-]+)\/">[^<]+<\/a><\/td>(.*?)<\/tr>/g)];
+  assert.equal(rows.length, townDirs().length);
+  for (const [, slug, row] of rows) {
+    const source = readTown(slug);
+    const cells = [...row.matchAll(/<td data-v="([^"]*)"(?: data-n="(\d+)")?>(.*?)<\/td>/g)];
+    assert.equal(cells.length, columns.length - 1, slug);
+    for (const [col, label] of choices.slice(1, -1)) {
+      assert.equal(columns[col], label);
+      const [, price, sales, text] = cells[col - 1];
+      const id = label.toLowerCase();
+      const panel = source.split('<section data-est="type" id="' + id + '">')[1]?.split('</section>')[0];
+      if (!panel) {
+        assert.deepEqual([price, sales, text], ['', undefined, '–'], slug + ' ' + label);
+        continue;
+      }
+      const amount = '$' + Number(price).toLocaleString('en-SG');
+      assert.ok(Number(sales) >= MIN_TYPE_SALES);
+      assert.ok(text.includes('href="/hdb-prices/' + slug + '/#' + id + '"') && text.includes('>' + amount + '</a>'), slug);
+      const intro = panel.split('</p>')[0];
+      assert.ok(intro.includes('<strong>' + amount + '</strong>'), slug + ' ' + label);
+      assert.ok(intro.includes(Number(sales).toLocaleString('en-SG') + ' sales'), slug + ' ' + label);
+    }
+  }
+});
+
+test('budget amounts accept SGD, commas, cents and shorthand without rounding the limit up', () => {
+  for (const [value, expected] of [
+    ['550000', 550000], ['550,000', 550000], [' $600,000 ', 600000], ['S$ 600k', 600000],
+    ['sgd 1.05 M', 1050000], ['1,125.55k', 1125550], ['288888.88', 288888.88], ['0.01', 0.01],
+  ]) assert.equal(parseBudget(value), expected, value);
+  for (const value of ['', '0', '$0.00', '-52', '6e5', '550,00', '1,23,456', '45..6', '2.555',
+    '1.000001k', '1 m $', '100 500', 'NaN', '∞', '99'.repeat(22), '<img>']) {
+    assert.equal(parseBudget(value), null, value);
+  }
+});
+
+test('budget sales preserve cents, exact lease years, ties and unpublished towns in the total', () => {
+  const month = '2026-11';
+  const sold = (town, n, resale_price, remaining_lease = '60 years') =>
+    Array.from({ length: n }, () => sale({ town, resale_price, remaining_lease }));
+  const inWin = [
+    ...sold('YISHUN', 8, '500000'), ...sold('YISHUN', 2, '500000', '59 years 11 months'),
+    ...sold('YISHUN', 1, '500000.01'), ...sold('BEDOK', 10, '500000'),
+    ...sold('GEYLANG', 9, '499999'), ...sold('GEYLANG', 3, '510000'),
+    ...sold('SMALL', 1, '499999'), sale({ flat_type: '3 ROOM' }),
+  ];
+  const indexRows = ['Yishun', 'Geylang', 'Bedok'].map(town => ({ town, s: town.toLowerCase(), types: { '4 ROOM': {} } }));
+  const build = rows => budgetSales({ inWin: rows, indexRows, types: ['4 ROOM', '3 ROOM'], latestFullMonth: month });
+  const dataset = build(inWin);
+  assert.deepEqual(Object.keys(dataset.sales), ['4-room']);
+  assert.doesNotMatch(JSON.stringify(dataset), /small|block|street_name|remaining_lease/i);
+  const opts = { month, type: '4-room', minimum: MIN_TYPE_SALES, limit: 500000, count: 34 };
+  const expected = {
+    total: 34, matched: 30, long: 28,
+    towns: [
+      { town: 'Bedok', slug: 'bedok', total: 10, matched: 10, long: 10 },
+      { town: 'Yishun', slug: 'yishun', total: 11, matched: 10, long: 8 },
+    ],
+  };
+  assert.deepEqual(compareBudget(dataset, opts), expected);
+  assert.deepEqual(compareBudget(build(inWin.slice().reverse()), opts), expected);
+  assert.equal(compareBudget(dataset, { ...opts, limit: 500000.01 }).matched, 31);
+  assert.deepEqual(compareBudget(dataset, { ...opts, limit: 499999 }),
+    { total: 34, matched: 10, long: 10, towns: [] });
+  assert.deepEqual(compareBudget(dataset, { ...opts, limit: 1 }),
+    { total: 34, matched: 0, long: 0, towns: [] });
+  for (const bad of [{ town: null }, { resale_price: '' }, { remaining_lease: '' }]) {
+    assert.deepEqual(build([sale(bad), ...inWin]).sales, {});
+  }
+  for (const invalid of [{ month: '2026-12' }, { count: 32 }, { type: '2-room' }, { limit: 0 }, { minimum: -1 }]) {
+    assert.equal(compareBudget(dataset, { ...opts, ...invalid }), null);
+  }
+  for (const bad of [{ prices: null }, { prices: [[500000, 11, 12]] }, { prices: [[500000, 11, -1]] },
+    { prices: [[500000, 10, 9], [500000, 1, 1]] }, { slug: 'bedok' }, { slug: '../test' }]) {
+    const corrupted = structuredClone(dataset);
+    Object.assign(corrupted.sales['4-room'][0], bad);
+    assert.equal(compareBudget(corrupted, opts), null);
+  }
+});
+
+test('the on-demand budget file matches the sale period, samples and links in the static directory', () => {
+  const hub = readHub();
+  const dataset = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices', 'budget-sales.json'), 'utf8'));
+  assert.ok(hub.includes('class="budget-finder" hidden data-month="' + dataset.to + '"'));
+  assert.ok(hub.includes('type="module" src="/assets/hdb-budget.mjs"'));
+  assert.match(hub, /#town-view,#budget-type\{\s*appearance:none/);
+  const selector = hub.split('<select id="budget-type">')[1].split('</select>')[0];
+  const options = [...selector.matchAll(/value="([^"]+)" data-count="(\d+)"/g)];
+  assert.deepEqual(options.map(m => m[1]), Object.keys(dataset.sales));
+  for (const [, type, count] of options) {
+    const whole = compareBudget(dataset, { type, month: dataset.to, count: Number(count),
+      minimum: MIN_TYPE_SALES, limit: Number.MAX_SAFE_INTEGER });
+    assert.equal(whole.matched, Number(count));
+    const targets = [...hub.split('<table id="town-table">')[1].split('</table>')[0]
+      .matchAll(/<td data-v="\d+" data-n="(\d+)"><a href="\/hdb-prices\/([a-z-]+)\/#([^"]+)"/g)]
+      .filter(m => m[3] === type).map(m => m[2] + ' ' + m[1]).sort();
+    assert.deepEqual(whole.towns.map(row => row.slug + ' ' + row.total).sort(), targets);
   }
 });
