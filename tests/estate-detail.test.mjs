@@ -5,8 +5,9 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
+import { parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
-import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName } from '../scripts/lib/estate-detail.mjs';
+import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -219,6 +220,71 @@ test('the full list stays separate from the price request and every street can s
       for (const [, row] of table[1].matchAll(/<tr[^>]+role="row">(<td.*)<\/tr>/g)) {
         assert.equal((row.match(/role="cell" data-label=/g) || []).length, 5);
       }
+    }
+  }
+});
+
+test('town sales keep exact prices and match HDB street abbreviations and lettered blocks', () => {
+  const tx = [
+    sale({ month: '2025-12', block: '123B', resale_price: '600000.01' }),
+    sale({ month: '2026-11', block: '123A', resale_price: '600000' }),
+    sale({ block: '98', street_name: "C'WEALTH CRES", resale_price: '555555.5' }),
+  ];
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  const rows = parseTownSales(data, { town: 'test', to: '2026-11', type: '3-room', count: 3 });
+  const blocks = (options) => searchTownSales(rows, options).map(r => r.block);
+  assert.deepEqual(blocks({}), ['123A', '98', '123B']);
+  assert.deepEqual(blocks({ order: 'high' }), ['123B', '123A', '98']);
+  assert.deepEqual(blocks({ order: 'low' }), ['98', '123A', '123B']);
+  assert.deepEqual(blocks({ budget: 'S$600,000', address: 'Blk 123' }), ['123A']);
+  assert.deepEqual(blocks({ budget: '600k', address: 'bt batok st 11' }), ['123A']);
+  assert.deepEqual(blocks({ budget: '600000.01', address: '123 B Bukit Batok' }), ['123B']);
+  assert.deepEqual(blocks({ address: 'St 1' }), []);
+  assert.deepEqual(blocks({ address: 'Commonwealth Crescent' }), ['98']);
+  assert.deepEqual(blocks({ address: "C'wealth Cres" }), ['98']);
+  assert.deepEqual(blocks({ budget: '555,555.49' }), []);
+  for (const budget of ['600,00', '0', '-40', '1e6', '555555.499']) {
+    assert.equal(searchTownSales(rows, { budget }), null);
+  }
+  assert.deepEqual(blocks({}), ['123A', '98', '123B']);
+});
+
+test('a stale or partial town download cannot present itself as a complete sales list', () => {
+  const data = townSalesData('test', window12, [{ id: '3-room', tx: [sale({})] }], 'source');
+  const expected = { town: 'test', to: '2026-11', type: '3-room', count: 1 };
+  for (const change of [{ town: 'elsewhere' }, { to: '2026-10' }, { type: '4-room' }, { count: 2 }]) {
+    assert.equal(parseTownSales(data, { ...expected, ...change }), null);
+  }
+  for (const change of [{ from: '2025-11' }, { streets: [] }, { streets: [['short']] }, { sales: null }]) {
+    assert.equal(parseTownSales({ ...data, ...change }, expected), null);
+  }
+  for (const [field, value] of [[0, '2026-12'], [0, '2025-13'], [1, ''], [2, 8], [3, '5'], [4, 0], [5, -1], [6, -1], [6, 50.001]]) {
+    const corrupt = structuredClone(data);
+    corrupt.sales['3-room'][0][field] = value;
+    assert.equal(parseTownSales(corrupt, expected), null);
+  }
+});
+
+test('each town offers exactly the registered sales in its published flat types and month window', () => {
+  const towns = fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true }).filter(e => e.isDirectory());
+  assert.ok(towns.length > 0);
+  for (const { name: town } of towns) {
+    const html = read(`hdb-prices/${town}/index.html`);
+    const data = JSON.parse(read(`hdb-prices/${town}/sales.json`));
+    const types = [...html.matchAll(/<section data-est="type" id="([^"]+)">/g)].map(m => m[1]);
+    assert.deepEqual(Object.keys(data.sales), types, town);
+    assert.ok(data.source.startsWith('https://data.gov.sg/datasets/'));
+    assert.equal(data.licence, 'https://data.gov.sg/open-data-licence');
+    if (!types.length) continue;
+    const counts = types.map(type => type + ':' + data.sales[type].length).join(',');
+    assert.ok(html.includes(`src="/assets/town-sales.mjs" data-town="${town}" data-to="${data.to}" data-counts="${counts}"`), town);
+    assert.ok(html.includes('href="/assets/town-sales.css"'));
+    for (const type of types) {
+      const count = data.sales[type].length;
+      assert.ok(count >= 10);
+      const rows = parseTownSales(data, { town, type, count, to: data.to });
+      assert.equal(rows?.length, count, town + ' ' + type);
+      assert.ok(rows.every((r, i) => !i || r.month <= rows[i - 1].month));
     }
   }
 });
