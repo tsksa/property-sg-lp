@@ -128,6 +128,30 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://joetay.com/#webpage",
+  "url": "https://joetay.com/",
+  "name": "PropertySG | Joe Tay, Singapore Property Agent at ERA",
+  "description": "Check HDB resale prices by block and street. Selling or renting out your home? Ask Joe Tay, Singapore property agent at ERA (CEA R009618D), for a free estimate.",
+  "inLanguage": "en-SG",
+  "dateModified": "2026-12-27",
+  "author": {
+    "@id": "https://joetay.com/about-joe/#joe-tay"
+  },
+  "about": {
+    "@id": "https://joetay.com/#agent"
+  },
+  "isPartOf": {
+    "@id": "https://joetay.com/#website"
+  },
+  "hasPart": {
+    "@id": "https://joetay.com/#faq"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
   "@type": "FAQPage",
   "@id": "https://joetay.com/#faq",
   "isPartOf": {
@@ -216,7 +240,23 @@
 <style>
 .skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;font-size:0.9rem;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+/* The homepage landmark uses the main role, outside mobile-header.css's main
+   selector. Add clearance only when the sticky header grows with text. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
+#main,#main > section[id]{scroll-margin-top:max(0px,3em - 88px)}
+#main{overflow-wrap:anywhere}
+/* Above the two-column phone layout, let the 170px town columns grow with text. */
+@media(width > 600px){
+  #main .jt-pl-towns{grid-template-columns:repeat(auto-fill,minmax(min(100%,10.625rem),1fr))}
+}
+@media(max-width:600px){
+  #main .jt-pl-inner{container:home-prices / inline-size}
+  /* Keep the two columns unless enlarged type would split even short names. */
+  @container home-prices (width < 16.5rem){
+    #main .jt-pl-towns{grid-template-columns:minmax(0,1fr)}
+  }
+}
+#main .jt-pl-towns a{overflow-wrap:anywhere}
 :root{--navy:#0b1e3f;--navy-deep:#061430;--emerald:#10b981;--emerald-aa:#047857;--emerald-dark:#065f46;--cream:#faf6ec;--cream-warm:#f5efdf}
 /* Size-matched local fallbacks: this page does not preload the web fonts, so the hero text paints first in a local font scaled to DM Sans/Fraunces metrics and the swap moves nothing (scripts/lib/self-hosted-fonts.mjs). Arial/Georgia cover iOS, macOS and Windows; Liberation (Arial- and Times-compatible) covers Linux; Roboto/Noto Serif cover Android. */
 @font-face{font-family:'DM Sans Fallback';src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('LiberationSans'),local('Arimo');size-adjust:104.76%;ascent-override:94.69%;descent-override:29.59%;line-gap-override:0%}@font-face{font-family:'DM Sans Fallback Android';src:local('Roboto'),local('Roboto Regular'),local('Roboto-Regular');size-adjust:105.12%;ascent-override:94.37%;descent-override:29.49%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback';src:local('Georgia');size-adjust:87.03%;ascent-override:112.37%;descent-override:29.3%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Linux';src:local('Liberation Serif'),local('LiberationSerif'),local('Tinos');size-adjust:95.36%;ascent-override:102.56%;descent-override:26.74%;line-gap-override:0%}@font-face{font-family:'Fraunces Display Fallback Android';src:local('Noto Serif'),local('NotoSerif'),local('NotoSerif-Regular');size-adjust:80.14%;ascent-override:122.03%;descent-override:31.82%;line-gap-override:0%}
@@ -563,6 +603,7 @@ body.dark-mode footer a{color:rgba(232,236,243,0.75)}
 .book-choice h3{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:var(--navy);margin:0 0 6px;letter-spacing:-0.2px}
 .book-choice p{font-size:0.9rem;color:#666;margin:0 0 20px;line-height:1.5;flex:1}
 .book-choice-cta{font-size:0.85rem;font-weight:600;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;transition:gap .25s}
+.book-choice-cta::after{content:"→" / ""}
 .book-choice:hover .book-choice-cta{gap:10px}
 .book-choice-primary{background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);color:#fff;border-color:transparent}
 .book-choice-primary:hover{border-color:transparent;box-shadow:0 18px 40px -14px rgba(37,211,102,0.45)}
@@ -594,7 +635,7 @@ body.dark-mode .newsletter-optin{color:rgba(255,255,255,0.6)}
 /* ── Footer newsletter signup ── */
 footer{padding:48px 24px 28px}
 .footer-inner{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-.footer-newsletter{display:flex;align-items:center;justify-content:space-between;gap:28px;padding-bottom:28px;border-bottom:1px solid rgba(11,30,63,0.08)}
+.footer-newsletter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding-bottom:28px;border-bottom:1px solid rgba(11,30,63,0.08)}
 .footer-newsletter-text{max-width:420px}
 .footer-newsletter-text strong{display:block;color:var(--navy);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.08rem;letter-spacing:-0.3px;margin-bottom:4px}
 .footer-newsletter-text span{color:#666;font-size:0.84rem;line-height:1.55;display:block}
@@ -1044,6 +1085,16 @@ body.dark-mode .faq-item.open{background:linear-gradient(90deg,rgba(16,185,129,0
     .hero-paths a{font-size:.82rem;padding-inline:4px}
     #heroEstimate .jte-input::placeholder{font-size:.875rem}
   }
+  /* Let text size determine when a full street name needs its own row. */
+  #heroEstimate input.jte-sr{width:1px;padding:0;border:0}
+  #heroEstimate .jte-form{container:home-address / inline-size}
+  @container home-address (max-width:16rem){
+    #heroBlockFields:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  }
+  .advisor-content,.testi-card,.process-step,.jt-motion-copy{min-width:0;overflow-wrap:anywhere}
+  .advisor-meta span,.advisor-cred,.advisor-badge,.testi-meta{flex-wrap:wrap}
+  .advisor-badge-item,.advisor-cred,.testi-verified{max-width:100%;overflow-wrap:anywhere}
+  .advisor-meta span,.advisor-badge-item,.testi-meta-text{min-width:0}
   /* Let the brand sit below Joe's name when large text needs both lines. */
   @media(max-width:768px) and (scripting:enabled){
     .jt-sh .jt-sh-logo{flex-shrink:1;flex-wrap:wrap;row-gap:0}
@@ -1136,8 +1187,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 @media(prefers-reduced-motion:no-preference){.jt-sh-nav>a{transition:color .2s}}
 </style>
 </header>
+<!-- Keep the main landmark outside the article theme rules for the main element. -->
+<div id="main" role="main" tabindex="-1">
 <!-- Hero -->
-<section class="hero" id="main" tabindex="-1" aria-label="Hero — free property valuation">
+<section class="hero" aria-label="Property services and HDB sold prices">
   <div class="hero-bg" role="img" aria-label="Staged Singapore home interior prepared for property sale or rental viewing"></div>
   <div class="hero-overlay" aria-hidden="true"></div>
   <div class="hero-grain" aria-hidden="true"></div>
@@ -1253,8 +1306,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="jt-motion-copy">
       <p class="section-eyebrow">HDB sellers · 30-second walkthrough</p>
       <h2 id="next-move-title">Before you choose an asking price.</h2>
-      <p>Check actual sales, compare similar flats and see why the details matter.</p>
-      <a class="jt-motion-cta" href="#heroPostal" data-motion-lookup>Check my block’s sold prices</a>
+      <p>Compare HDB sales by flat type, floor and month. You can skip the postal code shown in the video.</p>
+      <nav class="jt-motion-tools" aria-label="HDB resale price tools">
+        <a href="/neighbour-prices/#block-search" data-motion-lookup>Check sales by block and street</a>
+        <a href="/buy/#compare-listings">Compare two asking prices</a>
+        <a href="/hdb-prices/#resale-budgets">Find HDB sales within budget</a>
+      </nav>
       <p class="jt-motion-note">Includes AI-generated narration in Singapore English.</p>
       <details id="next-move-transcript"><summary>Read the narration and visual transcript</summary>
         <p><strong>Narration</strong></p>
@@ -1516,7 +1573,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>WhatsApp Joe</h3>
         <p>Typical reply within 1 hour during 9am–9pm. Send a message, get a call back on your schedule.</p>
-        <span class="book-choice-cta">Open WhatsApp <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Open WhatsApp</span>
       </a>
       <a onclick="try { gtag('event', 'conversion', { 'send_to': 'AW-18046717591/SpQdCOKs7ascEJedrJ1D', 'value': 50.0, 'currency': 'SGD' }); } catch(e) { console.warn('gtag conversion failed:', e); } return true;" href="tel:+6581881488" class="book-choice">
         <div class="book-choice-icon" aria-hidden="true">
@@ -1524,7 +1581,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>Call Joe directly</h3>
         <p>+65 8188 1488 · Available 9am–9pm daily. Talk it through right now.</p>
-        <span class="book-choice-cta">Tap to call <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Tap to call</span>
       </a>
       <a onclick="if(typeof gtag==='function')gtag('event','calendly_cta_click',{cta_location:'book-modal'});" href="https://calendly.com/joetay78/30min" id="openCalendly" class="book-choice" target="_blank" rel="noopener">
         <div class="book-choice-icon" aria-hidden="true">
@@ -1532,7 +1589,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
         <h3>Schedule later</h3>
         <p>Pick a 30-minute slot via calendar — perfect if you're mid-work and want a set time.</p>
-        <span class="book-choice-cta">Open calendar <span aria-hidden="true">→</span></span>
+        <span class="book-choice-cta">Open calendar</span>
         <p class="book-choice-avail">9am–9pm · 7 days a week</p>
       </a>
     </div>
@@ -1769,6 +1826,7 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     </form>
   </div>
 </section>
+</div>
 <footer>
 <nav class="jt-sf" data-jt-site-footer aria-label="Site sections">
   <div class="jt-sf-cols">
@@ -2127,7 +2185,7 @@ async function handleFormSubmit(form,data,successTitle,successBody){
 const heroForm=document.getElementById('heroForm');
 const heroValidation=document.getElementById('heroValidation');
 const mobileContactBar=document.querySelector('.mobile-bar');
-const heroSection=document.getElementById('main');
+const heroSection=document.querySelector('.hero');
 
 // The fixed call/WhatsApp bar is useful once someone is browsing the page,
 // but it covers the enquiry reassurance and privacy copy while the hero form
@@ -2200,9 +2258,9 @@ heroForm.addEventListener('submit',e=>{
   "I'll WhatsApp you within 24 hours. No spam, no cold calls.");
 });
 
-// Return to the chosen method unless the postal walkthrough opens the tool.
+// Returning from the contact form keeps the selected search method.
 const heroEstimate=document.getElementById('heroEstimate');
-function showHeroConsult(show,postal=false){
+function showHeroConsult(show){
   heroForm.hidden=!show;
   heroEstimate.hidden=show;
   if(show){
@@ -2210,7 +2268,6 @@ function showHeroConsult(show,postal=false){
     (document.getElementById('hero-name')||heroForm.querySelector('.form-success h3')).focus();
     return;
   }
-  if(postal) document.getElementById('heroModePostal').click();
   heroEstimate.querySelector('.jte-form input:enabled').focus();
 }
 document.getElementById('heroTalkLink').addEventListener('click',e=>{
@@ -2219,7 +2276,16 @@ document.getElementById('heroTalkLink').addEventListener('click',e=>{
   showHeroConsult(true);
 });
 document.getElementById('heroBackToEstimate').addEventListener('click',()=>showHeroConsult(false));
-document.querySelector('[data-motion-lookup]').addEventListener('click',()=>showHeroConsult(false,true));
+document.querySelector('[data-motion-lookup]').addEventListener('click',e=>{
+  // Until the switcher is ready, keep the link to the standalone search.
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  if(heroEstimate.querySelector('[data-jte-methods]').hidden) return;
+  e.preventDefault();
+  document.getElementById('heroModeBlock').click();
+  showHeroConsult(false);
+  // Centre the label and input together without changing normal focus clearance.
+  document.getElementById('heroBlock').closest('label').scrollIntoView({block:'center'});
+});
 // "Get Joe's valuation" from the estimate: open the valuation popup with the
 // postal code and flat type already filled, so the visitor only adds contact details.
 const HDB_TYPE_OPTION={'2 ROOM':'2-room','3 ROOM':'3-room','4 ROOM':'4-room','5 ROOM':'5-room','EXECUTIVE':'Executive'};
