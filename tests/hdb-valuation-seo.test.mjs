@@ -273,7 +273,16 @@ test('valuation fee intent: title, answer box, fee section and sources', () => {
   // The answer box sits before the first H2 and cites HDB.
   const intro = visible.split('<section class="article-body"')[1].split('<h2 ')[0];
   assert.match(intro, /HDB valuation fee: the short answer/);
-  assert.match(intro, /\$120 including GST/);
+  // A search result can stop at the end of the first sentence.
+  const summary = intro.split('HDB valuation fee: the short answer')[1];
+  const answer = text(summary.match(/<li>([\s\S]*?)<\/li>/)[1]);
+  for (const first of [answer, snippet].map(value => value.split('.')[0])) {
+    assert.match(first, /The buyer pays/);
+    assert.match(first, /HDB valuation fee/);
+    assert.match(first, /\$120/);
+    assert.match(first, /GST/);
+  }
+  assert.match(answer, /\$120 including GST for each Request for Value\. The fee is non-refundable after submission/);
   assert.ok(intro.includes('href="https://www.hdb.gov.sg/e-resale/valuation-request"'));
   assert.ok(visible.includes('href="/insights/how-to-sell-hdb-flat-singapore.html"'));
   // Only one worked-example table and one "check the data" section.
