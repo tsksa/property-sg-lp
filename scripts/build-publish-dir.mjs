@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -80,12 +81,34 @@ export function stripLineComments(source, name = 'script') {
   return out;
 }
 
+// The block lookup is an ES module with single-line templates. Keep line
+// breaks, inline comments and literal contents intact. Only opt this file in.
+export function compactBlockEstimate(source) {
+  const lines = source.split(/\r?\n/);
+  const out = lines.map((line, i) => {
+    const text = line.replace(/^[ \t]+/, '');
+    if (text.startsWith('//')) return '';
+    // Multi-line strings can contain significant indentation and // text.
+    // Reject continuations and any template outside this file's simple subset.
+    const rest = text.replace(/`(?:[^`\\$]|\$(?!\{)|\$\{[^{}`]*\})*`/g, '');
+    if (rest.includes('`') || /\\$/.test(text) || /\/\*(?!.*\*\/)/.test(text)) {
+      throw new Error(`block-estimate.js:${i + 1}: check for multi-line literals or comments before compacting`);
+    }
+    return text;
+  }).join('\n');
+  execFileSync(process.execPath, ['--input-type=module', '--check'], { input: out, stdio: 'pipe' });
+  return out;
+}
+
 function stripAssetComments(target) {
   for (const dir of ['assets', 'js']) {
     for (const name of fs.readdirSync(path.join(target, dir))) {
       if (!name.endsWith('.js')) continue;
       const file = path.join(target, dir, name);
-      fs.writeFileSync(file, stripLineComments(fs.readFileSync(file, 'utf8'), name));
+      const source = fs.readFileSync(file, 'utf8');
+      fs.writeFileSync(file, dir === 'assets' && name === 'block-estimate.js'
+        ? compactBlockEstimate(source)
+        : stripLineComments(source, name));
     }
   }
 }
