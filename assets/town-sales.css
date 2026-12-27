@@ -57,6 +57,24 @@ html.jt-theme-dark .town-sales {
 .town-sales button:disabled { cursor: default; color: var(--ts-muted); border-color: var(--ts-line); }
 .town-sales button:hover:enabled { background: var(--ts-panel); }
 .town-sales .ts-count { margin-top: 18px; font-weight: 700; }
+.town-sales .ts-median { display: block; color: var(--emerald-text); }
+.ts-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: fit-content; max-width: 100%; }
+button.ts-example {
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--emerald-text);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button.ts-example:hover { text-decoration: underline; }
+button.ts-example:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .town-sales .ts-filters:has([aria-invalid]) + .ts-count { color: var(--ts-error); }
 .town-sales ul { list-style: none; }
 .town-sales li { border-top: 1px solid var(--ts-line); padding: 12px 0; }

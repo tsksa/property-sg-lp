@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { labelTownTable, parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
+import { labelTownTable, matchedMedian, parseTownSales, searchTownSales } from '../assets/town-sales.mjs';
 import { saleFilter } from '../assets/estate-sales.mjs';
 import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -224,6 +224,33 @@ test('the full list stays separate from the price request and every street can s
   }
 });
 
+test('lease filters use whole years at sale, include both endpoints and exclude unknown leases', () => {
+  const tx = ['', '59 years 11 months', '60 years', '79 years 11 months', '80 years', '90 years'].map(
+    (remaining_lease, i) => sale({ remaining_lease, resale_price: String(400000 + i), block: '12' + i }));
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  const rows = parseTownSales(data, { town: 'test', to: '2026-11', type: '3-room', count: 6 });
+  const bands = (lease, options) => searchTownSales(rows, { lease, order: 'low', ...options }).map(r => r.years);
+  assert.deepEqual(bands('any'), [null, 59, 60, 79, 80, 90]);
+  assert.deepEqual(bands('under60'), [59]);
+  assert.deepEqual(bands('60to79'), [60, 79]);
+  assert.deepEqual(bands('60plus'), [60, 79, 80, 90]);
+  assert.deepEqual(bands('80plus', { order: 'high' }), [90, 80]);
+  assert.deepEqual(bands('60plus', { budget: '400003', address: 'BT BATOK ST 11' }), [60, 79]);
+  assert.deepEqual(bands('60plus', { budget: '400002.99', address: 'Blk 123' }), []);
+  assert.deepEqual(bands('invalid'), []);
+});
+
+test('matching medians cover the entire filtered list, keep sort order and round to whole dollars once', () => {
+  const sample = cents => cents.map(value => ({ cents: value }));
+  const rows = sample([43000000, 41000000, 42000000, 39000000, 38000000, 40000000, 37000000, 39500099]);
+  const copy = [...rows];
+  assert.equal(matchedMedian(rows.slice(0, 4)), null);
+  assert.equal(matchedMedian(rows.slice(0, 5)), 410000);
+  assert.equal(matchedMedian(rows), 397500);
+  assert.deepEqual(rows, copy);
+  assert.equal(matchedMedian(sample([100, 200, 349, 351, 500, 600])), 4);
+});
+
 test('town sales keep exact prices and match HDB street abbreviations and lettered blocks', () => {
   const tx = [
     sale({ month: '2025-12', block: '123B', resale_price: '600000.01' }),
@@ -340,6 +367,19 @@ test('each town offers exactly the registered sales in its published flat types 
       const rows = parseTownSales(data, { town, type, count, to: data.to });
       assert.equal(rows?.length, count, town + ' ' + type);
       assert.ok(rows.every((r, i) => !i || r.month <= rows[i - 1].month));
+      const known = rows.filter(r => r.years !== null);
+      const band = lease => searchTownSales(rows, { lease });
+      assert.equal(band('under60').length + band('60plus').length, known.length);
+      assert.equal(band('60to79').length + band('80plus').length, band('60plus').length);
+    }
+    for (const [, budget, ids, sentence] of html.matchAll(/<span data-ts-budget="(\d+)" data-ts-types="([^"]+)">(.*?)<\/span>/g)) {
+      assert.equal(ids.split(' ').length, 2);
+      for (const type of ids.split(' ')) {
+        const rows = parseTownSales(data, { town, type, count: data.sales[type].length, to: data.to });
+        const matches = searchTownSales(rows, { budget, lease: '60plus' });
+        assert.ok(matches.length >= 10);
+        assert.ok(sentence.includes('$' + matchedMedian(matches).toLocaleString('en-SG') + ' for ' + type), town);
+      }
     }
   }
 });

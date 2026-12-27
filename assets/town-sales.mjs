@@ -33,15 +33,38 @@ export function parseTownSales(data, { town, to, type, count }) {
   return rows;
 }
 
-export function searchTownSales(rows, { address = '', budget = '', order = 'newest' } = {}) {
+const leases = [
+  ['any', 'Any', () => true],
+  ['60plus', '60 or more', years => years >= 60],
+  ['under60', 'Under 60', years => years < 60],
+  ['60to79', '60 to 79', years => years >= 60 && years < 80],
+  ['80plus', '80 or more', years => years >= 80],
+];
+
+export function searchTownSales(rows, { address = '', budget = '', order = 'newest', lease = 'any' } = {}) {
   const limit = budget.trim() ? priceCents(budget) : Infinity;
   if (limit === null) return null;
+  const band = leases.find(([value]) => value === lease);
+  if (!band) return [];
+  const withinLease = band[2];
   const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'));
-  const selected = rows.filter(sale => sale.cents <= limit && matches(sale.block, sale.raw, sale.street));
+  const selected = rows.filter(sale => sale.cents <= limit &&
+    (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
+    matches(sale.block, sale.raw, sale.street));
   // The source is sorted by month. Keep that order for ties.
   if (order === 'low') selected.sort((a, b) => a.cents - b.cents);
   if (order === 'high') selected.sort((a, b) => b.cents - a.cents);
   return selected;
+}
+
+// As in the town's lease table, show a median only for five or more sales.
+// Use the entire filtered set and round once to the nearest dollar.
+export function matchedMedian(rows) {
+  if (rows.length < 5) return null;
+  const prices = rows.map(r => r.cents).sort((a, b) => a - b);
+  const low = prices[Math.floor((prices.length - 1) / 2)];
+  const high = prices[Math.floor(prices.length / 2)];
+  return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
 function node(tag, label, cls) {
@@ -83,6 +106,8 @@ function mount(panel, rows, data, type) {
   address.spellcheck = false;
   address.maxLength = 80;
   address.placeholder = 'e.g. ' + rows[0].block;
+  const lease = field('Years left on lease at sale', node('select'));
+  for (const [value, title] of leases) lease.add(new Option(title, value));
   const order = field('Sort by', node('select'));
   for (const [value, title] of [['newest', 'Most recent'], ['low', 'Lowest price'], ['high', 'Highest price']]) {
     order.add(new Option(title, value));
@@ -92,6 +117,7 @@ function mount(panel, rows, data, type) {
   filters.append(clear);
   const status = node('p', '', 'ts-count');
   status.setAttribute('role', 'status');
+  status.setAttribute('aria-atomic', 'true');
   status.tabIndex = -1;
   status.id = 'ts-count-' + type;
   budget.setAttribute('aria-describedby', status.id);
@@ -109,11 +135,13 @@ function mount(panel, rows, data, type) {
 
   let page = 0;
   function render(index = 0) {
-    const matches = searchTownSales(rows, { address: address.value, budget: budget.value, order: order.value });
+    const matches = searchTownSales(rows, {
+      address: address.value, budget: budget.value, order: order.value, lease: lease.value,
+    });
     page = index;
     const count = matches?.length || 0;
     const end = Math.min(page + pageSize, count);
-    clear.disabled = !address.value && !budget.value && order.value === 'newest';
+    clear.disabled = !address.value && !budget.value && order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
@@ -124,7 +152,9 @@ function mount(panel, rows, data, type) {
     } else {
       budget.removeAttribute('aria-invalid');
       const range = count > pageSize ? `${page + 1}–${end} of ` : '';
-      status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}` : 'No matching sales. Change the price or address, or clear both.';
+      status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}` : 'No matching sales. Change the price, address or lease, or clear the filters.';
+      const median = matchedMedian(matches);
+      if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
     }
     list.replaceChildren(...(matches || []).slice(page, end).map(item));
   }
@@ -141,16 +171,22 @@ function mount(panel, rows, data, type) {
       if (event.key === 'Enter' && !event.isComposing) showResults();
     });
   }
-  order.addEventListener('change', () => render());
-  clear.addEventListener('click', () => {
-    address.value = budget.value = '';
+  function setFilters(cap, years) {
+    address.value = '';
+    budget.value = cap;
+    lease.value = years;
     order.value = 'newest';
     render();
+  }
+  for (const select of [lease, order]) select.addEventListener('change', () => render());
+  clear.addEventListener('click', () => {
+    setFilters('', 'any');
     budget.focus();
   });
   prev.addEventListener('click', () => { render(page - pageSize); showResults(); });
   next.addEventListener('click', () => { render(page + pageSize); showResults(); });
   render();
+  return cap => setFilters(cap, '60plus');
 }
 
 async function loadTown(town) {
@@ -210,13 +246,37 @@ function setup({ town, to, counts }) {
     const intro = section?.querySelector('p');
     if (section?.dataset.est !== 'type' || !intro || !Number.isInteger(count) || count <= 0) continue;
     const details = node('details', '', 'town-sales');
-    const summary = node('summary', `Search all ${count} sales by price or street`);
+    const name = type === 'executive' ? 'Executive' : type;
+    const summary = node('summary', `Search ${count} ${name} sales by price, street or lease`);
     const panel = node('div', '', 'ts-body');
     details.append(summary, panel);
     intro.after(details);
     let loading = false;
+    let applyExample;
+    const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
+    let pendingBudget;
+    if (example) {
+      const parent = example.parentElement;
+      let actions = parent.querySelector('.ts-examples');
+      if (!actions) {
+        actions = node('span', '', 'ts-examples');
+        parent.append(actions);
+      }
+      const button = node('button', `See ${type} sales`, 'ts-example');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
+        if (applyExample) applyExample(cap);
+        else pendingBudget = cap;
+        details.open = true;
+        summary.focus({ preventScroll: true });
+        summary.scrollIntoView({ block: 'start' });
+        open();
+      });
+      actions.append(button);
+    }
     async function open() {
-      if (!details.open || loading) return;
+      if (!details.open || loading || applyExample) return;
       loading = true;
       const progress = node('p', 'Loading registered sales…');
       progress.setAttribute('role', 'status');
@@ -226,7 +286,8 @@ function setup({ town, to, counts }) {
         const data = await shared;
         const rows = parseTownSales(data, { town, to, type, count });
         if (!rows) throw new Error('Sales do not match this page');
-        mount(panel, rows, data, type);
+        applyExample = mount(panel, rows, data, type);
+        if (pendingBudget) applyExample(pendingBudget);
         details.removeEventListener('toggle', open);
       } catch {
         if (request === shared) request = null;
