@@ -29,3 +29,42 @@ ${links.join('\n')}
     <p>Each median covers different sizes and floors. <a href="/valuation.html#condo-valuation">Compare an asking price with project sales</a> or <a href="/valuation.html?propType=Condo%20%2F%20Apartment">request a condo valuation</a>.</p>
   </section>`;
 }
+
+// Read the groups behind the published district tables. Never average their medians.
+export function districtSizes({ districts, national, month, minimum, perSize, esc }) {
+  const count = n => n.toLocaleString('en-SG');
+  const money = n => '$' + count(Math.round(n));
+  const bands = national.sizes.map(({ label, n }) => {
+    const rows = districts.flatMap(({ d, areaName, sizes }) => {
+      const group = sizes.find(size => size.label === label);
+      return group ? [{ d, areaName, ...group }] : [];
+    }).sort((a, b) => Math.round(a.med) - Math.round(b.med) || Number(a.d) - Number(b.d));
+    return { label, n, rows };
+  }).filter(band => band.rows.length);
+  if (!bands.length) return '';
+
+  const busiest = [...bands].sort((a, b) => b.n - a.n)[0];
+  const [a, b] = [...busiest.rows].sort((x, y) => y.n - x.n || Number(x.d) - Number(y.d));
+  const example = row => `<strong>${money(row.med)}</strong> in District ${Number(row.d)} (${count(row.n)} sales)`;
+  const intro = b ? `
+    <p>For homes of ${esc(busiest.label.toLowerCase())}, the median resale price was ${example(a)} and ${example(b)}. These districts had the most sales in that size range.</p>` : '';
+  const included = bands.reduce((sum, band) => sum + band.rows.reduce((n, row) => n + row.n, 0), 0);
+  const lists = bands.map(({ label, rows }) => {
+    const items = rows.map(r => `        <li><a href="/condo-prices/d${r.d}/#district-sizes"><span>D${r.d} · ${esc(r.areaName)}</span><strong>${money(r.med)}</strong><small>${money(r.psf)} psf · ${count(r.n)} sales</small></a></li>`);
+    return `    <details>
+      <summary>${esc(label)} <span>${rows.length} district${rows.length === 1 ? '' : 's'}</span></summary>
+      <p class="src">Median resale price and median price per sq ft for the 12 months to ${esc(month)}. Check the sale count before comparing.</p>
+      <ul role="list">
+${items.join('\n')}
+      </ul>
+      <a class="sizes-back" href="#compare-sizes">Back to sizes</a>
+    </details>`;
+  });
+  return `
+  <section class="size-compare" aria-labelledby="compare-sizes">
+    <h3 id="compare-sizes" tabindex="-1">Compare condo prices by size and district</h3>${intro}
+    <p>Choose a size to see the lowest median prices first. Open a district to check its projects.</p>
+${lists.join('\n')}
+    <p class="src">${count(included)} of ${count(national.n)} Singapore resales in the 12 months to ${esc(month)}. We include districts with at least ${minimum} sales and show sizes with at least ${perSize} sales there. Small samples can vary widely. Age, tenure and floor also affect prices.</p>
+  </section>`;
+}

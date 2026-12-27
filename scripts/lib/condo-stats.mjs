@@ -74,6 +74,17 @@ export const REGIONS = [
   { code: 'OCR', label: 'Outside Central Region' },
 ];
 
+function group(label, recs) {
+  return {
+    label, n: recs.length, med: median(recs.map((r) => Number(r.price))), psf: median(recs.map(psf)),
+  };
+}
+
+// Use the same boundaries and unrounded floor areas for every size comparison.
+export function sizeGroups(inWin, minEach) {
+  return SIZE_BANDS.map((b) => group(b.label, inWin.filter((r) => bandFor(r) === b))).filter((g) => g.n >= minEach);
+}
+
 /**
  * The /condo-prices/ hub's figures for the whole of Singapore, from the same
  * window and population as the district pages: medians overall, by size band and
@@ -81,12 +92,9 @@ export const REGIONS = [
  */
 export function singaporeSummary(rows, window12, minEach = 30) {
   const all = windowStats(rows, window12);
-  const group = (label, recs) => ({
-    label, n: recs.length, med: median(recs.map((r) => Number(r.price))), psf: median(recs.map(psf)),
-  });
   return {
     ...all,
-    sizes: SIZE_BANDS.map((b) => group(b.label, all.inWin.filter((r) => bandFor(r) === b))).filter((g) => g.n >= minEach),
+    sizes: sizeGroups(all.inWin, minEach),
     regions: REGIONS.map((g) => group(g.label, all.inWin.filter((r) => r.marketSegment === g.code))).filter((g) => g.n >= minEach),
   };
 }
