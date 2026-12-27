@@ -11,8 +11,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const slugs = ARTICLES.map((article) => article.slug);
+const dashboard = 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard';
 const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
-const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker;
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker || url === dashboard;
 
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
@@ -260,7 +261,7 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.match(answer, /next working day after the Option Date/);
   assert.ok(answer.includes('$120 including GST'));
   assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
-  assert.match(answer, /My Flat Dashboard.*page 1 of the OTP/);
+  assert.match(answer, /My Flat Dashboard[\s\S]*page 1 of the OTP/);
   assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
   // HDB, Request for Value and resale terms, clause 4.6 (6 Feb 2026), checked 27 Dec.
   const details = html.split('id="valuation-request-details"')[1].split('id="questions"')[0];
@@ -276,12 +277,14 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
-test('the request answer connects the HDB login guide, the two deadlines and the result', () => {
+test('the request answer connects the HDB buyer dashboard, the two deadlines and the result', () => {
   const html = read(HUB.path);
   const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
   assert.equal(answer.split('<ol>')[1].split('</ol>')[0].match(/<li>/g).length, 3);
-  assert.match(answer, /HDB Flat Portal with Singpass.*My Flat Dashboard/);
-  assert.ok(answer.includes('href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2"'));
+  assert.equal(SOURCES.hdbDashboard, dashboard);
+  assert.ok(answer.includes(`href="${dashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>`));
+  assert.match(answer, /I am a resale flat buyer.*Sign in with Singpass.*page 1 of the OTP/);
+  assert.doesNotMatch(answer, /hdb-rfl-buyer-guide/);
   assert.ok(answer.includes('href="/buy/#hdb-option-calculator"'));
   assert.ok(read('buy/index.html').includes('id="hdb-option-calculator"'));
   assert.match(answer, /HDB emails the buyer.*10 working days.*My Flat Dashboard.*before exercising the OTP/);

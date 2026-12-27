@@ -49,6 +49,7 @@ export const SOURCES = {
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbRentApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/application-process',
+  hdbDashboard: 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
   hdbResaleQuota: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota',
   hdbRoomEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility',
@@ -814,10 +815,10 @@ ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
 <aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
 <h2 id="request-heading">How to submit an HDB valuation request</h2>
-<p>The buyer or their appointed salesperson submits the <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">Request for Value to HDB</a>. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<p>The buyer or their appointed salesperson submits the Request for Value. If you’re applying yourself, open <a href="${SOURCES.hdbDashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
 <ol>
   <li><b>Check the Option to Purchase (OTP).</b> Apply by the next working day after the Option Date. If it’s Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a>.</li>
-  <li><b>Sign in to the HDB Flat Portal with Singpass.</b> Open My Flat Dashboard, confirm how you’ll pay, upload a scan of page 1 of the OTP and pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=2" rel="noopener">HDB’s sign-in guide (PDF, page 2)</a>.</li>
+  <li><b>Choose “I am a resale flat buyer”.</b> Sign in with Singpass, confirm how you’ll pay and upload a scan of page 1 of the OTP. Pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s submission instructions</a>.</li>
   <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</li>
 </ol>
 <p><a href="#valuation-request-details">Fee, inspection and validity</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>

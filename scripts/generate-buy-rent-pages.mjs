@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { consentBannerHtml } from './lib/consent-banner.mjs';
 import { siteHeaderHtml } from './lib/site-header.mjs';
-import { AUTHOR, BYLINE, FOOTER, PUBLISHER, esc, headHtml, whatsapp } from './generate-seller-cluster.mjs';
+import { AUTHOR, BYLINE, FOOTER, PUBLISHER, SOURCES as SELLER_SOURCES, esc, headHtml, whatsapp } from './generate-seller-cluster.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
@@ -32,6 +32,7 @@ export const SOURCES = {
   ceaBuying: 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/',
   hdbHfe: 'https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter',
   hdbOtp: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase',
+  hdbDashboard: SELLER_SOURCES.hdbDashboard,
   hdbRfv: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value',
   holidays2026: 'https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026',
   holidays2027: 'https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027',
@@ -214,7 +215,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><strong>Set the budget.</strong> Add up the loan, CPF and grants your HFE letter shows, and keep cash for the option fees and any amount above valuation.</li>
   <li><strong>Price flats from registered sales.</strong> Compare the same flat type nearby, giving most weight to recent sales on a similar storey and lease.</li>
   <li><strong>Take the option.</strong> When the seller grants ${src('hdbOtp', 'HDB’s Option to Purchase')}, pay the agreed Option Fee of $1 to $1,000. You forfeit this fee if you let the option expire.</li>
-  <li><strong>By the next working day after the Option Date,</strong> submit the ${src('hdbRfv', 'Request for Value')} in My Flat Dashboard if you’re using CPF or a housing loan. Upload page 1 of the OTP and pay HDB’s $120 processing fee. A buyer paying entirely in cash can skip this step.</li>
+  <li><strong>By the next working day after the Option Date,</strong> submit the ${src('hdbRfv', 'Request for Value')} if you’re using CPF or a housing loan. Open ${src('hdbDashboard', 'My Flat Dashboard on HDB’s website')} and choose “I am a resale flat buyer”. Upload page 1 of the OTP and pay HDB’s $120 processing fee. A buyer paying entirely in cash can skip this step.</li>
   <li><strong>Confirm your financing.</strong> If a valuation request is required, wait for the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-result">result in My Flat Dashboard</a>. Check <a href="#offer-budget">how much cash you need above valuation</a>. For a bank loan, have a valid Letter of Offer from the bank before exercising.</li>
   <li><strong>Exercise the OTP by the deadline.</strong> All buyers sign the Acceptance on page 8. Deliver the signed OTP to the seller and pay the agreed Option Exercise Fee. The two fees together cannot exceed $5,000 and count towards the price.</li>
   <li><strong>Submit the resale application.</strong> Meet the deadline agreed in Clause 12 of the OTP. Once either side submits, ${src('hdbApplication', 'the other must submit within 7 calendar days')}. Both deadlines apply.</li>
