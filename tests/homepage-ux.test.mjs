@@ -7,6 +7,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
+test('valuation stays linked without downloading the form on every homepage visit', () => {
+  const html = read('index.html');
+  assert.doesNotMatch(html, /<link\b(?=[^>]*\brel="(?:prefetch|preload)")(?=[^>]*\bhref="\/valuation\.html")/i);
+  for (const tag of ['header', 'footer']) {
+    const section = html.split(`<${tag}`)[1].split(`</${tag}>`)[0];
+    assert.match(section, /<a [^>]*href="\/valuation\.html"/, tag);
+  }
+  assert.match(html, /<link rel="preload" as="image" href="joetay-social-preview-640\.webp"[^>]*fetchpriority="high"/);
+});
+
 test('the homepage loads the hidden alert card without blocking the first render', () => {
   const html = read('index.html');
   const scriptEnabled = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
