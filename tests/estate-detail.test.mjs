@@ -22,6 +22,7 @@ const LIMITS = {
   'YISHUN 4-room': 550000, 'PUNGGOL 3-room': 550000,
   'YISHUN 3-room': 450000, 'SENGKANG 4-room': 650000, 'WOODLANDS 3-room': 450000,
   'WOODLANDS 4-room': 550000, 'BEDOK 3-room': 450000, 'WOODLANDS 5-room': 700000,
+  'SENGKANG 3-room': 550000, 'ANG MO KIO 3-room': 450000, 'JURONG WEST 4-room': 550000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -889,14 +890,15 @@ test('each town offers exactly the registered sales in its published flat types 
 test('later pages use size groups for their flat type, and pages in one town link to each other', () => {
   const groups = { '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
   for (const { page, html, dir } of pages.filter(({ page }) => page.added)) {
-    // Punggol has no 3-room flats under 65 m², so that group is left out.
-    const expected = page.town === 'PUNGGOL' ? groups[page.id].slice(1) : groups[page.id];
+    // Punggol and Sengkang sold no 3-room flats under 65 m², so that group is left out.
+    const expected = page.id === '3-room' && ['PUNGGOL', 'SENGKANG'].includes(page.town) ? groups[page.id].slice(1) : groups[page.id];
     assert.deepEqual([...html.matchAll(/<span data-size-sales="\w+">([^<]+)</g)].map((m) => m[1]), expected, dir);
     const counts = [...html.matchAll(/<span data-size-sales="\w+">.*?data-label="Sales">([\d,]+)</g)].map((m) => Number(m[1].replace(',', '')));
     assert.equal(counts.reduce((a, b) => a + b), (html.match(/<tr data-b="/g) || []).length, dir);
     // A page links only to pages added by its own date, so earlier pages stay as published.
     for (const other of DETAIL_PAGES.filter(addedBy(page))) if (other !== page && other.town === page.town) assert.ok(html.includes(`href="/hdb-prices/${slug(page.town)}/${other.slug}/"`), `${dir} → ${other.slug}`);
     assert.ok(html.includes('href="/insights/hdb-sale-proceeds-when-you-get-the-money.html"'), dir);
+    assert.doesNotMatch(html, /\ba (?:<[^>]+>)?Ang Mo Kio/, `${dir} says "an Ang Mo Kio"`);
   }
   const four = pages.find(({ dir }) => dir === 'hdb-prices/tampines/4-room').html;
   assert.match(four, /Move to a bigger flat:<\/strong> the median Tampines 5-room flat.*href="\/hdb-prices\/tampines\/5-room\/">See 5-room sales/);

@@ -26,6 +26,9 @@ export const DETAIL_PAGES = [
   { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-30' },
   { town: 'BEDOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-30' },
   { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, added: '2026-12-30' },
+  { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-31' },
+  { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
+  { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -45,6 +48,8 @@ const WORDS = {
 };
 /** "BT BATOK WEST AVE 9" -> "Bukit Batok West Avenue 9", the way people write it. */
 export const streetName = (s) => s.split(' ').map((w) => WORDS[w] || titleCase(w)).join(' ');
+
+const article = (t) => (/^[AEIOU]/.test(t) ? 'an' : 'a');
 
 /** What the page breaks prices down by. Yishun's maisonettes are all of one age. */
 export const splits = (page) => (page.model ? 'floor and street' : 'lease, floor and street');
@@ -106,7 +111,7 @@ export function detailCopy({ page, t, st, latestFullMonth }) {
 export function flatCheckHtml({ page, t, st, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I own a ${page.noun} in ${t}. Can you check my price against recent sales? My block is `);
   return `  <section class="fc" id="check-price" aria-labelledby="fc-h">
-    <h2 id="fc-h">Own a ${esc(t)} ${page.noun}? Compare it with recent sales</h2>
+    <h2 id="fc-h">Own ${article(t)} ${esc(t)} ${page.noun}? Compare it with recent sales</h2>
     <form id="flatCheckForm" class="fc-form" data-town="${esc(t)}" data-hdb-type="${page.type}" data-noun="${page.noun}" method="post" novalidate>
       <fieldset data-step="1" disabled hidden>
         <legend>Step 1 of 2: your flat</legend>
@@ -334,7 +339,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   const budgetButton = withinBudget.length
     ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Show ${withinBudget.length} ${withinBudget.length === 1 ? 'sale' : 'sales'} up to ${money(page.budget)}</button>` : '';
   parts.push(`  <section id="for-sale">
-  <h2>Where can I find a ${esc(t)} ${page.noun} for sale?</h2>
+  <h2>Where can I find ${article(t)} ${esc(t)} ${page.noun} for sale?</h2>
   <p>${findListings(esc(t))} ${typeTip}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
   <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}</p>

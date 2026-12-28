@@ -856,6 +856,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://joetay.com/hdb-prices/ang-mo-kio/3-room/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://joetay.com/hdb-prices/bedok/3-room/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -874,6 +880,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://joetay.com/hdb-prices/jurong-west/4-room/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://joetay.com/hdb-prices/punggol/3-room/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -881,6 +893,12 @@
   </url>
   <url>
     <loc>https://joetay.com/hdb-prices/sengkang/4-room/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://joetay.com/hdb-prices/sengkang/3-room/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
