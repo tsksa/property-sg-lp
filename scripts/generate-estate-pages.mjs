@@ -671,7 +671,7 @@ ${faqHtml(schema[1], esc)}`;
       titleTag: copy.title,
       desc: esc(copy.desc),
       h1: copy.h1,
-      lede: `Every registered ${esc(t)} ${page.noun} resale from ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}, by ${splits(page).replace('lease', 'remaining lease')}.`,
+      lede: `From ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}, ${esc(copy.budgetSummary)}`,
       srcLine: `${freshness}, <a href="https://data.gov.sg/datasets/${DATASET}/view">HDB Resale Flat Prices</a>.`,
       body: detailHtml,
       breadcrumbName: page.model ? 'Maisonettes' : `${page.type} flats`,

@@ -22,6 +22,7 @@ const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 const k1000 = (n) => money(Math.round(n / 1000) * 1000);
 const shortK = (n) => `$${Math.floor(n / 1000)}k`;
 const priceOf = (r) => Number(r.resale_price);
+const fitsBudget = (price, page) => price > 0 && price <= page.budget;
 const median = (a) => quantile(a, 0.5);
 const storeys = (s) => s.toLowerCase().replace(/\b0(\d)/g, '$1');
 const floorOf = (r) => Number(r.storey_range.slice(0, 2));
@@ -75,9 +76,11 @@ const saleText = (r) => `${money(priceOf(r))} for Blk ${r.block} ${streetName(r.
 export function detailCopy({ page, t, st, latestFullMonth }) {
   const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
   const lower = `${t} ${page.model ? 'maisonettes' : `${page.type} flats`}`;
+  const count = st.prices.filter(price => fitsBudget(price, page)).length;
   return {
     title: `${subject} Prices: ${shortK(st.med)} Median | PropertySG`,
-    desc: `${lower} sold for a median ${money(st.med)} (${st.n} sales, 12 months to ${monthLabel(latestFullMonth)}). See prices by ${splits(page)}, and check yours.`,
+    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. Compare sales by block.`,
+    budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
     lower,
   };
@@ -208,9 +211,13 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
   const lowFloor = st.floors.find((b) => b.med !== null);
   const highFloor = [...st.floors].reverse().find((b) => b.med !== null);
   const years = tx.map(remainingYears).filter((y) => y !== null);
+  const withinBudget = tx.filter(r => fitsBudget(priceOf(r), page));
+  const budgetAction = withinBudget.length
+    ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Sales up to ${money(page.budget)}</button>` : '';
   const links = `  <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>
     <a href="#by-street">Street prices</a>
+    ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>
   </nav>`;
   const parts = [valueCard, links, flatCheckHtml({ page, t, st, esc })];
@@ -283,7 +290,6 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   </ul>
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
-  const withinBudget = tx.filter(r => priceOf(r) > 0 && priceOf(r) <= page.budget);
   const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
   const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
     ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
@@ -363,10 +369,12 @@ main .lede+.src{margin-bottom:18px}
 @media(max-width:600px){main{padding-top:24px}}
 .sales-links,.filter-controls{display:flex;flex-wrap:wrap;gap:8px}
 .sales-links{margin:0 0 24px}
-.sales-links a,#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
-.sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links button{cursor:pointer;background:none;font-family:inherit}
+.sales-links :is(a,button:not([hidden])),#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
+.sales-links :is(a,button){flex:1 1 8rem;min-width:0;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links button:not([hidden]){padding-inline:6px}
 .sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
-.sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+.sales-links :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
 #for-sale{scroll-margin-top:max(112px,4rem)}
 #for-sale h2{text-wrap:balance}
 #for-sale p+p{margin-top:12px}

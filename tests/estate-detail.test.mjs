@@ -58,6 +58,19 @@ test('the listing shortcut separates available homes from sales within the examp
     const prices = [...html.matchAll(/<tr data-b=.*?data-label="Price">([^<]+)</g)].map(m => priceCents(m[1]));
     assert.ok(prices.length && prices.every(cents => cents > 0));
     const total = prices.filter(cents => cents <= 100 * limit).length;
+    const cap = `$${limit.toLocaleString('en-SG')}`;
+    const noun = page.model ? 'maisonettes' : `${page.type} flats`;
+    const lede = html.match(/<p class="lede">([^<]+)<\/p>/)[1];
+    const period = lede.match(/^From (\w{3} \d{4}) to (\w{3} \d{4}), /);
+    assert.ok(period && lede.endsWith(`${total} of ${prices.length} ${town} ${noun} sold for ${cap} or less.`), dir);
+    const median = html.match(/data-vc-median>([^<]+)/)[1];
+    const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.ok(desc.includes(`median ${median} in the 12 months to ${period[2]}. ${total} of ${prices.length} sales were ${cap} or less.`), dir);
+    assert.ok(html.includes(`<meta property="og:description" content="${desc}">`), dir);
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(graph.find(node => node.breadcrumb).description, desc, dir);
+    const nav = html.match(/<nav class="sales-links"[\s\S]*?<\/nav>/)[0];
+    assert.equal(nav.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records">Sales up to ${cap}</button>`), total > 0, dir);
     assert.ok(buyer.includes(`<strong>${total} of ${prices.length} ${town}`), dir);
     assert.ok(buyer.includes(`sold for $${limit.toLocaleString('en-SG')} or less`));
     assert.equal(buyer.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records"`), total > 0);
@@ -67,13 +80,18 @@ test('the listing shortcut separates available homes from sales within the examp
 test('budget examples include the endpoint and omit empty actions and thin medians', () => {
   function render(prices) {
     const tx = prices.map(resale_price => sale({ resale_price: String(resale_price) }));
-    return detailBody({ page: DETAIL_PAGES[0], t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
-      st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String })
-      .split('<section id="for-sale">')[1].split('</section>')[0];
+    const args = { page: DETAIL_PAGES[0], t: 'Bukit Batok', st: detailStats(tx), latestFullMonth: window12[0] };
+    const count = prices.filter(price => price > 0 && price <= 400000).length;
+    assert.ok(detailCopy(args).budgetSummary.startsWith(`${count} of ${prices.length} Bukit Batok`));
+    const body = detailBody({ ...args, townSlug: 'bukit-batok', tx,
+      window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+    assert.equal((body.match(/hidden data-sale-budget="400000"/g) || []).length, count ? 2 : 0);
+    return body.split('<section id="for-sale">')[1].split('</section>')[0];
   }
   const empty = render(Array(5).fill(400000.01));
   assert.match(empty, /0 of 5 Bukit Batok/);
   assert.doesNotMatch(empty, /data-sale-budget|median floor area/);
+  assert.doesNotMatch(render([0, -1, 400000.01, 410000, 420000]), /data-sale-budget/);
   const one = render([400000, 400000.01, 410000, 420000, 430000]);
   assert.match(one, /Show 1 sale up to \$400,000/);
   assert.doesNotMatch(one, /median floor area/);
