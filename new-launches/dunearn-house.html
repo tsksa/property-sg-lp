@@ -452,14 +452,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="project-tour-wrap reveal" aria-labelledby="sect-show-unit-tour-on-request-2659">
   <div class="project-tour-inner">
     <div class="project-eyebrow">Virtual showroom</div>
-    <h2 id="sect-show-unit-tour-on-request-2659" class="project-section-title">Show-unit tour on request.</h2>
-    <p class="project-tour-intro">Ask Joe which developer-produced virtual tour materials are currently available for Dunearn House, together with the latest floor plans and unit availability.</p>
-    <div class="project-tour-frame">
-      <div class="project-tour-placeholder">
-        <div class="icon">▶</div>
-        <h3>Virtual tour ready on request</h3>
-        <p>Register and I'll send the direct tour link plus the full developer e-brochure — usually in the same WhatsApp reply within 10 minutes.</p>
-        <a href="#projectForm">Get tour link →</a>
+    <h2 id="sect-show-unit-tour-on-request-2659" class="project-section-title">Can I take a virtual tour of Dunearn House?</h2>
+    <div class="project-tour-request">
+      <p>Tell Joe how many bedrooms you need. He can check whether the developer has released a virtual tour and floor plan for that layout.</p>
+      <div class="project-tour-actions">
+        <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20is%20there%20a%20virtual%20tour%20of%20Dunearn%20House%3F%20Could%20you%20share%20the%20available%20layouts%20and%20matching%20floor%20plans%3F" target="_blank" rel="noopener" class="project-hero-cta gold">Ask on WhatsApp</a>
+        <a href="#projectForm" class="project-hero-cta ghost">Enquire on this page</a>
       </div>
     </div>
   </div>
@@ -668,7 +666,7 @@ const LANDING_PAGE = '/new-launches/dunearn-house.html';
 function showSuccess(form){
   form.innerHTML = form.request_type && form.request_type.value === 'ebrochure'
     ? `<div class="pf-success" role="status"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">E-brochure request received.</h3><p>Joe will follow up by WhatsApp about the brochure for ${PROJECT_NAME}.</p></div>`
-    : `<div class="pf-success" role="status"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">You're registered.</h3><p>I'll WhatsApp you within 10 minutes with ${PROJECT_NAME} pricing, unit availability, and the virtual tour link.</p></div>`;
+    : `<div class="pf-success" role="status"><div class="pf-success-icon" aria-hidden="true">✓</div><h3 tabindex="-1">Enquiry received.</h3><p>Joe will WhatsApp you about current ${PROJECT_NAME} prices and available units. He’ll also check whether the developer can share the virtual tour link.</p></div>`;
   var sH=form.querySelector('.lp-form-success h3, .pf-success h3'); if(sH) sH.focus();
   if(typeof gtag === 'function') gtag('event','generate_lead',{method:'website_form',lead_type:'new_launch_registration',source_site:'joetay.com',landing_page:LANDING_PAGE,project:PROJECT_NAME});
   if(typeof fbq === 'function') fbq('track','Lead',{content_category:'new_launch',content_name:PROJECT_NAME});
