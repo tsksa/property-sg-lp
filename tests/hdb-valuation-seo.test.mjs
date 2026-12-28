@@ -27,6 +27,11 @@ test('the valuation comparison distinguishes the seller estimate from the offici
   assert.match(guide,/href="https:\/\/www.cpf.gov.sg\/[^"]+resale-flat-buyers"/);
   assert.match(guide,/href="https:\/\/eservice.ura.gov.sg\/[^"]+TransactionSearch"/);
   assert.match(guide,/href="https:\/\/data.gov.sg\/datasets\/d_8b84c4ee58e3cfc0ece0d773c8ca6abc\/view"/);
+  // Landed owners search for a "house valuation", so the page says how to check one.
+  const house = guide.split('id="house-value"')[1].split('<h3>')[0];
+  for (const target of ['/neighbour-prices/#block-search', '#condo-valuation', 'https://eservice.ura.gov.sg/', '#valForm']) assert.ok(house.includes(`href="${target}`), target);
+  assert.match(guide, /purchase price or the market value, whichever is higher/);
+  assert.match(guide, /href="https:\/\/www\.iras\.gov\.sg\/taxes\/stamp-duty\//);
   const date = guide.match(/<time datetime="([^"]+)"/)[1];
   assert.ok(page.includes('"dateModified": "' + date + '"'));
 });
