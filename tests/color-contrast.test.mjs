@@ -850,6 +850,30 @@ for (const contrastCase of cases) {
   });
 }
 
+test('homepage booking choices keep their labels and focus outlines readable in both themes', () => {
+  const file = 'index.html';
+  const primary = '.book-choice-primary';
+  const gradient = declaration(file, primary, 'background');
+  const stops = gradient.match(/var\(--[\w-]+\)/g);
+  assert.equal(stops?.length, 2);
+  const ink = cssColour(file, primary + ' h3,' + primary + ' p,' + primary + ' .book-choice-cta', 'color');
+  for (const stop of stops) {
+    assert.ok(contrastRatio(ink, resolveColor(file, stop)) >= MINIMUM_AA_RATIO, stop);
+  }
+
+  for (const theme of ['', 'body.dark-mode ']) {
+    const secondary = theme ? theme + '.book-choice:not(.book-choice-primary)' : '.book-choice';
+    const surface = declaration(file, theme + '.book-section', 'background');
+    const card = cssColour(file, secondary, 'background', surface);
+    const label = cssColour(file, theme ? secondary + ' .book-choice-cta' : '.book-choice-cta', 'color');
+    assert.ok(contrastRatio(label, card) >= MINIMUM_AA_RATIO, secondary);
+    const badge = theme + '.book-choice-badge';
+    assert.ok(contrastRatio(cssColour(file, badge, 'color'), cssColour(file, badge, 'background')) >= MINIMUM_AA_RATIO, badge);
+    const focus = cssColour(file, theme + '.book-choice:focus-visible', 'outline-color');
+    assert.ok(contrastRatio(focus, resolveColor(file, surface)) >= 3, theme + 'booking focus');
+  }
+});
+
 test('homepage valuation copy, field outlines and privacy link remain distinct in both themes', () => {
   const file = 'index.html';
   for (const theme of ['', 'body.dark-mode ']) {
