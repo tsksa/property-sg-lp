@@ -140,6 +140,28 @@ test('search and AI discovery surfaces publish the authority page, not the legac
   assert.doesNotMatch(homepage, /href="\/agents\//);
 });
 
+test('shared home previews describe the room in the page language and keep Joe’s portrait separate', () => {
+  for (const rel of [
+    'about-joe/index.html', 'zh/about-joe/index.html', 'zh/insights/hdb-valuation-explained.html',
+    'calculator/index.html', 'bto-calculator/index.html', 'renovation-loan-calculator/index.html',
+    'stamp-duty-calculator/index.html', 'glossary/index.html', 'insights/index.html',
+    'new-launches/index.html', 'new-launches/sold-out.html',
+  ]) {
+    const html = read(rel);
+    const og = html.match(/<meta property="og:image:alt" content="([^"]+)">/);
+    const twitter = html.match(/<meta name="twitter:image:alt" content="([^"]+)">/);
+    assert.match(og?.[1] ?? '', rel.startsWith('zh/') ? /客厅.*钥匙/ : /living room.*keys/i, rel);
+    assert.equal(twitter?.[1], og[1], rel);
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.ok(html.includes(`<meta ${tag} content="https://joetay.com/joetay-social-preview.jpg">`), rel);
+    }
+    if (rel.endsWith('about-joe/index.html')) {
+      const profile = structuredData(html).find(node => node['@type'] === 'ProfilePage');
+      assert.equal(profile.mainEntity.image, 'https://joetay.com/joe-tay-propertysg-advisor.jpg', rel);
+    }
+  }
+});
+
 test('Joe’s current ERA title is consistent across the public profiles and metadata', () => {
   for (const rel of ['about-joe/index.html', 'zh/about-joe/index.html']) {
     assert.match(read(rel), /"jobTitle":\s*"Division Director"/, rel);
