@@ -81,6 +81,24 @@ export const FAQ_TOPICS = [
     guide: 'When you get the money after selling your HDB flat',
   },
   {
+    id: 'extension-of-stay',
+    references: [
+      ['HDB extension of stay terms (PDF)', 'https://www.hdb.gov.sg/-/media/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay/Terms--Conditions-for-Temporary-Extension-of-Stay-19-Feb-2026.pdf'],
+    ],
+    title: 'Staying on after completion',
+    source: 'insights/hdb-temporary-extension-of-stay-sellers.html',
+    guide: 'HDB temporary extension of stay for sellers',
+  },
+  {
+    id: 'legal-fees',
+    references: [
+      ['HDB fees and approval of application', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/approval-of-application'],
+    ],
+    title: 'HDB legal fees',
+    source: 'insights/hdb-legal-fees-for-sellers.html',
+    guide: 'HDB legal fees when you sell',
+  },
+  {
     id: 'valuation',
     references: [
       ['HDB Request for Value', 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'],

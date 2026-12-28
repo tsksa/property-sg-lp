@@ -13,6 +13,7 @@ export const SALE_SOURCES = {
   hdbIntent: 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell',
   hdbOption: 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/option-to-purchase',
   hdbExtension: 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay',
+  hdbExtensionTerms: 'https://www.hdb.gov.sg/-/media/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay/Terms--Conditions-for-Temporary-Extension-of-Stay-19-Feb-2026.pdf',
   hdbContra: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/request-for-enhanced-contra-facility',
   hdbContraTerms: 'https://www.hdb.gov.sg/-/media/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/request-for-enhanced-contra-facility/ECF-TC.pdf',
   cpfProceeds: 'https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home',
@@ -42,9 +43,9 @@ EXAMPLE.cash = EXAMPLE.price - EXAMPLE.loan - EXAMPLE.cpf - EXAMPLE.optionFee - 
 
 const day = (iso) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${iso}T00:00:00Z`)).replace(',', '');
-const money = (value) => `$${value.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
+export const money = (value) => `$${value.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
-function table(label, heads, rows) {
+export function table(label, heads, rows) {
   const cell = (value, index) => (index
     ? `<td role="cell" data-label="${heads[index]}">${value}</td>`
     : `<th scope="row" role="rowheader" data-label="${heads[0]}">${value}</th>`);
@@ -58,7 +59,7 @@ ${rows.map((row) => `  <tr role="row">${row.map(cell).join('')}</tr>`).join('\n'
 </div>`;
 }
 
-const link = (href, text) => `<a href="${href}" rel="noopener">${text}</a>`;
+export const link = (href, text) => `<a href="${href}" rel="noopener">${text}</a>`;
 
 export const SALE_PROCEEDS_ARTICLE = {
   slug: 'hdb-sale-proceeds-when-you-get-the-money',
@@ -93,7 +94,7 @@ ${table('Payment dates for an example $600,000 HDB sale', ['Date', 'What happens
     [`By ${day(workingDaysAfter(EXAMPLE.completion, 1))}`, 'Cash credited to the owners’ bank account', money(EXAMPLE.cash)],
     [`Around ${day(workingDaysAfter(EXAMPLE.completion, 7))} to ${day(workingDaysAfter(EXAMPLE.completion, 14))}`, 'CPF refund', money(EXAMPLE.cpf)],
   ])}
-<p>The five amounts add up to the ${money(EXAMPLE.price)} price. The cash is ${money(EXAMPLE.cash)}, not $250,000, because the owners already have the $5,000 deposit. Legal fees, agent commission and other selling costs still have to be paid. To use your own figures, try the <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">HDB sale proceeds calculator</a>.</p>
+<p>The five amounts add up to the ${money(EXAMPLE.price)} price. The cash is ${money(EXAMPLE.cash)}, not $250,000, because the owners already have the $5,000 deposit. <a href="/insights/hdb-legal-fees-for-sellers.html">Legal fees</a>, agent commission and other selling costs still have to be paid. To use your own figures, try the <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">HDB sale proceeds calculator</a>.</p>
 
 <h2 id="avoid-delays">What to do so the money is not held up</h2>
 <ol>
@@ -132,7 +133,7 @@ ${table('Payment dates for an example $600,000 HDB sale', ['Date', 'What happens
   <li><strong>A private home.</strong> That facility covers resale flats only. The deposit on a private home is usually due long before your flat completes, so check that you can pay it before your sale money arrives. Then allow for the working day your cash takes and the 7 to 14 working days for CPF before you agree a completion date for the new home.</li>
   <li><strong>A second HDB loan.</strong> HDB reduces the loan by your CPF refund and up to half of your cash proceeds.</li>
 </ul>
-<p>If your next home is ready but you need time to move, ask the buyer about a ${link(S.hdbExtension, 'temporary extension of stay')} before you grant the option. It needs HDB’s approval, and completion still takes place on the normal date. For the bigger choice, compare <a href="/insights/sell-hdb-first-or-buy-condo-first.html">selling first and buying first</a>.</p>
+<p>If your next home is ready but you need time to move, ask the buyer about a <a href="/insights/hdb-temporary-extension-of-stay-sellers.html">temporary extension of stay</a> before you grant the option. It needs HDB’s approval, and completion still takes place on the normal date. For the bigger choice, compare <a href="/insights/sell-hdb-first-or-buy-condo-first.html">selling first and buying first</a>.</p>
 
 <h2>Official sources and review date</h2>
 <p>Checked ${CHECKED} against HDB’s ${link(S.hdbCompletion, 'resale completion')}, ${link(S.hdbApplication, 'application process')}, ${link(S.hdbApproval, 'approval of application')}, ${link(S.hdbIntent, 'Intent to Sell')}, ${link(S.hdbOption, 'Option to Purchase')} and ${link(S.hdbContra, 'Enhanced Contra Facility')} pages and the facility’s ${link(S.hdbContraTerms, 'terms (PDF)')}, and CPF Board’s ${link(S.cpfProceeds, 'sales proceeds')} and ${link(S.cpfOrder, 'order of payment')} pages. The dates in the example count Monday to Friday and have no public holidays between completion and the CPF refund.</p>`,
