@@ -246,6 +246,40 @@ html.jt-theme-dark .article-body .loan-terms:focus-visible{outline-color:#6ee7c1
 }
 .article-body .rent-ranges td:last-child{white-space:normal}
 .article-body .rent-ranges small{white-space:nowrap;font-weight:400}
+.quarterly-jump{margin-bottom:16px;border:1px solid #718097;border-radius:12px;padding:0 14px}
+.quarterly-jump summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
+.quarterly-jump nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:0 8px;padding-bottom:10px}
+.article-body .quarterly-jump a{display:flex;align-items:center;min-height:44px;border:0;text-decoration:underline;text-underline-offset:.16em;overflow-wrap:anywhere}
+.quarterly-jump :is(a,summary):focus-visible,.quarterly-figures a:target{outline:2px solid currentColor;outline-offset:2px}
+.quarterly-jump :is(a,summary),.quarterly-figures a{scroll-margin-block:100px}
+/* The overflow wrapper can clip a link's scroll margin under the sticky header. */
+html:has(.quarterly-figures a:target){scroll-padding-top:max(96px,6rem)}
+.quarterly-figures{container-type:inline-size;--figures-line:#d9e1df;--figures-muted:#405471}
+.article-body .quarterly-figures :is(th,td){padding:10px 8px;font-size:.925rem;line-height:1.4;text-transform:none;letter-spacing:normal;border-color:var(--figures-line);font-variant-numeric:tabular-nums}
+.article-body .quarterly-figures th:has(a){padding-block:0}
+.article-body .quarterly-figures th a{display:inline-flex;align-items:center;min-height:44px;padding-block:5px;text-decoration:underline;text-underline-offset:.16em;border:0}
+.quarterly-figures :focus-visible,.quarterly-figures:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.quarterly-figures:focus-visible{outline-offset:-2px}
+.quarterly-figures small{display:block;color:var(--figures-muted);font-size:.85rem}
+html.jt-theme-dark .quarterly-figures{--figures-line:#314663;--figures-muted:#c0d4e5}
+@container (max-width:42rem){
+  .quarterly-figures table{display:block;margin-block:16px}
+  .quarterly-figures thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .quarterly-figures tbody{display:grid;gap:14px}
+  .quarterly-figures tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--figures-line);border-radius:12px;overflow:hidden}
+  .article-body .quarterly-figures tbody :is(th,td){grid-column:span 3;min-width:0;border:0;padding:9px 8px;overflow-wrap:anywhere}
+  .article-body .quarterly-figures tbody th{grid-column:1/-1;font-size:1rem}
+  .article-body .quarterly-figures tbody th:has(a){padding-block:0}
+  .article-body .quarterly-figures tbody td{border-top:1px solid var(--figures-line)}
+  .quarterly-figures td::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-size:.85rem;color:var(--figures-muted);font-weight:600;margin-bottom:2px}
+}
+@container (19rem < width <= 42rem){
+  .article-body .quarterly-figures tr:has(>:nth-child(6)) td:nth-child(-n+4){grid-column:span 2}
+}
+@container (max-width:19rem){
+  .article-body .quarterly-figures tbody tr td{grid-column:1/-1}
+  .quarterly-figures small{display:inline}
+}
 .article-body .hdb-ranking{container-type:inline-size;--rank-line:#d9e1df;--rank-tint:#e8f6ef;--rank-muted:#405471;font-size:1rem}
 .hdb-ranking .rank-options:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
 .hdb-ranking label{font-weight:700}
