@@ -161,6 +161,112 @@ test('the October link still works and the monthly table stops at November', () 
   ]);
 });
 
+test('2Q separates official volume from registered sales and includes every 4-room lease', () => {
+  const html = read(Q2);
+  assert.deepEqual(readTable(html, 0).rows[2].slice(0, 2), ['Resale transactions', '6,396']);
+  assert.match(html, /6,183 public HDB records/);
+  const types = readTable(html, 1).rows;
+  const leases = readTable(html, 3).rows;
+  const count = (rows) => rows.reduce((sum, row) => sum + Number(row[1].replaceAll(',', '')), 0);
+  assert.equal(count(types) + 6, 6183); // five 1-room and one multi-generation sale
+  assert.deepEqual(types.find(([type]) => type === '5-room').slice(1, 4), ['1,418', '$738,000', '$745,444']);
+  assert.deepEqual(leases.map(row => row.slice(0, 3)), [
+    ['Under 60 years', '539', '$550,000'],
+    ['60 to under 80 years', '979', '$580,000'],
+    ['80 years or more', '1,185', '$710,000'],
+  ]);
+  assert.equal(count(leases), 2703);
+  assert.doesNotMatch(html, /6,185|491 flats|1,183|5,170 deals/);
+});
+
+test('2Q keeps real table headers and labels each price when the columns stack', () => {
+  const html = read(Q2);
+  const tables = [...html.matchAll(/<table role="table"[\s\S]*?<\/table>/g)];
+  assert.equal(tables.length, 4);
+  for (const [i, [table]] of tables.entries()) {
+    const rows = [...table.matchAll(/<tr role="row"><th scope="row" role="rowheader">.*?<\/tr>/g)];
+    const { heads, rows: data } = readTable(html, i);
+    assert.equal(rows.length, data.length);
+    for (const [row] of rows) {
+      const labels = [...row.matchAll(/<td role="cell" data-label="([^"]+)">/g)].map(match => match[1]);
+      assert.deepEqual(labels, heads.slice(1));
+    }
+  }
+});
+
+test('the 2Q town CSV reproduces all visible medians, price limits and sales counts', () => {
+  const html = read(Q2);
+  const towns = readTable(html, 2).rows;
+  const file = `/assets/data/${Q2}.csv`;
+  const csv = fs.readFileSync(new URL('..' + file, import.meta.url), 'utf8');
+  const [header, ...rows] = csv.trim().split('\n').map(line => line.split(','));
+  assert.equal(html.split(`href="${file}" download`).length - 1, 2);
+  assert.equal(new Set(rows.map(row => row[0])).size, 26);
+  assert.equal(rows.length, 26);
+  assert.equal(towns.length, 26);
+  assert.deepEqual(header.slice(8), [
+    'at_least_1m', 'over_1m', 'three_room_up_to_400k', 'three_room_up_to_400k_lease_60plus',
+    'four_room_up_to_550k', 'four_room_up_to_550k_lease_70plus',
+  ]);
+  const jumps = [...html.matchAll(/<a href="#q2-([a-z-]+)">([^<]+)<\/a>/g)];
+  assert.equal(jumps.length, rows.length);
+  for (const [i, row] of rows.entries()) {
+    assert.equal(row.length, header.length);
+    const [, slug, name] = jumps[i];
+    assert.equal(name, row[0]);
+    assert.ok(html.includes(`id="q2-${slug}" href="/hdb-prices/${slug}/">${name}</a>`));
+    const medians = [2, 4, 6].map(col => {
+      if (Number(row[col]) < 10) {
+        assert.equal(row[col + 1], '');
+        return '—';
+      }
+      return `$${Number(row[col + 1]).toLocaleString('en-US')} (${row[col]})`;
+    });
+    assert.deepEqual(towns[i], [row[0], ...medians, row[8], row[1]]);
+    for (const [part, total] of [[9, 8], [8, 1], [11, 10], [10, 2], [13, 12], [12, 4]]) {
+      assert.ok(Number(row[part]) >= 0 && Number(row[part]) <= Number(row[total]), row[0]);
+    }
+  }
+  const total = col => rows.reduce((sum, row) => sum + Number(row[col]), 0);
+  assert.deepEqual([1, 2, 4, 6, 8, 9, 10, 11, 12, 13].map(total),
+    [6183, 1489, 2703, 1418, 490, 466, 442, 21, 656, 198]);
+  assert.deepEqual(rows.find(row => row[0] === 'Jurong West').slice(10), ['35', '5', '95', '26']);
+  assert.deepEqual(rows.find(row => row[0] === 'Bukit Batok').slice(10, 12), ['25', '8']);
+  assert.deepEqual(rows.find(row => row[0] === 'Yishun').slice(12), ['107', '12']);
+  assert.match(html, /442 three-room flats sold for \$400,000 or less/);
+  assert.match(html, /656 four-room flats sold for \$550,000 or less, 198/);
+});
+
+test('the 2Q answers, dataset and feeds reflect the December update without redating publication', () => {
+  const html = read(Q2);
+  const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  const article = data.find(item => item['@type'] === 'Article');
+  assert.equal(article.datePublished, '2026-09-17');
+  assert.equal(article.dateModified, '2026-12-28');
+  assert.ok(html.includes(`<h1 id="article-title">${article.headline}</h1>`));
+  assert.ok(html.includes(`<meta name="description" content="${article.description}">`));
+  const feed = name => fs.readFileSync(new URL(`../insights/feed.${name}`, import.meta.url), 'utf8');
+  const json = JSON.parse(feed('json')).items.find(item => item.id === article.mainEntityOfPage);
+  assert.equal(json.summary, article.description);
+  assert.equal(json.content_text, article.description);
+  assert.equal(json.date_modified, article.dateModified + 'T00:00:00+08:00');
+  const atom = feed('xml').split('<entry>').find(entry => entry.includes(json.id));
+  assert.ok(atom.includes(`<summary type="text">${article.description}</summary>`));
+  assert.ok(atom.includes(`<updated>${json.date_modified}</updated>`));
+  const dataset = data.find(item => item['@type'] === 'Dataset');
+  assert.equal(dataset.temporalCoverage, '2026-04-01/2026-06-30');
+  assert.equal(dataset.distribution[0].contentUrl, `https://joetay.com/assets/data/${Q2}.csv`);
+  assert.ok(html.includes(`href="${dataset.isBasedOn}"`));
+  assert.ok(html.includes(`href="${dataset.license}"`));
+  const faq = data.find(item => item['@type'] === 'FAQPage').mainEntity;
+  assert.equal(faq.length, 4);
+  for (const item of faq) {
+    assert.ok(html.includes(`<h3>${item.name}</h3>\n<p>${item.acceptedAnswer.text}</p>`));
+  }
+  assert.match(faq[3].acceptedAnswer.text, /466 HDB flats sold for more than \$1 million.*24 sold for exactly \$1 million.*490/);
+});
+
 test('the 2Q and 3Q 2026 editions link to each other', () => {
   assert.ok(read(Q3).includes(`href="${Q2}.html"`));
   assert.ok(read(Q2).includes(`<a href="${Q3}.html">The 3Q 2026 edition</a>`));
