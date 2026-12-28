@@ -683,6 +683,22 @@ test('conversion URLs exclude postal, contact and fragment values even on explic
   assert.equal(payload.page_referrer, 'https://joetay.com/');
 });
 
+test('contacts on arrival retain the source without external paths in analytics', () => {
+  for (const [referrer, expected, source] of [
+    ['https://chatgpt.com/c/private-thread?topic=flat', 'https://chatgpt.com/', 'ai_assistant'],
+    ['https://www.perplexity.ai/search/private-query', 'https://www.perplexity.ai/', 'ai_assistant'],
+    ['https://www.google.com.sg/search?q=flat', 'https://www.google.com.sg/', 'search'],
+    ['https://joetay.com.other.example/private', 'https://joetay.com.other.example/', 'referral'],
+    ['https://joetay.com/sell/guide/?id=extra#form', 'https://joetay.com/sell/guide/', 'unknown'],
+  ]) {
+    const h = harness({referrer});
+    assert.equal(h.context.jtGetEnquiryContext().entry_source, source);
+    h.context.jtTrackConversion('contact_click', {contact_method:'whatsapp', page_referrer:referrer});
+    assert.equal(h.events[0][2].page_referrer, expected, referrer);
+    assert.doesNotMatch(JSON.stringify([h.events,h.pixels]), /private-thread|private-query|topic=flat|id=extra/);
+  }
+});
+
 test('seller events distinguish entry and conversion page types without address or campaign data', () => {
   const session = new Map();
   harness({session,pathname:'/hdb-prices/yishun/',search:'?utm_source=weekly&postal=012345'});

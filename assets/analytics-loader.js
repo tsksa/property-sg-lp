@@ -82,6 +82,16 @@
     }
   }
 
+  // An external path can identify a conversation or contain a search query.
+  function analyticsReferrer(){
+    if(!document.referrer) return '';
+    try{
+      var url = new URL(document.referrer);
+      if(url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+      return url.origin + (url.origin === window.location.origin ? url.pathname : '/');
+    }catch(e){return '';}
+  }
+
   function configureVendors(){
     if(!googleConfigured){
       googleConfigured = true;
@@ -89,7 +99,7 @@
       window.gtag('config', googleTagId, {
         send_page_view:true,
         page_location: window.location?.href?.split(/[?#]/)[0],
-        page_referrer: (document.referrer || '').split(/[?#]/)[0]
+        page_referrer: analyticsReferrer()
       });
     }
     if(loadMeta && !metaConfigured){

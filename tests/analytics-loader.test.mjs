@@ -35,6 +35,8 @@ function harness({ consent = null, readyState = 'loading', meta = true, blocked 
 
   const context = vm.createContext({
     Date,
+    URL,
+    location: { origin: 'https://joetay.com', href: 'https://joetay.com/buy/' },
     document,
     localStorage: {
       getItem(key) { if(blocked) throw Error('storage blocked'); return storage.get(key) ?? null; },
@@ -79,6 +81,27 @@ test('without accepted consent the queues exist but vendors never download', () 
   h.fireWindow('load');
   h.runTimers();
   assert.deepEqual(h.scriptSources(), []);
+});
+
+test('page views keep referral origins and only include paths on this site', () => {
+  for (const [referrer, expected] of [
+    ['https://chatgpt.com/c/private-thread?query=flat#part', 'https://chatgpt.com/'],
+    ['https://www.perplexity.ai/search/private-query', 'https://www.perplexity.ai/'],
+    ['https://www.google.com.sg/search?q=flat', 'https://www.google.com.sg/'],
+    ['https://joetay.com.other.example/private', 'https://joetay.com.other.example/'],
+    ['https://joetay.com:8443/private', 'https://joetay.com:8443/'],
+    ['https://joetay.com/sell/guide/?id=extra#form', 'https://joetay.com/sell/guide/'],
+    ['data:text/plain,example', ''],
+    ['malformed', ''],
+    ['', ''],
+  ]) {
+    const h = harness({ consent: 'accepted' });
+    h.context.document.referrer = referrer;
+    h.fireDocument('pointerdown');
+    const configs = h.queuedGoogleCalls().filter(call => call[0] === 'config');
+    assert.equal(configs.length, 1);
+    assert.equal(configs[0][2].page_referrer, expected, referrer);
+  }
 });
 
 test('an accepted returning visitor loads both vendors once on first interaction', () => {
