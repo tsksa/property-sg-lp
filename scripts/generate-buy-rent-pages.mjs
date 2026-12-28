@@ -270,6 +270,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   </table>
   <p>All 17 Jurong West flats measured 73 m². Twelve were on Street 91 and five on Street 92.</p>
   <p>Check the sales in <a href="/hdb-prices/bukit-batok/3-room/#by-size">Bukit Batok</a> or <a href="/hdb-prices/jurong-west/3-room/#by-size">Jurong West</a>. Choose “70 or more” under floor area, enter 400k and select “60 or more” under lease.</p>
+  <p>Would a smaller flat work? <a href="/hdb-prices/bukit-batok/2-room/">Compare 2-room and 3-room flats in Bukit Batok</a> at the same S$400,000 limit.</p>
   <p>The <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB records</a> show approximate floor areas and leases at registration. Check today’s asking price and remaining lease separately.</p>
 </details>
 <h2 id="compare-listings">Compare two asking prices</h2>

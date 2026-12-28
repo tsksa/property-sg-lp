@@ -31,6 +31,10 @@ export const DETAIL_PAGES = [
   { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
   // The next link group keeps the existing guides unchanged for the February comparison.
   { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, added: '2027-01-01' },
+  // This link group compares two sizes in the same town at one price limit.
+  { town: 'BUKIT BATOK', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 400000, compareAtBudget: true, added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -112,8 +116,11 @@ export function detailCopy({ page, t, st, latestFullMonth }) {
 /** Two steps: the flat first, which shows matching sales; contact details second. */
 export function flatCheckHtml({ page, t, st, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I own a ${page.noun} in ${t}. Can you check my price against recent sales? My block is `);
+  const heading = page.compareAtBudget
+    ? `Check a ${page.noun.replace('-room', '‑room')} in ${esc(t)}`
+    : `Own ${article(t)} ${esc(t)} ${page.noun}? Compare it with recent sales`;
   return `  <section class="fc" id="check-price" aria-labelledby="fc-h">
-    <h2 id="fc-h">Own ${article(t)} ${esc(t)} ${page.noun}? Compare it with recent sales</h2>
+    <h2 id="fc-h">${heading}</h2>
     <form id="flatCheckForm" class="fc-form" data-town="${esc(t)}" data-hdb-type="${page.type}" data-noun="${page.noun}" method="post" novalidate>
       <fieldset data-step="1" disabled hidden>
         <legend>Step 1 of 2: your flat</legend>
@@ -148,11 +155,12 @@ const sizeBands = (low, high) => [
   { id: 'mid', label: `${low} to under ${high}`, includes: m => m >= low && m < high },
   { id: 'large', label: `${high} or more`, includes: m => m >= high },
 ];
-const sizes = { '3-room': sizeBands(65, 70), '4-room': sizeBands(90, 100), '5-room': sizeBands(115, 125) };
-const maisonetteSizes = [
-  { id: 'small', label: 'Under 150', includes: m => m < 150 },
-  { id: 'large', label: '150 or more', includes: m => m >= 150 },
+const twoSizeBands = cutoff => [
+  { id: 'small', label: `Under ${cutoff}`, includes: m => m < cutoff },
+  { id: 'large', label: `${cutoff} or more`, includes: m => m >= cutoff },
 ];
+const sizes = { '2-room': twoSizeBands(45), '3-room': sizeBands(65, 70), '4-room': sizeBands(90, 100), '5-room': sizeBands(115, 125) };
+const maisonetteSizes = twoSizeBands(150);
 const areaOf = r => {
   const sqm = Number(r.floor_area_sqm);
   return Number.isFinite(sqm) && sqm > 0 ? sqm : null;
@@ -237,10 +245,34 @@ function quarterRows(tx, window12) {
   }).reverse();
 }
 
+// Both flat types use this page's limit, even if the other guide uses a different example.
+function budgetComparison(page, withinBudget, other, townSlug, town, span) {
+  if (!page.compareAtBudget || !other?.tx) return '';
+  const peer = DETAIL_PAGES.find(p => p.town === page.town && p.ft === page.compare && addedBy(page)(p));
+  if (!peer) return '';
+  const groups = [withinBudget, other.tx.filter(r => fitsBudget(priceOf(r), page))];
+  if (groups.some(rows => rows.length < MIN_BAND_SALES
+    || rows.some(r => areaOf(r) === null || remainingYears(r) === null))) return '';
+  const rows = [
+    { cells: ['Sales', ...groups.map(sales => sales.length)] },
+    { cells: ['Median area', ...groups.map(sales => `${median(sales.map(areaOf))} m²`)] },
+    { cells: ['60+ years left', ...groups.map(sales => sales.filter(r => remainingYears(r) >= 60).length)] },
+  ];
+  return `  <section id="budget-compare" aria-labelledby="budget-heading">
+  <h2 id="budget-heading">${page.type} or ${peer.type} for ${money(page.budget)} or less?</h2>
+  <p>${town} sales from ${span}. The lease figures count flats with at least 60 years left at sale.</p>
+${table(['Within budget', page.type, peer.type], rows)}
+  <nav class="sales-links" aria-label="Sales at all prices">
+    <a href="#all-sales">${page.type} sales</a>
+    <a href="${detailPath(peer, townSlug)}#all-sales">${peer.type} sales</a>
+  </nav>
+  </section>`;
+}
+
 /**
  * @param {Array<{name:string,href:string,med:number,n:number}>} compare  the same flat in other towns
  * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
- * @param {{med:number,n:number}|null} other  12-month median of page.compare in this town
+ * @param {{med:number,n:number,tx?:Array}|null} other  12-month sales of page.compare in this town
  */
 export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
@@ -259,7 +291,10 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>
   </nav>`;
-  const parts = [valueCard, links, flatCheckHtml({ page, t, st, esc })];
+  const parts = [valueCard, links];
+  const comparison = budgetComparison(page, withinBudget, other, townSlug, esc(t), span);
+  if (comparison) parts.push(comparison);
+  parts.push(flatCheckHtml({ page, t, st, esc }));
   const bands = page.model ? maisonetteSizes : sizes[page.type];
   const filter = salesFilter([...tx].sort(newest)[0], esc, bands);
 

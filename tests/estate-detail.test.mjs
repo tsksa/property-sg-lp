@@ -24,6 +24,7 @@ const LIMITS = {
   'WOODLANDS 4-room': 550000, 'BEDOK 3-room': 450000, 'WOODLANDS 5-room': 700000,
   'SENGKANG 3-room': 550000, 'ANG MO KIO 3-room': 450000, 'JURONG WEST 4-room': 550000,
   'JURONG WEST 5-room': 600000,
+  'BUKIT BATOK 2-room': 400000, 'BUKIT BATOK 4-room': 650000, 'BUKIT BATOK 5-room': 800000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -115,6 +116,36 @@ test('the listing shortcut separates available homes from sales within the examp
     assert.ok(buyer.includes(`sold for $${limit.toLocaleString('en-SG')} or less`));
     assert.equal(buyer.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records"`), total > 0);
   }
+});
+
+test('the two flat types use the same inclusive price limit, with complete size and lease samples', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'BUKIT BATOK' && p.id === '4-room');
+  const rows = (flat_type, size) => ['59 years 11 months', '60 years', '50 years', '69 years', '77 years']
+    .map((remaining_lease, i) => sale({ flat_type, remaining_lease, floor_area_sqm: String(size + i), resale_price: '650000' }));
+  const home = rows('4 ROOM', 90);
+  const peer = [...rows('5 ROOM', 115), sale({ flat_type: '5 ROOM', resale_price: '650000.01', remaining_lease: '88 years' })];
+  const render = (tx, others) => detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
+    st: detailStats(tx), window12, compare: [], rent: null, other: { med: 650000, tx: others }, valueCard: '', esc: String });
+  const body = render(home, peer);
+  assert.ok(body.includes('4-room or 5-room for $650,000 or less?'));
+  assert.ok(body.includes('href="/hdb-prices/bukit-batok/5-room/#all-sales"'));
+  const comparison = body.split('id="budget-compare"')[1].split('</section>')[0];
+  assert.deepEqual([...comparison.matchAll(/data-label="Within budget">([^<]+)<.*?data-label="4-room">([^<]+)<.*?data-label="5-room">([^<]+)</g)]
+    .map(m => m.slice(1)), [['Sales', '5', '5'], ['Median area', '92 m²', '117 m²'], ['60+ years left', '3', '3']]);
+  for (const bad of [home.slice(1), [...home, sale({ remaining_lease: '' })], [...home, sale({ floor_area_sqm: '' })]]) {
+    assert.ok(!render(bad, peer).includes('60+ years left'));
+    assert.ok(!render(home, bad).includes('60+ years left'));
+  }
+});
+
+test('Bukit Batok 2-room size filters split sales at 45 square metres', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'BUKIT BATOK' && p.id === '2-room');
+  const tx = ['44.99', '45'].map(floor_area_sqm => sale({ flat_type: page.ft, floor_area_sqm }));
+  const html = detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st: detailStats(tx),
+    window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  assert.match(html, /data-size-sales="small">Under 45<.*?data-label="Sales">1</);
+  assert.match(html, /data-size-sales="large">45 or more<.*?data-label="Sales">1</);
+  assert.ok(!html.includes('60+ years left'));
 });
 
 test('the Jurong West 5-room guide counts 60-year leases only among sales within budget', () => {
@@ -981,7 +1012,7 @@ test('each town offers exactly the registered sales in its published flat types 
 });
 
 test('later pages use size groups for their flat type, and pages in one town link to each other', () => {
-  const groups = { '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
+  const groups = { '2-room': ['Under 45', '45 or more'], '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
   for (const { page, html, dir } of pages.filter(({ page }) => page.added)) {
     // Punggol and Sengkang sold no 3-room flats under 65 m², so that group is left out.
     const expected = page.id === '3-room' && ['PUNGGOL', 'SENGKANG'].includes(page.town) ? groups[page.id].slice(1) : groups[page.id];

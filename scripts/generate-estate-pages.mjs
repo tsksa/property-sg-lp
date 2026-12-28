@@ -663,7 +663,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other ? { med: other.med, n: other.n } : null })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), pageShell({
@@ -682,7 +682,11 @@ ${faqHtml(schema[1], esc)}`;
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
 <script type="module" src="/assets/estate-sales.mjs"></script>`,
-      buyerGuideCss: DETAIL_CSS,
+      buyerGuideCss: DETAIL_CSS + (page.compareAtBudget ? `
+#budget-heading{text-wrap:balance}
+#budget-compare .tbl{margin:12px 0}
+#budget-compare .mini th{font-size:.84rem;letter-spacing:normal;text-transform:none}
+#budget-compare .mini th:not(:first-child){white-space:nowrap}` : ''),
       footCta: `  <div class="cta">
     <h2>What would your ${page.noun} fetch?</h2>
     <p>These figures cover all of ${esc(t)}. Tell Joe your block and floor, and he will compare your flat with the closest sales.</p>
