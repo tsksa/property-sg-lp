@@ -850,6 +850,36 @@ for (const contrastCase of cases) {
   });
 }
 
+test('property guides underline inline links and keep dark-mode controls and launch notes readable', () => {
+  const file = 'assets/site-theme.css';
+  const links = 'main :is(.link-list,.launches,.project-gallery-note) a';
+  assert.equal(declaration(file, links, 'text-decoration'), 'underline');
+  for (const [selector, background] of [
+    ['.launches .m', '#030a1a'],
+    [':is(.quarterly-jump,.lease-case) summary', '#030a1a'],
+    [':is(.quarterly-jump,.lease-case) summary', '#102447'],
+  ]) {
+    const ink = cssColour(file, 'html.jt-theme-dark main ' + selector, 'color');
+    assert.ok(contrastRatio(ink, resolveColor(file, background)) >= MINIMUM_AA_RATIO, selector);
+  }
+});
+
+test('homepage steps have readable numbers, dates, links and keyboard focus in both themes', () => {
+  const file = 'index.html';
+  assert.equal(declaration(file, '.process-lede a', 'text-decoration'), 'underline');
+  for (const theme of ['', 'body.dark-mode ']) {
+    const panel = theme ? '#07183a' : '#fbfaf7';
+    const card = theme ? '#142444' : '#ffffff';
+    const step = theme + '.process-when';
+    const focus = theme + '.process-lede a:focus-visible,' + theme + '.process-timeline:focus-visible';
+    const ink = selector => cssColour(file, theme + selector, 'color');
+    assert.ok(contrastRatio(ink('.process-when'), cssColour(file, step, 'background', card)) >= MINIMUM_AA_RATIO, step);
+    assert.ok(contrastRatio(ink('.process-num'), resolveColor(file, card)) >= MINIMUM_AA_RATIO);
+    assert.ok(contrastRatio(ink('.process-lede a'), resolveColor(file, panel)) >= MINIMUM_AA_RATIO);
+    assert.ok(contrastRatio(cssColour(file, focus, 'outline-color'), resolveColor(file, panel)) >= 3, focus);
+  }
+});
+
 test('homepage booking choices keep their labels and focus outlines readable in both themes', () => {
   const file = 'index.html';
   const primary = '.book-choice-primary';

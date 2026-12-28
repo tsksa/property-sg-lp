@@ -375,7 +375,7 @@ body.dark-mode .calendly-show{color:#fff;border-color:rgba(255,255,255,.3)}
 .trust-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);opacity:0.8;box-shadow:0 0 10px rgba(16,185,129,0.6)}
 /* JOE-393. Swipe through steps and guides on phones. */
 @media(max-width:640px){
-  .process-timeline{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;padding:4px 4px 14px;margin:0 -4px;grid-template-columns:none!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .process-timeline[tabindex]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;margin:0 -4px;grid-template-columns:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .process-timeline::before,.process-timeline::after{display:none!important}
   .process-timeline>.process-step{flex:0 0 82%;scroll-snap-align:start}
   .jt-hi .jt-hi-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;margin:0 -4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -408,21 +408,22 @@ body.dark-mode .calendly-show{color:#fff;border-color:rgba(255,255,255,.3)}
 /* ── Process / How we work ── */
 .process{padding:112px 24px;background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%);position:relative;overflow:hidden}
 .process::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:900px;height:300px;background:radial-gradient(ellipse,rgba(16,185,129,0.05),transparent 70%);pointer-events:none}
-.process .section-eyebrow{text-align:center}
+.process .section-eyebrow{text-align:center;color:#666}
 .process h2{text-align:center;margin:0 auto 18px;max-width:760px}
 .process-lede{text-align:center;color:#666;font-size:1rem;max-width:620px;margin:0 auto 64px;line-height:1.65}
+.process-lede a{color:var(--emerald-dark);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.process-lede a:focus-visible,.process-timeline:focus-visible{outline-color:var(--emerald-dark)}
 .process-timeline{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;position:relative;z-index:1}
 .process-timeline::before{content:"";position:absolute;top:88px;left:12%;right:12%;height:1px;background-image:linear-gradient(90deg,rgba(16,185,129,0.55) 50%,transparent 0);background-size:10px 1px;background-repeat:repeat-x;z-index:0}
 .process-step{position:relative;background:#fff;border:1px solid rgba(11,30,63,0.06);border-radius:20px;padding:34px 28px 30px;z-index:1;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s;overflow:hidden;box-shadow:0 2px 10px -4px rgba(11,30,63,0.04)}
 .process-step::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--emerald),#34d399);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .process-step:hover{transform:translateY(-6px);border-color:rgba(16,185,129,0.3);box-shadow:0 32px 64px -28px rgba(11,30,63,0.25)}
 .process-step:hover::after{transform:scaleX(1)}
-.process-num{position:absolute;top:14px;right:22px;font-family:'Fraunces',Georgia,serif;font-size:4.2rem;font-weight:700;color:rgba(11,30,63,0.06);line-height:1;letter-spacing:-3px;pointer-events:none;user-select:none;transition:color .4s}
-.process-step:hover .process-num{color:rgba(16,185,129,0.12)}
-.process-when{display:inline-block;font-size:0.68rem;color:var(--emerald);font-weight:700;letter-spacing:1.8px;text-transform:uppercase;background:rgba(16,185,129,0.1);padding:5px 11px;border-radius:100px;margin-bottom:22px}
+.process-num{float:right;margin:-3px 0 0 6px;font-family:'Fraunces',Georgia,serif;font-size:1.8rem;font-weight:700;color:#64748b;line-height:1;letter-spacing:-1px}
+.process-when{display:inline-block;font-size:0.68rem;color:var(--emerald-dark);font-weight:700;letter-spacing:1.8px;text-transform:uppercase;background:rgba(16,185,129,0.1);padding:5px 11px;border-radius:100px;margin-bottom:22px}
 .process-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(16,185,129,0.04));display:flex;align-items:center;justify-content:center;margin-bottom:18px;transition:transform .3s}
 .process-step:hover .process-icon{transform:scale(1.05) rotate(-3deg)}
-.process-icon svg{width:22px;height:22px;stroke:var(--emerald);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.process-icon svg{width:22px;height:22px;stroke:var(--emerald-aa);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .process-step h3{font-family:'Fraunces',Georgia,serif;font-size:1.18rem;font-weight:600;color:var(--navy);margin-bottom:12px;letter-spacing:-0.3px;line-height:1.3}
 .process-step p{font-size:0.88rem;color:#666;line-height:1.65}
 body.dark-mode .process{background:linear-gradient(180deg,#061330 0%,#07183a 100%)}
@@ -431,10 +432,15 @@ body.dark-mode .process-lede,body.dark-mode .process-step p{color:rgba(255,255,2
 body.dark-mode .process-step{background:rgba(255,255,255,0.035);border-color:rgba(255,255,255,0.08)}
 body.dark-mode .process-step:hover{background:rgba(255,255,255,0.05);border-color:rgba(16,185,129,0.3)}
 body.dark-mode .process-step h3{color:#fff}
-body.dark-mode .process-num{color:rgba(255,255,255,0.08)}
-body.dark-mode .process-step:hover .process-num{color:rgba(16,185,129,0.2)}
+body.dark-mode .process-num{color:#a3adba}
+body.dark-mode .process-lede a{color:#6ee7c1}
+body.dark-mode .process-lede a:focus-visible,body.dark-mode .process-timeline:focus-visible{outline-color:#6ee7c1}
+body.dark-mode .process-icon svg{stroke:var(--emerald)}
 body.dark-mode .process-icon{background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(16,185,129,0.06))}
 body.dark-mode .process-when{background:rgba(16,185,129,0.16);color:#3edfa0}
+@media(min-width:881px) and (max-width:980px){
+  .process-step{padding-inline:20px}
+}
 @media(max-width:880px){
   .process{padding:80px 20px}
   .process-timeline{grid-template-columns:repeat(2,1fr);gap:16px}
@@ -444,7 +450,6 @@ body.dark-mode .process-when{background:rgba(16,185,129,0.16);color:#3edfa0}
   .process{padding:64px 18px}
   .process-timeline{grid-template-columns:1fr;gap:14px}
   .process-step{padding:26px 22px}
-  .process-num{font-size:2.8rem}
 }
 
 /* ── Compare table ── */
@@ -1490,7 +1495,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="container">
     <div class="section-eyebrow reveal">How I work</div>
     <h2 id="process-title" class="reveal">From valuation to closing — a process built for Singapore homeowners.</h2>
-    <p class="process-lede reveal">Whether you're selling your HDB flat in Tampines, renting out a condo in District 10, or pricing a landed home in Bukit Timah, I follow the same four-step process — transparent, dedicated, and built around real Singapore market data (URA, SRX, HDB resale index). <a href="/insights/how-long-to-sell-hdb-singapore-2026.html" style="color:var(--emerald);font-weight:600">See the full week-by-week HDB sale timeline →</a></p>
+    <p class="process-lede reveal">Whether you're selling your HDB flat in Tampines, renting out a condo in District 10, or pricing a landed home in Bukit Timah, I follow the same four-step process — transparent, dedicated, and built around real Singapore market data (URA, SRX, HDB resale index). <a href="/insights/how-long-to-sell-hdb-singapore-2026.html">See the full week-by-week HDB sale timeline →</a></p>
     <div class="process-timeline" role="list" aria-label="Joe's 4-step process">
       <div class="process-step reveal" role="listitem">
         <span class="process-num">01</span>
@@ -2599,6 +2604,27 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 if(_backToTop){
   _backToTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+}
+
+// Enable sideways scrolling only with keyboard support. Otherwise show the full grid.
+const processTimeline = document.querySelector('.process-timeline');
+if (processTimeline) {
+  const swipe = window.matchMedia('(max-width:640px)');
+  // WebKit can skip straight to the last card with native arrow-key scrolling.
+  processTimeline.addEventListener('keydown', event => {
+    if (!swipe.matches || event.target !== processTimeline || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const [first, second] = processTimeline.children;
+    const step = second.offsetLeft - first.offsetLeft;
+    processTimeline.scrollBy({ left: event.key === 'ArrowRight' ? step : -step, behavior: 'instant' });
+  });
+  const syncSteps = () => {
+    if (swipe.matches) processTimeline.tabIndex = 0;
+    else processTimeline.removeAttribute('tabindex');
+  };
+  syncSteps();
+  swipe.addEventListener?.('change', syncSteps);
 }
 
 // Scroll reveal

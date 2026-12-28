@@ -298,6 +298,57 @@ test('hero form uses concise, privacy-forward reassurance', () => {
 const schemasOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]));
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, ' ');
 
+test('the four steps take keyboard focus on phones and leave the tab order in grid view', () => {
+  const html = read('index.html');
+  assert.match(html, /\.process-timeline\[tabindex\]\{display:flex;overflow-x:auto;/, 'scroll only with keyboard support');
+  const script = html.match(/const processTimeline = [\s\S]*?\n\}/)?.[0];
+  assert.ok(script);
+  let keydown;
+  const moves = [];
+  const list = {
+    children: [{ offsetLeft: 4 }, { offsetLeft: 298 }],
+    removeAttribute(name) {
+      assert.equal(name, 'tabindex');
+      delete this.tabIndex;
+    },
+    addEventListener(name, listener) {
+      assert.equal(name, 'keydown');
+      keydown = listener;
+    },
+    scrollBy: ({ left }) => moves.push(left),
+  };
+  let resize;
+  const media = { matches: false, addEventListener(name, listener) {
+    assert.equal(name, 'change');
+    resize = listener;
+  } };
+  runInNewContext(script, {
+    document: { querySelector: selector => selector === '.process-timeline' ? list : null },
+    window: { matchMedia: query => {
+      assert.equal(query, '(max-width:640px)');
+      return media;
+    } },
+  });
+  assert.equal(list.tabIndex, undefined);
+  media.matches = true;
+  resize();
+  assert.equal(list.tabIndex, 0);
+  const press = (key, options = {}) => {
+    let prevented = false;
+    keydown({ key, target: list, preventDefault() { prevented = true; }, ...options });
+    return prevented;
+  };
+  assert.ok(press('ArrowRight'));
+  assert.ok(press('ArrowLeft'));
+  assert.ok(!press('ArrowLeft', { altKey: true }));
+  assert.ok(!press('Tab'));
+  media.matches = false;
+  resize();
+  assert.equal(list.tabIndex, undefined);
+  assert.ok(!press('ArrowRight'));
+  assert.deepEqual(moves, [294, -294]);
+});
+
 test('the homepage keeps proof near the top and drops the sections that repeated it', () => {
   const homepage = read('index.html');
   const order = ['class="hero"', 'class="trust-strip"', 'id="testimonials"', 'id="process"', 'id="advisor"', 'id="book"', 'id="faq"', 'id="latest-guides"', 'id="cta-final"'];
