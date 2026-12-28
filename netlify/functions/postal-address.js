@@ -24,6 +24,22 @@ function suggestedBlock(postal) {
   return blockIndex.get(postal);
 }
 
+// Condos, landed homes and other buildings outside the HDB snapshot. Only the
+// valuation forms ask for these, because the sales tools search HDB records.
+let addressIndex;
+function suggestedAddress(postal) {
+  if (!addressIndex) {
+    const {source, roads} = require('./lib/private-postal-addresses.json');
+    addressIndex = new Map();
+    for (const [road, rows] of Object.entries(roads)) {
+      for (const [code, number] of Object.entries(rows)) {
+        addressIndex.set(code, {number, road, archived:source.archived});
+      }
+    }
+  }
+  return addressIndex.get(postal);
+}
+
 // Log only fixed failure categories. Never include the input, provider response,
 // credentials, token, request URL or exception text in diagnostics.
 function failureKind(status) {
@@ -58,13 +74,13 @@ function createHandler(request, env, report = () => {}) {
   return async event => {
     if (event.httpMethod !== 'POST') return reply(405, {error:'method'});
     if (!/^application\/json(?:;|$)/i.test(event.headers?.['content-type'] || event.headers?.['Content-Type'] || '')) return reply(415, {error:'json'});
-    let postal, suggestBlock;
-    try { ({postal, suggestBlock} = JSON.parse(event.body)); } catch { /* invalid request */ }
+    let postal, suggestBlock, suggestAddress;
+    try { ({postal, suggestBlock, suggestAddress} = JSON.parse(event.body)); } catch { /* invalid request */ }
     if (typeof postal !== 'string' || !/^\d{6}$/.test(postal)) return reply(400, {error:'postal'});
     const unavailable = (reason, timeout = false) => {
       try { report(reason); } catch { /* Logging must not break the fallback. */ }
       if (suggestBlock === true && reason !== 'search-mismatch') {
-        const suggestion = suggestedBlock(postal);
+        const suggestion = suggestedBlock(postal) || (suggestAddress === true ? suggestedAddress(postal) : undefined);
         if (suggestion) return reply(200, {results:[], suggestion});
       }
       return timeout ? reply(504, {error:'timeout'}) : reply(503, {error:'unavailable'});

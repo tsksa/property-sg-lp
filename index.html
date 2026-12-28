@@ -2388,7 +2388,7 @@ valPostalInput.addEventListener('input',_valDebounce(async()=>{
   try{
     const res=await fetch('/api/postal-address',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({postal:code,suggestBlock:true}),signal:AbortSignal.timeout(15000)
+      body:JSON.stringify({postal:code,suggestBlock:true,suggestAddress:true}),signal:AbortSignal.timeout(15000)
     });
     if(!res.ok) throw Error('Address lookup unavailable');
     const data=await res.json();
@@ -2399,10 +2399,10 @@ valPostalInput.addEventListener('input',_valDebounce(async()=>{
       valAddrBox.className='';
       valAddrBox.textContent='';
       offerBlock(valAddrBox,valPostalInput,data.suggestion,(address,confirmed)=>{
-        // A saved record is not a live match: send the block only if the visitor says yes.
+        // A saved record is not a live match: send the address only if the visitor says yes.
         valDetectedAddress=confirmed?`${address.block} ${address.road}, Singapore ${code}`:'';
         valAddrBox.className='val-popup-addr';
-        const lbl=document.createElement('strong');lbl.textContent=confirmed?'Your address':'Not your block?';
+        const lbl=document.createElement('strong');lbl.textContent=confirmed?'Your address':'Not your address?';
         valAddrBox.replaceChildren(lbl,valDetectedAddress||'Check the postal code, or continue and Joe will confirm the address.');
         valAddrBox.tabIndex=-1;
         valAddrBox.focus({preventScroll:true});
