@@ -2,6 +2,7 @@ import { priceCents } from './property-amount.mjs';
 import { saleFilter } from './estate-sales.mjs';
 
 const pageSize = 6;
+const flatName = type => type === 'executive' ? 'Executive' : type;
 const monthLabel = date => new Date(date + '-01T00:00:00Z').toLocaleDateString('en-SG', {
   month: 'short', year: 'numeric', timeZone: 'UTC',
 });
@@ -45,23 +46,32 @@ const leases = [
 // lie entirely at or above the selected minimum.
 const firstStorey = row => parseInt(row.floor, 10);
 
-export function searchTownSales(rows, {
+export function searchTownSales(rows, filters) {
+  return townSelection(rows, filters)?.sales ?? null;
+}
+
+// Compare against the same homes before applying the price ceiling.
+// The caller has already restricted the sample to the chosen period and MRT.
+function townSelection(rows, {
   address = '', budget = '', order = 'newest', lease = 'any', minArea = 0, minStorey = 0,
 } = {}) {
   const limit = budget.trim() ? priceCents(budget) : Infinity;
   if (limit === null) return null;
   const band = leases.find(([value]) => value === lease);
-  if (!band || !Number.isFinite(minArea) || minArea < 0 || !Number.isSafeInteger(minStorey) || minStorey < 0) return [];
+  if (!band || !Number.isFinite(minArea) || minArea < 0 || !Number.isSafeInteger(minStorey) || minStorey < 0) {
+    return { sales: [], total: 0, limit };
+  }
   const withinLease = band[2];
   const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'));
-  const selected = rows.filter(sale => sale.cents <= limit &&
+  const comparable = rows.filter(sale =>
     (!minArea || sale.area >= minArea) && (!minStorey || firstStorey(sale) >= minStorey) &&
     (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
     matches(sale.block, sale.raw, sale.street));
+  const selected = limit === Infinity ? comparable : comparable.filter(sale => sale.cents <= limit);
   // The source is sorted by month. Keep that order for ties.
   if (order === 'low') selected.sort((a, b) => a.cents - b.cents);
   if (order === 'high') selected.sort((a, b) => b.cents - a.cents);
-  return selected;
+  return { sales: selected, total: comparable.length, limit };
 }
 
 // As in the town's lease table, show a median only for five or more sales.
@@ -262,12 +272,13 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const full = from === data.from;
     heading(full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`);
     const local = selected ? samples.get(selected) : rows;
-    const matches = searchTownSales(full ? local : local.filter(r => r.month >= from), {
+    const selection = townSelection(full ? local : local.filter(r => r.month >= from), {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
       minArea: Number(area.value), minStorey: Number(storey.value),
     });
     note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
     page = index;
+    const matches = selection?.sales;
     const count = matches?.length || 0;
     const end = Math.min(page + pageSize, count);
     clear.disabled = full && !selected && !address.value && !budget.value && !area.value && !storey.value &&
@@ -281,13 +292,25 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       status.textContent = 'Enter a positive price, such as 600,000 or 600k.';
     } else {
       budget.removeAttribute('aria-invalid');
-      const range = count > pageSize ? `${page + 1}–${end} of ` : '';
+      const range = count > pageSize ? `${page + 1}–${end}` : '';
       const where = selected ? ` near ${selected} MRT` : '';
-      status.textContent = count ? `${range}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
-        : `No matching sales${where}. Change or clear the filters.`;
-      if (!full) status.append(node('span', `${monthLabel(from)} to ${monthLabel(data.to)}`, 'ts-dates'));
+      const capped = Number.isFinite(selection.limit) && selection.total > 0;
+      if (capped) {
+        const price = money(selection.limit);
+        status.textContent = selection.total === 1
+          ? `The only sale${where} was ${count ? 'at or below' : 'above'} ${price}.`
+          : `${count} of ${selection.total} sales${where} at ${price} or less`;
+      } else {
+        status.textContent = count ? `${range ? range + ' of ' : ''}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
+          : `No matching sales${where}. Change or clear the filters.`;
+      }
+      if (!full || capped) {
+        const dates = `${monthLabel(from)} to ${monthLabel(data.to)}`;
+        const context = capped ? `${flatName(type)} · ${dates}` : dates;
+        status.append(node('span', capped && range ? `${context} · Showing\u00a0${range}` : context, 'ts-dates'));
+      }
       const limits = [
-        budget.value.trim() && `Up to ${money(priceCents(budget.value))}`,
+        !capped && budget.value.trim() && `Up to ${money(selection.limit)}`,
         lease.value !== 'any' && `${lease.selectedOptions[0].text} years left at sale`,
         area.value && `${area.value} m² or larger`,
         storey.value && `Storey ${storey.value} or higher`,
@@ -295,7 +318,11 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       ].filter(Boolean);
       if (limits.length) status.append(node('span', limits.join(' · '), 'ts-limits'));
       const median = matchedMedian(matches);
-      if (median !== null) status.append(node('span', `Median of ${count} matching sales · $${median.toLocaleString('en-SG')}`, 'ts-median'));
+      if (median !== null) {
+        const label = capped ? 'Median within budget' : `Median of ${count} matching sales`;
+        status.append(node('span', `${label} · $${median.toLocaleString('en-SG')}`, 'ts-median'));
+      }
+      if (capped && !count) status.append(node('span', 'Change the price or another filter to see sales.', 'ts-limits'));
     }
     list.replaceChildren(...(matches || []).slice(page, end).map(townSaleItem));
   }
@@ -434,7 +461,7 @@ function setup({ town, to, counts }) {
     const intro = section?.querySelector('p');
     if (section?.dataset.est !== 'type' || !intro || !Number.isInteger(count) || count <= 0) continue;
     const details = node('details', '', 'town-sales');
-    const name = type === 'executive' ? 'Executive' : type;
+    const name = flatName(type);
     const nearMrt = section.querySelector('a[href^="/hdb-prices/#mrt-"]');
     const title = hasMrt => `Search ${count} ${name} sales by price, size, storey, street${hasMrt ? ', lease or MRT' : ' or lease'}`;
     const summary = node('summary', title(nearMrt));
