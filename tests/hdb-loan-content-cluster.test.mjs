@@ -293,8 +293,13 @@ test('loan guides carry at most two tracked CTAs', () => {
 test('every calculator and the hub link into the financing cluster from outside it', () => {
   for (const page of ['bto-calculator', 'renovation-loan-calculator', 'stamp-duty-calculator']) {
     const html = read(`${page}/index.html`);
-    const block = html.match(/<div class="calc-faq calc-plan"[\s\S]*?<\/div>/)?.[0];
+    assert.match(html, /<section class="calc-faq" aria-labelledby="calc-questions">\s*<h2 id="calc-questions">Common questions<\/h2>/, page);
+    if (page !== 'bto-calculator') {
+      assert.match(html, /<section class="calc-disclaimer" aria-label="[^"]+">/, page);
+    }
+    const block = html.match(/<section class="calc-faq calc-plan" aria-labelledby="plan-financing-title">[\s\S]*?<\/section>/)?.[0];
     assert.ok(block, `${page}: missing "Plan the financing" block`);
+    assert.match(block, /<h2 id="plan-financing-title">Plan the financing<\/h2>/);
     const links = [...block.matchAll(/href="\/insights\/([a-z0-9-]+)\.html"/g)].map((m) => m[1]);
     assert.ok(links.length >= 4, `${page}: only ${links.length} cluster links`);
     assert.ok(links.includes('hdb-loan-vs-bank-loan-singapore'), `${page}: must link the HDB-vs-bank guide`);

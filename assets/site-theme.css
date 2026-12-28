@@ -128,3 +128,10 @@ html.jt-theme-dark .proof blockquote{color:#f8fafc}
 html.jt-theme-dark .proof cite{color:#c1cad8}
 html.jt-theme-dark .article small,html.jt-theme-dark .jt-zh-nav-inner a{color:#6ee7c1}
 html.jt-theme-dark main :is(caption,.timeline-faq summary){color:#e8ecf3}
+
+/* Separate linked projects and seller guides from the text beside them. */
+main :is(.link-list,.launches,.project-gallery-note) a{text-decoration:underline;text-underline-offset:3px}
+html.jt-theme-dark main .launches .m{color:#c1cad8}
+html.jt-theme-dark main :is(.quarterly-jump,.lease-case) summary{color:#e8ecf3}
+/* The example buttons and calculation result inherit the comparison form's colour. */
+html.jt-theme-dark main .lease-compare{color:#e8ecf3}

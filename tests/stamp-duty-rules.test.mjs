@@ -165,7 +165,8 @@ test('visible FAQs exactly mirror the FAQPage structured data', () => {
   const schema = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map((match) => JSON.parse(match[1])).find((node) => node['@type'] === 'FAQPage');
   assert.ok(schema, 'missing FAQPage');
-  const questions = html.split('<h2>Common questions</h2>')[1].split('</div>')[0];
+  const questions = html.match(/<section class="calc-faq" aria-labelledby="calc-questions">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(questions, 'missing visible calculator FAQs');
   const visible = [...questions.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)]
     .map(([, q, a]) => [stripTags(q).replaceAll('&amp;', '&'), stripTags(a).replaceAll('&amp;', '&')]);
   assert.deepEqual(visible, schema.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]));
