@@ -617,18 +617,15 @@ const cases = [
     foreground: ['html.jt-theme-dark .project-related .project-related-prices a', 'color'],
     background: ['html.jt-theme-dark .project-related', 'background'],
   },
-  {
-    name: 'project alternative card title, dark',
-    file: 'new-launches/new-launches.css',
-    foreground: ['html.jt-theme-dark .project-related .project-related-card', 'color'],
-    background: ['html.jt-theme-dark .project-related .project-related-card', 'background'],
-  },
-  {
-    name: 'project alternative card CTA, dark',
-    file: 'new-launches/new-launches.css',
-    foreground: ['.project-related-card-cta', 'color'],
-    background: ['html.jt-theme-dark .project-related .project-related-card', 'background'],
-  },
+  ...['', 'html.jt-theme-dark .project-related '].flatMap(prefix => {
+    const card = prefix + '.project-related-card';
+    return [card, '.project-related-card-meta', '.project-related-card-cta'].map(selector => ({
+      name: `project alternative ${selector}, ${prefix ? 'dark' : 'light'}`,
+      file: 'new-launches/new-launches.css',
+      foreground: [selector, 'color'],
+      background: [card, 'background'],
+    }));
+  }),
   // JOE-451: the rest of each project page in dark mode. Literal colours
   // restated outside the token remap, each against the surface it sits on.
   ...[
@@ -849,6 +846,21 @@ for (const contrastCase of cases) {
     );
   });
 }
+
+test('project comparisons fit their text and show a visible action without hover', () => {
+  const file = 'new-launches/new-launches.css';
+  const css = source(file);
+  assert.doesNotMatch(css, /\.project-related-card\s*\{[^}]*aspect-ratio/);
+  assert.doesNotMatch(css, /\.project-related-card-body\s*\{[^}]*position:\s*absolute/);
+  assert.doesNotMatch(css, /\.project-related-card-cta\s*\{[^}]*(?:opacity:\s*0|visibility:\s*hidden|display:\s*none)/);
+  for (const theme of ['', 'html.jt-theme-dark ']) {
+    const surface = cssColour(file, theme + '.project-related', 'background');
+    const focus = (theme ? theme + '.project-related ' : '') + '.project-related-card:focus-visible';
+    const ring = theme ? cssColour(file, focus, 'outline-color')
+      : resolveColor(file, declaration(file, focus, 'outline').split(' ').at(-1));
+    assert.ok(contrastRatio(ring, surface) >= 3, focus);
+  }
+});
 
 test('property guides underline inline links and keep dark-mode controls and launch notes readable', () => {
   const file = 'assets/site-theme.css';

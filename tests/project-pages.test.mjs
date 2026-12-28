@@ -465,8 +465,15 @@ test('market figures obey freshness fallbacks and each page links three active a
         assert.match(html, /Ask for latest price/);
       }
     }
-    const related = [...html.matchAll(/class="project-related-card"/g)];
+    const related = [...html.matchAll(/<a href="([^"]+)" class="project-related-card">([\s\S]*?)<\/a>/g)];
     assert.equal(related.length, 3, `${slug}: expected three alternatives`);
+    assert.equal(new Set(related.map(link => link[1])).size, 3, `${slug}: repeated alternative`);
+    for (const [, href, body] of related) {
+      const target = DATA.projects.find(row => new URL(row.canonicalUrl).pathname === href);
+      assert.ok(target && target.slug !== slug, `${slug}: invalid alternative ${href}`);
+      assert.ok(stripTags(body).includes(target.name), `${slug}: missing name for ${href}`);
+      assert.match(body, /class="project-related-card-cta">Compare</);
+    }
     if (project.status === 'sold-out') {
       assert.ok(html.indexOf('Compare active alternatives') < html.indexOf('View sold-out archive'), `${slug}: alternatives must be primary`);
     } else if (CONTENT[slug]?.designPilot) {

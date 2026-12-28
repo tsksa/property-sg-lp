@@ -509,23 +509,19 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 .project-related-inner{max-width:1180px;margin:0 auto}
 .project-related-head{margin-bottom:28px;text-align:center}
 .project-related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
-.project-related-card{position:relative;display:block;overflow:hidden;border-radius:14px;aspect-ratio:4/3;text-decoration:none;color:#fff;box-shadow:0 10px 32px -16px rgba(11,30,63,0.3);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+/* Related project links contain text only. Keep the action visible on touch screens. */
+.project-related-card{position:relative;display:block;min-width:0;overflow-wrap:anywhere;scroll-margin-block:12px var(--nl-contact-space,12px);border-radius:14px;background:var(--navy);text-decoration:none;color:#fff;box-shadow:0 10px 32px -16px rgba(11,30,63,0.3);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
 .project-related-card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -24px rgba(11,30,63,0.35);text-decoration:none;color:#fff}
-.project-related-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.project-related-card:hover img{transform:scale(1.06)}
-.project-related-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(11,30,63,0.35) 50%,rgba(11,30,63,0.85) 100%)}
-.project-related-card-body{position:absolute;bottom:0;left:0;right:0;padding:18px 20px;z-index:1}
-.project-related-card-meta{font-size:0.66rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,0.72);margin-bottom:4px}
-.project-related-card-title{font-family:'Fraunces',Georgia,serif;font-size:1.08rem;font-weight:600;letter-spacing:-0.2px;line-height:1.2}
-.project-related-card-cta{font-size:0.78rem;font-weight:600;color:var(--emerald);margin-top:6px;display:inline-flex;align-items:center;gap:4px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
-.project-related-card:hover .project-related-card-cta{opacity:1;transform:none}
+.project-related-card:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:4px}
+.project-related-card-body{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:18px 20px}
+.project-related-card-meta{flex-basis:100%;font-size:.72rem;font-weight:700;letter-spacing:1.05px;text-transform:uppercase;color:#c1cad8}
+.project-related-card-title{flex:1 1 11em;font-family:'Fraunces',Georgia,serif;font-size:1.16rem;font-weight:600;letter-spacing:-0.2px;line-height:1.2}
+.project-related-card-cta{font-size:.875rem;font-weight:600;color:#6ee7c1;display:inline-flex;align-items:center;gap:4px}
 .project-related-card-cta::after{content:"→"}
 .project-related[data-curated-comparisons] .project-related-head p{max-width:760px;margin:16px auto 0;color:var(--ink-soft);line-height:1.65}
-.project-related[data-curated-comparisons] .project-related-card{aspect-ratio:auto;background:var(--navy)}
-.project-related[data-curated-comparisons] .project-related-card-body{position:relative;padding:24px}
-.project-related[data-curated-comparisons] .project-related-card::after{display:none}
+.project-related[data-curated-comparisons] .project-related-card-body{display:block;padding:24px}
+.project-related[data-curated-comparisons] .project-related-card-meta{margin-bottom:4px}
 .project-related[data-curated-comparisons] .project-related-reason{font-size:.88rem;line-height:1.65;margin:14px 0;color:#fff}
-.project-related[data-curated-comparisons] .project-related-card-cta{opacity:1;transform:none}
 /* JOE-448: district and town resale-price links under the alternatives. */
 .project-related-prices{max-width:860px;margin:28px auto 0;text-align:center;font-size:.92rem;line-height:1.75;color:var(--ink-soft)}
 .project-related-prices a{color:var(--emerald-aa);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
@@ -539,6 +535,7 @@ html.jt-theme-dark .project-related-head h2{color:#f8fafc}
 html.jt-theme-dark .project-related[data-curated-comparisons] .project-related-head p{color:#c1cad8}
 html.jt-theme-dark .project-related .project-related-card{background:#102447;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:none}
 html.jt-theme-dark .project-related .project-related-card:hover{border-color:#10b981;color:#fff}
+html.jt-theme-dark .project-related .project-related-card:focus-visible{outline-color:#6ee7c1}
 html.jt-theme-dark .project-related .project-related-prices{color:#c1cad8}
 html.jt-theme-dark .project-related .project-related-prices a{color:#6ee7c1}
 /* Dark mode for the rest of the project page (JOE-451), on the same palette:
