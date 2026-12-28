@@ -134,7 +134,11 @@ test('the rental comparison separates whole-flat tenants from bedroom occupants'
   const guide = read('insights/renting-out-hdb-condo-singapore.html');
   const links = guide.match(/<nav class="rent-jumps"[\s\S]*?<\/nav>/)[0];
   assert.ok(guide.indexOf(links) < guide.indexOf('data-jt-article-cover'));
-  for (const id of ['hdb-rental-limits', 'hdb-rental-quota', 'renting-out-a-whole-hdb-flat',
+  assert.ok(links.includes('href="/rent/#hdb">Tenant eligibility</a>'));
+  const apply = guide.split('<h2 id="hdb-rental-application">')[1].split('<h2')[0];
+  assert.ok(apply.includes('href="/rent/#hdb">Check the tenants’ eligibility</a>'));
+  assert.ok(read('rent/index.html').includes('<h2 id="hdb">HDB rental eligibility for tenants</h2>'));
+  for (const id of ['hdb-rental-limits', 'hdb-rental-quota', 'hdb-rental-application', 'renting-out-a-whole-hdb-flat',
     'renting-out-hdb-rooms', 'renting-out-an-ec', 'renting-out-a-private-condo-or-house']) {
     assert.ok(links.includes(`href="#${id}"`), id);
     assert.equal(guide.split(`<h2 id="${id}"`).length, 2, id);
