@@ -16,6 +16,16 @@
   "favicon": "https://joetay.com/apple-touch-icon.png",
   "items": [
     {
+      "id": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
+      "url": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
+      "title": "When Are HDB Sale Proceeds Paid? Cash and CPF",
+      "summary": "If HDB acts for you, cash arrives by the next working day after completion and CPF within 7 to 14 working days. See each date and what can delay it.",
+      "content_text": "If HDB acts for you, cash arrives by the next working day after completion and CPF within 7 to 14 working days. See each date and what can delay it.",
+      "date_published": "2026-12-28T00:00:00+08:00",
+      "date_modified": "2026-12-28T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
+    },
+    {
       "id": "https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html",
       "url": "https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html",
       "title": "HDB Resale Price Changes by Town in 2026",

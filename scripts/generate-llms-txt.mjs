@@ -41,6 +41,7 @@ const COMMON_QUESTIONS = [
   ['industrial/commercial-yield/index.html', 'How do I calculate rental yield after vacancy?'],
   ['insights/how-long-to-sell-hdb-singapore-2026.html', 'Does selling an HDB flat take only eight weeks?'],
   ['insights/how-to-sell-hdb-flat-singapore.html', 'When do I receive the money from selling my HDB flat?'],
+  ['insights/hdb-sale-proceeds-when-you-get-the-money.html', 'How long does the CPF refund take after selling an HDB flat?'],
   ['insights/hdb-valuation-explained.html', 'How much does an HDB valuation cost, and who pays?'],
   ['insights/hdb-valuation-explained.html', 'Where can I check my HDB valuation result and how long does it take?'],
   ['insights/selling-hdb-after-mop-singapore.html', 'When does the 5-year MOP start?'],

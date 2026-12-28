@@ -1,9 +1,10 @@
 // Single-topic price pages under a town: /hdb-prices/<town>/<slug>/.
 //
 // Why: the town pages answer every flat type at once and sit around position
-// 30. These three answer one search each ("bukit batok 3 room resale price"),
+// 30. Each of these answers one search ("bukit batok 3 room resale price"),
 // from the same 12-month rows, so the monthly refresh keeps them current.
-// Add a row to DETAIL_PAGES only after the first three have been measured.
+// The first three went live on 27 Dec 2026 and are measured in Feb 2027, so
+// later rows carry `added` and are not linked from them until then.
 
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
@@ -14,6 +15,9 @@ export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
   { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
   { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000 },
+  { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
+  { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
+  { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, added: '2026-12-28' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -120,11 +124,12 @@ export function flatCheckHtml({ page, t, st, esc }) {
 }
 
 // Match the area bands in the summary and the sales list, including fractional sizes.
-const sizes = [
-  { id: 'small', label: 'Under 65', includes: m => m < 65 },
-  { id: 'mid', label: '65 to under 70', includes: m => m >= 65 && m < 70 },
-  { id: 'large', label: '70 or more', includes: m => m >= 70 },
+const sizeBands = (low, high) => [
+  { id: 'small', label: `Under ${low}`, includes: m => m < low },
+  { id: 'mid', label: `${low} to under ${high}`, includes: m => m >= low && m < high },
+  { id: 'large', label: `${high} or more`, includes: m => m >= high },
 ];
+const sizes = { '3-room': sizeBands(65, 70), '4-room': sizeBands(90, 100), '5-room': sizeBands(115, 125) };
 const maisonetteSizes = [
   { id: 'small', label: 'Under 150', includes: m => m < 150 },
   { id: 'large', label: '150 or more', includes: m => m >= 150 },
@@ -133,6 +138,21 @@ const areaOf = r => {
   const sqm = Number(r.floor_area_sqm);
   return Number.isFinite(sqm) && sqm > 0 ? sqm : null;
 };
+
+/** Explains a smaller size group that sold for more than the largest because its flats are newer. */
+function newerSmaller(tx, bands) {
+  const groups = bands.map((b) => {
+    const rows = tx.filter((r) => areaOf(r) !== null && b.includes(areaOf(r)));
+    const years = rows.map(remainingYears).filter((y) => y !== null);
+    const label = b.label.endsWith(' or more') ? b.label.replace(' or more', ' m² or more') : `${b.label.toLowerCase().replace(/^under/, 'less than')} m²`;
+    return { ...band(label, rows), years: years.length ? Math.round(median(years)) : null };
+  }).filter((g) => g.med !== null && g.years !== null);
+  const large = groups.pop();
+  const top = groups.sort((a, b) => b.med - a.med)[0];
+  if (!top || top.med <= large.med || top.years <= large.years) return '';
+  return `  <p>Flats of ${top.label} sold for a higher median than flats of ${large.label}. They are also newer, with a median ${top.years} years of lease left against ${large.years}, so compare size and lease together.</p>
+`;
+}
 
 const salesFilter = (example, esc, bands) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
     <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
@@ -221,7 +241,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     <a href="#for-sale">Find flats for sale</a>
   </nav>`;
   const parts = [valueCard, links, flatCheckHtml({ page, t, st, esc })];
-  const bands = page.model ? maisonetteSizes : sizes;
+  const bands = page.model ? maisonetteSizes : sizes[page.type];
   const filter = salesFilter([...tx].sort(newest)[0], esc, bands);
 
   if (tx.length > LIST_ALL_UP_TO) {
@@ -243,7 +263,7 @@ ${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk
     parts.push(`  <h2 id="by-size">How big were the ${plural} sold in ${esc(t)}?</h2>
   <p>In ${esc(t)}, the median floor area for ${plural} was <strong>${median(areas)} m²</strong> across ${areas.length} sales from ${span}. Sizes ranged from ${Math.min(...areas)} to ${Math.max(...areas)} m².</p>
 ${table(['Area (m²)', 'Median price', 'Sales'], rows.map(bandRow))}
-  <p class="src">HDB floor areas are approximate.${rows.some(b => b.med === null) ? ` A dash means fewer than ${MIN_BAND_SALES} sales.` : ''} Compare the remaining lease and storey as well as size.</p>`);
+${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${rows.some(b => b.med === null) ? ` A dash means fewer than ${MIN_BAND_SALES} sales.` : ''} Compare the remaining lease and storey as well as size.</p>`);
   }
 
   const gap = known.length > 1 ? longest.med - shortest.med : 0;
@@ -273,15 +293,18 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   })))}`);
   }
 
-  const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>.</li>`];
+  const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>${page.added ? ' and <a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">when you get the money</a>' : ''}.</li>`];
   if (rent) {
     choices.push(`<li><strong>Rent it out:</strong> ${page.model ? `Executive flats in ${esc(t)}, the group that includes most maisonettes, rented` : `${page.type} flats in ${esc(t)} rented`} for a median ${money(rent.med)} a month (${rent.n} rentals approved by HDB, ${span}). That is before tax, upkeep and empty months. You need to have met your Minimum Occupation Period and to get HDB's approval first. <a href="/rent-out/">See how renting out works</a>.</li>`);
   }
   if (other) {
     const diff = other.med - st.med;
+    const type = page.compare.toLowerCase().replace(' ', '-');
+    const own = DETAIL_PAGES.find((p) => p.town === page.town && p.id === type);
+    const see = `<a href="${own ? detailPath(own, townSlug) : `/hdb-prices/${townSlug}/#${type}`}">See ${type} sales</a>`;
     choices.push(diff > 0
-      ? `<li><strong>Move to a bigger flat:</strong> the median ${esc(t)} 4-room flat sold for ${money(other.med)}, ${k1000(diff)} more than the median ${page.noun}. <a href="/hdb-prices/${townSlug}/#4-room">See 4-room sales</a>.</li>`
-      : `<li><strong>Move to a smaller flat:</strong> the median ${esc(t)} 4-room flat sold for ${money(other.med)}, ${k1000(-diff)} less than the median ${page.noun}. <a href="/hdb-prices/${townSlug}/#4-room">See 4-room sales</a>.</li>`);
+      ? `<li><strong>Move to a bigger flat:</strong> the median ${esc(t)} ${type} flat sold for ${money(other.med)}, ${k1000(diff)} more than the median ${page.noun}. ${see}.</li>`
+      : `<li><strong>Move to a smaller flat:</strong> the median ${esc(t)} ${type} flat sold for ${money(other.med)}, ${k1000(-diff)} less than the median ${page.noun}. ${see}.</li>`);
   }
   choices.push('<li><strong>Buy a condo:</strong> the order you sell and buy changes the cash you need. <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Compare selling first with buying first</a>.</li>');
   parts.push(`  <h2 id="options">Sell, rent out or move?</h2>
@@ -318,7 +341,7 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
   </details>`).join('\n')}
   </div>`);
   }
-  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
+  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page && (p.added || '') <= (page.added || '')).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
   return parts.join('\n');
 }
 

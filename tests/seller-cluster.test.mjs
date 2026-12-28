@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
+import { EXAMPLE, workingDaysAfter } from '../scripts/content/hdb-sale-proceeds.mjs';
 import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +19,8 @@ const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
 test('each new guide is indexable, sourced from official pages and linked to a next step', () => {
-  assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore']);
+  assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore',
+    'hdb-sale-proceeds-when-you-get-the-money']);
   for (const article of ARTICLES) {
     const html = read(`insights/${article.slug}.html`);
     assert.ok(article.title.length <= 60, `${article.slug}: title is ${article.title.length} characters`);
@@ -305,8 +307,8 @@ test('the request answer connects the HDB buyer dashboard, the two deadlines and
   const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
   assert.equal(hub.name, HUB.headline);
-  assert.equal(hub.dateModified, '2026-12-27');
-  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 27, 2026</time>`));
+  assert.equal(hub.dateModified, '2026-12-28');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 28, 2026</time>`));
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
@@ -316,4 +318,36 @@ test('seller guide distinguishes a price estimate from a proceeds conversation',
   const message = new URL(actions[1][1]);
   assert.equal(message.origin + message.pathname, 'https://wa.me/6581881488');
   assert.match(message.searchParams.get('text'), /keep after selling/);
+});
+
+test('the sale-proceeds example adds up to the price and follows HDB’s payment dates', () => {
+  const { price, optionFee, exerciseFee, loan, cpf, cash, option, exercise, accepted, completion } = EXAMPLE;
+  assert.equal(optionFee + exerciseFee + loan + cpf + cash, price);
+  assert.equal(cash, 245_000);
+  assert.ok(optionFee <= 1_000 && optionFee + exerciseFee <= 5_000);
+  const days = (from, to) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+  assert.ok(days(option, exercise) <= 21, 'exercised within the option period');
+  assert.equal(days(accepted, completion), 56, 'about 8 weeks from acceptance');
+  assert.deepEqual([1, 7, 14].map((n) => workingDaysAfter(completion, n)), ['2027-04-07', '2027-04-15', '2027-04-26']);
+  assert.equal(workingDaysAfter('2027-04-09', 1), '2027-04-12', 'a Friday completion pays on Monday');
+  const html = read('insights/hdb-sale-proceeds-when-you-get-the-money.html');
+  for (const text of ['Tue 6 Apr 2027', 'By Wed 7 Apr 2027', 'Thu 15 Apr 2027 to Mon 26 Apr 2027', 'DBS/POSB, OCBC and UOB', 'within 3 calendar days']) assert.ok(html.includes(text), text);
+  assert.match(html, /cannot be used for stamp duty or legal fees/);
+});
+
+test('the payment guide keeps the conditions that could cost a seller money', () => {
+  const html = read('insights/hdb-sale-proceeds-when-you-get-the-money.html');
+  // CPF Board: option money received in cash goes back to CPF before the sale can complete.
+  assert.match(html, /you must pay the cash deposit you received into CPF before the sale can be completed/);
+  // HDB, Terms and Conditions of the Enhanced Contra Facility, clauses 1.1, 1.3 and 4.1.
+  assert.match(html, /HDB can refuse, for example if either flat has a bank loan/);
+  assert.match(html, /only 10 days to pay the money yourself/);
+  assert.match(html, /deposit on a private home is usually due long before your flat completes/);
+  assert.match(html, /does not say whether the next-working-day timing for cash also applies/);
+});
+
+test('the older seller guides point to the payment guide', () => {
+  for (const page of ['how-to-sell-hdb-flat-singapore', 'selling-hdb-after-mop-singapore']) {
+    assert.ok(read(`insights/${page}.html`).includes('<a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">'), page);
+  }
 });

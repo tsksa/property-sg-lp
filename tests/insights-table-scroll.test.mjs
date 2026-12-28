@@ -97,6 +97,7 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/hdb-loan-eligibility-singapore.html', 1],
     ['insights/hdb-loan-vs-bank-loan-singapore.html', 3],
     ['insights/hdb-resale-grants-singapore.html', 1],
+    ['insights/hdb-sale-proceeds-when-you-get-the-money.html', 2],
     ['insights/hdb-valuation-explained.html', 1],
     ['insights/how-to-sell-condo-singapore.html', 2],
     ['insights/msr-vs-tdsr-singapore.html', 1],

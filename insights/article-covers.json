@@ -2,6 +2,14 @@
   "_comment": "Opening image and share preview for each insights article (JOE-398). scripts/build-article-covers.mjs renders these to img/insights/; scripts/apply-article-cover.mjs puts them on the pages. Every figure value, and every chart label and value, must appear word for word in its article: the build refuses otherwise, so a cover can never say something the article does not.",
   "covers": [
     {
+      "slug": "hdb-sale-proceeds-when-you-get-the-money",
+      "title": "When HDB sale money arrives",
+      "figures": [
+        {"value": "next working day", "label": "cash, after completion"},
+        {"value": "7 to 14 working days", "label": "CPF refund, from the completion appointment"}
+      ]
+    },
+    {
       "slug": "hdb-resale-price-changes-by-town-2026",
       "title": "Which HDB towns really rose?",
       "figures": [
