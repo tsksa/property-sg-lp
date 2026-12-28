@@ -460,12 +460,14 @@ test('minimum size and storey use exact areas and the lower edge of each reporte
   assert.equal(blocks({}).length, 4);
 });
 
-test('changing either minimum updates the visible sales immediately, and Clear restores them', () => {
+function mountTownSales(tx) {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const elements = [];
   function createElement(tag) {
     const el = {
       tag, value: '', options: [], children: [],
+      set textContent(text) { this.text = text; this.children = []; },
+      get textContent() { return this.text || ''; },
       add(option) { if (!this.options.length) this.value = option.value; this.options.push(option); },
       append(...items) { this.children.push(...items); },
       replaceChildren(...items) { this.children = items; },
@@ -480,11 +482,15 @@ test('changing either minimum updates the visible sales immediately, and Clear r
     Option: class { constructor(text, value) { this.text = text; this.value = value; } },
   };
   vm.runInNewContext(source, context);
-  const tx = [sale({ floor_area_sqm: '67.5' }), sale({ floor_area_sqm: '70' }),
-    sale({ floor_area_sqm: '71', storey_range: '07 TO 09' })];
   const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
-  const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: 3 });
+  const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: tx.length });
   context.mount(createElement('div'), rows, data, '3-room', new Map(), [], null, () => {});
+  return elements;
+}
+
+test('changing either minimum updates the visible sales immediately, and Clear restores them', () => {
+  const elements = mountTownSales([sale({ floor_area_sqm: '67.5' }), sale({ floor_area_sqm: '70' }),
+    sale({ floor_area_sqm: '71', storey_range: '07 TO 09' })]);
   const area = elements.find(e => e.className === 'ts-area');
   const storey = elements.find(e => e.className === 'ts-storey');
   const list = elements.find(e => e.tag === 'ul');
@@ -503,6 +509,56 @@ test('changing either minimum updates the visible sales immediately, and Clear r
   assert.equal(area.value, '');
   assert.equal(storey.value, '');
   assert.equal(list.children.length, 3);
+});
+
+test('the budget count keeps the other filters and uses only affordable sales for the displayed median', () => {
+  const tx = ['390000', '405000', '420000', '435000', '450000', '450000.01', '460000', '490000']
+    .map(resale_price => sale({ resale_price, floor_area_sqm: '70' }));
+  const controls = mountTownSales([...tx, sale({ floor_area_sqm: '60' })]);
+  const budget = controls.find(e => e.inputMode === 'decimal');
+  const area = controls.find(e => e.className === 'ts-area');
+  const status = controls.find(e => e.className === 'ts-count');
+  const list = controls.find(e => e.tag === 'ul');
+  const line = name => status.children.find(el => el.className === name)?.textContent;
+  area.value = '70';
+  area.change();
+  budget.value = '450k';
+  budget.input();
+  assert.equal(status.textContent, '5 of 8 sales at $450,000 or less');
+  assert.equal(line('ts-dates'), '3-room · Dec 2025 to Nov 2026');
+  assert.equal(line('ts-limits'), '70 m² or larger');
+  assert.equal(line('ts-median'), 'Median within budget · $420,000');
+  assert.equal(list.children.length, 5);
+  budget.value = '380000';
+  budget.input();
+  assert.equal(status.textContent, '0 of 8 sales at $380,000 or less');
+  assert.equal(line('ts-median'), undefined);
+  assert.equal(list.children.length, 0);
+  budget.value = '450k?';
+  budget.input();
+  assert.match(status.textContent, /Enter a positive price/);
+  assert.equal(line('ts-limits'), undefined);
+  controls.find(e => e.textContent === 'Clear').click();
+  assert.equal(status.textContent, '1–6 of 9 sales');
+  assert.equal(line('ts-median'), 'Median of 9 matching sales · $435,000');
+});
+
+test('the budget summary distinguishes no comparable sales from one sale above the limit', () => {
+  const controls = mountTownSales([sale({ block: '12', resale_price: '410000' }), sale({ block: '123' })]);
+  const budget = controls.find(e => e.inputMode === 'decimal');
+  const address = controls.find(e => e.type === 'search');
+  const status = controls.find(e => e.className === 'ts-count');
+  budget.value = '400000';
+  address.value = 'Blk 12';
+  address.input();
+  assert.equal(status.textContent, 'The only sale was above $400,000.');
+  budget.value = '410000';
+  budget.input();
+  assert.equal(status.textContent, 'The only sale was at or below $410,000.');
+  address.value = 'Blk 17';
+  address.input();
+  assert.match(status.textContent, /No matching sales/);
+  assert.ok(status.children.some(e => e.textContent === 'Up to $410,000 · Blk 17'));
 });
 
 test('matching medians cover the entire filtered list, keep sort order and round to whole dollars once', () => {
