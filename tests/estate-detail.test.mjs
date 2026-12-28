@@ -21,6 +21,7 @@ const LIMITS = {
   'TAMPINES 3-room': 500000, 'TAMPINES 4-room': 600000, 'TAMPINES 5-room': 800000,
   'YISHUN 4-room': 550000, 'PUNGGOL 3-room': 550000,
   'YISHUN 3-room': 450000, 'SENGKANG 4-room': 650000, 'WOODLANDS 3-room': 450000,
+  'WOODLANDS 4-room': 550000, 'BEDOK 3-room': 450000, 'WOODLANDS 5-room': 700000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
