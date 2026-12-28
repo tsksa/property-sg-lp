@@ -29,6 +29,8 @@ export const DETAIL_PAGES = [
   { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-31' },
   { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
   { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
+  // The next link group keeps the existing guides unchanged for the February comparison.
+  { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, added: '2027-01-01' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -331,6 +333,9 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
   const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
+  const budgetYears = page.showBudgetLease ? withinBudget.map(remainingYears) : [];
+  const leaseNote = budgetYears.length >= MIN_BAND_SALES && !budgetYears.includes(null)
+    ? ` Of these, ${budgetYears.filter(y => y >= 60).length} had at least 60 years left on the lease at sale.` : '';
   const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
     ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
   const typeTip = page.model
@@ -342,7 +347,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <h2>Where can I find ${article(t)} ${esc(t)} ${page.noun} for sale?</h2>
   <p>${findListings(esc(t))} ${typeTip}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
-  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}</p>
+  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leaseNote}</p>
   ${budgetButton}
   <p><a href="/buy/#compare-listings">Compare two asking prices</a> by floor area. Match the storey and lease against <a href="#all-sales">sales by block</a>.</p>
   <p><a href="/calculator/">Estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>

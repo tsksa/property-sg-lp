@@ -23,6 +23,7 @@ const LIMITS = {
   'YISHUN 3-room': 450000, 'SENGKANG 4-room': 650000, 'WOODLANDS 3-room': 450000,
   'WOODLANDS 4-room': 550000, 'BEDOK 3-room': 450000, 'WOODLANDS 5-room': 700000,
   'SENGKANG 3-room': 550000, 'ANG MO KIO 3-room': 450000, 'JURONG WEST 4-room': 550000,
+  'JURONG WEST 5-room': 600000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -114,6 +115,23 @@ test('the listing shortcut separates available homes from sales within the examp
     assert.ok(buyer.includes(`sold for $${limit.toLocaleString('en-SG')} or less`));
     assert.equal(buyer.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records"`), total > 0);
   }
+});
+
+test('the Jurong West 5-room guide counts 60-year leases only among sales within budget', () => {
+  const { page, html } = pages.find(({ dir }) => dir === 'hdb-prices/jurong-west/5-room');
+  assert.equal(page.budget, 600000);
+  assert.ok(html.includes('href="/hdb-prices/jurong-west/4-room/"'));
+  assert.ok(read('hdb-prices/index.html').includes('href="/hdb-prices/jurong-west/5-room/"'));
+  const render = (leases) => {
+    const tx = leases.map(remaining_lease => sale({ remaining_lease, resale_price: '600000' }));
+    tx.push(sale({ remaining_lease: '72 years', resale_price: '600000.01' }));
+    return detailBody({ page, t: 'Jurong West', townSlug: 'jurong-west', tx, st: detailStats(tx),
+      window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  };
+  const known = ['59 years 11 months', '60 years', '60 years 01 month', '58 years', '61 years'];
+  assert.match(render(known), /Of these, 3 had at least 60 years left on the lease at sale/);
+  assert.doesNotMatch(render([...known, '']), /had at least 60 years left/);
+  assert.doesNotMatch(render(known.slice(1)), /had at least 60 years left/);
 });
 
 test('budget examples include the endpoint and omit empty actions and thin medians', () => {
