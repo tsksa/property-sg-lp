@@ -277,6 +277,41 @@ test('tenants can check HDB eligibility, the family exception and the correct qu
   assert.match(rent, /href="\/insights\/renting-out-hdb-condo-singapore.html#hdb-rental-quota"/);
 });
 
+test('tenant shortcuts lead to distinct, sourced checks for the flat, bedroom and existing home', () => {
+  const rent = read('rent/index.html');
+  const nav = rent.match(/<nav class="seller-jumps" aria-label="Tenant checks">([\s\S]*?)<\/nav>/)[1];
+  for (const id of ['hdb', 'hdb-tenant-check', 'private', 'agreement']) {
+    assert.ok(nav.includes(`href="#${id}"`));
+    assert.equal(rent.split(`<h2 id="${id}"`).length, 2);
+  }
+  const rules = rent.split('<h2 id="hdb">')[1].split('<h2')[0];
+  const parts = ['hdb-whole-flat', 'hdb-bedroom', 'hdb-ownership'].map((id) => {
+    assert.ok(rules.includes(`href="#${id}"`));
+    const sections = rules.split(`<h3 id="${id}">`);
+    assert.equal(sections.length, 2);
+    return sections[1].split('<h3')[0];
+  });
+  const [flat, room, home] = parts;
+  assert.match(flat, /non-Malaysian permanent resident.*quota checker/);
+  assert.match(flat, /manufacturing.*only Malaysian Work Permit holders/);
+  assert.match(flat, /4 tenants in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a larger flat through 31 December 2028.*one family/);
+  assert.match(room, /quota does not apply to bedrooms.*authorised occupiers must continue living/);
+  assert.match(room, /Construction, marine and process.*must be Malaysian.*manufacturing.*only to a whole flat/);
+  assert.match(room, /3-room flats \(6 people\) and larger flats \(8 people through 31 December 2028\).*Count everyone/);
+  assert.match(rules, /31 December 2028.*8 drops to 6.*#hdb-rental-limits/);
+  assert.match(home, /public rental tenant or own another HDB flat/);
+  assert.match(home, /divorce or legal separation.*only one party/);
+  assert.match(home, /qualify to rent out your entire HDB flat.*within one month/);
+  assert.match(home, /executive condominium.*five-year minimum occupation/);
+  for (const key of ['hdbTenantRules', 'hdbRoomEligibility', 'hdbBedrooms', 'ceaTenant']) {
+    assert.ok(rules.includes(`href="${SOURCES[key]}"`), key);
+  }
+  const lease = rent.split('<h2 id="agreement">')[1].split('<h2')[0];
+  assert.ok(lease.includes(`href="${SOURCES.ceaTenant}"`));
+  assert.match(lease, /sample tenancy agreement.*optional.*conditional.*approval/);
+  assert.match(rent, /Can I rent an HDB bedroom if the owner lives elsewhere\?/);
+});
+
 test('tenants can verify their own registration and reach the owner’s separate proof of tenancy', () => {
   const rent = read('rent/index.html');
   const guide = read('insights/renting-out-hdb-condo-singapore.html');

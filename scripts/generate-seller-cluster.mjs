@@ -312,7 +312,7 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'renting-out-hdb-condo-singapore',
     stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-28',
+    modified: '2026-12-29',
     citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
@@ -325,13 +325,15 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     shortcuts: [
       ['#hdb-rental-limits', 'Fees and limits'],
       ['#hdb-rental-quota', 'Block quota'],
+      ['#hdb-rental-application', 'HDB approval'],
+      ['/rent/#hdb', 'Tenant eligibility'],
       ['#renting-out-a-whole-hdb-flat', 'Whole HDB flat'],
       ['#renting-out-hdb-rooms', 'HDB bedrooms'],
       ['#renting-out-an-ec', 'EC rules'],
       ['#renting-out-a-private-condo-or-house', 'Private homes'],
     ],
     extraCss: `
-.rent-jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin-bottom:18px}
+.rent-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;margin-bottom:18px;overflow-wrap:anywhere}
 .rent-jumps a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#f0f6f3;color:#075f4b;font-size:.92rem;font-weight:700;line-height:1.25;padding:6px;text-align:center}
 .rent-jumps a:first-child{background:#0b1e3f;color:white}
 .rent-jumps a:hover{text-decoration:underline}
@@ -452,7 +454,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
   <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. You can print proof that you qualify to rent out the whole flat.</li>
-  <li><strong>Check the tenants’ eligibility</strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
+  <li><strong><a href="/rent/#hdb">Check the tenants’ eligibility</a></strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
   <li><strong>Apply for the whole flat.</strong> Enter your tenants’ details in MyHDB Page or the MyHDB app. The administrative fee is $18 for each application.</li>
   <li><strong>Wait for written approval</strong> before the tenants move in. The eligibility letter alone does not authorise a tenancy.</li>
   <li><strong>Tell HDB about changes within 7 days,</strong> such as a tenant moving out. A new tenant needs HDB’s approval before moving in.</li>

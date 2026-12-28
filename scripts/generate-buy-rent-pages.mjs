@@ -48,6 +48,10 @@ export const SOURCES = {
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility',
+  hdbTenantRules: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/regulations-for-renting-a-flat-or-a-bedroom-from-open-market',
+  hdbBedrooms: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/regulations',
+  hdbRoomEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility',
+  ceaTenant: 'https://www.cea.gov.sg/consumers/transacting-on-your-own/renting-an-hdb-flat-or-bedroom/',
   hdbTenantCheck: 'https://services2.hdb.gov.sg/webapp/BR12AWEnquireTenant/BR12PEnquirer.jsp',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
   uraRenting: 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/',
@@ -340,19 +344,32 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     path: 'rent/index.html',
     pagePath: '/rent/',
     url: 'https://joetay.com/rent/',
-    modified: '2026-12-28',
-    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
+    modified: '2026-12-29',
+    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
     crumb: 'Renting a home',
-    title: 'Rent a Home in Singapore: Tenant’s Agent | PropertySG',
-    headline: 'Renting a home in Singapore, with an agent acting for you',
-    description: 'How Joe Tay acts for tenants in Singapore: shortlisting, the HDB and URA rules a rental must meet, the tenancy agreement and lease stamp duty.',
-    lede: 'Most rental listings are advertised by the landlord’s agent, who works for the landlord. Joe can act for you instead: shortlisting homes, checking the home can lawfully be let to you and negotiating the tenancy.',
+    jumps: `<nav class="seller-jumps" aria-label="Tenant checks">
+  <a href="#hdb">HDB eligibility</a>
+  <a href="#hdb-tenant-check">HDB approval</a>
+  <a href="#private">Private homes</a>
+  <a href="#agreement">Lease &amp; duty</a>
+</nav>`,
+    title: 'Singapore Tenant’s Agent & HDB Rental Rules | PropertySG',
+    headline: 'Renting a home in Singapore with a tenant’s agent',
+    description: 'Renting an HDB flat or room? Check tenant eligibility, quotas and approval. See how Joe Tay helps you shortlist Singapore homes and negotiate a lease.',
+    lede: 'Joe Tay can help you shortlist HDB flats and private homes, check rental rules and negotiate your lease.',
     serviceType: 'Tenant’s agent for HDB flats and private homes',
     leadType: 'tenant',
     ctaLocation: 'rent_page',
     whatsappText: 'Hi Joe, I am looking for a home to rent.',
     extraCss: `
 .article-body #hdb-tenant-check{scroll-margin-top:112px;text-wrap:balance}
+.article-body :is(#hdb,#private,#agreement,#hdb-ownership,#hdb-whole-flat,#hdb-bedroom){scroll-margin-top:112px;text-wrap:balance}
+.tenant-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:12px;margin:20px 0}
+.article-body .tenant-options>div{border:1px solid #becac7;border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.article-body .tenant-options h3{margin:0 0 10px;font-size:1.1rem;line-height:1.35}
+.article-body .tenant-options p{margin:0 0 10px;font-size:.96rem;line-height:1.55}
+.article-body .tenant-options p:last-child{margin:0}
+html.jt-theme-dark .tenant-options>div{border-color:#506783}
 `,
     body: `
 <div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat and 3 consecutive months for a private home. For an HDB rental, <a href="#hdb-tenant-check">check approval and your registration</a> before moving in.</p><p>For a lease of up to four years, IRAS charges stamp duty of 0.4% of the total rent. The agreement usually makes the tenant responsible for payment.</p></div>
@@ -368,15 +385,34 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><strong>Tenancy agreement.</strong> Goes through the agreement with you before you sign, gets it stamped on time and records the condition of the home at handover.</li>
 </ul>
 
-<h2 id="hdb">Renting a whole HDB flat</h2>
+<h2 id="hdb">HDB rental eligibility for tenants</h2>
+<p>Singapore citizens, permanent residents and eligible pass holders living legally in Singapore can apply to rent a <a href="#hdb-whole-flat">whole flat</a> or <a href="#hdb-bedroom">bedroom</a> from an HDB owner. Tourists cannot. Each tenant must rent for at least 6 months. <a href="#hdb-tenant-check">Check HDB approval</a> before you move in.</p>
+<p>Already an HDB tenant or homeowner? <a href="#hdb-ownership">Check how that affects your eligibility</a> before you sign.</p>
+<p><strong>Check your pass expiry.</strong> Your pass must have at least 6 months left on the owner’s application date. HDB lists the Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass and Long-Term Social Visit Pass.</p>
+<div class="tenant-options">
+  <div>
+    <h3 id="hdb-whole-flat">Renting a whole flat</h3>
+    <p><strong>Quota.</strong> If any tenant is neither Singaporean nor Malaysian, including a non-Malaysian permanent resident, use ${src('hdbQuota', 'HDB’s rental quota checker')} in the month the owner applies to HDB. Check again if the month changes.</p>
+    <p><strong>Work Permits.</strong> In the construction, manufacturing, marine and process sectors, only Malaysian Work Permit holders can rent a whole flat.</p>
+    <p><strong>Headcount.</strong> The usual limits are 4 tenants in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a larger flat through 31 December 2028. The limit does not apply if all tenants belong to one family.</p>
+  </div>
+  <div>
+    <h3 id="hdb-bedroom">Renting a bedroom</h3>
+    <p><strong>Quota.</strong> The non-citizen rental quota does not apply to bedrooms. The owner and authorised occupiers must continue living in the flat.</p>
+    <p><strong>Work Permits.</strong> Construction, marine and process workers on Work Permits must be Malaysian. For manufacturing workers, this rule applies only to a whole flat.</p>
+    <p><strong>Headcount.</strong> ${src('hdbRoomEligibility', 'HDB allows bedroom rentals')} in 3-room flats (6 people) and larger flats (8 people through 31 December 2028). Count everyone living there, including owners, authorised occupiers and family members.</p>
+  </div>
+</div>
+<p><strong>Does your lease run into 2029?</strong> For a rental extending beyond 31 December 2028, the limit of 8 drops to 6 in a 4-room or larger flat. See ${src('hdbTenantRules', 'HDB’s rental limits')} and ${src('hdbBedrooms', 'bedroom rules')}, or <a href="/insights/renting-out-hdb-condo-singapore.html#hdb-rental-limits">check how many people can stay</a> by flat size and lease end date.</p>
+<h3 id="hdb-ownership">What if I already rent or own a home?</h3>
+<p>If you are an HDB public rental tenant or own another HDB flat, you generally cannot rent from an HDB owner. ${src('hdbTenantEligibility', 'HDB’s tenant eligibility rules')} list two exceptions.</p>
 <ul>
-  <li><strong>Who may rent.</strong> Singapore Citizens and permanent residents can be tenants if they meet HDB’s other conditions. Other tenants must be legally in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass valid for at least 6 months on the application date. Tourists cannot rent an HDB flat.</li>
-  <li><strong>Work Permits.</strong> For a whole flat, HDB requires Work Permit holders in the construction, manufacturing, marine and process sectors to be Malaysian. Check ${src('hdbTenantEligibility', 'HDB’s tenant eligibility rules')} before signing.</li>
-  <li><strong>Minimum period.</strong> At least 6 months per tenant; short-term letting is not allowed. The owner must have HDB’s approval before you move in.</li>
-  <li><strong>Non-citizen quota.</strong> If a tenant is neither Singaporean nor Malaysian, use ${src('hdbQuota', 'HDB’s rental quota checker')} in the month the owner applies to HDB. If the application moves to a later month, check again. The limits are 8% for the neighbourhood and 11% for the block.</li>
-  <li><strong>Family exception.</strong> The quota does not apply if the family includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian. See <a href="/insights/renting-out-hdb-condo-singapore.html#hdb-rental-quota">how the check works for friends sharing a flat</a>.</li>
-  <li><strong>How many people.</strong> Up to 4 tenants in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. The cap does not apply if all the tenants are one family unit.</li>
+  <li>After divorce or legal separation, only one party can rent an HDB flat from another owner.</li>
+  <li>If you qualify to rent out your entire HDB flat, you must rent it out within one month of renting another HDB flat.</li>
 </ul>
+<p>You cannot rent an HDB flat or bedroom if you own an executive condominium that has yet to meet its five-year minimum occupation period. Check your circumstances against the ${src('ceaTenant', 'Council for Estate Agencies’ tenant guide')} before signing.</p>
+<h3>Does the HDB rental quota apply to my household?</h3>
+<p>For whole flats, the non-citizen limits are 8% for the neighbourhood and 11% for the block. The quota does not apply if the family includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian. See <a href="/insights/renting-out-hdb-condo-singapore.html#hdb-rental-quota">how the check works for friends sharing a flat</a>.</p>
 <p>Check HDB’s ${src('hdbRentEligibility', 'eligibility criteria for renting out a flat')} and ${src('hdbRentRegulations', 'regulations for flat owners')}.</p>
 
 <h2 id="hdb-tenant-check">How do I check if I’m registered as an HDB tenant?</h2>
@@ -392,6 +428,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <p>No government approval is needed, but URA’s rules apply. Every occupant must stay at least three consecutive months. A home smaller than 90 square metres may house up to six unrelated persons; a larger home registered with URA may house up to eight until 31 December 2028. The development’s by-laws also bind you, for example on move-in and renovation hours. Source: ${src('uraRenting', 'URA, renting property')}.</p>
 
 <h2 id="agreement">The tenancy agreement and stamp duty</h2>
+<p>For an HDB rental, see the ${src('ceaTenant', 'CEA tenant checklist and sample tenancy agreement')} in steps 2 and 3. The template is optional. HDB recommends making the agreement conditional on the owner getting approval to rent out the flat or bedroom.</p>
 <p>The agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. Duty is due within 14 days of signing if the agreement is signed in Singapore. Sources: ${src('irasStampRates', 'IRAS, stamp duty rates')} and ${src('irasWhenToPay', 'when to pay stamp duty')}.</p>
 <div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p></div>
 
@@ -406,11 +443,12 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <p>Own the home and want to let it? See <a href="/rent-out/">renting out with Joe</a>.</p>`,
     faqs: [
       ['Do tenants pay agent commission in Singapore?', 'Only if they appoint their own agent. The agent advertising a rental normally represents the landlord, and an agent can collect commission from only one party in the same transaction. There is no fixed rate.'],
-      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat, and at least three consecutive months for a private home. Short-term letting is not allowed in either.'],
+      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat or bedroom, and at least three consecutive months for a private home. Short-term letting is not allowed in either.'],
+      ['Can I rent an HDB bedroom if the owner lives elsewhere?', 'No. The owner and authorised occupiers must keep living in the flat during the bedroom rental. The flat must be a 3-room or larger flat, and the owner needs HDB approval before you move in.'],
       ['Who pays the stamp duty on a tenancy agreement?', 'The tenancy agreement normally makes the tenant responsible. IRAS charges 0.4% of the total rent for a lease of four years or less, due within 14 days of signing in Singapore.'],
       ['Can a foreigner rent a whole HDB flat?', 'Yes, if the tenant meets HDB’s eligibility rules and the owner obtains approval. A foreign tenant who is not a permanent resident needs an eligible pass valid for at least 6 months when the owner applies. Work Permit sector rules and the non-citizen quota may also apply. Tourists cannot rent an HDB flat.'],
     ],
-    reviewLine: `Reviewed ${reviewed}. On 28 Dec 2026 we checked rental approval and tenant registration against HDB’s guidance. On 24 Dec 2026 we rechecked tenant eligibility and household exceptions against HDB’s guidance and rental quota checker. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
+    reviewLine: `Reviewed ${reviewed}. On 29 Dec 2026 we checked tenant eligibility and bedroom rules against HDB and CEA guidance. We checked rental approval and tenant registration on 28 Dec and household exceptions in HDB’s rental quota checker on 24 Dec 2026. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
   },
 ];
 
