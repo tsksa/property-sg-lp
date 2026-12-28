@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,9 +59,73 @@ test('gallery pages render every image, use a self-hosted hero and share image, 
   }
 });
 
-test('photos past the first few stay hidden until the viewer opens them', () => {
-  // .project-gallery-item sets display:block, which beats the [hidden] attribute unless overridden.
-  assert.match(read('new-launches/new-launches.css'), /\.project-gallery-item\[hidden\]\{display:none!important\}/);
+test('only visible tiles request thumbnails and every slide has a usable link without scripting', () => {
+  for (const [slug, { images }] of Object.entries(manifest.projects)) {
+    const html = read(`new-launches/${slug}.html`);
+    const section = html.match(/<section class="project-gallery-wrap[^>]*>[\s\S]*?<\/section>/)[0];
+    const links = [...section.matchAll(/<a ([^>]*data-gallery-item[^>]*)>([\s\S]*?)<\/a>/g)];
+    assert.equal(links.length, images.length, slug);
+    assert.equal((section.match(/<img /g) || []).length, Math.min(6, images.length), slug);
+    assert.doesNotMatch(section, /\bhidden(?:\s|>)/);
+    for (const [index, image] of images.entries()) {
+      const [, attrs, content] = links[index];
+      const href = `/new-launches/img/gallery/${slug}/${image.file}-lg.webp`;
+      assert.ok(attrs.includes(`href="${href}"`), `${slug}: slide ${index + 1} out of order`);
+      const label = image.alt.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+      if (index < 6) assert.ok(content.includes(`alt="${label}"`), href);
+      else {
+        assert.ok(attrs.includes(`data-gallery-caption="${label}"`), href);
+        assert.ok(content.replace(/<[^>]*>/g, '').trim(), href);
+        assert.doesNotMatch(content, /<img/);
+      }
+    }
+    const plan = images.find(image => image.kind === 'site-plan');
+    if (plan) {
+      const shortcut = section.match(/<a class="project-gallery-plan"[^>]*>View site plan/)[0];
+      assert.ok(shortcut.includes(`href="/new-launches/img/gallery/${slug}/${plan.file}-lg.webp"`));
+      assert.match(shortcut, /target="_blank" rel="noopener"/);
+    }
+    const extra = links.slice(6).filter(([, attrs]) => !attrs.includes('project-gallery-plan'));
+    const list = section.match(/<details class="project-gallery-more">([\s\S]*?)<\/details>/)?.[1];
+    if (!extra.length) assert.equal(list, undefined, slug);
+    else {
+      assert.ok(list.includes(`<summary>${extra.length} more image${extra.length === 1 ? '' : 's'}</summary>`), slug);
+      assert.ok(extra.every(([link]) => list.includes(link)), slug);
+    }
+  }
+});
+
+test('named images and the full-size plan keep their captions and place in the viewer', () => {
+  const slide = (file, label, target = '') => Object.assign(new EventTarget(), {
+    target,
+    querySelector: () => file === '01' ? { alt: label } : null,
+    getAttribute: key => key === 'href' ? file + '.webp' : label,
+  });
+  const links = [slide('01', 'Pool'), slide('02', 'Roof terrace'), slide('03', 'Site plan', '_blank')];
+  const image = {}, caption = {};
+  const buttons = { '.is-close': new EventTarget(), '.is-next': new EventTarget(), '.is-prev': new EventTarget() };
+  const dialog = Object.assign(new EventTarget(), {
+    setAttribute() {},
+    querySelector: key => ({ img: image, figcaption: caption, ...buttons })[key],
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+  });
+  const document = { querySelectorAll: () => links, createElement: () => dialog, body: { appendChild() {} } };
+  vm.runInNewContext(read('new-launches/project-gallery.js'), { document, HTMLDialogElement: function () {} });
+  assert.match(dialog.innerHTML, /<figcaption aria-live="polite"/);
+  const click = (target, props) => target.dispatchEvent(Object.assign(new Event('click', { cancelable: true }), props));
+  assert.equal(click(links[2]), true, 'site plan uses the native link');
+  assert.equal(click(links[1], { metaKey: true }), true, 'modified click keeps browser behaviour');
+  assert.equal(click(links[1]), false);
+  assert.equal(dialog.open, true);
+  assert.equal(caption.textContent, 'Roof terrace · 2 of 3');
+  click(buttons['.is-next']);
+  assert.equal(image.src, '03.webp');
+  assert.equal(caption.textContent, 'Site plan · 3 of 3');
+  click(buttons['.is-next']);
+  assert.equal(caption.textContent, 'Pool · 1 of 3');
+  click(buttons['.is-close']);
+  assert.equal(dialog.open, false);
 });
 
 test('phones get a photo and map close to the size they show', () => {

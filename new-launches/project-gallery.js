@@ -11,7 +11,7 @@
   dialog.className = 'project-lightbox';
   dialog.setAttribute('aria-label', 'Photo viewer');
   dialog.innerHTML =
-    '<figure class="project-lightbox-figure"><img alt=""><figcaption></figcaption></figure>' +
+    '<figure class="project-lightbox-figure"><img alt=""><figcaption aria-live="polite" aria-atomic="true"></figcaption></figure>' +
     '<button type="button" class="project-lightbox-btn is-close" aria-label="Close photo viewer">×</button>' +
     '<button type="button" class="project-lightbox-btn is-prev" aria-label="Previous photo">‹</button>' +
     '<button type="button" class="project-lightbox-btn is-next" aria-label="Next photo">›</button>';
@@ -26,12 +26,15 @@
     var link = links[index];
     var thumb = link.querySelector('img');
     img.src = link.getAttribute('href');
-    img.alt = thumb ? thumb.alt : '';
-    caption.textContent = (thumb ? thumb.alt : '') + ' · ' + (index + 1) + ' of ' + links.length;
+    img.alt = thumb ? thumb.alt : link.getAttribute('data-gallery-caption');
+    caption.textContent = img.alt + ' · ' + (index + 1) + ' of ' + links.length;
   }
 
   links.forEach(function (link, i) {
+    // The site plan opens at full size for zooming, but remains in the slide order.
+    if (link.target === '_blank') return;
     link.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       show(i);
       dialog.showModal();

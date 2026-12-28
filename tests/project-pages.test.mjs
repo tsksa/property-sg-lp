@@ -805,29 +805,31 @@ test('shared project form exposes persistent validation and an announced, focuse
   assert.match(client, /successHeading\.focus\(\)/);
 });
 
-test('floating project buttons leave the alternatives and nearby resale links clear', () => {
+test('floating project buttons leave the gallery, alternatives and nearby resale links clear', () => {
   const js = read('new-launches/new-launches.js');
-  const block = js.slice(js.indexOf('var related = '), js.indexOf('var enquiryCard = '));
-  const section = {};
-  let callback;
+  const block = js.slice(js.indexOf('function keepLinksClear('), js.indexOf('var enquiryCard = '));
+  const callbacks = new Map();
   const classes = new Set();
   const document = {
-    querySelector(selector) { return selector === '.project-related' ? section : null; },
+    querySelector(selector) { return selector; },
     body: { classList: { toggle(name, flag) { if (flag) classes.add(name); else classes.delete(name); } } },
   };
   class IntersectionObserver {
-    constructor(fn) { callback = fn; }
-    observe(element) { assert.equal(element, section); }
+    constructor(fn) { this.callback = fn; }
+    observe(element) { callbacks.set(element, this.callback); }
   }
   vm.runInNewContext(block, { document, toTop: null, IntersectionObserver });
-  assert.equal(callback, undefined);
+  assert.equal(callbacks.size, 0);
   vm.runInNewContext(block, { document, toTop: {}, IntersectionObserver });
-  callback([{isIntersecting:false}, {isIntersecting:true}]);
-  assert.ok(classes.has('nl-related-visible'));
-  callback([{isIntersecting:false}]);
-  assert.ok(!classes.has('nl-related-visible'));
+  callbacks.get('.project-related')([{isIntersecting:false}, {isIntersecting:true}]);
+  callbacks.get('.project-gallery-wrap')([{isIntersecting:true}]);
+  assert.deepEqual([...classes], ['nl-related-visible', 'nl-gallery-visible']);
+  callbacks.get('.project-related')([{isIntersecting:false}]);
+  assert.deepEqual([...classes], ['nl-gallery-visible']);
+  callbacks.get('.project-gallery-wrap')([{isIntersecting:false}]);
+  assert.equal(classes.size, 0);
   const css = read('new-launches/new-launches.css');
-  assert.match(css, /\.nl-related-visible \.nl-to-top:not\(:focus-visible\)\{visibility:hidden;pointer-events:none\}/);
+  assert.match(css, /:is\(\.nl-related-visible,\.nl-gallery-visible\) \.nl-to-top:not\(:focus-visible\)\{visibility:hidden;pointer-events:none\}/);
   assert.match(css, /@media\(min-width:641px\)\{\s*body:has\(\.nl-wa-float\) \.project-related\{padding-inline:96px\}/);
 });
 

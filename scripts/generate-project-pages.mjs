@@ -654,7 +654,7 @@ const GALLERY_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px) 
 const FEATURED_SIZES = '(max-width: 420px) calc(50vw - 23px), (max-width: 640px) calc(50vw - 31px), (max-width: 1228px) calc(66.7vw - 36px), 782px';
 function gallerySrcset(project, image, index) {
   if (!image.mediumWidth) return '';
-  const phone = index < GALLERY_VISIBLE ? [360, 540].map((width) => `${galleryPath(project, `${image.file}-${width}.webp`)} ${width}w, `).join('') : '';
+  const phone = [360, 540].map((width) => `${galleryPath(project, `${image.file}-${width}.webp`)} ${width}w, `).join('');
   // The featured photo offers lg, which a desktop already has as its hero, instead of
   // sm: Chrome would reuse a phone's cached sm hero for a tile a quarter of its size.
   const largest = index === 0 ? `${galleryPath(project, `${image.file}-lg.webp`)} ${image.width}w` : `${galleryPath(project, `${image.file}-sm.webp`)} ${image.smallWidth}w`;
@@ -662,17 +662,40 @@ function gallerySrcset(project, image, index) {
   return ` srcset="${esc(srcset)}" sizes="${index === 0 ? FEATURED_SIZES : GALLERY_SIZES}"`;
 }
 
+// Hidden <img> elements can still download when scripts are off. Keep the rest
+// of the gallery in order as named links, including the last slide's site plan.
+function galleryLinks(project, images) {
+  const plan = images.find(image => image.kind === 'site-plan');
+  const extra = images.slice(GALLERY_VISIBLE);
+  const planLast = plan && extra.at(-1) === plan;
+  if (planLast) extra.pop();
+  const links = extra.map(image => {
+    const prefix = project.name + ' ';
+    const label = image.alt.startsWith(prefix) ? image.alt.slice(prefix.length) : image.alt;
+    return `          <li><a href="${esc(galleryPath(project, `${image.file}-lg.webp`))}" data-gallery-item data-gallery-caption="${esc(image.alt)}">${esc(label.charAt(0).toUpperCase() + label.slice(1))}</a></li>`;
+  });
+  const more = links.length ? `
+      <details class="project-gallery-more">
+        <summary>${links.length} more image${links.length === 1 ? '' : 's'}</summary>
+        <ol start="${GALLERY_VISIBLE + 1}">
+${links.join('\n')}
+        </ol>
+      </details>` : '';
+  const slide = planLast ? ` data-gallery-item data-gallery-caption="${esc(plan.alt)}"` : '';
+  const shortcut = plan ? `
+      <a class="project-gallery-plan" href="${esc(galleryPath(project, `${plan.file}-lg.webp`))}"${slide} target="_blank" rel="noopener">View site plan <span aria-hidden="true">↗</span><span class="sr-only"> (opens full size in a new tab)</span></a>` : '';
+  return more || shortcut ? `
+    <div class="project-gallery-actions">${more}${shortcut}
+    </div>` : '';
+}
+
 function gallerySection(project) {
   const images = galleryFor(project);
   if (!images) return '';
   const era = eraFor(project);
-  const items = images.map((image, index) => {
-    const hidden = index >= GALLERY_VISIBLE;
+  const items = images.slice(0, GALLERY_VISIBLE).map((image, index) => {
     const featured = index === 0 ? ' project-gallery-item-featured' : '';
-    const more = index === GALLERY_VISIBLE - 1 && images.length > GALLERY_VISIBLE
-      ? `<span class="project-gallery-count">+${images.length - GALLERY_VISIBLE} more</span>`
-      : '';
-    return `      <a href="${esc(galleryPath(project, `${image.file}-lg.webp`))}" class="project-gallery-item${featured}" data-gallery-item${hidden ? ' hidden' : ''}><img src="${esc(galleryPath(project, `${image.file}-sm.webp`))}"${gallerySrcset(project, image, index)} width="${image.smallWidth}" height="${image.smallHeight}" alt="${esc(image.alt)}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ''}>${more}</a>`;
+    return `      <a href="${esc(galleryPath(project, `${image.file}-lg.webp`))}" class="project-gallery-item${featured}" data-gallery-item><img src="${esc(galleryPath(project, `${image.file}-sm.webp`))}"${gallerySrcset(project, image, index)} width="${image.smallWidth}" height="${image.smallHeight}" alt="${esc(image.alt)}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ''}></a>`;
   }).join('\n');
   const hasSitePlan = images.some((image) => image.kind === 'site-plan');
   const kinds = [
@@ -691,7 +714,7 @@ function gallerySection(project) {
     </div>
     <div class="project-gallery-grid">
 ${items}
-    </div>
+    </div>${galleryLinks(project, images)}
     <p class="project-gallery-note">${images.length} image${images.length === 1 ? '' : 's'}${hasSitePlan ? ', including the site plan' : ''}. ${kindCopy.charAt(0).toUpperCase()}${kindCopy.slice(1)} from the developer's marketing materials, via ERA${era ? ` (<a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">project listing</a>)` : ''}. The completed development may differ; the developer's sales brochure and plans are decisive.</p>
   </div>
 </section>`;
