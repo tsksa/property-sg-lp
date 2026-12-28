@@ -278,6 +278,16 @@ test('both HDB seller headers keep call and language links reachable at narrow w
   }
 });
 
+test('narrow owner headers let the Call link wrap clear of the logo at large text sizes', () => {
+  for (const page of ['sell', 'rent-out']) {
+    const css = read(`${page}/ads-landing.css`);
+    const mobile = css.split('@media(max-width:640px){').find(block => block.includes('.lp-phone::after'));
+    assert.match(mobile, /\.lp-topbar-inner\{[^}]*flex-wrap:wrap/, page);
+    assert.match(mobile, /\.lp-phone\{[^}]*margin-inline-start:auto/, page);
+    assert.match(read(`${page}/index.html`), /href="tel:\+6581881488" class="lp-phone"/, page);
+  }
+});
+
 test('owner pages link to dated, sourced answers below the first form and before the last', () => {
   for (const [page, target] of [['sell', 'seller-questions'], ['rent-out', 'rental-questions']]) {
     const html = read(`${page}/index.html`);

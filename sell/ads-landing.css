@@ -136,8 +136,8 @@ img{max-width:100%;height:auto}
 /* ── Responsive polish ── */
 @media(max-width:640px){
   .lp-topbar{padding:8px 18px}
-  .lp-topbar-inner{gap:12px}
-  .lp-phone{font-size:0;gap:0;flex-shrink:0;padding-inline:10px;border:1px solid #7b8ba3;border-radius:10px}
+  .lp-topbar-inner{gap:12px;flex-wrap:wrap}
+  .lp-phone{font-size:0;gap:0;flex-shrink:0;margin-inline-start:auto;padding-inline:10px;border:1px solid #7b8ba3;border-radius:10px}
   .lp-phone::after{content:"Call";font-size:0.82rem;margin-left:6px}
   .lp-hero{padding:28px 18px 48px}
   .lp-hero-inner{gap:24px}
