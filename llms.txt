@@ -73,10 +73,12 @@
 - [Yishun 2- to 5-Room HDB and Maisonette Prices](https://joetay.com/hdb-prices/yishun/)
 - [Bukit Batok 3-Room HDB Prices: $410,444 Median](https://joetay.com/hdb-prices/bukit-batok/3-room/)
 - [Jurong West 3-Room HDB Prices: $388k Median](https://joetay.com/hdb-prices/jurong-west/3-room/)
+- [Punggol 3-Room HDB Prices: $548k Median](https://joetay.com/hdb-prices/punggol/3-room/)
 - [Tampines 3-Room HDB Prices: $490k Median](https://joetay.com/hdb-prices/tampines/3-room/)
 - [Tampines 4-Room HDB Prices: $665k Median](https://joetay.com/hdb-prices/tampines/4-room/)
 - [Tampines 5-Room HDB Prices: $815,888 Median](https://joetay.com/hdb-prices/tampines/5-room/)
 - [Yishun Maisonette Prices: $919k Median](https://joetay.com/hdb-prices/yishun/maisonette/)
+- [Yishun 4-Room HDB Prices: $550k Median](https://joetay.com/hdb-prices/yishun/4-room/)
 
 ## Condo resale prices by district
 

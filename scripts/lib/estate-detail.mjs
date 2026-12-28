@@ -18,6 +18,8 @@ export const DETAIL_PAGES = [
   { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, added: '2026-12-28' },
+  { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-28' },
+  { town: 'PUNGGOL', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-28' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -41,6 +43,8 @@ export const streetName = (s) => s.split(' ').map((w) => WORDS[w] || titleCase(w
 /** What the page breaks prices down by. Yishun's maisonettes are all of one age. */
 export const splits = (page) => (page.model ? 'floor and street' : 'lease, floor and street');
 export const detailPath = (page, townSlug) => `/hdb-prices/${townSlug}/${page.slug}/`;
+/** A page links only to detail pages added by its own date, so earlier pages stay as measured. */
+export const addedBy = (page) => (other) => (other.added || '') <= (page.added || '');
 export const matches = (page) => (r) => (page.model ? page.model.test(r.flat_model) : r.flat_type === page.ft);
 
 const FLOORS = [
@@ -302,7 +306,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   if (other) {
     const diff = other.med - st.med;
     const type = page.compare.toLowerCase().replace(' ', '-');
-    const own = DETAIL_PAGES.find((p) => p.town === page.town && p.id === type);
+    const own = DETAIL_PAGES.find((p) => p.town === page.town && p.id === type && addedBy(page)(p));
     const see = `<a href="${own ? detailPath(own, townSlug) : `/hdb-prices/${townSlug}/#${type}`}">See ${type} sales</a>`;
     choices.push(diff > 0
       ? `<li><strong>Move to a bigger flat:</strong> the median ${esc(t)} ${type} flat sold for ${money(other.med)}, ${k1000(diff)} more than the median ${page.noun}. ${see}.</li>`
@@ -343,7 +347,7 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
   </details>`).join('\n')}
   </div>`);
   }
-  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page && (p.added || '') <= (page.added || '')).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
+  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page && addedBy(page)(p)).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
   return parts.join('\n');
 }
 

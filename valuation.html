@@ -1100,12 +1100,27 @@ const detectPostalAddress = debounce(async code=>{
   try {
     const res = await fetch('/api/postal-address', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({postal:code}), signal:AbortSignal.timeout(15000)
+      body:JSON.stringify({postal:code, suggestBlock:true}), signal:AbortSignal.timeout(15000)
     });
     if (!res.ok) throw Error('Address lookup unavailable');
     const data = await res.json();
     if(postalEl.value.trim() !== code) return;
-    if(data.results && data.results.length > 0){
+    if(data.suggestion && data.results?.length === 0){
+      const { offerBlock } = await import('/assets/block-suggestion.mjs');
+      if(postalEl.value.trim() !== code) return;
+      addrBox.className = '';
+      addrBox.textContent = '';
+      offerBlock(addrBox, postalEl, data.suggestion, (address, confirmed)=>{
+        // A saved record is not a live match: send the block only if the visitor says yes.
+        detectedAddress = confirmed ? `${address.block} ${address.road}, Singapore ${code}` : '';
+        addrBox.className = 'val-address-detected';
+        const lbl = document.createElement('strong'); lbl.textContent = confirmed ? 'Your address' : 'Not your block?';
+        addrBox.replaceChildren(lbl, detectedAddress || 'Check the postal code, or continue and Joe will confirm the address.');
+        addrBox.tabIndex = -1;
+        addrBox.focus({preventScroll:true});
+      }, true);
+      addrBox.style.display = 'block';
+    } else if(data.results && data.results.length > 0){
       const r = data.results[0];
       if(String(r.POSTAL)!==code || !r.ROAD_NAME) throw Error('Address mismatch');
       detectedAddress = `${r.BLK_NO ? r.BLK_NO + ' ' : ''}${r.ROAD_NAME}, Singapore ${r.POSTAL}`.trim();

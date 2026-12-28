@@ -205,6 +205,67 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   assert.equal(address.style.display, 'none');
 });
 
+test('both valuation forms send a saved block only after the visitor confirms it', async () => {
+  const load = "import('/assets/block-suggestion.mjs')";
+  for (const [path, pattern, ids, saved] of [
+    ['index.html', /function _valDebounce\([\s\S]*?\n\},400\)\);/, {input:'valPostalInput', box:'valAddrBox'}, 'valDetectedAddress'],
+    ['valuation.html', /const detectPostalAddress = [\s\S]*?(?=\/\/ ── Validation)/, {input:'postalEl', box:'addrBox'}, 'detectedAddress'],
+  ]) {
+    const source = read(path).match(pattern)?.[0];
+    assert.ok(source?.includes(load), path);
+    const input = Object.assign(new EventTarget(), {value:'', hasAttribute:() => false});
+    const box = {style:{}, focus() {}, appendChild(node) {this.textContent += node.textContent ?? node;},
+      replaceChildren(...nodes) {this.textContent = nodes.map(n => n.textContent ?? n).join(' ');}};
+    const sent = [], offers = [];
+    let timer, reply;
+    const context = vm.createContext({
+      [ids.input]:input, [ids.box]:box, [saved]:'', current:0, submitButton:{disabled:false},
+      debounce:fn => (...args) => {timer = () => fn(...args);},
+      document:{getElementById:() => null, createElement:() => ({}), createTextNode:s => s},
+      setTimeout:fn => {timer = fn; return 1;}, clearTimeout() {}, AbortSignal,
+      fetch:async (url, options) => {sent.push(JSON.parse(options.body)); return reply;},
+      loadCard:async () => ({offerBlock:(...args) => offers.push(args)}),
+    });
+    vm.runInContext(source.replace(load, 'loadCard()'), context);
+    const lookup = async (code, data, ok = true) => {
+      input.value = code;
+      reply = {ok, json:async () => data};
+      input.dispatchEvent(new Event('input'));
+      await timer();
+      return vm.runInContext(saved, context);
+    };
+    const suggestion = {block:'139', street:'TAMPINES ST 11', accessed:'2026-12-27'};
+    const address = blockAddress(suggestion.block, suggestion.street);
+
+    // Unanswered, the block is on screen but not in the enquiry.
+    assert.equal(await lookup('521139', {results:[], suggestion}), '', path);
+    assert.deepEqual(sent.at(-1), {postal:'521139', suggestBlock:true});
+    assert.deepEqual(offers[0].slice(0, 3), [box, input, suggestion]);
+    assert.equal(offers[0][4], true, 'asks without taking focus');
+    assert.equal(box.style.display, 'block');
+    offers[0][3](address, true);
+    assert.equal(vm.runInContext(saved, context), '139 TAMPINES ST 11, Singapore 521139', path);
+    assert.match(box.textContent, /Your address 139 TAMPINES ST 11/);
+
+    // Editing the postal code drops the confirmed block; "No" never records one.
+    assert.equal(await lookup('5211', {}), '');
+    assert.equal(box.style.display, 'none');
+    await lookup('521139', {results:[], suggestion});
+    offers.at(-1)[3](address, false);
+    assert.equal(vm.runInContext(saved, context), '');
+    assert.match(box.textContent, /Check the postal code, or continue and Joe will confirm/);
+
+    // Live matches, real "not found" replies and outages behave as before.
+    const asked = offers.length;
+    assert.equal(await lookup('521139', {results:[{BLK_NO:'139', ROAD_NAME:'TAMPINES STREET 11', POSTAL:'521139'}]}), '139 TAMPINES STREET 11, Singapore 521139');
+    assert.equal(await lookup('000000', {results:[]}), '');
+    assert.match(box.textContent, /ot found.*still continue/);
+    assert.equal(await lookup('000000', {error:'unavailable'}, false), '');
+    assert.match(box.textContent, /lookup is unavailable.*still continue/);
+    assert.equal(offers.length, asked);
+  }
+});
+
 test('switching the estimate to another building clears the previous unit and property details only', () => {
   const source = read('valuation.html').match(/const HDB_TYPE_VALUE=[\s\S]*?(?=const detectPostalAddress)/)[0];
   for (const [code,locked] of [['012345',false],['023456',false],['023456',true]]) {
@@ -279,7 +340,7 @@ test('every dated HDB suggestion is unique and can use the existing manual sales
   assert.equal(codes.size, 10817);
 });
 
-test('only opted-in sales searches get a separate suggestion during an outage', async () => {
+test('only opted-in searches get a separate suggestion during an outage', async () => {
   const logs = [];
   const handler = postalService.createHandler(assert.fail, {}, (...args) => logs.push(args));
   for (const [postal, block, street] of [['560640','640','ANG MO KIO AVE 6'], ['085201','1B','CANTONMENT RD']]) {

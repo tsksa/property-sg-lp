@@ -13,5 +13,6 @@ html.jt-theme-dark .jt-block-check{--check-ink:#f8fafc;--check-accent:#80f1ce;--
 .jt-block-check button+button{color:var(--check-accent);background:transparent;border-color:currentColor}
 .jt-block-check button:hover{text-decoration:underline;text-underline-offset:3px}
 .jt-block-check small{font-size:.84em;border-top:1px solid var(--check-line);padding-top:10px}
+.jt-block-check summary{cursor:pointer;font-size:.84em;padding:6px 0}
 .jt-block-check small a{color:var(--check-accent);text-decoration:underline;text-underline-offset:2px}
 .jt-block-check :focus-visible{outline:3px solid var(--check-accent);outline-offset:3px}

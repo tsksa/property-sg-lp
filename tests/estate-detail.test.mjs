@@ -19,6 +19,7 @@ const pages = DETAIL_PAGES.map((page) => ({ page, dir: `hdb-prices/${slug(page.t
 const LIMITS = {
   'BUKIT BATOK 3-room': 400000, 'JURONG WEST 3-room': 400000, 'YISHUN maisonette': 900000,
   'TAMPINES 3-room': 500000, 'TAMPINES 4-room': 600000, 'TAMPINES 5-room': 800000,
+  'YISHUN 4-room': 550000, 'PUNGGOL 3-room': 550000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -827,13 +828,15 @@ test('each town offers exactly the registered sales in its published flat types 
   }
 });
 
-test('the Tampines pages use size groups for their flat type and link to each other', () => {
+test('later pages use size groups for their flat type, and pages in one town link to each other', () => {
   const groups = { '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
-  for (const { page, html, dir } of pages.filter(({ page }) => page.town === 'TAMPINES')) {
-    assert.deepEqual([...html.matchAll(/<span data-size-sales="\w+">([^<]+)</g)].map((m) => m[1]), groups[page.id], dir);
+  for (const { page, html, dir } of pages.filter(({ page }) => page.added)) {
+    // Punggol has no 3-room flats under 65 m², so that group is left out.
+    const expected = page.town === 'PUNGGOL' ? groups[page.id].slice(1) : groups[page.id];
+    assert.deepEqual([...html.matchAll(/<span data-size-sales="\w+">([^<]+)</g)].map((m) => m[1]), expected, dir);
     const counts = [...html.matchAll(/<span data-size-sales="\w+">.*?data-label="Sales">([\d,]+)</g)].map((m) => Number(m[1].replace(',', '')));
     assert.equal(counts.reduce((a, b) => a + b), (html.match(/<tr data-b="/g) || []).length, dir);
-    for (const other of ['3-room', '4-room', '5-room']) if (other !== page.id) assert.ok(html.includes(`href="/hdb-prices/tampines/${other}/"`), `${dir} → ${other}`);
+    for (const other of DETAIL_PAGES) if (other !== page && other.town === page.town) assert.ok(html.includes(`href="/hdb-prices/${slug(page.town)}/${other.slug}/"`), `${dir} → ${other.slug}`);
     assert.ok(html.includes('href="/insights/hdb-sale-proceeds-when-you-get-the-money.html"'), dir);
   }
   const four = pages.find(({ dir }) => dir === 'hdb-prices/tampines/4-room').html;
@@ -850,5 +853,11 @@ test('a smaller size group that sold for more is explained by its longer lease',
 });
 
 test('pages measured from 27 Dec 2026 do not link to later price pages', () => {
-  for (const { page, html, dir } of pages.filter(({ page }) => !page.added)) assert.ok(!html.includes('/hdb-prices/tampines/3-room/'), `${dir} ${page.id}`);
+  const later = DETAIL_PAGES.filter((p) => p.added).map((p) => `/hdb-prices/${slug(p.town)}/${p.slug}/`);
+  for (const { html, dir } of pages.filter(({ page }) => !page.added)) {
+    for (const path of later) assert.ok(!html.includes(path), `${dir} → ${path}`);
+  }
+  // Yishun has its own 4-room page now, but the maisonette page keeps its first link.
+  const yishun = pages.find(({ dir }) => dir === 'hdb-prices/yishun/maisonette').html;
+  assert.ok(yishun.includes('href="/hdb-prices/yishun/#4-room">See 4-room sales'));
 });
