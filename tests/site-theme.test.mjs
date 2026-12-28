@@ -64,6 +64,16 @@ test('dark theme covers discovery, calculator and authority surfaces', () => {
   assert.match(css, /html\.jt-theme-dark main :is\(input,select,textarea\)/);
 });
 
+test('native menus in sale filters, calculators and valuation tools have a scalable height in WebKit', () => {
+  const css = read('assets/site-theme.css');
+  const rule = css.split('\n').find(line => line.includes('height:max(48px,3em)'));
+  for (const selector of ['.hdb-ranking', '.decision-tool', '#sales-filter', '.cv-check', '.rent-count', 'select#profile']) {
+    assert.ok(rule?.includes(selector), selector);
+  }
+  assert.ok(css.includes('#industrialDetails select{height:max(52px,3.25em)'));
+  assert.doesNotMatch(css, /^select\s*\{[^}]*height:/m, 'leave custom selects alone');
+});
+
 test('site footer headings follow the footer text colour in dark mode', () => {
   const css = read('assets/site-theme.css');
   assert.match(css, /html\.jt-theme-dark \.jt-sf-col h2\{color:inherit\}/);
