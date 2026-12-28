@@ -135,3 +135,33 @@ test('district numbers are unambiguous and location matches distinguish HDB and 
   assert.deepEqual(findGuides(entries, 'AMK'), [entries[3]]);
   assert.deepEqual(findGuides(entries, 'D06'), []);
 });
+
+test('a town and flat type find the specific sales first, including local room shorthand', () => {
+  const kind = 'HDB resale prices';
+  const towns = [{ title: 'Jurong West', kind, detail: 'flat sale 2 3 4 5 room' }];
+  const details = html.match(/<details class="jt-pl-flats">[\s\S]*?<\/details>/)[0];
+  const guides = [...details.replace(/<\/?span>/g, '').matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([, href, title]) =>
+    ({ href, title, kind, detail: 'flat sale' }));
+  const first = query => findGuides([...towns, ...guides], query)[0];
+  for (const guide of guides) {
+    const query = guide.href.slice('/hdb-prices/'.length, -1).replace(/[-/]/g, ' ');
+    assert.equal(first(query), guide, query);
+  }
+  for (const query of ['5 room HDB for sale in Jurong West', 'Jurong West 5rm', 'Jurong West 5-rm', 'Jurong West 5rooms']) {
+    assert.equal(first(query)?.href, '/hdb-prices/jurong-west/5-room/', query);
+  }
+  assert.equal(first('AMK 3 rm')?.href, '/hdb-prices/ang-mo-kio/3-room/');
+  assert.equal(first('Yishun maisonette')?.href, '/hdb-prices/yishun/maisonette/');
+  assert.equal(first('Jurong West'), towns[0]);
+  assert.equal(first('Jurong West 2-room'), towns[0]);
+  assert.equal(first('Jurong West 15rm'), undefined);
+  assert.equal(first('5-room condo'), undefined);
+});
+
+test('when the same words score equally, lead with the project before a comparison', () => {
+  const comparison = { title: 'Hougang Central vs One Chuan Grove', kind: 'Guide', detail: 'Compare launch dates' };
+  const project = { title: 'Chuan Grove updates', kind: 'New launches', detail: 'One Chuan Grove launch date' };
+  const results = findGuides([comparison, project], 'Chuan Grove launch date');
+  assert.deepEqual(results, [project, comparison]);
+  assert.deepEqual(findGuides([comparison, project], 'Hougang Central'), [comparison]);
+});

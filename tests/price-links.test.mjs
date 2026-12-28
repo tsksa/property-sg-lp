@@ -63,6 +63,22 @@ test('the block is inserted once and then replaced in place', () => {
   assert.throws(() => applyPriceLinks('<div></div>', target), /no "<\/main>" anchor/);
 });
 
+test('Insights lists the current flat guides once, even without scripts', () => {
+  const details = read('insights/index.html').match(/<details class="jt-pl-flats">[\s\S]*?<\/details>/)?.[0];
+  assert.ok(details?.includes('<summary>Browse sales by flat type</summary>'));
+  const pages = [...staticHrefs(read('hdb-prices/index.html'))].filter(href => /^\/hdb-prices\/[^/]+\/[^/]+\/$/.test(href));
+  assert.ok(pages.includes('/hdb-prices/yishun/maisonette/') && pages.includes('/hdb-prices/jurong-west/5-room/'));
+  assert.deepEqual(staticHrefs(details), new Set(pages));
+  assert.equal((details.match(/<a /g) ?? []).length, pages.length);
+  for (const href of pages) {
+    const title = read(href.slice(1) + 'index.html').match(/<h1>([^<]+?) (?:HDB )?resale prices<\/h1>/)?.[1];
+    assert.ok(title && details.replace(/<\/?span>/g, '').includes(`href="${href}">${title}${title.endsWith('maisonette') ? 's' : ' flats'}</a>`), href);
+  }
+  for (const { file } of PRICE_LINK_TARGETS) {
+    if (file !== 'insights/index.html') assert.ok(!read(file).includes('class="jt-pl-flats"'), file);
+  }
+});
+
 test('every town page is linked from at least 5 target pages, every district page from at least 3', () => {
   const linkedFrom = new Map();
   for (const { file } of PRICE_LINK_TARGETS) {

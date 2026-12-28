@@ -102,6 +102,24 @@ const listHtml = (className, items, item) => `    <ul class="jt-pl-list ${classN
 ${items.map(item).join('\n')}
     </ul>`;
 
+// The HDB hub only links flat types with enough sales in the current window.
+// Use that list, so a file left over from an older month can't enter the search.
+function flatTypeGuides(root) {
+  const hub = fs.readFileSync(path.join(root, 'hdb-prices', 'index.html'), 'utf8');
+  const links = new Map();
+  for (const [, href, label] of hub.matchAll(/<a href="(\/hdb-prices\/[a-z0-9-]+\/[a-z0-9-]+\/)">([^<]+)<\/a>/g)) {
+    links.set(href, label);
+  }
+  return [...links].sort(([a], [b]) => a.localeCompare(b, 'en'));
+}
+
+// Give the flat type its own line on phones. Keep a space for the link's
+// accessible name and for the search, which reads its textContent.
+const flatItem = ([href, label]) => {
+  const text = esc(label).replace(/ (\d-room flats|maisonettes)$/, ' <span>$1</span>');
+  return `      <li><a href="${esc(href)}">${text}</a></li>`;
+};
+
 // Colours are inherited or translucent so one stylesheet reads correctly on
 // seven templates in both themes; links use the AA emerald (#047857 is 5.5:1 on
 // white) and the theme's own dark-mode link colour.
@@ -156,18 +174,24 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
  * @param {object} o
  * @param {Array} [o.towns]      entries from priceTowns()
  * @param {Array} [o.districts]  entries from priceDistricts()
+ * @param {Array} [o.flatTypes]  pairs of paths and labels from the HDB hub
  * @param {string[]} [o.hubs]    keys of HUBS to link after the lists
  * @param {2|3} [o.level]        heading level; 3 inside articles so the
  *                               h2-based table of contents does not change
  * @param {string} [o.id]        section id (also prefixes the heading id)
  * @param {string} [o.className] extra classes on the <section>
  */
-export function priceLinksHtml({ towns = [], districts = [], hubs = [], level = 2, id = 'price-links', className = '' }) {
+export function priceLinksHtml({ towns = [], districts = [], flatTypes = [], hubs = [], level = 2, id = 'price-links', className = '' }) {
   const both = towns.length && districts.length;
   const sub = level + 1;
   const title = both ? 'Resale prices by town and district' : towns.length ? 'HDB resale prices by town' : 'Condo resale prices by district';
   const lede = both ? LEDES.both(towns.length, districts.length) : towns.length ? LEDES.towns : '';
   const groups = [];
+  if (flatTypes.length) groups.push(`    <details class="jt-pl-flats">
+      <summary>Browse sales by flat type</summary>
+      <p>Compare sales by block and floor. For other flat types, choose a town below.</p>
+${listHtml('jt-pl-flat-list', flatTypes, flatItem).replace(/^/gm, '  ')}
+    </details>`);
   const note = medianNote(towns);
   if (towns.length) groups.push(`${both ? `    <h${sub} class="jt-pl-sub">HDB resale prices by town</h${sub}>\n` : ''}${note ? `    <p class="jt-pl-note">${note}</p>\n` : ''}${listHtml('jt-pl-towns', towns, townItem)}`);
   if (districts.length) groups.push(`${both ? `    <h${sub} class="jt-pl-sub">Condo resale prices by district</h${sub}>\n` : ''}${listHtml('jt-pl-districts', districts, districtItem)}`);
@@ -204,7 +228,7 @@ export const PRICE_LINK_TARGETS = [
   // paragraph sits in a collapsed disclosure above the calculator, where a
   // 26-link list would hide or push down the tool itself.
   { file: 'calculator/index.html', before: '    <p class="calc-sources">', lists: ['towns'], hubs: ['hdb'], level: 3 },
-  { file: 'insights/index.html', before: '  <section class="blog-guide blog-districts" id="condo-districts"', lists: ['towns'], hubs: ['hdb'], id: 'hdb-towns' },
+  { file: 'insights/index.html', before: '  <section class="blog-guide blog-districts" id="condo-districts"', lists: ['towns', 'flatTypes'], hubs: ['hdb'], id: 'hdb-towns' },
   { file: 'insights/hdb-valuation-explained.html', before: '</main>', lists: ['towns'], hubs: ['hdb'], level: 3 },
   { file: 'insights/how-long-to-sell-hdb-singapore-2026.html', before: '</main>', lists: ['towns'], hubs: ['hdb'], level: 3 },
 ];
@@ -213,6 +237,7 @@ export const PRICE_LINK_TARGETS = [
 export function priceLinksFor(target, root = ROOT) {
   return priceLinksHtml({
     towns: target.lists.includes('towns') ? priceTowns(root) : [],
+    flatTypes: target.lists.includes('flatTypes') ? flatTypeGuides(root) : [],
     districts: target.lists.includes('districts') ? priceDistricts(root) : [],
     hubs: target.hubs || [],
     level: target.level || 2,
