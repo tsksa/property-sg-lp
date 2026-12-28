@@ -440,7 +440,7 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 /* ── Gallery ── */
 .project-gallery-wrap{padding:64px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .project-gallery-inner{max-width:1180px;margin:0 auto}
-.project-gallery-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+.project-gallery-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:8px}
 .project-gallery-head-left{flex:1;min-width:240px}
 .project-gallery-title{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.5rem,3vw,1.9rem);font-weight:600;color:var(--navy);margin-bottom:6px;letter-spacing:-0.4px;line-height:1.2}
 .project-gallery-sub{color:var(--ink-soft);font-size:0.94rem}
@@ -659,7 +659,7 @@ body.nl-modal-open{overflow:hidden}
   /* Leave room for the two-line E-Brochure label at large text sizes. */
   html{--nl-contact-space:calc(max(72px,37px + 1.82rem) + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--nl-contact-space)}
   .nl-wa-float{display:none}
-  .nl-related-visible .nl-to-top:not(:focus-visible){visibility:hidden;pointer-events:none}
+  :is(.nl-related-visible,.nl-gallery-visible) .nl-to-top:not(:focus-visible){visibility:hidden;pointer-events:none}
   /* .nl-mobile-cta itself adds env(safe-area-inset-bottom) to its own
      padding; mirror that inset into body padding and the back-to-top
      button so the bottom of the page + the back-to-top control both
@@ -837,18 +837,32 @@ body.nl-modal-open{overflow:hidden}
 
 /* ── Photo gallery (JOE-388): reuses .project-gallery-* grid styles above ── */
 .project-gallery-note{margin:14px 0 0;font-size:.8rem;color:#555;line-height:1.55}
-.project-gallery-item[hidden]{display:none!important}
-.project-gallery-more{display:inline-block;margin-top:14px;font-weight:700;color:#047857;text-decoration:underline;font-size:.92rem}
-.project-gallery-item .project-gallery-count{position:absolute;right:12px;bottom:12px;z-index:1;background:rgba(11,30,63,.82);color:#fff;font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:999px}
-.project-lightbox{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:100vw;max-height:100vh;background:rgba(6,14,30,.94);color:#fff}
+.project-gallery-actions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 10px;margin-top:16px;font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}
+.project-gallery-plan,.project-gallery-more summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer;color:var(--emerald-aa)}
+.project-gallery-plan{display:inline-flex;align-items:center;gap:6px;padding-inline:10px;border:1px solid currentColor;border-radius:10px}
+.project-gallery-more[open]{flex-basis:100%}
+.project-gallery-more ol{padding-left:2em;columns:18rem;column-gap:3rem}
+.project-gallery-more li{break-inside:avoid;color:var(--ink-muted)}
+.project-gallery-more a{display:block;padding:10px 0;min-height:44px;color:var(--emerald-aa);text-decoration:underline;text-underline-offset:3px}
+.project-gallery-wrap :is(a,summary){scroll-margin-bottom:var(--nl-contact-space,12px)}
+.project-gallery-wrap :is(a,summary):focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+@media(min-width:641px) and (max-width:1360px){
+  body:has(.nl-wa-float) :is(.project-gallery-actions,.project-gallery-note){padding-right:72px}
+}
+.project-lightbox{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100vh;background:rgba(6,14,30,.94);color:#fff}
 .project-lightbox::backdrop{background:rgba(6,14,30,.94)}
-.project-lightbox-figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 64px 24px;gap:12px}
-.project-lightbox-figure img{max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;border-radius:8px}
-.project-lightbox-figure figcaption{font-size:.9rem;color:rgba(255,255,255,.88);text-align:center}
-.project-lightbox-btn{position:absolute;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;width:48px;height:48px;border-radius:999px;font-size:1.8rem;line-height:1;cursor:pointer}
+/* Leave a lane for the buttons. Shrink the photo first when a caption wraps. */
+.project-lightbox-figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 72px;gap:12px}
+.project-lightbox-figure img{min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.project-lightbox-figure figcaption{flex:none;max-width:100%;font-size:.9rem;line-height:1.35;color:rgba(255,255,255,.88);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.project-lightbox-btn{position:absolute;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;width:48px;height:48px;border-radius:999px;font-size:28px;line-height:1;cursor:pointer}
 .project-lightbox-btn:hover,.project-lightbox-btn:focus-visible{background:rgba(255,255,255,.24)}
+.project-lightbox-btn:focus-visible{outline:3px solid #6ee7c1;outline-offset:3px}
 .project-lightbox-btn.is-close{top:12px;right:12px}
 .project-lightbox-btn.is-prev{left:12px;top:50%;transform:translateY(-50%)}
 .project-lightbox-btn.is-next{right:12px;top:50%;transform:translateY(-50%)}
-@media(max-width:640px){.project-lightbox-figure{padding:56px 8px 16px}.project-lightbox-btn.is-prev,.project-lightbox-btn.is-next{top:auto;bottom:16px;transform:none}}
+@media(max-width:640px) and (orientation:portrait){
+  .project-lightbox-figure{padding:72px 8px calc(76px + env(safe-area-inset-bottom,0px))}
+  .project-lightbox-btn.is-prev,.project-lightbox-btn.is-next{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:none}
+}
 @media(max-width:900px){.project-hero-image{background-image:linear-gradient(135deg,rgba(11,30,63,0.82) 0%,rgba(6,20,48,0.64) 50%,rgba(11,30,63,0.88) 100%),var(--bg-image-sm,var(--bg-image))}}

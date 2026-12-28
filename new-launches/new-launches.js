@@ -88,14 +88,17 @@
       });
       salesObserver.observe(comparison);
     }
-    // On phones the back-to-top button can intercept taps on comparison links.
-    var related = document.querySelector('.project-related');
-    if(related && toTop){
-      var relatedObserver = new IntersectionObserver(function(entries){
-        document.body.classList.toggle('nl-related-visible', entries[entries.length - 1].isIntersecting);
+    // Keep the floating back-to-top button off links in both sections on phones.
+    function keepLinksClear(selector, flag){
+      var section = document.querySelector(selector);
+      if(!section || !toTop) return;
+      var observer = new IntersectionObserver(function(entries){
+        document.body.classList.toggle(flag, entries[entries.length - 1].isIntersecting);
       });
-      relatedObserver.observe(related);
+      observer.observe(section);
     }
+    keepLinksClear('.project-related', 'nl-related-visible');
+    keepLinksClear('.project-gallery-wrap', 'nl-gallery-visible');
     // On smaller screens the floating buttons can cover the form controls.
     var enquiryCard = document.querySelector('.project-form-card');
     if(enquiryCard && (toTop || document.querySelector('.nl-wa-float'))){
