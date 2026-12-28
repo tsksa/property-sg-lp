@@ -135,3 +135,8 @@ html.jt-theme-dark main .launches .m{color:#c1cad8}
 html.jt-theme-dark main :is(.quarterly-jump,.lease-case) summary{color:#e8ecf3}
 /* The example buttons and calculation result inherit the comparison form's colour. */
 html.jt-theme-dark main .lease-compare{color:#e8ecf3}
+
+/* WebKit can shrink native menus to 26px despite min-height. Keep the
+   controls easy to tap and let them grow with the reader's text size. */
+:is(.hdb-ranking,.decision-tool,#sales-filter,.cv-check,.rent-count) select,select#profile{height:max(48px,3em);text-overflow:ellipsis}
+#industrialDetails select{height:max(52px,3.25em);text-overflow:ellipsis}
