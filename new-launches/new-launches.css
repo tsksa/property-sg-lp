@@ -507,6 +507,10 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 /* ── Related projects cross-sell ── */
 .project-related{padding:64px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .project-related-inner{max-width:1180px;margin:0 auto}
+/* Leave space for the floating WhatsApp and back-to-top buttons on wider screens. */
+@media(min-width:641px){
+  body:has(.nl-wa-float) .project-related{padding-inline:96px}
+}
 .project-related-head{margin-bottom:28px;text-align:center}
 .project-related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
 /* Related project links contain text only. Keep the action visible on touch screens. */
@@ -655,6 +659,7 @@ body.nl-modal-open{overflow:hidden}
   /* Leave room for the two-line E-Brochure label at large text sizes. */
   html{--nl-contact-space:calc(max(72px,37px + 1.82rem) + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--nl-contact-space)}
   .nl-wa-float{display:none}
+  .nl-related-visible .nl-to-top:not(:focus-visible){visibility:hidden;pointer-events:none}
   /* .nl-mobile-cta itself adds env(safe-area-inset-bottom) to its own
      padding; mirror that inset into body padding and the back-to-top
      button so the bottom of the page + the back-to-top control both

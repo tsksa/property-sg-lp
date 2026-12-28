@@ -805,6 +805,32 @@ test('shared project form exposes persistent validation and an announced, focuse
   assert.match(client, /successHeading\.focus\(\)/);
 });
 
+test('floating project buttons leave the alternatives and nearby resale links clear', () => {
+  const js = read('new-launches/new-launches.js');
+  const block = js.slice(js.indexOf('var related = '), js.indexOf('var enquiryCard = '));
+  const section = {};
+  let callback;
+  const classes = new Set();
+  const document = {
+    querySelector(selector) { return selector === '.project-related' ? section : null; },
+    body: { classList: { toggle(name, flag) { if (flag) classes.add(name); else classes.delete(name); } } },
+  };
+  class IntersectionObserver {
+    constructor(fn) { callback = fn; }
+    observe(element) { assert.equal(element, section); }
+  }
+  vm.runInNewContext(block, { document, toTop: null, IntersectionObserver });
+  assert.equal(callback, undefined);
+  vm.runInNewContext(block, { document, toTop: {}, IntersectionObserver });
+  callback([{isIntersecting:false}, {isIntersecting:true}]);
+  assert.ok(classes.has('nl-related-visible'));
+  callback([{isIntersecting:false}]);
+  assert.ok(!classes.has('nl-related-visible'));
+  const css = read('new-launches/new-launches.css');
+  assert.match(css, /\.nl-related-visible \.nl-to-top:not\(:focus-visible\)\{visibility:hidden;pointer-events:none\}/);
+  assert.match(css, /@media\(min-width:641px\)\{\s*body:has\(\.nl-wa-float\) \.project-related\{padding-inline:96px\}/);
+});
+
 // Project pages submit through one of two handlers: the shared project-page-form.js,
 // or an inline script on the hand-built pages. Both must satisfy the same contract,
 // so resolve whichever a page uses and assert against that.
