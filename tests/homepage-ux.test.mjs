@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -73,6 +74,69 @@ test('the HDB seller form visibly identifies invalid fields and hides its bot tr
   assert.ok(traps.every(match => match[1].includes('aria-hidden="true"')));
 });
 
+// Drive the actual head script through the late stylesheet and font frames.
+async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, event, target = true } = {}) {
+  const html = read('index.html').split('</head>')[0];
+  const script = html.match(/<script data-home-section-link>([\s\S]+?)<\/script>/);
+  assert.ok(script);
+  const window = new EventTarget();
+  window.location = { hash };
+  const frames = [];
+  const calls = [];
+  const section = {
+    getBoundingClientRect: () => ({ top }),
+    scrollIntoView: ({ block, behavior }) => calls.push([block, behavior]),
+  };
+  const fonts = Promise.withResolvers();
+  runInNewContext(script[1], {
+    window, AbortController,
+    performance: { getEntriesByType: () => [{ type }] },
+    requestAnimationFrame: fn => frames.push(fn),
+    document: {
+      documentElement: {},
+      fonts: { ready: fonts.promise },
+      querySelector(selector) {
+        assert.equal(selector, '#main > section:target');
+        return target ? section : null;
+      },
+    },
+    getComputedStyle: node => node === section ? { scrollMarginTop: '12px' } : { scrollPaddingTop: '88px' },
+  });
+  window.dispatchEvent(new Event('load'));
+  frames.shift()?.();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.length, 0);
+  if (event) window.dispatchEvent(new Event(event));
+  fonts.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  for (const frame of frames) frame();
+  return calls;
+}
+
+test('fresh homepage links correct a missed section once, after styles and fonts settle', async () => {
+  assert.deepEqual(await sectionVisit(), [['start', 'instant']]);
+  assert.deepEqual(await sectionVisit({ hash: '#faq', top: -240 }), [['start', 'instant']]);
+  for (const top of [94, 100, 107]) assert.deepEqual(await sectionVisit({ top }), []);
+});
+
+test('homepage links respect visitor input, history, and targets outside the main sections', async () => {
+  for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+    assert.deepEqual(await sectionVisit({ event }), [], event);
+  }
+  for (const opts of [{ type: 'reload' }, { type: 'back_forward' }, { hash: '' }, { target: false }]) {
+    assert.deepEqual(await sectionVisit(opts), []);
+  }
+});
+
+test('the mobile portrait reserves its full height before loading so booking links stay in view', () => {
+  const html = read('index.html');
+  assert.match(html, /\.advisor-photo-wrap\{[^}]*aspect-ratio:4\/5/);
+  const mobile = html.match(/@media\(max-width:860px\)\{\s*\.advisor\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(mobile, 'single-column advisor layout is missing');
+  assert.match(mobile, /\.advisor\{[^}]*padding:80px 20px/);
+  assert.match(mobile, /\.advisor-photo-wrap\{width:100%;max-width:360px;margin:0 auto;/);
+});
+
 test('advisor portrait offers a mobile density step with the original JPEG fallback', () => {
   const html = read('index.html');
   const picture = html.match(/<picture>\s*<source[^>]+joe-tay-propertysg-advisor[\s\S]*?<\/picture>/)?.[0];
@@ -93,7 +157,7 @@ test('advisor portrait offers a mobile density step with the original JPEG fallb
   const sizes = [...picture.matchAll(/sizes="([^"]+)"/g)].map(match => match[1]);
   assert.equal(sizes.length, 2);
   assert.equal(sizes[0], sizes[1]);
-  assert.match(sizes[0], /max-width:407px.*100vw - 48px.*max-width:860px.*360px.*425px/);
+  assert.match(sizes[0], /max-width:400px.*100vw - 40px.*max-width:860px.*360px.*425px/);
   assert.match(picture, /loading="lazy" decoding="async" width="800" height="1000"/);
 });
 
