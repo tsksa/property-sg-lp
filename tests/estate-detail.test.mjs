@@ -13,6 +13,7 @@ import { DETAIL_PAGES, detailBody, detailCopy, detailSchema, detailStats, flatCh
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const salePrices = (html) => [...html.matchAll(/<tr data-b=.*?data-label="Price">([^<]+)</g)].map(m => priceCents(m[1]));
 const slug = (town) => town.toLowerCase().replaceAll(' ', '-');
 const pages = DETAIL_PAGES.map((page) => ({ page, dir: `hdb-prices/${slug(page.town)}/${page.slug}`, html: read(`hdb-prices/${slug(page.town)}/${page.slug}/index.html`) }));
 const LIMITS = {
@@ -46,10 +47,15 @@ test('each flat-type search title, preview and AI link give the same median as t
   for (const { dir, html } of pages) {
     const nodes = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]));
     const dataset = nodes.flatMap((n) => n['@graph'] || []).find((n) => n['@type'] === 'Dataset');
-    const median = dataset.variableMeasured.find((v) => v.name === 'Median resale price').value;
+    const cents = salePrices(html).sort((a, b) => a - b);
+    assert.ok(cents.length && cents.every(Number.isSafeInteger), dir);
+    const mid = Math.floor(cents.length / 2);
+    const medianCents = cents.length % 2 ? cents[mid] : (cents[mid - 1] + cents[mid]) / 2;
+    const median = Math.round(medianCents / 100);
+    assert.equal(dataset.variableMeasured.find((v) => v.name === 'Median resale price').value, median, dir);
+    assert.equal(priceCents(html.match(/data-vc-median>([^<]+)/)[1]), median * 100, dir);
     const title = html.match(/<title>([^<]+)<\/title>/)[1];
-    const [, amount, thousands] = title.match(/\$([\d,]+)(k?)\b/);
-    assert.equal(Number(amount.replaceAll(',', '')) * (thousands ? 1000 : 1), median, dir);
+    assert.equal(priceCents(title.match(/\$[\d,]+k?\b/)[0]), median * 100, dir);
     assert.ok(html.includes(`<meta property="og:title" content="${title}">`), dir);
     assert.equal(nodes.find((n) => n.breadcrumb).name, title, dir);
     assert.ok(links.includes(`[${title.replace(' | PropertySG', '')}](https://joetay.com/${dir}/)`), dir);
@@ -62,7 +68,7 @@ test('median titles round once to the same dollar as the description and keep ex
     const { title, desc } = detailCopy({ page, t: 'Bukit Batok', st: { med, prices: [med], n: 1 }, latestFullMonth: '2026-11' });
     assert.ok(title.includes(price), title);
     assert.ok(title.length <= 60, title);
-    assert.ok(desc.includes(`median ${price.replace(/k$/, ',000')}`), desc);
+    assert.ok(desc.includes(`median $${Math.round(med).toLocaleString('en-SG')} in`), desc);
   }
 });
 
@@ -84,7 +90,7 @@ test('the listing shortcut separates available homes from sales within the examp
     assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town}.`));
     assert.ok(buyer.includes('href="/buy/#compare-listings"'));
     assert.match(buyer, /registered sales.*current availability/);
-    const prices = [...html.matchAll(/<tr data-b=.*?data-label="Price">([^<]+)</g)].map(m => priceCents(m[1]));
+    const prices = salePrices(html);
     assert.ok(prices.length && prices.every(cents => cents > 0));
     const total = prices.filter(cents => cents <= 100 * limit).length;
     const cap = `$${limit.toLocaleString('en-SG')}`;
