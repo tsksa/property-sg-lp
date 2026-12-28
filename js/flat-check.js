@@ -20,6 +20,30 @@
   var show = form.querySelector('[data-show]');
   var matchedFlat = null;
   var pendingSend = null;
+  var contact = first && form.querySelector('[data-cta="whatsapp-flat-check"]');
+  var seller, heading, legend, lastIntent;
+
+  // The same link is available before and after matching sales. Only use
+  // the public flat type and town in a draft, never the visitor's inputs.
+  function updateContact() {
+    if (!contact) return;
+    var intent = value('intent');
+    if (intent === lastIntent) return;
+    lastIntent = intent;
+    var buying = intent === 'Buying';
+    var home = 'a ' + form.getAttribute('data-noun') + ' in ' + town;
+    var message = '';
+    if (buying) {
+      message = 'Hi Joe, I’m looking at ' + home + '. Can you compare the asking price with recent sales?';
+    } else if (intent === 'Just checking') {
+      message = 'Hi Joe, can you help me check recent prices for ' + home + '?';
+    }
+    contact.href = message ? 'https://wa.me/6581881488?text=' + encodeURIComponent(message) : seller.href;
+    contact.textContent = buying ? 'Check an asking price on WhatsApp' : seller.label;
+    contact.setAttribute('data-lead-type', buying ? 'hdb_buyer' : 'valuation');
+    if (heading) heading.textContent = message ? 'Compare prices for ' + home.replace('-room', '\u2011room') : seller.heading;
+    if (legend) legend.textContent = buying ? 'Which flat are you considering?' : seller.legend;
+  }
 
   function value(name) {
     var field = form.elements[name];
@@ -64,6 +88,7 @@
   }
 
   function clearOldMatches() {
+    updateContact();
     if (matchedFlat === null || matchedFlat === selection()) return;
     matchedFlat = null;
     results.hidden = true;
@@ -157,6 +182,29 @@
     if (window.jtObserveLeadForm) window.jtObserveLeadForm(form, { leadType: 'valuation' });
   });
   if (show) {
+    if (contact) {
+      heading = document.getElementById('fc-h');
+      legend = first.querySelector('legend');
+      seller = {
+        href: contact.href, label: contact.textContent,
+        heading: heading && heading.textContent, legend: legend && legend.textContent,
+      };
+      var actions = contact.parentElement;
+      var phone = actions.querySelector('a[href^="tel:"]');
+      if (phone) {
+        // The buyer steps can receive focus before the contact links scroll into view.
+        phone.textContent = phone.textContent.replace(/^call /, 'Call ');
+        actions.replaceChildren(contact, phone);
+        actions.setAttribute('data-jt-result-actions', '');
+        results.setAttribute('data-jt-result-actions', '');
+      }
+      updateContact();
+      // Browsers can restore the selection without an input or change event.
+      window.addEventListener('pageshow', clearOldMatches);
+      form.addEventListener('reset', function () { queueMicrotask(clearOldMatches); });
+      contact.addEventListener('focus', updateContact);
+      contact.addEventListener('click', updateContact);
+    }
     first.addEventListener('input', clearOldMatches);
     first.addEventListener('change', clearOldMatches);
     show.addEventListener('click', function () {
