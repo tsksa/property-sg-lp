@@ -283,6 +283,7 @@ html.jt-theme-dark #valForm .val-chip:has(input:focus-visible){outline-color:#6e
 .val-group-label{display:block !important;font-size:.88rem !important;font-weight:600 !important;color:var(--navy) !important;margin:0 0 8px !important;letter-spacing:0.2px;text-transform:none}
 
 .val-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:0}
+.val-location{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
 @media(max-width:480px){.val-row:not(.val-location){grid-template-columns:1fr}}
 @media(max-width:319px){.val-location{grid-template-columns:1fr}}
 .val-row .val-group{margin-bottom:0}
@@ -292,7 +293,7 @@ html.jt-theme-dark #valForm .val-chip:has(input:focus-visible){outline-color:#6e
 .val-unit-suffix input{padding-right:54px !important}
 
 /* Detected address */
-.val-address-detected{margin-top:12px;padding:14px 16px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);border-radius:10px;font-size:0.9rem;color:var(--navy);line-height:1.5}
+.val-address-detected{margin-top:12px;padding:14px 16px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);border-radius:10px;font-size:0.9rem;color:var(--navy);line-height:1.5;scroll-margin-block:96px 16px}
 .val-address-detected strong{color:var(--emerald-aa);font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px;font-weight:600}
 .val-address-error{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.3);color:#991b1b}
 .val-address-error strong{color:#dc2626}
@@ -1130,6 +1131,7 @@ const detectPostalAddress = debounce(async code=>{
         addrBox.replaceChildren(lbl, detectedAddress || 'Check the postal code, or continue and Joe will confirm the address.');
         addrBox.tabIndex = -1;
         addrBox.focus({preventScroll:true});
+        addrBox.scrollIntoView({block:'nearest',behavior:'instant'});
       }, true);
       addrBox.style.display = 'block';
     } else if(data.results && data.results.length > 0){

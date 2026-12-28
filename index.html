@@ -729,34 +729,38 @@ body.dark-mode .exit-popup-form input:focus{border-color:var(--emerald)}
 .val-popup.show{display:flex;opacity:1}
 .val-popup-inner{background:#fff;border-radius:20px;padding:40px 36px;max-width:520px;width:100%;position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.15);max-height:92vh;overflow-y:auto}
 body.dark-mode .val-popup-inner{background:#13294d;color:#e8ecf3;box-shadow:0 24px 80px rgba(0,0,0,0.5)}
-.val-popup-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:none;background:#f5f5f5;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;color:#767676;z-index:1}
+.val-popup-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:none;background:#f5f5f5;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;color:#666;z-index:1}
 body.dark-mode .val-popup-close{background:rgba(255,255,255,0.08);color:rgba(232,236,243,0.7)}
 .val-popup h3{font-family:'Fraunces',Georgia,serif;font-size:1.6rem;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px;color:var(--navy)}
 body.dark-mode .val-popup h3{color:#fff}
-.val-popup-sub{font-size:0.9rem;color:#888;margin-bottom:22px;line-height:1.55}
+#valPopupTitle{margin-inline-end:40px;text-wrap:balance;overflow-wrap:anywhere}
+.val-popup-sub{font-size:0.9rem;color:#666;margin-bottom:22px;line-height:1.55}
 body.dark-mode .val-popup-sub{color:rgba(232,236,243,0.7)}
 .val-popup-form{display:flex;flex-direction:column;gap:14px}
 .val-popup-form label{display:flex;flex-direction:column;gap:6px;font-size:0.78rem;font-weight:600;color:#555;letter-spacing:0.2px}
 body.dark-mode .val-popup-form label{color:rgba(232,236,243,0.85)}
-.val-popup-form input,.val-popup-form select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ddd;font-family:inherit;font-size:0.95rem;font-weight:400;outline:none;transition:border .2s;color:#111;background:#fff}
+.val-popup-form input,.val-popup-form select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #808b99;font-family:inherit;font-size:0.95rem;font-weight:400;transition:border .2s;color:#111;background:#fff}
 @media(max-width:768px){.val-popup-form input,.val-popup-form select{font-size:16px}}
-body.dark-mode .val-popup-form input,body.dark-mode .val-popup-form select{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);color:#fff}
-.val-popup-form input:focus,.val-popup-form select:focus{border-color:var(--emerald)}
-.val-popup-form input::placeholder{color:#aaa}
-body.dark-mode .val-popup-form input::placeholder{color:rgba(232,236,243,0.4)}
+body.dark-mode .val-popup-form input,body.dark-mode .val-popup-form select{background:rgba(255,255,255,0.06);border-color:#90a4bd;color:#fff}
+.val-popup-form input:focus,.val-popup-form select:focus{border-color:var(--emerald-aa)}
+.val-popup :focus-visible{outline:2px solid var(--emerald-aa);outline-offset:3px}
+body.dark-mode .val-popup :focus-visible{outline-color:#6ee7c1}
+.val-popup-form input::placeholder{color:#666;opacity:1}
+body.dark-mode .val-popup-form input::placeholder{color:#bdcbe0}
 .val-popup-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.val-popup-addr{background:var(--cream);border-left:3px solid var(--emerald);padding:10px 14px;border-radius:0 8px 8px 0;font-size:0.85rem;line-height:1.5;color:#333}
+.val-popup-addr{background:var(--cream);border-left:3px solid var(--emerald);padding:10px 14px;border-radius:0 8px 8px 0;font-size:0.85rem;line-height:1.5;color:#333;scroll-margin-block:8px}
 .val-popup-addr.error{border-left-color:#e67e22;background:#fff8f0;color:#8a4a00}
 .val-popup-addr strong{display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;color:#666;font-weight:700}
 .val-popup-err{display:none;background:#fdf1f1;border-left:3px solid #d9534f;padding:10px 14px;border-radius:0 8px 8px 0;font-size:0.85rem;line-height:1.5;color:#8a1f1b}
 body.dark-mode .val-popup-err{background:rgba(217,83,79,0.14);color:#f3b8b5}
 body.dark-mode .val-popup-addr{background:rgba(16,185,129,0.12);color:rgba(232,236,243,0.9)}
 body.dark-mode .val-popup-addr strong{color:rgba(232,236,243,0.6)}
-.val-popup-form button[type="submit"]{width:100%;padding:14px;border-radius:10px;background:var(--emerald);color:#fff;font-weight:700;font-size:0.95rem;border:none;cursor:pointer;transition:all .25s;margin-top:6px}
+.val-popup-form button[type="submit"]{width:100%;padding:14px;border-radius:10px;background:var(--emerald-aa);color:#fff;font-weight:700;font-size:0.95rem;border:none;cursor:pointer;transition:all .25s;margin-top:6px}
 .val-popup-form button[type="submit"]:hover:not(:disabled){background:var(--emerald-dark)}
 .val-popup-form button[type="submit"]:disabled{opacity:0.6;cursor:not-allowed}
-.val-popup-note{font-size:0.75rem;color:#767676;text-align:center;margin-top:8px;line-height:1.5}
-body.dark-mode .val-popup-note{color:rgba(232,236,243,0.5)}
+.val-popup-note{font-size:0.75rem;color:#666;text-align:center;margin-top:8px;line-height:1.5}
+.val-popup-note a{text-decoration:underline;text-underline-offset:2px}
+body.dark-mode .val-popup-note{color:rgba(232,236,243,0.75)}
 .val-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:520px){.val-popup-row{grid-template-columns:1fr}.val-popup-inner{padding:32px 22px}}
 
@@ -2402,6 +2406,7 @@ valPostalInput.addEventListener('input',_valDebounce(async()=>{
         valAddrBox.replaceChildren(lbl,valDetectedAddress||'Check the postal code, or continue and Joe will confirm the address.');
         valAddrBox.tabIndex=-1;
         valAddrBox.focus({preventScroll:true});
+        valAddrBox.scrollIntoView({block:'nearest',behavior:'instant'});
       },true);
       valAddrBox.style.display='block';
     } else if(data.results&&data.results.length>0){
