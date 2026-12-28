@@ -1,6 +1,7 @@
 // Optional, loaded when a search has enough sales for a median. Only use
 // the records already selected by summarise(). Never look the address up again.
 import { flatTypeLabel, monthLabel, salePriceLabel } from './block-estimate-core.mjs';
+import { priceCents } from './property-amount.mjs';
 
 let stylesheet;
 function styles() {
@@ -50,6 +51,87 @@ function saleRow(sale, rank, middle) {
   return row;
 }
 
+// The rows are already sorted by registered price. Compare the exact amounts,
+// never the median rounded to the nearest thousand.
+function priceComparison(sales, jump) {
+  const prices = sales.map(row => priceCents(String(Number(row.resale_price))));
+  if (prices.includes(null)) return null;
+
+  const box = node('details', '', 'bss-compare');
+  const label = node('label', 'Asking price (S$)');
+  const input = node('input');
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.autocomplete = 'off';
+  input.placeholder = 'e.g. 565,000';
+  label.append(input);
+  const fields = node('div', '', 'bss-fields');
+  const answer = node('div', '', 'bss-answer');
+  answer.setAttribute('role', 'status');
+  answer.setAttribute('aria-atomic', 'true');
+  const links = node('div', '', 'bss-nearest');
+
+  function clear() {
+    input.removeAttribute('aria-invalid');
+    answer.textContent = '';
+    links.textContent = '';
+  }
+
+  function revealAnswer() {
+    // Move just the dialog if the counts would fall below the visible area.
+    const dialog = box.closest('dialog');
+    if (!dialog || !dialog.open || !box.open) return;
+    const offset = answer.getBoundingClientRect().bottom - dialog.getBoundingClientRect().bottom;
+    const space = Math.min(96, dialog.clientHeight * 0.15);
+    if (offset + space > 0) dialog.scrollTop += Math.ceil(offset + space);
+  }
+
+  function compare() {
+    clear();
+    requestAnimationFrame(revealAnswer);
+    const asking = priceCents(input.value);
+    if (!asking) {
+      input.setAttribute('aria-invalid', 'true');
+      answer.textContent = 'Enter a positive price, such as 565,000 or 565k.';
+      input.focus();
+      return;
+    }
+
+    const below = prices.filter(price => price < asking).length;
+    const same = prices.filter(price => price === asking).length;
+    const counts = node('dl');
+    for (const [name, count] of [['Below', below], ['Same price', same], ['Above', prices.length - below - same]]) {
+      const group = node('div');
+      group.append(node('dt', name), node('dd', String(count)));
+      counts.append(group);
+    }
+    answer.append(counts);
+
+    // An exact match goes to the first matching row. Show both prices when
+    // the asking price falls halfway between two different registered prices.
+    const sides = same ? [below] : [below - 1, below].filter(i => i >= 0 && i < prices.length);
+    const gap = i => Math.abs(prices[i] - asking);
+    const closest = Math.min(...sides.map(gap));
+    links.append(node('span', same ? 'Matching price' : 'Closest to your price'));
+    for (const i of sides.filter(index => gap(index) === closest)) {
+      const link = button('View ' + salePriceLabel(sales[i].resale_price), () => jump(i));
+      link.setAttribute('aria-label', link.textContent + ' sale, row ' + (i + 1));
+      links.append(link);
+    }
+  }
+
+  input.addEventListener('input', clear);
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    compare();
+  });
+  fields.append(label, button('Compare', compare));
+  box.append(node('summary', 'Compare an asking price'), fields, answer, links,
+    node('p', 'This compares past sales only. It cannot determine the HDB valuation.'));
+  return box;
+}
+
 function openSales(trigger, { range, sampleSales }, road, truncated) {
   const { count, flatType, scope, startMonth, endMonth, median } = range;
   const title = `${flatTypeLabel(flatType)} · ${count} sales`;
@@ -79,6 +161,8 @@ function openSales(trigger, { range, sampleSales }, road, truncated) {
     row.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 
+  const comparison = priceComparison(sampleSales, jump);
+  if (comparison) intro.append(comparison);
   const actions = node('div', '', 'bss-jumps');
   actions.append(button('Lowest', () => jump(0)), button('Middle', () => jump(mid)), button('Highest', () => jump(count - 1)));
   intro.append(actions);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HDB Resale Prices by Block and Street | PropertySG</title>
-<meta name="description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
+<meta name="description" content="Check HDB resale prices by block and street or postal code. Compare an asking price with registered sales of the same flat type. Free, no sign-up.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/neighbour-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Resale Prices by Block and Street">
-<meta property="og:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
+<meta property="og:description" content="Check HDB resale prices by block and street or postal code. Compare an asking price with registered sales of the same flat type. Free, no sign-up.">
 <meta property="og:url" content="https://joetay.com/neighbour-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB Resale Prices by Block and Street">
-<meta name="twitter:description" content="Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.">
+<meta name="twitter:description" content="Check HDB resale prices by block and street or postal code. Compare an asking price with registered sales of the same flat type. Free, no sign-up.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -33,13 +33,13 @@
  "url": "https://joetay.com/neighbour-prices/",
  "applicationCategory": "RealEstateApplication",
  "operatingSystem": "Web",
- "dateModified": "2026-12-27",
+ "dateModified": "2026-12-28",
  "offers": {
   "@type": "Offer",
   "price": "0",
   "priceCurrency": "SGD"
  },
- "description": "Check HDB resale prices by block and street or postal code. Compare flat types, floors and sale dates, with a six-sale Ang Mo Kio example. Free, no sign-up.",
+ "description": "Check HDB resale prices by block and street or postal code. Compare an asking price with registered sales of the same flat type. Free, no sign-up.",
  "isBasedOn": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
  "provider": {
   "@type": "RealEstateAgent",
@@ -281,7 +281,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <span class="np-eyebrow">Free · Official HDB data · No sign-up</span>
   <h1>Check HDB resale prices by block or postal code</h1>
-  <p class="np-lede">What did your neighbours sell for? Enter your block and street or six-digit postal code. Compare registered sales by flat type, size, storey and month.</p>
+  <p class="np-lede">Enter your block and street or six-digit postal code. Open the sales for your flat type to see how many sold below, at or above your asking price.</p>
   <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
   <div class="np-card">
     <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off" novalidate>
@@ -355,6 +355,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </table>
     </div>
     <p>The April and June flats both measured 91 m² and were on storeys 4–6. One sold for <strong>$40,000 more</strong>. The records don’t show either flat’s facing or condition. Check those details before using either sale to set your price.</p>
+    <h3 id="compare-asking-price">How does a $565,000 asking price compare with these sales?</h3>
+    <p>Four of the six flats sold for less than $565,000, none sold at that price and two sold for more. The closest sale price was <strong>$568,000</strong>, or $3,000 higher. The two flats at that price were on different floors.</p>
+    <p>To check your own price, <a href="#block-search">find your block</a>, open the sales behind a median and choose <strong>Compare an asking price</strong>. Check the street and dates shown. The comparison uses those registered prices and does not determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-calculator">HDB valuation</a>.</p>
     <h3 id="sales-behind-median">Which sales count towards my HDB block’s median price?</h3>
     <p>The tool compares the same flat type in your block over 12 months, then 24. If it still finds fewer than three sales, it checks the whole street over the same two periods. It shows a median only when at least three sales qualify.</p>
     <p>Look for the location and dates below the median. Open the sales list there to see the prices in order. With an odd number of sales, the middle price is the median. With an even number, average the two middle prices. At Block 640 the third and fourth prices were both $560,000. The tool rounds the median to the nearest $1,000.</p>
@@ -363,7 +366,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>Using CPF or a home loan? The buyer must submit the <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date. A cash-only buyer can skip this step.</p>
     <p>Buying? Try the <a href="/insights/hdb-valuation-explained.html#cov-calculator">cash over valuation calculator</a> or <a href="/buy/#offer-budget">compare two offers</a>. Selling? <a href="/valuation.html?propType=HDB">Ask Joe for an indicative price range</a>.</p>
     <p>The six sales come from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
-    <p class="np-source">Tool provided by <a href="/about-joe/">Joe Tay</a>, ERA Realty Network · CEA R009618D. Tool updated and example checked <time datetime="2026-12-27">27 Dec 2026</time>.</p>
+    <p class="np-source">Tool provided by <a href="/about-joe/">Joe Tay</a>, ERA Realty Network · CEA R009618D. Tool updated and example checked <time datetime="2026-12-28">28 Dec 2026</time>.</p>
   </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">

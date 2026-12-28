@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as core from '../assets/block-estimate-core.mjs';
+import { priceCents } from '../assets/property-amount.mjs';
 import { fetchSales, SALES_FETCH_LIMITS } from '../assets/block-sales-data.mjs';
 
 import {
@@ -38,7 +39,7 @@ test('median, quantile and month arithmetic', () => {
 });
 
 // data.gov.sg d_8b84c4ee58e3cfc0ece0d773c8ca6abc, block 640 ANG MO KIO AVE 6,
-// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 23 Dec 2026.
+// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 28 Dec 2026.
 test('the public block example reconciles to the six sales and the live summary method', () => {
   const page = read('neighbour-prices/index.html');
   const example = page.split('id="block-example"')[1].split('</section>')[0];
@@ -60,6 +61,12 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(example.includes(money(Math.min(...prices)) + ' to ' + money(Math.max(...prices))));
   assert.ok(example.includes('median was <strong>' + money(range.median)));
   assert.ok(example.includes(money(rows[4][3] - rows[1][3]) + ' more'));
+  const asking = 565000;
+  const nearest = prices.reduce((a, b) => Math.abs(a - asking) < Math.abs(b - asking) ? a : b);
+  assert.equal(prices.filter(price => price < asking).length, 4);
+  assert.equal(prices.filter(price => price > asking).length, 2);
+  assert.ok(example.includes('Four of the six flats sold for less than ' + money(asking) + ', none sold at that price and two sold for more.'));
+  assert.ok(example.includes('closest sale price was <strong>' + money(nearest) + '</strong>, or ' + money(nearest - asking) + ' higher'));
   const cov = example.split('id="block-median"')[1].split('</p>')[0];
   assert.ok(cov.includes('pay the ' + money(range.median) + ' median'));
   assert.ok(cov.includes('HDB values the flat at $550,000'));
@@ -72,6 +79,10 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
   const app = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(app['@type'], 'WebApplication');
+  assert.ok(app.description.includes('Compare an asking price with registered sales'));
+  assert.ok(page.includes(`<meta name="description" content="${app.description}">`));
+  assert.ok(page.includes(`<meta property="og:description" content="${app.description}">`));
+  assert.ok(page.includes(`<meta name="twitter:description" content="${app.description}">`));
   assert.match(app.dateModified, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(example.includes(`<time datetime="${app.dateModified}">`));
   assert.ok(example.includes(`<a href="/about-joe/">${app.provider.alternateName}</a>`));
@@ -260,10 +271,11 @@ class RenderNode {
 }
 function descend(node) { return node.children.flatMap((n) => n instanceof RenderNode ? [n, ...descend(n)] : []); }
 
-test('the block and street sale list marks the middle rows and never submits the surrounding form', async () => {
+function saleDialogHarness() {
   let active;
   class Control extends RenderNode {
     isConnected = true;
+    closest() { return null; }
     addEventListener(type, callback) { this[type === 'close' ? 'onClose' : type] = callback; }
     showModal() { this.open = true; }
     close() { this.open = false; this.onClose(); }
@@ -271,9 +283,15 @@ test('the block and street sale list marks the middle rows and never submits the
     focus() { active = this; }
   }
   const head = new Control('head'), body = new Control('body');
-  const context = { ...core, document: { head, body, createElement: tag => new Control(tag) } };
-  const js = read('assets/block-sale-sample.mjs').replace(/^import .*$/m, '').replace('export async function', 'async function');
+  const context = { ...core, priceCents, requestAnimationFrame: fn => fn(),
+    document: { head, body, createElement: tag => new Control(tag) } };
+  const js = read('assets/block-sale-sample.mjs').replace(/^import .*$/gm, '').replace('export async function', 'async function');
   vm.runInNewContext(js, context);
+  return { Control, head, body, context, focused: () => active };
+}
+
+test('the block and street sale list marks the middle rows and never submits the surrounding form', async () => {
+  const { Control, head, body, context, focused } = saleDialogHarness();
   const street = [sale('2026-08', 543210.25), sale('2026-05', 510000), sale('2026-04', 575000)];
   for (const extra of [[], [sale('2026-03', 555000)]]) {
     const s = summarise({ blockRecords: street.slice(0, 1), streetRecords: [...street, ...extra], flatType: '4 ROOM', now: NOW });
@@ -294,9 +312,9 @@ test('the block and street sale list marks the middle rows and never submits the
     const buttons = [trigger, ...descend(dialog).filter(n => n.tagName === 'button')];
     assert.ok(buttons.every(b => b.type === 'button'));
     buttons.find(b => b.textContent === 'Middle').click();
-    assert.equal(active, rows[1]);
+    assert.equal(focused(), rows[1]);
     buttons.find(b => b.textContent === 'Close').click();
-    assert.equal(active, trigger);
+    assert.equal(focused(), trigger);
     assert.equal(dialog.isConnected, false);
     host.isConnected = false;
     await context.offerSales(host, s, 'Test Road', {});
@@ -309,6 +327,66 @@ test('the block and street sale list marks the middle rows and never submits the
   for (const file of ['neighbour-prices/index.html', 'assets/block-estimate.js']) {
     assert.match(read(file), /import\('[^']+block-sale-sample\.mjs'\).*offerSales/);
   }
+});
+
+test('compare an asking price using the exact registered amounts, including ties and cents', () => {
+  const { context, focused } = saleDialogHarness();
+  let target;
+  const records = [500000, 528000, 560000, 560000, 568000, 568000].map(price => sale('2026-08', price));
+  const box = context.priceComparison(records, i => { target = i; });
+  const input = box.querySelector('input');
+  const answer = box.querySelector('.bss-answer');
+  const links = box.querySelector('.bss-nearest');
+  const compare = box.querySelector('button');
+  assert.equal(answer.attributes.role, 'status');
+  assert.equal(input.autocomplete, 'off');
+  assert.equal(compare.type, 'button');
+  assert.equal(box.querySelector('form'), null);
+  for (const [price, counts, nearest] of [
+    ['565,000', [4, 0, 2], [4]],
+    ['S$560k', [2, 2, 2], [2]],
+    ['564000', [4, 0, 2], [3, 4]],
+    ['563999.99', [4, 0, 2], [3]],
+    ['564000.01', [4, 0, 2], [4]],
+    ['1.2m', [6, 0, 0], [5]],
+    ['499999.99', [0, 0, 6], [0]],
+  ]) {
+    input.value = price;
+    input.input();
+    assert.equal(answer.textContent + links.textContent, '');
+    compare.click();
+    assert.deepEqual(descend(answer).filter(n => n.tagName === 'dd').map(n => +n.textContent), counts);
+    const buttons = descend(links).filter(n => n.tagName === 'button');
+    assert.equal(buttons.length, nearest.length);
+    buttons.forEach((button, i) => {
+      assert.equal(button.type, 'button');
+      assert.equal(button.textContent, 'View ' + core.salePriceLabel(records[nearest[i]].resale_price));
+      button.click();
+      assert.equal(target, nearest[i]);
+    });
+  }
+  for (const bad of ['', '0', '-500', '10,0', '5e5', '123.456', '<b>500</b>']) {
+    input.value = bad;
+    compare.click();
+    assert.equal(focused(), input);
+    assert.equal(input.attributes['aria-invalid'], 'true');
+    assert.equal(links.textContent, '');
+    assert.match(answer.textContent, /Enter a positive price/);
+  }
+  input.input();
+  assert.equal(input.attributes['aria-invalid'], undefined);
+  const exact = context.priceComparison([543210.24, 543210.25, 543210.26].map(price => sale('2026-04', price)), () => {});
+  const field = exact.querySelector('input');
+  field.value = '543,210.25';
+  let prevented = false;
+  const event = { key: 'Enter', preventDefault() { prevented = true; } };
+  field.keydown({ ...event, isComposing: true });
+  assert.equal(prevented, false);
+  field.keydown(event);
+  assert.equal(prevented, true);
+  assert.equal(exact.querySelector('dl').textContent, 'Below1Same price1Above1');
+  assert.equal(exact.querySelector('.bss-nearest').querySelector('button').textContent, 'View $543,210.25');
+  assert.equal(context.priceComparison([...records, sale('2026-08', 'not a price')], () => {}), null);
 });
 
 test('a dated block suggestion requires an explicit choice and discards edits and stale clicks', () => {
