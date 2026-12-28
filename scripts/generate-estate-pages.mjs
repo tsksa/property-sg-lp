@@ -30,7 +30,7 @@ import {
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -651,7 +651,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       .filter((other) => other !== town && townMeta.has(slug(other)))
       .map((other) => {
         const sales = stats(byTown.get(other), window12).inWin.filter(matches(page));
-        return { name: title(other), href: DETAIL_PAGES.some((p) => p.town === other && p.id === page.id) ? detailPath(page, slug(other)) : `/hdb-prices/${slug(other)}/${page.model ? '' : `#${page.id}`}`, n: sales.length, med: median(sales.map((r) => Number(r.resale_price))) };
+        return { name: title(other), href: DETAIL_PAGES.some((p) => p.town === other && p.id === page.id && addedBy(page)(p)) ? detailPath(page, slug(other)) : `/hdb-prices/${slug(other)}/${page.model ? '' : `#${page.id}`}`, n: sales.length, med: median(sales.map((r) => Number(r.resale_price))) };
       })
       .filter((row) => row.n >= (page.model ? MIN_BAND_SALES : MIN_TYPE_SALES));
     const rentRows = (rentByTown.get(town) || []).filter((r) => rentFlatType(r.flat_type) === page.rentFt).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);

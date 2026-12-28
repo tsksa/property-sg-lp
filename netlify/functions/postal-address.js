@@ -7,8 +7,9 @@ const reply = (statusCode, data) => ({
   body: JSON.stringify(data),
 });
 
-// Load the public, dated HDB snapshot only on a sales-tool fallback. Keep
-// suggestions out of OneMap results, lead autofill and price alert addresses.
+// Load the public, dated HDB snapshot only when a caller asks for a fallback.
+// Keep suggestions out of OneMap results and price alert addresses. A lead form
+// may send one only after the visitor confirms it.
 let blockIndex;
 function suggestedBlock(postal) {
   if (!blockIndex) {

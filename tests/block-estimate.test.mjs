@@ -437,6 +437,19 @@ test('a dated block suggestion requires an explicit choice and discards edits an
     assert.deepEqual(calls.splice(0), [[core.blockAddress('640','ANG MO KIO AVE 6'),search]]);
   }
   assert.equal(head.childElementCount, 1);
+
+  // A lead form only asks: the visitor keeps typing where they were.
+  active = null;
+  for (const yes of [true, false]) {
+    const card = context.offerBlock(form, input, suggestion, (address, confirmed) => calls.push([address, confirmed]), true);
+    assert.equal(active, null);
+    assert.match(card.querySelector('p').textContent, /couldn’t check it live.*HDB records saved on 27 Dec 2026/);
+    assert.match(card.querySelector('details').textContent, /^Sources.*HDB Existing Building.*Open Data Licence/);
+    const buttons = descend(card).filter(n=>n.tagName==='button');
+    assert.deepEqual(buttons.map(b=>[b.type, b.textContent]), [['button','Yes, this is my block'], ['button','No']]);
+    buttons[yes ? 0 : 1].click();
+    assert.deepEqual(calls.splice(0), [[core.blockAddress('640','ANG MO KIO AVE 6'), yes]]);
+  }
 });
 
 function renderHarness(salesLookup = fetchSales) {

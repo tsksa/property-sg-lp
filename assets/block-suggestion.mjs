@@ -1,5 +1,6 @@
-// Loaded only when live lookup is unavailable. A choice always goes through
-// the manual HDB search. This module never fetches sales or submits a form.
+// Loaded only when live lookup is unavailable. In the sales tools a choice
+// always goes through the manual HDB search. This module never fetches sales
+// or submits a form.
 import { blockAddress } from './block-estimate-core.mjs';
 
 function element(tag, text) {
@@ -16,7 +17,11 @@ function source(label, href) {
   return link;
 }
 
-export function offerBlock(form, input, suggestion, select) {
+/**
+ * @param {boolean} [askOnly]  for a lead form, which records the address only on a
+ *   "yes": the card leaves the visitor's focus and scroll position alone.
+ */
+export function offerBlock(form, input, suggestion, select, askOnly = false) {
   const { block, street, accessed } = suggestion;
   if (typeof block !== 'string' || typeof street !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(accessed)) throw Error('address');
   const address = blockAddress(block, street);
@@ -36,13 +41,16 @@ export function offerBlock(form, input, suggestion, select) {
   card.className = 'jt-block-check';
   const road = address.road.toLowerCase().replace(/(^| )\w/g, s => s.toUpperCase());
   const title = element('h3', 'Block ' + address.block + ', ' + road);
-  const message = element('p', 'Is this your block? We couldn’t verify it live.');
+  const message = element('p', askOnly
+    ? 'Is this your block? We couldn’t check it live, so this comes from HDB records saved on ' + date + '.'
+    : 'Is this your block? We couldn’t verify it live.');
   message.id = input.id + '-suggestion-note';
   title.tabIndex = -1;
   title.setAttribute('aria-describedby', message.id);
   const actions = document.createElement('div');
   const postal = input.value;
-  for (const [label, search] of [['Yes, see sales', true], ['Edit block or street', false]]) {
+  const choices = askOnly ? [['Yes, this is my block', true], ['No', false]] : [['Yes, see sales', true], ['Edit block or street', false]];
+  for (const [label, search] of choices) {
     const button = element('button', label);
     button.type = 'button';
     button.addEventListener('click', () => {
@@ -62,6 +70,13 @@ export function offerBlock(form, input, suggestion, select) {
     source('Singapore Open Data Licence', 'https://data.gov.sg/open-data-licence'), ' · ',
     source('OneMap licence', 'https://www.onemap.gov.sg/legal/opendatalicence.html'),
   );
+  if (askOnly) {
+    const sources = document.createElement('details');
+    sources.append(element('summary', 'Sources'), credit);
+    card.append(title, message, actions, sources);
+    form.append(card);
+    return card;
+  }
   card.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       card.remove();
