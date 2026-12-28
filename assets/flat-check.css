@@ -12,6 +12,13 @@
 .fc button:hover{background:#065f46}
 .fc button:disabled{opacity:.7;cursor:default}
 .fc .fc-note{font-size:.88rem;margin:8px 0 0}
+#check-price #fc-h{text-wrap:balance}
+.fc [data-jt-result-actions],.fc [data-jt-result-actions] a{scroll-margin-block:100px 16px}
+.fc .fc-note[data-jt-result-actions]{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
+.fc .fc-note[data-jt-result-actions] a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;text-align:center;text-wrap:balance;line-height:1.4;overflow-wrap:anywhere}
+.fc .fc-note[data-jt-result-actions] a:first-child{border:1px solid currentColor;border-radius:10px;padding:10px 12px;font-weight:700;text-decoration:none}
+.fc .fc-note[data-jt-result-actions] a:first-child:hover{text-decoration:underline}
+@media(max-width:600px){.fc .fc-note[data-jt-result-actions] a{width:100%}}
 .fc a{color:#047857;text-decoration:underline}
 .fc [data-matches]{margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#f1f5f2}
 .fc [data-matches] ul{margin:0 0 8px;padding-left:20px}

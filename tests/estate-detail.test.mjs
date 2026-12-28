@@ -169,6 +169,81 @@ test('contact fields stay disabled until the script is ready, with WhatsApp and 
   }
 });
 
+test('flat checks offer a private, intent-specific WhatsApp draft even before a search', async () => {
+  const on = {};
+  const listen = (event, fn) => { on[event] = fn; };
+  const intent = { value: 'Buying' };
+  const heading = { textContent: 'Own a 5-room flat in Jurong West?' };
+  const legend = { textContent: 'Step 1 of 2: your flat' };
+  const first = { addEventListener: listen, querySelector: s => s === 'legend' ? legend : null };
+  const attrs = {};
+  const seller = 'https://wa.me/6581881488?text=Owner%20draft';
+  const phone = { textContent: 'call +65 8188 1488' };
+  const matches = { setAttribute(k, v) { this[k] = v; } };
+  const actions = {
+    querySelector: () => phone,
+    replaceChildren(...links) { this.links = links; },
+    setAttribute(k, v) { this[k] = v; },
+  };
+  const link = {
+    href: seller, textContent: 'WhatsApp Joe', parentElement: actions,
+    addEventListener: listen, setAttribute(k, v) { attrs[k] = v; },
+  };
+  const parts = {
+    '[data-step="1"]': first, '[data-show]': { addEventListener() {} },
+    '[data-cta="whatsapp-flat-check"]': link, '[data-matches]': matches,
+  };
+  const form = {
+    elements: { intent, block: { value: '888A' }, name: { value: 'Private' }, phone: { value: '80000000' } },
+    getAttribute: k => ({ 'data-town': 'Jurong West', 'data-noun': '5-room flat' })[k],
+    addEventListener: listen, querySelector: s => parts[s] || null,
+  };
+  vm.runInNewContext(read('js/flat-check.js'), {
+    window: { addEventListener: listen },
+    document: { getElementById: id => id === 'flatCheckForm' ? form : heading, addEventListener() {} },
+    queueMicrotask,
+  });
+  const draft = () => {
+    const url = new URL(link.href);
+    assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+    assert.deepEqual([...url.searchParams.keys()], ['text']);
+    assert.doesNotMatch(decodeURIComponent(link.href), /888A|Private|80000000/);
+    return url.searchParams.get('text');
+  };
+  const buyer = draft();
+  assert.equal(actions.links[0], link);
+  assert.equal(actions.links[1], phone);
+  assert.equal(actions['data-jt-result-actions'], '');
+  assert.equal(matches['data-jt-result-actions'], '');
+  assert.match(heading.textContent, /5\u2011room flat in Jurong West/);
+  assert.match(buyer, /a 5-room flat in Jurong West.*asking price/);
+  assert.doesNotMatch(buyer + heading.textContent, /own|sell/i);
+  assert.doesNotMatch(legend.textContent, /of 2/);
+  assert.match(link.textContent, /asking price/);
+  assert.equal(attrs['data-lead-type'], 'hdb_buyer');
+  intent.value = 'Just checking';
+  on.input();
+  assert.match(draft(), /check recent prices for a 5-room flat in Jurong West/);
+  assert.doesNotMatch(draft(), /own|buy|sell/i);
+  assert.equal(attrs['data-lead-type'], 'valuation');
+  intent.value = 'Selling';
+  on.change();
+  assert.equal(link.href, seller);
+  assert.equal(link.textContent, 'WhatsApp Joe');
+  assert.match(heading.textContent, /^Own/);
+  assert.match(legend.textContent, /Step 1 of 2/);
+  intent.value = 'Buying';
+  on.pageshow();
+  assert.equal(draft(), buyer);
+  on.reset();
+  intent.value = 'Selling';
+  await Promise.resolve();
+  assert.equal(link.href, seller);
+  intent.value = 'Buying';
+  on.click();
+  assert.equal(draft(), buyer);
+});
+
 test('thin groups show no median, and one lease band is described rather than compared', () => {
   const page = DETAIL_PAGES[0];
   const tx = [
