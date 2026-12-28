@@ -67,6 +67,16 @@ export const GUIDE_CTAS = {
     location: 'how_long_to_sell',
     leadType: 'seller',
   },
+  'hdb-sale-proceeds-when-you-get-the-money': {
+    heading: 'Working out what you will have, and when?',
+    text: 'Send Joe your block, flat type and the date you need the money by. He will estimate your cash and CPF from recent sales and work back to when the flat should be sold.',
+    wa: 'Hi Joe, I’m planning to sell my [flat type] at Block [number], [town]. I need the sale money by [month and year]. Can we work out the dates?',
+    waLabel: 'WhatsApp Joe about your dates',
+    href: '/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator',
+    label: 'Estimate your sale proceeds →',
+    location: 'sale_proceeds_dates',
+    leadType: 'seller',
+  },
   'how-to-sell-condo-singapore': {
     heading: 'Selling a condo?',
     text: 'Send Joe the project, the unit size and roughly which floor. He will look at the recent caveats in your project and talk you through pricing, the option and completion.',

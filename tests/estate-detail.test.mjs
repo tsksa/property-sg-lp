@@ -15,6 +15,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const slug = (town) => town.toLowerCase().replaceAll(' ', '-');
 const pages = DETAIL_PAGES.map((page) => ({ page, dir: `hdb-prices/${slug(page.town)}/${page.slug}`, html: read(`hdb-prices/${slug(page.town)}/${page.slug}/index.html`) }));
+const LIMITS = {
+  'BUKIT BATOK 3-room': 400000, 'JURONG WEST 3-room': 400000, 'YISHUN maisonette': 900000,
+  'TAMPINES 3-room': 500000, 'TAMPINES 4-room': 600000, 'TAMPINES 5-room': 800000,
+};
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
   month: '2026-10', town: 'BUKIT BATOK', flat_type: '3 ROOM', block: '123', street_name: 'BT BATOK ST 11', storey_range: '04 TO 06',
@@ -49,7 +53,7 @@ test('the printed sale count matches the rows a visitor can look up, once each',
 test('the listing shortcut separates available homes from sales within the example budget', () => {
   for (const { html, page, dir } of pages) {
     const buyer = html.split('<section id="for-sale">')[1].split('</section>')[0];
-    const limit = page.model ? 900000 : 400000;
+    const limit = LIMITS[`${page.town} ${page.id}`];
     const town = page.town.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     assert.ok(buyer.includes('href="https://homes.hdb.gov.sg/home/finding-a-flat"'), dir);
     assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town}.`));
@@ -790,4 +794,30 @@ test('each town offers exactly the registered sales in its published flat types 
       }
     }
   }
+});
+
+test('the Tampines pages use size groups for their flat type and link to each other', () => {
+  const groups = { '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
+  for (const { page, html, dir } of pages.filter(({ page }) => page.town === 'TAMPINES')) {
+    assert.deepEqual([...html.matchAll(/<span data-size-sales="\w+">([^<]+)</g)].map((m) => m[1]), groups[page.id], dir);
+    const counts = [...html.matchAll(/<span data-size-sales="\w+">.*?data-label="Sales">([\d,]+)</g)].map((m) => Number(m[1].replace(',', '')));
+    assert.equal(counts.reduce((a, b) => a + b), (html.match(/<tr data-b="/g) || []).length, dir);
+    for (const other of ['3-room', '4-room', '5-room']) if (other !== page.id) assert.ok(html.includes(`href="/hdb-prices/tampines/${other}/"`), `${dir} → ${other}`);
+    assert.ok(html.includes('href="/insights/hdb-sale-proceeds-when-you-get-the-money.html"'), dir);
+  }
+  const four = pages.find(({ dir }) => dir === 'hdb-prices/tampines/4-room').html;
+  assert.match(four, /Move to a bigger flat:<\/strong> the median Tampines 5-room flat.*href="\/hdb-prices\/tampines\/5-room\/">See 5-room sales/);
+});
+
+test('a smaller size group that sold for more is explained by its longer lease', () => {
+  const page = DETAIL_PAGES.find((p) => p.town === 'TAMPINES' && p.id === '4-room');
+  const rows = (floor_area_sqm, remaining_lease, resale_price) => Array.from({ length: 5 }, () => sale({ flat_type: '4 ROOM', floor_area_sqm, remaining_lease, resale_price }));
+  const body = (tx) => detailBody({ page, t: 'Tampines', townSlug: 'tampines', tx, st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  assert.match(body([...rows('93', '93 years', '765000'), ...rows('104', '61 years', '635000')]), /Flats of 90 to under 100 m² sold for a higher median than flats of 100 m² or more\. They are also newer, with a median 93 years of lease left against 61/);
+  assert.doesNotMatch(body([...rows('93', '61 years', '765000'), ...rows('104', '61 years', '635000')]), /also newer/);
+  assert.doesNotMatch(body([...rows('93', '93 years', '600000'), ...rows('104', '61 years', '635000')]), /also newer/);
+});
+
+test('pages measured from 27 Dec 2026 do not link to later price pages', () => {
+  for (const { page, html, dir } of pages.filter(({ page }) => !page.added)) assert.ok(!html.includes('/hdb-prices/tampines/3-room/'), `${dir} ${page.id}`);
 });

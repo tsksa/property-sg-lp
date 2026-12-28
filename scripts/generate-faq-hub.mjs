@@ -71,6 +71,16 @@ export const FAQ_TOPICS = [
     guide: 'How long it takes to sell an HDB flat',
   },
   {
+    id: 'sale-money',
+    references: [
+      ['HDB application process', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/application-process'],
+      ['HDB computation of sale proceeds', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell'],
+    ],
+    title: 'When you get the sale money',
+    source: 'insights/hdb-sale-proceeds-when-you-get-the-money.html',
+    guide: 'When you get the money after selling your HDB flat',
+  },
+  {
     id: 'valuation',
     references: [
       ['HDB Request for Value', 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'],

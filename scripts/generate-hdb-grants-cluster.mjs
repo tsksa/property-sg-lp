@@ -333,6 +333,7 @@ const EDITORIAL_GUIDES = [
   ['selling-hdb-after-mop-singapore', 'Selling an HDB flat after MOP'],  ['seller-stamp-duty-singapore', 'Seller’s Stamp Duty in Singapore'],
   ['hdb-resale-price-changes-by-town-2026', 'HDB price changes by town in 2026'],
   ['how-to-sell-condo-singapore', 'How to sell a condo in Singapore'],
+  ['hdb-sale-proceeds-when-you-get-the-money', 'When HDB sale proceeds are paid'],
   ['renting-out-hdb-condo-singapore', 'Renting out an HDB flat or condo'],
 ];
 

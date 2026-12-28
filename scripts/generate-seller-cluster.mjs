@@ -5,6 +5,7 @@
 //   insights/seller-stamp-duty-singapore.html
 //   insights/how-to-sell-condo-singapore.html
 //   insights/renting-out-hdb-condo-singapore.html
+//   insights/hdb-sale-proceeds-when-you-get-the-money.html (content/hdb-sale-proceeds.mjs)
 //   sell/guide/index.html
 //
 // Same shape as generate-hdb-grants-cluster.mjs. Every rule and rate below was
@@ -28,6 +29,7 @@ import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { ANSWER_LINK_SCRIPT, injectToc } from './lib/article-toc.mjs';
 import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
+import { SALE_PROCEEDS_ARTICLE, SALE_SOURCES } from './content/hdb-sale-proceeds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
@@ -60,7 +62,7 @@ export const SOURCES = {
   hdbRentBedrooms: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms',
   ceaPrivate: 'https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/',
   ceaEngaging: 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/',
-  cpfProceeds: 'https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home',
+  ...SALE_SOURCES,
 };
 
 const DISCLAIMER = 'This guide is general education, not legal, tax or financial advice. IRAS, HDB, URA and CPF Board apply the prevailing rules to the facts of your own case; check the official page or ask a conveyancing lawyer before you commit.';
@@ -554,13 +556,14 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
       ['Is rental income taxable in Singapore?', 'Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.'],
     ],
   },
+  SALE_PROCEEDS_ARTICLE,
 ];
 
 // The seller's guide hub: every selling guide, in the order an owner needs it.
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  modified: '2026-12-27',
+  modified: '2026-12-28',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'HDB valuation request and selling steps',
   description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
@@ -595,6 +598,7 @@ export const HUB = {
       intro: 'What to do in order, what each party pays, and how to estimate the cash and CPF you will receive.',
       links: [
         ['/insights/how-to-sell-hdb-flat-singapore.html', 'How to sell an HDB flat', 'Intent to Sell, Option to Purchase, resale application and completion, with a net-proceeds example.'],
+        ['/insights/hdb-sale-proceeds-when-you-get-the-money.html', 'When you get the sale money', 'When the deposit, cash and CPF refund arrive, with an example by date.'],
         ['/insights/how-to-sell-condo-singapore.html', 'How to sell a condo', 'Pricing from caveats, the option, lawyers, the CPF refund and completion.'],
         ['/insights/property-agent-commission-singapore.html', 'Property agent commission', 'Commission is negotiable. What to compare, when it is paid and how GST applies.'],
       ],
