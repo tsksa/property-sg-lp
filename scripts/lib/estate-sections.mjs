@@ -634,7 +634,7 @@ function hougangStreetCounts(sales) {
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
-export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {} }) {
+export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {}, stationLinks = {} }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
   // typeStats omits 1-room flats and thin samples. Only raw records can
   // establish that the full year had no 1-room sales.
@@ -650,7 +650,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .join('\n      ');
     const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
   ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
   ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">

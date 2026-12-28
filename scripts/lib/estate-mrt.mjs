@@ -17,19 +17,23 @@ export function mrtComparison(town, types, groups) {
   const id = comparisonTypes.get(town);
   if (!id) return null;
   const type = types.find(t => t.id === id);
-  if (!type) return null;
+  return type ? stationComparison(town, type, groups) : null;
+}
+
+// The station list and block assignments come from a separate map for each network.
+export function stationComparison(town, { id, tx }, groups, network = 'MRT') {
   const index = new Map();
   for (const group of groups) {
     if (group.town !== town) continue;
     for (const block of group.blocks) {
       const key = blockKey(group.street, block);
-      if (index.has(key)) throw new Error(`Two MRT assignments for ${town} ${key}`);
+      if (index.has(key)) throw new Error(`Two ${network} assignments for ${town} ${key}`);
       index.set(key, group.station);
     }
   }
 
   const stations = new Map();
-  for (const sale of type.tx) {
+  for (const sale of tx) {
     const key = blockKey(sale.street_name, sale.block);
     const station = index.get(key);
     const price = Number(sale.resale_price);
@@ -53,7 +57,12 @@ export function mrtComparison(town, types, groups) {
   if (rows.length < 2) return null;
   rows.sort((a, b) => a.price - b.price || a.station.localeCompare(b.station));
   const slug = town.toLowerCase().replaceAll(' ', '-');
-  return { town, id, slug, anchor: 'mrt-' + slug, rows, stationByBlock: index };
+  return { town, id, slug, anchor: network.toLowerCase() + '-' + slug, rows, stationByBlock: index };
+}
+
+export function publishedStation(comparison, sale) {
+  const name = comparison.stationByBlock.get(blockKey(sale.street_name, sale.block));
+  return comparison.rows.some(r => r.station === name) ? name : '';
 }
 
 // Use the positions in the final date-sorted sales file so that opening

@@ -85,7 +85,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-27');
+  assert.equal(page.dateModified, '2026-12-28');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -240,6 +240,8 @@ test('buyers can go from a listing to registered sales, CPF limits and a price c
   }
   assert.ok(section.includes('Jurong West 5-room sales</a> at S$600,000 or less'));
   assert.ok(read('hdb-prices/jurong-west/5-room/index.html').includes('data-sale-budget="600000"'));
+  assert.ok(section.includes('href="/hdb-prices/bukit-panjang/4-room/">Bukit Panjang 4-room sales by LRT station</a>'));
+  assert.match(section, /500 m in a straight line.*actual route/);
   assert.equal(SOURCES.hdbFindFlat, 'https://homes.hdb.gov.sg/home/finding-a-flat');
   assert.match(section, /Mode of sale.*Resale.*More filters.*remaining lease and floor range/);
   assert.match(section, /asking price.*valid HFE letter.*contact the seller or their agent through HDB/);

@@ -9,7 +9,8 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { findListings, remainingYears, LEASE_BANDS } from './estate-sections.mjs';
+import { findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { publishedStation } from './estate-mrt.mjs';
 
 export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
@@ -35,6 +36,8 @@ export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 400000, compareAtBudget: true, added: '2027-01-02' },
   { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, added: '2027-01-02' },
   { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
+  // New cross-link group so the existing guides stay fixed for the February comparison.
+  { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, lrt: true, added: '2027-01-03' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -97,7 +100,7 @@ export function detailStats(tx) {
 
 const saleText = (r) => `${money(priceOf(r))} for Blk ${r.block} ${streetName(r.street_name)}, storeys ${storeys(r.storey_range)}, in ${monthLabel(r.month)}`;
 
-export function detailCopy({ page, t, st, latestFullMonth }) {
+export function detailCopy({ page, t, st, latestFullMonth, lrt }) {
   const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
   const lower = `${t} ${page.model ? 'maisonettes' : `${page.type} flats`}`;
   const count = st.prices.filter(price => fitsBudget(price, page)).length;
@@ -106,7 +109,7 @@ export function detailCopy({ page, t, st, latestFullMonth }) {
   const title = `${subject} Prices: ${price} Median | PropertySG`;
   return {
     title: title.length <= 60 ? title : `${subject} Median Price: ${price} | PropertySG`,
-    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. Compare sales by block.`,
+    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${lrt ? 'Compare LRT stations.' : 'Compare sales by block.'}`,
     budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
     lower,
@@ -116,7 +119,7 @@ export function detailCopy({ page, t, st, latestFullMonth }) {
 /** Two steps: the flat first, which shows matching sales; contact details second. */
 export function flatCheckHtml({ page, t, st, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I own a ${page.noun} in ${t}. Can you check my price against recent sales? My block is `);
-  const heading = page.compareAtBudget
+  const heading = page.compareAtBudget || page.lrt
     ? `Check a ${page.noun.replace('-room', '‑room')} in ${esc(t)}`
     : `Own ${article(t)} ${esc(t)} ${page.noun}? Compare it with recent sales`;
   return `  <section class="fc" id="check-price" aria-labelledby="fc-h">
@@ -181,12 +184,25 @@ function newerSmaller(tx, bands) {
 `;
 }
 
-const salesFilter = (example, esc, bands) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
+function lrtFilter(lrt, esc) {
+  const names = lrt.rows.map(r => r.station).sort();
+  return `
+    <div class="sale-fields">
+      <label>LRT station (within 500 m)
+        <select id="sale-station" aria-controls="sale-records">
+          <option value="">All locations</option>
+          ${names.map(name => `<option value="${esc(name)}">${esc(name)} LRT</option>`).join('')}
+        </select>
+      </label>
+    </div>`;
+}
+
+const salesFilter = (example, esc, bands, lrt) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
     <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
     <div class="filter-controls">
       <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. ${esc(example.block)}">
       <button type="button" disabled>Clear</button>
-    </div>
+    </div>${lrt ? lrtFilter(lrt, esc) : ''}
     <details id="sale-limits" hidden>
       <summary>Price, floor area and lease</summary>
       <div class="sale-fields">
@@ -198,13 +214,13 @@ const salesFilter = (example, esc, bands) => `  <div id="sales-filter" role="sea
     <p role="status" id="sale-status" tabindex="-1">Try ${esc(example.block)} or ${esc(streetName(example.street_name))}. No floor or contact details needed.</p>
   </div>`;
 
-function saleRow(r, first, bands) {
+function saleRow(r, first, bands, station) {
   const area = areaOf(r);
   const size = area && bands?.find(b => b.includes(area))?.id;
   // Keep the original column order for the block comparison in flat-check.js.
   const price = '$' + priceOf(r).toLocaleString('en-SG', { maximumFractionDigits: 2 });
   return {
-    attrs: bands ? ` data-b="${r.block}" data-s="${r.street_name}" data-f="${floorOf(r)}" data-size="${size || ''}"` : '',
+    attrs: bands ? ` data-b="${r.block}" data-s="${r.street_name}" data-f="${floorOf(r)}" data-size="${size || ''}"${station ? ` data-station="${station}"` : ''}` : '',
     cells: [first, storeys(r.storey_range), `${remainingYears(r) ?? '–'} yrs`, price, r.month, area ? `${area} m²` : '–'],
   };
 }
@@ -274,7 +290,56 @@ ${table(['Within budget', page.type, peer.type], rows)}
  * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
  * @param {{med:number,n:number,tx?:Array}|null} other  12-month sales of page.compare in this town
  */
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc }) {
+const lrtSources = {
+  blocks: 'https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view',
+  exits: 'https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view',
+  line: 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
+  addresses: 'https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json',
+};
+const matchedSales = lrt => lrt.rows.reduce((total, r) => total + r.n, 0);
+
+function lrtBudget(lrt, budget, withinBudget, esc) {
+  const counts = new Map();
+  for (const sale of withinBudget) {
+    const stop = publishedStation(lrt, sale);
+    if (stop) counts.set(stop, (counts.get(stop) || 0) + 1);
+  }
+  const examples = [...counts].filter(([, n]) => n >= MIN_BAND_SALES)
+    .sort(([a, n], [b, m]) => m - n || a.localeCompare(b)).slice(0, 2);
+  if (examples.length < 2) return '';
+  const matched = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  return `
+  <div id="lrt-budget">
+    <h3>Where did ${lrt.id} flats sell for ${money(budget)} or less?</h3>
+    <p>Of the ${withinBudget.length} sales within this budget, ${matched} were in the station groups above. Here are two examples.</p>
+    <div class="sales-links">${examples.map(([name, count]) =>
+      `<span data-station-sales="${esc(name)}" data-station-limit="${budget}">${esc(name)} · ${count} sales</span>`).join('')}</div>
+  </div>`;
+}
+
+function lrtPrices(lrt, span, n, mapDate, esc, budget, withinBudget) {
+  const low = lrt.rows[0], high = lrt.rows.at(-1);
+  const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} LRT (${row.n} sales)`;
+  const prices = lrt.rows.map(r => ({ cells: [
+    `<span data-station-sales="${esc(r.station)}">${esc(r.station)}</span>`,
+    money(r.price), r.n, r.area == null ? '–' : `${r.area} m²`, r.lease == null ? '–' : `${r.lease} yrs`,
+  ] }));
+  return `  <section id="lrt-prices" aria-labelledby="lrt-heading">
+  <h2 id="lrt-heading">What did ${lrt.id} flats near the Bukit Panjang LRT line sell for?</h2>
+  <p>From ${span}, the median price was ${near(low)} and ${near(high)}. Size, floor and remaining lease can also affect prices.</p>
+  <p>${matchedSales(lrt)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest LRT exit. The walk can be longer.</p>
+  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#lrt-sources">How we matched blocks</a></p>
+${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
+  <details id="lrt-method">
+    <summary>How we matched blocks to LRT stations</summary>
+    <p id="lrt-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only <a href="${lrtSources.line}">Bukit Panjang LRT</a> exits. We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
+    <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
+    <p class="src">Location data accessed ${esc(mapDate)} from <a href="${lrtSources.blocks}">HDB Property Information</a>, <a href="${lrtSources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${lrtSources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+  </details>${lrtBudget(lrt, budget, withinBudget, esc)}
+  </section>`;
+}
+
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, lrt, mapDate }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -286,17 +351,19 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
   const budgetAction = withinBudget.length
     ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Sales up to ${money(page.budget)}</button>` : '';
   const links = `  <nav class="sales-links" aria-label="Resale prices">
-    <a href="#all-sales">Sales by block</a>
+    <a href="#all-sales">Sales by block</a>${lrt ? '\n    <a href="#lrt-prices">By LRT station</a>' : ''}
     <a href="#by-street">Street prices</a>
     ${budgetAction}
-    <a href="#for-sale">Find flats for sale</a>
+    <a href="#for-sale">Find flats for sale</a>${lrt ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
   const parts = [valueCard, links];
+  if (lrt) parts.push(lrtPrices(lrt, span, st.n, mapDate, esc, page.budget, withinBudget));
   const comparison = budgetComparison(page, withinBudget, other, townSlug, esc(t), span);
   if (comparison) parts.push(comparison);
   parts.push(flatCheckHtml({ page, t, st, esc }));
   const bands = page.model ? maisonetteSizes : sizes[page.type];
-  const filter = salesFilter([...tx].sort(newest)[0], esc, bands);
+  const filter = salesFilter([...tx].sort(newest)[0], esc, bands, lrt);
+  const station = r => lrt ? esc(publishedStation(lrt, r)) : '';
 
   if (tx.length > LIST_ALL_UP_TO) {
     parts.push(`  <h2>Latest ${esc(t)} ${page.type} sales</h2>
@@ -306,7 +373,7 @@ ${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).slice(0, 12).map((r) => sa
     parts.push(`  <h2 id="all-sales">All ${st.n} ${esc(t)} ${page.noun} sales, ${span}</h2>
 ${filter}
   <div id="sale-records">
-${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`, bands)), 'sales')}
+${table(['Flat', ...SALE_HEADS], [...tx].sort(newest).map((r) => saleRow(r, `Blk ${esc(r.block)} ${esc(streetName(r.street_name))}`, bands, station(r))), 'sales')}
   </div>`);
   }
 
@@ -394,7 +461,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
 ${filter}
   <div id="sale-records">
 ${[...st.streets].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((s) => `  <details class="blk"><summary>${esc(s.name)} (${s.rows.length})</summary>
-${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r, esc(r.block), bands)), 'sales')}
+${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r, esc(r.block), bands, station(r))), 'sales')}
   </details>`).join('\n')}
   </div>`);
   }
@@ -403,7 +470,7 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
 }
 
 /** Dataset and FAQPage nodes; the FAQ is rendered on the page from the same node. */
-export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET }) {
+export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET, lrt }) {
   const plural = page.model ? 'maisonettes' : `${page.type} HDB flats`;
   const to = monthLabel(window12[0]);
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
@@ -418,8 +485,13 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
   }
+  if (lrt) {
+    questions.push(q(`How many ${t} ${page.type} sales are in the LRT comparison?`,
+      `${matchedSales(lrt)} of ${st.n} sales in the 12 months to ${to}, grouped by ${lrt.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest LRT exit. Walking distances vary.`));
+  }
   return [{
     '@type': 'Dataset',
+    ...(lrt ? { citation: Object.values(lrtSources) } : {}),
     name: `${t} ${page.model ? 'maisonette' : `${page.type} HDB`} resale prices, 12 months to ${to}`,
     description: `Median price, price per square foot and sales by lease, floor and street for ${t} ${plural}, calculated from registered resale transactions.`,
     url: canonical, license: 'https://data.gov.sg/open-data-licence', isAccessibleForFree: true, dateModified,
