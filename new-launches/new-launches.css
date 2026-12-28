@@ -387,7 +387,8 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 .nl-prices-hubs{margin:18px 0 0;font-size:.92rem}
 .nl-prices-hubs a{color:var(--emerald-aa);font-weight:700;text-decoration:underline;text-underline-offset:.15em}
 .project-availability{padding:64px 24px;background:var(--cream);border-bottom:1px solid var(--line)}
-.project-availability-inner{max-width:1080px;margin:0 auto}
+.project-availability-inner{max-width:1080px;margin:0 auto;overflow-wrap:anywhere}
+.project-availability-note+.project-availability-grid{margin-top:18px}
 .project-availability h2{font-family:'Fraunces',Georgia,serif;color:var(--navy);font-size:clamp(1.8rem,3vw,2.45rem);line-height:1.15;margin:8px 0 28px}
 .project-availability-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .project-availability article{background:#fff;border:1px solid rgba(11,30,63,0.1);border-radius:14px;padding:24px;box-shadow:0 14px 38px -30px rgba(11,30,63,0.45)}
