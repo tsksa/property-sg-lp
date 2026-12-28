@@ -233,9 +233,11 @@ test('the dated two-town example distinguishes price, lease and floor area', () 
 
 test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
   const section = read('buy/index.html').split('<h2 id="resale-listings">')[1].split('<h2 id="offer-budget">')[0];
-  for (const url of [SOURCES.hdbFindFlat, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/#5-room', '/hdb-prices/queenstown/#4-room']) {
+  for (const url of [SOURCES.hdbFindFlat, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage, '/neighbour-prices/', '/hdb-prices/jurong-west/5-room/', '/hdb-prices/queenstown/#4-room']) {
     assert.ok(section.includes('href="' + url + '"'));
   }
+  assert.ok(section.includes('Jurong West 5-room sales</a> at S$600,000 or less'));
+  assert.ok(read('hdb-prices/jurong-west/5-room/index.html').includes('data-sale-budget="600000"'));
   assert.equal(SOURCES.hdbFindFlat, 'https://homes.hdb.gov.sg/home/finding-a-flat');
   assert.match(section, /Mode of sale.*Resale.*More filters.*remaining lease and floor range/);
   assert.match(section, /asking price.*valid HFE letter.*contact the seller or their agent through HDB/);
