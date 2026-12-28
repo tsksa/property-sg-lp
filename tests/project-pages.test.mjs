@@ -465,8 +465,15 @@ test('market figures obey freshness fallbacks and each page links three active a
         assert.match(html, /Ask for latest price/);
       }
     }
-    const related = [...html.matchAll(/class="project-related-card"/g)];
+    const related = [...html.matchAll(/<a href="([^"]+)" class="project-related-card">([\s\S]*?)<\/a>/g)];
     assert.equal(related.length, 3, `${slug}: expected three alternatives`);
+    assert.equal(new Set(related.map(link => link[1])).size, 3, `${slug}: repeated alternative`);
+    for (const [, href, body] of related) {
+      const target = DATA.projects.find(row => new URL(row.canonicalUrl).pathname === href);
+      assert.ok(target && target.slug !== slug, `${slug}: invalid alternative ${href}`);
+      assert.ok(stripTags(body).includes(target.name), `${slug}: missing name for ${href}`);
+      assert.match(body, /class="project-related-card-cta">Compare</);
+    }
     if (project.status === 'sold-out') {
       assert.ok(html.indexOf('Compare active alternatives') < html.indexOf('View sold-out archive'), `${slug}: alternatives must be primary`);
     } else if (CONTENT[slug]?.designPilot) {
@@ -796,6 +803,32 @@ test('shared project form exposes persistent validation and an announced, focuse
   assert.match(client, /class="pf-success" role="status" aria-live="polite"/);
   assert.match(client, /<h3 tabindex="-1">Enquiry received\.<\/h3>/);
   assert.match(client, /successHeading\.focus\(\)/);
+});
+
+test('floating project buttons leave the alternatives and nearby resale links clear', () => {
+  const js = read('new-launches/new-launches.js');
+  const block = js.slice(js.indexOf('var related = '), js.indexOf('var enquiryCard = '));
+  const section = {};
+  let callback;
+  const classes = new Set();
+  const document = {
+    querySelector(selector) { return selector === '.project-related' ? section : null; },
+    body: { classList: { toggle(name, flag) { if (flag) classes.add(name); else classes.delete(name); } } },
+  };
+  class IntersectionObserver {
+    constructor(fn) { callback = fn; }
+    observe(element) { assert.equal(element, section); }
+  }
+  vm.runInNewContext(block, { document, toTop: null, IntersectionObserver });
+  assert.equal(callback, undefined);
+  vm.runInNewContext(block, { document, toTop: {}, IntersectionObserver });
+  callback([{isIntersecting:false}, {isIntersecting:true}]);
+  assert.ok(classes.has('nl-related-visible'));
+  callback([{isIntersecting:false}]);
+  assert.ok(!classes.has('nl-related-visible'));
+  const css = read('new-launches/new-launches.css');
+  assert.match(css, /\.nl-related-visible \.nl-to-top:not\(:focus-visible\)\{visibility:hidden;pointer-events:none\}/);
+  assert.match(css, /@media\(min-width:641px\)\{\s*body:has\(\.nl-wa-float\) \.project-related\{padding-inline:96px\}/);
 });
 
 // Project pages submit through one of two handlers: the shared project-page-form.js,
