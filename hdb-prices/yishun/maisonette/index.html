@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yishun Maisonette Prices: $919k Median | PropertySG</title>
-<meta name="description" content="Yishun maisonettes sold for a median $919,000 (36 sales, 12 months to Nov 2026). See prices by floor and street, and check yours.">
+<meta name="description" content="Yishun maisonettes sold for a median $919,000 in the 12 months to Nov 2026. 16 of 36 sales were $900,000 or less. Compare sales by block.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/yishun/maisonette/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Yishun Maisonette Prices: $919k Median | PropertySG">
-<meta property="og:description" content="Yishun maisonettes sold for a median $919,000 (36 sales, 12 months to Nov 2026). See prices by floor and street, and check yours.">
+<meta property="og:description" content="Yishun maisonettes sold for a median $919,000 in the 12 months to Nov 2026. 16 of 36 sales were $900,000 or less. Compare sales by block.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/yishun/maisonette/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,9 +29,9 @@
  "@type": "WebPage",
  "name": "Yishun Maisonette Prices: $919k Median | PropertySG",
  "url": "https://joetay.com/hdb-prices/yishun/maisonette/",
- "description": "Yishun maisonettes sold for a median $919,000 (36 sales, 12 months to Nov 2026). See prices by floor and street, and check yours.",
+ "description": "Yishun maisonettes sold for a median $919,000 in the 12 months to Nov 2026. 16 of 36 sales were $900,000 or less. Compare sales by block.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-27",
+ "dateModified": "2026-12-28",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -275,10 +275,12 @@ main .lede+.src{margin-bottom:18px}
 @media(max-width:600px){main{padding-top:24px}}
 .sales-links,.filter-controls{display:flex;flex-wrap:wrap;gap:8px}
 .sales-links{margin:0 0 24px}
-.sales-links a,#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
-.sales-links a{flex:1 1 8rem;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links button{cursor:pointer;background:none;font-family:inherit}
+.sales-links :is(a,button:not([hidden])),#sales-filter button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:10px;font-size:.9rem;font-weight:700;line-height:1.4;text-align:center}
+.sales-links :is(a,button){flex:1 1 8rem;min-width:0;text-decoration:none;border:1px solid currentColor;color:var(--emerald-text)}
+.sales-links button:not([hidden]){padding-inline:6px}
 .sales-links a:first-child,#sales-filter button{background:#075c4d;border:1px solid #075c4d;color:#fff}
-.sales-links a:hover{text-decoration:underline;text-underline-offset:3px}
+.sales-links :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
 #for-sale{scroll-margin-top:max(112px,4rem)}
 #for-sale h2{text-wrap:balance}
 #for-sale p+p{margin-top:12px}
@@ -550,7 +552,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>Yishun maisonette resale prices</h1>
-  <p class="lede">Every registered Yishun maisonette resale from Dec 2025 to Nov 2026, by floor and street.</p>
+  <p class="lede">From Dec 2025 to Nov 2026, 16 of 36 Yishun maisonettes sold for $900,000 or less.</p>
   <p class="src">Data to Nov 2026 (data.gov.sg), <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB Resale Flat Prices</a>. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -568,6 +570,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>
     <a href="#by-street">Street prices</a>
+    <button type="button" hidden data-sale-budget="900000" aria-controls="sale-records">Sales up to $900,000</button>
     <a href="#for-sale">Find flats for sale</a>
   </nav>
   <section class="fc" id="check-price" aria-labelledby="fc-h">

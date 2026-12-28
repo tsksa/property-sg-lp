@@ -135,8 +135,7 @@ function setup(panel, list) {
     price.addEventListener('keydown', keydown);
     for (const control of [size, lease]) control.addEventListener('change', update);
     limits.hidden = false;
-    const budget = document.querySelector('[data-sale-budget]');
-    if (budget) {
+    for (const budget of document.querySelectorAll('[data-sale-budget]')) {
       budget.addEventListener('click', () => {
         query.value = size.value = lease.value = '';
         price.value = budget.dataset.saleBudget;
