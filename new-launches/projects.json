@@ -404,7 +404,19 @@
       "name": "City Developments newsroom: CDL to launch Wynwood Grand – Woodlands' first executive condominium in a decade (9 December 2026)",
       "category": "developer",
       "url": "https://www.cdl.com.sg/newsroom/cdl-to-launch-wynwood-grand-woodlands-first-executive-condominium-in-a-decade",
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
+    },
+    "cdl-wynwood-grand-ballot": {
+      "name": "CDL ballot and booking guide (PDF, page 3)",
+      "category": "developer",
+      "url": "https://www.cdlhomes.com.sg/wynwoodgrand/downloads/eligibility.pdf#page=3",
+      "checkedAt": "2026-12-28"
+    },
+    "cdl-wynwood-grand-plans": {
+      "name": "CDL floor plans by bedroom type",
+      "category": "developer",
+      "url": "https://www.cdlhomes.com.sg/wynwoodgrand/floorplans/",
+      "checkedAt": "2026-12-28"
     },
     "edgeprop-wynwood-grand-2026-12": {
       "name": "EdgeProp: Wynwood Grand opens for e-applications on Dec 11 from $1,783 psf (9 December 2026)",
@@ -1727,7 +1739,7 @@
           }
         ]
       },
-      "seoDescription": "Sing Holdings targets Q1 2027 for One Chuan Grove. February is an estimate. Check booking dates, balance units and sizes for the 1,056 planned homes.",
+      "seoDescription": "Sing Holdings targets Q1 2027 for One Chuan Grove. The 1,056 planned homes are the project total. Booking dates and balance units remain unconfirmed.",
       "availabilityStatus": {
         "state": "pre-launch",
         "asOf": "2026-12-23",
@@ -2078,10 +2090,37 @@
       },
       "legacyInventoryEvidence": null,
       "formerName": "Woodlands Drive 17 EC",
-      "seoTitle": "Wynwood Grand EC: Price, E-Application Dates | PropertySG",
+      "seoTitle": "Wynwood Grand EC Prices, Ballot & Booking Dates | PropertySG",
+      "launchLayouts": {
+        "planSource": "cdl-wynwood-grand-plans",
+        "priceSource": "cdl-wynwood-grand-launch-release",
+        "announced": "2026-12-09",
+        "rows": [
+          {
+            "bedrooms": 3,
+            "from": 1478000,
+            "layout": "829 sq ft Deluxe",
+            "alternatives": "The Premium layouts with a study are 883 or 915 sq ft."
+          },
+          {
+            "bedrooms": 4,
+            "from": 1908000,
+            "layout": "1,066 sq ft Premium",
+            "alternatives": "A second Premium layout is 1,076 sq ft. Those with a study are 1,163 or 1,173 sq ft."
+          },
+          {
+            "bedrooms": 5,
+            "from": 2348000,
+            "layout": "1,313 sq ft Premium",
+            "alternatives": "CDL lists one five-bedroom layout."
+          }
+        ]
+      },
       "launchTimeline": {
-        "asOf": "2026-12-27",
+        "asOf": "2026-12-28",
         "sourceIds": [
+          "cdl-wynwood-grand-ballot",
+          "cdl-wynwood-grand-plans",
           "cdl-wynwood-grand-launch-release",
           "edgeprop-wynwood-grand-2026-12",
           "edgeprop-cdl-1h2026",
@@ -2110,7 +2149,13 @@
             "date": "2026-12-11",
             "status": "confirmed",
             "label": "E-applications opened",
-            "detail": "Eligible executive condominium buyers can apply online from Friday, 11 December to Sunday, 27 December 2026."
+            "detail": "CDL accepted e-applications for the ballot from 11 to 27 December 2026."
+          },
+          {
+            "date": "2027-01-14",
+            "status": "expected",
+            "label": "Ballot results",
+            "detail": "CDL will show each applicant’s queue number and booking time on its results page. Use the registration number on your Letter of Acknowledgement."
           },
           {
             "date": "2027-01-16",
@@ -2126,20 +2171,26 @@
           }
         ]
       },
-      "seoDescription": "CDL set Wynwood Grand EC applications for 11–27 Dec 2026 and booking from 16 Jan 2027. Compare starting prices and sizes for three to five bedrooms.",
+      "seoDescription": "Wynwood Grand EC e-applications ended on 27 Dec 2026. CDL will post ballot results from 14 Jan 2027. Booking starts on 16 Jan 2027.",
       "searchIntent": {
         "state": "pre-launch",
-        "asOf": "2026-12-27",
-        "heading": "Wynwood Grand price, e-application and booking dates",
-        "intro": "City Developments (CDL) announced the dates and starting prices on 9 December 2026. The full price list had not been published when we checked.",
+        "asOf": "2026-12-28",
+        "heading": "Wynwood Grand ballot results and booking dates",
+        "intro": "City Developments (CDL) will take bookings in queue order from 16 January 2027. A queue number does not guarantee a particular unit.",
+        "ballotSource": "cdl-wynwood-grand-ballot",
         "sourceIds": [
+          "cdl-wynwood-grand-plans",
           "cdl-wynwood-grand-launch-release",
           "edgeprop-wynwood-grand-2026-12"
         ],
         "faqs": [
           {
-            "question": "When can I apply for Wynwood Grand?",
-            "answer": "E-applications run from Friday, 11 December to Sunday, 27 December 2026. Sales bookings start on Saturday, 16 January 2027."
+            "question": "How do I check my Wynwood Grand ballot result?",
+            "answer": "From 14 January 2027, sign in to CDL’s results page with the registration number from your Letter of Acknowledgement. You’ll see your queue number and booking time. Page 3 of CDL’s ballot guide gives the web address."
+          },
+          {
+            "question": "Can I apply if I missed the 27 December deadline?",
+            "answer": "Applications for the ballot closed on 27 December 2026. If you have neither a Letter of Acknowledgement nor a queue number, CDL allows you to apply after all ballot queues have cleared. You can book only if units remain and you meet the EC eligibility rules."
           },
           {
             "question": "How much does Wynwood Grand cost?",

@@ -510,7 +510,11 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.equal(project.name, 'One Chuan Grove');
   assert.equal(project.unitCount, 1056);
   assert.match(project.seoDescription, /Sing Holdings targets Q1 2027 for One Chuan Grove/);
-  assert.match(project.seoDescription, /balance units/);
+  assert.match(project.seoDescription, /Booking dates and balance units remain unconfirmed/);
+  assert.doesNotMatch(project.seoDescription, /Check booking dates|February/);
+  for (const tag of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(html.includes(`<meta ${tag} content="${project.seoDescription}">`), tag);
+  }
   assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
   const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
   assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
@@ -1285,6 +1289,51 @@ test('default launch titles fall back to shorter forms, and seoTitle always wins
   assert.equal(titleFor({ ...base, status: 'sold-out', name: 'Tengah Garden Residences' }), 'Tengah Garden Residences Sold Out | PropertySG');
   assert.equal(titleFor({ ...base, status: 'upcoming', name: 'Somewhere' }), 'Somewhere New Launch — D01 | PropertySG');
   assert.equal(titleFor({ ...base, name: 'Vela Bay', seoTitle: 'Custom | PropertySG' }), 'Custom | PropertySG');
+});
+
+test('Wynwood Grand distinguishes ballot results, booking and applications without a queue number', () => {
+  const project = DATA.projects.find(p => p.slug === 'woodlands-drive-17-ec');
+  const html = pageFor(project);
+  const hero = html.split('id="page-hero-title"')[1].split('</section>')[0];
+  assert.match(hero, /ended on 27 Dec 2026.*14 Jan 2027.*16 Jan 2027/);
+  assert.match(hero, /Announced 9 Dec 2026 · 3 bedrooms from \$1,478,000/);
+  assert.match(hero, /href="#search-intent-woodlands-drive-17-ec">Ballot and booking/);
+  assert.match(html, /<time datetime="2027-01-14">14 Jan 2027<\/time>.*Ballot results/);
+  const faq = html.split('id="search-intent-woodlands-drive-17-ec"')[1].split('</section>')[0];
+  assert.match(faq, /14 January 2027.*Letter of Acknowledgement.*queue number and booking time/);
+  assert.match(faq, /Applications for the ballot closed on 27 December 2026/);
+  assert.match(faq, /after all ballot queues have cleared.*if units remain/);
+  assert.match(faq, /www\.cdlhomes\.com\.sg\/wynwoodgrand\/downloads\/eligibility\.pdf#page=3/);
+  assert.match(faq.split('<article>')[0], /developer’s ballot guide \(PDF, page 3\)/);
+  // At 200% text size, “Acknowledgement” used to widen every card in the grid.
+  assert.match(read('new-launches/new-launches.css'), /\.project-availability-inner\{[^}]*overflow-wrap:anywhere/);
+  assert.doesNotMatch(html, /can apply online from|E-applications run from|e-applications close on|layouts have not been released|Ask for confirmed launch dates/);
+  assert.doesNotMatch(html, /href="https:\/\/www\.cdlhomes\.com\.sg\/wynwoodgrand\/results/);
+  assert.ok(project.seoTitle.length <= 60 && project.seoDescription.length <= 155);
+});
+
+test('Wynwood Grand links the eight published floor plans to dated starting prices without claiming availability', () => {
+  const project = DATA.projects.find(p => p.slug === 'woodlands-drive-17-ec');
+  const html = pageFor(project);
+  const unit = html.split('aria-labelledby="unitmix-woodlands-drive-17-ec"')[1].split('</section>')[0];
+  for (const id of [project.launchLayouts.priceSource, project.launchLayouts.planSource, project.searchIntent.ballotSource]) {
+    assert.equal(DATA.sources[id].category, 'developer');
+    assert.ok(project.launchTimeline.sourceIds.includes(id), id);
+  }
+  assert.equal(project.launchLayouts.announced, '2026-12-09');
+  assert.deepEqual(project.launchLayouts.rows.map(row => row.bedrooms), [3, 4, 5]);
+  assert.match(html, /href="#unitmix-woodlands-drive-17-ec">Prices and floor plans/);
+  assert.match(unit, /www\.cdlhomes\.com\.sg\/wynwoodgrand\/floorplans\//);
+  assert.match(unit, /9 Dec 2026/);
+  assert.match(unit, /href="#projectForm"/);
+  const cards = [...unit.matchAll(/<article>(.*?)<\/article>/g)].map(m => stripTags(m[1]));
+  assert.equal(cards.length, 3);
+  assert.match(cards[0], /3 bedrooms.*\$1,478,000.*829 sq ft.*883.*915/);
+  assert.match(cards[1], /4 bedrooms.*\$1,908,000.*1,066 sq ft.*1,076.*1,163.*1,173/);
+  assert.match(cards[2], /5 bedrooms.*\$2,348,000.*1,313 sq ft/);
+  assert.match(unit, /Check the price and availability of a specific unit/);
+  assert.doesNotMatch(html, /data-live="price"|"@type": "Offer"|"priceCurrency"|available units from/i);
+  for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
 });
 
 test('launch pages carry the December 2026 developer guidance', () => {

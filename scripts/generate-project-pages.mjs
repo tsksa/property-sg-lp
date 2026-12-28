@@ -111,6 +111,11 @@ function marketCopy(project) {
     return `${facts.join(' · ')} · as of ${formatDate(asOf)}`;
   }
   if (isPreLaunch(project)) {
+    const layouts = launchLayouts(project);
+    if (layouts) {
+      const entry = layouts.rows.reduce((a, b) => a.from < b.from ? a : b);
+      return `Announced ${formatDate(layouts.announced)} · ${entry.bedrooms} bedrooms from $${nf.format(entry.from)}`;
+    }
     return `${launchCopy(project)} · balance count unconfirmed`;
   }
   if (project.layoutStatus?.state === 'not-confirmed') {
@@ -766,10 +771,37 @@ function visualSection(project) {
 </section>`;
 }
 
+// A developer's launch announcement can describe layouts before there is any
+// inventory to count. Keep these prices out of the live availability table.
+function launchLayouts(project) {
+  return project.status === 'upcoming' && isPreLaunch(project) && project.launchLayouts?.rows?.length
+    ? project.launchLayouts : null;
+}
+
+function launchLayoutsSection(project, layouts) {
+  const plans = sourcesById.get(layouts.planSource);
+  const prices = sourcesById.get(layouts.priceSource);
+  const cards = layouts.rows.map(row =>
+    `      <article><h3>${nf.format(row.bedrooms)} bedrooms</h3><p><strong>From $${nf.format(row.from)}</strong> for the ${esc(row.layout)}. ${esc(row.alternatives)}</p></article>`
+  ).join('\n');
+  return `<section class="project-unitmix project-availability reveal" aria-labelledby="unitmix-${esc(project.slug)}">
+  <div class="project-availability-inner">
+    <div class="project-eyebrow">Launch prices · ${esc(formatDate(layouts.announced))}</div>
+    <h2 tabindex="-1" id="unitmix-${esc(project.slug)}">${esc(project.name)} floor plans and starting prices</h2>
+    <div class="project-availability-grid">
+${cards}
+    </div>
+    <p class="project-availability-note">Compare the <a href="${esc(plans.url)}">developer’s floor plans</a> with the <a href="${esc(prices.url)}">announced starting prices</a>. Prices can vary by floor and stack. <a href="#projectForm" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">Check the price and availability of a specific unit</a>.</p>
+  </div>
+</section>`;
+}
+
 function unitMixSection(project) {
   const era = eraFor(project);
   if (project.status === 'sold-out') return '';
   if (!era?.unitTypes?.length) {
+    const layouts = launchLayouts(project);
+    if (layouts) return launchLayoutsSection(project, layouts);
     if (!era) return '';
     const summary = project.slug === 'chuan-grove' && isPreLaunch(project)
       ? `<a href="${esc(sourcesById.get('sing-holdings-one-chuan-grove').url)}" rel="noopener">Sing Holdings</a> lists apartments from 474 to 1,561 sq ft. The size range alone does not tell you which layouts will go on sale first.`
@@ -904,6 +936,12 @@ ${top ? `  <div class="project-stat" role="listitem"><div class="project-stat-la
 ` : ''}</div>`;
 }
 
+function launchEnquiry(project) {
+  return launchLayouts(project)
+    ? `Hi Joe, please keep me updated on ${project.name}. Could you help me compare floor plans and check the price of a specific unit?`
+    : `Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`;
+}
+
 function heroCtas(project) {
   if (project.status === 'sold-out') {
     const message = encodeURIComponent(`Hi Joe, please help me compare active alternatives to ${project.name}.`);
@@ -913,11 +951,12 @@ function heroCtas(project) {
 </div>`;
   }
   if (isPreLaunch(project)) {
-    const message = encodeURIComponent(`Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`);
+    const message = encodeURIComponent(launchEnquiry(project));
     const section = project.availabilityStatus?.state === 'pre-launch' ? 'availability' : 'search-intent';
-    const label = section === 'availability' ? 'Balance units' : 'Buyer questions';
+    const label = section === 'availability' ? 'Balance units' : project.searchIntent?.ballotSource ? 'Ballot and booking' : 'Buyer questions';
+    const plans = launchLayouts(project) ? `<a href="#unitmix-${esc(project.slug)}">Prices and floor plans</a>` : '';
     const jumpLinks = project.launchTimeline?.steps?.length && (section === 'availability' || project.searchIntent?.faqs?.length)
-      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#${section}-${esc(project.slug)}">${label}</a><a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
+      ? `<nav class="project-launch-links" aria-label="Launch details"><a href="#${section}-${esc(project.slug)}">${label}</a>${plans}<a href="#timeline-${esc(project.slug)}">Launch timeline and sources</a></nav>` : '';
     return `${jumpLinks}<div class="project-hero-ctas">
   <a href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" class="project-hero-cta primary" data-cta-location="launch_hero" data-lead-type="project_enquiry">WhatsApp for launch updates</a>
   <a href="#projectForm" class="project-hero-cta ghost">Use the enquiry form</a>
@@ -946,7 +985,7 @@ function contactSection(project) {
   const message = encodeURIComponent(layoutPending
     ? `Hi Joe, please verify whether the official ${project.name} floor plans include dual-key layouts when they are released.`
     : preLaunch
-    ? `Hi Joe, please keep me updated on the ${project.name} launch, floor plans and first official unit release.`
+    ? launchEnquiry(project)
     : `Hi Joe, please help me compare ${project.name} with active alternatives.`);
   const heading = project.status === 'sold-out'
     ? 'Compare the current alternatives.'
@@ -959,6 +998,8 @@ function contactSection(project) {
     ? 'This project is sold out. Ask Joe for the closest active alternatives and their current availability.'
     : layoutPending
       ? 'Official floor plans are not released yet. Ask Joe to check the layout labels and plan details when the developer publishes them.'
+    : launchLayouts(project)
+      ? 'Ask Joe to compare layouts and check which units fit your budget.'
     : preLaunch
       ? 'No balance-unit count is available before launch. Ask Joe for confirmed preview dates, floor plans and the first official unit release.'
     : 'Ask for current availability, floor plans and a direct comparison with the three active alternatives.';
@@ -992,6 +1033,8 @@ function factsheetSection(project) {
         : 'Status and core facts are verified as dated above. Developer confirmation and the latest available unit list remain decisive before purchase.';
   const marketNote = project.salesPosition
     ? 'Monthly reports cover past sales. Confirm the current position for the specific unit.'
+    : launchLayouts(project)
+      ? 'The starting price applies to one layout. The remaining unit count is unconfirmed.'
     : isPreLaunch(project)
       ? datesConfirmed(project)
         ? `${project.bookingDate ? `Booking starts on ${formatDate(project.bookingDate)}.` : `The preview starts on ${formatDate(project.previewDate)}. No booking date has been announced.`} Announced details are in the launch timeline below.`
@@ -1028,6 +1071,8 @@ ${project.factsReview ? `      <p class="project-factsheet-note">${esc(project.f
 
 function searchIntentSection(project) {
   if (!project.searchIntent?.faqs?.length) return '';
+  const ballot = project.searchIntent.ballotSource;
+  const guide = ballot ? ` <a href="${esc(sourcesById.get(ballot).url)}">Read the developer’s ballot guide (PDF, page 3)</a>.` : '';
   const sourceLinks = project.searchIntent.sourceIds
     .map((id) => sourcesById.get(id))
     .filter(Boolean)
@@ -1037,7 +1082,7 @@ function searchIntentSection(project) {
   <div class="project-availability-inner">
     <div class="project-eyebrow">${project.reportedName ? 'Project sources checked' : 'Official project check'} · ${esc(formatDate(project.searchIntent.asOf))}</div>
     <h2${isPreLaunch(project) && project.launchTimeline?.steps?.length ? ' tabindex="-1"' : ''} id="search-intent-${esc(project.slug)}">${esc(project.searchIntent.heading)}</h2>
-    <p class="project-availability-note">${esc(project.searchIntent.intro)}</p>
+    <p class="project-availability-note">${esc(project.searchIntent.intro)}${guide}</p>
     <div class="project-availability-grid">
 ${project.searchIntent.faqs.map(({ question, answer }) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
     </div>
@@ -1139,10 +1184,14 @@ export function takeSection(project) {
   const market = marketCopy(project);
   const finalChecks = project.status === 'sold-out'
     ? 'Before choosing a substitute, compare three things: the total entry quantum, the location trade-offs and the most credible active alternatives. I would only shortlist an alternative when those checks support the buyer’s own timeline and exit plan—not because a launch headline creates urgency.'
+    : launchLayouts(project)
+      ? 'Compare the official floor plans, the full purchase price and the alternatives nearby. I would only shortlist the project when those checks support the buyer’s own timeline and exit plan.'
     : preLaunch
       ? 'Before choosing, compare three things once they are released: the official floor plans, the total entry quantum and the most credible active alternatives. I would only shortlist the project when those checks support the buyer’s own timeline and exit plan—not because an early launch headline creates urgency.'
     : 'Before choosing, compare three things: the live unit list, the total entry quantum and the most credible active alternatives. I would only shortlist the project when those checks support the buyer’s own timeline and exit plan—not because a launch headline creates urgency.';
-  const marketContext = preLaunch
+  const marketContext = launchLayouts(project)
+    ? 'The developer has published floor plans and starting prices. The price of a particular unit can vary with the floor, facing and layout. Check which units are still available at your booking appointment.'
+    : preLaunch
     ? `The current verified launch line is: ${market}. This is a timing statement, not a price or availability claim; final stacks, floors and layouts have not been released.`
     : project.status === 'selling' && ![project.priceFrom, project.averagePsf, project.soldPercent].some(isFresh)
       ? `Sales had opened by ${formatDate(project.verifiedAt)}. Ask for a dated price list and check the specific stack, floor and layout. The original home count includes units that may already have sold.`
@@ -1224,6 +1273,8 @@ function formCard(project) {
     ? `${esc(project.name)} is sold out. Joe can help you check the original launch details or compare similar homes.`
     : layoutPending
       ? 'Official floor plans are not released yet. Ask Joe to verify dual-key layouts when the developer publishes them.'
+    : launchLayouts(project)
+      ? 'Ask Joe to compare floor plans and check unit prices. Keep your ballot registration number private.'
     : preLaunch
       ? 'No balance-unit count is available yet. Ask for confirmed launch dates, floor plans and the first official unit release.'
     : 'The latest unit list and floor plans will be confirmed by WhatsApp. This form is the secondary contact option.';
