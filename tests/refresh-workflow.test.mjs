@@ -45,3 +45,14 @@ test('refresh-estate-pages.yml refreshes sitemap lastmod before committing', () 
     'refresh-sitemap-lastmod.mjs must run BEFORE git commit — it needs to see the regenerated files as either uncommitted (dated today) or already committed, not run after the commit that would make it a no-op on the next invocation',
   );
 });
+
+test('the monthly refresh publishes the AI link list with the updated HDB price titles', () => {
+  const commands = yml.replace(/\\\r?\n\s*/g, ' ');
+  const pages = commands.indexOf('node scripts/generate-estate-pages.mjs');
+  const links = commands.search(/^\s*(?:run:\s*)?node scripts\/generate-llms-txt\.mjs\s*$/m);
+  const staged = commands.search(/^\s*git add (?:\S+ +)*llms\.txt(?:\s|$)/m);
+  const commit = commands.indexOf('git commit');
+
+  assert.ok(pages !== -1 && links > pages, 'regenerate llms.txt after the HDB prices change');
+  assert.ok(staged > links && commit > staged, 'stage the refreshed llms.txt before committing');
+});

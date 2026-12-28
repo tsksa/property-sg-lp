@@ -53,8 +53,10 @@ jobs:
       - name: Consistency guard on the result
         run: node scripts/check-consistency.mjs
 
-      - name: Refresh sitemap lastmod for the regenerated pages
-        run: node scripts/refresh-sitemap-lastmod.mjs
+      - name: Refresh sitemap dates and the price titles in llms.txt
+        run: |
+          node scripts/refresh-sitemap-lastmod.mjs
+          node scripts/generate-llms-txt.mjs
 
       - name: Open refresh PR if anything changed
         env:
@@ -67,7 +69,7 @@ jobs:
           git checkout -B "$BRANCH"
           # Besides the data pages, the pages that link them (see the launch-page
           # step); those only change when a town page is added or renamed.
-          git add hdb-prices/ sitemap.xml assets/market-pulse.json \
+          git add hdb-prices/ sitemap.xml assets/market-pulse.json llms.txt \
             index.html valuation.html neighbour-prices/index.html calculator/index.html \
             insights/index.html insights/hdb-valuation-explained.html insights/how-long-to-sell-hdb-singapore-2026.html \
             new-launches/*.html
