@@ -10,6 +10,22 @@
       ]
     },
     {
+      "slug": "hdb-temporary-extension-of-stay-sellers",
+      "title": "Staying on after you sell",
+      "figures": [
+        {"value": "3 months", "label": "longest stay after completion"},
+        {"value": "$20", "label": "HDB fee, paid by the buyer"}
+      ]
+    },
+    {
+      "slug": "hdb-legal-fees-for-sellers",
+      "title": "HDB legal fees for sellers",
+      "figures": [
+        {"value": "$280", "label": "HDB’s transfer fee on a $600,000 sale"},
+        {"value": "$377.40", "label": "with a 4-room loan discharge and small fees"}
+      ]
+    },
+    {
       "slug": "hdb-resale-price-changes-by-town-2026",
       "title": "Which HDB towns really rose?",
       "figures": [

@@ -6,6 +6,8 @@
 //   insights/how-to-sell-condo-singapore.html
 //   insights/renting-out-hdb-condo-singapore.html
 //   insights/hdb-sale-proceeds-when-you-get-the-money.html (content/hdb-sale-proceeds.mjs)
+//   insights/hdb-temporary-extension-of-stay-sellers.html (content/hdb-seller-questions.mjs)
+//   insights/hdb-legal-fees-for-sellers.html (content/hdb-seller-questions.mjs)
 //   sell/guide/index.html
 //
 // Same shape as generate-hdb-grants-cluster.mjs. Every rule and rate below was
@@ -30,6 +32,7 @@ import { ANSWER_LINK_SCRIPT, injectToc } from './lib/article-toc.mjs';
 import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 import { SALE_PROCEEDS_ARTICLE, SALE_SOURCES } from './content/hdb-sale-proceeds.mjs';
+import { SELLER_QUESTION_ARTICLES } from './content/hdb-seller-questions.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
@@ -557,6 +560,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
     ],
   },
   SALE_PROCEEDS_ARTICLE,
+  ...SELLER_QUESTION_ARTICLES,
 ];
 
 // The seller's guide hub: every selling guide, in the order an owner needs it.
@@ -599,6 +603,7 @@ export const HUB = {
       links: [
         ['/insights/how-to-sell-hdb-flat-singapore.html', 'How to sell an HDB flat', 'Intent to Sell, Option to Purchase, resale application and completion, with a net-proceeds example.'],
         ['/insights/hdb-sale-proceeds-when-you-get-the-money.html', 'When you get the sale money', 'When the deposit, cash and CPF refund arrive, with an example by date.'],
+        ['/insights/hdb-legal-fees-for-sellers.html', 'HDB legal fees for sellers', 'HDB’s fee at your price, and when you must appoint a private solicitor.'],
         ['/insights/how-to-sell-condo-singapore.html', 'How to sell a condo', 'Pricing from caveats, the option, lawyers, the CPF refund and completion.'],
         ['/insights/property-agent-commission-singapore.html', 'Property agent commission', 'Commission is negotiable. What to compare, when it is paid and how GST applies.'],
       ],
@@ -608,6 +613,7 @@ export const HUB = {
       intro: 'If you are buying again, the order of the two transactions affects stamp duty, loans and where you live in between.',
       links: [
         ['/insights/sell-hdb-first-or-buy-condo-first.html', 'Sell first or buy first?', 'The stamp duty, loan and timing consequences of each order.'],
+        ['/insights/hdb-temporary-extension-of-stay-sellers.html', 'Staying on after completion', 'Who can stay for up to 3 months, what it costs and what the buyer must agree to.'],
         ['/insights/15-month-wait-out-removed-private-owners-hdb.html', 'The 15-month wait-out is gone', 'What changed for private owners buying a resale flat.'],
         ['/stamp-duty-calculator/', 'Stamp duty calculator', 'Buyer’s Stamp Duty and ABSD on your next home.'],
         ['/buy/', 'Buying a resale HDB flat or condo', 'See how a buyer’s agent can help you shortlist homes and compare asking prices.'],

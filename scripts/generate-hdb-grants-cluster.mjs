@@ -334,6 +334,8 @@ const EDITORIAL_GUIDES = [
   ['hdb-resale-price-changes-by-town-2026', 'HDB price changes by town in 2026'],
   ['how-to-sell-condo-singapore', 'How to sell a condo in Singapore'],
   ['hdb-sale-proceeds-when-you-get-the-money', 'When HDB sale proceeds are paid'],
+  ['hdb-temporary-extension-of-stay-sellers', 'HDB temporary extension of stay'],
+  ['hdb-legal-fees-for-sellers', 'HDB legal fees for sellers'],
   ['renting-out-hdb-condo-singapore', 'Renting out an HDB flat or condo'],
 ];
 

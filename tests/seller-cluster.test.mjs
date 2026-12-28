@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
 import { EXAMPLE, workingDaysAfter } from '../scripts/content/hdb-sale-proceeds.mjs';
+import { DISCHARGE_FEES, hdbTransferFee } from '../scripts/content/hdb-seller-questions.mjs';
 import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +21,7 @@ const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
 test('each new guide is indexable, sourced from official pages and linked to a next step', () => {
   assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore',
-    'hdb-sale-proceeds-when-you-get-the-money']);
+    'hdb-sale-proceeds-when-you-get-the-money', 'hdb-temporary-extension-of-stay-sellers', 'hdb-legal-fees-for-sellers']);
   for (const article of ARTICLES) {
     const html = read(`insights/${article.slug}.html`);
     assert.ok(article.title.length <= 60, `${article.slug}: title is ${article.title.length} characters`);
@@ -346,8 +347,52 @@ test('the payment guide keeps the conditions that could cost a seller money', ()
   assert.match(html, /does not say whether the next-working-day timing for cash also applies/);
 });
 
-test('the older seller guides point to the payment guide', () => {
-  for (const page of ['how-to-sell-hdb-flat-singapore', 'selling-hdb-after-mop-singapore']) {
-    assert.ok(read(`insights/${page}.html`).includes('<a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">'), page);
+// HDB, Approval of Application (updated 7 Sep 2026), read 28 Dec 2026.
+test('the legal-fee guide charges HDB’s scale at every price it lists', () => {
+  for (const [price, fee] of [[1_000, 21.8], [30_000, 21.8], [60_000, 37], [60_001, 37], [400_000, 190], [500_000, 235], [600_000, 280], [1_000_000, 460]]) {
+    assert.equal(hdbTransferFee(price), fee, `fee at ${price}`);
   }
+  const html = read('insights/hdb-legal-fees-for-sellers.html');
+  const rows = [...html.matchAll(/data-label="Resale price">\$([\d,]+)<\/th><td role="cell" data-label="HDB’s transfer fee">\$([\d,.]+)</g)];
+  assert.equal(rows.length, 7);
+  for (const [, price, fee] of rows) assert.equal(Number(fee.replace(/,/g, '')), hdbTransferFee(Number(price.replace(/,/g, ''))));
+  assert.deepEqual(DISCHARGE_FEES.map(([, fee]) => fee), [23.95, 35.95, 47.95, 59.95, 71.9, 83.9]);
+  // $280 + $59.95 + $32 + $5.45, plus $38.30 if the lease has been issued, or without the loan.
+  assert.match(html, /come to <b>\$377\.40<\/b>, or <b>\$415\.70<\/b> if the flat’s lease has been issued/);
+  assert.match(html, /comes to <strong>\$377\.40<\/strong>.*adds \$38\.30 and the total is \$415\.70\. With no loan to discharge, it would be \$317\.45/);
+  assert.match(html, /\$38\.30<\/td><td role="cell" data-label="When it applies">HDB acts for you, you have an HDB loan to discharge and the flat’s lease has been issued/);
+  assert.match(html, /bank or other financial institution holds your home loan/);
+  assert.match(html, /paying late can delay the sale or get it cancelled/);
+  // The older guide quotes the same scale; the two must not drift apart.
+  assert.match(read('insights/how-to-sell-hdb-flat-singapore.html'), /6\.75 cents on the first \$30,000, 5\.40 cents on the next \$30,000 and 4\.50 cents on the rest/);
+});
+
+// HDB, Terms and Conditions for Temporary Extension of Stay (19 Feb 2026).
+test('the extension-of-stay guide keeps HDB’s conditions and labels its own advice', () => {
+  const html = read('insights/hdb-temporary-extension-of-stay-sellers.html');
+  assert.match(html, /up to 3 months after completion/);
+  assert.match(html, /data-label="Your next home">BTO flat or condo still being built<\/th><td role="cell" data-label="Can you ask\?">No/);
+  assert.match(html, /\$20 administrative fee, including GST<\/th><td role="cell" data-label="Who pays">The buyer/);
+  assert.match(html, /buyer’s agreement before you grant the option/);
+  // Clause 4.1: the contra party alone may ask, so a contra buyer rules the seller out.
+  assert.match(html, /only the contra party can ask.*If your buyer is the one using it to buy your flat, you cannot ask/);
+  assert.match(html, /undertake to indemnify HDB/);
+  assert.match(html, /resale price cannot include any compensation for the extension/);
+  // The buyer owes the loan either way, so it is not a cost of the stay.
+  assert.match(html, /would owe the loan instalments whether you stayed or not/);
+  assert.match(html, /The buyer must then move in immediately, so you would have to leave at once/);
+  assert.match(html, /without giving reasons/);
+  assert.match(html, /are planning advice, not HDB rules/);
+});
+
+test('the older seller guides point to the single-question guides', () => {
+  for (const [page, slug] of [
+    ['how-to-sell-hdb-flat-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
+    ['how-to-sell-hdb-flat-singapore', 'hdb-temporary-extension-of-stay-sellers'],
+    ['how-to-sell-hdb-flat-singapore', 'hdb-legal-fees-for-sellers'],
+    ['how-long-to-sell-hdb-singapore-2026', 'hdb-temporary-extension-of-stay-sellers'],
+    ['sell-hdb-first-or-buy-condo-first', 'hdb-temporary-extension-of-stay-sellers'],
+    ['selling-hdb-after-mop-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
+    ['property-agent-commission-singapore', 'hdb-legal-fees-for-sellers'],
+  ]) assert.ok(read(`insights/${page}.html`).includes(`<a href="/insights/${slug}.html">`), `${page} → ${slug}`);
 });
