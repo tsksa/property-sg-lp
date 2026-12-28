@@ -41,6 +41,31 @@ test('each detail page is linked from its town page, listed in the sitemap and h
   }
 });
 
+test('each flat-type search title, preview and AI link give the same median as the sales data', () => {
+  const links = read('llms.txt');
+  for (const { dir, html } of pages) {
+    const nodes = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const dataset = nodes.flatMap((n) => n['@graph'] || []).find((n) => n['@type'] === 'Dataset');
+    const median = dataset.variableMeasured.find((v) => v.name === 'Median resale price').value;
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    const [, amount, thousands] = title.match(/\$([\d,]+)(k?)\b/);
+    assert.equal(Number(amount.replaceAll(',', '')) * (thousands ? 1000 : 1), median, dir);
+    assert.ok(html.includes(`<meta property="og:title" content="${title}">`), dir);
+    assert.equal(nodes.find((n) => n.breadcrumb).name, title, dir);
+    assert.ok(links.includes(`[${title.replace(' | PropertySG', '')}](https://joetay.com/${dir}/)`), dir);
+  }
+});
+
+test('median titles round once to the same dollar as the description and keep exact thousands short', () => {
+  const page = DETAIL_PAGES.find((p) => p.town === 'BUKIT BATOK');
+  for (const [med, price] of [[410000, '$410k'], [410443.5, '$410,444'], [499999.5, '$500k'], [999999.5, '$1,000,000'], [1015888, '$1,015,888']]) {
+    const { title, desc } = detailCopy({ page, t: 'Bukit Batok', st: { med, prices: [med], n: 1 }, latestFullMonth: '2026-11' });
+    assert.ok(title.includes(price), title);
+    assert.ok(title.length <= 60, title);
+    assert.ok(desc.includes(`median ${price.replace(/k$/, ',000')}`), desc);
+  }
+});
+
 test('the printed sale count matches the rows a visitor can look up, once each', () => {
   for (const { dir, html } of pages) {
     const stated = Number(html.match(/Median of ([\d,]+) sales/)[1].replace(',', ''));

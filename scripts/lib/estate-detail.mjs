@@ -24,7 +24,6 @@ const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 const k1000 = (n) => money(Math.round(n / 1000) * 1000);
-const shortK = (n) => `$${Math.floor(n / 1000)}k`;
 const priceOf = (r) => Number(r.resale_price);
 const fitsBudget = (price, page) => price > 0 && price <= page.budget;
 const median = (a) => quantile(a, 0.5);
@@ -81,8 +80,11 @@ export function detailCopy({ page, t, st, latestFullMonth }) {
   const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
   const lower = `${t} ${page.model ? 'maisonettes' : `${page.type} flats`}`;
   const count = st.prices.filter(price => fitsBudget(price, page)).length;
+  const dollars = Math.round(st.med);
+  const price = dollars < 1_000_000 && dollars % 1000 === 0 ? `$${dollars / 1000}k` : money(dollars);
+  const title = `${subject} Prices: ${price} Median | PropertySG`;
   return {
-    title: `${subject} Prices: ${shortK(st.med)} Median | PropertySG`,
+    title: title.length <= 60 ? title : `${subject} Median Price: ${price} | PropertySG`,
     desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. Compare sales by block.`,
     budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
