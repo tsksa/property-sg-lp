@@ -176,4 +176,69 @@ function enableFinder(panel) {
   panel.hidden = false;
 }
 
-if (typeof document !== 'undefined') document.querySelectorAll('.district-find').forEach(enableFinder);
+// Keep the price order of each size list. Some districts have too few sales
+// to publish every size, so a missing figure must never look like zero sales.
+export function sizeSelection(codes, selected) {
+  const visible = selected.length ? codes.filter(code => selected.includes(code)) : codes;
+  const missing = selected.filter(code => !codes.includes(code));
+  const label = selected.length ? visible.join(' · ') || 'No figures'
+    : `${codes.length} district${codes.length === 1 ? '' : 's'}`;
+  return { visible, missing, label };
+}
+
+function enableSizeComparison(section) {
+  const panel = section.querySelector('.size-pick');
+  if (!panel) return;
+  const toggle = panel.querySelector('button');
+  const fields = panel.querySelector('#size-choice');
+  const selects = [...fields.querySelectorAll('select')];
+  const status = fields.querySelector('[role="status"]');
+  const names = new Map();
+  const bands = [...section.querySelectorAll('details')].map(list => {
+    const rows = [...list.querySelectorAll('li')].map(item => {
+      const name = item.querySelector('span').textContent;
+      const code = name.split(' · ')[0];
+      names.set(code, name);
+      return { item, code };
+    });
+    return { rows, count: list.querySelector('summary span'), gap: list.querySelector('.size-gap') };
+  });
+  if (names.size < 2) return;
+  for (const code of [...names.keys()].sort()) {
+    for (const select of selects) select.add(new Option(names.get(code), code));
+  }
+
+  function update() {
+    const selected = selects.map(select => select.value).filter(Boolean);
+    for (const select of selects) {
+      for (const option of select.options) {
+        option.disabled = selected.includes(option.value) && option.value !== select.value;
+      }
+    }
+    for (const { rows, count, gap } of bands) {
+      const { visible, missing, label } = sizeSelection(rows.map(row => row.code), selected);
+      for (const { item, code } of rows) item.hidden = !visible.includes(code);
+      count.textContent = label;
+      gap.hidden = !missing.length;
+      gap.textContent = missing.length ? `Too few sales to show this size for ${missing.join(' and ')}.` : '';
+    }
+    status.textContent = selected.length
+      ? `${selected.join(' and ')} selected. Choose a size below.`
+      : 'Choose one or two districts to narrow the lists below.';
+  }
+
+  for (const select of selects) select.addEventListener('change', update);
+  toggle.addEventListener('click', () => {
+    fields.hidden = !fields.hidden;
+    toggle.setAttribute('aria-expanded', String(!fields.hidden));
+    toggle.textContent = fields.hidden ? 'Compare two districts' : 'Show all districts';
+    if (fields.hidden) for (const select of selects) select.value = '';
+    update();
+  });
+  panel.hidden = false;
+}
+
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('.district-find').forEach(enableFinder);
+  document.querySelectorAll('.size-compare').forEach(enableSizeComparison);
+}

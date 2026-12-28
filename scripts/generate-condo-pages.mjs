@@ -145,14 +145,15 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
   .condo-jumps a{justify-content:center}
 }
 .district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
-.district-find label{display:block;font-weight:700;font-size:.9rem;min-width:0}
-.district-find :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
-.district-find :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
+:is(.district-find,.size-pick) label{display:block;font-weight:700;font-size:.9rem;min-width:0}
+:is(.district-find,.size-pick) :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
+:is(.district-find,.size-pick) :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
+:is(.district-find,.size-pick) select{height:max(46px,2.875em);text-overflow:ellipsis}
 .district-find input::placeholder{color:var(--muted);opacity:1}
-html.jt-theme-dark .district-find :is(input,select){border-color:#8696ac}
+html.jt-theme-dark :is(.district-find,.size-pick) :is(input,select){border-color:#8696ac}
 .district-find button{background:none;border:0;cursor:pointer;font-weight:700;color:var(--emerald-text);text-decoration:underline;padding:0 6px}
-.district-find :is(input,select,button):focus-visible,.town-grid .town-card:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
-.district-find [role=status]{font-size:.92rem;color:var(--muted);grid-column:1/-1}
+:is(.district-find,.size-pick) :is(input,select,button):focus-visible,.town-grid .town-card:focus-visible{outline:3px solid var(--emerald-text);outline-offset:3px}
+:is(.district-find,.size-pick) [role=status]{font-size:.92rem;color:var(--muted);grid-column:1/-1}
 #district-list,#project-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,14.375rem),1fr))}
 .town-grid .town-card[hidden]{display:none}
 .town-grid .town-card{container-type:inline-size;display:flex;flex-direction:column;gap:12px}
@@ -188,6 +189,11 @@ html.jt-theme-dark .tbl.fit tbody th{background:transparent;color:#f8fafc}
 .size-compare h3{font-size:1.12rem}
 .size-compare p{max-width:46rem;margin:8px 0 14px;font-size:.95rem}
 .size-compare .src{font-size:.85rem;margin-top:14px}
+.size-pick{margin-bottom:14px}
+.size-pick :is(select,button){scroll-margin-block:100px}
+.size-pick button{background:none;color:var(--emerald-text);border:1px solid currentColor;font-weight:700;cursor:pointer;padding:8px 14px}
+.size-pick button:hover{text-decoration:underline}
+#size-choice:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:12px 16px;margin-top:12px}
 .size-compare details{border-top:1px solid rgba(122,137,153,.4)}
 .size-compare details:last-of-type{border-bottom:1px solid rgba(122,137,153,.4)}
 .size-compare summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:48px}
@@ -195,7 +201,7 @@ html.jt-theme-dark .tbl.fit tbody th{background:transparent;color:#f8fafc}
 .size-compare summary span{display:inline-block;color:var(--muted);font-size:.88rem;font-weight:400;margin-left:.45rem}
 .size-compare :is(summary,a):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 .size-compare ul{list-style:none;font-variant-numeric:tabular-nums}
-.size-compare li a{display:grid;align-items:center;grid-template-columns:1fr 8rem 12rem;gap:4px 14px;padding:13px 0;font-size:.93rem;border-top:1px solid rgba(122,137,153,.26)}
+.size-compare li a{display:grid;align-items:center;grid-template-columns:var(--size-columns,1fr 8rem 12rem);gap:4px 14px;padding:13px 0;font-size:.93rem;border-top:1px solid rgba(122,137,153,.26)}
 .size-compare li a:hover{text-decoration:none;background:rgba(16,185,129,.06)}
 .size-compare li span{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .size-compare li strong{color:var(--navy);text-align:right}
@@ -203,11 +209,12 @@ html.jt-theme-dark .size-compare li strong{color:#f8fafc}
 .size-compare li small{font-size:.88rem;text-align:right;color:var(--muted)}
 .sizes-back{display:inline-flex;align-items:center;min-height:46px;text-decoration:underline}
 @container(max-width:41rem){
-  .size-compare li a{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .size-compare details{--size-columns:minmax(0,1fr) auto}
+  .size-compare li a{align-items:start}
   .size-compare li small{grid-column:1/-1;text-align:left}
 }
 @container(max-width:18rem){
-  .size-compare li a{grid-template-columns:1fr}
+  .size-compare details{--size-columns:1fr}
   .size-compare li strong{text-align:left}
 }`;
 

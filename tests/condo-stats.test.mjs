@@ -10,7 +10,7 @@ import {
   trimSentence, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary, REGIONS, SIZE_BANDS,
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
-import { findDistricts, findProjects, validDirectory } from '../assets/condo-districts.mjs';
+import { findDistricts, findProjects, sizeSelection, validDirectory } from '../assets/condo-districts.mjs';
 import { compareCondo, condoDirectory } from '../assets/condo-valuation.mjs';
 import { projectRecord, projectIndex, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
@@ -354,6 +354,28 @@ test('size comparisons keep thin groups out and sort displayed price ties by dis
   assert.ok(html.includes('22 of 30 Singapore resales'));
 });
 
+test('a district comparison preserves price order, flags missing sizes and resets to the full list', () => {
+  const codes = ['D25', 'D19', 'D15'];
+  assert.deepEqual(sizeSelection(codes, ['D15', 'D25']), {
+    visible: ['D25', 'D15'], missing: [], label: 'D25 · D15',
+  });
+  assert.deepEqual(sizeSelection(codes, ['D19']), { visible: ['D19'], missing: [], label: 'D19' });
+  assert.deepEqual(sizeSelection(codes, ['D20', 'D19']), { visible: ['D19'], missing: ['D20'], label: 'D19' });
+  assert.deepEqual(sizeSelection(codes, ['D20', 'D11']), {
+    visible: [], missing: ['D20', 'D11'], label: 'No figures',
+  });
+  assert.deepEqual(sizeSelection(codes, []), { visible: ['D25', 'D19', 'D15'], missing: [], label: '3 districts' });
+  assert.equal(sizeSelection(['D15'], []).label, '1 district');
+});
+
+test('size lists inherit their layout while closed and give WebKit selects an explicit height', () => {
+  const hub = fs.readFileSync(path.join(ROOT, 'condo-prices/index.html'), 'utf8');
+  assert.ok(hub.includes(':is(.district-find,.size-pick) select{height:max(46px,2.875em)'));
+  assert.ok(hub.includes('grid-template-columns:var(--size-columns,'));
+  assert.ok(hub.includes('.size-compare details{--size-columns:minmax(0,1fr) auto}'));
+  assert.ok(hub.includes('.size-compare details{--size-columns:1fr}'));
+});
+
 test('the hub lists the same medians, psf, counts and month as each district size table', () => {
   const root = path.join(ROOT, 'condo-prices');
   const hub = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -371,13 +393,22 @@ test('the hub lists the same medians, psf, counts and month as each district siz
     }
   }
   const section = hub.split('class="size-compare"')[1].split('</section>')[0];
+  assert.match(section, /class="size-pick" hidden>/);
+  assert.match(section, /aria-expanded="false" aria-controls="size-choice"/);
+  assert.match(section, /id="size-choice" hidden>/);
+  assert.equal((section.match(/<select /g) || []).length, 2);
+  const sizes = hub.split('aria-labelledby="sizes"')[1].split('</table>')[0];
+  const singapore = new Map([...sizes.matchAll(/<th role="rowheader" scope="row">([^<]+)<\/th>(.+?)<\/tr>/g)]
+    .map(([, label, cells]) => [label, [...cells.matchAll(/<td [^>]*>(.*?)<\/td>/g)].map(m => m[1])]));
   const lists = [...section.matchAll(/<summary>([^<]+) <span>(\d+) districts?<\/span><\/summary>([\s\S]+?)<\/details>/g)];
   assert.deepEqual(lists.map(m => m[1]), [...expected.keys()].filter(label => expected.get(label).length));
   let total = 0;
   for (const [, label, count, list] of lists) {
     const rows = expected.get(label).sort((a, b) => a.price - b.price || a.dir.localeCompare(b.dir));
     assert.equal(Number(count), rows.length);
-    assert.ok(list.includes('12 months to ' + monthLabel(period)));
+    const [med, psf, sales] = singapore.get(label);
+    assert.ok(list.includes(`median resale price for this size was <strong>${med}</strong>. The median price per sq ft was ${psf} (${sales} sales, 12 months to ${monthLabel(period)})`));
+    assert.ok(list.includes('class="size-gap" hidden'));
     const actual = [...list.matchAll(/href="\/condo-prices\/(d\d\d)\/#district-sizes"><span>(.+?)<\/span><strong>(\$[\d,]+)<\/strong><small>(\$[\d,]+) psf · ([\d,]+) sales<\/small>/g)]
       .map(([, dir, name, price, psf, sales]) => {
         const code = dir.slice(1);
