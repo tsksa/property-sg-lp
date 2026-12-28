@@ -68,6 +68,16 @@
 
   // Store a coarse source only after consent. A search referrer does not
   // prove organic traffic. Do not retain ad IDs, domains or referring URLs.
+  // An external path can identify a conversation or contain a search query.
+  function analyticsReferrer(){
+    if(!document.referrer) return '';
+    try{
+      var url = new URL(document.referrer);
+      if(url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+      return url.origin + (url.origin === window.location.origin ? url.pathname : '/');
+    }catch(e){return '';}
+  }
+
   function arrivalSource(){
     var medium = (currentCampaign.utm_medium || '').toLowerCase();
     if(params.get('gclid') || params.get('wbraid') || params.get('gbraid') || params.get('msclkid')) return 'ads';
@@ -231,7 +241,7 @@
       page_type: pageType(location.pathname)
     }, params || {}, {
       page_location: location.href.split(/[?#]/)[0],
-      page_referrer: (document.referrer || '').split(/[?#]/)[0]
+      page_referrer: analyticsReferrer()
     }));
 
     // A category links an enquiry to the page where the visit started.
