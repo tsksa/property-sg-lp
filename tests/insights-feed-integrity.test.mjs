@@ -340,13 +340,13 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${slug}.html`);
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-28');
   assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
   assert.match(html, /<meta name="robots" content="index,follow/);
-  assert.match(html, /<time datetime="2026-12-27">Updated Dec 27, 2026<\/time>/);
-  assert.match(html, /<meta property="article:modified_time" content="2026-12-27">/);
+  assert.match(html, /<time datetime="2026-12-28">Updated Dec 28, 2026<\/time>/);
+  assert.match(html, /<meta property="article:modified_time" content="2026-12-28">/);
   const faq = schemas.find(s => s['@type'] === 'FAQPage');
-  assert.equal(faq.mainEntity.length, 5);
+  assert.equal(faq.mainEntity.length, 6);
   for (const entry of faq.mainEntity) {
     assert.ok(html.includes(`<h3>${entry.name}</h3>`));
     assert.ok(html.includes(`<p>${entry.acceptedAnswer.text}</p>`));
@@ -358,7 +358,7 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   for (const host of ['www.hdb.gov.sg', 'www.cpf.gov.sg', 'www.iras.gov.sg']) assert.ok(html.includes(`https://${host}/`));
   const feed = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.json'), 'utf8')).items.find(i => i.id === article.mainEntityOfPage);
   assert.equal(feed.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(feed.date_modified, '2026-12-27T00:00:00+08:00');
+  assert.equal(feed.date_modified, '2026-12-28T00:00:00+08:00');
   const entry = [...fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.xml'), 'utf8').matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(m => m[1].includes(article.mainEntityOfPage))[1];
   assert.ok(entry.includes(`<updated>${feed.date_modified}</updated>`));
   assert.ok(entry.includes(feed.summary));

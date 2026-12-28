@@ -74,11 +74,14 @@
 - [Bukit Batok 3-Room HDB Prices: $410,444 Median](https://joetay.com/hdb-prices/bukit-batok/3-room/)
 - [Jurong West 3-Room HDB Prices: $388k Median](https://joetay.com/hdb-prices/jurong-west/3-room/)
 - [Punggol 3-Room HDB Prices: $548k Median](https://joetay.com/hdb-prices/punggol/3-room/)
+- [Sengkang 4-Room HDB Prices: $640k Median](https://joetay.com/hdb-prices/sengkang/4-room/)
 - [Tampines 3-Room HDB Prices: $490k Median](https://joetay.com/hdb-prices/tampines/3-room/)
 - [Tampines 4-Room HDB Prices: $665k Median](https://joetay.com/hdb-prices/tampines/4-room/)
 - [Tampines 5-Room HDB Prices: $815,888 Median](https://joetay.com/hdb-prices/tampines/5-room/)
+- [Woodlands 3-Room HDB Prices: $410k Median](https://joetay.com/hdb-prices/woodlands/3-room/)
 - [Yishun Maisonette Prices: $919k Median](https://joetay.com/hdb-prices/yishun/maisonette/)
 - [Yishun 4-Room HDB Prices: $550k Median](https://joetay.com/hdb-prices/yishun/4-room/)
+- [Yishun 3-Room HDB Prices: $430k Median](https://joetay.com/hdb-prices/yishun/3-room/)
 
 ## Condo resale prices by district
 
@@ -158,7 +161,7 @@
 - [How to Sell an HDB Flat: Steps, Fees & Proceeds](https://joetay.com/insights/how-to-sell-hdb-flat-singapore.html)
 - [HDB Property Valuation Fee and COV Calculator](https://joetay.com/insights/hdb-valuation-explained.html)
 - [Selling HDB After MOP: Proceeds Calculator](https://joetay.com/insights/selling-hdb-after-mop-singapore.html)
-- [Property Agent Commission Singapore: 2026 Guide](https://joetay.com/insights/property-agent-commission-singapore.html)
+- [HDB & Property Agent Commission Singapore](https://joetay.com/insights/property-agent-commission-singapore.html)
 - [HDB Resale Prices 3Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-3q-2026-by-town.html)
 - [HDB Resale Prices 2Q 2026 by Town](https://joetay.com/insights/hdb-resale-prices-2q-2026-by-town.html)
 - [15-Month Wait-Out Removed: What Owners Do Now](https://joetay.com/insights/15-month-wait-out-removed-private-owners-hdb.html)
@@ -182,7 +185,7 @@
 
 - [HDB BTO Calculator — Budget & Downpayment 2026](https://joetay.com/bto-calculator/)
 - [Renovation Loan Calculator for HDB & Condos](https://joetay.com/renovation-loan-calculator/)
-- [Free Property Valuation Singapore: HDB & Condo](https://joetay.com/valuation.html)
+- [Free Property & House Valuation Singapore](https://joetay.com/valuation.html)
 - [HDB Resale Prices by Block and Street](https://joetay.com/neighbour-prices/)
 - [Home Loan Calculator Singapore – Repayments](https://joetay.com/calculator/)
 - [Stamp Duty Calculator Singapore 2026: BSD, ABSD](https://joetay.com/stamp-duty-calculator/)

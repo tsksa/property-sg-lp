@@ -176,9 +176,9 @@ test('how-to-sell guide and the related seller pages link to each other', () => 
 
 test('sellers can reach the applicable deadlines, fees, prices and cash estimate before the cover', () => {
   const mop = 'insights/selling-hdb-after-mop-singapore.html';
-  for (const [file, targets] of [
-    [GUIDE, ['#intent-to-sell', '#grant-otp', '#selling-costs', `/${mop}#hdb-sale-proceeds-calculator`]],
-    [mop, ['#hdb-sale-proceeds-calculator', '#step-1-confirm-mop-has-actually-cleared', '#step-2-work-out-your-net-proceeds-especially-cpf-refund', '/neighbour-prices/#block-search']],
+  for (const [file, targets, reviewed] of [
+    [GUIDE, ['#intent-to-sell', '#grant-otp', '#selling-costs', `/${mop}#hdb-sale-proceeds-calculator`], '2026-12-27'],
+    [mop, ['#hdb-sale-proceeds-calculator', '#step-1-confirm-mop-has-actually-cleared', '#step-2-work-out-your-net-proceeds-especially-cpf-refund', '/neighbour-prices/#block-search'], '2026-12-28'],
   ]) {
     const guide = read(file);
     const header = guide.split('<figure class="article-cover"')[0];
@@ -191,8 +191,8 @@ test('sellers can reach the applicable deadlines, fees, prices and cash estimate
       const target = page ? read(page.slice(1) + (page.endsWith('/') ? 'index.html' : '')) : guide;
       assert.ok(target.includes(`id="${id}"`), href);
     }
-    assert.ok(header.includes('2026-12-27'));
-    assert.ok(guide.includes('"dateModified": "2026-12-27"'));
+    assert.ok(header.includes(reviewed));
+    assert.ok(guide.includes(`"dateModified": "${reviewed}"`));
   }
   const guide = read(GUIDE);
   const registration = guide.split('<h2 id="intent-to-sell">')[1].split('<h2')[0];
