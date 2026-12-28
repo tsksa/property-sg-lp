@@ -245,6 +245,18 @@ const cases = [
     background: ['.val-submit', 'background'],
   },
   {
+    name: 'homepage valuation submit button',
+    file: 'index.html',
+    foreground: ['.val-popup-form button[type="submit"]', 'color'],
+    background: ['.val-popup-form button[type="submit"]', 'background'],
+  },
+  {
+    name: 'homepage valuation close button',
+    file: 'index.html',
+    foreground: ['.val-popup-close', 'color'],
+    background: ['.val-popup-close', 'background'],
+  },
+  {
     name: 'calculator skip link',
     file: 'calculator/index.html',
     foreground: ['a', 'color'],
@@ -837,6 +849,25 @@ for (const contrastCase of cases) {
     );
   });
 }
+
+test('homepage valuation copy, field outlines and privacy link remain distinct in both themes', () => {
+  const file = 'index.html';
+  for (const theme of ['', 'body.dark-mode ']) {
+    const surface = declaration(file, theme + '.val-popup-inner', 'background');
+    const control = theme + '.val-popup-form input,' + theme + '.val-popup-form select';
+    const field = cssColour(file, control, 'background', surface);
+    const border = theme ? cssColour(file, control, 'border-color', surface)
+      : resolveColor(file, declaration(file, control, 'border').split(' ').at(-1));
+    assert.ok(contrastRatio(border, resolveColor(file, surface)) >= 3, control);
+    for (const selector of ['.val-popup-sub', '.val-popup-note']) {
+      const ink = cssColour(file, theme + selector, 'color', surface);
+      assert.ok(contrastRatio(ink, resolveColor(file, surface)) >= MINIMUM_AA_RATIO, theme + selector);
+    }
+    const hint = cssColour(file, theme + '.val-popup-form input::placeholder', 'color', 'rgb(' + field.join(',') + ')');
+    assert.ok(contrastRatio(hint, field) >= MINIMUM_AA_RATIO, theme + 'placeholder');
+  }
+  assert.equal(declaration(file, '.val-popup-note a', 'text-decoration'), 'underline');
+});
 
 test('the dark cookie banner keeps its own link colour inside the sold-prices form', () => {
   const file = 'neighbour-prices/index.html';

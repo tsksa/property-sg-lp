@@ -205,6 +205,10 @@ test('a delayed OneMap response cannot replace or hide the address for an edited
   assert.equal(address.style.display, 'none');
 });
 
+test('the postal code and unit fields can stack when the visitor enlarges text', () => {
+  assert.match(read('valuation.html'), /\.val-location\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,[\d.]+rem\),1fr\)\)\}/);
+});
+
 test('both valuation forms send a saved block only after the visitor confirms it', async () => {
   const load = "import('/assets/block-suggestion.mjs')";
   for (const [path, pattern, ids, saved] of [
@@ -214,7 +218,10 @@ test('both valuation forms send a saved block only after the visitor confirms it
     const source = read(path).match(pattern)?.[0];
     assert.ok(source?.includes(load), path);
     const input = Object.assign(new EventTarget(), {value:'', hasAttribute:() => false});
-    const box = {style:{}, focus() {}, appendChild(node) {this.textContent += node.textContent ?? node;},
+    const feedback = [];
+    const box = {style:{}, focus() {feedback.push('focus');},
+      scrollIntoView({block, behavior}) {feedback.push([block, behavior, this.textContent]);},
+      appendChild(node) {this.textContent += node.textContent ?? node;},
       replaceChildren(...nodes) {this.textContent = nodes.map(n => n.textContent ?? n).join(' ');}};
     const sent = [], offers = [];
     let timer, reply;
@@ -243,9 +250,11 @@ test('both valuation forms send a saved block only after the visitor confirms it
     assert.deepEqual(offers[0].slice(0, 3), [box, input, suggestion]);
     assert.equal(offers[0][4], true, 'asks without taking focus');
     assert.equal(box.style.display, 'block');
+    assert.deepEqual(feedback, [], 'typing a postal code must not move the visitor');
     offers[0][3](address, true);
     assert.equal(vm.runInContext(saved, context), '139 TAMPINES ST 11, Singapore 521139', path);
     assert.match(box.textContent, /Your address 139 TAMPINES ST 11/);
+    assert.deepEqual(feedback.splice(0), ['focus', ['nearest', 'instant', box.textContent]], path);
 
     // Editing the postal code drops the confirmed block; "No" never records one.
     assert.equal(await lookup('5211', {}), '');
@@ -254,6 +263,7 @@ test('both valuation forms send a saved block only after the visitor confirms it
     offers.at(-1)[3](address, false);
     assert.equal(vm.runInContext(saved, context), '');
     assert.match(box.textContent, /Check the postal code, or continue and Joe will confirm/);
+    assert.deepEqual(feedback.splice(0), ['focus', ['nearest', 'instant', box.textContent]], path);
 
     // Live matches, real "not found" replies and outages behave as before.
     const asked = offers.length;
@@ -263,6 +273,7 @@ test('both valuation forms send a saved block only after the visitor confirms it
     assert.equal(await lookup('000000', {error:'unavailable'}, false), '');
     assert.match(box.textContent, /lookup is unavailable.*still continue/);
     assert.equal(offers.length, asked);
+    assert.deepEqual(feedback, [], 'a lookup alone must not move the visitor');
   }
 });
 
