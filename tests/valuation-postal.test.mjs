@@ -246,7 +246,7 @@ test('both valuation forms send a saved block only after the visitor confirms it
 
     // Unanswered, the block is on screen but not in the enquiry.
     assert.equal(await lookup('521139', {results:[], suggestion}), '', path);
-    assert.deepEqual(sent.at(-1), {postal:'521139', suggestBlock:true});
+    assert.deepEqual(sent.at(-1), {postal:'521139', suggestBlock:true, suggestAddress:true});
     assert.deepEqual(offers[0].slice(0, 3), [box, input, suggestion]);
     assert.equal(offers[0][4], true, 'asks without taking focus');
     assert.equal(box.style.display, 'block');
@@ -371,6 +371,39 @@ test('only opted-in searches get a separate suggestion during an outage', async 
   const timeout = postalService.createHandler(async () => {throw new DOMException('slow','TimeoutError');}, account);
   assert.equal((await timeout(salesRequest('000000'))).statusCode, 504);
   assert.equal(JSON.parse((await timeout(salesRequest('560640'))).body).suggestion.block, '640');
+});
+
+test('condo and landed addresses are unique, never overlap the HDB list and leave out building names', () => {
+  const {source, roads} = JSON.parse(read('netlify/functions/lib/private-postal-addresses.json'));
+  assert.match(source.archived, /^\d{4}-\d\d-\d\d$/);
+  assert.equal(source.licence, 'https://www.onemap.gov.sg/legal/opendatalicence.html');
+  const hdb = new Set(Object.values(JSON.parse(read('netlify/functions/lib/hdb-postal-blocks.json')).streets).flatMap(Object.keys));
+  const codes = new Set();
+  for (const [road, rows] of Object.entries(roads)) {
+    assert.match(road, /^[A-Z0-9][A-Z0-9 '.()\/&-]+$/);
+    for (const [postal, number] of Object.entries(rows)) {
+      if (!/^\d{6}$/.test(postal) || !/^\d+[A-Z]*$/.test(number) || hdb.has(postal) || codes.has(postal)) assert.fail(postal);
+      codes.add(postal);
+    }
+  }
+  assert.equal(codes.size, 107074);
+});
+
+test('only the valuation forms get a condo or landed address during an outage', async () => {
+  const handler = postalService.createHandler(assert.fail, {});
+  const ask = async fields => {
+    const result = await handler({...request, body:JSON.stringify(fields)});
+    return [result.statusCode, JSON.parse(result.body)];
+  };
+  const suggestion = {number:'35', road:'MANDALAY ROAD', archived:'2026-06-04'};
+  assert.deepEqual(await ask({postal:'308215', suggestBlock:true, suggestAddress:true}), [200, {results:[], suggestion}]);
+  for (const fields of [{suggestBlock:true}, {suggestAddress:true}, {suggestBlock:true, suggestAddress:'true'}, {}]) {
+    assert.deepEqual(await ask({postal:'308215', ...fields}), [503, {error:'unavailable'}]);
+  }
+  // An HDB postal code still gets its HDB block, and an unlisted one still gets no guess.
+  assert.equal((await ask({postal:'560640', suggestBlock:true, suggestAddress:true}))[1].suggestion.block, '640');
+  assert.equal((await ask({postal:'000000', suggestBlock:true, suggestAddress:true}))[0], 503);
+  assert.doesNotMatch(read('assets/block-estimate.js') + read('neighbour-prices/index.html'), /suggestAddress/);
 });
 
 test('an authoritative result, no match or conflicting postal response never triggers a suggestion', async () => {

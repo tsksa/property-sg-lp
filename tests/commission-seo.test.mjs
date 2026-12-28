@@ -31,6 +31,8 @@ test('commission article answers the Search Console query intent with sourced vi
   // The HDB seller's answer comes before the calculator and the general sections.
   const at = (id) => html.indexOf(`<h2 id="${id}">`);
   assert.ok(at('hdb-seller-commission') > 0 && at('hdb-seller-commission') < at('commissionToolTitle'));
+  // Joe confirmed on 28 Dec 2026 that his 2% covers all three and includes boosts.
+  assert.match(html, /My 2% plus GST is the same whether you sell an HDB flat, a condo or a landed home\. Paid portal boosts are included\./);
   // HDB's own steps and fees, without unsourced legal-fee, staging or endorsement figures.
   assert.match(html, /\$80 for a 3-room or larger flat, or \$40 for a 1- or 2-room flat/);
   assert.doesNotMatch(html, /\$1,800|\$2,000–|within 6 days|First Appointment/);

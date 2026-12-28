@@ -450,6 +450,23 @@ test('a dated block suggestion requires an explicit choice and discards edits an
     buttons[yes ? 0 : 1].click();
     assert.deepEqual(calls.splice(0), [[core.blockAddress('640','ANG MO KIO AVE 6'), yes]]);
   }
+
+  // Condos and landed homes keep their full road name, and only a lead form may ask.
+  const home = {number:'35', road:'MANDALAY ROAD', archived:'2026-06-04'};
+  assert.throws(() => offer(home), /address/, 'never offered to the HDB sales tools');
+  for (const yes of [true, false]) {
+    const card = context.offerBlock(form, input, home, (address, confirmed) => calls.push([address, confirmed]), true);
+    assert.equal(active, null);
+    assert.equal(card.querySelector('h3').textContent, '35 Mandalay Road');
+    assert.match(card.querySelector('p').textContent, /^Is this your address\?.*Singapore Land Authority records saved on 4 Jun 2026/);
+    assert.match(card.querySelector('details').textContent, /^Sources.*OpenAddresses.*OneMap licence/);
+    assert.doesNotMatch(card.textContent, /HDB|block/i);
+    const buttons = descend(card).filter(n=>n.tagName==='button');
+    assert.deepEqual(buttons.map(b=>b.textContent), ['Yes, this is my address', 'No']);
+    buttons[yes ? 0 : 1].click();
+    const [[address, confirmed]] = calls.splice(0);
+    assert.deepEqual([address.block, address.road, confirmed], ['35', 'MANDALAY ROAD', yes]);
+  }
 });
 
 function renderHarness(salesLookup = fetchSales) {
