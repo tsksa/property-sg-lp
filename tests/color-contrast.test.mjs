@@ -858,6 +858,7 @@ test('property guides underline inline links and keep dark-mode controls and lau
     ['.launches .m', '#030a1a'],
     [':is(.quarterly-jump,.lease-case) summary', '#030a1a'],
     [':is(.quarterly-jump,.lease-case) summary', '#102447'],
+    ['.lease-compare', '#102a49'],
   ]) {
     const ink = cssColour(file, 'html.jt-theme-dark main ' + selector, 'color');
     assert.ok(contrastRatio(ink, resolveColor(file, background)) >= MINIMUM_AA_RATIO, selector);
