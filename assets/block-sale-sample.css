@@ -15,6 +15,28 @@ dialog.bss::backdrop{background:rgba(4,18,38,.60)}
 .bss .bss-intro p,.bss-details{color:var(--bss-muted);margin:0;font-size:.9rem;line-height:1.45}
 .bss .bss-intro strong{display:block;margin:8px 0 2px;color:var(--bss-ink);font-family:'Fraunces',Georgia,serif;font-size:1.45rem;line-height:1.25}
 .bss .bss-intro .bss-limit{margin-top:6px;font-weight:600}
+.bss-compare{container-type:inline-size;margin-top:12px;border-radius:12px;background:var(--bss-soft);color:var(--bss-ink);padding:0 12px}
+.bss-compare summary{min-height:44px;box-sizing:border-box;padding:11px 0;font-size:.94rem;font-weight:700;line-height:1.45;color:var(--bss-accent);cursor:pointer}
+.bss-compare summary:focus-visible,.bss-compare input:focus-visible{outline:3px solid var(--bss-accent);outline-offset:2px}
+.bss-compare[open]{padding-bottom:12px}
+.bss-fields,.bss-nearest{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.bss-fields label{flex:1 1 9rem;min-width:0;margin:0;font:inherit;font-size:.9rem;font-weight:600;color:inherit}
+.bss-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;scroll-margin-block:82px 22px;margin:4px 0 0;border-radius:9px;border:1px solid var(--bss-muted);padding:8px 10px;background:var(--bss-base);color:var(--bss-ink);font:inherit;font-size:max(16px,1rem)}
+.bss-fields input::placeholder{opacity:1;color:var(--bss-muted)}
+.bss .bss-fields button{flex:1 0 auto;background:var(--bss-accent);color:var(--bss-base);border-color:transparent}
+.bss-answer:not(:empty){margin-top:12px;font-size:.95rem;line-height:1.4}
+.bss-answer dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0}
+.bss-answer dt{font-size:.87rem;color:var(--bss-muted)}
+.bss-answer dd{margin:0;font-size:1.12rem;font-weight:700;color:var(--bss-ink)}
+.bss-nearest:not(:empty){margin-top:10px;align-items:center;font-size:.9rem}
+.bss-nearest button{flex:1 1 auto}
+.bss-nearest:has(button + button) span{flex-basis:100%}
+.bss .bss-compare p{margin-top:10px;font-size:.85rem}
+@container (max-width:15rem){
+  .bss-compare .bss-fields button{flex:1 1 100%}
+  .bss-answer dl{grid-template-columns:1fr}
+  .bss-answer dl div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+}
 .bss-jumps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .bss .bss-jumps button{flex:1 1 auto;padding-inline:8px}
 .bss ol{list-style:none;padding:0 10px 12px;margin:0}
