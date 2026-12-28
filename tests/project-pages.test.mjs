@@ -909,6 +909,29 @@ test('project citations match the visible fact review sources', () => {
   }
 });
 
+test('Dunearn House tour enquiries stay outside the clipped video frame after regeneration', () => {
+  const project = DATA.projects.find(row => row.slug === 'dunearn-house');
+  const html = pageFor(project);
+  const tour = page => page.match(/<section class="project-tour-wrap[\s\S]*?<\/section>/)[0];
+  const section = tour(html);
+  assert.equal(tour(refreshExistingPage(html, project)), section);
+  assert.doesNotMatch(section, /project-tour-frame|project-tour-placeholder|<iframe/);
+  assert.doesNotMatch(html, /ready on request|within 10 minutes/);
+  assert.match(section, /href="#projectForm"/);
+  assert.match(html, /<form id="projectForm"/);
+  const whatsapp = new URL(section.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
+  assert.equal(whatsapp.pathname, '/6581881488');
+  assert.match(whatsapp.searchParams.get('text'), /virtual tour of Dunearn House/i);
+
+  const css = read('new-launches/new-launches.css');
+  for (const selector of ['.project-tour-request', '.project-tour-actions']) {
+    assert.ok(section.includes(`class="${selector.slice(1)}"`));
+    const rule = css.split(`\n${selector}{`)[1].split('}')[0];
+    assert.match(rule, /flex-wrap:wrap/);
+    assert.doesNotMatch(rule, /position:absolute|aspect-ratio|(?:^|;)height:|overflow:hidden/);
+  }
+});
+
 test('Dunearn House separates launch averages, current prices, TOP and handover', () => {
   const project = DATA.projects.find(row => row.slug === 'dunearn-house');
   const html = pageFor(project);

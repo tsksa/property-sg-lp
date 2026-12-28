@@ -306,12 +306,11 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 .project-tour-intro{color:var(--ink-soft);line-height:1.65;margin-bottom:28px;max-width:760px;font-size:1rem}
 .project-tour-frame{position:relative;aspect-ratio:16/9;background:var(--navy);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(11,30,63,0.3)}
 .project-tour-frame iframe{width:100%;height:100%;border:0}
-.project-tour-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%)}
-.project-tour-placeholder .icon{width:60px;height:60px;border-radius:50%;background:rgba(201,166,97,0.18);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px}
-.project-tour-placeholder h3{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;margin-bottom:10px}
-.project-tour-placeholder p{color:rgba(255,255,255,0.82);font-size:0.92rem;max-width:440px;margin-bottom:20px;line-height:1.6}
-.project-tour-placeholder a{display:inline-block;background:var(--gold);color:#0b1e3f;padding:12px 26px;border-radius:10px;font-weight:700;font-size:0.9rem;text-decoration:none;transition:background .2s,transform .2s}
-.project-tour-placeholder a:hover{background:var(--gold-dark);text-decoration:none;transform:translateY(-1px)}
+/* A request has no video. Let the copy and buttons set its height. */
+.project-tour-request{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;padding:clamp(20px,3vw,32px);border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-2));overflow-wrap:anywhere}
+.project-tour-request p{flex:1 1 29rem;font-size:1rem;line-height:1.65}
+.project-tour-actions{display:flex;flex:1 1 23rem;flex-wrap:wrap;gap:12px}
+.project-tour-actions a{flex:1 1 11rem;min-height:44px;justify-content:center;text-align:center;padding-inline:12px}
 .project-tour-caption{margin-top:18px;font-size:0.82rem;color:var(--ink-muted);text-align:center;line-height:1.6}
 .project-tour-caption a{color:var(--emerald-text);font-weight:600}
 
@@ -550,7 +549,7 @@ html.jt-theme-dark .project-related .project-related-prices a{color:#6ee7c1}
    card surface below so the remap cannot turn them white. */
 html.jt-theme-dark :is(.project-dev-strip,.project-gallery-wrap,.project-visual,.project-facilities,.project-factsheet,.project-siteplan,.project-section,.project-unitmix,.project-connect,.project-availability,.project-take,.project-location,.project-tour-wrap,.project-disclaimer,.project-form-card,.nl-modal-card){--navy:#f8fafc;--ink:#e8ecf3;--ink-soft:#c1cad8;--ink-muted:#a3adba;--cream:#07172f;--line:rgba(255,255,255,.08);--emerald-aa:#6ee7c1;--emerald-aa-dark:#a7f3d0;color:#e8ecf3;border-color:rgba(255,255,255,.08)}
 html.jt-theme-dark :is(.project-dev-strip,.project-gallery-wrap,.project-visual,.project-facilities,.project-factsheet,.project-siteplan){background:#030a1a}
-html.jt-theme-dark :is(.project-tour-frame,.project-tour-card-frame,.project-tour-link-card,.project-visual-card,.project-tour-placeholder,.tour-facade,.tour-facade-fallback){background:#102447}
+html.jt-theme-dark :is(.project-tour-frame,.project-tour-card-frame,.project-tour-link-card,.project-visual-card,.project-tour-request,.tour-facade,.tour-facade-fallback){background:#102447}
 /* The shared theme recolours text only inside <main>. Five hand-built pages
    had none until JOE-461; restating the theme's text and link colours on the
    sections keeps them readable whatever wraps them, and lets filled buttons
@@ -560,7 +559,7 @@ html.jt-theme-dark :is(.project-dev-strip,.project-gallery-wrap,.project-visual,
 html.jt-theme-dark :is(.project-dev-strip,.project-gallery-wrap,.project-visual,.project-facilities,.project-factsheet,.project-siteplan,.project-section,.project-unitmix,.project-connect,.project-availability,.project-take,.project-location,.project-tour-wrap,.project-disclaimer) a{color:#6ee7c1}
 /* …except filled buttons, which keep their own label colour. */
 html.jt-theme-dark :is(.project-factsheet-btn.primary,.tour-facade-label){color:var(--emerald-ink)}
-html.jt-theme-dark :is(.project-tour-placeholder a,.project-tour-link-card a){color:#0b1e3f}
+html.jt-theme-dark :is(.project-tour-actions .gold,.project-tour-link-card a){color:#0b1e3f}
 html.jt-theme-dark :is(.project-form-card,.nl-modal-card,.fact-item,.unit-table,.usp-item,.project-section-alt .usp-item,.project-availability article,.project-source-list div,.project-live-stat,.project-unitmix-table-wrap,.project-connect-list li,.project-location-group,.project-tour-card,.project-factsheet-panel,.project-map figcaption,.project-factsheet-btn.ghost){background:#102447;border-color:rgba(255,255,255,.12);box-shadow:none}
 html.jt-theme-dark .project-form-card{box-shadow:0 32px 72px -16px rgba(0,0,0,.6)}
 html.jt-theme-dark .project-timeline-step div::before{background:#102447}
