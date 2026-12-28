@@ -9,6 +9,7 @@ import { comparisonSales, isTownPage, labelTownTable, matchedMedian, parseTownSa
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { saleFilter, saleLimits } from '../assets/estate-sales.mjs';
+import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +26,7 @@ const LIMITS = {
   'SENGKANG 3-room': 550000, 'ANG MO KIO 3-room': 450000, 'JURONG WEST 4-room': 550000,
   'JURONG WEST 5-room': 600000,
   'BUKIT BATOK 2-room': 400000, 'BUKIT BATOK 4-room': 650000, 'BUKIT BATOK 5-room': 800000,
+  'BUKIT PANJANG 4-room': 550000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -85,6 +87,105 @@ test('the printed sale count matches the rows a visitor can look up, once each',
     const streets = new Set([...html.matchAll(/<option value="([^"]+)">/g)].map((m) => m[1]));
     for (const [, street] of html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)"/g)) assert.ok(streets.has(street), `${dir}: ${street} cannot be chosen`);
   }
+});
+
+test('LRT groups use the correct network, station, town and minimum number of distinct blocks', () => {
+  const town = 'Bukit Panjang';
+  const groups = ['Senja', 'Petir', 'Pending'].map(station => ({
+    town, station, street: station.toUpperCase() + ' RD', blocks: ['10', '11', '12'],
+  }));
+  const sample = (i, count, blocks = 3) => Array.from({ length: count }, (_, j) => sale({
+    town: 'BUKIT PANJANG', flat_type: '4 ROOM', street_name: groups[i].street, block: String(10 + j % blocks),
+    resale_price: String(500000 + j * 1000),
+  }));
+  const group = tx => stationComparison(town, { id: '4-room', tx }, groups, 'LRT');
+  const a = sample(0, 10), b = sample(1, 10), thin = sample(2, 9);
+  assert.equal(group([...a, ...thin]), null);
+  assert.equal(group([...a, ...sample(1, 20, 2)]), null);
+  const good = group([...a, ...b, ...thin]);
+  assert.deepEqual(good.rows.map(r => [r.station, r.n, r.price]), [['Petir', 10, 504500], ['Senja', 10, 504500]]);
+  assert.equal(publishedStation(good, a[0]), 'Senja');
+  assert.equal(publishedStation(good, thin[0]), '');
+  assert.equal(publishedStation(good, { ...b[0], block: '10A' }), '');
+  assert.equal(stationComparison('Sembawang', { id: '4-room', tx: [...a, ...b] }, groups, 'LRT'), null);
+  assert.throws(() => stationComparison(town, { id: '4-room', tx: a }, [...groups, groups[0]], 'LRT'), /Two LRT assignments/);
+});
+
+test('LRT sale filters combine with price, floor area and lease, including the boundaries', () => {
+  const row = { station: 'Pending', size: 'large', years: 60, cents: 55000000 };
+  const fits = saleLimits({ station: 'Pending', size: 'large', lease: '60plus', price: '550k' });
+  assert.ok(fits(row));
+  for (const changed of [{ station: 'Petir' }, { station: undefined }, { size: 'mid' }, { years: 59 }, { cents: row.cents + 1 }]) {
+    assert.equal(fits({ ...row, ...changed }), false);
+  }
+  assert.ok(saleLimits({ station: '' })({ ...row, station: undefined }));
+  assert.equal(saleLimits({ station: 'Pending', price: '550,00' }), null);
+});
+
+test('the Bukit Panjang station table and filters match the published sales by block', () => {
+  const { html, dir } = pages.find(({ page }) => page.town === 'BUKIT PANJANG' && page.id === '4-room');
+  const { groups, accessed } = JSON.parse(read('scripts/lib/hdb-bukit-panjang-lrt.json'));
+  const blocks = new Map();
+  for (const { town, street, station, blocks: numbers } of groups) {
+    assert.equal(town, 'Bukit Panjang');
+    for (const n of numbers) {
+      const key = street + '|' + n;
+      assert.ok(!blocks.has(key), key);
+      blocks.set(key, station);
+    }
+  }
+  const samples = new Map();
+  for (const [, block, street, attrs, cells] of html.matchAll(/<tr data-b="([^"]+)" data-s="([^"]+)"([^>]*)>(.*?)<\/tr>/g)) {
+    const key = street + '|' + block;
+    const station = blocks.get(key);
+    const label = attrs.match(/data-station="([^"]+)"/)?.[1];
+    if (!station) {
+      assert.equal(label, undefined, key);
+      continue;
+    }
+    if (!samples.has(station)) samples.set(station, []);
+    samples.get(station).push({ key, label, cents: priceCents(cells.match(/data-label="Price">([^<]+)/)[1]) });
+  }
+  const enough = rows => rows.length >= 10 && new Set(rows.map(r => r.key)).size >= 3;
+  const eligible = [...samples].filter(([, rows]) => enough(rows));
+  const section = html.match(/<section id="lrt-prices"[\s\S]*?<\/section>/)?.[0];
+  assert.equal(Boolean(section), eligible.length >= 2);
+  assert.equal(html.includes('id="sale-station"'), Boolean(section));
+  assert.equal(read('hdb-prices/bukit-panjang/index.html').includes(`href="/${dir}/#lrt-prices"`), Boolean(section));
+  for (const [name, rows] of samples) {
+    const show = Boolean(section) && enough(rows);
+    assert.ok(rows.every(r => r.label === (show ? name : undefined)), name);
+    assert.equal(html.includes(`<option value="${name}">${name} LRT</option>`), show);
+  }
+  if (!section) return;
+  assert.ok(section.includes('Location data accessed ' + accessed));
+  assert.match(section, /500 m in a straight line/);
+  const stops = [...section.matchAll(/data-station-sales="([^"]+)".*?data-label="Price">([^<]+).*?data-label="Sales">(\d+)/g)];
+  assert.deepEqual(stops.map(s => s[1]).sort(), eligible.map(([s]) => s).sort());
+  for (const [, name, price, count] of stops) {
+    const values = samples.get(name).map(r => r.cents).sort((a, b) => a - b);
+    assert.equal(Number(count), values.length);
+    const middle = Math.floor(values.length / 2);
+    const median = (values[middle] + values[Math.floor((values.length - 1) / 2)]) / 2;
+    assert.equal(priceCents(price), Math.round(median / 100) * 100, name);
+  }
+  const n = eligible.reduce((total, [, rows]) => total + rows.length, 0);
+  const facts = `${n} of ${salePrices(html).length} sales in the 12 months`;
+  assert.ok(html.includes(facts));
+  const cap = LIMITS['BUKIT PANJANG 4-room'];
+  const upTo = values => values.filter(v => v <= cap * 100).length;
+  const counts = eligible.map(([name, rows]) => [name, upTo(rows.map(r => r.cents))]);
+  const examples = counts.filter(([, count]) => count >= 5)
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).slice(0, 2);
+  assert.equal(section.includes('id="lrt-budget"'), examples.length === 2);
+  if (examples.length === 2) {
+    const near = counts.reduce((sum, [, count]) => sum + count, 0);
+    assert.ok(section.includes(`Of the ${upTo(salePrices(html))} sales within this budget, ${near} were in the station groups`));
+    for (const [name, count] of examples) {
+      assert.ok(section.includes(`data-station-sales="${name}" data-station-limit="${cap}">${name} · ${count} sales`));
+    }
+  }
+  assert.ok(html.includes('href="#check-price">Check a flat</a>'));
 });
 
 test('the listing shortcut separates available homes from sales within the example budget', () => {

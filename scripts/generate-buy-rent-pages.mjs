@@ -90,7 +90,7 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-27',
+    modified: '2026-12-28',
     citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
@@ -258,6 +258,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <ol>
   <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Compare <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
+  <li><strong>Walk to the station.</strong> For example, compare <a href="/hdb-prices/bukit-panjang/4-room/">Bukit Panjang 4-room sales by LRT station</a>. The guide measures 500 m in a straight line to an exit. Check the actual route from the block for road crossings and shelter.</li>
   <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
 </ol>
 <details class="listing-method">

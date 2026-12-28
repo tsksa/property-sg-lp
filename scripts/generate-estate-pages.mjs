@@ -11,7 +11,7 @@
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
 import { streetComparison } from './lib/local-comparisons.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationSales } from './lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationComparison, stationSales } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -450,6 +450,7 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
+const lrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-bukit-panjang-lrt.json', import.meta.url), 'utf8'));
 const comparisons = [];
 const detailPaths = [];
 const detailHubLinks = [];
@@ -525,9 +526,14 @@ for (const town of towns) {
   // Flat types with a page of their own keep a summary here and link to it.
   const detailPages = DETAIL_PAGES.filter((p) => p.town === town)
     .map((page) => ({ page, tx: cur.inWin.filter(matches(page)) }))
-    .filter(({ tx }) => tx.length >= MIN_TYPE_SALES);
+    .filter(({ tx }) => tx.length >= MIN_TYPE_SALES)
+    .map(({ page, tx }) => ({
+      page, tx, lrt: page.lrt ? stationComparison(t, { id: page.id, tx }, lrtMap.groups, 'LRT') : null,
+    }));
   const detailLinks = Object.fromEntries(detailPages.map(({ page, tx }) => [page.id,
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
+  const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.lrt).map(({ page, lrt }) => [page.id,
+    ` <a href="${detailPath(page, s)}#lrt-prices">Compare prices near ${lrt.rows.length} LRT stations</a>`]));
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
   const nearStations = t === 'Sembawang' && ['Sembawang', 'Canberra'].every(name => mrt?.rows.some(r => r.station === name));
@@ -539,7 +545,7 @@ for (const town of towns) {
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const detail = [
-    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {}, detailLinks }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {}, detailLinks, stationLinks }),
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
@@ -641,11 +647,11 @@ ${faqHtml(extraSchema[1], esc)}`;
 @media(max-height:620px){main{padding-top:12px}}` : ''),
   }));
 
-  for (const { page, tx } of detailPages) {
+  for (const { page, tx, lrt } of detailPages) {
     const st = detailStats(tx);
     const pagePath = detailPath(page, s);
     const pageCanonical = `${SITE}${pagePath}`;
-    const copy = detailCopy({ page, t, st, latestFullMonth: generatedAt });
+    const copy = detailCopy({ page, t, st, latestFullMonth: generatedAt, lrt });
     // Same flat type in nearby towns; maisonettes are rare, so every town with enough sales.
     const compare = (page.model ? towns : towns.filter((other) => (NEARBY_TOWNS[s] || []).includes(slug(other))))
       .filter((other) => other !== town && townMeta.has(slug(other)))
@@ -656,14 +662,14 @@ ${faqHtml(extraSchema[1], esc)}`;
       .filter((row) => row.n >= (page.model ? MIN_BAND_SALES : MIN_TYPE_SALES));
     const rentRows = (rentByTown.get(town) || []).filter((r) => rentFlatType(r.flat_type) === page.rentFt).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);
     const other = types.find((row) => row.ft === page.compare);
-    const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET });
+    const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET, lrt });
     const valueCard = valueCardHtml({
       heading: page.model ? `Typical ${t} maisonette price` : `Typical ${page.type} price in ${t}`,
       prices: st.prices, med: st.med, psf: st.psf, n: st.n,
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, lrt, mapDate: lrtMap.accessed })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), pageShell({
@@ -682,7 +688,39 @@ ${faqHtml(schema[1], esc)}`;
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
 <script type="module" src="/assets/estate-sales.mjs"></script>`,
-      buyerGuideCss: DETAIL_CSS + (page.compareAtBudget ? `
+      buyerGuideCss: DETAIL_CSS + (lrt ? `
+#lrt-prices,#lrt-method,#lrt-prices button{scroll-margin-block:max(96px,3rem)}
+#lrt-sources{scroll-margin-top:max(158px,6rem)}
+#lrt-prices h2{text-wrap:balance}
+#lrt-prices p+p{margin-top:10px}
+#lrt-budget h3{margin-bottom:6px;line-height:1.3;text-wrap:balance}
+#lrt-budget .sales-links{margin-top:12px}
+#lrt-budget .sales-links span{font-weight:600;flex:1 1 9rem}
+#lrt-budget .sales-links button{background:none;border:1px solid currentColor;text-align:center;text-decoration:none}
+#lrt-budget .sales-links button:hover{text-decoration:underline}
+#lrt-prices .detail-table{margin-block:14px}
+#lrt-prices .detail-table button{width:100%;min-width:44px}
+#lrt-prices .mini th{font-size:.86rem;letter-spacing:normal;text-transform:none}
+#lrt-prices .mini td:nth-child(2){font-weight:700}
+#lrt-method{border-block:1px solid rgba(120,135,155,.38);margin-bottom:20px}
+#lrt-method summary{cursor:pointer;font-weight:600;padding:13px 0}
+#lrt-method summary:focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+@container detail (max-width:28rem){
+  #lrt-prices table.mini,#lrt-prices table.mini tbody{display:block}
+  #lrt-prices .mini thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #lrt-prices .mini tbody tr[role=row]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px;padding:6px 12px 12px}
+  #lrt-prices .mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #lrt-prices .mini tbody tr td{display:block;padding:0;grid-column:span 2;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+  #lrt-prices .mini tbody tr td:nth-child(-n+2){grid-column:span 3;align-self:center;font-size:1rem;line-height:1.4;font-weight:700;min-height:44px;display:flex;align-items:center}
+  #lrt-prices .mini tbody tr td:nth-child(2){justify-content:flex-end;text-align:right}
+  #lrt-prices .mini tbody tr td::before{content:none}
+  #lrt-prices .mini tbody tr td:nth-child(n+3)::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.8rem;color:var(--muted)}
+}
+@container detail (max-width:17rem){
+  #lrt-prices .mini tbody tr[role=row]{display:block}
+  #lrt-prices .mini tbody tr td:nth-child(n+2){display:flex;align-items:baseline;min-height:0;justify-content:space-between;gap:0 6px;flex-wrap:wrap;text-align:left;padding-block:3px}
+  #lrt-prices .mini tbody tr td:nth-child(2)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--muted)}
+}` : '') + (page.compareAtBudget ? `
 #budget-heading{text-wrap:balance}
 #budget-compare .tbl{margin:12px 0}
 #budget-compare .mini th{font-size:.84rem;letter-spacing:normal;text-transform:none}

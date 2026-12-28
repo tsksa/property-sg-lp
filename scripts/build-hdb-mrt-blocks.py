@@ -4,6 +4,8 @@ Monthly estate builds use the JSON directly and need no Python or API access.
 
 python3 scripts/build-hdb-mrt-blocks.py hdb.csv sg_countrywide.zip exits.geojson \
     --accessed YYYY-MM-DD > scripts/lib/hdb-mrt-blocks.json
+python3 scripts/build-hdb-mrt-blocks.py hdb.csv sg_countrywide.zip exits.geojson \
+    --bukit-panjang-lrt --accessed YYYY-MM-DD > scripts/lib/hdb-bukit-panjang-lrt.json
 
 HDB Property Information and LTA MRT Station Exit, Singapore Open Data Licence
 (https://data.gov.sg/open-data-licence), from:
@@ -27,6 +29,9 @@ from pyproj import Geod
 
 TOWNS = {"JW": "Jurong West", "QT": "Queenstown", "SB": "Sembawang", "WL": "Woodlands",
          "HG": "Hougang", "BB": "Bukit Batok", "YS": "Yishun", "JE": "Jurong East"}
+# Current stops on https://www.lta.gov.sg/map/mrt/BPL/station_list.html
+BPLRT = {"Choa Chu Kang", "South View", "Keat Hong", "Teck Whye", "Phoenix",
+         "Bukit Panjang", "Petir", "Pending", "Bangkit", "Fajar", "Segar", "Jelapang", "Senja"}
 ROADS = {"ST": "STREET", "AVE": "AVENUE", "RD": "ROAD", "DR": "DRIVE",
          "CTRL": "CENTRAL", "CRES": "CRESCENT", "CL": "CLOSE", "PL": "PLACE",
          "BT": "BUKIT", "GDNS": "GARDENS",
@@ -40,13 +45,21 @@ def nearest(point, exits):
     return name if metres <= 500 else None
 
 
-def build(hdb, addresses, exits):
-    stations = [(row["geometry"]["coordinates"], row["properties"]["STATION_NA"]
-                 .removesuffix(" MRT STATION").title()) for row in exits["features"]
-                if row["properties"]["STATION_NA"].endswith(" MRT STATION")]
+def build(hdb, addresses, exits, bukit_panjang_lrt=False):
+    towns = {"BP": "Bukit Panjang"} if bukit_panjang_lrt else TOWNS
+    suffix = " LRT STATION" if bukit_panjang_lrt else " MRT STATION"
+    stations = []
+    for row in exits["features"]:
+        label = row["properties"]["STATION_NA"]
+        if label.endswith(suffix):
+            name = label.removesuffix(suffix).title()
+            if not bukit_panjang_lrt or name in BPLRT:
+                stations.append((row["geometry"]["coordinates"], name))
+    if bukit_panjang_lrt and {name for _, name in stations} != BPLRT:
+        raise ValueError("Check that the exit file covers the whole Bukit Panjang LRT line.")
     blocks = {}
     for row in hdb:
-        town = TOWNS.get(row["bldg_contract_town"])
+        town = towns.get(row["bldg_contract_town"])
         if town and row["residential"] == "Y":
             street = row["street"]
             key = (" ".join(ROADS.get(w, w) for w in street.split()), row["blk_no"])
@@ -67,7 +80,7 @@ def build(hdb, addresses, exits):
         postal, name = hits.pop()
         if name and postal.isdigit() and len(postal) == 6:
             groups[town, name, street].add(key[1])
-    if {t for t, _, _ in groups} != set(TOWNS.values()):
+    if {t for t, _, _ in groups} != set(towns.values()):
         raise ValueError("Missing town coverage. Check the input files before updating the lookup.")
     return [dict(town=t, station=s, street=street, blocks=sorted(nums))
             for (t, s, street), nums in sorted(groups.items())]
@@ -79,11 +92,14 @@ if __name__ == "__main__":
     parser.add_argument("addresses", type=Path)
     parser.add_argument("exits", type=Path)
     parser.add_argument("--accessed", type=datetime.date.fromisoformat, required=True)
+    parser.add_argument("--bukit-panjang-lrt", action="store_true",
+                        help="Match Bukit Panjang blocks only to exits on the LRT line.")
     args = parser.parse_args()
     with args.hdb.open(encoding="utf-8-sig", newline="") as hdb, zipfile.ZipFile(args.addresses) as archive:
         with archive.open("sg_countrywide.csv") as raw:
             addresses = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
-            rows = build(csv.DictReader(hdb), csv.DictReader(addresses), json.loads(args.exits.read_text()))
+            rows = build(csv.DictReader(hdb), csv.DictReader(addresses),
+                         json.loads(args.exits.read_text()), args.bukit_panjang_lrt)
     print('{\n  "accessed": "' + args.accessed.isoformat() + '",\n  "groups": [')
     print(",\n".join("    " + json.dumps(row) for row in rows))
     print("  ]\n}")
