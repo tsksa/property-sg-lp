@@ -83,6 +83,15 @@ html.jt-theme-dark .blog-guide a{color:#6ee7c1}
 .guide-jumps{display:flex;justify-content:center;flex-wrap:wrap;gap:0 24px;margin-top:10px}
 .guide-jumps a{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:.93rem}
 .guide-index .blog-main{padding-top:32px}
+.guide-index .jt-pl-flats{margin:14px 0 18px;border-block:1px solid rgba(127,127,127,.3)}
+.guide-index .jt-pl-flats summary{padding:12px 0;min-height:48px;font-size:1rem;line-height:1.5;color:var(--emerald-aa);font-weight:700;cursor:pointer}
+.guide-index .jt-pl-flats summary:hover{text-decoration:underline}
+.guide-index .jt-pl-flats summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.guide-index .jt-pl-flats p{font-size:.93rem;line-height:1.5;margin:10px 0}
+.guide-index .jt-pl-flats .jt-pl-flat-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));margin-bottom:12px}
+.guide-index .jt-pl-flats .jt-pl-flat-list a{min-height:46px;height:100%;padding:12px 0;border-top:1px solid rgba(127,127,127,.2);overflow-wrap:anywhere;font-weight:700}
+.guide-index .jt-pl-flat-list span{display:inline-block;max-width:100%;font-weight:500}
+html.jt-theme-dark .guide-index .jt-pl-flats summary{color:#6ee7c1}
 .guide-library h2{color:var(--navy);font:600 1.65rem/1.2 'Fraunces',Georgia,serif;margin:42px 0 6px}
 .guide-library p{font-size:.94rem}
 .guide-library+.blog-grid{margin-top:22px}
@@ -95,6 +104,9 @@ html.jt-theme-dark .guide-index #guide-results span{color:#c1cad8}
 html.jt-theme-dark .guide-library h2{color:#f8fafc}
 html.jt-theme-dark .guide-index :is(.guide-input:focus-within,a:focus-visible,button:focus-visible){outline-color:#6ee7c1}
 @media(max-width:800px){
+  .guide-index .jt-pl-flats .jt-pl-flat-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.75rem),1fr));column-gap:14px}
+  .guide-index .jt-pl-flats .jt-pl-flat-list a{padding:8px 0}
+  .guide-index .jt-pl-flat-list span{display:block}
   .guide-index .blog-hero{padding:28px 20px 14px}
   .guide-index .blog-hero p{font-size:1rem;line-height:1.45}
   .guide-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

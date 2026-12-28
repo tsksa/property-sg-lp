@@ -2,6 +2,7 @@
 function words(value) {
   return value.toLowerCase()
     .replace(/\bamk\b/g, 'ang mo kio')
+    .replace(/\b([2-5])[\s-]*(?:rms?|rooms?)\b/g, '$1 room')
     .replace(/\bdown payments?\b/g, 'downpayment')
     .replace(/\block[ -]?ins?\b/g, 'lockin')
     .replace(/\b(?:district|d)\s*0?(\d{1,2})\b/g, (_, n) => 'd' + n.padStart(2, '0'))
@@ -39,11 +40,14 @@ export function findGuides(entries, value) {
       return 0;
     });
     if (scores.every(Boolean)) {
-      const startsWithQuery = terms.length <= title.length && terms.every((term, i) => term === topic(title[i]));
-      matches.push({ entry, score: scores.reduce((a, b) => a + b, startsWithQuery ? 2 : 0) });
+      // On a tie, prefer the title that starts with the subject. A project
+      // update should precede a comparison that mentions the project later.
+      let prefix = 0;
+      while (prefix < Math.min(terms.length, title.length) && terms[prefix] === topic(title[prefix])) prefix++;
+      matches.push({ entry, prefix, score: scores.reduce((a, b) => a + b, prefix === terms.length ? 2 : 0) });
     }
   }
-  return matches.sort((a, b) => b.score - a.score).map(match => match.entry);
+  return matches.sort((a, b) => b.score - a.score || b.prefix - a.prefix).map(match => match.entry);
 }
 
 // Alternate names for questions covered inside a guide, beyond its card summary.
@@ -57,10 +61,12 @@ const topics = {
   '/insights/use-cpf-buy-hdb-flat-singapore.html': 'use CPF',
   '/new-launches/chuan-grove.html': 'One Chuan Grove launch date balance units',
   '/new-launches/thomson-reserve.html': 'balance units dual key unit mix',
-  '/calculator/': 'online HDB bank housing loan monthly payment instalment installment',
+  '/calculator/': 'online HDB bank housing loan mortgage monthly payment instalment installment',
   '/sell/guide/': 'submit submission request for value',
   '/renovation-loan-calculator/': 'HDB renovation budget',
   '/neighbour-prices/': 'HDB resale prices street',
+  '/hdb-prices/bukit-panjang/4-room/': 'flat sale LRT stations',
+  '/hdb-prices/yishun/maisonette/': 'flat sale executive',
 };
 
 function directory() {
@@ -80,6 +86,7 @@ function directory() {
     ...links('.jt-pl-towns a', 'HDB resale prices', 'flat sale 2 3 4 5 room'),
     ...links('.blog-districts-cols a', 'Condo resale prices', 'district condominium'),
     ...links('.jt-sf-col a[href^="/new-launches/"]', 'New launches', ''),
+    ...links('.jt-pl-flats a', 'HDB resale prices', 'flat sale'),
   ];
 }
 
