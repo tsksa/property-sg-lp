@@ -67,13 +67,13 @@ test('budget maths: downpayment-bound and loan-bound regimes both correct', () =
 });
 
 function btoEstimate(loanType, overrides = {}) {
-  const values = { income: 7000, savings: 100000, flatType: 2000, age: 30, ...overrides };
+  const values = { income: 7000, savings: 100000, bookingCash: '', flatType: 2000, age: 30, ...overrides };
   const fields = new Map(Object.entries(values).map(([id, value]) => [id, {value: String(value)}]));
   const get = id => {
     if (!fields.has(id)) fields.set(id, {});
     return fields.get(id);
   };
-  for (const id of ['income', 'savings', 'age']) {
+  for (const id of ['income', 'savings', 'bookingCash', 'age']) {
     get(id).setAttribute = (key, value) => { get(id)[key] = value; };
     get(id).setCustomValidity = message => { get(id).validationMessage = message; };
   }
@@ -175,6 +175,78 @@ test('cash for booking or bank signing cannot come from projected grants', () =>
   get('savings').value = 'S$7,500';
   assert.match(run(), /Maximum flat budget: \$150,000/);
   assert.match(get('tlSigning').textContent, /\$7,500 in cash/);
+});
+
+test('cash is part of combined savings and is checked separately for a bank loan', () => {
+  const { get, run } = btoEstimate('Bank');
+  const original = run();
+  assert.equal(get('cashCheck').hidden, true);
+  assert.match(original, /Maximum flat budget: \$400,000/);
+  get('bookingCash').value = '10,000';
+  assert.equal(run(), '');
+  assert.match(get('btoError').textContent, /\$400,000.*\$20,000 in cash.*\$10,000 short/);
+  assert.equal(get('bookingCashHelp').hidden, true);
+  assert.equal(get('maxBudget').textContent, '—');
+  assert.equal(get('copyResult').hidden, true);
+  assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /\$400,000|\$10,000/);
+  get('bookingCash').value = '19,999.99';
+  assert.equal(run(), '');
+  assert.match(get('maxBudgetDetail').textContent, /\$0\.01 short/);
+  get('bookingCash').value = '20,000';
+  assert.equal(run(), original);
+  assert.match(get('cashCheck').textContent, /covers the \$20,000 minimum/);
+  assert.equal(get('bookingCashHelp').hidden, false);
+  get('bookingCash').value = '25,432.98';
+  assert.equal(run(), original);
+  assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /25,?432/);
+  get('bookingCash').value = ' ';
+  assert.equal(run(), original);
+  assert.equal(get('cashCheck').textContent, '');
+});
+
+test('a 5% cash minimum uses cents on the displayed whole-dollar price', () => {
+  const { get, run } = btoEstimate('Bank', { savings: '100,000.25', bookingCash: '20,000.05' });
+  assert.match(run(), /Maximum flat budget: \$400,001/);
+  assert.match(get('tlSigning').textContent, /\$20,000\.05 in cash/);
+  get('bookingCash').value = '20000.04';
+  assert.equal(run(), '');
+  assert.match(get('btoError').textContent, /\$0\.01 short/);
+  assert.equal(get('cashCheck').hidden, true);
+});
+
+test('CPF and the family grant cannot cover the option fee when the cash portion is known', () => {
+  for (const fee of [500, 1000, 2000]) {
+    const { get, run } = btoEstimate('HDB', { flatType: fee, bookingCash: '0' });
+    get('firstTimer').checked = true;
+    assert.equal(run(), '');
+    assert.match(get('btoError').textContent, /in cash to book/);
+    get('bookingCash').value = String(fee - 0.01);
+    assert.equal(run(), '');
+    assert.match(get('btoError').textContent, /\$0\.01 short at booking/);
+    get('bookingCash').value = String(fee);
+    assert.match(run(), /in cash when booking/);
+    assert.match(get('cashCheck').textContent, /booking fee/);
+  }
+});
+
+test('a mistyped cash portion clears estimates until it fits the total', () => {
+  const { get, run } = btoEstimate('Bank');
+  for (const cash of ['100000.01', '-3', '2.001', '1,00', '1e5']) {
+    get('bookingCash').value = cash;
+    assert.equal(run(), '');
+    assert.equal(get('bookingCash')['aria-invalid'], 'true');
+    assert.equal(get('bookingCashError').hidden, false);
+    assert.equal(get('btoBreakdown').hidden, true);
+  }
+  get('bookingCash').value = 'S$20,000';
+  assert.ok(run());
+  assert.equal(get('bookingCash')['aria-invalid'], 'false');
+  get('savings').value = '19,999.99';
+  assert.equal(run(), '');
+  assert.equal(get('bookingCashError').hidden, false);
+  assert.match(html, /id="bookingCash" inputmode="decimal" autocomplete="off"/);
+  assert.match(html, /'savings', 'bookingCash', 'age'\] *\) field\(id\)\.addEventListener\('input', update\)/);
+  assert.match(html, /\$10,000 cash shortfall/);
 });
 
 test('a payable option fee above the signing share keeps the budget without a negative instalment', () => {
