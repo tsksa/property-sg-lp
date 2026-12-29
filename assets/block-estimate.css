@@ -118,5 +118,5 @@ html.jt-theme-dark .jte-type[aria-pressed="true"]{background:#f8fafc;color:#0b1e
 .jte-proceeds-out.is-negative{color:var(--jte-error)}
 .jte-foot{margin:0;font-size:.82rem;color:var(--jte-muted)}
 .jte-link{background:none;border:0;padding:0;font:inherit;color:var(--jte-accent);text-decoration:underline;cursor:pointer}
-.jte-source{margin:0;font-size:.72rem;color:var(--jte-muted)}
+.jte-source{margin:0;font-size:.82rem;line-height:1.5;color:var(--jte-muted)}
 @media(prefers-reduced-motion:no-preference){.jte-go,.jte-primary,.jte-secondary{transition:background .2s,border-color .2s}}
