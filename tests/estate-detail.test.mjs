@@ -34,6 +34,7 @@ const LIMITS = {
   'BUKIT PANJANG 3-room': 450000, 'BUKIT PANJANG 5-room': 700000,
   'SEMBAWANG 5-room': 650000,
   'CHOA CHU KANG 4-room': 600000, 'ANG MO KIO 4-room': 650000,
+  'CLEMENTI 3-room': 450000, 'CLEMENTI 4-room': 800000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -185,7 +186,7 @@ test('older and newer flats that sell far apart are priced separately beside the
   assert.doesNotMatch(render(18, 4), /id="lease-split"/);
   assert.doesNotMatch(render(20, 0), /id="lease-split"/);
   const split = pages.filter(({ html }) => html.includes('id="lease-split"')).map(({ dir }) => dir);
-  assert.deepEqual(split, ['hdb-prices/bedok/4-room', 'hdb-prices/ang-mo-kio/4-room']);
+  assert.deepEqual(split, ['hdb-prices/bedok/4-room', 'hdb-prices/ang-mo-kio/4-room', 'hdb-prices/clementi/4-room']);
 });
 
 test('the printed sale count matches the rows a visitor can look up, once each', () => {
@@ -494,8 +495,8 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 17);
-  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room']) {
+  assert.equal(selected.length, 19);
+  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room', 'clementi/3-room', 'clementi/4-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
   }
   for (const { page, html, dir } of selected) {

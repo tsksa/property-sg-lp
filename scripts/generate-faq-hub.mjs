@@ -61,6 +61,16 @@ export const FAQ_TOPICS = [
     guide: 'Selling an HDB flat after MOP',
   },
   {
+    id: 'intent-to-sell',
+    references: [
+      ['HDB Intent to Sell', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/intent-to-sell'],
+      ['HDB notes for the OTP (PDF)', 'https://www.hdb.gov.sg/-/media/managing-my-home/selling-a-flat/process-for-selling-a-flat/option-to-purchase/OTP-Important-Notes.pdf'],
+    ],
+    title: 'Intent to Sell',
+    source: 'insights/hdb-intent-to-sell.html',
+    guide: 'HDB Intent to Sell: how to register and how long it lasts',
+  },
+  {
     id: 'timeline',
     references: [
       ['HDB resale completion', 'https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-completion'],

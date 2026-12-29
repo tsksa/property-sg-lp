@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
 import { EXAMPLE, workingDaysAfter } from '../scripts/content/hdb-sale-proceeds.mjs';
 import { DISCHARGE_FEES, hdbTransferFee } from '../scripts/content/hdb-seller-questions.mjs';
+import { INTENT_EXAMPLE, INTENT_SOURCES, daysAfter } from '../scripts/content/hdb-intent-to-sell.mjs';
 import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,13 +17,13 @@ const slugs = ARTICLES.map((article) => article.slug);
 const dashboard = 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard';
 const requestChecklist = 'https://ask.gov.sg/hdb/questions/clos8228d007a5u0x23xzt0bh';
 const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
-const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || [quotaChecker, dashboard, requestChecklist].includes(url);
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || [quotaChecker, dashboard, requestChecklist, INTENT_SOURCES.listingGuide].includes(url);
 
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
 test('each new guide is indexable, sourced from official pages and linked to a next step', () => {
   assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore',
-    'hdb-sale-proceeds-when-you-get-the-money', 'hdb-temporary-extension-of-stay-sellers', 'hdb-legal-fees-for-sellers']);
+    'hdb-sale-proceeds-when-you-get-the-money', 'hdb-temporary-extension-of-stay-sellers', 'hdb-legal-fees-for-sellers', 'hdb-intent-to-sell']);
   for (const article of ARTICLES) {
     const html = read(`insights/${article.slug}.html`);
     assert.ok(article.title.length <= 60, `${article.slug}: title is ${article.title.length} characters`);
@@ -438,6 +439,24 @@ test('the extension-of-stay guide keeps HDB’s conditions and labels its own ad
   assert.match(html, /are planning advice, not HDB rules/);
 });
 
+// HDB, Intent to Sell (updated 16 Nov 2026) and Important Notes for the OTP (1 Dec 2026), read 29 Dec 2026.
+test('the Intent to Sell guide keeps HDB’s dates, limits and warnings', () => {
+  const html = read('insights/hdb-intent-to-sell.html');
+  assert.match(html, /valid for <b>12 months<\/b>.*it is <b>free<\/b>.*<b>at least 7 days<\/b> before granting/);
+  assert.match(html, /still be valid when you grant the OTP and when you submit the resale application/);
+  assert.match(html, /It is not HDB’s approval of the sale/);
+  assert.match(html, /An owner must register personally, even if an agent is handling the sale/);
+  assert.match(html, /will not accept the resale application if the Intent to Sell timeline was not followed/);
+  assert.match(html, /You cannot edit an Intent to Sell\. To correct a mistake, cancel it and register a new one/);
+  assert.match(html, /is our advice, not an HDB rule/);
+  // 4 Jan + 7 days, and 1 Mar + 21 days.
+  assert.equal(daysAfter(INTENT_EXAMPLE.registered, INTENT_EXAMPLE.wait), '2027-01-11');
+  assert.equal(daysAfter('2028-02-28', 2), '2028-03-01');
+  assert.match(html, /data-label="Example date">11 Jan 2027, or a later date if HDB shows one</);
+  assert.match(html, /data-label="Example date">4pm on 22 Mar 2027</);
+  assert.match(html, /data-label="Example date">Jan 2028\. Use the exact date HDB shows you</);
+});
+
 test('the older seller guides point to the single-question guides', () => {
   for (const [page, slug] of [
     ['how-to-sell-hdb-flat-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
@@ -447,5 +466,7 @@ test('the older seller guides point to the single-question guides', () => {
     ['sell-hdb-first-or-buy-condo-first', 'hdb-temporary-extension-of-stay-sellers'],
     ['selling-hdb-after-mop-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
     ['property-agent-commission-singapore', 'hdb-legal-fees-for-sellers'],
+    ['how-to-sell-hdb-flat-singapore', 'hdb-intent-to-sell'],
+    ['selling-hdb-after-mop-singapore', 'hdb-intent-to-sell'],
   ]) assert.ok(read(`insights/${page}.html`).includes(`<a href="/insights/${slug}.html">`), `${page} → ${slug}`);
 });

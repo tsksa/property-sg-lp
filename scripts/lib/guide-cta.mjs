@@ -97,6 +97,16 @@ export const GUIDE_CTAS = {
     location: 'hdb_legal_fees',
     leadType: 'seller',
   },
+  'hdb-intent-to-sell': {
+    heading: 'Ready to register, or not sure yet?',
+    text: 'Send Joe your block, flat type and when you hope to move. He will check recent sales and work out when to register, list and grant the OTP.',
+    wa: 'Hi Joe, I’m planning to sell my [flat type] at Block [number], [town]. I hope to move by [month and year]. When should I register my Intent to Sell?',
+    waLabel: 'Ask Joe about your dates',
+    href: '/neighbour-prices/',
+    label: 'Check your block’s sold prices →',
+    location: 'intent_to_sell',
+    leadType: 'seller',
+  },
   'how-to-sell-condo-singapore': {
     heading: 'Selling a condo?',
     text: 'Send Joe the project, the unit size and roughly which floor. He will look at the recent caveats in your project and talk you through pricing, the option and completion.',

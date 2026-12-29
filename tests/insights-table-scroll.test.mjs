@@ -109,6 +109,7 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/hdb-downpayment-cash-cpf-grants.html', 1],
     ['insights/hdb-income-ceiling-2026-ndr-changes.html', 1],
     ['insights/hdb-loan-eligibility-singapore.html', 1],
+    ['insights/hdb-intent-to-sell.html', 2],
     ['insights/hdb-legal-fees-for-sellers.html', 4],
     ['insights/hdb-loan-vs-bank-loan-singapore.html', 3],
     ['insights/hdb-resale-grants-singapore.html', 1],

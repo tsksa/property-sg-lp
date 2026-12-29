@@ -32,6 +32,7 @@ import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName } from './lib/estate-detail.mjs';
+import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -772,6 +773,31 @@ ${faqHtml(schema[1], esc)}`;
   });
 }
 
+// ── Flats sold for $1 million or more, all towns ──
+const million = millionStats({ all, window12, prior12 });
+{
+  const copy = millionCopy(million);
+  const schema = millionSchema({ st: million, canonical: SITE + MILLION_PATH, dateModified: today, DATASET });
+  fs.writeFileSync(MILLION_CSV.slice(1), millionCsv(million, { sourceUrl: schema[0].isBasedOn, licence: schema[0].license }));
+  fs.writeFileSync(MILLION_PATH.slice(1), pageShell({
+    path: MILLION_PATH,
+    titleTag: copy.title,
+    desc: esc(copy.desc),
+    h1: copy.h1,
+    lede: copy.lede,
+    srcLine: `${freshness}, <a href="${schema[0].isBasedOn}">HDB Resale Flat Prices</a>, counted by month of registration.`,
+    body: `${millionBody(million, esc)}\n${faqHtml(schema[1], esc)}`,
+    breadcrumbName: 'Million-dollar flats',
+    extraSchema: schema,
+    buyerGuideCss: MILLION_CSS,
+    footCta: `  <div class="cta">
+    <h2>Selling a flat near these prices?</h2>
+    <p>Send Joe your block, floor and flat type. He will compare it with the closest recent sales and tell you what they support.</p>
+    <div class="btns"><a class="primary" href="/valuation.html">Check my price</a><a class="secondary" href="/neighbour-prices/">See my block’s sales</a></div>
+  </div>`,
+  }));
+}
+
 // ── Index page ──
 // JOE-469: the hub had no table, and its "lowest median" FAQ named a town of
 // mostly smaller flats. Now one row per town with medians by flat type, plus
@@ -862,6 +888,7 @@ ${hubRows}
   </details>
 ${callouts}
 ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and street: ${detailHubLinks.join(', ')}.</p>` : ''}
+  <p>${million.million.toLocaleString('en-SG')} flats sold for $1 million or more in these 12 months. See <a href="${MILLION_PATH}">million-dollar HDB flats by town and flat type</a>.</p>
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -1064,7 +1091,7 @@ sm = sm.replace(/  <!-- hdb-prices:start -->[\s\S]*?<!-- hdb-prices:end -->\n/g,
 // hint about the PAGE, and these pages change (schema, links, copy) far more
 // often than the dataset month rolls over. refresh-sitemap-lastmod.mjs later
 // reconciles this against git history.
-const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths]
+const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths, MILLION_PATH]
   .map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`)
   .join('\n');
 sm = sm.replace('</urlset>', `  <!-- hdb-prices:start -->\n${entries}\n  <!-- hdb-prices:end -->\n</urlset>`);
