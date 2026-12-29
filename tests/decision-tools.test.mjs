@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
 import { dollarCents } from '../assets/property-amount.mjs';
+import { calculatorValue } from '../assets/calculator-input.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
 const quote = { salePrice: 600000, ratePercent: 1, gstTreatment: 'exclusive', extras: 0 };
@@ -472,7 +473,7 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   const html = fs.readFileSync(new URL('../insights/property-agent-commission-singapore.html', import.meta.url), 'utf8');
   assert.match(html, /<form id="commissionForm" novalidate hidden>/);
   assert.match(html, /id="commissionFallback".*href="#commission-worked-examples"/);
-  const inputs = [...html.matchAll(/<input type="number" id="(commission\w+)"[^>]+value="([\d.]+)"/g)];
+  const inputs = [...html.matchAll(/<input type="(?:number|text)" id="(commission\w+)"[^>]+value="([\d.]+)"/g)];
   assert.equal(inputs.length, 5);
   const elements = {}, listeners = {};
   let focused;
@@ -488,16 +489,27 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
       scrollIntoView() {},
     };
   }
-  const numbers = inputs.map(([, id, value]) => Object.assign(get(id), { value, valueAsNumber: Number(value) }));
+  const numbers = inputs.map(([tag, id, value]) => {
+    const dataset = {};
+    if (tag.includes('type="text"')) {
+      dataset.sgdMin = tag.match(/data-sgd-min="(\d+)"/)[1];
+      dataset.sgdMax = tag.match(/data-sgd-max="(\d+)"/)[1];
+    }
+    return Object.assign(get(id), { value, dataset, valueAsNumber: dataset.sgdMin ? NaN : Number(value) });
+  });
   const extra = { id: 'website_url_0', value: '', validity: { valid: true } };
   Object.assign(get('commissionForm'), {
     hidden: true,
-    querySelectorAll: s => s === 'input[type="number"]' ? numbers : [...numbers, extra],
+    querySelectorAll: s => s === 'input[type="number"], input[data-sgd-min]' ? numbers : [...numbers, extra],
     addEventListener: (name, fn) => { listeners[name] = fn; },
   });
   get('commissionGstA').value = get('commissionGstB').value = 'exclusive';
   const script = fs.readFileSync(new URL('../assets/commission-comparison.mjs', import.meta.url), 'utf8');
-  vm.runInNewContext(script.replace(/^import .+;$/m, ''), { document: { getElementById: get }, commissionEstimate });
+  let reveal;
+  vm.runInNewContext(script.replace(/^import .+;$/gm, ''), {
+    document: { getElementById: get, get activeElement() { return elements[focused]; } },
+    commissionEstimate, calculatorValue, requestAnimationFrame(fn) { reveal = fn; },
+  });
   assert.equal(get('commissionForm').hidden, false);
   assert.equal(get('commissionFallback').hidden, true);
   const compare = () => listeners.submit({ preventDefault() {} });
@@ -507,6 +519,31 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   assert.equal(get('commissionTotalB').textContent, '13,080.00');
   assert.equal(get('commissionDifference').textContent, 'Quote A costs S$6,540.00 less.');
   assert.equal(focused, 'commissionDifference');
+  let scrolls = 0;
+  get('commissionOutput').scrollIntoView = () => { scrolls++; };
+  reveal();
+  assert.equal(scrolls, 1);
+  compare();
+  get('commissionPrice').focus();
+  reveal();
+  assert.equal(scrolls, 1);
+  const price = get('commissionPrice');
+  const extras = get('commissionExtrasA');
+  for (const [field, bad, valid] of [[price, '100.01m', '600k'], [extras, '1,000,000.01', 'S$1,000.50'], [price, '6,00', 'SGD 600,000']]) {
+    field.value = bad;
+    compare();
+    assert.equal(focused, field.id);
+    assert.equal(field.attrs['aria-invalid'], 'true');
+    assert.equal(get('commissionOutput').hidden, true);
+    field.value = valid;
+    listeners.input();
+  }
+  compare();
+  listeners.change({ target: { tagName: 'INPUT' } });
+  assert.equal(get('commissionOutput').hidden, false);
+  assert.equal(get('commissionTotalA').textContent, '7,540.50');
+  extras.value = '0';
+  price.value = '600k';
   const rate = get('commissionRateB');
   rate.value = '';
   listeners.input();
@@ -523,7 +560,7 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   compare();
   assert.equal(get('commissionDifference').textContent, 'Both quotes cost S$6,540.00 each.');
   get('commissionGstB').value = 'inclusive';
-  listeners.change();
+  listeners.change({ target: { tagName: 'SELECT' } });
   assert.equal(get('commissionOutput').hidden, true);
   compare();
   assert.equal(get('commissionDifference').textContent, 'Quote B costs S$540.00 less.');

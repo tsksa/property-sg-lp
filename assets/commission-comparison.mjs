@@ -1,11 +1,12 @@
 import { commissionEstimate } from './decision-calculations.mjs';
+import { calculatorValue } from './calculator-input.mjs';
 
 const money = cents => (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('commissionForm');
 const output = document.getElementById('commissionOutput');
 const error = document.getElementById('commissionError');
 // Extra text fields (including a previously cached honeypot) are not amounts.
-const fields = [...form.querySelectorAll('input[type="number"]')];
+const fields = [...form.querySelectorAll('input[type="number"], input[data-sgd-min]')];
 const differenceLabel = document.getElementById('commissionDifference');
 
 function clearResult() {
@@ -18,14 +19,17 @@ function clearResult() {
   }
 }
 form.addEventListener('input', clearResult);
-form.addEventListener('change', clearResult);
+// Focusing the answer after Enter can fire a late change on a text input.
+form.addEventListener('change', event => {
+  if (event.target.tagName === 'SELECT') clearResult();
+});
 form.addEventListener('submit', event => {
   event.preventDefault();
   clearResult();
-  const invalid = fields.find(field => !field.validity.valid || field.value.trim() === '' || !Number.isFinite(field.valueAsNumber));
+  const invalid = fields.find(field => !field.validity.valid || field.value.trim() === '' || !Number.isFinite(calculatorValue(field)));
   if (invalid) {
     const label = invalid.labels[0].textContent;
-    const maximum = Number(invalid.max).toLocaleString('en-SG');
+    const maximum = Number(invalid.dataset.sgdMax ?? invalid.max).toLocaleString('en-SG');
     invalid.after(error);
     invalid.setAttribute('aria-invalid', 'true');
     invalid.setAttribute('aria-errormessage', error.id);
@@ -34,13 +38,13 @@ form.addEventListener('submit', event => {
     invalid.scrollIntoView({ block: 'center' });
     return;
   }
-  const salePrice = document.getElementById('commissionPrice').valueAsNumber;
+  const salePrice = calculatorValue(document.getElementById('commissionPrice'));
   const results = ['A', 'B'].map(quote => {
     const result = commissionEstimate({
       salePrice,
       ratePercent: document.getElementById(`commissionRate${quote}`).valueAsNumber,
       gstTreatment: document.getElementById(`commissionGst${quote}`).value,
-      extras: document.getElementById(`commissionExtras${quote}`).valueAsNumber,
+      extras: calculatorValue(document.getElementById(`commissionExtras${quote}`)),
     });
     for (const [field, key] of [['Fee', 'feeCents'], ['Tax', 'gstCents'], ['ExtrasTotal', 'extrasCents'], ['Total', 'totalCents']]) {
       document.getElementById(`commission${field}${quote}`).textContent = money(result[key]);
@@ -53,7 +57,11 @@ form.addEventListener('submit', event => {
     : `Quote ${difference < 0 ? 'A' : 'B'} costs S$${money(Math.abs(difference))} less.`;
   output.hidden = false;
   differenceLabel.focus({ preventScroll: true });
-  output.scrollIntoView({ block: 'start' });
+  requestAnimationFrame(() => {
+    if (document.activeElement === differenceLabel && !output.hidden) {
+      output.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  });
 });
 
 form.hidden = false;

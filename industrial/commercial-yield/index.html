@@ -44,7 +44,7 @@
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
   },
-  "dateModified": "2026-12-27"
+  "dateModified": "2026-12-29"
 }
 </script>
 <script type="application/ld+json">
@@ -253,12 +253,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="yield">Commercial rental yield calculator</h2>
 <p>Use the headline rent for a full month. Count both vacancy and rent-free periods as unpaid months, without counting any month twice. Enter only expenses the owner bears, including maintenance, insurance, property tax and repairs. Leave out loan payments.</p>
 <form class="lease-compare" data-yield hidden aria-label="Commercial rental yield">
+<p>You can enter S$1 million as 1,000,000 or 1m.</p>
 <fieldset><legend>Try your own figures</legend>
 <div class="lease-pair">
-<label>Purchase price (S$)<input id="price" type="number" min="0.01" step="0.01" inputmode="decimal" value="1000000" required></label>
-<label>Monthly rent (S$)<input id="rent" type="number" min="0" step="0.01" inputmode="decimal" value="4000" required></label>
+<label>Purchase price (S$)<input id="price" type="text" data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="1000000" required></label>
+<label>Monthly rent (S$)<input id="rent" type="text" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="4000" required></label>
 <label>Unpaid months this year<input id="unpaid" type="number" min="0" max="12" step="0.5" inputmode="decimal" value="1" required></label>
-<label>Annual owner expenses (S$)<input id="expenses" type="number" min="0" step="0.01" inputmode="decimal" value="8000" required></label>
+<label>Annual owner expenses (S$)<input id="expenses" type="text" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="8000" required></label>
 </div></fieldset>
 <button type="submit">Calculate rental yield</button>
 <div role="status" aria-atomic="true"></div>
@@ -283,7 +284,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>When owner expenses exceed rent collected, the property produces a loss for that period. A vacant unit can still incur maintenance charges and other costs.</p>
 <h3>Does the calculator include my loan payments?</h3>
 <p>No. It compares property income on the same basis across different financing arrangements. Review loan payments and cash needed for the purchase separately.</p>
-<p><em>Reviewed on 19 December 2026. Yield example and calculator checked on 27 December 2026.</em></p>
+<p><em>Reviewed on 19 December 2026. Yield example and calculator checked on 29 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.</p></div>
 <div class="article-cta">
   <h3>Comparing two commercial units?</h3>
