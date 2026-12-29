@@ -1,5 +1,5 @@
 import { priceCents } from './property-amount.mjs';
-import { leaseHint, matchedMedian, saleFilter } from './estate-sales.mjs';
+import { leaseHint, matchedLease, matchedMedian, saleFilter } from './estate-sales.mjs';
 
 export { matchedMedian };
 
@@ -444,6 +444,8 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       if (median !== null) {
         const label = capped ? 'Median within budget' : `Median of ${count} matching sales`;
         status.append(node('span', `${label} · $${median.toLocaleString('en-SG')}`, 'ts-median'));
+        const term = capped && matchedLease(matches);
+        if (term) status.append(node('span', term, 'ts-lease-hint'));
       }
       if (selection.lowest) {
         const price = money(selection.lowest);

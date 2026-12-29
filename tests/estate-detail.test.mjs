@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
-import { leaseHint, matchedMedian as detailMedian, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
+import { leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, lowestByLease, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -597,9 +597,41 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
   }
 });
 
+test('Ang Mo Kio keeps its main price and reports the lease range only for sales within the lower town budget', () => {
+  const { page, html } = pages.find(({ dir }) => dir === 'hdb-prices/ang-mo-kio/3-room');
+  assert.equal(page.budget, 450000);
+  const render = (rows) => {
+    const tx = [...rows, sale({ resale_price: '400000.01', remaining_lease: '88 years' })];
+    return detailBody({ page, t: 'Ang Mo Kio', townSlug: 'ang-mo-kio', tx, st: detailStats(tx),
+      window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  };
+  const rows = [370000, 380000, 385000, 398000, 400000]
+    .map((price, i) => sale({ resale_price: String(price), remaining_lease: (48 + i) + ' years 11 months' }));
+  const body = render(rows);
+  assert.match(body, /Show 6 sales up to \$450,000/);
+  assert.match(body, /Dec 2025 to Nov 2026, 5 of 6 Ang Mo Kio 3-room flats sold for \$400,000 or less/);
+  assert.match(body, /48 to 52 whole years left on the lease<\/strong> at sale. The median price was \$385,000/);
+  assert.match(body, /hidden data-sale-budget="400000" aria-controls="sale-records">Show 5 sales up to \$400,000/);
+  assert.doesNotMatch(render(rows.slice(1)), /id="lease-budget"/);
+  for (const remaining_lease of ['', '-1 years', '100 years']) {
+    assert.doesNotMatch(render([...rows, sale({ remaining_lease })]), /id="lease-budget"/);
+  }
+  const sales = [...html.matchAll(/<tr data-b=.*?data-label="Lease">([^<]+)<.*?data-label="Price">([^<]+)</g)]
+    .map(m => ({ years: parseInt(m[1], 10), cents: priceCents(m[2]) })).filter(saleLimits({ price: '400000' }));
+  const expected = matchedLease(sales);
+  assert.equal(html.includes('id="lease-budget"'), Boolean(expected));
+  if (expected) {
+    const block = html.split('id="lease-budget"')[1].split('</section>')[0];
+    assert.ok(block.includes(expected.split(' left on')[0].replace(' year', ' whole year')));
+    assert.ok(block.includes('Show ' + sales.length + ' sales up to $400,000'));
+    assert.ok(block.includes('median price was $' + detailMedian(sales).toLocaleString('en-SG')));
+  }
+});
+
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 20);
+  assert.equal(selected.length, 21);
+  assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/jurong-west/3-room'));
   assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/yishun/maisonette'));
   for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room', 'clementi/3-room', 'clementi/4-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
@@ -1078,7 +1110,7 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
     return el;
   }
   const context = {
-    priceCents, leaseHint, matchedMedian, saleFilter, document: { createElement, querySelector: () => null },
+    priceCents, leaseHint, matchedLease, matchedMedian, saleFilter, document: { createElement, querySelector: () => null },
     Option: class { constructor(text, value) { this.text = text; this.value = value; } },
   };
   vm.runInNewContext(source, context);
@@ -1231,19 +1263,41 @@ test('the budget count keeps the other filters and uses only affordable sales fo
   assert.equal(line('ts-dates'), '3-room · Dec 2025 to Nov 2026');
   assert.equal(line('ts-limits'), '70 m² or larger');
   assert.equal(line('ts-median'), 'Median within budget · $420,000');
+  assert.equal(line('ts-lease-hint'), '58 years left on the lease at sale.');
   assert.equal(list.children.length, 5);
   budget.value = '380000';
   budget.input();
   assert.equal(status.textContent, '0 of 8 sales at $380,000 or less');
   assert.equal(line('ts-median'), undefined);
+  assert.equal(line('ts-lease-hint'), undefined);
   assert.equal(list.children.length, 0);
   budget.value = '450k?';
   budget.input();
   assert.match(status.textContent, /Enter a positive price/);
   assert.equal(line('ts-limits'), undefined);
+  assert.equal(line('ts-lease-hint'), undefined);
   controls.find(e => e.textContent === 'Clear').click();
   assert.equal(status.textContent, '1–6 of 9 sales');
   assert.equal(line('ts-median'), 'Median of 9 matching sales · $435,000');
+  assert.equal(line('ts-lease-hint'), undefined);
+});
+
+test('town lease counts include the next page, keep the cap inclusive and clear with the cap', () => {
+  const tx = [45, 59, 53, 48, 59, 52, 60, 80, 92].map((years, i) =>
+    sale({ remaining_lease: years + ' years 11 months', resale_price: i === 8 ? '400000.01' : '400000' }));
+  const controls = mountTownSales(tx);
+  const budget = controls.find(e => e.inputMode === 'decimal');
+  const status = controls.find(e => e.className === 'ts-count');
+  const message = () => status.children.find(el => el.className === 'ts-lease-hint')?.textContent;
+  const expected = '45 to 80 years left on the lease at sale. 2 of 8 had 60+ years.';
+  budget.value = '400k';
+  budget.input();
+  assert.equal(message(), expected);
+  controls.find(e => e.textContent === 'Next').click();
+  assert.equal(message(), expected);
+  budget.value = '';
+  budget.input();
+  assert.equal(message(), undefined);
 });
 
 test('an empty lease range can be removed without changing block, price, floor area, storey or station', () => {
@@ -1386,6 +1440,18 @@ test('the lowest sale keeps the other filters, includes ties and only changes th
   assert.equal(status.focused, true);
   assert.equal(lowest.hidden, true);
   assert.equal(list.children.length, 2);
+});
+
+test('lease summaries need five complete records and count exactly 60 years in the longer group', () => {
+  const term = (...years) => matchedLease(years.map(years => ({ years })));
+  assert.equal(term(48, 49, 50, 60), '');
+  for (const invalid of [NaN, null, undefined, 4.5, -1, 100, '59']) {
+    assert.equal(term(48, 49, 50, 60, 71, invalid), '');
+  }
+  assert.equal(term(1, 1, 1, 1, 1), '1 year left on the lease at sale.');
+  assert.equal(term(0, 48, 50, 55, 58), '0 to 58 years left on the lease at sale.');
+  assert.equal(term(60, 62, 80, 89, 99), '60 to 99 years left on the lease at sale.');
+  assert.equal(term(60, 59, 58, 51, 55), '51 to 60 years left on the lease at sale. 1 of 5 had 60+ years.');
 });
 
 test('matching medians cover the entire filtered list, keep sort order and round to whole dollars once', () => {

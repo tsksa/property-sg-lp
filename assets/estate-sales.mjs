@@ -48,6 +48,18 @@ export function matchedMedian(rows) {
   return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
+// Use the whole budget selection, including sales on other pages or collapsed streets.
+export function matchedLease(rows) {
+  if (rows.length < 5 || rows.some(r => !Number.isInteger(r.years) || r.years < 0 || r.years > 99)) return '';
+  const years = rows.map(r => r.years);
+  const low = Math.min(...years);
+  const high = Math.max(...years);
+  const range = low === high ? low : `${low} to ${high}`;
+  const longer = years.filter(y => y >= 60).length;
+  const split = longer && longer < years.length ? ` ${longer} of ${years.length} had 60+ years.` : '';
+  return `${range} ${range === 1 ? 'year' : 'years'} left on the lease at sale.${split}`;
+}
+
 // Only offer to remove the lease filter when every other limit can stay put.
 export function leaseHint(sales, band) {
   if (!sales.length) return '';
@@ -159,6 +171,8 @@ function setup(panel, list) {
         const label = document.createElement('strong');
         label.textContent = 'Median of matching sales · $' + formatPrice(median);
         status.append(document.createElement('br'), label);
+        const term = price?.value.trim() && matchedLease(matching);
+        if (term) status.append(document.createElement('br'), term);
       }
     }
   }
