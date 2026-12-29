@@ -12,7 +12,7 @@ import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget,
+  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -563,6 +563,30 @@ test('a common 4- and 5-room budget uses only matching recent sales for the floo
   }
 });
 
+test('the Bukit Merah comparison splits by lease before counting sales within budget', () => {
+  const group = (n, years, price, street) => Array.from({ length: n }, () =>
+    sale({ remaining_lease: years, resale_price: price, street_name: street }));
+  const tx = [
+    ...group(10, '59 years 11 months', '620000', 'A & B'),
+    ...group(10, '60 years', '800000', 'Depot Road'),
+    ...group(1, '61 years', '800000.01', 'Depot Road'),
+  ];
+  const render = () => bukitMerahBudget([{ id: '4-room', tx }], '2026-07', name => name, esc);
+  const { html, summary } = render();
+  assert.match(html, /20 of 21/);
+  assert.match(html, /10 of 10<\/td><td>10 of 11/);
+  assert.match(html, /\$620,000<\/td><td>\$800,000/);
+  assert.match(html, /including 10 on A &amp; B/);
+  assert.match(summary, /10 four-room flats sold for \$800,000 or less/);
+  tx[0].street_name = 'Another street';
+  assert.doesNotMatch(render().html, /A &amp; B|Another street/);
+  tx[20].remaining_lease = '';
+  assert.equal(render(), null);
+  tx.pop();
+  tx.pop();
+  assert.equal(render(), null);
+});
+
 test('the annual Pasir Ris size and lease comparison uses only flats within the cap, including shorter leases', () => {
   const group = (id, price, area) => ({ id, tx: Array.from({ length: 11 }, (_, i) => sale({
     resale_price: i === 10 ? '700000.01' : String(price),
@@ -656,7 +680,10 @@ test('the first price comparison links to each flat type and repeats its publish
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
     if (byPrice.includes(town)) {
-      if (town === 'pasir-ris' && html.includes('id="pasir-ris-budget"')) {
+      if (town === 'bukit-merah' && html.includes('id="bukit-merah-budget"')) {
+        assert.match(html, /<title>Bukit Merah HDB Resale Prices by Lease \| PropertySG<\/title>/);
+        assert.match(html, /href="#bukit-merah-budget">Compare 12 months of 4-room sales by lease/);
+      } else if (town === 'pasir-ris' && html.includes('id="pasir-ris-budget"')) {
         assert.match(html, /<title>Pasir Ris 4-Room vs 5-Room HDB Resale Prices \| PropertySG<\/title>/);
         assert.match(html, /href="#pasir-ris-budget">Compare 12 months of sales/);
       } else if (town === 'jurong-east' && html.includes('id="jurong-east-mrt"')) {
@@ -872,7 +899,8 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         bedok: 'Bedok 3- to 5-Room HDB Resale Prices | PropertySG',
         bishan: 'Bishan 3- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-batok': 'Bukit Batok 2- to 5-Room HDB Resale Prices | PropertySG',
-        'bukit-merah': 'Bukit Merah 3- to 5-Room HDB Resale Prices | PropertySG',
+        'bukit-merah': html.includes('id="bukit-merah-budget"') ? 'Bukit Merah HDB Resale Prices by Lease | PropertySG'
+          : 'Bukit Merah 3- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-panjang': 'Bukit Panjang 3- to 5-Room HDB Resale Prices | PropertySG',
         'bukit-timah': 'Bukit Timah 3- to 5-Room HDB Resale Prices | PropertySG',
         'central-area': 'Central Area 3- to 5-Room HDB Resale Prices | PropertySG',

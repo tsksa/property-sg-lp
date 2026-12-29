@@ -125,13 +125,18 @@ export function matchesStationBudget(samples, { name, limit, total, within, medi
     sales.filter(r => r.cents <= cents).length === within;
 }
 
-// The annual comparison includes every lease length. Verify its entire
-// sample before showing a list from a separately cached sales file.
-export function matchesAnnualBudget(rows, { limit, total, within, median, area, lease }) {
+// The denominator covers the selected leases before the budget is applied.
+// The sales file and the comparison can be cached independently.
+export function matchesAnnualBudget(rows, { limit, total, within, median, area, lease, band, street, streetSales }) {
+  if (band) {
+    if (!['under60', '60plus'].includes(band) || rows.some(r => r.years === null)) return false;
+    rows = searchTownSales(rows, { lease: band });
+  }
   const cents = priceCents(String(limit));
   if (!cents || total !== rows.length || within < 10) return false;
   const selected = rows.filter(r => r.cents <= cents);
   if (selected.length !== within || matchedMedian(selected) !== median || selected.some(r => r.years === null)) return false;
+  if (street && selected.filter(r => r.street === street).length !== streetSales) return false;
   const middle = key => {
     const values = selected.map(r => r[key]).sort((a, b) => a - b);
     return (values[Math.floor((within - 1) / 2)] + values[Math.floor(within / 2)]) / 2;
@@ -202,21 +207,23 @@ function priceButtons(type, to, show) {
   return periods;
 }
 
-function annualBudgetButton(type, show) {
-  const head = document.querySelector(`[data-ts-ceiling] [data-ts-flat="${type}"]`);
-  if (!head) return;
+function annualBudgetButton(head, type, show) {
   const box = head.closest('[data-ts-ceiling]');
   const { tsTotal, tsWithin, tsMedian, tsArea, tsLease } = head.dataset;
+  const { tsBand, tsStreet, tsStreetSales } = head.dataset;
   const annual = {
     limit: Number(box.dataset.tsCeiling), total: Number(tsTotal), within: Number(tsWithin),
     median: Number(tsMedian), area: Number(tsArea), lease: Number(tsLease),
+    band: tsBand, street: tsStreet, streetSales: Number(tsStreetSales),
   };
   let group = box.querySelector('.ts-examples');
   if (!group) {
     group = node('div', '', 'ts-examples');
     box.append(group);
   }
-  const button = node('button', `See ${annual.within} ${type} sales`, 'ts-example');
+  const label = tsBand ? `See ${annual.within} sales · ${head.textContent.toLowerCase()} years left`
+    : `See ${annual.within} ${type} sales`;
+  const button = node('button', label, 'ts-example');
   button.type = 'button';
   button.addEventListener('click', () => show({ annual, button }));
   group.append(button);
@@ -427,7 +434,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     budget.value = limit ? limit.toLocaleString('en-SG') : cap || '';
     area.value = size ? String(size.minArea) : '';
     storey.value = size ? String(size.minStorey) : '';
-    lease.value = cap ? '60plus' : 'any';
+    lease.value = cap ? '60plus' : annual?.band || 'any';
     if (station) station.value = near?.name || '';
     order.value = near && !near.within ? 'low' : 'newest';
     if (period) period.value = data.from;
@@ -564,7 +571,9 @@ function setup({ town, to, counts }) {
       open();
     }
     const periods = priceButtons(type, to, reveal);
-    annualBudgetButton(type, reveal);
+    // A single comparison may open lists in two different flat-type sections.
+    document.querySelectorAll(`[data-ts-ceiling] [data-ts-flat="${type}"]`)
+      .forEach(head => annualBudgetButton(head, type, reveal));
     if (nearMrt) stationButtons(section, reveal);
     const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
     let space;
