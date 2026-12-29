@@ -824,6 +824,26 @@ test('flat-model headings start with a capital letter', () => {
   }
 });
 
+test('jumbo prices and the shortcut use the same minimum of five adjoined sales across flat types', () => {
+  const regular = [3, 4, 5].flatMap((n) => Array.from({ length: 12 }, () =>
+    sale({ flat_type: `${n} ROOM`, month: window12[0], floor_area_sqm: '165' })));
+  const adjoined = Array.from({ length: 4 }, () => sale({ flat_type: '5 ROOM', flat_model: 'Adjoined flat', floor_area_sqm: '134' }));
+  const t = 'Ang Mo Kio';
+  const render = () => {
+    const inWin = [...regular, ...adjoined];
+    return buyerPriceTable({ t, types: typeStats(inWin), window12, inWin })
+      + flatModelBlock({ t, inWin, esc });
+  };
+  assert.doesNotMatch(render(), /Jumbo flats|#jumbo-flats/);
+  adjoined.push(sale({ flat_type: 'EXECUTIVE', flat_model: 'Adjoined flat', floor_area_sqm: '158', resale_price: '1200000' }));
+  const html = render();
+  assert.match(html, /href="#maisonettes">Jumbo flats<\/a>/);
+  assert.match(html, /5 jumbo flats \(134–158 m²\) sold for \$500,000 to \$1,200,000/);
+  assert.ok(html.includes('href="/hdb-prices/executive-flat-prices.html#jumbo-flats"'));
+  adjoined[4] = adjoined[0];
+  assert.ok(render().includes('5 jumbo flats (134 m²) sold for $500,000.'));
+});
+
 test('pages with rents credit the rental dataset under the Open Data Licence', () => {
   const rentUrl = 'https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view';
   let seen = 0;

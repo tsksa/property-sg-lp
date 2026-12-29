@@ -59,6 +59,12 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     for (const [, town, rest] of html.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
       const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
       if (rest === 'maisonette/') continue;
+      if (rest === '#maisonettes') {
+        assert.equal(id, 'executive');
+        const block = read(`hdb-prices/${town}/index.html`).split('id="maisonettes">')[1]?.split('</section>')[0];
+        assert.ok(block?.includes('Jumbo (adjoined) flat') && block.includes(`href="${pagePath}#jumbo-flats"`), town);
+        continue;
+      }
       assert.equal(rest, own ? `${id}/` : `#${id}`, town);
       if (!own) assert.ok(read(`hdb-prices/${town}/index.html`).includes(`id="${id}"`), `${town} #${id}`);
     }
@@ -128,4 +134,30 @@ test('Executive wording: no new flats, thin groups and ties', () => {
   assert.match(body, /for a maisonette at Blk 1/);
   assert.match(body, /href="\/hdb-prices\/yishun\/maisonette\/"/);
   assert.match(body, /Buying an Executive flat/);
+  assert.doesNotMatch(body, /#jumbo-flats|id="jumbo-flats"/);
+});
+
+test('jumbo sales span types without changing Executive totals or grouping by area alone', () => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const page = FLAT_TYPE_PAGES.find((p) => p.kinds);
+  const sale = (extra) => ({ month: '2026-12', town: 'BEDOK', flat_type: 'EXECUTIVE', block: '1', street_name: 'BEDOK RD',
+    storey_range: '01 TO 03', floor_area_sqm: '155', flat_model: 'Adjoined flat', remaining_lease: '65 years', resale_price: '1000000', ...extra });
+  const all = [
+    ...Array.from({ length: 120 }, (_, i) => sale({ month: window12[i % 12], flat_model: i % 2 ? 'Maisonette' : 'Apartment',
+      town: i % 3 ? 'YISHUN' : 'BEDOK', resale_price: i % 3 ? '910000' : '850000' })),
+    ...Array.from({ length: 4 }, () => sale({ flat_type: '5 ROOM', resale_price: '880000' })),
+    sale({ flat_type: '4 ROOM' }), sale({ resale_price: '1000001' }),
+    ...Array.from({ length: 4 }, () => sale({ flat_type: '5 ROOM', town: 'TAMPINES', resale_price: '1200000' })),
+    sale({ month: '2025-12' }), sale({ flat_type: '5 ROOM', resale_price: 'invalid' }),
+  ];
+  const st = flatTypeStats({ all, window12, page });
+  assert.equal(st.n, 121);
+  assert.equal(st.kinds[2].n, 1);
+  const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String });
+  assert.ok(body.includes('href="#jumbo-flats"') && body.includes('id="jumbo-flats"'));
+  assert.ok(body.includes('5 of 10 jumbo flats sold for $1 million or less from Jan 2026 to Dec 2026'));
+  assert.ok(body.includes('HDB recorded 1 as 4-room, 8 as 5-room and 1 as Executive.'));
+  assert.deepEqual(rowsOf(body, 'Jumbo HDB resale prices across all flat types'), [['Bedok', '$880,000', '$1,000,001', '5 of 6']]);
+  assert.ok(body.includes('Before 1 December 2026') && body.includes('On or after 1 December 2026'));
+  assert.ok(body.includes('114 m²') && body.includes('/resale-flat-planning/conversion-scheme"'));
 });

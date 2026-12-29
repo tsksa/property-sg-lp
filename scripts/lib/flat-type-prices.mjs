@@ -10,7 +10,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
 import { HUB_CSV } from './estate-csv.mjs';
-import { remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel } from './estate-sections.mjs';
 import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
 
 export const FLAT_TYPE_PAGES = [
@@ -28,6 +28,8 @@ const KINDS = [
   ['Jumbo (adjoined) flat', /adjoined/i],
 ];
 const isMaisonette = (r) => /maisonette/i.test(r.flat_model);
+// HDB's purchase rules for resale Converted Flats, checked 30 Dec 2026.
+const CONVERSION_SCHEME = 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/conversion-scheme';
 // Checked 29 Dec 2026 (page last updated 12 February 2026).
 const HDB_SHORT_LEASE = 'https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/finding-a-new-flat/types-of-flats/shortlease-2room-flexi-flat';
 const SHORT_LEASE_RULE = 'A short-lease 2-room Flexi flat cannot be sold on the open market. You return it to HDB, which pays you the value of the unused lease.';
@@ -102,6 +104,8 @@ export function flatTypeStats({ all, window12, page }) {
       kindTowns: byTown.map((t) => ({ ...t, kinds: KINDS.slice(0, 2).map(([label, re]) => band(label, rows.filter((r) => titleCase(r.town) === t.town && re.test(r.flat_model)))) }))
         .filter((t) => t.kinds.some((x) => x.n >= MIN_TYPE_SALES)).sort((a, b) => a.town.localeCompare(b.town)),
       otherMaisonettes: all.filter((r) => window12.includes(r.month) && r.flat_type === '5 ROOM' && isMaisonette(r)).length,
+      // “Adjoined flat” spans several types. Only its Executive sales belong in the totals above.
+      adjoined: all.filter((r) => window12.includes(r.month) && r.flat_model === ADJOINED_MODEL && Number.isFinite(priceOf(r)) && priceOf(r) > 0),
     }),
     lowest: byPrice.slice(0, LOWEST),
     highest: byPrice.at(-1),
@@ -172,6 +176,45 @@ ${table('Executive apartment and maisonette prices by town', ['Town', 'Apartment
   <p>These are median prices. A dash means fewer than ${MIN_TYPE_SALES} sales.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a>.` : ''}</p>`;
 }
 
+/** Compare only sales with HDB's adjoined model, regardless of the flat type or size. */
+function jumboFlats(st, esc) {
+  const rows = st.adjoined;
+  if (!rows.length) return '';
+  const within = (sales) => sales.filter((r) => priceOf(r) <= 1_000_000).length;
+  const types = [...new Set(rows.map((r) => r.flat_type))].sort().map((ft) =>
+    `${num(rows.filter((r) => r.flat_type === ft).length)} as ${esc(typeLabel(ft))}`);
+  const towns = [...new Set(rows.map((r) => r.town))].sort().flatMap((town) => {
+    const sales = rows.filter((r) => r.town === town);
+    if (sales.length < MIN_MODEL_SALES) return [];
+    const prices = sales.map(priceOf);
+    return [[
+      `<a href="/hdb-prices/${slug(town)}/#maisonettes">${esc(titleCase(town)).replace('/', '/<wbr>')}</a>`,
+      money(Math.min(...prices)), money(Math.max(...prices)), `${within(sales)} of ${sales.length}`,
+    ]];
+  });
+  const median = rows.length >= MIN_TYPE_SALES ? ` The median was <strong>${money(medPrice(rows))}</strong>.` : '';
+  return `
+  <h2 id="jumbo-flats">How much did jumbo HDB flats sell for?</h2>
+  <p>Across Singapore, ${within(rows)} of ${num(rows.length)} jumbo flats sold for $1 million or less from ${period(st)}.${median} This comparison covers all flat types with the HDB model “${ADJOINED_MODEL}”. HDB recorded ${list(types)}.</p>${towns.length ? `
+  <p style="margin-top:12px">These towns had at least ${MIN_MODEL_SALES} sales each. Choose a town to see floor areas.</p>
+${table('Jumbo HDB resale prices across all flat types', ['Town', 'Lowest', 'Highest', 'Up to $1m'], towns)}` : ''}
+  <h3>Who can buy a resale converted flat?</h3>
+  <p>Ask the seller to look for the “ADJ” prefix in HDB’s Check Flat Details service. For a converted flat, check when the current owner bought or converted it.</p>
+  <ul class="link-list">
+    <li><strong>Before 1 December 2026</strong> — Eligible resale buyers, including singles, can buy it. When they resell, the next buyer must meet the family size rule below.</li>
+    <li><strong>On or after 1 December 2026</strong> — Buyers need at least 5 related owners or occupiers for 114 m² or more, or at least 2 for a smaller flat. Include them in the HFE application.</li>
+  </ul>
+  <p>Check <a href="${CONVERSION_SCHEME}">HDB’s Conversion Scheme rules</a>. You need a valid <a href="/insights/hfe-letter-singapore-guide.html">HFE letter</a> before taking an Option to Purchase.</p>`;
+}
+
+function jumboLink(st, others) {
+  const count = st.rows.filter((r) => r.flat_model === ADJOINED_MODEL).length;
+  const executive = others.find((o) => o.adjoined?.length);
+  if (!count || !executive) return '';
+  return `
+  <p>HDB recorded ${count} jumbo ${count === 1 ? 'flat' : 'flats'} in the ${st.page.type} figures. <a href="${executive.page.path}#jumbo-flats">Compare jumbo flat prices and check who can buy one</a>.</p>`;
+}
+
 const medianOrDash = (x) => (x.n >= MIN_TYPE_SALES ? money(x.med) : '–');
 const thinNote = (bands) => (bands.some((x) => x.n && x.n < MIN_TYPE_SALES) ? `\n  <p>A dash means fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.</p>` : '');
 
@@ -193,7 +236,7 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
   return `${valueCard}
   <nav class="town-nav" aria-label="On this page">
     <a href="#by-town">By town</a>
-    <a href="#budget">Budget</a>${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}
+    <a href="#budget">Budget</a>${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
@@ -227,7 +270,7 @@ ${table(`${type} HDB resale prices by 3-month period`, ['Months', 'Median price'
   <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>
   <h2 id="other-types">Compare flat types</h2>
 ${table('HDB resale prices in Singapore by flat type', ['Flat type', 'Median price', 'Median size', 'Sales'],
-    others.map((o) => [o.page === st.page ? `<strong>${o.page.type}</strong>` : `<a href="${o.page.path}">${o.page.type}</a>`, money(o.med), sqm(o.size.med), num(o.n)]))}
+    others.map((o) => [o.page === st.page ? `<strong>${o.page.type}</strong>` : `<a href="${o.page.path}">${o.page.type}</a>`, money(o.med), sqm(o.size.med), num(o.n)]))}${st.kinds ? jumboFlats(st, esc) : jumboLink(st, others)}
   <h2 id="your-flat">What is your ${type} flat worth?</h2>
   <p>A Singapore median cannot price one flat. Start with recent sales in your own block, then compare flats with a similar floor, size and remaining lease.</p>${st.page.ft === '2 ROOM' ? `\n  <p>${SHORT_LEASE_RULE} See <a href="${HDB_SHORT_LEASE}">HDB’s rule</a>.</p>` : ''}
   <ul class="link-list">
