@@ -770,7 +770,7 @@ test('minimum size and storey use exact areas and the lower edge of each reporte
   assert.equal(blocks({}).length, 4);
 });
 
-function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice } = {}) {
+function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice, periods = [] } = {}) {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const elements = [];
   function createElement(tag) {
@@ -795,7 +795,7 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
   vm.runInNewContext(source, context);
   const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
   const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: tx.length });
-  const apply = context.mount(createElement('div'), rows, data, '3-room', samples(rows), [], null, heading);
+  const apply = context.mount(createElement('div'), rows, data, '3-room', samples(rows), periods, null, heading);
   if (choice) apply(choice);
   return elements;
 }
@@ -1125,6 +1125,43 @@ test('a town comparison requires the exact period, published count and rounded m
   assert.equal(comparisonSales(rows, '2027-13', recent), null);
 });
 
+test('a recent budget checks the count and median area within the limit, including the exact price', () => {
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    month: ['2026-11', '2026-12', '2027-01'][i % 3], cents: i < 10 ? 60000000 : 60000001, area: i < 5 ? 88 : 89,
+  }));
+  rows.push({ month: '2026-10', cents: 40000000, area: 100 });
+  const recent = { months: 3, count: 12, median: 600000 };
+  const budget = { ...recent, limit: 600000, within: 10, area: 88.5 };
+  assert.deepEqual(comparisonSales(rows, '2027-01', budget), rows.slice(0, 10));
+  assert.deepEqual(comparisonSales(rows, '2027-01', recent), rows.slice(0, 12));
+  for (const bad of [{ count: 13 }, { median: 0 }, { area: 89 }, { within: 12 }, { limit: 0 }, { limit: 599999 }]) {
+    assert.equal(comparisonSales(rows, '2027-01', { ...budget, ...bad }), null);
+  }
+  rows[0].cents++;
+  assert.equal(comparisonSales(rows, '2027-01', { ...budget, within: 9, area: 89 }), null);
+});
+
+test('opening a recent budget applies the period and price without restricting the lease', () => {
+  const tx = Array.from({ length: 12 }, (_, i) => sale({ resale_price: i < 10 ? '400000' : '410000' }));
+  tx.push(sale({ month: '2026-08', resale_price: '350000' }));
+  const recent = { months: 3, count: 12, median: 400000 };
+  for (const area of [67, 68]) {
+    const comparison = { ...recent, limit: 400000, within: 10, area };
+    const elements = mountTownSales(tx, { periods: [recent, comparison], choice: { comparison } });
+    const status = elements.find(e => e.className === 'ts-count');
+    const list = elements.find(e => e.tag === 'ul');
+    if (area === 67) {
+      assert.equal(status.textContent, '10 of 12 sales at $400,000 or less');
+      assert.equal(list.children.length, 6);
+    } else {
+      assert.match(status.textContent, /does not match/);
+      assert.equal(list.children.length, 0);
+    }
+    elements.find(e => e.textContent === 'Clear').click();
+    assert.equal(status.textContent, '1–6 of 13 sales');
+  }
+});
+
 test('each numeric median in a town comparison opens the corresponding registrations', () => {
   const towns = fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true }).filter(e => e.isDirectory());
   let comparisons = 0;
@@ -1134,6 +1171,8 @@ test('each numeric median in a town comparison opens the corresponding registrat
     if (!table) continue;
     const months = [...table.matchAll(/>(\d+) months<\/th>/g)].map(match => Number(match[1]));
     assert.equal(months.length, 2);
+    const note = html.match(/<p class="lede" data-ts-recent="(\d+)">(.+?)<\/p>/);
+    let budgets = 0;
     const data = JSON.parse(read(`hdb-prices/${town}/sales.json`));
     for (const [, type, cells] of table.matchAll(/href="#([^"]+)">[^<]+<\/a><\/th>(.*?)<\/tr>/g)) {
       const rows = parseTownSales(data, { town, type, count: data.sales[type].length, to: data.to });
@@ -1144,9 +1183,18 @@ test('each numeric median in a town comparison opens the corresponding registrat
         const [, amount, count] = value.match(/^<b>\$([\d,]+)<\/b><br>(\d+) sales$/);
         const expected = { median: Number(amount.replaceAll(',', '')), months: months[i], count: Number(count) };
         assert.equal(comparisonSales(rows, data.to, expected)?.length, expected.count, `${town} ${type} ${months[i]} months`);
+        const countInNote = note?.[2].match(new RegExp(`data-ts-flat="${type}" data-ts-area="([\\d.]+)">(\\d+) of (\\d+)</strong>`));
+        if (months[i] === 3 && countInNote) {
+          const [, area, within, total] = countInNote.map(Number);
+          assert.equal(total, expected.count);
+          const capped = { ...expected, limit: Number(note[1]), area, within };
+          assert.equal(comparisonSales(rows, data.to, capped)?.length, within, `${town} ${type} budget`);
+          budgets++;
+        }
         comparisons++;
       }
     }
+    if (note) assert.equal(budgets, note[2].includes('median floor area') ? 2 : 0, `${town} budget pair`);
   }
   assert.ok(comparisons > 0);
 });

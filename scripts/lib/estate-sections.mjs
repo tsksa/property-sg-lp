@@ -159,7 +159,7 @@ const PRICE_TABLE_FOCUS = new Map([
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
 const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Jurong East', 'Sembawang', 'Sengkang', 'Tampines',
   ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
-const compareListings = t => t === 'Queenstown' || t === 'Jurong West';
+const compareListings = t => t === 'Queenstown' || t === 'Jurong West' || t === 'Woodlands';
 export const linkToAskingPrice = t => compareSmallFlats(t) || BUYER_PRICE_TOWNS.has(t) || compareListings(t);
 
 // "Below $500k" excludes sales at exactly $500k. A zero count needs the
@@ -218,10 +218,17 @@ function fourRoomProfile(t, recent, months) {
 }
 
 // Both counts and floor areas describe the same recent, in-budget sales.
-function floorAreaNote(four, five) {
-  const smaller = medianFloorArea(four), larger = medianFloorArea(five);
-  if (smaller === null || larger === null) return '';
-  return ` Within that budget, the median floor area was ${smaller}\u00a0m² for 4-room flats and ${larger}\u00a0m² for 5-room flats.`;
+function recentBudgetPair(t, months, budget, first, second) {
+  const a = medianFloorArea(first.matches), b = medianFloorArea(second.matches);
+  const complete = a !== null && b !== null;
+  const count = ({ id, matches, total }, area) => {
+    const attrs = complete ? ` data-ts-flat="${id}" data-ts-area="${area}"` : '';
+    return `<strong${attrs}>${matches.length} of ${total}</strong> <span>${id}</span> flats`;
+  };
+  const areas = complete
+    ? ` Within that budget, the median floor area was ${a}\u00a0m² for <span>${first.id}</span> flats and ${b}\u00a0m² for <span>${second.id}</span> flats.` : '';
+  return `
+  <p class="lede" data-ts-recent="${budget}">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, ${count(first, a)} and ${count(second, b)} in ${t} sold for ${money(budget)} or less.${areas}</p>`;
 }
 
 // Use the same sales for all three medians and the list behind the button.
@@ -380,9 +387,9 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
         const smaller = salesWithinBudget(sales, budget);
         const larger = salesWithinBudget(recent, budget);
         if (Math.min(smaller.length, larger.length) < MIN_TYPE_SALES) continue;
-        const areas = FLOOR_AREA_TOWNS.has(t) ? floorAreaNote(smaller, larger) : '';
-        example = `
-  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${smaller.length} of ${sales.length}</strong> ${other} flats and <strong>${larger.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${areas}</p>`;
+        example = recentBudgetPair(t, months, budget,
+          { id: other, matches: smaller, total: sales.length },
+          { id, matches: larger, total: recent.length });
         continue;
       }
       const budget = FOUR_ROOM_BUDGETS.get(t) ?? BUYER_BUDGETS[t][id];
@@ -824,7 +831,8 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
   </section>`;
     // Leave room for the price comparison without dropping block rows.
     if (t === 'Hougang' && notes['4-room']) return section.replace(/\n +(?=<)/g, '\n');
-    return t === 'Queenstown' || section.includes('data-ts-budget') ? section.replace(/\n +(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, '\n') : section;
+    return t === 'Queenstown' || t === 'Choa Chu Kang' || section.includes('data-ts-budget')
+      ? section.replace(/\n +(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, '\n') : section;
   }).join('\n');
 }
 
