@@ -1280,8 +1280,9 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
   assert.match(section, /Singapore Land Authority/);
   assert.match(section, /data\.gov\.sg\/open-data-licence/);
   assert.match(section, /onemap\.gov\.sg\/legal\/opendatalicence\.html/);
-  const threeRoom = ['bukit-batok', 'jurong-east', 'yishun', 'ang-mo-kio'];
-  const fourRoom = ['bedok', 'bishan', 'choa-chu-kang', 'serangoon', 'hougang'];
+  const threeRoom = ['bukit-batok', 'jurong-east', 'yishun', 'ang-mo-kio', 'tampines'];
+  const fourRoom = ['bedok', 'bishan', 'choa-chu-kang', 'serangoon', 'hougang',
+    'bukit-merah', 'central-area', 'geylang', 'kallang-whampoa', 'marine-parade', 'toa-payoh'];
   const slugs = ['sembawang', 'jurong-west', 'queenstown', 'woodlands', ...threeRoom, ...fourRoom];
   const nav = section.match(/<nav class="town-nav" aria-label="MRT prices by town and flat type">([\s\S]*?)<\/nav>/)[1];
   assert.equal((nav.match(/<a href=/g) || []).length, slugs.length);
@@ -1289,7 +1290,7 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
     const town = readTown(slug);
     const id = slug === 'jurong-west' ? '5-room' : threeRoom.includes(slug) ? '3-room' : '4-room';
     const group = section.split(`<h3 id="mrt-${slug}">`)[1].split('<h3')[0];
-    const place = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const place = slug === 'kallang-whampoa' ? 'Kallang/Whampoa' : slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     assert.ok(nav.includes(`href="#mrt-${slug}">${place} <span>${id}</span></a>`));
     assert.ok(group.includes('href="#near-mrt">Choose another town</a>'));
     assert.ok(group.includes(`/hdb-prices/${slug}/#${id}`));
@@ -1304,7 +1305,7 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
     const rows = parseTownSales(data, { town: slug, to: data.to, type: id, count: data.sales[id].length });
     const samples = stationSamples(data.mrt, id, rows);
     assert.equal(samples.size, sales.length, slug);
-    const locations = map.groups.filter(g => g.town.toLowerCase().replaceAll(' ', '-') === slug);
+    const locations = map.groups.filter(g => g.town === place);
     const tx = rows.map(r => ({ block: r.block, street_name: r.raw, resale_price: r.cents / 100, remaining_lease: r.years }));
     const comparison = mrtComparison(locations[0].town, [{ id, tx }], locations);
     assert.deepEqual(stationSales(comparison, data), data.mrt);

@@ -10,6 +10,9 @@ const comparisonTypes = new Map([
   ['Jurong East', '3-room'], ['Yishun', '3-room'],
   ['Ang Mo Kio', '3-room'], ['Bedok', '4-room'], ['Bishan', '4-room'],
   ['Choa Chu Kang', '4-room'], ['Serangoon', '4-room'],
+  ['Bukit Merah', '4-room'], ['Central Area', '4-room'], ['Geylang', '4-room'],
+  ['Kallang/Whampoa', '4-room'], ['Marine Parade', '4-room'],
+  ['Tampines', '3-room'], ['Toa Payoh', '4-room'],
 ]);
 const budgetStations = new Map([
   ['Sembawang', ['Sembawang', 'Canberra']],
@@ -69,7 +72,7 @@ export function stationComparison(town, { id, tx, limit }, groups, network = 'MR
   }
   if (rows.length < 2) return null;
   rows.sort((a, b) => a.price - b.price || a.station.localeCompare(b.station));
-  const slug = town.toLowerCase().replaceAll(' ', '-');
+  const slug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   return { town, id, slug, anchor: network.toLowerCase() + '-' + slug, rows, stationByBlock: index };
 }
 
@@ -156,7 +159,7 @@ export function mrtNote(comparison, latestFullMonth, esc) {
     return `
   <p><strong>What did 5-room flats near Pioneer and Boon Lay MRT sell for?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, the median was ${money(pioneer.price)} near Pioneer (${pioneer.n} sales) and ${money(boonLay.price)} near Boon Lay (${boonLay.n} sales). We used 500 m in a straight line from an exit. <a href="${link}">Compare remaining leases and check the HDB, SLA and LTA data</a>.</p>`;
   }
-  if (['Hougang', 'Bukit Batok', 'Yishun', 'Jurong East', 'Ang Mo Kio', 'Bedok', 'Bishan', 'Choa Chu Kang', 'Serangoon'].includes(town)) {
+  if (comparisonTypes.has(town) && !['Queenstown', 'Sembawang', 'Jurong West', 'Woodlands'].includes(town)) {
     if (rows.length > 2) {
       // Keep the note short enough for the block index even if coverage grows.
       const low = money(rows[0].price), high = money(rows.at(-1).price);

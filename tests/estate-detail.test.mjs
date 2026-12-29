@@ -245,17 +245,28 @@ for (const [town, line, types] of [
   ['Ang Mo Kio', null, ['3-room', '4-room']],
   ['Bedok', null, ['3-room', '4-room']],
   ['Choa Chu Kang', null, ['4-room']],
+  ['Central Area', null, ['4-room']],
+  ['Tampines', null, ['3-room', '4-room', '5-room']],
 ]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
   }
 }
 
-test('station lookups include South, Jalan and Lorong roads in the registered HDB spelling', () => {
+test('station lookups keep HDB street abbreviations and the published spelling of MRT stations', () => {
   for (const [file, street, block, station] of [
     ['mrt-blocks', 'BEDOK STH AVE 1', '22', 'Bedok'],
     ['mrt-blocks', 'JLN TECK WHYE', '150', 'Bukit Panjang'],
     ['mrt-blocks', 'LOR LEW LIAN', '1', 'Serangoon'],
+    ['mrt-blocks', 'MARINE TER', '1', 'Marine Terrace'],
+    ['mrt-blocks', 'BIDADARI PK DR', '103B', 'Potong Pasir'],
+    ['mrt-blocks', 'TELOK BLANGAH HTS', '56', 'Telok Blangah'],
+    ['mrt-blocks', "ST. GEORGE'S RD", '1', 'Boon Keng'],
+    ['mrt-blocks', "ST. GEORGE'S LANE", '25A', 'Boon Keng'],
+    ['mrt-blocks', 'TG PAGAR PLAZA', '1', 'Tanjong Pagar'],
+    ['mrt-blocks', 'FARRER PK RD', '11', 'Farrer Park'],
+    ['mrt-blocks', 'KG ARANG RD', '12', 'Katong Park'],
+    ['mrt-blocks', 'ALJUNIED AVE 2', '115', 'MacPherson'],
     ['sengkang-lrt', 'JLN KAYU', '446B', 'Fernvale'],
   ]) {
     const { groups } = JSON.parse(read(`scripts/lib/hdb-${file}.json`));
