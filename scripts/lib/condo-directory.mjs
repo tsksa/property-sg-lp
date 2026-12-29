@@ -12,6 +12,22 @@ export function projectIndex(period, records) {
   return { period, projects: sorted };
 }
 
+// Rank project entries, not individual sales. Never split a tie at the cutoff.
+function districtLeaders({ rows, label }, month, minimum) {
+  const counts = new Map();
+  for (const p of rows) counts.set(p.district, (counts.get(p.district) || 0) + 1);
+  const sorted = [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+  if (sorted.length < 2) return '';
+  const leaders = sorted.filter(([, count]) => count >= sorted[1][1]);
+  const names = leaders.map(([code, count]) => `District ${Number(code)} (${count})`);
+  const list = new Intl.ListFormat('en-SG').format(names);
+  const result = leaders.length > 4
+    ? `The highest count in any district was ${sorted[0][1]}.`
+    : `The largest district counts were ${list}.`;
+  return `
+    <p>In the 12 months to ${month}, ${rows.length} project entries had at least ${minimum} resales and a median price of ${label}. ${result}</p>`;
+}
+
 // Use the published (rounded) medians, including projects on the boundary.
 // One development can have separate entries in two districts.
 export function projectMedians(index, month, esc) {
@@ -34,12 +50,12 @@ export function projectMedians(index, month, esc) {
   });
   return {
     guide: `<details class="median-guide">
-    <summary>Which condos had a median price of $1m or less?</summary>
+    <summary>Which condo projects had medians up to $1m, $1.5m or $2m?</summary>
     <p>We counted projects with at least ${minimum} resales in one district in the 12 months to ${esc(month)}. Each limit includes lower medians. Examples show the projects with the most sales.</p>
     <ul>
 ${items.join('\n')}
     </ul>
-    <p>These are past sale prices. Individual units can sell above or below the project median.</p>
+    <p>These are past sale prices. Individual units can sell above or below the project median.</p>${districtLeaders(groups[1], esc(month), minimum)}
   </details>`,
     field: `<label class="project-limit" hidden>Project median
       <select aria-controls="district-list project-list" data-sales="${minimum}" autocomplete="off">

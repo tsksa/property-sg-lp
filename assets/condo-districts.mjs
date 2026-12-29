@@ -40,6 +40,19 @@ export function findProjects(projects, query, sort, filter = null) {
   });
 }
 
+// A neighbourhood label can appear in more than one district. Never treat
+// all the projects in a district as matches within that neighbourhood.
+export function districtOptions(rows, projects, query, filter) {
+  if (!filter || !projects) return [];
+  const area = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!area) return [];
+  return rows.filter(row => row.area.toLowerCase().split(',').some(name => name.trim() === area))
+    .map(row => {
+      const code = 'D' + String(row.number).padStart(2, '0');
+      return { code, count: findProjects(projects, code, 'district', filter).length };
+    });
+}
+
 export function validDirectory(data, period, expected, districts) {
   return data?.period === period && Array.isArray(data.projects) && data.projects.length === expected
     && data.projects.every(p => p && typeof p.district === 'string' && /^\d{2}$/.test(p.district)
@@ -79,6 +92,7 @@ function enableFinder(panel) {
   const more = results?.querySelector('button');
   const retry = offline?.querySelector('button');
   const examples = document.getElementById('project-examples');
+  const options = document.querySelector('.area-options');
   if (!grid || !input || !sort || !clear || !status || !list || !more || !retry) return;
   const rows = [...grid.querySelectorAll('.town-card')].map(card => ({
     card,
@@ -118,16 +132,49 @@ function enableFinder(panel) {
     more.hidden = list.childElementCount >= matches.length;
   }
 
+  function suggestDistricts(choices) {
+    if (!options) return;
+    options.replaceChildren();
+    options.hidden = !choices.length;
+    if (!choices.length) return;
+    const intro = document.createElement('p');
+    intro.textContent = 'Search the whole district, including other areas.';
+    options.append(intro);
+    for (const { code, count } of choices) {
+      if (!count) {
+        const all = document.createElement('a');
+        all.href = '/condo-prices/' + code.toLowerCase() + '/#district-projects';
+        all.textContent = code + ' projects at all prices';
+        options.append(all);
+        continue;
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-controls', 'project-list');
+      button.textContent = `Show ${code} · ${count} ${count === 1 ? 'project' : 'projects'}`;
+      button.addEventListener('click', () => {
+        input.value = code;
+        update();
+        const first = list.querySelector('a');
+        first.focus({ preventScroll: true });
+        first.scrollIntoView({ block: 'center' });
+      });
+      options.append(button);
+    }
+  }
+
   function update() {
     const query = /[\p{L}\p{N}]/u.test(input.value) ? input.value.trim() : '';
     const filter = median?.value ? { limit: Number(median.value), minimum: Number(median.dataset.sales) } : null;
     const searching = !!query || !!filter;
-    if (prompt) prompt.textContent = filter ? 'Project, street or district number' : 'Project, street, area or district';
+    if (prompt) prompt.textContent = filter && !options ? 'Project, street or district number' : 'Project, street, area or district';
     // A district median can exceed the limit even when a project qualifies.
     const areas = filter ? [] : findDistricts(rows, query, sort.value);
     for (const row of rows) row.card.hidden = !areas.includes(row);
     for (const row of areas) grid.append(row.card);
     matches = projects && searching ? findProjects(projects, query, sort.value, filter) : [];
+    const choices = options ? districtOptions(rows, projects, query, filter) : [];
+    suggestDistricts(choices);
     list.replaceChildren();
     results.hidden = !matches.length;
     offline.hidden = !searching || !failed;
@@ -144,9 +191,12 @@ function enableFinder(panel) {
     else if (failed) status.textContent = `${areaCount} · Project search unavailable`;
     else if (filter) {
       const sample = `at least ${filter.minimum} sales`;
-      status.textContent = matches.length
+      if (choices.length) {
+        const names = matches.length ? count(matches.length, 'result') : 'No results';
+        status.textContent = `${names} by name or street within this limit · ${sample} per project. District options below.`;
+      } else status.textContent = matches.length
         ? `${count(matches.length, 'result')} · ${sample} per project`
-        : `No projects match this price with ${sample}. Try a district number such as D19 or choose Any price.`;
+        : `No projects match this price with ${sample}. Try a district number or choose Any price.`;
     } else if (matches.length || areas.length) {
       status.textContent = [areas.length && areaCount, matches.length && count(matches.length, 'project')]
         .filter(Boolean).join(' · ');
@@ -181,7 +231,7 @@ function enableFinder(panel) {
   input.addEventListener('keydown', event => {
     if (event.isComposing) return;
     if (event.key === 'Enter' || event.key === 'ArrowDown') {
-      const first = grid.querySelector('a:not([hidden])') || list.querySelector('a');
+      const first = grid.querySelector('a:not([hidden])') || list.querySelector('a') || options?.querySelector('button,a');
       if (first) {
         event.preventDefault();
         first.focus({ preventScroll: true });
