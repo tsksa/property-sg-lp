@@ -35,7 +35,7 @@ import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, det
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
+  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -466,6 +466,9 @@ const lrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-bukit-panjang-lrt.j
 const comparisons = [];
 const detailPaths = [];
 const detailHubLinks = [];
+const pairedBudgets = townMeta.has('bishan') && townMeta.has('serangoon')
+  ? bishanSerangoonBudgets(stats(byTown.get('BISHAN'), window12).inWin, stats(byTown.get('SERANGOON'), window12).inWin, generatedAt)
+  : {};
 for (const town of towns) {
   const recs = byTown.get(town);
   const cur = stats(recs, window12);
@@ -550,6 +553,7 @@ for (const town of towns) {
   if (mrt) comparisons.push(mrt);
   const nearStations = Boolean(stationBudgetPair(mrt));
   const leaseBudget = t === 'Bukit Merah' ? bukitMerahBudget(types, generatedAt, streetName, esc) : null;
+  const pairedBudget = pairedBudgets[t] || '';
   const budgetNote = t === 'Pasir Ris' ? pasirRisBudget(types, generatedAt) : leaseBudget?.html;
   const annualBudget = Boolean(budgetNote);
   const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations, annualBudget, leaseBudget });
@@ -566,7 +570,7 @@ for (const town of towns) {
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget });
+  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget) });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
   const compareThreeSizes = compareLeases || (compareFloorAreas(t) && Boolean(priceTable));
@@ -574,7 +578,7 @@ for (const town of towns) {
   const buyer = guide ? '' : buyerSection({ t, esc });
   // A shorter guide leaves room for the price comparison. Keep the same
   // block threshold as the original buyer note unless the guide costs more.
-  const buyerBytes = guide ? Buffer.byteLength(guide) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
+  const buyerBytes = guide ? Buffer.byteLength(guide + pairedBudget) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
   const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc }))) : buyerBytes;
   const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - reserved;
   let blocks = { html: '', blocks: 0 };
@@ -597,7 +601,7 @@ for (const town of towns) {
     series,
     mixNote: 'Weighted to the year’s mix of flat types and lease ages, so a run of newer flats selling does not show up as a price rise.',
   })}
-${guide ? guide + '\n' : ''}${sellerBlockHtml(t, esc)}
+${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2>Median price by flat type (last 12 months)</h2>
   <div class="tbl"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
@@ -654,6 +658,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
       + (annualBudget ? `\n#${s}-budget{margin:20px 0;scroll-margin-top:94px}#${s}-budget h3{margin:0 0 8px}#${s}-budget :is(td,th){padding:9px 6px}#${s}-budget strong{white-space:nowrap}` : '')
+      + (pairedBudget ? `\n#${s}-budget{text-wrap:pretty}#${s}-budget p{margin-top:16px}` : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareLeases ? `
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}

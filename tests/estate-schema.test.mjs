@@ -10,9 +10,9 @@ import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationSales } from '../scripts/lib/estate-mrt.mjs';
-import { matchedMedian, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { matchedMedian, matchesAnnualBudget, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget,
+  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -560,6 +560,64 @@ test('a common 4- and 5-room budget uses only matching recent sales for the floo
     assert.match(render(), /12 sales/);
     for (const r of large.slice(0,3)) r.month = window12[3];
     assert.equal(render(), '');
+  }
+});
+
+test('Bishan and Serangoon compare four-room sales with the same lease and price limits', () => {
+  const sample = (n, price, area) => [
+    ...Array.from({ length: n }, () => sale({ remaining_lease: '60 years', resale_price: price, floor_area_sqm: area })),
+    sale({ remaining_lease: '59 years 11 months', resale_price: '600000' }),
+    sale({ flat_type: '5 ROOM', resale_price: '700000' }),
+    sale({ resale_price: '750000.01' }),
+  ];
+  const b = sample(10, '750000', '84'), s = sample(12, '640000', '103');
+  const render = () => bishanSerangoonBudgets(b, s, '2026-07');
+  const { Bishan, Serangoon } = render();
+  assert.match(Bishan, /year to Jul 2026, 10 of 11 Bishan/);
+  assert.match(Serangoon, /year to Jul 2026, 12 of 13 Serangoon/);
+  for (const html of [Bishan, Serangoon]) {
+    assert.match(html, /4-room flats up to \$750,000/);
+    assert.match(html, /\$750,000 and 84 m²/);
+    assert.match(html, /\$640,000 and 103 m²/);
+  }
+  // A thin or incomplete group on either side must suppress both cross-links.
+  for (const change of [{ remaining_lease: '' }, { floor_area_sqm: '0' }, { resale_price: '750001' }]) {
+    const first = b[0];
+    b[0] = { ...first, ...change };
+    assert.deepEqual(render(), {});
+    b[0] = first;
+  }
+  s.length = 9;
+  assert.deepEqual(render(), {});
+});
+
+test('both town comparisons agree with the sales shown when the reader opens each list', () => {
+  const towns = ['bishan', 'serangoon'];
+  const type = '4-room';
+  const samples = towns.map(town => {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices', town, 'sales.json'), 'utf8'));
+    const rows = parseTownSales(data, { town, to: data.to, type, count: data.sales[type].length });
+    const tx = rows.map(r => ({ flat_type: '4 ROOM', resale_price: r.cents / 100, floor_area_sqm: r.area, remaining_lease: r.years }));
+    return { town, to: data.to, rows, tx };
+  });
+  const [b, s] = samples;
+  assert.equal(b.to, s.to);
+  const notes = bishanSerangoonBudgets(b.tx, s.tx, b.to);
+  for (const { town, rows } of samples) {
+    const html = readTown(town);
+    const note = notes[titleCase(town)];
+    assert.equal(html.includes(`href="#${town}-budget"`), Boolean(note));
+    assert.equal(html.includes(`id="${town}-budget"`), Boolean(note));
+    if (!note) continue;
+    assert.ok(html.includes(note));
+    const other = towns.find(t => t !== town);
+    assert.ok(note.includes(`href="/hdb-prices/${other}/#${other}-budget"`));
+    const value = key => Number(note.match(new RegExp(`data-ts-${key}="([0-9.]+)"`))[1]);
+    assert.match(note, /data-ts-flat="4-room" data-ts-band="60plus"/);
+    assert.ok(matchesAnnualBudget(rows, {
+      band: '60plus', limit: value('ceiling'), total: value('total'), within: value('within'),
+      median: value('median'), area: value('area'), lease: value('lease'),
+    }), town);
   }
 });
 

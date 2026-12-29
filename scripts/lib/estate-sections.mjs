@@ -237,6 +237,33 @@ function annualSample(sales, limit) {
   };
 }
 
+// Apply one price ceiling to the same lease band in both towns. The shorter
+// examples at the top of each page have different budgets and time periods.
+const BISHAN_SERANGOON_LIMIT = 750000;
+export function bishanSerangoonBudgets(bishan, serangoon, latestFullMonth) {
+  function sample(rows) {
+    const sales = rows.filter(r => r.flat_type === '4 ROOM');
+    if (sales.some(r => remainingYears(r) === null || remainingYears(r) < 0)) return null;
+    return annualSample(sales.filter(r => remainingYears(r) >= 60), BISHAN_SERANGOON_LIMIT);
+  }
+  const b = sample(bishan), s = sample(serangoon);
+  if (!b || !s) return {};
+  function note(town, here, other, there) {
+    const years = `<b data-ts-flat="4-room" data-ts-band="60plus" data-ts-total="${here.total}" data-ts-within="${here.n}" data-ts-median="${here.price}" data-ts-area="${here.area}" data-ts-lease="${here.lease}">60 or more</b>`;
+    const slug = other.toLowerCase();
+    return `
+  <section data-est="budget" id="${town.toLowerCase()}-budget">
+  <h2>4-room flats up to ${money(BISHAN_SERANGOON_LIMIT)}</h2>
+  <div data-ts-ceiling="${BISHAN_SERANGOON_LIMIT}">In the year to ${monthLabel(latestFullMonth)}, ${here.n} of ${here.total} ${town} flats with ${years} years left met this budget. Their medians were ${money(here.price)} and ${here.area} m².</div>
+  <p>In <a href="/hdb-prices/${slug}/#${slug}-budget">${other}</a>, ${there.n} of ${there.total} met both limits. Medians were ${money(there.price)} and ${there.area} m².</p>
+  </section>`;
+  }
+  return {
+    Bishan: note('Bishan', b, 'Serangoon', s),
+    Serangoon: note('Serangoon', s, 'Bishan', b),
+  };
+}
+
 // The three-month example at the top of the page uses a separate window.
 export function pasirRisBudget(types, latestFullMonth) {
   const pair = [];
@@ -388,6 +415,10 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
   if (annualBudget && t === 'Bukit Merah') {
     example += `
   <a class="est-sell-alt" href="#bukit-merah-budget">Compare 12 months of 4-room sales by lease</a>`;
+  }
+  if (annualBudget && (t === 'Bishan' || t === 'Serangoon')) {
+    example += `
+  <a class="est-sell-alt" href="#${t.toLowerCase()}-budget">Compare Bishan and Serangoon at ${money(BISHAN_SERANGOON_LIMIT)}</a>`;
   }
   const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
