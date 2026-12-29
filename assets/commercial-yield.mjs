@@ -1,3 +1,5 @@
+import { comparisonValues, revealComparison } from './calculator-input.mjs';
+
 // Full-year rent and vacancy-adjusted income use the same purchase price.
 export function rentalYield({price, rent, unpaid, expenses}) {
   if (![price, rent, unpaid, expenses].every(Number.isFinite) || price < 0.01 ||
@@ -15,8 +17,9 @@ function setup(form) {
   form.addEventListener('input', () => { result.textContent = ''; });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const inputs = [...form.querySelectorAll('input')].map(input => [input.id, input.valueAsNumber]);
-    const values = rentalYield(Object.fromEntries(inputs));
+    const inputs = comparisonValues(form);
+    if (!inputs) return;
+    const values = rentalYield(inputs);
     if (!values) {
       result.textContent = 'Check your price, rent, expenses and unpaid months.';
       return;
@@ -27,6 +30,7 @@ function setup(form) {
       `Gross yield at full occupancy: ${format.format(gross)}%`,
       `Annual ${income < 0 ? 'loss' : 'income'} before financing and income tax: S$${format.format(Math.abs(income))}`,
     ].join('\n');
+    revealComparison(form);
   });
   form.hidden = false;
 }

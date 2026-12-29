@@ -5,13 +5,15 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { auditPage } from '../scripts/aeo-audit.mjs';
+import { calculatorValue } from '../assets/calculator-input.mjs';
 
 // Check the published single-applicant example, both calculation methods
 // and the actual script that updates the estimate. The rate stays editable.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(ROOT, 'renovation-loan-calculator', 'index.html'), 'utf8');
-const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('const RENO_CAP'))[1];
+const code = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
+  .find(m => m[1].includes('const RENO_CAP'))[1].replace(/^import .+;$/m, '');
 
 function calculator() {
   const fields = {}, events = [];
@@ -24,7 +26,10 @@ function calculator() {
     };
   }
   for (const id of ['income', 'amount', 'rate']) {
-    field(id).valueAsNumber = Number(html.match(new RegExp(`id="${id}"[^>]+value="([^"]+)"`))[1]);
+    const input = html.match(new RegExp(`<input [^>]*id="${id}"[^>]*>`))[0];
+    const value = input.match(/value="([^"]+)"/)[1];
+    const sgdMin = input.match(/data-sgd-min="([^"]+)"/)?.[1];
+    Object.assign(field(id), { value, dataset: { sgdMin }, valueAsNumber: sgdMin ? NaN : Number(value) });
   }
   for (const id of ['basis', 'tenure']) {
     field(id).value = html.match(new RegExp(`name="${id}" value="([^"]+)" checked`))[1];
@@ -38,10 +43,25 @@ function calculator() {
   };
   const window = { addEventListener() {}, jtTrackCalculator: (...args) => events.push(args) };
   const estimate = vm.runInNewContext(code + '\nrenovationEstimate', {
-    document, window, setTimeout(fn) { timer = fn; }, clearTimeout() { timer = null; },
+    calculatorValue, document, window, setTimeout(fn) { timer = fn; }, clearTimeout() { timer = null; },
   });
   return { fields, generic, events, estimate, flush: () => timer?.() };
 }
+
+test('the loan controls only become interactive after the amount module loads', () => {
+  const { fields } = calculator();
+  for (const id of ['renoFields', 'renoResults']) {
+    assert.ok(html.includes(`id="${id}" inert`));
+    assert.equal(fields[id].inert, false);
+  }
+  assert.match(html, /id="renoFallback" hidden>[^<]+<a href="#examples">/);
+  const fallback = html.match(/document\.addEventListener\('DOMContentLoaded', \(\) => \{\s+const fields = document\.getElementById\('renoFields'\);[\s\S]*?\n\}\);/)[0];
+  const panels = { renoFields: { hasAttribute: () => true }, renoResults: {}, renoFallback: { hidden: true } };
+  vm.runInNewContext(fallback, { document: { addEventListener(name, fn) { fn(); }, getElementById: id => panels[id] } });
+  assert.equal(panels.renoFields.hidden, true);
+  assert.equal(panels.renoResults.hidden, true);
+  assert.equal(panels.renoFallback.hidden, false);
+});
 
 test('the cap is min($30,000, 6× monthly income) and tenure tops out at 5 years', () => {
   assert.match(html, /const RENO_CAP = 30000/);
@@ -99,12 +119,41 @@ test('the income cap binds before the $30k ceiling for lower incomes', () => {
     assert.equal(estimate(4000, 30000, 0, 5, method).monthly, 400);
     assert.equal(estimate(0, 30000, 4.5, 5, method), null);
   }
-  fields.income.valueAsNumber = 1999.99;
+  fields.income.value = '1,999.99';
   fields.income.input();
   assert.match(fields.maxLoanDetail.textContent, /below the DBS annual minimum/);
-  fields.income.valueAsNumber = 2000;
+  fields.income.value = '2k';
   fields.income.input();
   assert.doesNotMatch(fields.maxLoanDetail.textContent, /below the DBS annual minimum/);
+});
+
+test('pasting a renovation amount preserves its scale or clears the estimate and draft', () => {
+  const { fields, generic, flush, events } = calculator();
+  for (const id of ['income', 'amount']) {
+    assert.ok(html.includes(`type="text" id="${id}" required data-sgd-min="0.01"`));
+  }
+  fields.income.value = 'SGD 5,000';
+  for (const raw of ['30000', '30k', 'S$30,000.00', '0.03m']) {
+    fields.amount.value = raw;
+    fields.amount.input();
+    assert.equal(fields.monthlyPay.textContent, '$559.29');
+    assert.equal(fields.maxLoan.textContent, '$30,000');
+    assert.equal(fields.amountError.hidden, true);
+  }
+  for (const raw of ['', '0', '-5', '30,00', '30kk', '1.009']) {
+    fields.amount.value = raw;
+    fields.amount.input();
+    flush();
+    assert.equal(fields.amountError.hidden, false);
+    assert.equal(fields.amount['aria-invalid'], 'true');
+    assert.equal(fields.monthlyPay.textContent, '—');
+    assert.equal(fields.calcWhatsapp.href, generic);
+    assert.ok(events.every(([, event]) => event === 'start'));
+  }
+  fields.amount.value = '24K';
+  fields.amount.input();
+  assert.equal(fields.maxLoan.textContent, '$24,000');
+  assert.equal(fields.amount['aria-invalid'], 'false');
 });
 
 test('invalid input clears the result and the shared draft without logging amounts', () => {
@@ -113,7 +162,7 @@ test('invalid input clears the result and the shared draft without logging amoun
   for (const change of [NaN, Infinity, -1, 21]) assert.equal(estimate(4000, 30000, change, 5, 'flat'), null);
   assert.equal(estimate(4000, 30000, 4, 6, 'monthly'), null);
   assert.equal(estimate(4000, 30000, 4, 2, 'unknown'), null);
-  fields.income.valueAsNumber = 4123;
+  fields.income.value = '4.123k';
   fields.income.input();
   const draft = new URL(fields.calcWhatsapp.href).searchParams.get('text');
   assert.ok(draft.includes('$24,738') && draft.includes(fields.monthlyPay.textContent));

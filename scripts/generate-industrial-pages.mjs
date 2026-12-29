@@ -8,7 +8,7 @@ import { whatsapp } from './generate-seller-cluster.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const salesMap = 'https://stats.jtc.gov.sg/content/static/price-sub-page.html';
 const rentalMap = 'https://stats.jtc.gov.sg/content/static/rental-sub-page.html';
-const modified = '2026-12-27';
+const calculatorModified = '2026-12-29';
 const tools = items => `<nav class="seller-jumps" aria-label="Industrial property tools">
 ${items.map(([href, label]) => `  <a href="${href}">${label}</a>`).join('\n')}
 </nav>`;
@@ -67,13 +67,14 @@ const comparisonCss = `
 const fields = id => `<fieldset>
 <legend>Unit ${id.toUpperCase()}</legend>
 <label>Floor area (sq ft)<input id="${id}-area" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>Monthly rent and fees (S$)<input id="${id}-rent" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>One-time fit-out (S$)<input id="${id}-works" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Monthly rent and fees (S$)<input id="${id}-rent" type="text" inputmode="decimal" data-sgd-min="0.01" autocomplete="off" spellcheck="false" required></label>
+<label>One-time fit-out (S$)<input id="${id}-works" type="text" inputmode="decimal" data-sgd-min="0" autocomplete="off" spellcheck="false" required></label>
 </fieldset>`;
 
 const comparison = (b, key) => `<h2 id="compare">Compare two ${b.name} rental quotes</h2>
 <p>Use the same floor area basis and lease length. Include recurring fees in the monthly rent. Leave out refundable deposits. Enter 0 for fit-out if the unit is ready to use.</p>
 <form class="lease-compare" data-industrial-compare hidden aria-labelledby="compare">
+<p>For rent and fit-out, S$4,000 can be entered as 4,000 or 4k.</p>
 <label>Lease length (months)<input id="lease-months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
 <div class="lease-pair">${fields('a')}${fields('b')}</div>
 <div class="lease-controls">
@@ -182,7 +183,7 @@ export const industrialPages = buildings.map(b => {
   const pagePath = `/industrial/${b.slug}/`;
   const key = b.slug.replaceAll('-', '_');
   return {
-    ...b, modified, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
+    ...b, modified: calculatorModified, extraCss: comparisonCss, pagePath, url: 'https://joetay.com' + pagePath, crumb: b.name,
     headline: `${b.name} sale and rental guide`,
     citations: [salesMap, rentalMap, b.source],
     jumps: tools([['#records', 'Sales and rents'], ['#compare', 'Compare quotes'], ['#access', 'Loading access'], ['#estimate', 'Get an estimate']]),
@@ -196,7 +197,7 @@ ${comparison(b, key)}
 <h2>Can my business operate here?</h2>
 <p>Check the specific unit’s <a href="https://eservice.ura.gov.sg/EnquiryOnApprovedUse/">approved use with URA</a> before committing. Describe your actual activities, equipment and storage needs. Check <a href="https://www.ura.gov.sg/guidelines/property-and-business-owners/business-owners/change-use-of-property-for-business/">URA’s change of use guidance</a> and confirm building rules with management.</p>
 <p>Building reference — <a href="${b.source}">${b.name} development profile</a>.</p>`,
-    reviewLine: 'Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026. JTC links and the quote comparison checked on 27 December 2026.',
+    reviewLine: 'Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026. JTC links checked on 27 December 2026. Quote comparison checked on 29 December 2026.',
     disclaimer: 'Any initial price range is indicative. Verify access, use, availability and terms for the exact unit before signing.',
     contactTitle: `Planning a move at ${b.name}?`,
     contactIntro: 'Tell Joe what you want to do and when. He can help you decide what to check at a viewing.',
@@ -206,7 +207,7 @@ ${comparison(b, key)}
 });
 
 export const industrialHub = {
-  modified,
+  modified: calculatorModified,
   jumps: tools([['#locations', 'Compare areas'], ['#delivery-cost', 'Delivery costs'], ['#selling', 'Selling or leasing'], ['#estimate', 'Get an estimate']]),
   pagePath: '/industrial/', url: 'https://joetay.com/industrial/', crumb: 'Industrial property',
   title: 'Jurong East vs Ubi Industrial Space for Rent | PropertySG',
@@ -234,15 +235,16 @@ export const industrialHub = {
 <p>Multiply the extra minutes per round trip by trips per day and working days per month. Divide by 60, then multiply by the hourly cost of everyone delayed.</p>
 <p>For example, five extra minutes across eight trips a day for 22 days adds 14 hours and 40 minutes. At S$30 an hour, that time is worth S$440. If the faster unit costs S$350 more a month, the time saved exceeds the premium by S$90.</p>
 <form class="lease-compare" data-delivery-cost hidden aria-label="Monthly delivery cost comparison">
+<p>For dollar amounts, you can enter S$1,000 as 1,000 or 1k.</p>
 <fieldset>
 <legend>Try your own figures</legend>
 <div class="lease-pair">
 <label>Extra minutes per round trip<input type="number" id="minutes" min="0" max="1440" step="0.1" inputmode="decimal" value="5" required></label>
 <label>Trips per working day<input type="number" id="trips" min="1" step="1" inputmode="numeric" value="8" required></label>
 <label>Working days per month<input type="number" id="days" min="1" max="31" step="1" inputmode="numeric" value="22" required></label>
-<label>Team cost per hour (S$)<input type="number" id="hourly" min="0" step="0.01" inputmode="decimal" value="30" required></label>
+<label>Team cost per hour (S$)<input type="text" id="hourly" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="30" required></label>
 </div>
-<label>Extra monthly rent for faster access (S$)<input type="number" id="premium" min="0" step="0.01" inputmode="decimal" value="350" required></label>
+<label>Extra monthly rent for faster access (S$)<input type="text" id="premium" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="350" required></label>
 </fieldset>
 <button type="submit">Compare time and rent</button>
 <div role="status" aria-atomic="true"></div>
@@ -258,7 +260,7 @@ ${enquiryOptions('industrial')}`,
     ['Can I use a Kaki Bukit rental listing to price a Vertex unit?', 'It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.'],
     ['What should I check before viewing a 4,000 sq ft unit near Jurong East?', 'Ask for a floor plan showing columns, doors and the loading point. If the space is split into two units, confirm whether your equipment can move between them and whether any opening you need is allowed.'],
   ],
-  reviewLine: 'Guide reviewed on 19 December 2026. Delivery example and enquiry links checked on 27 December 2026.',
+  reviewLine: 'Guide reviewed on 19 December 2026. Enquiry links checked on 27 December 2026. Delivery cost calculator checked on 29 December 2026.',
   disclaimer: 'The figures illustrate a comparison. Confirm prices, availability, access and permitted activities for the specific unit.',
   contactTitle: 'Have two units in mind?',
   contactIntro: 'Tell Joe which buildings you are comparing and what needs to fit through the door.',
@@ -273,7 +275,7 @@ export const researchPages = [
     headline: 'How to compare industrial sales and rents in Singapore',
     description: 'Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.',
     lede: 'Divide the recorded sale price by the floor area to get the sale price per square foot. For rent, divide one month’s rent by the area. Keep the two numbers in separate columns.',
-    modified, extraCss: comparisonCss,
+    modified: '2026-12-27', extraCss: comparisonCss,
     citations: [salesMap, rentalMap, 'https://eservice.ura.gov.sg/reis/'],
     jumps: tools([['#records', 'JTC records'], ['#rates', 'Rent per sq ft'], ['#tradehub', 'Tradehub 21'], ['#vertex', 'Vertex']]),
     body: `<h2 id="records">Where can I check industrial sales and rents in Singapore?</h2>
@@ -306,7 +308,7 @@ export const researchPages = [
     whatsappText: 'Hi Joe, I would like to compare industrial transactions and rents for my unit.',
   },
   {
-    modified,
+    modified: calculatorModified,
     jumps: tools([['#yield', 'Rental yield'], ['#example', 'Worked example'], ['#rent-evidence', 'Check rent'], ['#questions', 'Yield questions']]),
     slug: 'commercial-yield', crumb: 'Commercial rental yield',
     title: 'Commercial Rental Yield Calculator Singapore | PropertySG',
@@ -319,12 +321,13 @@ export const researchPages = [
     body: `<h2 id="yield">Commercial rental yield calculator</h2>
 <p>Use the headline rent for a full month. Count both vacancy and rent-free periods as unpaid months, without counting any month twice. Enter only expenses the owner bears, including maintenance, insurance, property tax and repairs. Leave out loan payments.</p>
 <form class="lease-compare" data-yield hidden aria-label="Commercial rental yield">
+<p>You can enter S$1 million as 1,000,000 or 1m.</p>
 <fieldset><legend>Try your own figures</legend>
 <div class="lease-pair">
-<label>Purchase price (S$)<input id="price" type="number" min="0.01" step="0.01" inputmode="decimal" value="1000000" required></label>
-<label>Monthly rent (S$)<input id="rent" type="number" min="0" step="0.01" inputmode="decimal" value="4000" required></label>
+<label>Purchase price (S$)<input id="price" type="text" data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="1000000" required></label>
+<label>Monthly rent (S$)<input id="rent" type="text" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="4000" required></label>
 <label>Unpaid months this year<input id="unpaid" type="number" min="0" max="12" step="0.5" inputmode="decimal" value="1" required></label>
-<label>Annual owner expenses (S$)<input id="expenses" type="number" min="0" step="0.01" inputmode="decimal" value="8000" required></label>
+<label>Annual owner expenses (S$)<input id="expenses" type="text" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="8000" required></label>
 </div></fieldset>
 <button type="submit">Calculate rental yield</button>
 <div role="status" aria-atomic="true"></div>
@@ -360,7 +363,7 @@ export const researchPages = [
   ctaLocation: page.slug.replaceAll('-', '_') + '_guide',
   leadType: 'consultation',
   reviewLine: page.slug === 'commercial-yield'
-    ? 'Reviewed on 19 December 2026. Yield example and calculator checked on 27 December 2026.'
+    ? 'Reviewed on 19 December 2026. Yield example and calculator checked on 29 December 2026.'
     : 'Reviewed on 19 December 2026. JTC sales and rental sources checked on 27 December 2026.',
   disclaimer: 'Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.',
 }));

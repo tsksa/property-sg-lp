@@ -29,7 +29,7 @@
 <meta name="twitter:image:alt" content="Agent commission in Singapore: 2% my quote for the full seller service; 9% GST, added to the commission.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-04-21">
-<meta property="article:modified_time" content="2026-12-28">
+<meta property="article:modified_time" content="2026-12-29">
 <meta property="article:section" content="Fees">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="/site.webmanifest">
@@ -41,7 +41,7 @@
  "description": "HDB agent commission is negotiable. See what 2% plus GST costs at $400,000 to $800,000, when you pay, who pays and how to compare two agent quotes.",
  "image": "https://joetay.com/img/insights/property-agent-commission-singapore.jpg",
  "datePublished": "2026-04-21",
- "dateModified": "2026-12-28",
+ "dateModified": "2026-12-29",
  "inLanguage": "en-SG",
  "author": {
   "@type": "Person",
@@ -251,7 +251,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="dot" aria-hidden="true">·</span>
     <span>10 min read</span>
     <span class="dot">·</span>
-    <time datetime="2026-12-28">Updated Dec 28, 2026</time>
+    <time datetime="2026-12-29">Updated Dec 29, 2026</time>
   </div>
   <h1 id="article-title">Property agent commission in Singapore: HDB and condo fees</h1>
   <p class="article-lede">Agent fees in Singapore are negotiable. I quote 2% for full seller representation. On a S$600,000 sale that’s S$12,000, or S$13,080 if 9% GST is added.</p>
@@ -321,20 +321,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <form id="commissionForm" novalidate hidden>
   <div class="decision-field">
     <label for="commissionPrice">Sale price (S$)</label>
-    <input type="number" id="commissionPrice" min="0" max="100000000" step="0.01" value="600000" inputmode="decimal" required>
+    <input type="text" id="commissionPrice" data-sgd-min="0" data-sgd-max="100000000" autocomplete="off" spellcheck="false" value="600000" inputmode="decimal" required aria-describedby="commissionPriceHelp">
+    <p class="decision-help" id="commissionPriceHelp">You can enter S$600,000 as 600000, 600,000 or 600k.</p>
   </div>
   <div class="decision-grid">
     <fieldset>
       <legend>Quote A</legend>
       <div class="decision-field"><label for="commissionRateA">Commission rate (%) — A</label><input type="number" id="commissionRateA" min="0" max="100" step="0.01" value="1" inputmode="decimal" required></div>
       <div class="decision-field"><label for="commissionGstA">GST on commission — A</label><select id="commissionGstA"><option value="exclusive">Add 9% GST</option><option value="inclusive">9% GST included</option><option value="none">No GST</option></select></div>
-      <div class="decision-field"><label for="commissionExtrasA">All-in extras (S$) — A</label><input type="number" id="commissionExtrasA" min="0" max="1000000" step="0.01" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
+      <div class="decision-field"><label for="commissionExtrasA">All-in extras (S$) — A</label><input type="text" id="commissionExtrasA" data-sgd-min="0" data-sgd-max="1000000" autocomplete="off" spellcheck="false" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
     </fieldset>
     <fieldset>
       <legend>Quote B</legend>
       <div class="decision-field"><label for="commissionRateB">Commission rate (%) — B</label><input type="number" id="commissionRateB" min="0" max="100" step="0.01" value="2" inputmode="decimal" required></div>
       <div class="decision-field"><label for="commissionGstB">GST on commission — B</label><select id="commissionGstB"><option value="exclusive">Add 9% GST</option><option value="inclusive">9% GST included</option><option value="none">No GST</option></select></div>
-      <div class="decision-field"><label for="commissionExtrasB">All-in extras (S$) — B</label><input type="number" id="commissionExtrasB" min="0" max="1000000" step="0.01" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
+      <div class="decision-field"><label for="commissionExtrasB">All-in extras (S$) — B</label><input type="text" id="commissionExtrasB" data-sgd-min="0" data-sgd-max="1000000" autocomplete="off" spellcheck="false" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
     </fieldset>
   </div>
   <p class="decision-help" id="commissionExtrasHelp">Enter extras such as photography at their final cost, including any GST. Leave them at zero if the quote covers them.</p>

@@ -1,3 +1,5 @@
+import { comparisonValues, revealComparison } from './calculator-input.mjs';
+
 // Keep quotes local. Compare unrounded term costs in cents before formatting.
 export function compareLease(months, a, b) {
   if (!Number.isInteger(months) || months < 1 || months > 1200) return null;
@@ -18,8 +20,6 @@ function setup(box) {
   const inputs = [...box.querySelectorAll('input')];
   const result = box.querySelector('[role="status"]');
   const review = box.querySelector('.lease-review');
-  const field = id => box.querySelector('#' + id).valueAsNumber;
-  const quote = id => ({ area: field(id + '-area'), rent: field(id + '-rent'), works: field(id + '-works') });
   const summary = (name, cost) => `${name} costs S$${money.format(cost.psf)} per sq ft each month before fit-out, or S$${money.format(cost.monthly)} a month including fit-out.`;
   const example = box.querySelector('.lease-example');
   const clear = box.querySelector('.clear-example');
@@ -55,7 +55,10 @@ function setup(box) {
   box.addEventListener('submit', event => {
     event.preventDefault();
     clearResult();
-    const months = field('lease-months');
+    const fields = comparisonValues(box);
+    if (!fields) return;
+    const months = fields['lease-months'];
+    const quote = id => ({ area: fields[id + '-area'], rent: fields[id + '-rent'], works: fields[id + '-works'] });
     const data = compareLease(months, quote('a'), quote('b'));
     if (!data) {
       result.textContent = 'Check the lease length, area and costs for both units.';
@@ -66,15 +69,7 @@ function setup(box) {
     const verdict = difference === 0 ? 'Both units cost the same over the lease.'
       : `Unit ${difference < 0 ? 'A' : 'B'} costs S$${money.format(Math.abs(difference))} less over ${months} ${months === 1 ? 'month' : 'months'}.`;
     result.textContent = [verdict, summary('Unit A', first), summary('Unit B', second)].join('\n');
-    // Enter can submit from the first field. Wait for the browser's own
-    // focus scroll before revealing the answer, unless focus has moved.
-    const submit = box.querySelector('[type="submit"]');
-    submit.focus({ preventScroll: true });
-    requestAnimationFrame(() => {
-      if (document.activeElement === submit && !review.hidden) {
-        submit.scrollIntoView({ behavior: 'instant', block: 'start' });
-      }
-    });
+    revealComparison(box);
   });
   refresh();
   box.hidden = false;

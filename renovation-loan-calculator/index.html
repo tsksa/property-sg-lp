@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Renovation Loan Calculator for HDB &amp; Condos | PropertySG</title>
+<link rel="modulepreload" href="/assets/calculator-input.mjs">
+<link rel="modulepreload" href="/assets/property-amount.mjs">
 <meta name="description" content="Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
@@ -39,7 +41,7 @@
   "name": "Renovation Loan Calculator for HDB & Condos | PropertySG",
   "url": "https://joetay.com/renovation-loan-calculator/",
   "description": "Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-29",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -391,18 +393,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </section>
 <main id="main" tabindex="-1" class="calc-main">
   <noscript><p>The calculator needs JavaScript. <a href="#examples">See monthly payments and interest for two loan amounts</a>.</p></noscript>
-  <div class="calc-form">
+  <p id="renoFallback" hidden>The calculator couldn’t load. <a href="#examples">Compare monthly payments and interest for two loan amounts</a>.</p>
+  <div class="calc-form" id="renoFields" inert>
     <h2>Check a bank quote</h2>
     <p class="sub">Single applicant · Calculated on this device</p>
     <div class="calc-field">
       <label for="income">Gross monthly income ($)</label>
-      <input type="number" id="income" required min="0.01" step="0.01" inputmode="decimal" value="5000" aria-errormessage="incomeError">
-      <p class="field-error" id="incomeError" hidden>Enter a positive monthly income in dollars and cents.</p>
+      <input type="text" id="income" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="5000" aria-errormessage="incomeError">
+      <p class="field-error" id="incomeError" hidden>Enter a positive monthly income such as 5,000 or 5k.</p>
     </div>
     <div class="calc-field">
       <label for="amount">Renovation cost to finance ($)</label>
-      <input type="number" id="amount" required min="0.01" step="0.01" inputmode="decimal" value="30000" aria-errormessage="amountError">
-      <p class="field-error" id="amountError" hidden>Enter a positive loan amount in dollars and cents.</p>
+      <input type="text" id="amount" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="30000" aria-describedby="amountHint" aria-errormessage="amountError">
+      <p class="hint" id="amountHint">For $30,000, enter 30000, 30,000 or 30k.</p>
+      <p class="field-error" id="amountError" hidden>Enter a positive loan amount such as 30,000 or 30k.</p>
     </div>
     <fieldset class="calc-field">
       <legend>How is interest charged?</legend>
@@ -428,7 +432,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </div>
     </fieldset>
   </div>
-  <aside class="calc-results" aria-label="Renovation loan estimate">
+  <aside class="calc-results" id="renoResults" inert aria-label="Renovation loan estimate">
     <div aria-live="polite" aria-atomic="true">
       <div class="calc-result">
         <div class="calc-result-label">Monthly instalment</div>
@@ -627,7 +631,9 @@ footer:has(> .jt-sf) > span{display:block}
   <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
-<script>
+<script type="module">
+import { calculatorValue } from '/assets/calculator-input.mjs';
+
 // ─────────────────────────────────────────────────────────
 // Single-applicant example using DBS's published ceiling. The bank sets
 // the actual limit, rate type, charges and repayment schedule.
@@ -665,16 +671,19 @@ const whatsapp = field('calcWhatsapp');
 const genericLink = whatsapp.href;
 
 function recalc() {
-  const [income, requested, percent] = inputs.map(input => input.valueAsNumber);
+  const values = inputs.map(calculatorValue);
+  const [income, requested, percent] = values;
   const years = Number(document.querySelector('[name="tenure"]:checked')?.value);
   const basis = document.querySelector('[name="basis"]:checked')?.value;
   const flat = basis === 'flat';
   const method = flat ? 'flat rate' : 'monthly rest';
-  for (const input of inputs) {
-    input.setAttribute('aria-invalid', String(!input.validity.valid));
-    field(input.id + 'Error').hidden = input.validity.valid;
-  }
-  const result = inputs.every(input => input.validity.valid)
+  const valid = inputs.map((input, index) => {
+    const ok = input.validity.valid && Number.isFinite(values[index]);
+    input.setAttribute('aria-invalid', String(!ok));
+    field(input.id + 'Error').hidden = ok;
+    return ok;
+  });
+  const result = valid.every(Boolean)
     ? renovationEstimate(income, requested, percent, years, basis) : null;
   const message = result
     ? `${years} year${years > 1 ? 's' : ''} at ${percent}% · ${method}`
@@ -711,11 +720,20 @@ inputs.forEach(input => input.addEventListener('input', update));
 document.querySelectorAll('.calc-form input[type="radio"]').forEach(input => input.addEventListener('change', update));
 window.addEventListener('pageshow', recalc);
 recalc();
+field('renoFields').inert = false;
+field('renoResults').inert = false;
 </script>
 <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
   <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 14 12 8 18 14"/></svg>
 </button>
 <script>
+// A module can fail to download even when JavaScript is enabled.
+document.addEventListener('DOMContentLoaded', () => {
+  const fields = document.getElementById('renoFields');
+  if (!fields.hasAttribute('inert')) return;
+  fields.hidden = document.getElementById('renoResults').hidden = true;
+  document.getElementById('renoFallback').hidden = false;
+});
 (function(){
   var b=document.getElementById('backToTop');
   if(!b) return;
