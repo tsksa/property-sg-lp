@@ -176,24 +176,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-29');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-27">Updated Dec 27, 2026</time>'));
+  assert.ok(visible.includes('<time datetime="2026-12-29">Updated Dec 29, 2026</time>'));
   assert.match(visible, /Reviewed 26 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-27"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-29"'));
   const card = read('insights/index.html').split('<a href="/insights/hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-27T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-29T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-27T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-29T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -202,8 +202,23 @@ test('review date and descriptions stay aligned across the article, card and fee
   assert.ok(feedUpdated >= Math.max(...entryUpdates), 'feed timestamp must cover its newest entry');
 });
 
+test('the valuation header separates the fee from COV and links directly to each answer', () => {
+  const header = visible.split('<header class="article-header">')[1].split('<div class="article-byline">')[0];
+  const lead = text(header.split('<p class="article-lede">')[1].split('</p>')[0]);
+  assert.match(lead, /^The buyer pays \$120 including GST for an HDB Request for Value\. Cash over valuation \(COV\) is separate\./);
+  const amounts = [...lead.matchAll(/\$([\d,]+)/g)].map(([, n]) => Number(n.replaceAll(',', '')));
+  assert.deepEqual(amounts, [120, 600000, 588000, 12000]);
+  assert.equal(amounts[1] - amounts[2], amounts[3]);
+  const nav = header.split('<nav class="seller-jumps" aria-label="HDB valuation tools and fees">')[1].split('</nav>')[0];
+  const links = [...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(([, id, label]) => [id, text(label)]);
+  assert.deepEqual(links, [
+    ['home-valuation', 'Check block sales'], ['cov-calculator', 'Calculate COV'],
+    ['hdb-valuation-fee', 'Fee & deadline'], ['hdb-valuation-result', 'Find my result'],
+  ]);
+  for (const [id] of links) assert.equal(visible.split('id="'+id+'"').length, 2, id);
+});
+
 test('sellers can check block sales directly from the valuation guide', () => {
-  assert.match(html, /class="article-lede"[^>]*>.*href="#home-valuation"/);
   const start = html.indexOf('<section id="home-valuation"');
   const end = html.indexOf('<h2 id="a-worked-example"', start);
   assert.ok(start > 0 && end > start);
@@ -214,6 +229,9 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.equal(amounts[0] - amounts[1], amounts[2]);
   assert.match(section, /id="guide-estimate" data-jt-estimate data-context="hdb-valuation-guide"/);
   assert.match(section, /data-scroll-on-result="start"/);
+  assert.ok(section.indexOf('id="guide-estimate"') < section.indexOf('href="/neighbour-prices/#block-example"'));
+  const offer = section.split('id="hdb-valuation-calculator"')[1];
+  for (const id of ['home-valuation', 'cov-calculator']) assert.ok(offer.includes('href="#'+id+'"'));
   assert.match(section, /<form class="jte-form" action="\/neighbour-prices\/#block-search" method="get"/);
   assert.doesNotMatch(section, /<form[^>]+novalidate/i);
   assert.match(read('assets/block-estimate.js'), /form\.noValidate = true/);
@@ -271,7 +289,7 @@ test('valuation fee intent: title, answer box, fee section and sources', () => {
   const snippet = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.ok(snippet.length <= 155);
   assert.match(snippet, /\$600,000 purchase.*\$12,000/);
-  assert.match(visible, /\$588,000, the \$12,000 gap is <a href="#a-worked-example">/);
+  assert.match(visible, /\$600,000.*\$588,000.*\$12,000 in cash for COV/);
   assert.ok(title.length <= 60, title);
   assert.ok((visible.match(/valuation fee/gi) || []).length >= 2);
   assert.match(visible, /<h2 id="hdb-valuation-fee">HDB valuation fee and who pays<\/h2>/);
@@ -299,6 +317,8 @@ test('valuation introduction distinguishes estimates from the official value and
   const intro = visible.split('<section class="article-body"')[1].split('<h2 ')[0].split('</nav>').pop();
   assert.match(intro, /only HDB can confirm the official value/);
   assert.ok(intro.includes('href="/neighbour-prices/"'));
+  assert.ok(intro.includes('href="#home-valuation">HDB valuation calculator</a>'));
+  assert.match(intro, /at least three sales of your flat type/);
   assert.ok(intro.includes('href="#a-worked-example"'));
   assert.ok(visible.includes('id="a-worked-example"'));
 });
