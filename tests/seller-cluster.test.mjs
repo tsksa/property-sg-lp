@@ -279,9 +279,11 @@ test('the request guide keeps the dates and public holiday example beside the su
   const html = read(HUB.path);
   const panel = html.split('<section id="valuation-deadlines"')[1].split('</section>')[0];
   assert.match(panel, /aria-labelledby="deadline-heading" tabindex="-1"/);
-  assert.match(panel, /id="hdb-option-tool" data-dates-only="true" hidden/);
+  assert.match(panel, /<div id="hdb-option-tool" data-dates-only="true">/);
+  assert.match(html, /@media \(scripting:none\)\{#hdb-option-tool\{display:none\}\}/);
   assert.match(panel, /<label for="otp-date">Option Date on your OTP<\/label>/);
-  assert.match(panel, /<input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">/);
+  assert.match(panel, /<input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates" disabled>/);
+  assert.match(panel, /<span id="otp-expiry">See the holiday example below\.<\/span>/);
   assert.match(panel, /<output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true">.*id="otp-request".*id="otp-expiry"/);
   assert.doesNotMatch(panel, /<form|<input[^>]*name=|otp-fee|otp-maximum/);
   const text = panel.split('</div>')[1];

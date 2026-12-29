@@ -104,7 +104,9 @@ function optionTool(datesOnly = false) {
     'otp-request': {}, 'otp-expiry': {}, 'otp-maximum': {},
   };
   if (datesOnly) {
-    fields['hdb-option-tool'].dataset = { datesOnly: 'true' };
+    fields['hdb-option-tool'] = { hidden: false, dataset: { datesOnly: 'true' } };
+    fields['otp-date'].disabled = true;
+    fields['otp-expiry'].textContent = 'See the holiday example below.';
     delete fields['otp-fee'];
     delete fields['otp-maximum'];
   }
@@ -116,6 +118,7 @@ function optionTool(datesOnly = false) {
 test('the valuation guide shows weekdays without an option fee and clears outdated deadlines', () => {
   const fields = optionTool(true);
   const date = fields['otp-date'];
+  assert.equal(date.disabled, false);
   const request = fields['otp-request'];
   const expiry = fields['otp-expiry'];
   const choose = value => {
