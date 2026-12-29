@@ -34,7 +34,7 @@ import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, det
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, budgetSales, buyerPriceTable, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
+  typeId, budgetSales, buyerPriceTable, pasirRisBudget, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -537,19 +537,23 @@ for (const town of towns) {
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
   const nearStations = Boolean(stationBudgetPair(mrt));
-  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations });
+  const budgetNote = t === 'Pasir Ris' ? pasirRisBudget(types, generatedAt) : '';
+  const annualBudget = Boolean(budgetNote);
+  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations, annualBudget });
   const desc = buyerCopy && buyerCopy.desc.length <= 158
     ? buyerCopy.desc : townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
 
   // The detail sections share one byte budget so the page stays light: the
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
+  const notes = mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {};
+  if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const detail = [
-    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes: mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {}, detailLinks, stationLinks }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks }),
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations });
+  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
   const compareThreeSizes = compareLeases || (compareFloorAreas(t) && Boolean(priceTable));
@@ -636,6 +640,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
+      + (annualBudget ? '\n#pasir-ris-budget{margin:20px 0;scroll-margin-top:94px}#pasir-ris-budget h3{margin:0 0 8px}#pasir-ris-budget :is(td,th){padding:9px 6px}#pasir-ris-budget strong{white-space:nowrap}' : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareLeases ? `
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}

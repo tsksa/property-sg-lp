@@ -10,7 +10,7 @@ import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '
 import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections,
+  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -561,6 +561,29 @@ test('a common 4- and 5-room budget uses only matching recent sales for the floo
   }
 });
 
+test('the annual Pasir Ris size and lease comparison uses only flats within the cap, including shorter leases', () => {
+  const group = (id, price, area) => ({ id, tx: Array.from({ length: 11 }, (_, i) => sale({
+    resale_price: i === 10 ? '700000.01' : String(price),
+    remaining_lease: i < 5 ? '56 years 11 months' : '67 years 01 month',
+    floor_area_sqm: String(i === 10 ? 155 : area),
+  })) });
+  const small = group('4-room', 625000, 105), large = group('5-room', 700000, 125);
+  const render = () => pasirRisBudget([large, small], '2026-07');
+  const both = render();
+  assert.match(both, /12 months to Jul 2026.*10 of 11.*4-room.*10 of 11.*5-room.*\$75,000 apart.*20 m² more/);
+  assert.match(both, /Price<\/th><td>\$625,000<\/td><td>\$700,000/);
+  assert.match(both, /Floor area<\/th><td>105 m²<\/td><td>125 m²/);
+  assert.match(both, /61.5 years<\/td><td>61.5 years/);
+  assert.equal(pasirRisBudget([large], '2026-07'), '');
+  for (const invalid of [{ remaining_lease: '' }, { floor_area_sqm: '0' }, { resale_price: '700001' }]) {
+    const first = large.tx[0];
+    large.tx[0] = { ...first, ...invalid };
+    assert.equal(render(), '');
+    large.tx[0] = first;
+  }
+  assert.doesNotMatch(pasirRisBudget([small, group('5-room', 625000, 100)], '2026-08'), /more floor space|apart/);
+});
+
 test('the lease split includes every recent 4-room sale, even above the example budget', () => {
   const examples = [
     ['Bedok', 550000], ['Bishan', 800000], ['Serangoon', 650000],
@@ -631,7 +654,10 @@ test('the first price comparison links to each flat type and repeats its publish
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
     if (byPrice.includes(town)) {
-      if (town === 'jurong-east' && html.includes('id="jurong-east-mrt"')) {
+      if (town === 'pasir-ris' && html.includes('id="pasir-ris-budget"')) {
+        assert.match(html, /<title>Pasir Ris 4-Room vs 5-Room HDB Resale Prices \| PropertySG<\/title>/);
+        assert.match(html, /href="#pasir-ris-budget">Compare 12 months of sales/);
+      } else if (town === 'jurong-east' && html.includes('id="jurong-east-mrt"')) {
         assert.match(html, /<title>Jurong East HDB Resale Prices by Type and MRT \| PropertySG<\/title>/);
         assert.match(html, /href="#jurong-east-mrt">3-room near MRT/);
         assert.doesNotMatch(html, /sembawang-mrt|4-room near MRT/);
@@ -857,7 +883,8 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         'jurong-west': 'Jurong West 3- to 5-Room HDB Resale Prices | PropertySG',
         'kallang-whampoa': 'Kallang/Whampoa 3- to 5-Room HDB Resale Prices | PropertySG',
         'marine-parade': 'Marine Parade 3- to 5-Room HDB Resale Prices | PropertySG',
-        'pasir-ris': 'Pasir Ris 3- to 5-Room HDB Resale Prices | PropertySG',
+        'pasir-ris': html.includes('id="pasir-ris-budget"') ? 'Pasir Ris 4-Room vs 5-Room HDB Resale Prices | PropertySG'
+          : 'Pasir Ris 3- to 5-Room HDB Resale Prices | PropertySG',
         punggol: 'Punggol 3- to 5-Room HDB Resale Prices | PropertySG',
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
         sembawang: html.includes('id="sembawang-mrt"') ? 'Sembawang HDB Resale Prices by Type and MRT | PropertySG'

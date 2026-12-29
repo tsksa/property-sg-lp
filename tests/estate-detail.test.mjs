@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { saleFilter, saleLimits } from '../assets/estate-sales.mjs';
@@ -758,6 +758,41 @@ test('changing either minimum updates the visible sales immediately, and Clear r
   assert.equal(area.value, '');
   assert.equal(storey.value, '');
   assert.equal(list.children.length, 3);
+});
+
+test('annual price shortcuts preserve all lease lengths and reject stale totals, counts, prices, areas or leases', () => {
+  const tx = Array.from({ length: 11 }, (_, i) => sale({ resale_price: i < 10 ? '700000' : '700000.01' }));
+  const annual = { limit: 700000, within: 10, total: 11, median: 700000, area: 67, lease: 58 };
+  const open = annual => {
+    const controls = mountTownSales(tx, { choice: { annual } });
+    return controls.find(e => e.className === 'ts-count').textContent;
+  };
+  assert.equal(open(annual), '10 of 11 sales at $700,000 or less');
+  for (const stale of [{ limit: 0 }, { total: 12 }, { within: 11 }, { median: 699999 }, { area: 68 }, { lease: 60 }]) {
+    assert.match(open({ ...annual, ...stale }), /does not match/);
+  }
+  tx[0].remaining_lease = '';
+  assert.match(open(annual), /does not match/);
+});
+
+test('the annual comparison matches both published sales lists and medians', () => {
+  const town = 'pasir-ris';
+  const html = read(`hdb-prices/${town}/index.html`);
+  const data = JSON.parse(read(`hdb-prices/${town}/sales.json`));
+  const fields = [...html.matchAll(/data-ts-flat="(\d-room)" data-ts-total="(\d+)" data-ts-within="(\d+)" data-ts-median="(\d+)" data-ts-area="([\d.]+)" data-ts-lease="([\d.]+)"/g)];
+  const limit = 700000;
+  const groups = ['4-room', '5-room'].map(type => parseTownSales(data, { town, type, count: data.sales[type].length, to: data.to }));
+  const ready = groups.every(rows => {
+    const sales = searchTownSales(rows, { budget: String(limit) });
+    return sales.length >= 10 && sales.every(r => r.years !== null);
+  });
+  assert.equal(html.includes('data-ts-ceiling="700000"'), ready);
+  assert.deepEqual(fields.map(m => m[1]), ready ? ['4-room', '5-room'] : []);
+  fields.forEach(([, , total, within, median, area, lease], i) => {
+    assert.ok(matchesAnnualBudget(groups[i], {
+      limit, total: Number(total), within: Number(within), median: Number(median), area: Number(area), lease: Number(lease),
+    }));
+  });
 });
 
 test('the budget count keeps the other filters and uses only affordable sales for the displayed median', () => {
