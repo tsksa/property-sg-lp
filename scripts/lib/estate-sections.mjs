@@ -285,8 +285,9 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
             : ` All ${matches.length} had under 60 years left on the lease.`;
         }
       }
-      const stations = t === 'Sembawang' && nearStations
-        ? ' <a href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT</a>.' : '';
+      const stations = !nearStations ? '' : t === 'Jurong East'
+        ? ' <a href="#jurong-east-mrt">Compare 12 months of 3-room sales near Jurong East and Chinese Garden MRT</a>.'
+        : ' <a href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT</a>.';
       example = `
   <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}${stations}</p>`;
     }
@@ -315,6 +316,12 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
     return {
       title: `${t} 2- to 5-Room HDB Resale Prices | PropertySG`,
       desc: `${t} HDB medians ${period}. 2-room ${shortPrice(two)}, 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}.`,
+    };
+  }
+  if (t === 'Jurong East' && three && four && five && nearStations) {
+    return {
+      title: 'Jurong East HDB Resale Prices by Type and MRT | PropertySG',
+      desc: `Jurong East HDB medians ${period}. 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare Jurong East and Chinese Garden MRT.`,
     };
   }
   if (t === 'Sembawang' && four && five && nearStations) {
@@ -798,7 +805,8 @@ export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourS
     : types.filter(s => ['3-room', '4-room', '5-room'].includes(s.id) || (showTwo && s.id === '2-room'))
       .map(s => `<a class="est-sell-alt" href="#${s.id}">${s.label} · ${money(s.med)}</a>`);
   if (hasMaisonette) links.push('<a class="est-sell-alt" href="#maisonettes">Maisonettes</a>');
-  if (nearStations) links.push('<a class="est-sell-alt" href="#sembawang-mrt">4-room near MRT</a>');
+  if (nearStations && t === 'Sembawang') links.push('<a class="est-sell-alt" href="#sembawang-mrt">4-room near MRT</a>');
+  if (nearStations && t === 'Jurong East') links.push('<a class="est-sell-alt" href="#jurong-east-mrt">3-room near MRT</a>');
   const shortcuts = `<div class="est-sell-actions">${links.join('')}</div>`;
   const prices = hasComparison ? shortcuts
     : `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong>${shortcuts}</div>`;

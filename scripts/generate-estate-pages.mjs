@@ -11,7 +11,7 @@
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
 import { streetComparison } from './lib/local-comparisons.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationComparison, stationSales } from './lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationComparison, stationSales } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -536,7 +536,7 @@ for (const town of towns) {
     ` <a href="${detailPath(page, s)}#lrt-prices">Compare prices near ${lrt.rows.length} LRT stations</a>`]));
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
-  const nearStations = t === 'Sembawang' && ['Sembawang', 'Canberra'].every(name => mrt?.rows.some(r => r.station === name));
+  const nearStations = Boolean(stationBudgetPair(mrt));
   const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations });
   const desc = buyerCopy && buyerCopy.desc.length <= 158
     ? buyerCopy.desc : townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
@@ -635,7 +635,7 @@ ${faqHtml(extraSchema[1], esc)}`;
 <script type="module" src="/assets/town-sales.mjs" data-town="${s}" data-to="${generatedAt}" data-counts="${counts}"></script>` : '',
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
-      + (nearStations ? '\n#sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}' : '')
+      + (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareLeases ? `
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}

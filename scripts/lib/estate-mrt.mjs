@@ -9,6 +9,10 @@ const comparisonTypes = new Map([
   ['Bukit Batok', '3-room'], ['Hougang', '4-room'],
   ['Jurong East', '3-room'], ['Yishun', '3-room'],
 ]);
+const budgetStations = new Map([
+  ['Sembawang', ['Sembawang', 'Canberra']],
+  ['Jurong East', ['Jurong East', 'Chinese Garden']],
+]);
 const median = values => quantile(values, 0.5);
 const money = price => '$' + Math.round(price).toLocaleString('en-SG');
 const blockKey = (street, number) => `${street}|${number}`;
@@ -42,17 +46,20 @@ export function stationComparison(town, { id, tx }, groups, network = 'MRT') {
     stations.get(station).blocks.add(key);
     stations.get(station).sales.push(sale);
   }
-  const budget = network === 'MRT' && town === 'Sembawang' && id === '4-room' ? buyerBudget(town, id) : null;
+  const budget = network === 'MRT' && budgetStations.has(town) && comparisonTypes.get(town) === id
+    ? buyerBudget(town, id) : null;
   const rows = [];
   for (const [station, { blocks, sales }] of stations) {
     if (sales.length < MIN_TYPE_SALES || blocks.size < 3) continue;
     const years = sales.map(remainingYears);
     const areas = sales.map(r => Number(r.floor_area_sqm));
     const prices = sales.map(r => Number(r.resale_price));
+    const budgetYears = budget ? years.filter((_, i) => prices[i] <= budget) : [];
     rows.push({
       station, n: sales.length,
       price: median(prices),
-      ...(budget ? { budget, within: prices.filter(p => p <= budget).length, lowest: Math.min(...prices) } : {}),
+      ...(budget ? { budget, within: budgetYears.length, lowest: Math.min(...prices) } : {}),
+      ...(budget && town === 'Jurong East' ? { budgetYears } : {}),
       lease: years.every(y => y !== null && y >= 0) ? median(years) : null,
       area: areas.every(a => Number.isFinite(a) && a > 0) ? median(areas) : null,
     });
@@ -85,11 +92,29 @@ export function stationSales({ id, rows, stationByBlock }, data) {
   return { type: id, stations };
 }
 
+export function stationBudgetPair(comparison) {
+  const names = budgetStations.get(comparison?.town);
+  if (!names || comparison.rows.length !== 2) return null;
+  const pair = names.map(name => comparison.rows.find(row => row.station === name));
+  return pair.every(row => row?.budget) ? pair : null;
+}
+
 function stationBudget(a, b, latestFullMonth) {
   if (!a.budget || a.budget !== b.budget) return '';
   const sample = r => `<span data-ts-station="${r.station}" data-ts-total="${r.n}" data-ts-within="${r.within}" data-ts-median="${Math.round(r.price)}" data-ts-low="${r.lowest}">${r.within} of ${r.n}</span>`;
   const lows = [a, b].filter(r => !r.within).map(r =>
     ` The lowest sale price near ${r.station} MRT was $${r.lowest.toLocaleString('en-SG')}.`);
+  if (a.station === 'Jurong East') {
+    const years = [...a.budgetYears, ...b.budgetYears];
+    let leases = '';
+    if (years.length >= MIN_TYPE_SALES && years.every(y => y !== null && y >= 0)) {
+      const low = Math.min(...years), high = Math.max(...years);
+      leases = ` These ${years.length} flats had ${low === high ? low : low + ' to ' + high} whole years left on the lease at sale.`;
+    }
+    return `
+  <h3 id="jurong-east-mrt">What did 3-room flats near Jurong East and Chinese Garden MRT sell for?</h3>
+  <p data-ts-limit="${a.budget}">In the 12 months to ${monthLabel(latestFullMonth)}, ${sample(a)} three-room flats near Jurong East MRT and ${sample(b)} near Chinese Garden MRT sold for <strong>${money(a.budget)} or less</strong>.${leases}${lows.join('')}</p>`;
+  }
   return `
   <p data-ts-limit="${a.budget}"><strong>How many 4-room flats near each MRT station sold for ${money(a.budget)} or less?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, ${sample(a)} sales within 500 m of a Sembawang MRT exit met this budget, compared with ${sample(b)} near Canberra MRT.${lows.join('')}</p>`;
 }
@@ -99,7 +124,11 @@ export function mrtNote(comparison, latestFullMonth, esc) {
   const { town, id, anchor, rows } = comparison;
   const link = `/hdb-prices/#${anchor}`;
   const find = name => rows.find(r => r.station === name);
-  const a = find('Sembawang'), b = find('Canberra');
+  const [a, b] = stationBudgetPair(comparison) || [];
+  if (town === 'Jurong East' && a && b) {
+    return `${stationBudget(a, b, latestFullMonth)}
+  <p>We included sales within 500 m of an MRT exit in a straight line. The walk may be longer. The median for all 3-room sales was ${money(a.price)} near Jurong East (${a.n} sales) and ${money(b.price)} near Chinese Garden (${b.n} sales). <a href="${link}">Compare leases and see how we matched blocks to exits</a>.</p>`;
+  }
   if (town === 'Sembawang' && a && b) {
     const size = a.area && a.area === b.area ? ` Both groups had a median floor area of ${a.area} sqm.` : '';
     const leases = a.lease != null && b.lease != null
