@@ -1270,7 +1270,21 @@ test('a buyer can compare two flat sizes at one price cap, including the exact p
     rows('2 ROOM', 48, 10).map((r, i) => ({ ...r, resale_price: String(i < 5 ? 350000 : 360000) })),
     [...rows('3 ROOM', 68, 10), { ...three[9], resale_price: '300000' }, above(three[0])]);
   assert.ok(qualified.includes('data-ts-budget="400000" data-ts-types="2-room 3-room"'));
-  assert.ok(qualified.includes('$355,000 for 2-room (all 10) and $400,000 for 3-room (10 of 11)'));
+  assert.ok(qualified.includes('2-room</a> (10 of 10) · <b>$355,000</b> · 48.5 m²'));
+  assert.ok(qualified.includes('3-room (10 of 11) · <b>$400,000</b> · 68.5 m²'));
+  // Two more long leases above budget change only the denominator. The
+  // smaller, cheap flat below 60 years must not move either median.
+  const match = render(rows('2 ROOM', 48, 10), [
+    ...rows('3 ROOM', 68, 10).map(r => ({ ...r, street_name: 'TEST ST' })),
+    { ...three[9], resale_price: '300000', floor_area_sqm: '24', street_name: 'TEST ST' },
+    above(three[0]), above(three[1]), above(three[9]),
+  ]);
+  assert.ok(match.includes('3-room (10 of 12) · <b>$400,000</b> · 68.5 m²'));
+  assert.ok(match.includes('Test St had 10 of those 10 3-room sales.'));
+  const few = rows('3 ROOM', 68, 10).map((r, i) => ({ ...r, street_name: i ? 'TEST ST' : 'OTHER ST' }));
+  assert.doesNotMatch(render(rows('2 ROOM', 48, 10), [...few, three[9]]), /had 9 of those 10/);
+  const special = few.map(r => ({ ...r, street_name: 'A & B' }));
+  assert.match(render(rows('2 ROOM', 48, 10), [...special, three[9]]), /A &amp; B had 10 of those 10/);
   assert.ok(!render(two, rows('3 ROOM', 68, 10)).includes('data-ts-budget'));
   assert.match(render(rows('2 ROOM', 48, 10), three), /all 10 had at least 60 years left/);
   assert.ok(html.includes('href="/buy/#resale-listings"'));
@@ -1295,15 +1309,15 @@ test('town comparisons use one published budget and link to the other flat type 
       assert.ok(html.includes(`<section data-est="type" id="${small}">`));
       const section = html.split(`<section data-est="type" id="${large}">`)[1].split('</section>')[0];
       assert.ok(section.includes(`sold for ${cap} or less?</strong>`));
-      assert.ok(section.includes(`<a href="#${small}">${small} flats</a>`));
       const example = section.includes('data-ts-budget');
+      assert.ok(section.includes(`<a href="#${small}">${example ? small : small + ' flats'}</a>`));
       if (example) {
         assert.ok(section.includes(`data-ts-budget="${cap.replace(/[^0-9]/g, '')}" data-ts-types="${small} ${large}"`));
-        assert.ok(section.includes('Median floor areas were') && section.includes(`m² for ${large}.`));
-        assert.ok(section.includes('With at least 60 years left on the lease, median prices were'));
+        assert.ok(section.includes('at least 60 years left') && section.includes('medians for those sales'));
+        assert.ok(section.includes(`href="#${small}">${small}</a> (`) && section.includes(`<br>${large} (`));
       } else assert.ok(section.includes(`For ${large} flats, the median was`));
       const shares = example
-        ? [...section.matchAll(/\((all|\d+ of) (\d+)\)/g)]
+        ? [...section.matchAll(/\((\d+ of) (\d+)\)/g)]
         : [...section.matchAll(/(all|\d+ of) (\d+) had at least 60 years left/g)];
       assert.equal(shares.length, 2, town);
       for (const [,long,count] of shares) {

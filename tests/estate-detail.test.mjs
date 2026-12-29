@@ -1299,7 +1299,14 @@ test('each town offers exactly the registered sales in its published flat types 
         const rows = parseTownSales(data, { town, type, count: data.sales[type].length, to: data.to });
         const matches = searchTownSales(rows, { budget, lease: '60plus' });
         assert.ok(matches.length >= 10);
-        assert.ok(sentence.includes('$' + matchedMedian(matches).toLocaleString('en-SG') + ' for ' + type), town);
+        const eligible = searchTownSales(rows, { lease: '60plus' });
+        const areas = matches.map(sale => sale.area).sort((a, b) => a - b);
+        const middle = Math.floor(areas.length / 2);
+        const left = areas[Math.floor((areas.length - 1) / 2)];
+        const area = Math.round((left + (areas[middle] - left) / 2) * 10) / 10;
+        const price = matchedMedian(matches).toLocaleString('en-SG');
+        const summary = sentence.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        assert.ok(summary.includes(`${type} (${matches.length} of ${eligible.length}) · $${price} · ${area} m²`), town + ' ' + type);
       }
     }
   }
