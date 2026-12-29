@@ -953,8 +953,8 @@ test('station medians match town, street, block and flat type, including repeate
   const input = [...a, ...b, ...sales('OTHER', 250000), {...a[0], block:'1B'}];
   const comparison = compare(input);
   assert.deepEqual(comparison.rows, [
-    { station:'Sembawang', n:10, price:504500, lease:65.5, area:93 },
-    { station:'Canberra', n:10, price:704500, lease:65.5, area:93 },
+    { station:'Sembawang', n:10, price:504500, lease:65.5, area:93, budget:550000, within:10, lowest:500000 },
+    { station:'Canberra', n:10, price:704500, lease:65.5, area:93, budget:550000, within:0, lowest:700000 },
   ]);
   assert.deepEqual(compare(input.reverse()), comparison);
   assert.throws(() => compare(input, [...groups, groups[0]]), /Two MRT assignments/);
@@ -965,6 +965,14 @@ test('station medians match town, street, block and flat type, including repeate
   assert.match(note, /12 months to Jun 2026/);
   assert.match(note, /\$504,500[\s\S]*\$704,500/);
   assert.match(note, /93 sqm/);
+  assert.match(note, /10 of 10.*Sembawang MRT.*0 of 10.*Canberra MRT/);
+  assert.match(note, /lowest sale price near Canberra MRT was \$700,000/);
+  assert.doesNotMatch(note, /lowest sale price near Sembawang/);
+  const next = compare([...sales('A ST', 550000.01), ...sales('B ST', 549000)]);
+  const updated = mrtNote(next, '2026-07');
+  assert.match(updated, /Jul 2026.*0 of 10.*Sembawang MRT.*2 of 10.*Canberra MRT/);
+  assert.match(updated, /lowest sale price near Sembawang MRT was \$550,000\.01/);
+  assert.doesNotMatch(updated, /lowest sale price near Canberra/);
   const partial = compare([...a, ...b.slice(1), {...b[0], remaining_lease:'', floor_area_sqm:''}]);
   assert.doesNotMatch(mrtNote(partial, '2026-06'), /93 sqm|median remaining lease/);
   assert.equal(mrtNote(null, '2026-06'), '');
@@ -1024,6 +1032,17 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
     const tx = rows.map(r => ({ block: r.block, street_name: r.raw, resale_price: r.cents / 100 }));
     const comparison = mrtComparison(locations[0].town, [{ id, tx }], locations);
     assert.deepEqual(stationSales(comparison, data), data.mrt);
+    if (slug === 'sembawang' && samples.has('Sembawang') && samples.has('Canberra')) {
+      const note = mrtNote(comparison, data.to, esc).split('<p data-ts-limit=')[1].split('</p>')[0];
+      assert.ok(detail.includes('<p data-ts-limit=' + note + '</p>'));
+      assert.ok(note.startsWith('"550000"') && note.includes('12 months to ' + month));
+      for (const name of ['Sembawang', 'Canberra']) {
+        const sales = samples.get(name);
+        const matches = sales.filter(s => s.cents <= 55000000);
+        const text = note.split(`data-ts-station="${name}"`)[1].split('</span>')[0];
+        assert.ok(text.endsWith(`>${matches.length} of ${sales.length}`));
+      }
+    } else assert.doesNotMatch(town, /data-ts-station/);
     for (const [name, selected] of samples) {
       const blocks = locations.filter(g => g.station === name);
       assert.deepEqual(selected, rows.filter(r => blocks.some(g => g.street === r.raw && g.blocks.includes(r.block))));

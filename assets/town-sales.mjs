@@ -112,6 +112,16 @@ export function stationSamples(mrt, type, rows) {
   return samples;
 }
 
+// The page and the sales file can be cached separately. Check the counts
+// even for a station where the shortcut opens the lowest prices instead.
+export function matchesStationBudget(samples, { name, limit, total, within, median, lowest }) {
+  const sales = samples.get(name);
+  const cents = priceCents(String(limit));
+  return !!cents && sales?.length === total && total >= 10 && matchedMedian(sales) === median &&
+    Math.min(...sales.map(r => r.cents)) === priceCents(String(lowest)) &&
+    sales.filter(r => r.cents <= cents).length === within;
+}
+
 function node(tag, label, cls) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -173,6 +183,26 @@ function priceButtons(type, to, show) {
     cell.replaceChildren(button);
   }
   return periods;
+}
+
+function stationButtons(section, show) {
+  const note = section.querySelector('[data-ts-limit]');
+  if (!note) return;
+  const limit = Number(note.dataset.tsLimit);
+  const actions = node('span', '', 'ts-examples');
+  for (const sample of note.querySelectorAll('[data-ts-station]')) {
+    const { tsStation: name, tsTotal, tsWithin, tsMedian, tsLow } = sample.dataset;
+    const total = Number(tsTotal), within = Number(tsWithin);
+    const near = { name, limit, total, within, median: Number(tsMedian), lowest: Number(tsLow) };
+    const caption = within
+      ? `See ${within} ${within === 1 ? 'sale' : 'sales'} near ${name} MRT`
+      : `See all ${total} near ${name} MRT, lowest first`;
+    const button = node('button', caption, 'ts-example');
+    button.type = 'button';
+    button.addEventListener('click', () => show({ near, button }));
+    actions.append(button);
+  }
+  note.append(actions);
 }
 
 function mount(panel, rows, data, type, samples, periods, space, heading) {
@@ -270,7 +300,8 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const selected = station?.value;
     const from = period?.value || data.from;
     const full = from === data.from;
-    heading(full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`);
+    const periodTitle = full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`;
+    heading(selected ? `${flatName(type)} near ${selected} MRT` : periodTitle);
     const local = selected ? samples.get(selected) : rows;
     const selection = townSelection(full ? local : local.filter(r => r.month >= from), {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
@@ -339,19 +370,19 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       if (event.key === 'Enter' && !event.isComposing) showResults();
     });
   }
-  function setFilters({ cap, comparison, size } = {}) {
+  function setFilters({ cap, comparison, size, near } = {}) {
     address.value = '';
-    budget.value = cap || '';
+    budget.value = near?.within ? near.limit.toLocaleString('en-SG') : cap || '';
     area.value = size ? String(size.minArea) : '';
     storey.value = size ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : 'any';
-    if (station) station.value = '';
-    order.value = 'newest';
+    if (station) station.value = near?.name || '';
+    order.value = near && !near.within ? 'low' : 'newest';
     if (period) period.value = data.from;
     const stale = size && searchTownSales(rows, {
       budget: cap, lease: '60plus', minArea: size.minArea, minStorey: size.minStorey,
     })?.length !== size.count;
-    if ((comparison && !verified.has(comparison)) || stale) {
+    if ((comparison && !verified.has(comparison)) || (near && !matchesStationBudget(samples, near)) || stale) {
       heading('');
       expand(true);
       budget.removeAttribute('aria-invalid');
@@ -479,6 +510,7 @@ function setup({ town, to, counts }) {
       open();
     }
     const periods = priceButtons(type, to, reveal);
+    if (nearMrt) stationButtons(section, reveal);
     const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
     let space;
     if (example) {
