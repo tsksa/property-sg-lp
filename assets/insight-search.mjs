@@ -63,7 +63,7 @@ const topics = {
   '/new-launches/thomson-reserve.html': 'balance units dual key unit mix',
   '/calculator/': 'online HDB bank housing loan mortgage monthly payment instalment installment',
   '/sell/guide/': 'submit submission request for value',
-  '/renovation-loan-calculator/': 'HDB renovation budget',
+  '/renovation-loan-calculator/': 'HDB condo renovation budget monthly payment flat rate interest DBS fees insurance contractor',
   '/neighbour-prices/': 'HDB resale prices street',
   '/hdb-prices/bukit-panjang/4-room/': 'flat sale LRT stations',
   '/hdb-prices/yishun/maisonette/': 'flat sale executive',
@@ -82,7 +82,7 @@ function directory() {
   }));
   return [
     ...cards,
-    ...links('#hdb-financing .blog-guide-tools a, .jt-sf-col a[href="/renovation-loan-calculator/"]', 'Tools and deadlines', ''),
+    ...links('#hdb-financing .blog-guide-tools a', 'Tools and deadlines', ''),
     ...links('.jt-pl-towns a', 'HDB resale prices', 'flat sale 2 3 4 5 room'),
     ...links('.blog-districts-cols a', 'Condo resale prices', 'district condominium'),
     ...links('.jt-sf-col a[href^="/new-launches/"]', 'New launches', ''),
