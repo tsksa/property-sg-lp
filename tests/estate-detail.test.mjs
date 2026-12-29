@@ -319,7 +319,10 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 6);
+  assert.equal(selected.length, 9);
+  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room']) {
+    assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
+  }
   for (const { page, html, dir } of selected) {
     const buyer = html.split('<section id="for-sale">')[1].split('</section>')[0];
     const rows = [...html.matchAll(/<tr data-b=.*?data-label="Lease">([^<]+)<.*?data-label="Price">([^<]+)</g)]
@@ -331,6 +334,12 @@ test('the lease shortcut opens exactly the recorded longer leases at or below th
     const known = within.length >= 5 && within.every(s => Number.isInteger(s.years) && s.years >= 0);
     const show = known && long.length >= 5 && long.length < within.length;
     assert.equal(buyer.includes('data-sale-lease='), show, dir);
+    if (known && long.length === within.length) {
+      const years = within.map(s => s.years);
+      const lo = Math.min(...years), hi = Math.max(...years);
+      const range = lo === hi ? String(lo) : lo + ' to ' + hi;
+      assert.ok(buyer.includes('All ' + within.length + ' had ' + range + ' years left on the lease at sale.'), dir);
+    }
     if (show) {
       const median = matchedMedian(long).toLocaleString('en-SG');
       assert.ok(buyer.includes(`median price for those ${long.length} was $${median}.`), dir);
