@@ -462,7 +462,6 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
-const lrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-bukit-panjang-lrt.json', import.meta.url), 'utf8'));
 const comparisons = [];
 const detailPaths = [];
 const detailHubLinks = [];
@@ -539,7 +538,10 @@ for (const town of towns) {
 
   const models = qualifyingModels(cur.inWin);
   // Flat types with a page of their own keep a summary here and link to it.
-  const detailPages = DETAIL_PAGES.filter((p) => p.town === town)
+  const guides = DETAIL_PAGES.filter((p) => p.town === town);
+  const lrtMap = guides.some(p => p.lrt)
+    ? JSON.parse(fs.readFileSync(new URL(`./lib/hdb-${s}-lrt.json`, import.meta.url), 'utf8')) : null;
+  const detailPages = guides
     .map((page) => ({ page, tx: cur.inWin.filter(matches(page)) }))
     .filter(({ tx }) => tx.length >= MIN_TYPE_SALES)
     .map(({ page, tx }) => ({
@@ -692,7 +694,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, lrt, mapDate: lrtMap.accessed })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, lrt, mapDate: lrtMap?.accessed, nearStations })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), pageShell({

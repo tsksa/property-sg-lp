@@ -47,6 +47,10 @@ export const DETAIL_PAGES = [
   { town: 'HOUGANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, added: '2027-01-05' },
   { town: 'SENGKANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, added: '2027-01-05' },
   { town: 'PASIR RIS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 750000, compareLeases: true, added: '2027-01-05' },
+  // The added key orders links between batches. Public dates come from the build.
+  { town: 'JURONG EAST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, added: '2027-01-06' },
+  { town: 'PUNGGOL', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, lrt: true, added: '2027-01-06' },
+  { town: 'YISHUN', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, added: '2027-01-06' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -308,12 +312,15 @@ ${table(['Within budget', page.type, peer.type], rows)}
  * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
  * @param {{med:number,n:number,tx?:Array}|null} other  12-month sales of page.compare in this town
  */
-const lrtSources = {
+const sourcesForLine = town => ({
   blocks: 'https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view',
   exits: 'https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view',
-  line: 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
+  line: {
+    'Bukit Panjang': 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
+    Punggol: 'https://www.lta.gov.sg/map/mrt/PTL/station_list.html',
+  }[town],
   addresses: 'https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json',
-};
+});
 const matchedSales = lrt => lrt.rows.reduce((total, r) => total + r.n, 0);
 
 function lrtBudget(lrt, budget, withinBudget, esc) {
@@ -336,6 +343,7 @@ function lrtBudget(lrt, budget, withinBudget, esc) {
 }
 
 function lrtPrices(lrt, span, n, mapDate, esc, budget, withinBudget) {
+  const lrtSources = sourcesForLine(lrt.town);
   const low = lrt.rows[0], high = lrt.rows.at(-1);
   const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} LRT (${row.n} sales)`;
   const prices = lrt.rows.map(r => ({ cells: [
@@ -343,14 +351,14 @@ function lrtPrices(lrt, span, n, mapDate, esc, budget, withinBudget) {
     money(r.price), r.n, r.area == null ? '–' : `${r.area} m²`, r.lease == null ? '–' : `${r.lease} yrs`,
   ] }));
   return `  <section id="lrt-prices" aria-labelledby="lrt-heading">
-  <h2 id="lrt-heading">What did ${lrt.id} flats near the Bukit Panjang LRT line sell for?</h2>
+  <h2 id="lrt-heading">What did ${lrt.id} flats near the ${esc(lrt.town)} LRT line sell for?</h2>
   <p>From ${span}, the median price was ${near(low)} and ${near(high)}. Size, floor and remaining lease can also affect prices.</p>
   <p>${matchedSales(lrt)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest LRT exit. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#lrt-sources">How we matched blocks</a></p>
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   <details id="lrt-method">
     <summary>How we matched blocks to LRT stations</summary>
-    <p id="lrt-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only <a href="${lrtSources.line}">Bukit Panjang LRT</a> exits. We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
+    <p id="lrt-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only <a href="${lrtSources.line}">${esc(lrt.town)} LRT</a> exits. We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
     <p class="src">Location data accessed ${esc(mapDate)} from <a href="${lrtSources.blocks}">HDB Property Information</a>, <a href="${lrtSources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${lrtSources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
   </details>${lrtBudget(lrt, budget, withinBudget, esc)}
@@ -378,7 +386,7 @@ function budgetLeaseDetails(page, sales) {
   };
 }
 
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, lrt, mapDate }) {
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, lrt, mapDate, nearStations }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -396,6 +404,9 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     <a href="#for-sale">Find flats for sale</a>${lrt ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
   const parts = [valueCard, mainStreet(st), links].filter(Boolean);
+  if (nearStations && t === 'Jurong East' && page.id === '3-room') {
+    parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
+  }
   if (lrt) parts.push(lrtPrices(lrt, span, st.n, mapDate, esc, page.budget, withinBudget));
   const comparison = budgetComparison(page, withinBudget, other, townSlug, esc(t), span);
   if (comparison) parts.push(comparison);
@@ -528,7 +539,7 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   }
   return [{
     '@type': 'Dataset',
-    ...(lrt ? { citation: Object.values(lrtSources) } : {}),
+    ...(lrt ? { citation: Object.values(sourcesForLine(lrt.town)) } : {}),
     name: `${t} ${page.model ? 'maisonette' : `${page.type} HDB`} resale prices, 12 months to ${to}`,
     description: `Median price, price per square foot and sales by lease, floor and street for ${t} ${plural}, calculated from registered resale transactions.`,
     url: canonical, license: 'https://data.gov.sg/open-data-licence', isAccessibleForFree: true, dateModified,
