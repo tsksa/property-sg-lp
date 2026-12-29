@@ -153,6 +153,11 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
 .median-guide a{font-weight:700;text-decoration:underline}
 .district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 11rem 11rem auto;align-items:end;margin-bottom:16px}
 .district-find .project-limit[hidden]{display:none}
+.area-options:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.area-options p{width:100%;font-size:.92rem;margin:0}
+.area-options :is(a,button){font:inherit;font-size:.92rem;font-weight:600;line-height:1.4;display:inline-flex;align-items:center;min-height:46px;max-width:100%;padding:8px 12px;border-radius:9px;border:1px solid currentColor;background:none;color:var(--emerald-text);text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.area-options :is(a,button):hover{text-decoration:underline}
+.area-options :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:3px}
 :is(.district-find,.size-pick) label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 :is(.district-find,.size-pick) :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
 :is(.district-find,.size-pick) :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
@@ -607,6 +612,7 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
     <button type="button">Reset</button>
     <p role="status" aria-atomic="true"></p>
   </div>
+  <div class="area-options" role="group" aria-label="Search the whole district" hidden></div>
   <div class="town-grid" id="district-list">\n${grid}\n  </div>
   <div id="project-results" hidden>
     <h3>Matching projects</h3>
@@ -614,7 +620,7 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
     <div class="town-grid" id="project-list"></div>
     <button type="button" hidden>Show more projects</button>
   </div>
-  <p class="project-offline" hidden>Project search is unavailable. Try a district or area, or <button type="button">retry project search</button>.</p>${projectHighlights(directory, monthLabel(generatedAt), esc)}
+  <p class="project-offline" hidden>Project search is unavailable. Reset to browse districts or <button type="button">retry project search</button>.</p>${projectHighlights(directory, monthLabel(generatedAt), esc)}
   <script type="module" src="/assets/condo-districts.mjs"></script>\n${faqHtml(hubSchemaFaq, esc)}`,
   breadcrumbName: null,
   extraSchema: [hubSchemaFaq],

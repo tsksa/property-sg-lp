@@ -206,6 +206,11 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
 .median-guide a{font-weight:700;text-decoration:underline}
 .district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 11rem 11rem auto;align-items:end;margin-bottom:16px}
 .district-find .project-limit[hidden]{display:none}
+.area-options:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.area-options p{width:100%;font-size:.92rem;margin:0}
+.area-options :is(a,button){font:inherit;font-size:.92rem;font-weight:600;line-height:1.4;display:inline-flex;align-items:center;min-height:46px;max-width:100%;padding:8px 12px;border-radius:9px;border:1px solid currentColor;background:none;color:var(--emerald-text);text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.area-options :is(a,button):hover{text-decoration:underline}
+.area-options :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:3px}
 :is(.district-find,.size-pick) label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 :is(.district-find,.size-pick) :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
 :is(.district-find,.size-pick) :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
@@ -582,7 +587,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the 26 districts with at least 30 resales in the 12 months to Nov 2026, <a href="/condo-prices/d17/">District 17 (Changi)</a> had the lowest median price at $1,270,000. <a href="/condo-prices/d25/">District 25 (Kranji)</a> had the lowest median price per square foot at $1,151.</p>
   <details class="median-guide">
-    <summary>Which condos had a median price of $1m or less?</summary>
+    <summary>Which condo projects had medians up to $1m, $1.5m or $2m?</summary>
     <p>We counted projects with at least 5 resales in one district in the 12 months to Nov 2026. Each limit includes lower medians. Examples show the projects with the most sales.</p>
     <ul>
       <li><strong>$1m or less</strong> · 39 project entries. <a href="/condo-prices/d19/#p-watertown">WATERTOWN</a> (D19) had 44 sales at a median of $975,500.</li>
@@ -590,6 +595,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <li><strong>$2m or less</strong> · 351 project entries. <a href="/condo-prices/d05/#p-parc-clematis">PARC CLEMATIS</a> (D05) had 138 sales at a median of $1,710,000. <a href="/condo-prices/d18/#p-treasure-at-tampines">TREASURE AT TAMPINES</a> (D18) tied on sales, with a median of $1,572,500.</li>
     </ul>
     <p>These are past sale prices. Individual units can sell above or below the project median.</p>
+    <p>In the 12 months to Nov 2026, 168 project entries had at least 5 resales and a median price of $1.5m or less. The largest district counts were District 19 (26) and District 23 (16).</p>
   </details>
   <div class="district-find" role="search" aria-label="Condo prices" data-minimum="30" data-period="2026-11" data-projects="882" hidden>
     <label><span class="search-prompt">Project, street, area or district</span>
@@ -614,6 +620,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <button type="button">Reset</button>
     <p role="status" aria-atomic="true"></p>
   </div>
+  <div class="area-options" role="group" aria-label="Search the whole district" hidden></div>
   <div class="town-grid" id="district-list">
     <a class="town-card" href="/condo-prices/d01/" data-district="1" data-price="1850000" data-psf="1951" data-sales="149">
       <span class="t"><span class="code">D01</span> <span class="area">Raffles Place, Marina, Cecil</span></span>
@@ -726,7 +733,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="town-grid" id="project-list"></div>
     <button type="button" hidden>Show more projects</button>
   </div>
-  <p class="project-offline" hidden>Project search is unavailable. Try a district or area, or <button type="button">retry project search</button>.</p>
+  <p class="project-offline" hidden>Project search is unavailable. Reset to browse districts or <button type="button">retry project search</button>.</p>
   <section id="project-examples" aria-labelledby="project-examples-title">
     <h2 id="project-examples-title">Condo projects with the most resales</h2>
     <p>We list 882 project entries across the districts for the 12 months to Nov 2026. Sales without a project name count towards district and national figures only.</p>
