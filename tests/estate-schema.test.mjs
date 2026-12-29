@@ -427,11 +427,14 @@ test('Yishun counts the lease left on recent 3-room sales within budget and keep
 test('Woodlands compares 4-room and 5-room sales at the same budget over three complete months', () => {
   const rows = [[3, 12], [4, 11], [5, 10]].flatMap(([size, inBudget]) => Array.from({ length: 13 }, (_, i) =>
     sale({ town: 'WOODLANDS', flat_type: `${size} ROOM`, month: window12[i % 3],
-      resale_price: String(i < inBudget ? 600000 : 600001) })));
+      floor_area_sqm: String(i < inBudget ? 22 * size : 164), resale_price: String(i < inBudget ? 600000 : 600001) })));
   rows.push(sale({ town: 'WOODLANDS', flat_type: '5 ROOM', month: window12[3] }));
   const input = () => ({ t: 'Woodlands', types: typeStats(rows), window12 });
   const table = buyerPriceTable(input());
-  assert.match(table, /From May 2026 to Jul 2026, <strong>11 of 13<\/strong> 4-room flats and <strong>10 of 13<\/strong> 5-room flats in Woodlands sold for \$600,000 or less/);
+  assert.match(table, /data-ts-recent="600000">From May 2026 to Jul 2026, <strong data-ts-flat="4-room" data-ts-area="88">11 of 13<\/strong>/);
+  assert.match(table, /<span>4-room<\/span> flats and <strong data-ts-flat="5-room" data-ts-area="110">10 of 13<\/strong> <span>5-room<\/span> flats in Woodlands sold for \$600,000 or less/);
+  assert.match(table, /88\s*m² for <span>4-room<\/span> flats and 110\s*m² for <span>5-room<\/span> flats/);
+  assert.match(table, /href="#for-sale">Check an asking price/);
   const copy = buyerSearchCopy({ ...input(), n: rows.length, latestFullMonth: window12[0], models: [] });
   assert.match(copy.title, /Woodlands 3- to 5-Room HDB Resale Prices/);
   assert.match(copy.desc, /40 sales, 12 months to Jul 2026/);
@@ -464,10 +467,12 @@ test('Tampines reports sales strictly below $500k only from a complete register'
 test('Sengkang compares 3- and 4-room sales at the same inclusive $550k cap', () => {
   const rows = [3, 4, 5].flatMap(size => Array.from({ length: 14 }, (_, i) =>
     sale({ town: 'SENGKANG', flat_type: `${size} ROOM`, month: window12[i % 3],
-      resale_price: i < size + 7 ? '550000' : '550001' })));
+      floor_area_sqm: String(i < size + 7 ? size * 23 + i % 2 : 147), resale_price: i < size + 7 ? '550000' : '550001' })));
   rows.push(sale({ month: window12[3], flat_type: '4 ROOM' }));
   const render = () => buyerPriceTable({ t: 'Sengkang', types: typeStats(rows), window12 });
-  assert.match(render(), /From May 2026 to Jul 2026, <strong>10 of 14<\/strong> 3-room flats and <strong>11 of 14<\/strong> 4-room flats in Sengkang sold for \$550,000 or less/);
+  assert.match(render(), /data-ts-recent="550000">From May 2026 to Jul 2026, <strong data-ts-flat="3-room" data-ts-area="69\.5">10 of 14<\/strong>/);
+  assert.match(render(), /<span>3-room<\/span> flats and <strong data-ts-flat="4-room" data-ts-area="92">11 of 14<\/strong> <span>4-room<\/span> flats in Sengkang sold for \$550,000 or less/);
+  assert.match(render(), /69\.5\s*m² for <span>3-room<\/span> flats and 92\s*m² for <span>4-room<\/span> flats/);
   rows[0].resale_price = '550001';
   assert.doesNotMatch(render(), /or less/);
   assert.match(render(), /Median prices/);
@@ -547,12 +552,14 @@ test('a common 4- and 5-room budget uses only matching recent sales for the floo
     const render = () => buyerPriceTable({ t, types: typeStats(rows), window12 });
     const html = render();
     assert.match(html, /3-room<\/a><\/th><td>Fewer than<br>10 sales<\/td><td><b>\$700,000<\/b><br>13 sales/);
-    assert.match(html, /May 2026 to Jul 2026.*10 of 12<\/strong> 4-room flats and <strong>10 of 12<\/strong> 5-room flats/);
+    assert.match(html, /data-ts-recent="700000">From May 2026 to Jul 2026, <strong data-ts-flat="4-room" data-ts-area="100\.5">10 of 12<\/strong>/);
+    assert.match(html, /<span>4-room<\/span> flats and <strong data-ts-flat="5-room" data-ts-area="125\.5">10 of 12<\/strong> <span>5-room<\/span> flats/);
     assert.ok(html.includes(`in ${t} sold for $700,000 or less.`));
-    assert.match(html, /100\.5\s*m² for 4-room flats and 125\.5\s*m² for 5-room flats/);
+    assert.match(html, /100\.5\s*m² for <span>4-room<\/span> flats and 125\.5\s*m² for <span>5-room<\/span> flats/);
     const large = rows.filter(r => r.flat_type === '5 ROOM');
     large[0].floor_area_sqm = '';
     assert.doesNotMatch(render(), /m²/);
+    assert.doesNotMatch(render(), /data-ts-flat/);
     assert.match(render(), /10 of 12/);
     large[0].floor_area_sqm = '125';
     large[0].resale_price = '700001';
@@ -1443,10 +1450,10 @@ test('buyers can read the rendered budget comparisons and follow each town link 
   }
 });
 
-test('Queenstown and Jurong West link the median table to a price check and the two-listing comparison', () => {
+test('Queenstown, Jurong West and Woodlands link medians to a price check and the two-listing comparison', () => {
   const buy = fs.readFileSync(path.join(ROOT, 'buy', 'index.html'), 'utf8');
   assert.equal(buy.split('id="compare-listings"').length, 2);
-  for (const town of ['queenstown', 'jurong-west']) {
+  for (const town of ['queenstown', 'jurong-west', 'woodlands']) {
     const html = readTown(town);
     const [before, buyer, extra] = html.split('<section data-est="buyer" id="for-sale">');
     assert.equal(extra, undefined, town);

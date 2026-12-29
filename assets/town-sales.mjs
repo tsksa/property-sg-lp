@@ -125,6 +125,11 @@ export function matchesStationBudget(samples, { name, limit, total, within, medi
     sales.filter(r => r.cents <= cents).length === within;
 }
 
+function middle(rows, key) {
+  const values = rows.map(r => r[key]).sort((a, b) => a - b);
+  return (values[Math.floor((values.length - 1) / 2)] + values[Math.floor(values.length / 2)]) / 2;
+}
+
 // The denominator covers the selected leases before the budget is applied.
 // The sales file and the comparison can be cached independently.
 export function matchesAnnualBudget(rows, { limit, total, within, median, area, lease, band, street, streetSales }) {
@@ -137,11 +142,7 @@ export function matchesAnnualBudget(rows, { limit, total, within, median, area, 
   const selected = rows.filter(r => r.cents <= cents);
   if (selected.length !== within || matchedMedian(selected) !== median || selected.some(r => r.years === null)) return false;
   if (street && selected.filter(r => r.street === street).length !== streetSales) return false;
-  const middle = key => {
-    const values = selected.map(r => r[key]).sort((a, b) => a - b);
-    return (values[Math.floor((within - 1) / 2)] + values[Math.floor(within / 2)]) / 2;
-  };
-  return Math.round(middle('area') * 10) / 10 === area && middle('years') === lease;
+  return Math.round(middle(selected, 'area') * 10) / 10 === area && middle(selected, 'years') === lease;
 }
 
 function node(tag, label, cls) {
@@ -168,11 +169,18 @@ export function townSaleItem(sale) {
 // The top table shows a recent window alongside the full year. Use the
 // published month (not today's date), and check the count and price before
 // presenting any rows as the evidence for a particular cell.
-export function comparisonSales(rows, to, { months, count, median }) {
+export function comparisonSales(rows, to, { months, count, median, limit, within, area }) {
   if (![3, 6, 12].includes(months) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to) || count < 10) return null;
   const from = firstMonth(to, months);
   const sales = rows.filter(r => r.month >= from && r.month <= to);
-  return sales.length === count && matchedMedian(sales) === median ? sales : null;
+  if (sales.length !== count || matchedMedian(sales) !== median) return null;
+  if (limit === undefined) return sales;
+  // Verify the full period first, then the subset described below the table.
+  const cents = priceCents(String(limit));
+  if (months !== 3 || !cents || within < 10 || !(area > 0)) return null;
+  const matches = sales.filter(r => r.cents <= cents);
+  if (matches.length !== within || Math.round(middle(matches, 'area') * 10) / 10 !== area) return null;
+  return matches;
 }
 
 function firstMonth(to, months) {
@@ -203,6 +211,26 @@ function priceButtons(type, to, show) {
     periods.push(comparison);
     button.addEventListener('click', () => show({ comparison }));
     cell.replaceChildren(button);
+  }
+  const figure = document.querySelector(`[data-ts-recent] strong[data-ts-flat="${type}"]`);
+  const recent = periods.find(p => p.months === 3);
+  if (figure && recent) {
+    const label = figure.textContent.trim();
+    const counts = label.match(/^(\d+) of (\d+)$/);
+    const limit = Number(figure.closest('[data-ts-recent]').dataset.tsRecent);
+    const area = Number(figure.dataset.tsArea);
+    const within = counts && Number(counts[1]);
+    if (counts && Number(counts[2]) === recent.count && within >= 10 && within <= recent.count &&
+        Number.isSafeInteger(limit) && limit > 0 && Number.isFinite(area) && area > 0) {
+      const button = node('button', '', 'ts-comparison');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${label} · View ${type} sales at ${money(limit * 100)} or less over 3 months`);
+      button.append(node('span', label));
+      const comparison = { ...recent, limit, within, area, button };
+      periods.push(comparison);
+      button.addEventListener('click', () => show({ comparison }));
+      figure.replaceChildren(button);
+    }
   }
   return periods;
 }
@@ -408,7 +436,9 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       if (!full || capped) {
         const dates = `${monthLabel(from)} to ${monthLabel(data.to)}`;
         const context = capped ? `${flatName(type)} · ${dates}` : dates;
-        status.append(node('span', capped && range ? `${context} · Showing\u00a0${range}` : context, 'ts-dates'));
+        const line = node('span', context, 'ts-dates');
+        if (capped && range) line.append(' · ', node('span', `Showing ${range}`));
+        status.append(line);
       }
       const limits = [
         !capped && budget.value.trim() && `Up to ${money(selection.limit)}`,
@@ -448,7 +478,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   }
   function setFilters({ cap, comparison, size, near, annual } = {}) {
     address.value = '';
-    const limit = annual?.limit || (near?.within ? near.limit : null);
+    const limit = comparison?.limit || annual?.limit || (near?.within ? near.limit : null);
     budget.value = limit ? limit.toLocaleString('en-SG') : cap || '';
     area.value = size ? String(size.minArea) : '';
     storey.value = size ? String(size.minStorey) : '';
