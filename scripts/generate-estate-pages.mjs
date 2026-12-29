@@ -31,7 +31,7 @@ import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mj
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -550,9 +550,10 @@ for (const town of towns) {
       const map = network === 'LRT' ? lrtMap : mrtMap;
       const limit = network === 'MRT' ? page.budget : undefined;
       const stations = network && stationComparison(t, { id, tx, limit }, map.groups, network);
-      return { page, tx, rail: stations && { ...stations, network, accessed: map.accessed } };
+      return { page, tx, lowest: lowestByLease(t, page, tx, window12, esc), rail: stations && { ...stations, network, accessed: map.accessed } };
     });
-  const detailLinks = Object.fromEntries(detailPages.map(({ page, tx }) => [page.id,
+  const detailLinks = Object.fromEntries(detailPages.map(({ page, tx, lowest }) => [page.id,
+    (lowest ? `<p><a href="${detailPath(page, s)}#lowest-prices">Compare the lowest ${page.type} prices by remaining lease</a></p>\n  ` : '') +
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
   const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.rail).map(({ page, rail }) => [page.id,
     ` <a href="${detailPath(page, s)}#${rail.network.toLowerCase()}-prices">Compare prices near ${rail.rows.length} ${rail.network} stations</a>`]));
@@ -677,7 +678,7 @@ ${faqHtml(extraSchema[1], esc)}`;
 @media(max-height:620px){main{padding-top:12px}}` : ''),
   }));
 
-  for (const { page, tx, rail } of detailPages) {
+  for (const { page, tx, rail, lowest } of detailPages) {
     const prefix = rail?.network.toLowerCase();
     const peer = rail && detailPages.find(other => other.rail?.network === rail.network && other.page.ft === page.compare && other.page.budget === page.budget);
     const st = detailStats(tx);
@@ -701,7 +702,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, rail, peer: peer?.page, nearStations })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     const guide = pageShell({
@@ -720,7 +721,11 @@ ${faqHtml(schema[1], esc)}`;
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
 <script type="module" src="/assets/estate-sales.mjs"></script>`,
-      buyerGuideCss: DETAIL_CSS + (rail ? `
+      buyerGuideCss: DETAIL_CSS + (lowest ? `
+#lowest-prices h2{text-wrap:balance}
+#lowest-prices p+p,#lowest-prices .sales-links{margin-top:12px}
+#lowest-prices button{scroll-margin-block:max(96px,3rem)}
+` : '') + (rail ? `
 #${prefix}-prices,#${prefix}-method,${rail.network === 'MRT' ? '#mrt-budget,' : ''}#${prefix}-prices button{scroll-margin-block:max(96px,3rem)}
 #${prefix}-sources{scroll-margin-top:max(158px,6rem)}
 #${prefix}-prices h2{text-wrap:balance}

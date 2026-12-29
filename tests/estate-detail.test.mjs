@@ -10,7 +10,7 @@ import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { leaseHint, matchedMedian as detailMedian, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
-import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
+import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, lowestByLease, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -393,6 +393,50 @@ function checkFiveRoomBudget(town) {
     assert.deepEqual(cells.map(m => m[2]), [String(within.length), `${mid} m²`, String(within.filter(row => row[5] >= 60).length)]);
   }
 }
+
+test('Yishun links to both 3-room price groups at the town limit, independently of the MRT limit', () => {
+  const { html } = pages.find(({ dir }) => dir === 'hdb-prices/yishun/3-room');
+  const { sales, streets } = JSON.parse(read('hdb-prices/yishun/sales.json'));
+  const rows = sales['3-room'].filter(r => r[6] <= 400000).sort((a, b) => a[6] - b[6]);
+  const longer = rows.filter(r => r[5] >= 60);
+  const shorter = rows.filter(r => r[5] < 60);
+  const body = html.match(/<section id="lowest-prices"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  const town = read('hdb-prices/yishun/index.html');
+  const published = Math.min(longer.length, shorter.length) >= 5 && rows.every(r => r[5] != null);
+  assert.equal(town.includes('href="/hdb-prices/yishun/3-room/#lowest-prices"'), published);
+  assert.equal(Boolean(body), published);
+  assert.ok(pages.every(p => p.html === html || !p.html.includes('id="lowest-prices"')));
+  if (!published) return;
+  for (const group of [longer, shorter]) {
+    const price = group[0][6];
+    assert.ok(group.some(([, block, street, , , , amount]) => amount === price &&
+      body.includes(`<strong>$${price.toLocaleString('en-SG')}</strong> at Blk ${block} ${streets[street][1]}`)));
+  }
+  assert.ok(body.includes(`Of the ${rows.length} sales up to $400,000, <strong>${longer.length} had at least 60 years left`));
+  assert.ok(body.includes(`hidden data-sale-budget="400000" aria-controls="sale-records">See all ${rows.length} `));
+  assert.ok(body.includes(`hidden data-sale-budget="400000" data-sale-lease="60plus" aria-controls="sale-records">See ${longer.length} `));
+  assert.ok(!body.includes('data-sale-budget="450000"'));
+});
+
+test('the lowest price comparison handles exact limits, ties, thin groups and missing data', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'YISHUN' && p.id === '3-room');
+  const tx = Array.from({ length: 10 }, (_, i) => sale({
+    remaining_lease: i < 5 ? '59 years 11 months' : '60 years',
+    resale_price: i === 5 || i === 6 ? '370000.50' : '400000',
+    month: i === 6 ? '2026-11' : '2026-10', block: String(i + 100),
+  }));
+  const render = (rows, months = window12) => lowestByLease('Yishun', page, rows, months, String);
+  const body = render([...tx, sale({ resale_price: '400000.01' })]);
+  assert.match(body, /lowest of 11 registered prices was <strong>\$370,000\.5<\/strong> at Blk 106/);
+  assert.match(body, /For flats with under 60 years left, the lowest price was <strong>\$400,000/);
+  assert.match(body, /Of the 10 sales up to \$400,000, <strong>5 had at least 60 years left/);
+  assert.equal(render(tx.slice(1)), '');
+  assert.equal(render(tx.slice(0, -1)), '');
+  assert.equal(render(tx, window12.slice(1)), '');
+  for (const extra of [{ resale_price: '0' }, { resale_price: 'unknown' }, { remaining_lease: '' }]) {
+    assert.equal(render([...tx, sale(extra)]), '');
+  }
+});
 
 test('the listing shortcut separates available homes from sales within the example budget', () => {
   for (const { html, page, dir } of pages) {
