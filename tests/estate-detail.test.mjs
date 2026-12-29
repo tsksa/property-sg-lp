@@ -27,6 +27,8 @@ const LIMITS = {
   'JURONG WEST 5-room': 600000,
   'BUKIT BATOK 2-room': 400000, 'BUKIT BATOK 4-room': 650000, 'BUKIT BATOK 5-room': 800000,
   'BUKIT PANJANG 4-room': 550000,
+  'HOUGANG 4-room': 650000, 'YISHUN 2-room': 350000, 'CENTRAL AREA 4-room': 1200000,
+  'BEDOK 4-room': 650000, 'SEMBAWANG 4-room': 650000, 'PASIR RIS 4-room': 650000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -78,6 +80,28 @@ test('median titles round once to the same dollar as the description and keep ex
     assert.ok(title.length <= 60, title);
     assert.ok(desc.includes(`median $${Math.round(med).toLocaleString('en-SG')} in`), desc);
   }
+});
+
+test('a long town name with a million-dollar median keeps the full price and the site name', () => {
+  const page = DETAIL_PAGES.find((p) => p.town === 'CENTRAL AREA');
+  for (const med of [1160000, 1158888]) {
+    const { title } = detailCopy({ page, t: 'Central Area', st: { med, prices: [med], n: 1 }, latestFullMonth: '2026-11' });
+    assert.equal(title, `Central Area 4-Room HDB Median: $${med.toLocaleString('en-SG')} | PropertySG`);
+    assert.ok(title.length <= 60, title);
+  }
+});
+
+test('a street with at least half the sales is named beside the median, with the rest shown separately', () => {
+  const page = DETAIL_PAGES[0];
+  const render = (main, rest) => {
+    const tx = [...Array(main).fill(sale({ resale_price: '900000' })), ...Array(rest).fill(sale({ street_name: 'BT BATOK CTRL', resale_price: '500000' }))];
+    return detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  };
+  assert.match(render(6, 6), /had 6 of these 12 sales<\/strong>/);
+  assert.match(render(7, 5), /Bukit Batok Street 11 had 7 of these 12 sales<\/strong>, at a median \$900,000\. The other 5 sold for a median \$500,000/);
+  assert.doesNotMatch(render(20, 4), /id="main-street"/);
+  const named = pages.filter(({ html }) => html.includes('id="main-street"')).map(({ dir }) => dir);
+  assert.deepEqual(named, ['hdb-prices/central-area/4-room']);
 });
 
 test('the printed sale count matches the rows a visitor can look up, once each', () => {
@@ -194,7 +218,7 @@ test('the listing shortcut separates available homes from sales within the examp
     const limit = LIMITS[`${page.town} ${page.id}`];
     const town = page.town.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     assert.ok(buyer.includes('href="https://homes.hdb.gov.sg/home/finding-a-flat"'), dir);
-    assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town}.`));
+    assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town === 'Central Area' ? 'Central' : town}.`));
     assert.ok(buyer.includes('href="/buy/#compare-listings"'));
     assert.match(buyer, /registered sales.*current availability/);
     const prices = salePrices(html);
