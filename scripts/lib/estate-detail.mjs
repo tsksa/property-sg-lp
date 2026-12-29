@@ -20,15 +20,15 @@ export function groupRoomLabels(html) {
 }
 
 export const DETAIL_PAGES = [
-  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
-  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
+  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
+  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
   { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000 },
   { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, added: '2026-12-28' },
-  { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-28' },
+  { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-28' },
   { town: 'PUNGGOL', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-28' },
-  { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
+  { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-29' },
   { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, network: 'LRT', added: '2026-12-29' },
   { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-29' },
   { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-30' },
@@ -36,16 +36,16 @@ export const DETAIL_PAGES = [
   { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, network: 'MRT', added: '2026-12-30' },
   { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, network: 'LRT', added: '2026-12-31' },
   { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
-  { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
+  { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-31' },
   // The next link group keeps the existing guides unchanged for the February comparison.
-  { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, added: '2027-01-01' },
+  { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, network: 'MRT', added: '2027-01-01' },
   // This link group compares two sizes in the same town at one price limit.
   { town: 'BUKIT BATOK', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 400000, compareAtBudget: true, added: '2027-01-02' },
-  { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, added: '2027-01-02' },
-  { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, network: 'MRT', added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, network: 'MRT', added: '2027-01-02' },
   // New cross-link group so the existing guides stay fixed for the February comparison.
   { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'LRT', added: '2027-01-03' },
-  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
+  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
   { town: 'YISHUN', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 350000, compareLeases: true, added: '2027-01-04' },
   { town: 'CENTRAL AREA', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 1200000, compareLeases: true, added: '2027-01-04' },
   { town: 'BEDOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
@@ -55,9 +55,9 @@ export const DETAIL_PAGES = [
   { town: 'SENGKANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, network: 'LRT', added: '2027-01-05' },
   { town: 'PASIR RIS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 750000, compareLeases: true, added: '2027-01-05' },
   // The added key orders links between batches. Public dates come from the build.
-  { town: 'JURONG EAST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, added: '2027-01-06' },
+  { town: 'JURONG EAST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT', added: '2027-01-06' },
   { town: 'PUNGGOL', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'LRT', added: '2027-01-06' },
-  { town: 'YISHUN', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, added: '2027-01-06' },
+  { town: 'YISHUN', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, network: 'MRT', added: '2027-01-06' },
   { town: 'BUKIT PANJANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, network: 'LRT', added: '2027-01-07' },
   { town: 'BUKIT PANJANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, network: 'LRT', added: '2027-01-07' },
   { town: 'SEMBAWANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 650000, compareLeases: true, compareAtBudget: true, network: 'MRT', added: '2027-01-08' },
