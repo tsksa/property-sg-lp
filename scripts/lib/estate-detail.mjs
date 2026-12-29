@@ -422,26 +422,43 @@ function lrtBudget(rail, budget, withinBudget, esc) {
   </div>`;
 }
 
-function mrtBudget(rail, budget, withinBudget, esc, peer) {
-  // For longer lists put the full count on the shortcut instead of repeating every station.
-  const compact = rail.rows.length > 2;
-  const links = rail.rows.filter(r => r.within > 0).map(({ station, within, n }) =>
-    `<span data-station-sales="${esc(station)}" data-station-limit="${budget}">${esc(station)} · ${compact ? `${within} of ${n} sales` : `${within} ${within === 1 ? 'sale' : 'sales'}`}</span>`);
-  if (peer) links.push(`<a href="${detailPath(peer, rail.slug)}#mrt-budget">Compare ${peer.type} sales at the same limit</a>`);
+function mrtBudget(rail, span, budget, withinBudget, esc, peer) {
+  // Keep the same row order as the median prices. Lead with the largest sample meeting both limits.
+  const best = rail.rows.filter(r => r.within)
+    .sort((a, b) => (b.within60 ?? -1) - (a.within60 ?? -1) || b.within - a.within)[0];
+  const answer = [];
+  if (best) {
+    const { station, n, within, within60 } = best;
+    const sales = within === n ? `all ${n}` : `${within} of ${n}`;
+    answer.push(`For ${rail.id} flats within 500 m of ${esc(station)} MRT, ${sales} sales were ${money(budget)} or less from ${span}.`);
+    if (within60 !== null) {
+      const quantity = within === 1 ? 'That flat' : !within60 ? 'None of those flats'
+        : within60 === within ? `All ${within}` : `Of those, ${within60}`;
+      answer.push(`${quantity} had ${within === 1 && !within60 ? 'fewer than' : 'at least'} 60 years left on the lease at sale.`);
+    }
+  }
+  const rows = rail.rows.map(({ station, n, within, within60, lowest }) => {
+    const count = `${within} of ${n}`;
+    const name = esc(station);
+    const shortcut = (filter, label) => `<span data-station-${filter}="${name}" data-station-limit="${budget}">${label}</span>`;
+    if (!within) answer.push(`None of the ${n} sales near ${name} MRT met this limit. The lowest price there was ${money(lowest)}.`);
+    return { cells: [
+      name, within ? shortcut('sales', count) : count,
+      within60 ? shortcut('lease', within60) : within60 ?? '–',
+    ] };
+  });
   const matched = rail.rows.reduce((total, row) => total + row.within, 0);
   const coverage = withinBudget.length
-    ? `${matched} of the ${withinBudget.length} sales within budget were in the station groups above.`
+    ? `${matched} of the ${withinBudget.length} sales within budget in ${esc(rail.town)} were in these station groups.`
     : 'No sales in the town were within this budget.';
-  const answer = rail.rows.filter(r => !compact || !r.within).map(({ station, n, within, lowest }) => {
-    const near = `near ${esc(station)} MRT`;
-    if (!within) return `None of the ${n} sales ${near} met this limit. The lowest price there was ${money(lowest)}.`;
-    return `${within === n ? `All ${n}` : `${within} of ${n}`} sales ${near} met this limit.`;
-  });
+  const missing = rail.rows.some(r => r.within60 === null) ? ' A dash means lease data is incomplete.' : '';
   return `
   <div id="mrt-budget">
     <h3>How many ${rail.id} flats near the MRT sold for ${money(budget)} or less?</h3>
-    <p>${[coverage, ...answer].join(' ')}</p>${links.length ? `
-    <div class="sales-links">${links.join('')}</div>` : ''}
+    <p>${answer.join(' ')}</p>
+${table(['MRT station', `Up to ${money(budget)}`, 'Also 60+ yrs'], rows, 'station-counts')}
+    <p class="src">“Also 60+ yrs” counts flats within budget that had at least 60 years left on the lease at sale.${missing} ${coverage}</p>${peer ? `
+    <div class="sales-links"><a href="${detailPath(peer, rail.slug)}#mrt-budget">Compare ${peer.type} sales at the same limit</a></div>` : ''}
   </div>`;
 }
 
@@ -473,7 +490,7 @@ ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
     <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. ${method} We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
     <p class="src">Location data accessed ${esc(accessed)} from <a href="${sources.blocks}">HDB Property Information</a>, <a href="${sources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${sources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
-  </details>${network === 'MRT' ? mrtBudget(rail, budget, withinBudget, esc, peer) : lrtBudget(rail, budget, withinBudget, esc)}
+  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer) : lrtBudget(rail, budget, withinBudget, esc)}
   </section>`;
 }
 

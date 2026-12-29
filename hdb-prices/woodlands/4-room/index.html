@@ -381,9 +381,22 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
 #mrt-prices p+p{margin-top:10px}
 #mrt-budget h3{margin-bottom:6px;line-height:1.3;text-wrap:balance}
 #mrt-budget .sales-links{margin-top:12px}
-#mrt-budget .sales-links span{font-weight:600;flex:1 1 9rem}
-#mrt-budget .sales-links button{background:none;border:1px solid currentColor;text-align:center;text-decoration:none}
-#mrt-budget .sales-links button:hover{text-decoration:underline}
+#mrt-budget .station-counts{min-width:0;table-layout:fixed;font-size:.94rem}
+#mrt-budget :is(th,td){padding:6px 8px;overflow-wrap:anywhere;line-height:1.4}
+#mrt-budget th{font-size:.85rem;letter-spacing:normal;text-transform:none;padding-block:10px}
+#mrt-budget :is(td,th):not(:first-child),#mrt-budget table button{text-align:center}
+#mrt-budget td:first-child{font-weight:600}
+#mrt-budget table button:focus-visible{outline-offset:0}
+@container detail (max-width:18rem){
+  #mrt-budget table,#mrt-budget tbody{display:block}
+  #mrt-budget thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #mrt-budget tr{display:block;padding:9px 12px}
+  #mrt-budget tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #mrt-budget tr td{display:block;padding:3px 0;border:0}
+  #mrt-budget tr td:not(:first-child){display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between;text-align:left}
+  #mrt-budget td:not(:first-child)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.85rem;color:var(--muted)}
+  #mrt-budget .detail-table td button{width:auto;text-align:right}
+}
 #mrt-prices .detail-table{margin-block:14px}
 #mrt-prices .detail-table button{width:100%;min-width:44px}
 #mrt-prices .mini th{font-size:.86rem;letter-spacing:normal;text-transform:none}
@@ -650,8 +663,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
   <div id="mrt-budget">
     <h3>How many <span class="room-label">4-room</span> flats near the MRT sold for $550,000 or less?</h3>
-    <p>145 of the 484 sales within budget were in the station groups above.</p>
-    <div class="sales-links"><span data-station-sales="Marsiling" data-station-limit="550000">Marsiling · 40 of 73 sales</span><span data-station-sales="Admiralty" data-station-limit="550000">Admiralty · 65 of 157 sales</span><span data-station-sales="Woodlands" data-station-limit="550000">Woodlands · 30 of 106 sales</span><span data-station-sales="Woodlands South" data-station-limit="550000">Woodlands South · 10 of 66 sales</span></div>
+    <p>For 4-room flats within 500 m of Admiralty MRT, 65 of 157 sales were $550,000 or less from Dec 2025 to Nov 2026. All 65 had at least 60 years left on the lease at sale.</p>
+  <div class="tbl detail-table"><table class="station-counts" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Up to $550,000</th><th scope="col" role="columnheader">Also 60+ yrs</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Marsiling</td><td role="cell" data-label="Up to $550,000"><span data-station-sales="Marsiling" data-station-limit="550000">40 of 73</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Marsiling" data-station-limit="550000">15</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Admiralty</td><td role="cell" data-label="Up to $550,000"><span data-station-sales="Admiralty" data-station-limit="550000">65 of 157</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Admiralty" data-station-limit="550000">65</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Woodlands</td><td role="cell" data-label="Up to $550,000"><span data-station-sales="Woodlands" data-station-limit="550000">30 of 106</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Woodlands" data-station-limit="550000">19</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Woodlands South</td><td role="cell" data-label="Up to $550,000"><span data-station-sales="Woodlands South" data-station-limit="550000">10 of 66</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Woodlands South" data-station-limit="550000">10</span></td></tr>
+    </tbody>
+  </table></div>
+    <p class="src">“Also 60+ yrs” counts flats within budget that had at least 60 years left on the lease at sale. 145 of the 484 sales within budget in Woodlands were in these station groups.</p>
   </div>
   </section>
   <section class="fc" id="check-price" aria-labelledby="fc-h">

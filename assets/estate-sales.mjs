@@ -230,12 +230,14 @@ function setup(panel, list) {
   }
   const sizes = limits ? [...document.querySelectorAll('[data-size-sales]')] : [];
   const budgetStreets = limits ? [...document.querySelectorAll('[data-budget-street]')] : [];
-  const stops = station ? [...document.querySelectorAll('[data-station-sales]')] : [];
+  const stops = station ? [...document.querySelectorAll('[data-station-sales],[data-station-lease]')] : [];
   for (const span of [...streets, ...sizes, ...stops, ...budgetStreets]) {
     const band = span.dataset.sizeSales;
-    const stop = span.dataset.stationSales;
+    const longer = span.dataset.stationLease;
+    const stop = span.dataset.stationSales || longer;
     const street = names.get(span.dataset.budgetStreet);
     const limit = span.dataset.stationLimit || span.dataset.streetLimit;
+    if (longer && (!limit || !limits || !lease)) continue;
     if (span.dataset.budgetStreet && (!street || !limit)) continue;
     const button = document.createElement('button');
     button.type = 'button';
@@ -247,11 +249,14 @@ function setup(panel, list) {
       button.setAttribute('aria-label', button.textContent + ' sales on ' + street + ' up to $' + formatPrice(limit));
     }
     if (stop) {
-      button.dataset.stationSales = stop;
+      if (longer) button.dataset.stationLease = stop;
+      else button.dataset.stationSales = stop;
       if (limit) button.dataset.stationLimit = limit;
       const budget = limit ? ' up to $' + formatPrice(limit) : '';
       const name = stop + ' ' + network;
-      const label = limit ? button.textContent + ' within 500 m of ' + name + budget : name + ', show sales within 500 m';
+      const term = longer ? ' with at least 60 years left on the lease at sale' : '';
+      const noun = /^\d+( of \d+)?$/.test(button.textContent) ? (button.textContent === '1' ? ' sale' : ' sales') : '';
+      const label = limit ? button.textContent + noun + ' within 500 m of ' + name + budget + term : name + ', show sales within 500 m';
       button.setAttribute('aria-label', label);
     }
     button.setAttribute('aria-controls', list.id);
@@ -259,6 +264,7 @@ function setup(panel, list) {
       clearLimits();
       query.value = band || stop ? '' : street || button.textContent;
       if (stop) station.value = stop;
+      if (longer) lease.value = '60plus';
       if (limit) {
         price.value = formatPrice(limit);
         limits.open = true;
