@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Stamp Duty Calculator Singapore 2026: BSD, ABSD | PropertySG</title>
-<meta name="description" content="Free stamp duty calculator for Singapore: BSD and ABSD for Citizens, PRs and foreigners, plus 2026 BSD, ABSD and seller's stamp duty (SSD) rates.">
+<meta name="description" content="Calculate Singapore BSD and ABSD for an HDB flat or private home. Compare the purchase price with market value and see how much extra duty you may owe.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Singapore Stamp Duty Calculator — BSD + ABSD | Joe Tay">
-<meta property="og:description" content="Calculate your Buyer's Stamp Duty and ABSD in seconds — for Citizens, PRs, foreigners and entities. Free tool, current IRAS rates.">
+<meta property="og:description" content="Calculate Singapore BSD and ABSD for an HDB flat or private home. Compare the purchase price with market value and see how much extra duty you may owe.">
 <meta property="og:url" content="https://joetay.com/stamp-duty-calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Singapore Stamp Duty Calculator — BSD + ABSD | Joe Tay">
-<meta name="twitter:description" content="Calculate your Buyer's Stamp Duty and ABSD in seconds — for Citizens, PRs, foreigners and entities. Free tool, current IRAS rates.">
+<meta name="twitter:description" content="Calculate Singapore BSD and ABSD for an HDB flat or private home. Compare the purchase price with market value and see how much extra duty you may owe.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta name="twitter:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
@@ -36,10 +36,10 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-30",
   "name": "Singapore Stamp Duty Calculator — BSD + ABSD | Joe Tay",
   "url": "https://joetay.com/stamp-duty-calculator/",
-  "description": "Free Singapore stamp duty calculator — Buyer's Stamp Duty and Additional Buyer's Stamp Duty for Citizens, PRs, foreigners and entities, on current IRAS rates.",
+  "description": "Calculate Singapore BSD and ABSD for an HDB flat or private home. Compare the purchase price with market value and see how much extra duty you may owe.",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -58,7 +58,7 @@
  "@type": "SoftwareApplication",
  "name": "Singapore Stamp Duty Calculator",
  "url": "https://joetay.com/stamp-duty-calculator/",
- "description": "Free Singapore stamp duty calculator — enter purchase price, buyer profile (Citizen, PR, Foreigner, Entity) and property count to see Buyer's Stamp Duty, Additional Buyer's Stamp Duty and total duty payable.",
+ "description": "Estimate Singapore residential BSD and ABSD by buyer profile and property count. Enter the price and an optional market value to see how the higher amount affects duty.",
  "applicationCategory": "FinanceApplication",
  "applicationSubCategory": "Stamp Duty Calculator",
  "operatingSystem": "Web",
@@ -73,9 +73,10 @@
  },
  "featureList": [
   "Buyer's Stamp Duty (BSD) — tiered calculation",
+  "Automatic comparison of purchase price and market value",
   "Additional Buyer's Stamp Duty (ABSD) by buyer profile and property count",
   "Total stamp duty payable",
-  "Effective stamp duty rate as % of purchase price"
+  "Effective stamp duty rate as a percentage of the taxable value"
  ],
  "author": {
   "@type": "Person",
@@ -263,7 +264,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .duty-links{display:flex;justify-content:center;flex-wrap:wrap;column-gap:20px;margin-top:4px}
 .duty-links a,.calc-rates a,.duty-hint a,.calc-main noscript a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:.18em}
 .duty-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:600}
-#stamp-duty-rates-title,#foreign-buyer,.calc-field :is(input,select){scroll-margin-block:86px 124px}
+#stamp-duty-rates-title,#foreign-buyer,#dutyInputs,#dutyResults,#price-or-value,.calc-field :is(input,select){scroll-margin-block:86px 124px}
 .calc-main>*{min-width:0}
 .calc-main noscript{grid-column:1/-1}
 .calc-form{align-self:start}
@@ -277,6 +278,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .calc-form .field-error{color:#991b1b}
 .calc-result-value{overflow-wrap:anywhere}
 .calc-results-head{margin-bottom:8px}
+.duty-jump,.duty-edit{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.9rem;text-decoration:underline;text-underline-offset:.18em}
+.duty-jump{color:var(--emerald-aa);margin-top:6px}
+.duty-edit{color:#a7f3d0;justify-content:center;width:100%}
+html.jt-theme-dark .duty-jump{color:#6ee7c1}
+#dutyInputs:disabled .duty-jump{display:none}
+@media(min-width:861px){.duty-jump,.duty-edit{display:none}}
+#valueImpact{font-size:.88rem;color:#a7f3d0;line-height:1.5;margin-top:8px}
+#marketHelp,.calc-result-detail{overflow-wrap:anywhere}
 #bsdSteps{font-size:.87rem;line-height:1.55}
 #bsdSteps summary{cursor:pointer;padding:11px 0;color:#a7f3d0;font-weight:600}
 #bsdSteps p{color:#e0eaff}
@@ -382,7 +391,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="calc-hero-inner">
     <div class="eyebrow">Singapore residential property</div>
     <h1 id="page-hero-title">Stamp duty calculator: BSD and ABSD</h1>
-    <p>Estimate your buyer’s stamp duties on an HDB flat or private home before any reliefs.</p>
+    <p>Estimate duty on an HDB flat or private home. If the market value is higher than the price, see how much extra you’ll pay before reliefs.</p>
     <nav class="duty-links" aria-label="Stamp duty guides">
       <a href="#stamp-duty-rates-title">Rates and examples</a>
       <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">Seller’s calculator</a>
@@ -395,9 +404,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h2 id="purchase-title">Your purchase</h2>
     <p class="sub">Your figures stay here until you share them.</p>
     <div class="calc-field">
-      <label for="price">Higher of price or market value (S$)</label>
+      <label for="price">Purchase price (S$)</label>
       <input type="text" id="price" inputmode="decimal" value="1,000,000" placeholder="e.g. 655,400" required aria-errormessage="priceError">
       <p class="field-error" id="priceError" hidden>Enter a positive amount in dollars and cents, such as 655,400.50.</p>
+    </div>
+    <div class="calc-field">
+      <label for="marketValue">Market value (S$) <span class="hint">optional</span></label>
+      <input type="text" id="marketValue" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,050,000" aria-describedby="marketHelp" aria-errormessage="marketValueError">
+      <p class="field-error" id="marketValueError" hidden>Enter a positive market value in dollars and cents or leave it blank.</p>
+      <p class="duty-hint" id="marketHelp">IRAS uses the higher amount. Leave blank to estimate from the purchase price alone.</p>
     </div>
     <div class="calc-field">
       <label for="profile">Buyer profile</label>
@@ -422,12 +437,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <p class="duty-hint" id="foreignHelp" hidden>The standard foreign buyer rate is 60% for any property count. <a href="#foreign-buyer">Check who may qualify for treaty relief</a>.</p>
     <p class="duty-hint" id="entityHelp" hidden>The standard entity rate is 65% for any property count. Housing developers have separate rules. <a href="#stamp-duty-rates-title">Check the rates and exclusions</a>.</p>
+    <a class="duty-jump" href="#dutyResults" data-jt-result-actions>View estimated duty ↓</a>
   </fieldset>
-  <aside class="calc-results" aria-labelledby="duty-total-title">
+  <aside class="calc-results" id="dutyResults" aria-labelledby="duty-total-title" tabindex="-1" data-jt-result-actions>
     <h2 class="calc-results-head" id="duty-total-title">Estimated stamp duty</h2>
     <div class="calc-result" role="status" aria-atomic="true">
       <div class="calc-result-value big" id="totalDuty">—</div>
       <div class="calc-result-detail" id="totalDutyDetail">Enter a purchase price</div>
+      <p id="valueImpact" hidden></p>
     </div>
     <div class="calc-result">
       <div class="calc-result-label">Buyer's Stamp Duty (BSD)</div>
@@ -460,6 +477,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <button type="button" id="copyResult" class="calc-copy" aria-describedby="copyResultStatus" hidden>Copy result</button>
     <p id="copyResultStatus" class="calc-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <a class="duty-edit" href="#dutyInputs">Edit your numbers ↑</a>
   </aside>
 </main>
 <section class="calc-disclaimer" aria-label="Stamp duty estimate limits">
@@ -468,7 +486,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </section>
 <section class="calc-faq calc-rates" aria-labelledby="stamp-duty-rates-title">
   <h2 id="stamp-duty-rates-title">Singapore stamp duty rates (2026)</h2>
-  <p class="calc-rates-intro">Checked against IRAS on <time datetime="2026-12-27">27 December 2026</time>. The current residential BSD bands took effect on 15 February 2023 and the ABSD rates on 27 April 2023. For sellers, the SSD schedule depends on the purchase date.</p>
+  <p class="calc-rates-intro">Checked against IRAS on <time datetime="2026-12-30">30 December 2026</time>. The current residential BSD bands took effect on 15 February 2023 and the ABSD rates on 27 April 2023. For sellers, the SSD schedule depends on the purchase date.</p>
+  <h3 id="price-or-value">Do I pay BSD and ABSD on the purchase price or market value?</h3>
+  <p>Use the higher of the two for both duties. If you buy a home for $1,000,000 and its market value is $1,050,000, <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty">IRAS</a> uses $1,050,000.</p>
+  <p>For a Singapore Citizen buying a second home, that means <strong>$26,600 BSD and $210,000 ABSD</strong> at the standard rates. The total is <strong>$236,600 before reliefs</strong>. That’s $12,000 more than the $224,600 estimate based on the purchase price alone.</p>
   <h3>Buyer's Stamp Duty (BSD) rates</h3>
   <p>BSD applies to every residential purchase, HDB or private, on the higher of the price and market value. Each slice of the price is charged at its own rate, and the total is rounded down to the nearest dollar.</p>
   <div class="calc-table" role="region" aria-label="Residential buyer’s stamp duty bands" tabindex="0"><table>
@@ -704,12 +725,22 @@ const fmt = (amount) => '$' + amount.toLocaleString('en-SG', {
   minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2,
 });
 
+function buyerDuties(cents, rate) {
+  const { duty, bands } = calcBSD(cents);
+  const bsd = roundDuty(duty);
+  const absd = roundDuty(cents * rate / 10000);
+  return { bands, bsd, absd, total: bsd + absd };
+}
+
 const field = id => document.getElementById(id);
 const priceField = field('price');
+const marketField = field('marketValue');
 const countInputs = document.querySelectorAll('[name="count"]');
 
 function recalc() {
-  const cents = priceInCents(priceField.value);
+  const purchaseCents = priceInCents(priceField.value);
+  const hasMarket = marketField.value.trim() !== '';
+  const marketCents = hasMarket ? priceInCents(marketField.value) : null;
   const profile = field('profile').value;
   const count = Number(document.querySelector('[name="count"]:checked').value);
   const flat = profile === 'FR' || profile === 'EN';
@@ -721,29 +752,51 @@ function recalc() {
   field('foreignHelp').hidden = profile !== 'FR';
   field('entityHelp').hidden = profile !== 'EN';
 
-  const valid = cents !== null;
-  priceField.setCustomValidity(valid ? '' : field('priceError').textContent);
-  priceField.setAttribute('aria-invalid', String(!valid));
-  field('priceError').hidden = valid;
+  const validPrice = purchaseCents !== null;
+  const validMarket = !hasMarket || marketCents !== null;
+  const valid = validPrice && validMarket;
+  for (const [input, ok, error] of [
+    [priceField, validPrice, field('priceError')],
+    [marketField, validMarket, field('marketValueError')],
+  ]) {
+    input.setCustomValidity(ok ? '' : error.textContent);
+    input.setAttribute('aria-invalid', String(!ok));
+    error.hidden = ok;
+  }
 
+  const cents = valid ? Math.max(purchaseCents, marketCents ?? 0) : 0;
   const price = cents / 100;
-  const breakdown = valid ? calcBSD(cents) : null;
-  const bsd = valid ? roundDuty(breakdown.duty) : 0;
-  const absd = valid ? roundDuty(cents * rate / 10000) : 0;
-  const total = bsd + absd;
+  const higherMarket = valid && cents > purchaseCents;
+  const basis = higherMarket ? 'market value' : 'purchase price';
+  const { bands, bsd, absd, total } = valid ? buyerDuties(cents, rate) : {};
+  field('marketHelp').hidden = !validMarket;
+  field('marketHelp').textContent = valid && hasMarket
+    ? marketCents === purchaseCents
+      ? `Both amounts match at ${fmt(price)}.`
+      : `IRAS uses the higher ${basis} of ${fmt(price)}.`
+    : 'IRAS uses the higher amount. Leave blank to estimate from the purchase price alone.';
   field('bsdValue').textContent = valid ? fmt(bsd) : '—';
   field('absdValue').textContent = valid ? fmt(absd) : '—';
   field('totalDuty').textContent = valid ? fmt(total) : '—';
   field('totalDutyDetail').textContent = valid
-    ? `${(total / price * 100).toFixed(1)}% of ${fmt(price)} before any reliefs`
-    : 'Enter a valid price or market value.';
+    ? `${(total / price * 100).toFixed(1)}% of the ${fmt(price)} ${basis} before any reliefs`
+    : 'Check the highlighted amounts to see your estimate.';
+  const impact = field('valueImpact');
+  impact.hidden = !higherMarket;
+  impact.textContent = '';
+  if (higherMarket) {
+    const extra = total - buyerDuties(purchaseCents, rate).total;
+    impact.textContent = extra
+      ? `The higher market value adds ${fmt(extra)} in duty compared with the purchase price alone.`
+      : 'The market value is higher, but rounding leaves the duty unchanged.';
+  }
   field('bsdSteps').hidden = !valid;
-  field('bsdWork').textContent = valid ? breakdown.bands.join('\n+ ') : '';
+  field('bsdWork').textContent = valid ? bands.join('\n+ ') : '';
   field('bsdDetail').textContent = valid ? 'Tiered rates of 1% to 6% for HDB and private homes' : '';
   field('absdDetail').textContent = valid ? `${purchase} · ${rate}%` : '';
 
   const message = valid
-    ? `Hi Joe, I estimated ${fmt(total)} in stamp duty on a value of ${fmt(price)} (${purchase}). Can you help me check this?`
+    ? `Hi Joe, I estimated ${fmt(total)} in stamp duty on a ${basis} of ${fmt(price)} (${purchase}). Can you help me check this?`
     : 'Hi Joe, I have a question about stamp duty.';
   field('calcWhatsapp').href = `https://wa.me/6581881488?text=${encodeURIComponent(message)}`;
   field('calcWhatsapp').textContent = valid ? 'WhatsApp Joe your numbers →' : 'Ask Joe about stamp duty →';
@@ -751,7 +804,7 @@ function recalc() {
   if (!valid) return '';
   return [
     'Joe Tay residential stamp duty estimate (SGD)',
-    `Purchase price / market value (whichever higher): ${fmt(price)}`,
+    `Taxable value (${basis}): ${fmt(price)}`,
     `Buyer profile: ${owner}`,
     `Property count: ${flat ? 'not applicable to the flat ABSD rate' : count === 3 ? '3 or more' : count}`,
     `BSD: ${fmt(bsd)}`,
@@ -772,6 +825,7 @@ function update() {
   if (result) resultTimer = setTimeout(() => window.jtTrackCalculator?.('stamp-duty', 'result'), 250);
 }
 priceField.addEventListener('input', update);
+marketField.addEventListener('input', update);
 field('profile').addEventListener('change', update);
 countInputs.forEach(input => input.addEventListener('change', update));
 window.addEventListener('pageshow', recalc);

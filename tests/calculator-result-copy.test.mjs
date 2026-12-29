@@ -92,6 +92,47 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
     assert.match(summary, new RegExp(`https://joetay.com/${page}/`));
     if (page === 'stamp-duty-calculator') {
       assert.match(summary, /BSD: \$24,600/);
+      const market = get('marketValue');
+      assert.equal(get('valueImpact').hidden, true);
+      count = '2';
+      market.value = 'S$1,050,000';
+      const higher = config.buildSummary();
+      assert.match(higher, /Taxable value \(market value\): \$1,050,000/);
+      assert.match(higher, /Total estimated duty: \$236,600/);
+      assert.equal(get('totalDuty').textContent, '$236,600');
+      assert.match(get('valueImpact').textContent, /\$12,000/);
+      assert.equal(get('valueImpact').hidden, false);
+      assert.match(get('bsdWork').textContent, /4% of \$50,000/);
+      assert.match(decodeURIComponent(get('calcWhatsapp').href), /\$236,600.*market value of \$1,050,000/);
+      market.value = '1,000,000.01';
+      assert.match(config.buildSummary(), /Total estimated duty: \$224,600/);
+      assert.match(get('valueImpact').textContent, /rounding/);
+      for (const value of ['999,333.33', '1,000,000', '  ']) {
+        market.value = value;
+        const lower = config.buildSummary();
+        assert.match(lower, /Taxable value \(purchase price\): \$1,000,000/);
+        assert.doesNotMatch(lower + decodeURIComponent(get('calcWhatsapp').href), /999,333|1,050,000/);
+        assert.equal(get('valueImpact').hidden, true);
+        assert.equal(get('valueImpact').textContent, '');
+      }
+      for (const value of ['0', '-3', '1e6', '2,00', '12.456']) {
+        market.value = value;
+        assert.equal(config.buildSummary(), '');
+        assert.equal(market['aria-invalid'], 'true');
+        assert.equal(get('marketValueError').hidden, false);
+        assert.equal(get('priceError').hidden, true);
+        assert.equal(get('copyResult').hidden, true);
+        assert.equal(get('totalDuty').textContent, '—');
+        assert.equal(get('bsdWork').textContent, '');
+        assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /\$/);
+      }
+      market.value = '1050000';
+      get('price').value = '';
+      assert.equal(config.buildSummary(), '');
+      assert.equal(market['aria-invalid'], 'false');
+      assert.equal(get('priceError').hidden, false);
+      market.value = '';
+      count = '1';
       get('price').value = '2000000';
       assert.match(config.buildSummary(), /BSD: \$69,600/);
       count = '3';
