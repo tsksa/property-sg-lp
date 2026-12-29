@@ -81,7 +81,7 @@ async function visitHeading({ top = 42, type = 'navigate', active, managed, hidd
     querySelector(selector) {
       if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
       if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
-      if (selector !== 'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target') return null;
+      if (selector !== 'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target') return null;
       return {
         getClientRects: () => hidden ? [] : [{}],
         getBoundingClientRect: () => ({ top }),

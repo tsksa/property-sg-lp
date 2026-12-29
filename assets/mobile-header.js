@@ -134,7 +134,8 @@
         if (guard.signal.aborted) return;
         stop();
         if (window.location.hash !== fragment) return;
-        const target = document.querySelector('h2:target, h3:target, .ptbl tr:target, .article-body .callout:target');
+        // Town pages handle their own [data-est] sections in estate-lead.js.
+        const target = document.querySelector('h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target');
         if (!target || !target.getClientRects().length) return;
         const top = target.getBoundingClientRect().top;
         if (top < header.getBoundingClientRect().bottom - 1 || top >= window.innerHeight) {
