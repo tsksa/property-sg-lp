@@ -10,7 +10,7 @@ import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { leaseHint, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
-import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
+import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -36,6 +36,20 @@ const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-0
 const sale = (extra) => ({
   month: '2026-10', town: 'BUKIT BATOK', flat_type: '3 ROOM', block: '123', street_name: 'BT BATOK ST 11', storey_range: '04 TO 06',
   floor_area_sqm: '67', flat_model: 'New Generation', lease_commence_date: '1985', remaining_lease: '58 years 02 months', resale_price: '400000', ...extra,
+});
+
+test('mobile headings keep both flat types intact without changing search text or inline markup', () => {
+  const other = '<title>4-room</title><p>2-room</p><h2><em>3-room</em></h2><h3>12-room</h3>';
+  const comparison = '<h2 id="budget-heading">5-room or 4-room?</h2>';
+  const wrapped = '<h2 id="budget-heading"><span class="room-label">5-room</span> or <span class="room-label">4-room</span>?</h2>';
+  assert.equal(groupRoomLabels(other + comparison), other + wrapped);
+  assert.equal(groupRoomLabels(wrapped), wrapped);
+  assert.match(read('assets/flat-check.css'), /\.room-label\{white-space:nowrap\}/);
+  assert.ok(read('assets/flat-check.css').includes('.crumbs:has(+ main #sale-records)>span{display:inline-block}'));
+  for (const { html, dir } of pages) {
+    const plain = html.replace(/<span class="room-label">([2-5]-room)<\/span>/g, '$1');
+    assert.ok(groupRoomLabels(plain) === html, dir);
+  }
 });
 
 test('each detail page is linked from its town page, listed in the sitemap and has one breadcrumb trail', () => {
@@ -284,7 +298,8 @@ test('Yishun compares 5-room and 4-room sales at the same $700,000 cap', () => {
   const { html } = pages.find(({ dir }) => dir === 'hdb-prices/yishun/5-room');
   const { sales } = JSON.parse(read('hdb-prices/yishun/sales.json'));
   const section = html.split('id="budget-compare"')[1].split('</section>')[0];
-  assert.ok(section.includes('5-room or 4-room for $700,000 or less?'));
+  const heading = section.match(/<h2 id="budget-heading">(.+?)<\/h2>/)[1];
+  assert.equal(heading.replace(/<\/?span[^>]*>/g, ''), '5-room or 4-room for $700,000 or less?');
   assert.ok(section.includes('href="/hdb-prices/yishun/4-room/#all-sales"'));
   for (const type of ['5-room', '4-room']) {
     const within = sales[type].filter(row => row[6] <= 700000);
@@ -470,7 +485,13 @@ test('flat checks offer a private, intent-specific WhatsApp draft even before a 
   const on = {};
   const listen = (event, fn) => { on[event] = fn; };
   const intent = { value: 'Buying' };
-  const heading = { textContent: 'Own a 5-room flat in Jurong West?' };
+  const label = { textContent: '5-room' };
+  const heading = {
+    childNodes: [{ textContent: 'Own a ' }, label, { textContent: ' flat in Jurong West?' }],
+    get textContent() { return this.childNodes.map(node => node.textContent).join(''); },
+    set textContent(text) { this.childNodes.splice(0, this.childNodes.length, { textContent: text }); },
+    replaceChildren(...nodes) { this.childNodes.splice(0, this.childNodes.length, ...nodes); },
+  };
   const legend = { textContent: 'Step 1 of 2: your flat' };
   const first = { addEventListener: listen, querySelector: s => s === 'legend' ? legend : null };
   const attrs = {};
@@ -528,6 +549,7 @@ test('flat checks offer a private, intent-specific WhatsApp draft even before a 
   assert.equal(link.href, seller);
   assert.equal(link.textContent, 'WhatsApp Joe');
   assert.match(heading.textContent, /^Own/);
+  assert.equal(heading.childNodes[1], label);
   assert.match(legend.textContent, /Step 1 of 2/);
   intent.value = 'Buying';
   on.pageshow();

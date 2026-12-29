@@ -25,6 +25,15 @@
 .fc .fc-err{margin-top:12px;font-weight:600;color:#b42318}
 .fc .fc-done{scroll-margin:110px;padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
 @media(max-width:600px){.fc{padding:20px 16px}.fc-row{grid-template-columns:1fr}.fc button{width:100%}}
+/* Let long town names fit at 200% text size on narrow phones. */
+@media(max-width:520px){
+  main:has(#sale-records) h1{font-size:clamp(1.4rem,.3rem + 11vw,1.8rem)}
+  main:has(#sale-records) :is(.fc,.cta) h2{font-size:clamp(1.17rem,.48rem + 7.5vw,1.35rem)}
+  main:has(#sale-records) .cta{padding-inline:clamp(14px,15vw - 1rem,28px)}
+  main:has(#sale-records) :is(h1,h2,h3){word-break:keep-all;-webkit-hyphens:none;hyphens:none;text-wrap:balance}
+  .room-label{white-space:nowrap}
+  .crumbs:has(+ main #sale-records)>span{display:inline-block}
+}
 html.jt-theme-dark .fc{background:#102447;border-color:rgba(255,255,255,.18);color:#e2e8f0}
 html.jt-theme-dark .fc :is(h2,h3,legend,label){color:#f8fafc}
 html.jt-theme-dark .fc p{color:#e2e8f0}

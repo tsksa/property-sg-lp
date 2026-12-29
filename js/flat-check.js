@@ -41,7 +41,10 @@
     contact.href = message ? 'https://wa.me/6581881488?text=' + encodeURIComponent(message) : seller.href;
     contact.textContent = buying ? 'Check an asking price on WhatsApp' : seller.label;
     contact.setAttribute('data-lead-type', buying ? 'hdb_buyer' : 'valuation');
-    if (heading) heading.textContent = message ? 'Compare prices for ' + home.replace('-room', '\u2011room') : seller.heading;
+    if (heading) {
+      if (message) heading.textContent = 'Compare prices for ' + home.replace('-room', '\u2011room');
+      else heading.replaceChildren.apply(heading, seller.heading);
+    }
     if (legend) legend.textContent = buying ? 'Which flat are you considering?' : seller.legend;
   }
 
@@ -187,7 +190,9 @@
       legend = first.querySelector('legend');
       seller = {
         href: contact.href, label: contact.textContent,
-        heading: heading && heading.textContent, legend: legend && legend.textContent,
+        // Restore the original room label as well as the words when switching back.
+        heading: heading && Array.prototype.slice.call(heading.childNodes),
+        legend: legend && legend.textContent,
       };
       var actions = contact.parentElement;
       var phone = actions.querySelector('a[href^="tel:"]');

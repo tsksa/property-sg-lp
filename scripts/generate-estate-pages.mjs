@@ -31,7 +31,7 @@ import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mj
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData, streetName } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -697,7 +697,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, lrt, mapDate: lrtMap?.accessed, nearStations })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
-    fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), pageShell({
+    const guide = pageShell({
       path: pagePath,
       titleTag: copy.title,
       desc: esc(copy.desc),
@@ -755,7 +755,8 @@ ${faqHtml(schema[1], esc)}`;
     <p>These figures cover all of ${esc(t)}. Tell Joe your block and floor, and he will compare your flat with the closest sales.</p>
     <div class="btns"><a class="primary" href="#check-price">Check my price</a></div>
   </div>`,
-    }));
+    });
+    fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), groupRoomLabels(guide));
     detailPaths.push(pagePath);
     detailHubLinks.push(`<a href="${pagePath}">${esc(copy.lower)}</a>`);
   }
