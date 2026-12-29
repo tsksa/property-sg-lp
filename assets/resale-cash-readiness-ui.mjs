@@ -5,6 +5,8 @@ const form = document.getElementById('resaleCashForm');
 const output = document.getElementById('resaleCashOutput');
 const error = document.getElementById('resaleCashError');
 const fields = [...form.querySelectorAll('input')];
+const bankMinimum = document.getElementById('resaleBankMinimum');
+const bankNote = document.getElementById('resaleBankNote');
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const copyButton = document.getElementById('copyResaleCashSummary');
 const copyStatus = document.getElementById('resaleCashCopyStatus');
@@ -60,11 +62,20 @@ form.addEventListener('submit', event => {
     return;
   }
   try {
+    values.bankCashPercent = bankMinimum.value === '' ? NaN : Number(bankMinimum.value);
     const result = resaleCashReadiness(values);
     for (const [key, value] of Object.entries(result)) {
       const target = document.getElementById('resale-' + key);
       if (target) target.textContent = money(value);
     }
+    let minimumNote = 'No bank minimum applied. For a bank loan, select the cash percentage your bank confirmed.';
+    if (values.bankCashPercent) {
+      minimumNote = `The breakdown includes the ${values.bankCashPercent}% bank minimum of ${money(result.bankMinimum)}.`;
+      if (result.cov) {
+        minimumNote += ` With ${money(result.cov)} above valuation, that’s ${money(result.bankMinimum + result.cov)} in cash before deducting your deposit.`;
+      }
+    }
+    bankNote.textContent = minimumNote;
     const status = document.getElementById('resaleCashStatus');
     status.textContent = result.shortfall > 0
       ? `Additional cash needed: ${money(result.shortfall)}`
@@ -73,6 +84,7 @@ form.addEventListener('submit', event => {
       'Joe Tay resale cash-readiness estimate',
       `Purchase price: ${money(result.price)}`,
       `Confirmed loan: ${money(result.loan)}`,
+      minimumNote,
       `Deposit already paid: ${money(result.deposit)}`,
       `CPF applied: ${money(result.cpfApplied)}`,
       `Cash needed from now: ${money(result.cashRequired)}`,
