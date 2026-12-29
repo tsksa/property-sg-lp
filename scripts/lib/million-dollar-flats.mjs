@@ -90,10 +90,11 @@ export function millionCopy(st) {
 }
 
 export function table(label, heads, rows) {
-  return `  <div class="tbl md-table"><table class="mini" aria-label="${label}">
-    <thead><tr>${heads.map((h, i) => `<th scope="col"${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead>
-    <tbody>
-${rows.map((cells) => `      <tr>${cells.map((c, i) => `<td${i ? '' : ' class="l"'}>${c}</td>`).join('')}</tr>`).join('\n')}
+  // Keep table semantics when narrow layouts display the rows as grids.
+  return `  <div class="tbl md-table"><table class="mini" role="table" aria-label="${label}">
+    <thead role="rowgroup"><tr role="row">${heads.map((h, i) => `<th scope="col" role="columnheader"${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead>
+    <tbody role="rowgroup">
+${rows.map((cells) => `      <tr role="row">${cells.map((c, i) => `<td${i ? '' : ' class="l"'} role="cell" data-label="${heads[i]}">${c}</td>`).join('')}</tr>`).join('\n')}
     </tbody>
   </table></div>`;
 }
@@ -123,7 +124,7 @@ ${table('Resale flats sold for $1 million or more, by town', ['Town', '$1m or mo
     withSales.map((t) => [townLink(t), num(t.million), share(t.million, t.n), money(priceOf(t.highest))]))}
 ${without.length ? `  <p>No flat reached $1 million in ${list(without.map((t) => `${townLink(t)} (highest ${money(priceOf(t.highest))})`))}.</p>\n` : ''}  <p>A town’s share depends on which flats sold. <a href="${MILLION_CSV}" download>Download the town figures (CSV)</a>, or compare <a href="/hdb-prices/">median prices in every town</a>.</p>
   <h2 id="by-type">Which flat types sell for $1 million?</h2>
-  <p>Most were ${esc(list(st.types.slice(0, 2).map((t) => `${t.name} (${num(t.million)})`)))} flats. The share column shows how common that price is within each type.</p>
+  <p>Most were ${esc(list(st.types.slice(0, 2).map((t) => `${t.name} (${num(t.million)})`)))} flats. The percentage shows how often each type sold for $1 million or more.</p>
 ${table('Resale flats sold for $1 million or more, by flat type', ['Flat type', '$1m or more', 'Share of type', 'Highest price'],
     st.types.map((t) => [/^([2-5]-room|Executive)$/.test(t.name) ? `<a href="/hdb-prices/${t.name.toLowerCase()}-flat-prices.html">${t.name}</a>` : esc(t.name), num(t.million), share(t.million, t.n), money(priceOf(t.highest))]))}
 ${terrace ? `  <p>${terrace.million === 1 ? 'The 3-room sale was an HDB terrace house, not a flat' : `All ${terrace.million} of the 3-room sales were HDB terrace houses, not flats`} in a block.</p>\n` : ''}  <h2 id="floor-lease">Do floor and remaining lease matter?</h2>
@@ -218,4 +219,26 @@ main p+.tbl{margin-top:14px}
 .md-table td a,main .link-list a{text-decoration:underline;text-underline-offset:3px}
 .md-table .md-note{color:var(--muted);font-size:.85em}
 .tbl.md-table table.mini td.l{overflow-wrap:break-word}
-@media(max-width:600px){.tbl.md-table table.mini{font-size:.84rem}.tbl.md-table table.mini :is(th,td){padding:9px 7px}.tbl.md-table table.mini th{letter-spacing:.2px;text-transform:none;font-size:.78rem}}`;
+@media(max-width:600px){.tbl.md-table table.mini{font-size:.84rem}.tbl.md-table table.mini :is(th,td){padding:9px 7px}.tbl.md-table table.mini th{letter-spacing:.2px;text-transform:none;font-size:.78rem}}
+.md-table{container:prices / inline-size}
+.md-table td a{display:flex;align-items:center;min-height:44px;scroll-margin-block:max(90px,4rem)}
+.tbl.md-table table.mini td:has(a){padding-block:0}
+.md-table td a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@container prices (max-width:28rem){
+  .tbl.md-table table.mini :is(th,td){padding-inline:6px}
+  .tbl.md-table table.mini th{text-transform:none;letter-spacing:normal}
+  .tbl.md-table td .md-note{white-space:normal}
+}
+@container prices (max-width:20rem){
+  .md-table table.mini,.md-table table.mini tbody{display:block}
+  .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
+  .md-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .tbl.md-table table.mini tbody td{display:block;min-width:0;border:0;padding:0;text-align:left;white-space:normal;font-size:.95rem;line-height:1.42}
+  .md-table table.mini td:first-child{font-weight:700;grid-column:1/-1}
+  .md-table table.mini td:nth-child(2):nth-last-child(3){grid-column:1/-1}
+  .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+}
+@container prices (max-width:13rem){
+  .md-table table.mini tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 9px}
+}`;

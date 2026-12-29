@@ -11,9 +11,30 @@ const html = read(MILLION_PATH.slice(1));
 const csv = read(MILLION_CSV.slice(1)).trim().split('\n').slice(1).map((line) => line.split(','));
 const num = (s) => Number(s.replace(/[$,%]/g, ''));
 const rowsOf = (label) => {
-  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody>([\\s\\S]*?)</tbody>`))[1];
-  return [...body.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')));
+  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody role="rowgroup">([\\s\\S]*?)</tbody>`))[1];
+  return [...body.matchAll(/<tr role="row">(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')));
 };
+
+test('each value keeps its column label when price tables reflow on a narrow screen', () => {
+  const guides = [html, ...['2-room', '3-room', '4-room', '5-room', 'executive']
+    .map(type => read(`hdb-prices/${type}-flat-prices.html`))];
+  for (const guide of guides) {
+    const tables = [...guide.matchAll(/<div class="tbl md-table"><table class="mini" role="table" aria-label="([^"]+)">([\s\S]*?)<\/table>/g)];
+    assert.ok(tables.length >= 7);
+    assert.equal(tables.length, guide.split('class="tbl md-table"').length - 1);
+    assert.ok(guide.includes('@container prices') && guide.includes('content:attr(data-label)'));
+    for (const [, name, table] of tables) {
+      const headers = [...table.matchAll(/<th scope="col" role="columnheader"[^>]*>([^<]+)<\/th>/g)].map(m => m[1]);
+      assert.ok(headers.length >= 3, name);
+      const rows = table.split('<tbody role="rowgroup">')[1].match(/<tr role="row">.*?<\/tr>/g);
+      assert.ok(rows.length > 0, name);
+      for (const row of rows) {
+        const labels = [...row.matchAll(/<td[^>]*role="cell" data-label="([^"]+)">/g)].map(m => m[1]);
+        assert.deepEqual(labels, headers, name);
+      }
+    }
+  }
+});
 const [, total, all] = html.match(/<p class="lede">([\d,]+) HDB resale flats sold for \$1 million or more .*? of the ([\d,]+) resale flats sold/);
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 

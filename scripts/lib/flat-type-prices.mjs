@@ -207,7 +207,7 @@ ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease lef
   <p>${num(first.n)} of the ${num(st.n)} flats (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${first.top ? ` ${esc(first.top.town)} had the most, with ${num(first.top.n)}.` : ''}</p>
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
     st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
-  <p>The last column counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
+  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],
