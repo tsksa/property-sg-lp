@@ -1,0 +1,40 @@
+{
+  "_readme": "Q4 2026 flash estimates. Every value under q4 stays null until HDB and URA publish it. The generator refuses to write a page while any required value is null. Never estimate one.",
+  "q4": {
+    "releaseDate": null,
+    "hdb": { "index": null, "change": null, "sales": null, "salesUpTo": null, "salesSamePeriod2025": null, "url": null },
+    "ura": { "all": null, "landed": null, "nonLanded": null, "ccr": null, "rcr": null, "ocr": null, "salesUpTo": null, "year": null, "finalReleaseDate": null, "url": null }
+  },
+  "hdb": {
+    "source": "https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply",
+    "final": { "2025-Q3": 203.7, "2025-Q4": 203.6, "2026-Q1": 203.4, "2026-Q2": 202.8, "2026-Q3": 202.5 },
+    "finalChange": { "2025-Q4": 0.0, "2026-Q1": -0.1, "2026-Q2": -0.3, "2026-Q3": -0.1 },
+    "flash": { "2025-Q4": 203.6, "2026-Q1": 203.4, "2026-Q2": 202.7, "2026-Q3": 202.4 },
+    "year": { "2024": 9.7, "2025": 2.9 },
+    "sales": { "2025-Q3": 7221, "2025-Q4": 5256, "2026-Q2": 6396, "2026-Q3": 7645 }
+  },
+  "ura": {
+    "source": "https://www.ura.gov.sg/news/media/pr26-73/",
+    "index": {
+      "2025-Q4": { "all": 216.4, "landed": 253.1, "nonLanded": 208.1, "ccr": 157.7, "rcr": 227.1, "ocr": 265.6 },
+      "2026-Q3": { "all": 222.5, "landed": 265.9, "nonLanded": 212.7, "ccr": 162.0, "rcr": 226.2, "ocr": 277.3 }
+    },
+    "final": {
+      "2025-Q4": { "all": 0.6, "landed": 3.4, "nonLanded": -0.2, "ccr": -3.5, "rcr": 0.7, "ocr": 1.0 },
+      "2026-Q1": { "all": 0.9, "landed": -0.4, "nonLanded": 1.3, "ccr": 0.6, "rcr": 0.8, "ocr": 2.2 },
+      "2026-Q2": { "all": 0.5, "landed": 2.5, "nonLanded": -0.1, "ccr": 1.8, "rcr": -1.2, "ocr": -0.1 },
+      "2026-Q3": { "all": 1.4, "landed": 2.9, "nonLanded": 1.0, "ccr": 0.3, "rcr": 0.0, "ocr": 2.3 }
+    },
+    "flash": {
+      "2025-Q4": { "all": 0.7, "landed": 3.5, "nonLanded": -0.1, "ccr": -3.2, "rcr": 0.7, "ocr": 1.0 },
+      "2026-Q1": { "all": 0.3, "landed": -1.8, "nonLanded": 1.0, "ccr": 0.4, "rcr": 0.9, "ocr": 1.3 },
+      "2026-Q2": { "all": 0.5, "landed": 2.6, "nonLanded": -0.1, "ccr": 2.0, "rcr": -1.4, "ocr": -0.2 },
+      "2026-Q3": { "all": 1.4, "landed": 2.8, "nonLanded": 0.9, "ccr": -0.1, "rcr": 0.2, "ocr": 2.2 }
+    },
+    "year": { "2024": 3.9, "2025": 3.3 }
+  },
+  "supply2027": {
+    "bto": 20000, "shorterWait": 3800, "febBto": 4300, "febSbf": 5000, "published": "2026-12-10",
+    "source": "https://www.hdb.gov.sg/hdb-pulse/news/2026/hdb-to-launch-around-20000-bto-flats-in-2027"
+  }
+}
