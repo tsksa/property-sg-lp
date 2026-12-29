@@ -68,6 +68,7 @@ function setup(panel, list) {
   const size = panel.querySelector('#sale-size');
   const lease = panel.querySelector('#sale-lease');
   const station = panel.querySelector('#sale-station');
+  const network = station?.dataset?.network === 'MRT' ? 'MRT' : 'LRT';
   const summary = limits?.querySelector('summary');
   const summaryText = summary?.textContent;
   const clearLease = document.createElement('button');
@@ -131,14 +132,14 @@ function setup(panel, list) {
     if (!filtered) previous = null;
     if (!filtered) status.textContent = help;
     else if (!fits) status.textContent = 'Enter a positive price such as 400,000 or 400k.';
-    else if (hint) status.textContent = (near ? 'No matching sales near ' + near + ' LRT. ' : 'No matching sales. ') + hint;
-    else if (!total && near) status.textContent = 'No matching sales near ' + near + ' LRT. Try a different station or clear the filters.';
+    else if (hint) status.textContent = (near ? 'No matching sales near ' + near + ' ' + network + '. ' : 'No matching sales. ') + hint;
+    else if (!total && near) status.textContent = 'No matching sales near ' + near + ' ' + network + '. Try a different station or clear the filters.';
     else if (!total && active) status.textContent = 'No matching sales. Widen your price, area or lease range, or clear the filters.';
     else if (!total) status.textContent = 'No matching sales. Try just the block number or a shorter street name.';
     else {
       const collapsed = groups.some(({ group }) => !group.hidden && !group.open);
       const count = near ? records.filter(s => s.station === near).length : rows.length;
-      const place = near ? ' near ' + near + ' LRT' : '';
+      const place = near ? ' near ' + near + ' ' + network : '';
       const quantity = near && total === count ? 'All ' + total : total + ' of ' + count;
       status.textContent = quantity + ' sales' + place + '.' + (collapsed ? ' Open a street for details.' : '');
     }
@@ -210,7 +211,8 @@ function setup(panel, list) {
       button.dataset.stationSales = stop;
       if (limit) button.dataset.stationLimit = limit;
       const budget = limit ? ' up to $' + Number(limit).toLocaleString('en-SG') : '';
-      const label = limit ? button.textContent + ' within 500 m of ' + stop + ' LRT' + budget : stop + ' LRT, show sales within 500 m';
+      const name = stop + ' ' + network;
+      const label = limit ? button.textContent + ' within 500 m of ' + name + budget : name + ', show sales within 500 m';
       button.setAttribute('aria-label', label);
     }
     button.setAttribute('aria-controls', list.id);

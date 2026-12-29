@@ -32,7 +32,8 @@ const LIMITS = {
   'HOUGANG 3-room': 450000, 'SENGKANG 5-room': 700000, 'PASIR RIS 5-room': 750000,
   'JURONG EAST 3-room': 400000, 'PUNGGOL 4-room': 650000, 'YISHUN 5-room': 700000,
   'BUKIT PANJANG 3-room': 450000, 'BUKIT PANJANG 5-room': 700000,
-  'CHOA CHU KANG 4-room': 600000, 'ANG MO KIO 4-room': 650000, 'SEMBAWANG 5-room': 650000,
+  'SEMBAWANG 5-room': 650000,
+  'CHOA CHU KANG 4-room': 600000, 'ANG MO KIO 4-room': 650000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -229,7 +230,7 @@ test('LRT sale filters combine with price, floor area and lease, including the b
   assert.equal(saleLimits({ station: 'Pending', price: '550,00' }), null);
 });
 
-for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']]]) {
+for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']], ['Sembawang', null, ['4-room', '5-room']]]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
   }
@@ -237,9 +238,12 @@ for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room',
 
 function checkLine(townName, line, id) {
   const { html, dir, page } = pages.find(({ page }) => page.town === townName.toUpperCase() && page.id === id);
-  const { groups, accessed } = JSON.parse(read(`scripts/lib/hdb-${slug(townName)}-lrt.json`));
+  const network = line ? 'LRT' : 'MRT';
+  const idPrefix = network.toLowerCase();
+  const { groups, accessed } = JSON.parse(read(line ? `scripts/lib/hdb-${slug(townName)}-lrt.json` : 'scripts/lib/hdb-mrt-blocks.json'));
   const blocks = new Map();
   for (const { town, street, station, blocks: numbers } of groups) {
+    if (!line && town !== townName) continue;
     assert.equal(town, townName);
     for (const n of numbers) {
       const key = street + '|' + n;
@@ -261,23 +265,29 @@ function checkLine(townName, line, id) {
   }
   const enough = rows => rows.length >= 10 && new Set(rows.map(r => r.key)).size >= 3;
   const eligible = [...samples].filter(([, rows]) => enough(rows));
-  const section = html.match(/<section id="lrt-prices"[\s\S]*?<\/section>/)?.[0];
+  const section = html.split(`<section id="${idPrefix}-prices"`)[1]?.split('</section>')[0];
   assert.equal(Boolean(section), eligible.length >= 2);
   assert.equal(html.includes('id="sale-station"'), Boolean(section));
-  assert.equal(read(`hdb-prices/${slug(townName)}/index.html`).includes(`href="/${dir}/#lrt-prices"`), Boolean(section));
+  assert.equal(read(`hdb-prices/${slug(townName)}/index.html`).includes(`href="/${dir}/#${idPrefix}-prices"`), Boolean(section));
   for (const [name, rows] of samples) {
     const show = Boolean(section) && enough(rows);
     assert.ok(rows.every(r => r.label === (show ? name : undefined)), name);
-    assert.equal(html.includes(`<option value="${name}">${name} LRT</option>`), show);
+    assert.equal(html.includes(`<option value="${name}">${name} ${network}</option>`), show);
   }
   if (!section) return;
   const source = `https://www.lta.gov.sg/map/mrt/${line}/station_list.html`;
-  assert.ok(section.includes(`near the ${townName} LRT line`));
-  assert.ok(section.includes(`href="${source}">${townName} LRT</a>`));
+  if (line) {
+    assert.ok(section.includes(`near the ${townName} LRT line`));
+    assert.ok(section.includes(`href="${source}">${townName} LRT</a>`));
+  } else {
+    assert.ok(html.includes('id="sale-station" aria-controls="sale-records" data-network="MRT"'));
+    assert.ok(html.includes('href="#mrt-prices">By MRT station</a>'));
+    assert.doesNotMatch(section, /\bLRT\b|undefined/);
+  }
   const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .flatMap(m => JSON.parse(m[1])['@graph'] || []);
   const { citation } = nodes.find(n => n['@type'] === 'Dataset');
-  assert.deepEqual(citation.filter(url => url.startsWith('https://www.lta.gov.sg/')), [source]);
+  assert.deepEqual(citation.filter(url => url.startsWith('https://www.lta.gov.sg/')), line ? [source] : []);
   assert.ok(citation.every(url => section.includes(`href="${url}"`)));
   assert.ok(section.includes('Location data accessed ' + accessed));
   assert.match(section, /500 m in a straight line/);
@@ -296,6 +306,27 @@ function checkLine(townName, line, id) {
   const cap = LIMITS[`${page.town} ${page.id}`];
   const upTo = values => values.filter(v => v <= cap * 100).length;
   const counts = eligible.map(([name, rows]) => [name, upTo(rows.map(r => r.cents))]);
+  if (!line) {
+    const total = counts.reduce((sum, [, count]) => sum + count, 0);
+    const under = upTo(salePrices(html));
+    assert.ok(section.includes(under ? `${total} of the ${under} sales within budget` : 'No sales in the town were within this budget.'));
+    assert.ok(section.includes(`href="/hdb-prices/sembawang/${id === '4-room' ? '5-room' : '4-room'}/#mrt-budget"`));
+    for (const [name, count] of counts) {
+      const button = `data-station-sales="${name}" data-station-limit="${cap}"`;
+      assert.equal(section.includes(button), count > 0, name);
+      const sales = samples.get(name);
+      if (count) {
+        assert.ok(section.includes(`${button}>${name} · ${count} ${count === 1 ? 'sale' : 'sales'}<`));
+        const quantity = count === sales.length ? `All ${count}` : `${count} of ${sales.length}`;
+        assert.ok(section.includes(`${quantity} sales near ${name} MRT`));
+      } else {
+        const min = Math.min(...sales.map(row => row.cents));
+        assert.ok(section.includes(`None of the ${sales.length} sales near ${name} MRT`));
+        assert.ok(section.includes(`The lowest price there was $${Math.round(min / 100).toLocaleString('en-SG')}.`));
+      }
+    }
+    return;
+  }
   const examples = counts.filter(([, count]) => count >= 5)
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).slice(0, 2);
   assert.equal(section.includes('id="lrt-budget"'), examples.length === 2);
@@ -442,7 +473,7 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
   assert.equal(selected.length, 17);
-  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room', 'sembawang/5-room']) {
+  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
   }
   for (const { page, html, dir } of selected) {
@@ -1631,7 +1662,7 @@ test('later pages use size groups for their flat type, and pages in one town lin
   const groups = { '2-room': ['Under 45', '45 or more'], '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
   for (const { page, html, dir } of pages.filter(({ page }) => page.added)) {
     // Punggol and Sengkang sold no 3-room flats under 65 m², so that group is left out.
-    // Punggol 4-room and Sengkang 5-room had no sales in the largest size group.
+    // Punggol 4-room, Sengkang 5-room and Sembawang 5-room had no sales in the largest size group.
     const noLarge = (page.id === '4-room' && page.town === 'PUNGGOL') || (page.id === '5-room' && ['SENGKANG', 'SEMBAWANG'].includes(page.town));
     const expected = page.id === '3-room' && ['PUNGGOL', 'SENGKANG'].includes(page.town) ? groups[page.id].slice(1)
       : noLarge ? groups[page.id].slice(0, -1) : groups[page.id];
