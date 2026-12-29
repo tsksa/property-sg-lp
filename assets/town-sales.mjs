@@ -68,10 +68,13 @@ function townSelection(rows, {
     (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
     matches(sale.block, sale.raw, sale.street));
   const selected = limit === Infinity ? comparable : comparable.filter(sale => sale.cents <= limit);
+  // Offer a price only when the limit alone rules out every matching sale.
+  const lowest = !selected.length && comparable.length
+    ? comparable.reduce((min, sale) => Math.min(min, sale.cents), Infinity) : null;
   // The source is sorted by month. Keep that order for ties.
   if (order === 'low') selected.sort((a, b) => a.cents - b.cents);
   if (order === 'high') selected.sort((a, b) => b.cents - a.cents);
-  return { sales: selected, total: comparable.length, limit };
+  return { sales: selected, total: comparable.length, limit, lowest };
 }
 
 // As in the town's lease table, show a median only for five or more sales.
@@ -270,6 +273,13 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   status.tabIndex = -1;
   status.id = 'ts-count-' + type;
   budget.setAttribute('aria-describedby', status.id);
+  const useLowest = node('button', '', 'ts-lowest');
+  useLowest.type = 'button';
+  useLowest.addEventListener('click', () => {
+    budget.value = useLowest.value;
+    render();
+    showResults();
+  });
   const list = node('ul');
   const pages = node('div', '', 'ts-pages');
   const prev = node('button', 'Previous');
@@ -293,7 +303,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   }
   toggle.addEventListener('click', () => expand(filters.hidden));
   tools.append(toggle, back);
-  panel.replaceChildren(tools, filters, status, list, pages, note);
+  panel.replaceChildren(tools, filters, status, useLowest, list, pages, note);
 
   let page = 0;
   function render(index = 0) {
@@ -315,6 +325,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     clear.disabled = full && !selected && !address.value && !budget.value && !area.value && !storey.value &&
       order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
+    useLowest.hidden = !selection?.lowest;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
     next.disabled = end === count;
@@ -353,7 +364,13 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
         const label = capped ? 'Median within budget' : `Median of ${count} matching sales`;
         status.append(node('span', `${label} · $${median.toLocaleString('en-SG')}`, 'ts-median'));
       }
-      if (capped && !count) status.append(node('span', 'Change the price or another filter to see sales.', 'ts-limits'));
+      if (selection.lowest) {
+        const price = money(selection.lowest);
+        const label = selection.total === 1 ? 'Sale price' : 'Lowest sale';
+        status.append(node('span', `${label} · ${price}`, 'ts-limits'));
+        useLowest.value = price.slice(1);
+        useLowest.textContent = `Set limit to ${price}`;
+      }
     }
     list.replaceChildren(...(matches || []).slice(page, end).map(townSaleItem));
   }
@@ -387,6 +404,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       expand(true);
       budget.removeAttribute('aria-invalid');
       list.replaceChildren();
+      useLowest.hidden = true;
       note.replaceChildren();
       pages.hidden = true;
       clear.disabled = false;
