@@ -431,16 +431,18 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
     example += `
   <a class="est-sell-alt" href="#${t.toLowerCase()}-budget">Compare Bishan and Serangoon at ${money(BISHAN_SERANGOON_LIMIT)}</a>`;
   }
-  const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
+  const hasJumbo = inWin.filter((r) => r.flat_model === ADJOINED_MODEL).length >= MIN_MODEL_SALES;
+  const check = linkToAskingPrice(t) ? `\n  <a class="est-sell-alt"${hasJumbo ? ' style="margin-right:1em"' : ''} href="#for-sale">Check an asking price</a>` : '';
   const bedroom = oneBedroomAlternative(t, types, inWin, window12)
     ? '\n  <a class="est-sell-alt" href="#one-bedroom">Which flat has one bedroom?</a>' : '';
+  const jumbo = hasJumbo ? '\n  <a class="est-sell-alt" href="#maisonettes">Jumbo flats</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to ${monthLabel(months[0])}</caption>
     <thead><tr><th scope="col">Flat type</th><th scope="col">${months.length} months</th><th scope="col">12 months</th></tr></thead>
     <tbody>
       ${rows.join('\n      ')}
     </tbody>
-  </table></div>${example}${split}${check}${bedroom}`;
+  </table></div>${example}${split}${check}${bedroom}${jumbo}`;
 }
 
 // Match the landing page to the flat types buyers are comparing. Use only
@@ -872,13 +874,14 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
 
 // Flat models people search for by name. 'Adjoined flat' is the dataset's
 // name for a jumbo flat (two flats joined).
+export const ADJOINED_MODEL = 'Adjoined flat';
 const SPECIAL_MODELS = [
   ['Maisonette', 'Maisonette'],
   ['Model A-Maisonette', 'Model A maisonette'],
   ['Improved-Maisonette', 'Improved maisonette'],
   ['Premium Maisonette', 'Premium maisonette'],
   ['Executive Maisonette', 'Executive maisonette'],
-  ['Adjoined flat', 'Jumbo (adjoined) flat'],
+  [ADJOINED_MODEL, 'Jumbo (adjoined) flat'],
   ['DBSS', 'DBSS'],
   ['Premium Apartment Loft', 'Premium Apartment Loft'],
   ['Multi Generation', 'Multi-Generation'],
@@ -898,14 +901,26 @@ export function qualifyingModels(inWin) {
 export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '' }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
-  const hasJumbo = rows.some((row) => row.model === 'Adjoined flat');
-  const others = rows.some((row) => !/maisonette/i.test(row.model) && row.model !== 'Adjoined flat');
-  const parts = [hasMaisonette && 'Maisonettes', hasJumbo && 'jumbo flats', others && 'other flat models'].filter(Boolean);
+  const jumbo = rows.find((row) => row.model === ADJOINED_MODEL);
+  const others = rows.some((row) => !/maisonette/i.test(row.model) && row.model !== ADJOINED_MODEL);
+  const parts = [hasMaisonette && 'Maisonettes', jumbo && 'jumbo flats', others && 'other flat models'].filter(Boolean);
   const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   const heading = joined[0].toUpperCase() + joined.slice(1);
+  let intro = `<p class="src">Flat models with at least ${MIN_MODEL_SALES} resale sales in the last 12 months, from the dataset's flat model field. The dataset records most maisonettes as Executive flats.</p>`;
+  if (jumbo) {
+    const prices = jumbo.tx.map(priceOf);
+    const sizes = jumbo.tx.map((r) => Number(r.floor_area_sqm));
+    const low = Math.min(...sizes);
+    const high = Math.max(...sizes);
+    const size = low > 0 && Number.isFinite(high) ? ` (${low === high ? low : `${low}–${high}`} m²)` : '';
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const range = min === max ? money(min) : `${money(min)} to ${money(max)}`;
+    intro = `<p>${MIN_MODEL_SALES}+ sales per model in 12 months. ${jumbo.tx.length} jumbo flats${size} sold for ${range}. <a href="/hdb-prices/executive-flat-prices.html#jumbo-flats">Jumbo prices and rules</a>.</p>`;
+  }
   return `  <section data-est="models" id="maisonettes">
   <h2>${heading} in ${esc(t)}</h2>
-  <p class="src">Flat models with at least ${MIN_MODEL_SALES} resale sales in the last 12 months, from the dataset's flat model field. The dataset records most maisonettes as Executive flats.</p>
+  ${intro}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Flat model</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
