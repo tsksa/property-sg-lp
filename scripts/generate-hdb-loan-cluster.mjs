@@ -244,33 +244,59 @@ const ARTICLES = [
   {
     slug: 'msr-vs-tdsr-singapore',
     title: 'MSR vs TDSR Singapore: HDB Loan Limits | PropertySG',
-    headline: 'MSR vs TDSR in Singapore: how both limit your home loan',
-    description: 'Understand Singapore MSR and TDSR limits, the 30% and 55% thresholds, worked examples and how existing debts affect HDB affordability.',
+    modified: '2026-12-30',
+    headline: 'MSR vs TDSR in Singapore for HDB and bank loans',
+    citation: ['https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase', LOAN_SOURCES.masMsr, LOAN_SOURCES.masTdsr, SOURCES.ratios],
+    description: 'A loan from HDB uses the 30% MSR. A bank loan for the same flat also uses the 55% TDSR. Check the monthly income needed to meet both ratios.',
     category: 'Affordability',
     readTime: '8 min read',
-    lede: 'MSR measures the housing instalment. TDSR measures all monthly debt. For an HDB purchase, the tighter result—not the larger percentage—sets the practical limit.',
+    lede: 'A loan from HDB uses the 30% Mortgage Servicing Ratio (MSR). A bank loan for the same flat must also meet the 55% Total Debt Servicing Ratio (TDSR). The first measures housing payments. The second includes your other monthly repayments.',
     body: `
 <div class="guide-data cols-3">
 <table aria-label="Difference between MSR and TDSR" role="table">
   <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ratio</th><th scope="col" role="columnheader">What it measures</th><th scope="col" role="columnheader">Current ceiling</th></tr></thead>
   <tbody role="rowgroup">
-  <tr role="row"><td role="cell" data-label="Ratio">MSR</td><td role="cell" data-label="What it measures">Monthly instalments for the HDB flat or applicable executive condominium loan</td><td role="cell" data-label="Current ceiling">30% of gross monthly income</td></tr>
-  <tr role="row"><td role="cell" data-label="Ratio">TDSR</td><td role="cell" data-label="What it measures">All monthly debt repayments, including the new home loan</td><td role="cell" data-label="Current ceiling">55% of gross monthly income</td></tr>
+  <tr role="row"><td role="cell" data-label="Ratio">MSR</td><td role="cell" data-label="What it measures">Monthly property loan instalments. For an HDB flat, this applies with either lender.</td><td role="cell" data-label="Current ceiling">30% of gross monthly income</td></tr>
+  <tr role="row"><td role="cell" data-label="Ratio">TDSR</td><td role="cell" data-label="What it measures">All assessed monthly repayments, including the new mortgage. For an HDB flat, this applies to a bank loan.</td><td role="cell" data-label="Current ceiling">55% of gross monthly income</td></tr>
   </tbody>
 </table>
 </div>
 
+<p><strong>Does the 55% TDSR apply to a loan from HDB?</strong> No. <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">HDB’s comparison of lenders</a> lists TDSR for financial institutions only. For a loan from HDB, check your <a href="/insights/hfe-letter-singapore-guide.html">HDB Flat Eligibility (HFE) letter</a> for the amount HDB can lend you.</p>
+
 <h2>A worked example</h2>
-<p>Take a household with $8,000 gross monthly income and a $900 monthly car loan.</p>
+<p>Suppose you apply for your first bank loan on an HDB flat. You earn $8,000 a month before CPF deductions and pay $900 a month on a car loan. You have no other debts.</p>
 <ul>
   <li><strong>MSR ceiling:</strong> $8,000 × 30% = $2,400 for the housing instalment.</li>
   <li><strong>TDSR ceiling:</strong> $8,000 × 55% = $4,400 for all debts. After the $900 car loan, $3,500 remains.</li>
 </ul>
-<p>The HDB instalment is therefore constrained by the lower $2,400 MSR result, before the lender's interest-rate stress test and credit assessment.</p>
+<p>The bank uses the lower figure, so the assessed home loan instalment can be at most <strong>$2,400 a month</strong> under these two tests. The bank also checks your credit and how much of the flat price it can finance.</p>
 
 <h2>When TDSR becomes the tighter limit</h2>
 <p>With the same $8,000 income but $2,500 of existing monthly debt, TDSR leaves only $1,900 for the new home loan. That is below the $2,400 MSR ceiling, so TDSR becomes the practical constraint.</p>
-<p>Existing debts can include car, education, personal and other property loans, plus assessed credit-card obligations. Paying down debt can change affordability, but do not close facilities or restructure borrowing purely to pass a ratio without understanding the lender's rules.</p>
+<p>In this example, the two limits meet at $2,000 of other monthly repayments. That is $4,400 minus $2,400. When those repayments exceed $2,000, TDSR leaves less room for the mortgage.</p>
+
+<h2 id="income-for-a-bank-loan">How much income does a bank loan for an HDB flat require?</h2>
+<p>For a <strong>$2,400 assessed instalment</strong> and <strong>$900 in other monthly debt</strong>, the two ratios require at least <strong>$8,000 in gross monthly income</strong>. This example assumes a first housing loan, fixed pay and no other property loans or guarantees.</p>
+<ul>
+  <li>Divide the instalment by 30% for MSR. $2,400 ÷ 0.30 = $8,000.</li>
+  <li>Divide all monthly repayments by 55% for TDSR. ($2,400 + $900) ÷ 0.55 = $6,000.</li>
+  <li>Use the higher income to meet both tests. If other repayments rise to $2,500, TDSR requires $8,910 a month, rounded up to the next dollar.</li>
+</ul>
+<p>Use the instalment the bank assesses. For a new residential purchase, the bank uses the higher of 4% a year or the rate after the initial period under <a href="${LOAN_SOURCES.masTdsr}" rel="noopener">MAS assessment rules</a>. A promotional instalment can be lower.</p>
+<details id="loan-options" data-income-check hidden>
+  <summary>Check the income for a different instalment</summary>
+  <form novalidate autocomplete="off" aria-label="Income for a bank loan on an HDB flat">
+    <p>Use monthly figures for your first housing loan. Include other debt payments such as a car loan. Enter 0 if you have none. Your figures stay in this browser.</p>
+    <label>Assessed instalment (S$)<input id="assessed-payment" type="text" inputmode="decimal" value="2,400" required></label>
+    <label>Other repayments (S$)<input id="monthly-debts" type="text" inputmode="decimal" value="900" required></label>
+    <p id="loan-error" role="alert" hidden></p>
+    <button type="submit">Check monthly income</button>
+    <p id="income-result" tabindex="-1" hidden><strong></strong> <span></span></p>
+  </form>
+</details>
+<script type="module" src="/assets/hdb-income-check.mjs"></script>
+<p>To start with your income instead, choose Bank loan in the <a href="/calculator/#hdb-budget">HDB flat budget calculator</a>. Ask the bank how it treats variable pay, other property loans or any guarantees.</p>
 
 <h2>Why a ratio-compliant loan can still be uncomfortable</h2>
 <p>The regulatory ceilings are not a recommended household budget. They do not know your childcare costs, renovation plan, variable income or retirement targets. CPF recommends prudent planning and notes that a lower housing ratio can leave more room for other commitments.</p>
@@ -284,11 +310,12 @@ const ARTICLES = [
 </ol>
 
 <h2>Official source and review date</h2>
-<p>Reviewed ${reviewed} against CPF Board's <a href="${SOURCES.ratios}" rel="noopener">home-buying guide</a>, which states the current 30% MSR and 55% TDSR ceilings.</p>`,
+<p>Reviewed 30 Dec 2026 against <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase" rel="noopener">HDB’s loan comparison</a>, the <a href="${LOAN_SOURCES.masMsr}" rel="noopener">MAS rules for MSR and TDSR</a>, <a href="${LOAN_SOURCES.masTdsr}" rel="noopener">MAS guidance on calculating TDSR</a> and <a href="${SOURCES.ratios}" rel="noopener">CPF Board’s home-buying guide</a>.</p>`,
     faqs: [
-      ['What is the MSR limit in Singapore?', 'MSR is capped at 30% of gross monthly income for housing loans used to buy an HDB flat or an executive condominium whose minimum occupation period has not expired.'],
-      ['What is the TDSR limit in Singapore?', 'TDSR is capped at 55% of gross monthly income and includes all assessed monthly debt repayments, including the new housing loan.'],
-      ['Do both MSR and TDSR apply to an HDB bank loan?', 'For an HDB purchase, lenders assess the applicable housing and total-debt limits. The practical housing instalment is constrained by whichever assessment produces the lower permitted amount.'],
+      ['What is the MSR limit in Singapore?', 'The Mortgage Servicing Ratio caps monthly property loan repayments at 30% of gross monthly income when buying an HDB flat or an executive condominium still within its minimum occupation period.'],
+      ['What is the TDSR limit in Singapore?', 'For a new bank loan to buy a home, the Total Debt Servicing Ratio generally caps assessed monthly debt repayments at 55% of gross monthly income. This includes the new loan.'],
+      ['Do both MSR and TDSR apply to an HDB bank loan?', 'Yes. For a bank loan to buy an HDB flat, the property loan payments must fit the 30% MSR and all debt payments must fit the 55% TDSR. The lower monthly allowance limits the instalment.'],
+      ['Does TDSR apply to a housing loan from HDB?', 'No. HDB uses the 30% MSR for its own housing loans. The 55% TDSR applies when a bank finances the flat. Check your HFE letter for your HDB loan amount.'],
     ],
   },
   {
@@ -625,7 +652,7 @@ function schemas(article) {
       datePublished: article.published || published, dateModified: article.modified || '2026-08-26', inLanguage: 'en-SG',
       author: { '@type': 'Person', '@id': 'https://joetay.com/about-joe/#joe-tay', name: 'Joe Tay', url: 'https://joetay.com/about-joe/', identifier: 'CEA R009618D' },
       publisher: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/', alternateName: 'Joe Tay' },
-      mainEntityOfPage: url,
+      mainEntityOfPage: url, citation: article.citation,
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -686,7 +713,7 @@ function page(article) {
 <meta property="article:section" content="${esc(article.category)}">
 ${schemas(article)}
 ${fontLinksHtml()}
-<link rel="stylesheet" href="blog.css">${article.slug === 'hdb-loan-vs-bank-loan-singapore' ? '\n<link rel="stylesheet" href="/assets/hdb-loan-comparison.css">' : ''}
+<link rel="stylesheet" href="blog.css">${['hdb-loan-vs-bank-loan-singapore', 'msr-vs-tdsr-singapore'].includes(article.slug) ? '\n<link rel="stylesheet" href="/assets/hdb-loan-comparison.css">' : ''}
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">

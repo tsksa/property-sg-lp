@@ -274,7 +274,9 @@ for (const file of pages) {
     // apex-hosted previews point at a file that actually exists at that exact path.
     const img = s.match(/property="og:image" content="([^"]*)"/)?.[1] || '';
     const apex = 'https://joetay.com/';
-    if (img.startsWith(apex) && !fs.existsSync(img.slice(apex.length))) {
+    // The cache version belongs to the URL. Only its pathname identifies the file.
+    const imageFile = img.startsWith(apex) ? path.join(ROOT, new URL(img).pathname) : null;
+    if (imageFile && !fs.statSync(imageFile, { throwIfNoEntry: false })?.isFile()) {
       fail(file, `og:image does not resolve to a file at that path: ${img}`);
     }
     if (!img.startsWith(apex) && !KNOWN_HOTLINKED_OG_IMAGES.has(file)) {

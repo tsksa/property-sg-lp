@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -56,14 +58,51 @@ test('cover images exist in every size and stay small', () => {
   }
 });
 
+test('the revised loan graphic uses a new URL at both sizes without changing file paths', () => {
+  const cover = covers.find(c => c.slug === 'msr-vs-tdsr-singapore');
+  assert.ok(cover.version);
+  const article = read(`insights/${cover.slug}.html`);
+  const index = read('insights/index.html');
+  const files = coverPaths(cover.slug);
+  for (const [kind, path] of Object.entries(files)) {
+    const url = `${path}?v=${cover.version}`;
+    assert.ok(article.includes(url), kind);
+    assert.ok(!article.includes(`${path}"`) && !article.includes(`${path} `), kind);
+    if (kind.endsWith('Small')) assert.ok(index.includes(url), kind);
+  }
+});
+
+test('the consistency check resolves versioned previews and rejects missing files, directories and other hosts', (t) => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'article-preview-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const page = 'insights/msr-vs-tdsr-singapore.html';
+  const image = 'img/insights/msr-vs-tdsr-singapore.jpg';
+  const html = read(page);
+  for (const file of ['sitemap.xml', page, image]) {
+    fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, file), path.join(cwd, file));
+  }
+  for (const [url, error] of [
+    [`https://joetay.com/${image}?v=20261230`, null],
+    ['https://joetay.com/img/insights/missing.jpg?v=2', /does not resolve to a file/],
+    ['https://joetay.com/img/insights/?v=2', /does not resolve to a file/],
+    [`https://example.org/${image}?v=2`, /hotlinked from a third party/],
+  ]) {
+    fs.writeFileSync(path.join(cwd, page), html.replace(/property="og:image" content="[^"]*"/, `property="og:image" content="${url}"`));
+    const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-consistency.mjs')], { cwd, encoding: 'utf8' });
+    assert.equal(run.status, error ? 1 : 0, run.stderr);
+    if (error) assert.match(run.stderr + run.stdout, error);
+  }
+});
+
 test('each article opens with its cover and uses it as the share preview', () => {
   for (const c of covers) {
     const html = read(`insights/${c.slug}.html`);
-    const url = `https://joetay.com${coverPaths(c.slug).jpg}`;
+    const url = `https://joetay.com${coverPaths(c.slug, c.version).jpg}`;
     assert.equal((html.match(new RegExp(COVER_MARKER, 'g')) || []).length, 1, `${c.slug}: expected one cover figure`);
     assert.ok(html.indexOf(COVER_MARKER) < html.indexOf('<section class="article-body"'), `${c.slug}: the cover must come before the article body`);
-    assert.match(html, new RegExp(`<meta property="og:image" content="${url}">`), `${c.slug}: og:image`);
-    assert.match(html, new RegExp(`<meta name="twitter:image" content="${url}">`), `${c.slug}: twitter:image`);
+    assert.ok(html.includes(`<meta property="og:image" content="${url}">`), `${c.slug}: og:image`);
+    assert.ok(html.includes(`<meta name="twitter:image" content="${url}">`), `${c.slug}: twitter:image`);
     assert.ok(html.includes(`"image": "${url}"`), `${c.slug}: BlogPosting image`);
     const alt = html.match(/<figure class="article-cover"[\s\S]*?alt="([^"]+)"/)[1];
     assert.ok(alt.length > 20, `${c.slug}: cover needs a descriptive alt`);

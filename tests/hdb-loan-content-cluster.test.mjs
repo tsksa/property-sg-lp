@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compareInstalments } from '../assets/hdb-loan-comparison.mjs';
+import { incomeForFlat } from '../assets/hdb-income-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -21,11 +22,50 @@ test('the HDB loan and policy guides are indexable, sourced and calculator-linke
     const html = read(`insights/${slug}.html`);
     assert.match(html, /<link rel="canonical" href="https:\/\/joetay\.com\/insights\//);
     assert.match(html, /<meta name="robots" content="index,follow/);
-    assert.match(html, slug === 'hdb-loan-vs-bank-loan-singapore' ? /Loan rules reviewed 30 Oct 2026/ : /Reviewed (25|26) Aug 2026/);
+    const reviews = {
+      'hdb-loan-vs-bank-loan-singapore': /Loan rules reviewed 30 Oct 2026/,
+      'msr-vs-tdsr-singapore': /Reviewed 30 Dec 2026/,
+    };
+    assert.match(html, reviews[slug] || /Reviewed (25|26) Aug 2026/);
     assert.match(html, /href="\/calculator\/">HDB loan calculator<\/a>/);
     assert.match(html, /https:\/\/(?:www\.)?(?:hdb\.gov\.sg|cpf\.gov\.sg)\//);
     assert.doesNotMatch(html, /guaranteed approval|financial advice tailored to you/i);
   }
+});
+
+test('the MSR guide distinguishes lenders in the answer, sources and no-script example', () => {
+  const html = read('insights/msr-vs-tdsr-singapore.html');
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map(m => JSON.parse(m[1]));
+  const article = schemas.find(schema => schema['@type'] === 'Article');
+  assert.equal(article.dateModified, '2026-12-30');
+  assert.match(article.description, /loan from HDB uses the 30% MSR.*bank loan.*also uses the 55% TDSR/);
+  assert.ok(article.citation.some(url => url.endsWith('/credit-to-finance-a-flat-purchase')));
+  assert.ok(article.citation.some(url => url.endsWith('/msr-and-tdsr-rules')));
+  for (const url of article.citation) assert.ok(html.includes('href="' + url + '"'));
+  const faqs = schemas.find(schema => schema['@type'] === 'FAQPage').mainEntity;
+  const answer = question => faqs.find(item => item.name === question).acceptedAnswer.text;
+  assert.match(answer('Does TDSR apply to a housing loan from HDB?'), /^No\..*30% MSR.*55% TDSR.*bank/);
+  assert.match(answer('Do both MSR and TDSR apply to an HDB bank loan?'), /^Yes\..*30% MSR.*55% TDSR/);
+  assert.ok(read('llms.txt').includes(answer('What is the MSR limit in Singapore?')));
+  assert.match(html, /<h2 id="income-for-a-bank-loan">[\s\S]*?\$2,400 ÷ 0\.30 = \$8,000[\s\S]*?\$8,910[\s\S]*?data-income-check hidden>/);
+  assert.ok(html.includes('href="/calculator/#hdb-budget"'));
+  assert.match(html, /<script type="module" src="\/assets\/hdb-income-check\.mjs"><\/script>/);
+  assert.doesNotMatch(read('assets/hdb-income-check.mjs'), /\b(fetch|localStorage|sessionStorage|sendBeacon|gtag)\b/);
+});
+
+test('a first HDB bank loan needs enough income for both tests even at the one-cent boundary', () => {
+  assert.deepEqual(incomeForFlat('2,400', '900'), { msr: 8000, tdsr: 6000, income: 8000 });
+  assert.deepEqual(incomeForFlat('2.4k', '2,000'), { msr: 8000, tdsr: 8000, income: 8000 });
+  assert.deepEqual(incomeForFlat('S$2,400', '2500'), { msr: 8000, tdsr: 8910, income: 8910 });
+  assert.equal(incomeForFlat('2400', '2,000.01').income, 8001);
+  assert.equal(incomeForFlat('2400.01', '0').income, 8001);
+  assert.equal(incomeForFlat('2399.70', '0.00').income, 7999);
+  for (const invalid of ['', '1,00', '-50', '0.001', '1e4', '9'.repeat(18)]) {
+    assert.equal(incomeForFlat(invalid, '0').field, 'payment');
+    assert.equal(incomeForFlat('2400', invalid).field, 'debt');
+  }
+  assert.equal(incomeForFlat('0', '0').field, 'payment');
+  assert.equal(incomeForFlat('90071992547409.91', '0.01').field, 'debt');
 });
 
 test('visible FAQs exactly mirror FAQPage schema', () => {
