@@ -254,6 +254,11 @@ function renderResult(root, state) {
   result.append(heading);
   const town = (sales.block[0] || sales.street[0])?.town;
   if (town) result.append(el('p', { class: 'jte-town', text: titleCase(town) }));
+  if (sales.streetUnavailable) {
+    const id = idPrefix + '-scope';
+    heading.setAttribute('aria-describedby', id);
+    result.append(el('p', { id, class: 'jte-help', text: 'Showing this block only. The street comparison is temporarily unavailable.' }));
+  }
   if (!postal && !sales.block.length) {
     result.append(el('p', { class: 'jte-help', text: 'No sales matched this block. Check the block number. The figures below cover the street.' }));
   }
@@ -549,7 +554,7 @@ function mount(root) {
         return;
       }
       if (!addr) { track('estimate_error', {reason:'not_found'}); setError('That postal code was not found. Check it, or WhatsApp Joe and he will pull the numbers for you.', true); return; }
-      const fetched = await fetchSales(addr, fetchJSON);
+      const fetched = await fetchSales(addr, fetchJSON, { allowBlockOnly: true });
       if (current !== generation) return;
       const now = new Date();
       const sales = { ...fetched, block: validSalesRecords(fetched.block, now), street: validSalesRecords(fetched.street, now) };
