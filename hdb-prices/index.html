@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG</title>
-<meta name="description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
+<meta name="description" content="Singapore’s median HDB resale price was $635,000 across 25,922 sales in the 12 months to Nov 2026. Compare 26 towns by flat type or save the CSV.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG">
-<meta property="og:description" content="Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.">
+<meta property="og:description" content="Singapore’s median HDB resale price was $635,000 across 25,922 sales in the 12 months to Nov 2026. Compare 26 towns by flat type or save the CSV.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,9 +29,9 @@
  "@type": "WebPage",
  "name": "HDB Resale Prices 2026 by Town &amp; Flat Type | PropertySG",
  "url": "https://joetay.com/hdb-prices/",
- "description": "Compare HDB resale prices across 26 towns by flat type, budget and remaining lease. See sales near MRT stations and 12-month medians to Nov 2026.",
+ "description": "Singapore’s median HDB resale price was $635,000 across 25,922 sales in the 12 months to Nov 2026. Compare 26 towns by flat type or save the CSV.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-28",
+ "dateModified": "2026-12-29",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -73,7 +73,15 @@
    "url": "https://joetay.com/hdb-prices/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-28",
+   "temporalCoverage": "2025-12/2026-11",
+   "distribution": [
+    {
+     "@type": "DataDownload",
+     "encodingFormat": "text/csv",
+     "contentUrl": "https://joetay.com/hdb-prices/hdb-resale-prices-by-town.csv"
+    }
+   ],
+   "dateModified": "2026-12-29",
    "creator": {
     "@type": "RealEstateAgent",
     "@id": "https://joetay.com/#agent",
@@ -153,6 +161,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Sembawang, with a median Executive resale price of $762,500 across 68 sales in the 12 months to 2026-11. Next was Jurong West at $776,500. Only towns with at least 10 Executive sales are compared."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I download HDB resale prices by town and flat type?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Exclude the Singapore row when adding town totals."
      }
     }
    ]
@@ -372,9 +388,16 @@ html.jt-theme-dark .budget-finder [aria-invalid]{border-color:#ffb4ae}
   background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat
 }
 @media(forced-colors:active){#town-view,#budget-type{appearance:auto;background-image:none}}
-.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;container-type:inline-size}
 .town-nav a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #bdc9cf;background:#fff;border-radius:10px;font-size:.9375rem;font-weight:600}
-#compare-towns,.town-tools select,.hub-tbl a,.hub-tbl button{scroll-margin-block:94px}
+.town-nav a[download]{margin-left:auto;gap:5px}
+.town-nav svg{width:1.1em;height:1.1em}
+.town-download{margin:16px 0}
+.town-download summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--emerald-text)}
+.town-download p{margin:4px 0 12px}
+#compare-towns,.town-nav a,.town-tools select,.hub-tbl a,.hub-tbl button,.town-download :is(summary,a){scroll-margin-block:94px}
+/* The sideways scroller clips row margins. Reserve space for the header and contact bar on the page. */
+html:has(.hub-tbl:focus-within){scroll-padding-block:max(96px,4rem) calc(max(84px,3rem) + env(safe-area-inset-bottom))}
 .town-tools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0}
 .town-tools label{font-weight:600}
 .town-tools select{appearance:auto;flex:auto;width:12rem;max-width:100%;min-width:0;min-height:48px;font:inherit;font-size:1rem;color:var(--navy);background:white;border:1px solid #758799;border-radius:10px;padding:6px 10px}
@@ -402,7 +425,7 @@ html.jt-theme-dark .budget-finder [aria-invalid]{border-color:#ffb4ae}
 .town-compact :is(th,td):first-child{position:static;box-shadow:none;width:38%}
 .town-compact th{font-size:.9375rem}
 .town-compact a{padding-block:6px}
-:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button,.town-download summary,.town-download a):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 .hub-tbl:focus-visible,.hub-tbl :is(a,button):focus-visible{outline-offset:-2px}
 html.jt-theme-dark :is(.town-nav a,.town-tools select){background:#102447;border-color:#7692ab}
 html.jt-theme-dark .town-tools select{color:#f8fafc}
@@ -416,7 +439,11 @@ html.jt-theme-dark .hub-tbl:not(.town-compact) :is(th,td):first-child{box-shadow
 @media(max-width:600px){
   main:has(.town-nav){padding-top:22px;padding-inline:16px}
   .town-nav{gap:6px}
-  .town-nav a{font-size:.875rem;padding:7px 9px}
+  .town-nav a{font-size:.875rem;padding:7px;justify-content:center;flex:auto}
+}
+@container(max-width:21.375rem){
+  .town-nav a{flex:1 0 42%;min-width:0;justify-content:center;overflow-wrap:anywhere}
+  .town-nav svg{display:none}
 }
 @container (max-width:18rem){
   .town-compact :is(th,td){padding-inline:4px}
@@ -514,12 +541,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>HDB resale prices by town in 2026</h1>
-  <p class="lede">Compare 2-room to 5-room and Executive flats. Open a town to check recent sales by street and block.</p>
-  <p class="src">Data to Nov 2026 (data.gov.sg) · HDB Resale Flat Prices dataset · figures cover the 12 months Dec 2025 to Nov 2026. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
+  <p class="lede">Singapore’s median HDB resale price was $635,000 across 25,922 sales in the 12 months to Nov 2026. For 11,239 4-room flats, the median was $630,000.</p>
+  <p class="src">Data to Nov 2026 (data.gov.sg). <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB resale registrations</a> from Dec 2025 to Nov 2026. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <nav class="town-nav" aria-label="Price comparisons">
-    <a href="#compare-towns">By flat type</a>
-    <a href="#resale-budgets">By budget</a>
+    <a href="#compare-towns">Flat type</a>
+    <a href="#resale-budgets">Budget</a>
     <a href="#near-mrt">Near MRT</a>
+    <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download="hdb-resale-prices-2025-12-to-2026-11.csv" aria-label="Save CSV of HDB resale prices for all 26 towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save CSV</a>
   </nav>
   <h2 id="compare-towns">Compare 26 towns by flat type</h2>
   <div class="town-tools" hidden>
@@ -573,6 +601,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tfoot>
   </table></div>
   <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
+  <details class="town-download" id="town-download">
+    <summary>How to read the resale price CSV</summary>
+    <p><a href="/hdb-prices/hdb-resale-prices-by-town.csv" download="hdb-resale-prices-2025-12-to-2026-11.csv">Download all 26 towns and Singapore (CSV)</a> for Dec 2025 to Nov 2026. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
+    <p>Totals include every HDB flat type. The five price columns cover 2-room to 5-room and Executive flats. A blank price and count mean fewer than 10 sales for that type. The Singapore figures include those sales.</p>
+    <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
+  </details>
   <div class="callouts">
     <p><strong>Cheapest town for a 4-room resale flat</strong><br><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a>: median $530,000 across 611 sales.</p>
     <p><strong>Most expensive town for a 4-room resale flat</strong><br><a href="/hdb-prices/central-area/#4-room">Central Area</a>: median $1,160,000 across 90 sales.</p>
@@ -591,6 +625,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     var names = heads.map(function (head) { return head.textContent; });
     var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
       return { row: row, total: row.cells[sales].getAttribute('data-v') };
+    });
+
+    // In the full view, a pinned town can cover a price even after the browser
+    // scrolls to the focused link. Leave touch scrolling and clicks alone.
+    table.addEventListener('focusin', function (event) {
+      var target = event.target;
+      if (!target.matches(':is(a,button):focus-visible') || container.scrollWidth <= container.clientWidth) return;
+      var first = target.closest('tr').cells[0];
+      var pinned = getComputedStyle(first).position === 'sticky';
+      if (pinned && first.contains(target)) return;
+      var edge = container.getBoundingClientRect();
+      var left = pinned ? first.getBoundingClientRect().right : edge.left;
+      var rect = target.getBoundingClientRect();
+      if (rect.left < left + 3) container.scrollLeft += rect.left - left - 3;
+      else if (rect.right > edge.right - 3) container.scrollLeft += rect.right - edge.right + 3;
     });
 
     function sortBy(col, asc) {
@@ -909,6 +958,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <details class="faq-item"><summary>Which HDB town has the highest median resale price?</summary><p>Bukit Timah, with a 12-month median of $978,000.</p></details>
       <details class="faq-item"><summary>Which town has the cheapest 3-room HDB resale flats?</summary><p>Toa Payoh, with a median 3-room resale price of $375,000 across 424 sales in the 12 months to 2026-11. Next was Geylang at $381,000. Only towns with at least 10 3-room sales are compared.</p></details>
       <details class="faq-item"><summary>Which town has the cheapest Executive HDB resale flats?</summary><p>Sembawang, with a median Executive resale price of $762,500 across 68 sales in the 12 months to 2026-11. Next was Jurong West at $776,500. Only towns with at least 10 Executive sales are compared.</p></details>
+      <details class="faq-item"><summary>Can I download HDB resale prices by town and flat type?</summary><p>Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Exclude the Singapore row when adding town totals.</p></details>
   </div>
   <div class="cta">
     <h2>What would <em>your</em> flat fetch?</h2>

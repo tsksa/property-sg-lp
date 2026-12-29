@@ -4,9 +4,11 @@ import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
+import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
@@ -938,6 +940,58 @@ test('pages show the data month and mark dateModified on the WebPage and Dataset
   assert.ok(home.some((n) => n['@id'] === 'https://joetay.com/#agent' && n['@type'] === 'RealEstateAgent'));
 });
 
+test('the download keeps small samples blank, rounds once and separates Singapore from the towns', () => {
+  const sample = { med: 500000.5, psf: 529.9, yoy: -1.33, n: 19,
+    types: { '3 ROOM': { med: 345000, n: 9 }, '4 ROOM': { med: 493500.5, n: 10 } } };
+  const settings = {
+    indexRows: [{ town: 'Jurong East', ...sample }], singapore: { ...sample, yoy: null },
+    flatTypes: ['3 ROOM', '4 ROOM'], window12, sourceUrl: 'https://data.gov.sg/', licence: 'https://data.gov.sg/open-data-licence',
+  };
+  const [header, first, total] = townPricesCsv(settings).trimEnd().split('\n');
+  assert.ok(header.includes('3_room_median_sgd,3_room_sales,4_room_median_sgd,4_room_sales'));
+  assert.match(first, /^Jurong East,town,2025-08,2026-07,19,500001,530,-1\.3,,,493501,10,/);
+  assert.match(total, /^Singapore,country,2025-08,2026-07,19,500001,530,,,,493501,10,/);
+  const render = values => townPricesCsv({ ...settings, indexRows: [{ ...settings.indexRows[0], ...values }] });
+  assert.match(render({ town: 'Test, "Area"', yoy: -0.01 }), /"Test, ""Area""",town,.*530,0\.0,/);
+  assert.throws(() => render({ town: '=1+2' }), /Invalid field/);
+  assert.throws(() => render({ med: NaN }), /Invalid field/);
+  assert.throws(() => render({ n: 17 }), /inconsistent/);
+  assert.throws(() => townPricesCsv({ ...settings, window12: window12.slice(1) }), /incomplete/);
+});
+
+test('the HDB download, table and dataset describe the same prices, months and sales counts', () => {
+  const html = readHub();
+  const data = ldNodes(html).find(n => n['@type'] === 'Dataset');
+  const [from, through] = data.temporalCoverage.split('/');
+  assert.deepEqual(data.distribution, [{
+    '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://joetay.com/hdb-prices/' + HUB_CSV,
+  }]);
+  const file = `href="/hdb-prices/${HUB_CSV}" download="hdb-resale-prices-${from}-to-${through}.csv"`;
+  assert.equal(html.split(file).length - 1, 2);
+  assert.ok(html.includes('Can I download HDB resale prices by town and flat type?'));
+  const raw = fs.readFileSync(path.join(ROOT, 'hdb-prices', HUB_CSV), 'utf8');
+  const [names, ...rows] = raw.trimEnd().split('\n').map(line => line.split(','));
+  const table = html.split('<table id="town-table">')[1].split('</table>')[0];
+  const records = [...table.matchAll(/<tr><td(?: data-v="[^"]+")?>(.*?)<\/td>(.*?)<\/tr>/g)];
+  assert.equal(rows.length, townDirs().length + 1);
+  assert.equal(records.length, rows.length);
+  assert.equal(new Set(names).size, 20);
+  let total = 0;
+  for (const [i, row] of rows.entries()) {
+    const [, area, body] = records[i];
+    const cells = [...body.matchAll(/<td data-v="([^"]*)"(?: data-n="(\d+)")?>/g)];
+    const national = i === rows.length - 1;
+    assert.equal(row.length, names.length);
+    assert.deepEqual(row.slice(0, 4), [decode(area.replace(/<[^>]+>/g, '')), national ? 'country' : 'town', from, through]);
+    assert.deepEqual(row.slice(4, 7), [cells[8][1], cells[0][1], cells[2][1]]);
+    assert.equal(row[7], cells[1][1] === '-0.0' ? '0.0' : cells[1][1]);
+    assert.deepEqual(row.slice(8, 18), cells.slice(3, 8).flatMap(cell => [cell[1], cell[2] || '']));
+    assert.deepEqual(row.slice(18), [data.isBasedOn, data.license]);
+    if (national) assert.equal(Number(row[4]), total);
+    else total += Number(row[4]);
+  }
+});
+
 test('the hub tables every town plus Singapore, and its FAQ names the cheapest town per flat type', () => {
   const html = readHub();
   const table = html.match(/<table id="town-table">[\s\S]*?<\/table>/)[0];
@@ -1384,6 +1438,34 @@ test('buyer snippets fall back without a reliable median and price checks match 
       assert.match(link, /data-cta-location="estate_[a-z0-9_]+" data-lead-type="hdb_buyer"/);
     }
   }
+});
+
+test('keyboard focus in the HDB price table clears fixed bars and the pinned town column', () => {
+  const hub = readHub();
+  assert.ok(hub.includes('html:has(.hub-tbl:focus-within){scroll-padding-block:'));
+  const listener = hub.match(/table\.addEventListener\('focusin',[\s\S]*?\n    \}\);/)[0];
+  const container = { clientWidth: 360, scrollWidth: 790, scrollLeft: 200,
+    getBoundingClientRect: () => ({ left: 20, right: 380 }) };
+  let focus;
+  runInNewContext(listener, { container, getComputedStyle: element => element,
+    table: { addEventListener: (_, fn) => { focus = fn; } } });
+  function move(left, { pinned = true, keyboard = true, town = false } = {}) {
+    container.scrollLeft = 200;
+    const first = { position: pinned ? 'sticky' : 'static', contains: () => town,
+      getBoundingClientRect: () => ({ right: 150 }) };
+    focus({ target: {
+      matches: selector => keyboard && selector.includes(':focus-visible'),
+      closest: () => ({ cells: [first] }),
+      getBoundingClientRect: () => ({ left, right: left + 60 }),
+    } });
+    return container.scrollLeft;
+  }
+  assert.ok(move(100) <= 150, 'uncover the leading digits when tabbing back');
+  assert.ok(move(355) >= 235, 'reveal the right edge when tabbing forward');
+  assert.equal(move(100, { pinned: false }), 200);
+  assert.equal(move(25, { town: true }), 200);
+  assert.equal(move(100, { keyboard: false }), 200);
+  assert.equal(move(225), 200);
 });
 
 test('the price selector links only published samples and pairs each median with its own sales count', () => {

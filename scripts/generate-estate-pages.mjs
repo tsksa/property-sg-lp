@@ -29,6 +29,7 @@ import {
 
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
+import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
@@ -329,9 +330,16 @@ html.jt-theme-dark .budget-finder [aria-invalid]{border-color:#ffb4ae}
   background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat
 }
 @media(forced-colors:active){#town-view,#budget-type{appearance:auto;background-image:none}}
-.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.town-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;container-type:inline-size}
 .town-nav a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #bdc9cf;background:#fff;border-radius:10px;font-size:.9375rem;font-weight:600}
-#compare-towns,.town-tools select,.hub-tbl a,.hub-tbl button{scroll-margin-block:94px}
+.town-nav a[download]{margin-left:auto;gap:5px}
+.town-nav svg{width:1.1em;height:1.1em}
+.town-download{margin:16px 0}
+.town-download summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--emerald-text)}
+.town-download p{margin:4px 0 12px}
+#compare-towns,.town-nav a,.town-tools select,.hub-tbl a,.hub-tbl button,.town-download :is(summary,a){scroll-margin-block:94px}
+/* The sideways scroller clips row margins. Reserve space for the header and contact bar on the page. */
+html:has(.hub-tbl:focus-within){scroll-padding-block:max(96px,4rem) calc(max(84px,3rem) + env(safe-area-inset-bottom))}
 .town-tools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0}
 .town-tools label{font-weight:600}
 .town-tools select{appearance:auto;flex:auto;width:12rem;max-width:100%;min-width:0;min-height:48px;font:inherit;font-size:1rem;color:var(--navy);background:white;border:1px solid #758799;border-radius:10px;padding:6px 10px}
@@ -359,7 +367,7 @@ html.jt-theme-dark .budget-finder [aria-invalid]{border-color:#ffb4ae}
 .town-compact :is(th,td):first-child{position:static;box-shadow:none;width:38%}
 .town-compact th{font-size:.9375rem}
 .town-compact a{padding-block:6px}
-:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+:is(.town-nav a,.town-tools select,.hub-tbl,.hub-tbl a,.hub-tbl button,.town-download summary,.town-download a):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 .hub-tbl:focus-visible,.hub-tbl :is(a,button):focus-visible{outline-offset:-2px}
 html.jt-theme-dark :is(.town-nav a,.town-tools select){background:#102447;border-color:#7692ab}
 html.jt-theme-dark .town-tools select{color:#f8fafc}
@@ -373,7 +381,11 @@ html.jt-theme-dark .hub-tbl:not(.town-compact) :is(th,td):first-child{box-shadow
 @media(max-width:600px){
   main:has(.town-nav){padding-top:22px;padding-inline:16px}
   .town-nav{gap:6px}
-  .town-nav a{font-size:.875rem;padding:7px 9px}
+  .town-nav a{font-size:.875rem;padding:7px;justify-content:center;flex:auto}
+}
+@container(max-width:21.375rem){
+  .town-nav a{flex:1 0 42%;min-width:0;justify-content:center;overflow-wrap:anywhere}
+  .town-nav svg{display:none}
 }
 @container (max-width:18rem){
   .town-compact :is(th,td){padding-inline:4px}
@@ -798,8 +810,11 @@ const budgets = budgetTables({
   salesByType: budgetData.sales, totals: singapore.types,
 });
 const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.accessed, DATASET, esc });
+const csvPath = `/hdb-prices/${HUB_CSV}`;
+const csvName = `hdb-resale-prices-${window12[11]}-to-${generatedAt}.csv`;
 const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
-    <a href="#compare-towns">By flat type</a>${budgets ? '\n    <a href="#resale-budgets">By budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
+    <a href="#compare-towns">Flat type</a>${budgets ? '\n    <a href="#resale-budgets">Budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
+    <a href="${csvPath}" download="${csvName}" aria-label="Save CSV of HDB resale prices for all ${indexRows.length} towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save CSV</a>
   </nav>
   <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
   <div class="town-tools" hidden>
@@ -824,6 +839,12 @@ ${hubRows}
     </tfoot>
   </table></div>
   <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
+  <details class="town-download" id="town-download">
+    <summary>How to read the resale price CSV</summary>
+    <p><a href="${csvPath}" download="${csvName}">Download all ${indexRows.length} towns and Singapore (CSV)</a> for ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
+    <p>Totals include every HDB flat type. The five price columns cover 2-room to 5-room and Executive flats. A blank price and count mean fewer than ${MIN_TYPE_SALES} sales for that type. The Singapore figures include those sales.</p>
+    <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
+  </details>
 ${callouts}
 ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and street: ${detailHubLinks.join(', ')}.</p>` : ''}
   <script>
@@ -838,6 +859,21 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
     var names = heads.map(function (head) { return head.textContent; });
     var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
       return { row: row, total: row.cells[sales].getAttribute('data-v') };
+    });
+
+    // In the full view, a pinned town can cover a price even after the browser
+    // scrolls to the focused link. Leave touch scrolling and clicks alone.
+    table.addEventListener('focusin', function (event) {
+      var target = event.target;
+      if (!target.matches(':is(a,button):focus-visible') || container.scrollWidth <= container.clientWidth) return;
+      var first = target.closest('tr').cells[0];
+      var pinned = getComputedStyle(first).position === 'sticky';
+      if (pinned && first.contains(target)) return;
+      var edge = container.getBoundingClientRect();
+      var left = pinned ? first.getBoundingClientRect().right : edge.left;
+      var rect = target.getBoundingClientRect();
+      if (rect.left < left + 3) container.scrollLeft += rect.left - left - 3;
+      else if (rect.right > edge.right - 3) container.scrollLeft += rect.right - edge.right + 3;
     });
 
     function sortBy(col, asc) {
@@ -931,14 +967,20 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
     if (document.fonts) document.fonts.ready.then(fitTable);
   })();
   </script>`;
-const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt, indexRows, DATASET, API, singapore, dateModified: today });
+const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt, indexRows, DATASET, API, singapore,
+  dateModified: today, window12, csvUrl: SITE + csvPath });
+fs.writeFileSync(path.join(OUT, HUB_CSV), townPricesCsv({
+  indexRows, singapore, window12, flatTypes: HUB_TYPES, sourceUrl: hubSchema[0].isBasedOn, licence: hubSchema[0].license,
+}));
+const national = `Singapore’s median HDB resale price was ${money(singapore.med)} across ${singapore.n.toLocaleString('en-SG')} sales in the 12 months to ${monthLabel(generatedAt)}.`;
+const sgFour = singapore.types['4 ROOM'];
 fs.writeFileSync(path.join(OUT, 'index.html'), pageShell({
   path: '/hdb-prices/',
   titleTag: `HDB Resale Prices ${dataYear} by Town &amp; Flat Type | PropertySG`,
-  desc: `Compare HDB resale prices across ${indexRows.length} towns by flat type${budgets ? ', budget and remaining lease' : ''}. See ${nearMrt ? 'sales near MRT stations and ' : ''}12-month medians to ${monthLabel(generatedAt)}.`,
+  desc: `${national} Compare ${indexRows.length} towns by flat type or save the CSV.`,
   h1: `HDB resale prices by town in ${dataYear}`,
-  lede: 'Compare 2-room to 5-room and Executive flats. Open a town to check recent sales by street and block.',
-  srcLine: `${freshness} · HDB Resale Flat Prices dataset · figures cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
+  lede: national + (sgFour ? ` For ${sgFour.n.toLocaleString('en-SG')} 4-room flats, the median was ${money(sgFour.med)}.` : ''),
+  srcLine: `${freshness}. <a href="${hubSchema[0].isBasedOn}">HDB resale registrations</a> from ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
   body: `${hubTable}
 ${budgets}
 ${nearMrt}
