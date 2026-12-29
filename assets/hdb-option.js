@@ -6,9 +6,12 @@
   const request = document.getElementById('otp-request');
   const expiry = document.getElementById('otp-expiry');
   const maximum = document.getElementById('otp-maximum');
-  if (!tool || date?.type !== 'date' || !fee || !expiry || !maximum) return;
+  const datesOnly = tool?.dataset?.datesOnly === 'true';
+  if (!tool || date?.type !== 'date' || !expiry) return;
+  if (datesOnly ? !request : !fee || !maximum) return;
 
   const calendar = new Intl.DateTimeFormat('en-SG', {
+    weekday: datesOnly ? 'long' : undefined,
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
   const dollars = new Intl.NumberFormat('en-SG', {
@@ -77,8 +80,10 @@
   }
 
   date.addEventListener('input', checkDate);
-  fee.addEventListener('input', checkFee);
   checkDate();
-  checkFee();
+  if (!datesOnly) {
+    fee.addEventListener('input', checkFee);
+    checkFee();
+  }
   tool.hidden = false;
 })();

@@ -816,6 +816,18 @@ html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
 .sg-request-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:-8px 0 14px}
 .article-body .sg-request-links a{display:flex;align-items:center;min-height:44px;padding:6px 0;border-bottom:0;text-decoration:underline;text-underline-offset:3px;line-height:1.45;font-weight:600}
 .sg-request-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.article-body #valuation-deadlines{scroll-margin-top:max(88px,4.5rem);border-top:1px solid rgba(11,30,63,.18);margin-top:28px;padding-top:16px;overflow-wrap:anywhere}
+.article-body #valuation-deadlines h3{font-size:1.125rem;line-height:1.4;margin:0 0 12px;text-wrap:balance}
+#valuation-deadlines summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+#valuation-deadlines summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#valuation-deadlines .sg-request-links{margin-top:6px}
+#hdb-option-tool label,#otp-dates span{display:block;font-weight:600}
+#otp-date{display:block;box-sizing:border-box;width:100%;max-width:22rem;min-width:0;min-height:48px;font:inherit;color:inherit;background:transparent;border:1px solid #65758b;border-radius:8px;padding:8px 10px;margin:6px 0}
+#otp-date:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#otp-dates{display:block;line-height:1.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
+#otp-request:not(:empty){margin-bottom:6px}
+html.jt-theme-dark .article-body #valuation-deadlines{border-color:rgba(255,255,255,.25)}
+html.jt-theme-dark #otp-date{color-scheme:dark;border-color:#93a0b4;outline-color:#6ee7c1}
 .article-body #valuation-request-details{scroll-margin-top:max(84px,4.25rem)}
 .sg-request-facts{container-type:inline-size;margin:0 0 12px;line-height:1.5}
 .sg-request-facts>div{display:grid;gap:3px 20px;padding:8px 0;border-top:1px solid rgba(11,30,63,.14);overflow-wrap:anywhere}
@@ -844,7 +856,7 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <h1 id="article-title">${esc(HUB.headline)}</h1>
 <p class="article-lede">Buying a resale flat with CPF or a loan? The buyer pays HDB <b>$120 including GST</b> and must apply by the <b>next working day after the Option Date</b>.</p>
 <nav class="sg-actions" aria-label="Buying or selling">
-  <a href="/buy/#hdb-option-calculator">OTP deadlines</a>
+  <a href="#valuation-deadlines">OTP deadlines</a>
   <a href="#step-1">Selling steps</a>
 </nav>
 ${BYLINE}</header>
@@ -859,10 +871,29 @@ ${BYLINE}</header>
 <ol>
   <li><b>Check the Option to Purchase (OTP).</b> Apply by the next working day after the Option Date. If it’s Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a>.</li>
   <li><b>Choose “I am a resale flat buyer”.</b> Sign in with Singpass, confirm how you’ll pay and upload a scan of page 1 of the OTP. Pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s submission instructions</a>.</li>
-  <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</li>
+  <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays.</li>
 </ol>
+<section id="valuation-deadlines" aria-labelledby="deadline-heading" tabindex="-1">
+<h3 id="deadline-heading">When is my HDB valuation request due?</h3>
+<p>If you’re using CPF or a loan, apply by the next working day after the Option Date. You have 21 calendar days to exercise the OTP.</p>
+<div id="hdb-option-tool" data-dates-only="true" hidden>
+  <label for="otp-date">Option Date on your OTP</label>
+  <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">
+  <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry"></span></output>
+</div>
+<details>
+<summary>Example over a holiday weekend</summary>
+<p>For an Option Date of Friday 5 February 2027, submit by <b>Tuesday 9 February</b>. Monday 8 February is a public holiday. The option expires at 4pm on Friday 26 February, Singapore time.</p>
+<p>Check your signed OTP and Singapore’s public holidays for <a href="https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026" rel="noopener">2026</a> and <a href="https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027" rel="noopener">2027</a>.</p>
+</details>
+<nav class="sg-request-links" aria-label="After checking the deadlines">
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">Open My Flat Dashboard</a>
+  <a href="/buy/#hdb-option-calculator">Check the exercise fee</a>
+</nav>
+</section>
 <p><a href="#valuation-request-details">Fee, inspection and validity</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
+<script src="/assets/hdb-option.js" defer></script>
 ${steps}
 <h2 id="valuation-request-details">HDB valuation request fee and deadlines</h2>
 <dl class="sg-request-facts" aria-label="HDB valuation request facts">

@@ -270,9 +270,29 @@ test('the seller guide opens with the request fee, deadline and distinct buyer a
   assert.ok(intro.includes(`<h1 id="article-title">${HUB.headline}</h1>`));
   assert.ok(html.includes(`<meta property="og:title" content="${HUB.headline}">`));
   assert.match(intro, /CPF or a loan.*buyer pays HDB.*\$120 including GST.*next working day after the Option Date/);
-  assert.ok(intro.includes('<a href="/buy/#hdb-option-calculator">OTP deadlines</a>'));
+  assert.ok(intro.includes('<a href="#valuation-deadlines">OTP deadlines</a>'));
   assert.ok(intro.includes('<a href="#step-1">Selling steps</a>'));
   assert.match(html, /<h2 id="step-1">.*Know what your home is worth/);
+});
+
+test('the request guide keeps the dates and public holiday example beside the submission steps', () => {
+  const html = read(HUB.path);
+  const panel = html.split('<section id="valuation-deadlines"')[1].split('</section>')[0];
+  assert.match(panel, /aria-labelledby="deadline-heading" tabindex="-1"/);
+  assert.match(panel, /id="hdb-option-tool" data-dates-only="true" hidden/);
+  assert.match(panel, /<label for="otp-date">Option Date on your OTP<\/label>/);
+  assert.match(panel, /<input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">/);
+  assert.match(panel, /<output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true">.*id="otp-request".*id="otp-expiry"/);
+  assert.doesNotMatch(panel, /<form|<input[^>]*name=|otp-fee|otp-maximum/);
+  const text = panel.split('</div>')[1];
+  assert.match(panel.split('<div')[0], /next working day.*21 calendar days/);
+  assert.match(text, /<details>\s*<summary>Example over a holiday weekend<\/summary>\s*<p>.*Friday 5 February 2027.*Tuesday 9 February.*8 February is a public holiday.*4pm on Friday 26 February/);
+  for (const url of [dashboard, '/buy/#hdb-option-calculator',
+    'https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026',
+    'https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027']) {
+    assert.ok(text.includes(`href="${url}"`));
+  }
+  assert.equal(html.split('<script src="/assets/hdb-option.js" defer></script>').length, 2);
 });
 
 test('the seller guide routes buyer valuation requests to HDB before the selling steps', () => {
