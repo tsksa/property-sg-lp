@@ -53,7 +53,8 @@ export function findGuides(entries, value) {
 // Alternate names for questions covered inside a guide, beyond its card summary.
 const topics = {
   '/insights/hdb-valuation-explained.html': 'request for value home valuation report cash over valuation',
-  '/insights/renting-out-hdb-condo-singapore.html': 'rental eligibility landlord whole flat unit approval room rental',
+  '/insights/renting-out-hdb-condo-singapore.html': 'rental eligibility landlord whole flat unit approval room lease stamp duty calculator',
+  '/rent/': 'HDB rental approval eligibility lease length term monthly rent tenancy agreement stamp duty calculator',
   '/insights/property-agent-commission-singapore.html': '99.co agent fee exclusive agreement flat fixed percentage calculator GST',
   '/insights/selling-hdb-after-mop-singapore.html': 'minimum occupation period',
   '/insights/sell-hdb-first-or-buy-condo-first.html': 'before buying',

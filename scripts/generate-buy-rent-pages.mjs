@@ -46,6 +46,8 @@ export const SOURCES = {
   hdbCompletion: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-completion',
   irasWhenToPay: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty',
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
+  irasLease: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property',
+  irasPayer: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/who-should-pay-stamp-duty/',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility',
@@ -353,8 +355,8 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     path: 'rent/index.html',
     pagePath: '/rent/',
     url: 'https://joetay.com/rent/',
-    modified: '2026-12-29',
-    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
+    modified: '2026-12-30',
+    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting, SOURCES.irasLease, SOURCES.irasPayer, SOURCES.irasWhenToPay],
     crumb: 'Renting a home',
     jumps: `<nav class="seller-jumps" aria-label="Tenant checks">
   <a href="#hdb">HDB eligibility</a>
@@ -379,9 +381,28 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 .article-body .tenant-options p{margin:0 0 10px;font-size:.96rem;line-height:1.55}
 .article-body .tenant-options p:last-child{margin:0}
 html.jt-theme-dark .tenant-options>div{border-color:#506783}
+.article-body :is(#lease-duty,#hdb-lease-term){scroll-margin-top:96px}
+.lease-tool{--lease-line:#b8cdc6;--lease-bg:#f4f9f6;--lease-accent:#075f4b;--lease-result:#fff;--lease-error:#a21d28;margin:20px 0;border:1px solid var(--lease-line);border-radius:14px;background:var(--lease-bg);padding:20px;overflow-wrap:anywhere}
+html.jt-theme-dark .lease-tool{--lease-line:#527775;--lease-bg:#0a3040;--lease-accent:#80f1ce;--lease-result:#102447;--lease-error:#fecaca}
+.article-body .lease-tool h3{font-size:1.3rem;line-height:1.24;margin:0}
+.article-body .lease-tool p{font-size:.94rem;line-height:1.45;margin:6px 0 0}
+.lease-tool label{display:block;font-size:.98rem;font-weight:700;line-height:1.4;margin:14px 0 5px}
+.lease-tool input,.lease-tool button{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border-radius:9px;font:inherit;font-size:1rem;line-height:1.4}
+.lease-tool input{color:inherit;background:var(--lease-result);border:1px solid var(--lease-line)}
+.lease-tool button{background:#07654f;color:#fff;cursor:pointer;font-weight:700;border:0;margin-top:16px}
+.lease-tool button:hover{background:#05523f}
+.lease-tool :is(input,button,[tabindex]){scroll-margin-block:100px}
+.lease-tool :focus-visible{outline:3px solid var(--lease-accent);outline-offset:3px}
+.lease-tool [aria-invalid="true"]{border-color:var(--lease-error)}
+.lease-tool #lease-error{color:var(--lease-error);font-weight:700}
+.lease-tool #lease-error:empty{display:none}
+.lease-tool #lease-months-hint,.lease-tool #lease-summary{color:var(--lease-accent);font-weight:700}
+.lease-tool #lease-result{margin-top:16px;background:var(--lease-result);border:1px solid var(--lease-line);border-radius:10px;padding:14px}
+.lease-tool #lease-summary{display:block;font-size:1.15rem;line-height:1.35;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.lease-tool{padding:14px}.lease-tool label{margin-top:10px}}
 `,
     body: `
-<div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat and 3 consecutive months for a private home. For an HDB rental, <a href="#hdb-tenant-check">check approval and your registration</a> before moving in.</p><p>For a lease of up to four years, IRAS charges stamp duty of 0.4% of the total rent. The agreement usually makes the tenant responsible for payment.</p></div>
+<div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat or bedroom and 3 consecutive months for a private home. Check <a href="#hdb-lease-term">how long HDB approval lasts</a> and <a href="#hdb-tenant-check">your registration</a> before moving in.</p><p>For a new lease, the higher of agreed and market rent determines stamp duty. <a href="#lease-duty">Check your lease term and stamp duty</a>.</p></div>
 
 <h2 id="representation">Who works for you when you rent</h2>
 <p>The agent advertising a rental normally represents the landlord. An agent can collect commission from only one party in the same transaction, so if you want someone negotiating for you, appoint your own tenant’s agent. The party who appoints the agent pays them. There is no fixed rate; Joe quotes rental work case by case and agrees it in writing before viewings start.</p>
@@ -398,6 +419,9 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 <p>Singapore citizens, permanent residents and eligible pass holders living legally in Singapore can apply to rent a <a href="#hdb-whole-flat">whole flat</a> or <a href="#hdb-bedroom">bedroom</a> from an HDB owner. Tourists cannot. Each tenant must rent for at least 6 months. <a href="#hdb-tenant-check">Check HDB approval</a> before you move in.</p>
 <p>Already an HDB tenant or homeowner? <a href="#hdb-ownership">Check how that affects your eligibility</a> before you sign.</p>
 <p><strong>Check your pass expiry.</strong> Your pass must have at least 6 months left on the owner’s application date. HDB lists the Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass and Long-Term Social Visit Pass.</p>
+<h3 id="hdb-lease-term">Can I rent an HDB flat or bedroom for three years?</h3>
+<p>Yes, if all tenants are Singaporean or Malaysian and HDB approves the full term. If any tenant is neither, including a non-Malaysian Singapore permanent resident, the maximum is two years per approval. In both cases each tenant must rent for at least six months.</p>
+<p>The approval letter gives the actual dates. The owner must reapply for a renewal. Compare ${src('hdbTenantRules', 'HDB’s rental periods')} or <a href="#lease-duty">check your lease length and duty</a>.</p>
 <div class="tenant-options">
   <div>
     <h3 id="hdb-whole-flat">Renting a whole flat</h3>
@@ -438,8 +462,35 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 
 <h2 id="agreement">The tenancy agreement and stamp duty</h2>
 <p>For an HDB rental, see the ${src('ceaTenant', 'CEA tenant checklist and sample tenancy agreement')} in steps 2 and 3. The template is optional. HDB recommends making the agreement conditional on the owner getting approval to rent out the flat or bedroom.</p>
-<p>The agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. Duty is due within 14 days of signing if the agreement is signed in Singapore. Sources: ${src('irasStampRates', 'IRAS, stamp duty rates')} and ${src('irasWhenToPay', 'when to pay stamp duty')}.</p>
-<div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p></div>
+<p>The agreement should state the rent, term, deposit, repairs and any early exit terms. The tenant pays stamp duty unless the agreement says otherwise. If signed in Singapore, pay within 14 days of signing. If signed overseas, pay within 30 days of receiving the agreement in Singapore. Check ${src('irasPayer', 'who pays')} and ${src('irasWhenToPay', 'when to pay')} with IRAS.</p>
+<section class="lease-tool" aria-labelledby="lease-duty">
+  <h3 id="lease-duty">Lease stamp duty calculator</h3>
+  <p>For a new residential lease with fixed monthly rent. Your figures stay in this browser.</p>
+  <form id="lease-form" hidden novalidate autocomplete="off" aria-labelledby="lease-duty">
+    <label for="lease-months">Lease length in months</label>
+    <input id="lease-months" type="text" inputmode="numeric" required aria-describedby="lease-months-hint">
+    <p id="lease-months-hint" role="status" aria-atomic="true"></p>
+    <label for="lease-rent">Agreed monthly rent (S$)</label>
+    <input id="lease-rent" type="text" inputmode="decimal" required aria-describedby="lease-rent-hint">
+    <p id="lease-rent-hint">Include monthly charges such as furniture, maintenance and service fees. Exclude GST.</p>
+    <label for="lease-market">Monthly market rent (S$, optional)</label>
+    <input id="lease-market" type="text" inputmode="decimal" aria-describedby="lease-market-hint">
+    <p id="lease-market-hint">Use the same basis. If blank, we assume market rent is no higher.</p>
+    <button type="submit">Calculate lease duty</button>
+    <p id="lease-error" role="alert"></p>
+    <div id="lease-result" tabindex="-1" aria-labelledby="lease-summary" aria-describedby="lease-explanation" role="group" hidden>
+      <strong id="lease-summary"></strong>
+      <p id="lease-explanation"></p>
+      <p>Renting an HDB flat or room? <a href="#hdb-tenant-check">Check approval before moving in</a>.</p>
+    </div>
+  </form>
+  <p>For changing rent, a premium or a lease variation, check ${src('irasLease', 'IRAS’s lease duty examples')}.</p>
+</section>
+<script type="module" src="/assets/lease-duty.mjs"></script>
+<p><strong>How does IRAS calculate lease duty?</strong> Use the higher of the agreed rent and market rent, including charges such as furniture and service fees but excluding GST. If average annual rent is $1,000 or less, the lease is exempt. Otherwise, for a lease of up to four years, duty is 0.4% of the total rent. For longer or indefinite leases use 0.4% of four times the average annual rent. Round down to the nearest dollar, with a $1 minimum when duty applies. See ${src('irasStampRates', 'IRAS stamp duty rates')}.</p>
+<div class="callout"><strong>How much is stamp duty on a two-year lease at $3,400 a month?</strong>
+<p>If market rent is no higher and there are no extra charges, the rent comes to $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p>
+<p>If market rent is $3,600 a month, use $3,600 × 24 = $86,400 instead. The duty is <strong>$345</strong> after rounding.</p></div>
 
 <h2 id="guides">Useful for tenants</h2>
 <p>Renting a workspace? Compare the monthly cost of two quotes, including fit-out, at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex in Ubi</a>.</p>
@@ -452,12 +503,12 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 <p>Own the home and want to let it? See <a href="/rent-out/">renting out with Joe</a>.</p>`,
     faqs: [
       ['Do tenants pay agent commission in Singapore?', 'Only if they appoint their own agent. The agent advertising a rental normally represents the landlord, and an agent can collect commission from only one party in the same transaction. There is no fixed rate.'],
-      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat or bedroom, and at least three consecutive months for a private home. Short-term letting is not allowed in either.'],
+      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat or bedroom, and at least three consecutive months for a private home. For HDB rentals, one approval can cover up to three years if all tenants are Singaporean or Malaysian, or up to two years otherwise.'],
       ['Can I rent an HDB bedroom if the owner lives elsewhere?', 'No. The owner and authorised occupiers must keep living in the flat during the bedroom rental. The flat must be a 3-room or larger flat, and the owner needs HDB approval before you move in.'],
-      ['Who pays the stamp duty on a tenancy agreement?', 'The tenancy agreement normally makes the tenant responsible. IRAS charges 0.4% of the total rent for a lease of four years or less, due within 14 days of signing in Singapore.'],
+      ['Who pays the stamp duty on a tenancy agreement?', 'The tenant pays unless the agreement says otherwise. IRAS uses the higher of agreed rent and market rent. If the agreement is signed in Singapore, pay within 14 days of signing. If signed overseas, pay within 30 days of receiving it in Singapore.'],
       ['Can a foreigner rent a whole HDB flat?', 'Yes, if the tenant meets HDB’s eligibility rules and the owner obtains approval. A foreign tenant who is not a permanent resident needs an eligible pass valid for at least 6 months when the owner applies. Work Permit sector rules and the non-citizen quota may also apply. Tourists cannot rent an HDB flat.'],
     ],
-    reviewLine: `Reviewed ${reviewed}. On 29 Dec 2026 we checked tenant eligibility and bedroom rules against HDB and CEA guidance. We checked rental approval and tenant registration on 28 Dec and household exceptions in HDB’s rental quota checker on 24 Dec 2026. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
+    reviewLine: `Reviewed ${reviewed}. On 30 Dec 2026 we checked lease duty, payment deadlines and rental periods against IRAS, HDB and URA. On 29 Dec 2026 we checked tenant eligibility and bedroom rules against HDB and CEA guidance. We checked rental approval and tenant registration on 28 Dec and household exceptions in HDB’s rental quota checker on 24 Dec 2026. The other rental rules were checked in November 2026.`,
   },
 ];
 
