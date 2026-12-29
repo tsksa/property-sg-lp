@@ -8,6 +8,8 @@ const comparisonTypes = new Map([
   ['Queenstown', '4-room'], ['Woodlands', '4-room'],
   ['Bukit Batok', '3-room'], ['Hougang', '4-room'],
   ['Jurong East', '3-room'], ['Yishun', '3-room'],
+  ['Ang Mo Kio', '3-room'], ['Bedok', '4-room'], ['Bishan', '4-room'],
+  ['Choa Chu Kang', '4-room'], ['Serangoon', '4-room'],
 ]);
 const budgetStations = new Map([
   ['Sembawang', ['Sembawang', 'Canberra']],
@@ -154,7 +156,7 @@ export function mrtNote(comparison, latestFullMonth, esc) {
     return `
   <p><strong>What did 5-room flats near Pioneer and Boon Lay MRT sell for?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, the median was ${money(pioneer.price)} near Pioneer (${pioneer.n} sales) and ${money(boonLay.price)} near Boon Lay (${boonLay.n} sales). We used 500 m in a straight line from an exit. <a href="${link}">Compare remaining leases and check the HDB, SLA and LTA data</a>.</p>`;
   }
-  if (['Hougang', 'Bukit Batok', 'Yishun', 'Jurong East'].includes(town)) {
+  if (['Hougang', 'Bukit Batok', 'Yishun', 'Jurong East', 'Ang Mo Kio', 'Bedok', 'Bishan', 'Choa Chu Kang', 'Serangoon'].includes(town)) {
     if (rows.length > 2) {
       // Keep the note short enough for the block index even if coverage grows.
       const low = money(rows[0].price), high = money(rows.at(-1).price);
@@ -187,11 +189,13 @@ export function mrtTables({ comparisons, latestFullMonth, accessed, DATASET, esc
 ${rows.map(row).join('\n')}
       </tbody>
     </table></div>
-    <p class="src"><a href="/hdb-prices/${slug}/#${id}">See ${id} sales across ${esc(town)}</a> · <a href="#mrt-method">How we measured distance</a></p>`);
+    <p class="src mrt-links"><a href="/hdb-prices/${slug}/#${id}">See ${id} sales across ${esc(town)}</a> <a href="#mrt-method">How we measured distance</a> <a href="#near-mrt">Choose another town</a></p>`);
   return `  <section id="near-mrt">
     <h2>How much did HDB flats near MRT stations sell for?</h2>
     <p>Compare the median resale price and remaining lease for flats within 500 m of an MRT exit in a straight line. The walk can be longer. Flat size, age and storey can also affect the price.</p>
-    <p>${comparisons.map(c => `<a href="#${c.anchor}">${esc(c.town)}</a>`).join(' · ')}</p>${tables.join('')}
+    <nav class="town-nav" aria-label="MRT prices by town and flat type">
+      ${comparisons.map(c => `<a href="#${c.anchor}">${esc(c.town)} <span>${c.id}</span></a>`).join('\n      ')}
+    </nav>${tables.join('')}
     <h3 id="mrt-method">How we matched flats to stations</h3>
     <p>We matched <a href="https://data.gov.sg/datasets/${DATASET}/view">registered HDB sales</a> by town, street and block. We counted a block only when all its address points shared a postcode and had their nearest exit at the same MRT station within 500 m. We show stations with at least ${MIN_TYPE_SALES} sales across three or more blocks for the selected flat type. Lease left is the median number of whole years remaining at registration.</p>
     <p class="src">Location data accessed ${esc(accessed)} from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>

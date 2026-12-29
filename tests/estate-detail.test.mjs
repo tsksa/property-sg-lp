@@ -242,11 +242,27 @@ for (const [town, line, types] of [
   ['Jurong East', null, ['3-room']],
   ['Jurong West', null, ['3-room', '4-room', '5-room']],
   ['Yishun', null, ['3-room', '4-room', '5-room']],
+  ['Ang Mo Kio', null, ['3-room', '4-room']],
+  ['Bedok', null, ['3-room', '4-room']],
+  ['Choa Chu Kang', null, ['4-room']],
 ]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
   }
 }
+
+test('station lookups include South, Jalan and Lorong roads in the registered HDB spelling', () => {
+  for (const [file, street, block, station] of [
+    ['mrt-blocks', 'BEDOK STH AVE 1', '22', 'Bedok'],
+    ['mrt-blocks', 'JLN TECK WHYE', '150', 'Bukit Panjang'],
+    ['mrt-blocks', 'LOR LEW LIAN', '1', 'Serangoon'],
+    ['sengkang-lrt', 'JLN KAYU', '446B', 'Fernvale'],
+  ]) {
+    const { groups } = JSON.parse(read(`scripts/lib/hdb-${file}.json`));
+    const matches = groups.filter(g => g.street === street && g.blocks.includes(block));
+    assert.deepEqual(matches.map(g => g.station), [station], street);
+  }
+});
 
 function checkLine(townName, line, id) {
   const { html, dir, page } = pages.find(({ page }) => page.town === townName.toUpperCase() && page.id === id);
