@@ -230,7 +230,7 @@ test('LRT sale filters combine with price, floor area and lease, including the b
   assert.equal(saleLimits({ station: 'Pending', price: '550,00' }), null);
 });
 
-for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']], ['Sembawang', null, ['4-room', '5-room']]]) {
+for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']], ['Sengkang', 'STL', ['3-room', '4-room', '5-room']], ['Sembawang', null, ['4-room', '5-room']]]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
   }
@@ -279,6 +279,13 @@ function checkLine(townName, line, id) {
   if (line) {
     assert.ok(section.includes(`near the ${townName} LRT line`));
     assert.ok(section.includes(`href="${source}">${townName} LRT</a>`));
+    if (townName === 'Sengkang') {
+      assert.match(section, /nearest exit on the Sengkang LRT line/);
+      assert.match(section, /exits A to D<\/a> under Sengkang MRT/);
+      assert.ok([...blocks.values()].includes('Sengkang'));
+    } else {
+      assert.doesNotMatch(section, /Sengkang interchange/);
+    }
   } else {
     assert.ok(html.includes('id="sale-station" aria-controls="sale-records" data-network="MRT"'));
     assert.ok(html.includes('href="#mrt-prices">By MRT station</a>'));

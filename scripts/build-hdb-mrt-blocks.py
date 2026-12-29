@@ -8,6 +8,8 @@ python3 scripts/build-hdb-mrt-blocks.py hdb.csv sg_countrywide.zip exits.geojson
     --bukit-panjang-lrt --accessed YYYY-MM-DD > scripts/lib/hdb-bukit-panjang-lrt.json
 python3 scripts/build-hdb-mrt-blocks.py hdb.csv sg_countrywide.zip exits.geojson \
     --punggol-lrt --accessed YYYY-MM-DD > scripts/lib/hdb-punggol-lrt.json
+python3 scripts/build-hdb-mrt-blocks.py hdb.csv sg_countrywide.zip exits.geojson \
+    --sengkang-lrt --accessed YYYY-MM-DD > scripts/lib/hdb-sengkang-lrt.json
 
 HDB Property Information and LTA MRT Station Exit, Singapore Open Data Licence
 (https://data.gov.sg/open-data-licence), from:
@@ -37,7 +39,10 @@ BPLRT = {"Choa Chu Kang", "South View", "Keat Hong", "Teck Whye", "Phoenix",
 # Current stops on https://www.lta.gov.sg/map/mrt/PTL/station_list.html
 PGLRT = {"Cove", "Meridian", "Coral Edge", "Riviera", "Kadaloor", "Oasis", "Damai", "Punggol",
          "Sam Kee", "Teck Lee", "Punggol Point", "Samudera", "Nibong", "Sumang", "Soo Teck"}
-LRT_LINES = {"BP": ("Bukit Panjang", BPLRT), "PG": ("Punggol", PGLRT)}
+# Current stops on https://www.lta.gov.sg/map/mrt/STL/station_list.html
+SKLRT = {"Sengkang", "Compassvale", "Rumbia", "Bakau", "Kangkar", "Ranggung",
+         "Cheng Lim", "Farmway", "Kupang", "Thanggam", "Fernvale", "Layar", "Tongkang", "Renjong"}
+LRT_LINES = {"BP": ("Bukit Panjang", BPLRT), "PG": ("Punggol", PGLRT), "SK": ("Sengkang", SKLRT)}
 ROADS = {"ST": "STREET", "AVE": "AVENUE", "RD": "ROAD", "DR": "DRIVE",
          "CTRL": "CENTRAL", "CRES": "CRESCENT", "CL": "CLOSE", "PL": "PLACE",
          "BT": "BUKIT", "GDNS": "GARDENS",
@@ -58,12 +63,21 @@ def build(hdb, addresses, exits, lrt=None):
         towns = {lrt: town}
     suffix = " LRT STATION" if lrt else " MRT STATION"
     stations = []
+    interchange = []
     for row in exits["features"]:
         label = row["properties"]["STATION_NA"]
-        if label.endswith(suffix):
+        # LTA lists the shared Sengkang interchange exits under the MRT station.
+        if lrt == "SK" and label == "SENGKANG MRT STATION":
+            interchange.append(row["properties"]["EXIT_CODE"])
+            stations.append((row["geometry"]["coordinates"], "Sengkang"))
+        elif lrt == "SK" and label == "SENGKANG LRT STATION":
+            raise ValueError("Review the new LRT exits at Sengkang interchange before updating.")
+        elif label.endswith(suffix):
             name = label.removesuffix(suffix).title()
             if stops is None or name in stops:
                 stations.append((row["geometry"]["coordinates"], name))
+    if lrt == "SK" and sorted(interchange) != ["Exit A", "Exit B", "Exit C", "Exit D"]:
+        raise ValueError("Check Sengkang interchange exits A to D before updating the map and guide.")
     if lrt and {name for _, name in stations} != stops:
         raise ValueError(f"Check that the exit file covers the whole {town} LRT line.")
     blocks = {}
@@ -106,6 +120,8 @@ if __name__ == "__main__":
                       help="Match Bukit Panjang blocks only to exits on the LRT line.")
     line.add_argument("--punggol-lrt", dest="lrt", action="store_const", const="PG",
                       help="Match Punggol blocks only to exits on the LRT line.")
+    line.add_argument("--sengkang-lrt", dest="lrt", action="store_const", const="SK",
+                      help="Match Sengkang blocks only to exits on the LRT line.")
     args = parser.parse_args()
     with args.hdb.open(encoding="utf-8-sig", newline="") as hdb, zipfile.ZipFile(args.addresses) as archive:
         with archive.open("sg_countrywide.csv") as raw:
