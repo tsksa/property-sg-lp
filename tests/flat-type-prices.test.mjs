@@ -9,8 +9,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const num = (s) => Number(s.replace(/[$,%]/g, ''));
 const rowsOf = (html, label) => {
-  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody>([\\s\\S]*?)</tbody>`))[1];
-  return [...body.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<br>.*/, '').replace(/<[^>]+>/g, '')));
+  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody role="rowgroup">([\\s\\S]*?)</tbody>`))[1];
+  return [...body.matchAll(/<tr role="row">(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<br>.*/, '').replace(/<[^>]+>/g, '')));
 };
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
@@ -122,7 +122,7 @@ test('Executive wording: no new flats, thin groups and ties', () => {
   assert.match(body, /Bedok and Yishun had the lowest median at \$900,000, then Tampines/);
   assert.match(body, /No Executive flat sold with 80 years or more left\. Executive flats with 60 to 79/);
   assert.match(body, /Higher floors did not sell for more overall: floors 13 to 24/);
-  assert.match(body, /<td class="l">25 and above<\/td><td>–<\/td>/);
+  assert.match(body, /data-label="Floor">25 and above<\/td><td role="cell" data-label="Median price">–<\/td>/);
   assert.match(body, /No Executive flat sold in Punggol\./);
   assert.match(body, /another 2 maisonette sales as 5-room flats/);
   assert.match(body, /for a maisonette at Blk 1/);

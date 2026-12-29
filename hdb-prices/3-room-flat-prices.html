@@ -270,6 +270,28 @@ main p+.tbl{margin-top:14px}
 .md-table .md-note{color:var(--muted);font-size:.85em}
 .tbl.md-table table.mini td.l{overflow-wrap:break-word}
 @media(max-width:600px){.tbl.md-table table.mini{font-size:.84rem}.tbl.md-table table.mini :is(th,td){padding:9px 7px}.tbl.md-table table.mini th{letter-spacing:.2px;text-transform:none;font-size:.78rem}}
+.md-table{container:prices / inline-size}
+.md-table td a{display:flex;align-items:center;min-height:44px;scroll-margin-block:max(90px,4rem)}
+.tbl.md-table table.mini td:has(a){padding-block:0}
+.md-table td a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@container prices (max-width:28rem){
+  .tbl.md-table table.mini :is(th,td){padding-inline:6px}
+  .tbl.md-table table.mini th{text-transform:none;letter-spacing:normal}
+  .tbl.md-table td .md-note{white-space:normal}
+}
+@container prices (max-width:20rem){
+  .md-table table.mini,.md-table table.mini tbody{display:block}
+  .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
+  .md-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .tbl.md-table table.mini tbody td{display:block;min-width:0;border:0;padding:0;text-align:left;white-space:normal;font-size:.95rem;line-height:1.42}
+  .md-table table.mini td:first-child{font-weight:700;grid-column:1/-1}
+  .md-table table.mini td:nth-child(2):nth-last-child(3){grid-column:1/-1}
+  .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+}
+@container prices (max-width:13rem){
+  .md-table table.mini tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 9px}
+}
 .tbl.md-table table.mini th{overflow-wrap:normal;word-break:normal}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
@@ -520,105 +542,105 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </nav>
   <h2 id="by-town"><span class="room-label">3-room</span> resale prices by town</h2>
   <p>Toa Payoh had the lowest median at $375,000, then Geylang at $381,000. Pasir Ris had the highest at $609,000. Choose a town for its 3-room sales.</p>
-  <div class="tbl md-table"><table class="mini" aria-label="3-room HDB resale prices by town">
-    <thead><tr><th scope="col" class="l">Town</th><th scope="col">Median price</th><th scope="col">Lease left</th><th scope="col">Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></td><td>$375,000<br><span class="md-note">$345,000 to $662,000</span></td><td>45 yrs</td><td>424</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/geylang/#3-room">Geylang</a></td><td>$381,000<br><span class="md-note">$335,000 to $517,000</span></td><td>49 yrs</td><td>310</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/jurong-west/3-room/">Jurong West</a></td><td>$388,000<br><span class="md-note">$330,000 to $439,000</span></td><td>57 yrs</td><td>313</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/jurong-east/3-room/">Jurong East</a></td><td>$405,000<br><span class="md-note">$380,000 to $430,000</span></td><td>56 yrs</td><td>185</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/woodlands/3-room/">Woodlands</a></td><td>$410,000<br><span class="md-note">$360,000 to $492,000</span></td><td>57 yrs</td><td>215</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok</a></td><td>$410,444<br><span class="md-note">$394,000 to $477,000</span></td><td>60 yrs</td><td>326</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bedok/3-room/">Bedok</a></td><td>$416,944<br><span class="md-note">$390,000 to $453,000</span></td><td>52 yrs</td><td>508</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/ang-mo-kio/3-room/">Ang Mo Kio</a></td><td>$430,000<br><span class="md-note">$405,000 to $462,000</span></td><td>52 yrs</td><td>413</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-merah/#3-room">Bukit Merah</a></td><td>$430,000<br><span class="md-note">$377,000 to $698,000</span></td><td>49 yrs</td><td>311</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/clementi/3-room/">Clementi</a></td><td>$430,000<br><span class="md-note">$390,000 to $480,000</span></td><td>52 yrs</td><td>221</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/yishun/3-room/">Yishun</a></td><td>$430,000<br><span class="md-note">$406,000 to $470,000</span></td><td>59 yrs</td><td>412</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/choa-chu-kang/#3-room">Choa Chu Kang</a></td><td>$435,000<br><span class="md-note">$399,000 to $484,000</span></td><td>62 yrs</td><td>71</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/hougang/3-room/">Hougang</a></td><td>$448,000<br><span class="md-note">$424,000 to $493,000</span></td><td>59 yrs</td><td>251</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/kallang-whampoa/#3-room">Kallang/<wbr>Whampoa</a></td><td>$448,000<br><span class="md-note">$385,000 to $580,000</span></td><td>52 yrs</td><td>320</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-panjang/3-room/">Bukit Panjang</a></td><td>$452,500<br><span class="md-note">$428,000 to $501,000</span></td><td>62 yrs</td><td>102</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/marine-parade/#3-room">Marine Parade</a></td><td>$460,000<br><span class="md-note">$434,000 to $500,000</span></td><td>48 yrs</td><td>68</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/serangoon/#3-room">Serangoon</a></td><td>$460,000<br><span class="md-note">$430,000 to $502,000</span></td><td>57 yrs</td><td>97</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></td><td>$467,500<br><span class="md-note">$363,000 to $798,000</span></td><td>49 yrs</td><td>374</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bukit-timah/#3-room">Bukit Timah</a></td><td>$480,000<br><span class="md-note">$458,000 to $523,000</span></td><td>47 yrs</td><td>11</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/tampines/3-room/">Tampines</a></td><td>$490,000<br><span class="md-note">$464,000 to $541,000</span></td><td>58 yrs</td><td>388</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/sembawang/#3-room">Sembawang</a></td><td>$520,000<br><span class="md-note">$505,000 to $550,000</span></td><td>91 yrs</td><td>101</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/bishan/#3-room">Bishan</a></td><td>$525,000<br><span class="md-note">$425,000 to $545,000</span></td><td>58 yrs</td><td>60</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/sengkang/3-room/">Sengkang</a></td><td>$544,000<br><span class="md-note">$521,000 to $562,000</span></td><td>88 yrs</td><td>133</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/punggol/3-room/">Punggol</a></td><td>$548,000<br><span class="md-note">$528,000 to $575,000</span></td><td>89 yrs</td><td>191</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/central-area/#3-room">Central Area</a></td><td>$560,000<br><span class="md-note">$509,000 to $600,000</span></td><td>52 yrs</td><td>67</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/pasir-ris/#3-room">Pasir Ris</a></td><td>$609,000<br><span class="md-note">$567,000 to $631,000</span></td><td>88 yrs</td><td>20</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room HDB resale prices by town">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Lease left</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></td><td role="cell" data-label="Median price">$375,000<br><span class="md-note">$345,000 to $662,000</span></td><td role="cell" data-label="Lease left">45 yrs</td><td role="cell" data-label="Sales">424</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/geylang/#3-room">Geylang</a></td><td role="cell" data-label="Median price">$381,000<br><span class="md-note">$335,000 to $517,000</span></td><td role="cell" data-label="Lease left">49 yrs</td><td role="cell" data-label="Sales">310</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-west/3-room/">Jurong West</a></td><td role="cell" data-label="Median price">$388,000<br><span class="md-note">$330,000 to $439,000</span></td><td role="cell" data-label="Lease left">57 yrs</td><td role="cell" data-label="Sales">313</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-east/3-room/">Jurong East</a></td><td role="cell" data-label="Median price">$405,000<br><span class="md-note">$380,000 to $430,000</span></td><td role="cell" data-label="Lease left">56 yrs</td><td role="cell" data-label="Sales">185</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/woodlands/3-room/">Woodlands</a></td><td role="cell" data-label="Median price">$410,000<br><span class="md-note">$360,000 to $492,000</span></td><td role="cell" data-label="Lease left">57 yrs</td><td role="cell" data-label="Sales">215</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok</a></td><td role="cell" data-label="Median price">$410,444<br><span class="md-note">$394,000 to $477,000</span></td><td role="cell" data-label="Lease left">60 yrs</td><td role="cell" data-label="Sales">326</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bedok/3-room/">Bedok</a></td><td role="cell" data-label="Median price">$416,944<br><span class="md-note">$390,000 to $453,000</span></td><td role="cell" data-label="Lease left">52 yrs</td><td role="cell" data-label="Sales">508</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/ang-mo-kio/3-room/">Ang Mo Kio</a></td><td role="cell" data-label="Median price">$430,000<br><span class="md-note">$405,000 to $462,000</span></td><td role="cell" data-label="Lease left">52 yrs</td><td role="cell" data-label="Sales">413</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-merah/#3-room">Bukit Merah</a></td><td role="cell" data-label="Median price">$430,000<br><span class="md-note">$377,000 to $698,000</span></td><td role="cell" data-label="Lease left">49 yrs</td><td role="cell" data-label="Sales">311</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/clementi/3-room/">Clementi</a></td><td role="cell" data-label="Median price">$430,000<br><span class="md-note">$390,000 to $480,000</span></td><td role="cell" data-label="Lease left">52 yrs</td><td role="cell" data-label="Sales">221</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/yishun/3-room/">Yishun</a></td><td role="cell" data-label="Median price">$430,000<br><span class="md-note">$406,000 to $470,000</span></td><td role="cell" data-label="Lease left">59 yrs</td><td role="cell" data-label="Sales">412</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/choa-chu-kang/#3-room">Choa Chu Kang</a></td><td role="cell" data-label="Median price">$435,000<br><span class="md-note">$399,000 to $484,000</span></td><td role="cell" data-label="Lease left">62 yrs</td><td role="cell" data-label="Sales">71</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/hougang/3-room/">Hougang</a></td><td role="cell" data-label="Median price">$448,000<br><span class="md-note">$424,000 to $493,000</span></td><td role="cell" data-label="Lease left">59 yrs</td><td role="cell" data-label="Sales">251</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/kallang-whampoa/#3-room">Kallang/<wbr>Whampoa</a></td><td role="cell" data-label="Median price">$448,000<br><span class="md-note">$385,000 to $580,000</span></td><td role="cell" data-label="Lease left">52 yrs</td><td role="cell" data-label="Sales">320</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-panjang/3-room/">Bukit Panjang</a></td><td role="cell" data-label="Median price">$452,500<br><span class="md-note">$428,000 to $501,000</span></td><td role="cell" data-label="Lease left">62 yrs</td><td role="cell" data-label="Sales">102</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/marine-parade/#3-room">Marine Parade</a></td><td role="cell" data-label="Median price">$460,000<br><span class="md-note">$434,000 to $500,000</span></td><td role="cell" data-label="Lease left">48 yrs</td><td role="cell" data-label="Sales">68</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/serangoon/#3-room">Serangoon</a></td><td role="cell" data-label="Median price">$460,000<br><span class="md-note">$430,000 to $502,000</span></td><td role="cell" data-label="Lease left">57 yrs</td><td role="cell" data-label="Sales">97</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></td><td role="cell" data-label="Median price">$467,500<br><span class="md-note">$363,000 to $798,000</span></td><td role="cell" data-label="Lease left">49 yrs</td><td role="cell" data-label="Sales">374</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-timah/#3-room">Bukit Timah</a></td><td role="cell" data-label="Median price">$480,000<br><span class="md-note">$458,000 to $523,000</span></td><td role="cell" data-label="Lease left">47 yrs</td><td role="cell" data-label="Sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/tampines/3-room/">Tampines</a></td><td role="cell" data-label="Median price">$490,000<br><span class="md-note">$464,000 to $541,000</span></td><td role="cell" data-label="Lease left">58 yrs</td><td role="cell" data-label="Sales">388</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sembawang/#3-room">Sembawang</a></td><td role="cell" data-label="Median price">$520,000<br><span class="md-note">$505,000 to $550,000</span></td><td role="cell" data-label="Lease left">91 yrs</td><td role="cell" data-label="Sales">101</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bishan/#3-room">Bishan</a></td><td role="cell" data-label="Median price">$525,000<br><span class="md-note">$425,000 to $545,000</span></td><td role="cell" data-label="Lease left">58 yrs</td><td role="cell" data-label="Sales">60</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sengkang/3-room/">Sengkang</a></td><td role="cell" data-label="Median price">$544,000<br><span class="md-note">$521,000 to $562,000</span></td><td role="cell" data-label="Lease left">88 yrs</td><td role="cell" data-label="Sales">133</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/punggol/3-room/">Punggol</a></td><td role="cell" data-label="Median price">$548,000<br><span class="md-note">$528,000 to $575,000</span></td><td role="cell" data-label="Lease left">89 yrs</td><td role="cell" data-label="Sales">191</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/central-area/#3-room">Central Area</a></td><td role="cell" data-label="Median price">$560,000<br><span class="md-note">$509,000 to $600,000</span></td><td role="cell" data-label="Lease left">52 yrs</td><td role="cell" data-label="Sales">67</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/pasir-ris/#3-room">Pasir Ris</a></td><td role="cell" data-label="Median price">$609,000<br><span class="md-note">$567,000 to $631,000</span></td><td role="cell" data-label="Lease left">88 yrs</td><td role="cell" data-label="Sales">20</td></tr>
     </tbody>
   </table></div>
   <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download medians for every town and flat type (CSV)</a>.</p>
   <h2 id="budget">What can you buy on your budget?</h2>
   <p>611 of the 5,892 flats (10.4%) sold for $350,000 or less. Toa Payoh had the most, with 130.</p>
-  <div class="tbl md-table"><table class="mini" aria-label="3-room flats sold within each budget">
-    <thead><tr><th scope="col" class="l">Budget</th><th scope="col">Sold within it</th><th scope="col">Share</th><th scope="col">Towns</th></tr></thead>
-    <tbody>
-      <tr><td class="l">$350,000</td><td>611</td><td>10.4%</td><td>0 of 26</td></tr>
-      <tr><td class="l">$400,000</td><td>1,818</td><td>30.9%</td><td>3 of 26</td></tr>
-      <tr><td class="l">$450,000</td><td>3,260</td><td>55.3%</td><td>15 of 26</td></tr>
-      <tr><td class="l">$500,000</td><td>4,189</td><td>71.1%</td><td>20 of 26</td></tr>
-      <tr><td class="l">$600,000</td><td>5,152</td><td>87.4%</td><td>25 of 26</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room flats sold within each budget">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Budget</th><th scope="col" role="columnheader">Sold within it</th><th scope="col" role="columnheader">Share</th><th scope="col" role="columnheader">Towns</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Budget">$350,000</td><td role="cell" data-label="Sold within it">611</td><td role="cell" data-label="Share">10.4%</td><td role="cell" data-label="Towns">0 of 26</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Budget">$400,000</td><td role="cell" data-label="Sold within it">1,818</td><td role="cell" data-label="Share">30.9%</td><td role="cell" data-label="Towns">3 of 26</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Budget">$450,000</td><td role="cell" data-label="Sold within it">3,260</td><td role="cell" data-label="Share">55.3%</td><td role="cell" data-label="Towns">15 of 26</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Budget">$500,000</td><td role="cell" data-label="Sold within it">4,189</td><td role="cell" data-label="Share">71.1%</td><td role="cell" data-label="Towns">20 of 26</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Budget">$600,000</td><td role="cell" data-label="Sold within it">5,152</td><td role="cell" data-label="Share">87.4%</td><td role="cell" data-label="Towns">25 of 26</td></tr>
     </tbody>
   </table></div>
-  <p>The last column counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>
+  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>3-room flats with 80 years or more left sold for a median $567,500. Those with under 60 years left sold for $410,000. Newer flats are often in different towns and taller blocks, so lease is not the only reason for the gap.</p>
-  <div class="tbl md-table"><table class="mini" aria-label="3-room HDB resale prices by remaining lease">
-    <thead><tr><th scope="col" class="l">Lease left at sale</th><th scope="col">Median price</th><th scope="col">Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Under 60 years</td><td>$410,000</td><td>3,887</td></tr>
-      <tr><td class="l">60 to 79 years</td><td>$435,000</td><td>443</td></tr>
-      <tr><td class="l">80 years or more</td><td>$567,500</td><td>1,562</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room HDB resale prices by remaining lease">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Lease left at sale</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">Under 60 years</td><td role="cell" data-label="Median price">$410,000</td><td role="cell" data-label="Sales">3,887</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">60 to 79 years</td><td role="cell" data-label="Median price">$435,000</td><td role="cell" data-label="Sales">443</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Lease left at sale">80 years or more</td><td role="cell" data-label="Median price">$567,500</td><td role="cell" data-label="Sales">1,562</td></tr>
     </tbody>
   </table></div>
   <h2 id="by-floor">Prices by floor</h2>
   <p>Floors 25 and above sold for a median $820,000, against $420,000 for floors 1 to 6. The high flats were also newer, with a median 91 years of lease left against 56.</p>
-  <div class="tbl md-table"><table class="mini" aria-label="3-room HDB resale prices by floor">
-    <thead><tr><th scope="col" class="l">Floor</th><th scope="col">Median price</th><th scope="col">Lease left</th><th scope="col">Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">1 to 6</td><td>$420,000</td><td>56 yrs</td><td>2,630</td></tr>
-      <tr><td class="l">7 to 12</td><td>$438,000</td><td>56 yrs</td><td>2,393</td></tr>
-      <tr><td class="l">13 to 24</td><td>$540,000</td><td>87 yrs</td><td>727</td></tr>
-      <tr><td class="l">25 and above</td><td>$820,000</td><td>91 yrs</td><td>142</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room HDB resale prices by floor">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Floor</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Lease left</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Floor">1 to 6</td><td role="cell" data-label="Median price">$420,000</td><td role="cell" data-label="Lease left">56 yrs</td><td role="cell" data-label="Sales">2,630</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">7 to 12</td><td role="cell" data-label="Median price">$438,000</td><td role="cell" data-label="Lease left">56 yrs</td><td role="cell" data-label="Sales">2,393</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">13 to 24</td><td role="cell" data-label="Median price">$540,000</td><td role="cell" data-label="Lease left">87 yrs</td><td role="cell" data-label="Sales">727</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Floor">25 and above</td><td role="cell" data-label="Median price">$820,000</td><td role="cell" data-label="Lease left">91 yrs</td><td role="cell" data-label="Sales">142</td></tr>
     </tbody>
   </table></div>
   <h2 id="lowest">Lowest and highest prices</h2>
   <p>The highest 3-room price was $1,108,000 for an HDB terrace house at Blk 61 Jalan Tenteram, Kallang/Whampoa. The highest for a flat in a block was $945,000 at Blk 118A Alkaff Crescent, Toa Payoh. These were the 5 lowest:</p>
-  <div class="tbl md-table"><table class="mini" aria-label="Lowest 3-room HDB resale prices">
-    <thead><tr><th scope="col" class="l">Flat</th><th scope="col">Price</th><th scope="col">Size</th><th scope="col">Lease left</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Blk 185 Boon Lay Avenue, Jurong West<br><span class="md-note">Floors 4 to 6, Nov 2026</span></td><td>$260,000</td><td>59 m²</td><td>48 yrs</td></tr>
-      <tr><td class="l">Blk 32 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 4 to 6, May 2026</span></td><td>$270,000</td><td>56 m²</td><td>43 yrs</td></tr>
-      <tr><td class="l">Blk 35 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 1 to 3, May 2026</span></td><td>$270,000</td><td>56 m²</td><td>43 yrs</td></tr>
-      <tr><td class="l">Blk 87 Commonwealth Close, Queenstown<br><span class="md-note">Floors 7 to 9, Aug 2026</span></td><td>$273,000</td><td>58 m²</td><td>39 yrs</td></tr>
-      <tr><td class="l">Blk 34 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 1 to 3, Nov 2026</span></td><td>$275,000</td><td>56 m²</td><td>42 yrs</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="Lowest 3-room HDB resale prices">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Flat</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Size</th><th scope="col" role="columnheader">Lease left</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 185 Boon Lay Avenue, Jurong West<br><span class="md-note">Floors 4 to 6, Nov 2026</span></td><td role="cell" data-label="Price">$260,000</td><td role="cell" data-label="Size">59 m²</td><td role="cell" data-label="Lease left">48 yrs</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 32 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 4 to 6, May 2026</span></td><td role="cell" data-label="Price">$270,000</td><td role="cell" data-label="Size">56 m²</td><td role="cell" data-label="Lease left">43 yrs</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 35 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 1 to 3, May 2026</span></td><td role="cell" data-label="Price">$270,000</td><td role="cell" data-label="Size">56 m²</td><td role="cell" data-label="Lease left">43 yrs</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 87 Commonwealth Close, Queenstown<br><span class="md-note">Floors 7 to 9, Aug 2026</span></td><td role="cell" data-label="Price">$273,000</td><td role="cell" data-label="Size">58 m²</td><td role="cell" data-label="Lease left">39 yrs</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat">Blk 34 Jalan Bahagia, Kallang/<wbr>Whampoa<br><span class="md-note">Floors 1 to 3, Nov 2026</span></td><td role="cell" data-label="Price">$275,000</td><td role="cell" data-label="Size">56 m²</td><td role="cell" data-label="Lease left">42 yrs</td></tr>
     </tbody>
   </table></div>
   <p>One low sale is not the going rate for a town. Before you buy an older flat, check <a href="/insights/use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects your CPF use</a>.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
-  <div class="tbl md-table"><table class="mini" aria-label="3-room HDB resale prices by 3-month period">
-    <thead><tr><th scope="col" class="l">Months</th><th scope="col">Median price</th><th scope="col">Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l">Sep 2026 to Nov 2026</td><td>$435,000</td><td>1,352</td></tr>
-      <tr><td class="l">Jun 2026 to Aug 2026</td><td>$438,888</td><td>1,635</td></tr>
-      <tr><td class="l">Mar 2026 to May 2026</td><td>$440,444</td><td>1,480</td></tr>
-      <tr><td class="l">Dec 2025 to Feb 2026</td><td>$443,000</td><td>1,425</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room HDB resale prices by 3-month period">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Months</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Months">Sep 2026 to Nov 2026</td><td role="cell" data-label="Median price">$435,000</td><td role="cell" data-label="Sales">1,352</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Jun 2026 to Aug 2026</td><td role="cell" data-label="Median price">$438,888</td><td role="cell" data-label="Sales">1,635</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Mar 2026 to May 2026</td><td role="cell" data-label="Median price">$440,444</td><td role="cell" data-label="Sales">1,480</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Months">Dec 2025 to Feb 2026</td><td role="cell" data-label="Median price">$443,000</td><td role="cell" data-label="Sales">1,425</td></tr>
     </tbody>
   </table></div>
   <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>
   <h2 id="other-types">Compare flat types</h2>
-  <div class="tbl md-table"><table class="mini" aria-label="HDB resale prices in Singapore by flat type">
-    <thead><tr><th scope="col" class="l">Flat type</th><th scope="col">Median price</th><th scope="col">Median size</th><th scope="col">Sales</th></tr></thead>
-    <tbody>
-      <tr><td class="l"><a href="/hdb-prices/2-room-flat-prices.html">2-room</a></td><td>$375,000</td><td>47 m²</td><td>753</td></tr>
-      <tr><td class="l"><strong>3-room</strong></td><td>$440,000</td><td>67 m²</td><td>5,892</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/4-room-flat-prices.html">4-room</a></td><td>$630,000</td><td>93 m²</td><td>11,239</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/5-room-flat-prices.html">5-room</a></td><td>$745,000</td><td>116 m²</td><td>6,305</td></tr>
-      <tr><td class="l"><a href="/hdb-prices/executive-flat-prices.html">Executive</a></td><td>$915,000</td><td>146 m²</td><td>1,714</td></tr>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="HDB resale prices in Singapore by flat type">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Flat type</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median size</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Flat type"><a href="/hdb-prices/2-room-flat-prices.html">2-room</a></td><td role="cell" data-label="Median price">$375,000</td><td role="cell" data-label="Median size">47 m²</td><td role="cell" data-label="Sales">753</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat type"><strong>3-room</strong></td><td role="cell" data-label="Median price">$440,000</td><td role="cell" data-label="Median size">67 m²</td><td role="cell" data-label="Sales">5,892</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat type"><a href="/hdb-prices/4-room-flat-prices.html">4-room</a></td><td role="cell" data-label="Median price">$630,000</td><td role="cell" data-label="Median size">93 m²</td><td role="cell" data-label="Sales">11,239</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat type"><a href="/hdb-prices/5-room-flat-prices.html">5-room</a></td><td role="cell" data-label="Median price">$745,000</td><td role="cell" data-label="Median size">116 m²</td><td role="cell" data-label="Sales">6,305</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Flat type"><a href="/hdb-prices/executive-flat-prices.html">Executive</a></td><td role="cell" data-label="Median price">$915,000</td><td role="cell" data-label="Median size">146 m²</td><td role="cell" data-label="Sales">1,714</td></tr>
     </tbody>
   </table></div>
   <h2 id="your-flat">What is your <span class="room-label">3-room</span> flat worth?</h2>
