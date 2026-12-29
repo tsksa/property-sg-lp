@@ -346,7 +346,10 @@ function renderResult(root, state) {
     postal ? el('a', { href: `/neighbour-prices/?postal=${postal}`, text: 'See more sales in this block and street' })
       : el('a', { href: '/neighbour-prices/#block-search', text: 'Compare other blocks on Sold Prices' }), ' · ',
     el('button', { type: 'button', class: 'jte-link', text: postal ? 'Search another postal code' : 'Search another block', onclick: () => reset(root) })));
-  result.append(el('p', { class: 'jte-source', text: 'Source: HDB resale flat prices via data.gov.sg, official records updated monthly.' }));
+  result.append(el('p', { class: 'jte-source' }, 'HDB updates its ',
+    el('a', { class: 'jte-link', href: 'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view',
+      rel: 'noopener', text: 'resale records on data.gov.sg' }),
+    ' daily. More sales may appear for the current month.'));
   result.hidden = false;
   root.classList.add('has-result');
   return heading;

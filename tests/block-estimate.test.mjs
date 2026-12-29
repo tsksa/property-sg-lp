@@ -39,7 +39,7 @@ test('median, quantile and month arithmetic', () => {
 });
 
 // data.gov.sg d_8b84c4ee58e3cfc0ece0d773c8ca6abc, block 640 ANG MO KIO AVE 6,
-// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 28 Dec 2026.
+// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 29 Dec 2026.
 test('the public block example reconciles to the six sales and the live summary method', () => {
   const page = read('neighbour-prices/index.html');
   const example = page.split('id="block-example"')[1].split('</section>')[0];
@@ -88,6 +88,19 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(example.includes(`<a href="/about-joe/">${app.provider.alternateName}</a>`));
   assert.ok(example.includes('CEA R009618D'));
   assert.ok(page.indexOf('id="block-example"') > page.indexOf('id="npWa"'));
+});
+
+test('the block search explains daily updates and the difference from full town months', () => {
+  const html = read('neighbour-prices/index.html');
+  const app = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const answer = html.split('<h3 id="price-updates">')[1].split('<h3')[0];
+  assert.ok(html.includes('href="#price-updates"'));
+  assert.ok(answer.includes(`href="${app.isBasedOn}"`));
+  assert.ok(answer.includes('href="#block-search"'));
+  assert.match(answer, /daily.*current registration month.*town guides.*complete months/);
+  const december = new Date('2026-12-10T00:00:00+08:00');
+  assert.deepEqual(core.registrationWindow(12, december), { startMonth: '2026-01', endMonth: '2026-12' });
+  assert.deepEqual(core.registrationWindow(12, december, 1), { startMonth: '2025-12', endMonth: '2026-11' });
 });
 
 test('flat types are offered most-traded first', () => {
@@ -502,6 +515,10 @@ test('range details explain the actual sample, even if the table shows just one 
   const render = records => widget(root, { addr:{block:'123', road:'TEST ROAD'}, flatType:'4 ROOM',
     sales:{block, street:records}, postal:'', now:NOW });
   render(street);
+  const source = result.querySelector('.jte-source');
+  assert.match(source.textContent, /HDB updates its resale records on data\.gov\.sg daily\..*current month/);
+  assert.equal(source.querySelector('a').attributes.href,
+    'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view');
   assert.match(result.textContent, /3 4-room sales along Test Road.*24 registration months/);
   assert.match(result.querySelector('caption').textContent, /Latest 4-room sale in your block/);
   const details = result.querySelector('details');
@@ -624,7 +641,7 @@ test('both actual renderers show identical per-type medians, periods and fallbac
     assert.match(table.textContent, /93 m²/);
     if (scope === 'in your block') assert.doesNotMatch(table.textContent, /Blk 123/);
   }
-  assert.match(h.nodes.get('npBasisNote').textContent, /older sales within the stated periods may be missing/);
+  assert.match(h.nodes.get('npBasisNote').textContent, /current month.*older sales within the stated periods may be missing/);
   assert.equal(h.nodes.get('resultsSub').textContent, '8 sales in this block.');
 });
 
@@ -957,7 +974,7 @@ test('the widget renders API data as text, keeps its figures labelled and tracks
   const js = read('assets/block-estimate.js');
   assert.doesNotMatch(js, /\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\(/, 'API data must never be parsed as HTML');
   assert.match(js, /Not a valuation/);
-  assert.match(js, /Source: HDB resale flat prices via data\.gov\.sg/);
+  assert.doesNotMatch(js, /official records updated monthly/i);
   for (const event of ['estimate_search', 'estimate_shown', 'estimate_cta']) assert.match(js, new RegExp(`'${event}'`), event);
   assert.match(js, /new CustomEvent\('jte:valuation'/);
 });

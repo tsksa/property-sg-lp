@@ -33,7 +33,7 @@
  "url": "https://joetay.com/neighbour-prices/",
  "applicationCategory": "RealEstateApplication",
  "operatingSystem": "Web",
- "dateModified": "2026-12-28",
+ "dateModified": "2026-12-29",
  "offers": {
   "@type": "Offer",
   "price": "0",
@@ -96,7 +96,8 @@ main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:44px 24px 72px}
 h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.9rem);font-weight:600;letter-spacing:-0.5px;line-height:1.12;color:var(--navy);margin-bottom:14px;max-width:640px}
 .np-lede{font-size:1.02rem;color:#555;max-width:560px;margin-bottom:10px}
 .np-source{font-size:0.8rem;color:#8a8a8a;margin-bottom:32px}
-.np-source strong{color:#666}
+.np-tools{display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:20px;font-size:.86rem}
+.np-tools a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 
 .np-card{background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px -24px rgba(11,30,63,0.18),0 3px 10px rgba(11,30,63,0.04);border:1px solid rgba(11,30,63,0.06);max-width:560px}
 .np-card label{display:block;font-size:0.82rem;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:0.2px}
@@ -190,7 +191,7 @@ html.jt-theme-dark #results .np-review-link{color:#6ee7c1}
 .np-how h3{font-size:1.05rem;color:var(--navy);margin:22px 0 8px;line-height:1.4}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
 .np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
-#block-example,#block-median{scroll-margin-top:100px}
+#block-example,#block-median,#price-updates{scroll-margin-top:100px}
 #block-example table{min-width:0;font-variant-numeric:tabular-nums}
 #block-example th{color:#4b5568;letter-spacing:normal;text-transform:none;font-size:.84rem}
 #block-example :is(th,td){padding:9px clamp(4px,1.6vw,16px)}
@@ -282,7 +283,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <span class="np-eyebrow">Free · Official HDB data · No sign-up</span>
   <h1>Check HDB resale prices by block or postal code</h1>
   <p class="np-lede">Enter your block and street or six-digit postal code. Open the sales for your flat type to see how many sold below, at or above your asking price.</p>
-  <p class="np-source"><strong>HDB Resale Flat Prices</strong> via data.gov.sg · <a href="#block-example">See a worked example</a> · <a href="/hdb-prices/">Compare towns</a></p>
+  <nav class="np-source np-tools" aria-label="HDB price guide">
+    <a href="#price-updates">Daily HDB data</a>
+    <a href="#block-example">See six sales</a>
+    <a href="/hdb-prices/">Compare towns</a>
+  </nav>
   <div class="np-card">
     <form id="block-search" aria-label="HDB resale prices by block and street" autocomplete="off" novalidate>
       <noscript><p>Turn on JavaScript to look up a block. You can still <a href="#block-example">compare six sales in Ang Mo Kio</a> or <a href="/hdb-prices/">check HDB resale prices by town</a>.</p></noscript>
@@ -358,6 +363,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h3 id="compare-asking-price">How does a $565,000 asking price compare with these sales?</h3>
     <p>Four of the six flats sold for less than $565,000, none sold at that price and two sold for more. The closest sale price was <strong>$568,000</strong>, or $3,000 higher. The two flats at that price were on different floors.</p>
     <p>To check your own price, <a href="#block-search">find your block</a>, open the sales behind a median and choose <strong>Compare an asking price</strong>. Check the street and dates shown. The comparison uses those registered prices and does not determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-calculator">HDB valuation</a>.</p>
+    <h3 id="price-updates">How often does HDB update resale prices?</h3>
+    <p>HDB updates its <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale records on data.gov.sg</a> <strong>daily</strong>. The block lookup includes the current registration month, so more sales may appear. Our <a href="/hdb-prices/">town guides</a> use complete months.</p>
+    <p>For example, a 12-month block search in December covers January to December. A 12-month town median ending in November starts the previous December. Check the dates and flat type when you <a href="#block-search">look up your block</a>.</p>
     <h3 id="sales-behind-median">Which sales count towards my HDB block’s median price?</h3>
     <p>The tool compares the same flat type in your block over 12 months, then 24. If it still finds fewer than three sales, it checks the whole street over the same two periods. It shows a median only when at least three sales qualify.</p>
     <p>Look for the location and dates below the median. Open the sales list there to see the prices in order. With an odd number of sales, the middle price is the median. With an even number, average the two middle prices. At Block 640 the third and fourth prices were both $560,000. The tool rounds the median to the nearest $1,000.</p>
@@ -366,7 +374,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>Using CPF or a home loan? The buyer must submit the <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date. A cash-only buyer can skip this step.</p>
     <p>Buying? Try the <a href="/insights/hdb-valuation-explained.html#cov-calculator">cash over valuation calculator</a> or <a href="/buy/#offer-budget">compare two offers</a>. Selling? <a href="/valuation.html?propType=HDB">Ask Joe for an indicative price range</a>.</p>
     <p>The six sales come from <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB via data.gov.sg</a>. This example covers a fixed period. <a href="#block-search">Look up current records</a> or <a href="/hdb-prices/ang-mo-kio/">compare Ang Mo Kio prices</a>.</p>
-    <p class="np-source">Tool provided by <a href="/about-joe/">Joe Tay</a>, ERA Realty Network · CEA R009618D. Tool updated and example checked <time datetime="2026-12-28">28 Dec 2026</time>.</p>
+    <p class="np-source">Tool provided by <a href="/about-joe/">Joe Tay</a>, ERA Realty Network · CEA R009618D. Tool updated and example checked <time datetime="2026-12-29">29 Dec 2026</time>.</p>
   </section>
 <!-- Price links — generated by scripts/apply-price-links.mjs -->
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
@@ -798,7 +806,7 @@ function render(addr, sales, code){
   document.getElementById('npEdit').href = code ? '#npPostal' : '#npBlock';
 
   buildSummary(blockRecs, streetRecs, addr.road, now, sales);
-  basisNote.textContent = 'Each median needs at least 3 sales of the same flat type in the period shown.';
+  basisNote.textContent = 'Each median needs at least 3 sales of the same flat type in the period shown. More sales may appear for the current month.';
   if(blockRecs.length && streetRecs.length) basisNote.textContent += ' Street medians can include your block.';
   basisNote.hidden = !blockRecs.length && !streetRecs.length;
   if(sales.blockTruncated || sales.streetTruncated){
