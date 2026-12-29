@@ -168,7 +168,8 @@ export function buildTownSchema({ t, canonical, generatedAt, window12, cur, yoy,
 }
 
 /** Dataset + FAQPage nodes for the /hdb-prices/ hub page. */
-export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API, singapore = null, dateModified = null }) {
+export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API, singapore = null, dateModified = null,
+  window12, csvUrl }) {
   const sourceUrl = `https://data.gov.sg/datasets/${DATASET}/view`;
   const totalTx = indexRows.reduce((sum, r) => sum + r.n, 0);
   const highest = indexRows.reduce((a, b) => (b.med > a.med ? b : a));
@@ -180,6 +181,8 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     url: canonical,
     license: LICENCE,
     isAccessibleForFree: true,
+    ...(window12 ? { temporalCoverage: monthRange(window12) } : {}),
+    ...(csvUrl ? { distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: csvUrl }] } : {}),
     ...(dateModified ? { dateModified } : {}),
     // The medians are PropertySG's own calculation; isBasedOn names the official data.
     creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
@@ -251,6 +254,12 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     ));
   }
 
+  if (csvUrl) {
+    faq.mainEntity.push(question(
+      'Can I download HDB resale prices by town and flat type?',
+      `Yes. Choose Save CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Exclude the Singapore row when adding town totals.`,
+    ));
+  }
   return [dataset, faq];
 }
 
