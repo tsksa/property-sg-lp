@@ -9,7 +9,7 @@ import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationSales } from '../scripts/lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, matchesAnnualBudget, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
   buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets,
@@ -490,7 +490,7 @@ test('Ang Mo Kio and Bukit Panjang compare lease years for recent sales within b
   assert.match(render('Ang Mo Kio'), /11 of 12/);
 });
 
-test('Jurong East and Sembawang distinguish recent budgets from annual prices near MRT stations', () => {
+test('town guides distinguish recent budgets from annual prices near MRT stations', () => {
   const rows = [3, 4, 5].flatMap(size => Array.from({ length: 12 }, (_, i) =>
     sale({ flat_type: `${size} ROOM`, month: i === 11 ? window12[3] : window12[i % 3],
       resale_price: String((size === 3 ? 400000 : 550000) + (i === 10 ? 1 : 0)),
@@ -506,6 +506,8 @@ test('Jurong East and Sembawang distinguish recent budgets from annual prices ne
   assert.match(north, /10 of 11<\/strong> 4-room flats in Sembawang sold for \$550,000 or less/);
   assert.match(north, /href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT/);
   assert.doesNotMatch(render('Sembawang'), /sembawang-mrt/);
+  assert.match(render('Queenstown', true), /href="#queenstown-mrt">See 12 months of 4-room sales near Queenstown MRT/);
+  assert.doesNotMatch(render('Queenstown'), /queenstown-mrt/);
   rows[0].remaining_lease = '';
   assert.doesNotMatch(render('Jurong East'), /whole years/);
   rows.find(row => row.flat_type === '4 ROOM').resale_price = '550001';
@@ -1200,10 +1202,32 @@ test('Jurong East uses each named station and only the leases of flats at or bel
   const expensive = sales('Jurong East', 71, 420000);
   assert.match(note([...garden, ...expensive]), /10 flats had 54 whole years.*lowest sale price near Jurong East MRT was \$420,000/);
   assert.doesNotMatch(note([...east, ...sales('Chinese Garden', 67, 440000)]), /whole years/);
-  assert.equal(stationBudgetPair(compare([...garden, ...east.slice(1)])), null);
+  assert.equal(stationBudgetRows(compare([...garden, ...east.slice(1)])), null);
   const other = sales('Other', 74, 530000);
   assert.doesNotMatch(note([...garden, ...other]), /jurong-east-mrt|data-ts-limit/);
   assert.match(note([...garden, ...east, ...other]), /Compare all 3 stations/);
+});
+
+test('Queenstown uses the named MRT exit, the inclusive budget and leases at sale', () => {
+  const town = 'Queenstown';
+  const groups = ['Queenstown', 'Commonwealth', 'Buona Vista'].map(station =>
+    ({ town, station, street: station, blocks: ['1', '2', '3'] }));
+  const sales = (street_name, price) => Array.from({ length: 10 }, (_, i) => ({
+    street_name, block: String(i % 3 + 1), resale_price: String(price),
+    remaining_lease: i ? '60 years' : '59 years 11 months',
+  }));
+  const others = [...sales('Commonwealth', 920000), ...sales('Buona Vista', 715000)];
+  const local = sales('Queenstown', 1000000);
+  const note = rows => mrtNote(mrtComparison(town, [{ id: '4-room', tx: [...rows, ...others] }], groups), '2026-11', esc);
+  const above = { ...local[0], resale_price: '1000000.01', remaining_lease: '87 years' };
+  const html = note([above, ...local]);
+  assert.match(html, /id="queenstown-mrt">4-room sales near Queenstown MRT/);
+  assert.match(html, /data-ts-limit="1000000".*12 months to Nov 2026/);
+  assert.match(html, /data-ts-station="Queenstown"[^>]+>10 of 11.*500 m.*straight line.*\$1,000,000 or less.*9 had at least 60 years/);
+  assert.doesNotMatch(note([...local, { ...local[0], remaining_lease: '' }]), /60 years/);
+  assert.doesNotMatch(note([above, ...local.slice(1)]), /60 years/);
+  assert.match(note(sales('Queenstown', 1100000)), /data-ts-within="0".*0 of 10/);
+  assert.doesNotMatch(note(local.slice(1)), /queenstown-mrt|data-ts-limit/);
 });
 
 test('a third eligible station contributes to the whole price range, including ties', () => {
@@ -1257,9 +1281,12 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
     const tx = rows.map(r => ({ block: r.block, street_name: r.raw, resale_price: r.cents / 100, remaining_lease: r.years }));
     const comparison = mrtComparison(locations[0].town, [{ id, tx }], locations);
     assert.deepEqual(stationSales(comparison, data), data.mrt);
-    const names = slug === 'sembawang' ? ['Sembawang', 'Canberra'] : slug === 'jurong-east' ? ['Jurong East', 'Chinese Garden'] : [];
-    if (names.length && samples.size === 2 && names.every(name => samples.has(name))) {
-      const limit = slug === 'sembawang' ? 550000 : 400000;
+    const [limit, names] = {
+      sembawang: [550000, ['Sembawang', 'Canberra']],
+      'jurong-east': [400000, ['Jurong East', 'Chinese Garden']],
+      queenstown: [1000000, ['Queenstown']],
+    }[slug] || [0, []];
+    if (names.length && (names.length === 1 || samples.size === 2) && names.every(name => samples.has(name))) {
       const note = mrtNote(comparison, data.to, esc).split('<p data-ts-limit=')[1].split('</p>')[0];
       assert.ok(detail.includes('<p data-ts-limit=' + note + '</p>'));
       assert.ok(note.startsWith(`"${limit}"`) && note.includes('12 months to ' + month));
@@ -1268,6 +1295,12 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
         const matches = sales.filter(s => s.cents <= limit * 100);
         const text = note.split(`data-ts-station="${name}"`)[1].split('</span>')[0];
         assert.ok(text.endsWith(`>${matches.length} of ${sales.length}`));
+        if (name === 'Queenstown') {
+          assert.doesNotMatch(town, /#sembawang-mrt/);
+          if (matches.length >= MIN_TYPE_SALES && matches.every(s => s.years !== null)) {
+            assert.ok(note.includes(`Of those, ${matches.filter(s => s.years >= 60).length} had at least 60 years`));
+          }
+        }
       }
     } else assert.doesNotMatch(town, /data-ts-station/);
     for (const [name, selected] of samples) {
