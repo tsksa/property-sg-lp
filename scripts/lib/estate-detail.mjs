@@ -29,12 +29,12 @@ export const DETAIL_PAGES = [
   { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-28' },
   { town: 'PUNGGOL', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-28' },
   { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
-  { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2026-12-29' },
+  { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, network: 'LRT', added: '2026-12-29' },
   { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
   { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-30' },
   { town: 'BEDOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-30' },
   { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, added: '2026-12-30' },
-  { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-31' },
+  { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, network: 'LRT', added: '2026-12-31' },
   { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
   { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
   // The next link group keeps the existing guides unchanged for the February comparison.
@@ -52,7 +52,7 @@ export const DETAIL_PAGES = [
   { town: 'SEMBAWANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
   { town: 'PASIR RIS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
   { town: 'HOUGANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, added: '2027-01-05' },
-  { town: 'SENGKANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, added: '2027-01-05' },
+  { town: 'SENGKANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, network: 'LRT', added: '2027-01-05' },
   { town: 'PASIR RIS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 750000, compareLeases: true, added: '2027-01-05' },
   // The added key orders links between batches. Public dates come from the build.
   { town: 'JURONG EAST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, added: '2027-01-06' },
@@ -370,9 +370,12 @@ const stationSources = ({ town, network }) => ({
   ...(network === 'LRT' ? { line: {
     'Bukit Panjang': 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
     Punggol: 'https://www.lta.gov.sg/map/mrt/PTL/station_list.html',
+    Sengkang: 'https://www.lta.gov.sg/map/mrt/STL/station_list.html',
   }[town] } : {}),
   addresses: 'https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json',
 });
+const stationExit = rail => rail.town === 'Sengkang' && rail.network === 'LRT'
+  ? 'exit on the Sengkang LRT line' : `${rail.network} exit`;
 const matchedSales = rail => rail.rows.reduce((total, r) => total + r.n, 0);
 
 function lrtBudget(rail, budget, withinBudget, esc) {
@@ -421,6 +424,9 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   const sources = stationSources(rail);
   const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line` : `${rail.rows.map(r => esc(r.station)).join(' and ')} MRT`;
   const exits = sources.line ? `<a href="${sources.line}">${esc(rail.town)} LRT</a>` : 'MRT';
+  const method = rail.town === 'Sengkang' && sources.line
+    ? `We used exits along the ${exits} line. At Sengkang interchange, LTA lists <a href="https://www.sbstransit.com.sg/Service/TrainInformation?Station=SKG&amp;TrainLine=NEL">exits A to D</a> under Sengkang MRT. We included all four.`
+    : `We used only ${exits} exits.`;
   const low = rail.rows[0], high = rail.rows.at(-1);
   const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} ${network} (${row.n} sales)`;
   const prices = rail.rows.map(r => ({ cells: [
@@ -430,12 +436,12 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   return `  <section id="${prefix}-prices" aria-labelledby="${prefix}-heading">
   <h2 id="${prefix}-heading">What did ${rail.id} flats near ${where} sell for?</h2>
   <p>From ${span}, the median price was ${near(low)} and ${near(high)}. Size, floor and remaining lease can also affect prices.</p>
-  <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${network} exit. The walk can be longer.</p>
+  <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   <details id="${prefix}-method">
     <summary>How we matched blocks to ${network} stations</summary>
-    <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only ${exits} exits. We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
+    <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. ${method} We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
     <p class="src">Location data accessed ${esc(accessed)} from <a href="${sources.blocks}">HDB Property Information</a>, <a href="${sources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${sources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
   </details>${network === 'MRT' ? mrtBudget(rail, budget, withinBudget, esc, peer) : lrtBudget(rail, budget, withinBudget, esc)}
@@ -614,7 +620,7 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   }
   if (rail) {
     questions.push(q(`How many ${t} ${page.type} sales are in the ${rail.network} comparison?`,
-      `${matchedSales(rail)} of ${st.n} sales in the 12 months to ${to}, grouped by ${rail.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest ${rail.network} exit. Walking distances vary.`));
+      `${matchedSales(rail)} of ${st.n} sales in the 12 months to ${to}, grouped by ${rail.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest ${stationExit(rail)}. Walking distances vary.`));
   }
   return [{
     '@type': 'Dataset',
