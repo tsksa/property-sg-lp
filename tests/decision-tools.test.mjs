@@ -728,23 +728,26 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   assert.equal(get('commissionTypeB').textContent, '1%');
 });
 
-test('using the fee tool leaves reCAPTCHA for the actual lead form on the same guide', () => {
+test('using the fee or upgrade tool leaves reCAPTCHA for the actual lead forms', () => {
   const handlers = {}, scripts = [], injected = [];
   const form = id => ({ id, matches: () => false, querySelector: () => null, appendChild: () => injected.push(id) });
-  const quoteForm = form('commissionForm'), lead = form('checklist');
+  const quoteForm = form('commissionForm'), upgrade = form('upgrade-form');
+  const lead = form('checklist'), flatCheck = form('flatCheckForm');
   const document = {
     readyState: 'interactive',
-    querySelectorAll: () => [quoteForm, lead],
+    querySelectorAll: () => [quoteForm, upgrade, lead, flatCheck],
     addEventListener: (type, handler) => { handlers[type] = handler; },
     createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
     head: { appendChild: s => scripts.push(s.src) },
   };
   vm.runInNewContext(fs.readFileSync(new URL('../js/recaptcha-helper.js', import.meta.url), 'utf8'), { document, window: {} });
-  assert.deepEqual(injected, ['checklist']);
+  assert.deepEqual(injected, ['checklist', 'flatCheckForm']);
   const interact = f => ['focusin', 'touchstart'].forEach(k => handlers[k]({ target: { closest: () => f } }));
   interact(quoteForm);
+  interact(upgrade);
   assert.equal(scripts.length, 0);
   interact(lead);
+  interact(flatCheck);
   assert.equal(scripts.length, 1);
   assert.match(scripts[0], /recaptcha\/api\.js/);
 });
