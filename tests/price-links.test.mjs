@@ -71,7 +71,8 @@ test('Insights lists the current flat guides once, even without scripts', () => 
   assert.deepEqual(staticHrefs(details), new Set(pages));
   assert.equal((details.match(/<a /g) ?? []).length, pages.length);
   for (const href of pages) {
-    const title = read(href.slice(1) + 'index.html').match(/<h1>([^<]+?) (?:HDB )?resale prices<\/h1>/)?.[1];
+    const heading = read(href.slice(1) + 'index.html').match(/<h1>(.+?)<\/h1>/)?.[1];
+    const title = heading?.replace(/<\/?span[^>]*>/g, '').match(/^([^<]+?) (?:HDB )?resale prices$/)?.[1];
     assert.ok(title && details.replace(/<\/?span>/g, '').includes(`href="${href}">${title}${title.endsWith('maisonette') ? 's' : ' flats'}</a>`), href);
   }
   for (const { file } of PRICE_LINK_TARGETS) {

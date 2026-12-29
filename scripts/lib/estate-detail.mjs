@@ -12,6 +12,13 @@ import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
 import { findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
 import { publishedStation } from './estate-mrt.mjs';
 
+// Keep "4-room" together at first paint without changing the searchable text.
+// Only plain headings need a wrapper. Leave existing inline markup alone.
+export function groupRoomLabels(html) {
+  return html.replace(/(<h([1-3])\b[^>]*>)([^<]+)(<\/h\2>)/g, (_, open, _level, text, close) =>
+    open + text.replace(/\b[2-5]-room\b/g, '<span class="room-label">$&</span>') + close);
+}
+
 export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
   { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },

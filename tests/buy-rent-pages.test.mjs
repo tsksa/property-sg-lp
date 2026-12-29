@@ -224,7 +224,8 @@ test('the dated two-town example distinguishes price, lease and floor area', () 
   ]);
   assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
   assert.ok(example.includes('href="/hdb-prices/bukit-batok/2-room/">Compare 2-room and 3-room flats in Bukit Batok'));
-  assert.ok(read('hdb-prices/bukit-batok/2-room/index.html').includes('2-room or 3-room for $400,000 or less?'));
+  const heading = read('hdb-prices/bukit-batok/2-room/index.html').match(/<h2 id="budget-heading">(.+?)<\/h2>/)[1];
+  assert.equal(heading.replace(/<\/?span[^>]*>/g, ''), '2-room or 3-room for $400,000 or less?');
   for (const town of ['jurong-west', 'bukit-batok']) {
     const dir = 'hdb-prices/' + town + '/3-room/';
     assert.ok(example.includes('href="/' + dir + '#by-size"'));
