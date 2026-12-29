@@ -57,7 +57,7 @@
 - [Clementi 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/clementi/)
 - [Geylang 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/geylang/)
 - [Hougang 2- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/hougang/)
-- [Jurong East 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/jurong-east/)
+- [Jurong East HDB Resale Prices by Type and MRT](https://joetay.com/hdb-prices/jurong-east/)
 - [Jurong West 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/jurong-west/)
 - [Kallang/Whampoa 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/kallang-whampoa/)
 - [Marine Parade 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/marine-parade/)
