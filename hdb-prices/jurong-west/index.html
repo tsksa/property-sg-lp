@@ -326,6 +326,8 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
 #medians{scroll-margin-top:72px}
+#medians~a.est-sell-alt{text-decoration:underline}
+@media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -428,6 +430,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="lede">From Sep 2026 to Nov 2026, <strong>40 of 111</strong> 5-room flats in Jurong West sold for $600,000 or less.</p>
+  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>
   <p class="src">Data to Nov 2026 (data.gov.sg). <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">Registered HDB sales</a> cover the 12 months Dec 2025 to Nov 2026 unless stated. The last 3 months are part of that total. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -458,7 +461,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in Jurong West?</h2>
   <p><a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to Jurong West.</p>
-  <p>We show registered sales, not live listings. Match flat type, size, storey and lease.</p>
+  <p>We show registered sales, not live listings. Match flat type, size, storey and lease. <a href="/buy/#compare-listings">Compare two asking prices</a>.</p>
   <div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong><div class="est-sell-actions"><a class="est-sell-alt" href="#3-room">3-room · $388,000</a><a class="est-sell-alt" href="#4-room">4-room · $530,000</a><a class="est-sell-alt" href="#5-room">5-room · $635,000</a><a class="est-sell-alt" href="#maisonettes">Maisonettes</a></div></div>
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20can%20you%20check%20the%20asking%20price%20for%20this%20HDB%20flat%20in%20Jurong%20West%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>

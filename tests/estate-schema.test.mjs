@@ -1443,6 +1443,21 @@ test('buyers can read the rendered budget comparisons and follow each town link 
   }
 });
 
+test('Queenstown and Jurong West link the median table to a price check and the two-listing comparison', () => {
+  const buy = fs.readFileSync(path.join(ROOT, 'buy', 'index.html'), 'utf8');
+  assert.equal(buy.split('id="compare-listings"').length, 2);
+  for (const town of ['queenstown', 'jurong-west']) {
+    const html = readTown(town);
+    const [before, buyer, extra] = html.split('<section data-est="buyer" id="for-sale">');
+    assert.equal(extra, undefined, town);
+    assert.ok(buyer && before.includes('id="medians"'), town);
+    assert.match(before.split('id="medians"')[1], /href="#for-sale">Check an asking price<\/a>/);
+    const section = buyer.split('</section>')[0];
+    assert.match(section, /href="\/buy\/#compare-listings">Compare two asking prices<\/a>/);
+    assert.match(section, /data-cta-location="estate_buyer_price"/);
+  }
+});
+
 test('each town directs buyers to HDB’s live listings separately from its registered sales', () => {
   for (const town of townDirs()) {
     const section = readTown(town).split('data-est="buyer" id="for-sale">')[1].split('</section>')[0];
