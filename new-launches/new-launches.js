@@ -43,8 +43,19 @@
     });
   }
 
+  function searchDestination(terms, balance, timeline){
+    if(balance && (terms.includes('balance') || terms.includes('availability'))){
+      var label = balance.startsWith('availability-') ? 'Check release details' : 'See the sales breakdown';
+      return { section:balance, label:label };
+    }
+    if(timeline && terms.some(function(term){ return /^(dates?|preview|booking)$/.test(term); })){
+      return { section:timeline, label:'See the launch timeline' };
+    }
+    return { section:'', label:'View project details' };
+  }
+
   if(typeof document === 'undefined'){
-    if(typeof module !== 'undefined') module.exports = { searchTokens, matchesSearch };
+    if(typeof module !== 'undefined') module.exports = { searchTokens, matchesSearch, searchDestination };
     return;
   }
 
@@ -175,6 +186,17 @@
       return Number(a.getAttribute('data-default-order')) - Number(b.getAttribute('data-default-order'));
     }
 
+    // A named question can open the relevant section. A plain project
+    // search, including after Reset or browser Back, opens the full page.
+    function setCardDestination(card, terms){
+      var next = searchDestination(terms, card.getAttribute('data-balance'), card.getAttribute('data-timeline'));
+      var link = card.querySelector('a.nl-card');
+      if(!link || link.hash.slice(1) === next.section) return;
+      link.setAttribute('href', link.getAttribute('href').split('#')[0] + (next.section ? '#' + next.section : ''));
+      var label = link.querySelector('.nl-card-link');
+      if(label) label.firstChild.textContent = next.label + ' ';
+    }
+
     function applyCatalogControls(announce){
       var terms = searchTokens(search.value);
       var shown = 0;
@@ -193,7 +215,10 @@
           (!typeFilter.value || card.getAttribute('data-property-type') === typeFilter.value) &&
           (!tenureFilter.value || card.getAttribute('data-tenure') === tenureFilter.value);
         card.hidden = !visible;
-        if(visible) shown++;
+        if(visible){
+          setCardDestination(card, terms);
+          shown++;
+        }
       });
       resultCount.textContent = shown;
       if(resultUnit) resultUnit.textContent = shown === 1 ? 'project' : 'projects';
