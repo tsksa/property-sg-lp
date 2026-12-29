@@ -45,6 +45,7 @@ test('mobile headings keep both flat types intact without changing search text o
   assert.equal(groupRoomLabels(other + comparison), other + wrapped);
   assert.equal(groupRoomLabels(wrapped), wrapped);
   assert.match(read('assets/flat-check.css'), /\.room-label\{white-space:nowrap\}/);
+  assert.ok(read('assets/flat-check.css').includes('.crumbs:has(+ main #sale-records)>span{display:inline-block}'));
   for (const { html, dir } of pages) {
     const plain = html.replace(/<span class="room-label">([2-5]-room)<\/span>/g, '$1');
     assert.ok(groupRoomLabels(plain) === html, dir);
