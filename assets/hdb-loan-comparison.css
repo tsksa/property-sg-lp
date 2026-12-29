@@ -2,6 +2,8 @@
 .article-body #loan-options{container-type:inline-size;margin:16px 0 12px;border:1px solid #a9c6bc;border-radius:12px;overflow-wrap:anywhere}
 #loan-options summary{cursor:pointer;font-size:.95rem;font-weight:600;color:var(--emerald-aa);padding:12px 14px;scroll-margin-top:88px}
 #loan-options form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;padding:4px 14px 16px}
+#loan-options[data-income-check] form{align-items:end}
+#loan-options[data-income-check] :is(input,button,#income-result){scroll-margin-block:88px}
 #loan-options label{font-size:.9375rem;font-weight:600;min-width:0}
 #loan-options :is(input,select,button){display:block;box-sizing:border-box;font:inherit;font-size:1rem;line-height:1.4;width:100%;min-height:46px;padding:9px 8px;border:1px solid currentColor;border-radius:8px}
 #loan-options :is(input,select){background:transparent;color:inherit;margin-top:4px;font-weight:400}

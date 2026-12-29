@@ -294,15 +294,15 @@
     },
     {
       "slug": "msr-vs-tdsr-singapore",
-      "title": "MSR vs TDSR: the two limits on your loan",
+      "title": "MSR and TDSR when buying an HDB flat",
       "figures": [
         {
           "value": "30%",
-          "label": "MSR: housing instalment, of gross income"
+          "label": "of gross income for housing payments (MSR, HDB or bank)"
         },
         {
           "value": "55%",
-          "label": "TDSR: all monthly debt, of gross income"
+          "label": "of gross income for all debt payments (TDSR, bank only)"
         }
       ]
     },
