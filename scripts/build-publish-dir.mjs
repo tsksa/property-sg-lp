@@ -81,18 +81,18 @@ export function stripLineComments(source, name = 'script') {
   return out;
 }
 
-// The block lookup is an ES module with single-line templates. Keep line
-// breaks, inline comments and literal contents intact. Only opt this file in.
-export function compactBlockEstimate(source) {
+// Only the two modules named below opt in. Preserve line numbers, inline
+// comments and literal contents, including the town list's \u00a0 spacer.
+export function compactBrowserModule(source, name) {
   const lines = source.split(/\r?\n/);
   const out = lines.map((line, i) => {
     const text = line.replace(/^[ \t]+/, '');
     if (text.startsWith('//')) return '';
     // Multi-line strings can contain significant indentation and // text.
     // Reject continuations and any template outside this file's simple subset.
-    const rest = text.replace(/`(?:[^`\\$]|\$(?!\{)|\$\{[^{}`]*\})*`/g, '');
+    const rest = text.replace(/`(?:[^`\\$]|\\u[\da-fA-F]{4}|\$(?!\{)|\$\{[^{}`]*\})*`/g, '');
     if (rest.includes('`') || /\\$/.test(text) || /\/\*(?!.*\*\/)/.test(text)) {
-      throw new Error(`block-estimate.js:${i + 1}: check for multi-line literals or comments before compacting`);
+      throw new Error(`${name}:${i + 1}: check for multi-line literals or comments before compacting`);
     }
     return text;
   }).join('\n');
@@ -103,11 +103,12 @@ export function compactBlockEstimate(source) {
 function stripAssetComments(target) {
   for (const dir of ['assets', 'js']) {
     for (const name of fs.readdirSync(path.join(target, dir))) {
-      if (!name.endsWith('.js')) continue;
+      const compact = dir === 'assets' && (name === 'block-estimate.js' || name === 'town-sales.mjs');
+      if (!compact && !name.endsWith('.js')) continue;
       const file = path.join(target, dir, name);
       const source = fs.readFileSync(file, 'utf8');
-      fs.writeFileSync(file, dir === 'assets' && name === 'block-estimate.js'
-        ? compactBlockEstimate(source)
+      fs.writeFileSync(file, compact
+        ? compactBrowserModule(source, name)
         : stripLineComments(source, name));
     }
   }

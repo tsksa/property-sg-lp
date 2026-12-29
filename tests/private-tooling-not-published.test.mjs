@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, compactBlockEstimate, stripLineComments } from '../scripts/build-publish-dir.mjs';
+import { SITE_ENTRIES, SITE_ROOT_IMAGE, buildPublishDir, compactBrowserModule, stripLineComments } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -164,24 +164,28 @@ test('the built homepage and valuation page embed only their first-paint assets 
   } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
 });
 
-test('block estimate compaction preserves template text, imports and line numbers', () => {
+test('module compaction preserves template text, escaped spaces, imports and line numbers', () => {
   const lines = [
     '// setup',
     "import { foo } from './foo.mjs';",
     '  // comment with `example`',
-    '  const label = `  // ${foo}  `;',
+    '  const label = `  // ${foo} · Showing\\u00a0${foo}  `;',
     "  const url = 'https://example.org/'; // inline",
     '  export { label, url };',
   ];
-  assert.equal(compactBlockEstimate(lines.join('\n')), [
+  assert.equal(compactBrowserModule(lines.join('\n'), 'town-sales.mjs'), [
     '', lines[1], '', lines[3].trimStart(), lines[4].trimStart(), lines[5].trimStart(),
   ].join('\n'));
   for (const source of [
     'const label = `first\n  // part of a literal\nlast`;',
     "const text = 'a\\\n  // continued';",
     '/* comment\n// end */ const n = 2;',
-  ]) assert.throws(() => compactBlockEstimate(source), /block-estimate\.js/);
-  assert.throws(() => compactBlockEstimate('export const = ;'));
+  ]) {
+    for (const name of ['block-estimate.js', 'town-sales.mjs']) {
+      assert.throws(() => compactBrowserModule(source, name), err => err.message.startsWith(name + ':1:'));
+    }
+  }
+  assert.throws(() => compactBrowserModule('export const = ;', 'town-sales.mjs'));
 });
 
 test('published scripts lose whole-line comments without changing general template handling', () => {
@@ -196,11 +200,16 @@ test('published scripts lose whole-line comments without changing general templa
     const built = fs.readFileSync(path.join(tmp, 'assets/conversion-tracking.js'), 'utf8');
     assert.doesNotMatch(built, /^\s*\/\//m);
     assert.ok(built.length < fs.readFileSync(path.join(ROOT, 'assets/conversion-tracking.js'), 'utf8').length - 2048);
-    const rel = 'assets/block-estimate.js';
-    const original = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    const module = fs.readFileSync(path.join(tmp, rel), 'utf8');
-    assert.ok(Buffer.byteLength(original) - Buffer.byteLength(module) > 3000);
-    assert.deepEqual(module.split('\n'), original.split(/\r?\n/).map(line =>
-      line.trimStart().startsWith('//') ? '' : line.trimStart()));
+    for (const rel of ['assets/block-estimate.js', 'assets/town-sales.mjs']) {
+      const original = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      const module = fs.readFileSync(path.join(tmp, rel), 'utf8');
+      assert.ok(Buffer.byteLength(original) - Buffer.byteLength(module) > 3000, rel);
+      assert.deepEqual(module.split('\n'), original.split(/\r?\n/).map(line =>
+        line.trimStart().startsWith('//') ? '' : line.trimStart()), rel);
+    }
+    for (const name of fs.readdirSync(path.join(ROOT, 'assets'))) {
+      if (!name.endsWith('.mjs') || name === 'town-sales.mjs') continue;
+      assert.deepEqual(fs.readFileSync(path.join(tmp, 'assets', name)), fs.readFileSync(path.join(ROOT, 'assets', name)), name);
+    }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
