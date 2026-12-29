@@ -304,8 +304,9 @@ html.jt-theme-dark .quarterly-figures{--figures-line:#314663;--figures-muted:#c0
 .hdb-ranking :is(a,select,.table-scroll){scroll-margin-block:96px}
 .hdb-ranking :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .hdb-ranking .table-scroll:focus-visible{outline-offset:-2px}
-.hdb-ranking small,.hdb-ranking[data-by-count] td>span{display:block;color:var(--rank-muted);font-size:.85rem;font-weight:400}
-.hdb-ranking[data-by-count] small{color:inherit;font-size:inherit}
+.hdb-ranking small,.hdb-ranking[data-by-count] td>span,.hdb-ranking[data-by-low] td>span:not(:first-child){display:block;color:var(--rank-muted);font-size:.85rem;font-weight:400}
+.hdb-ranking:is([data-by-count],[data-by-low]) small:first-child{color:inherit;font-size:inherit}
+.hdb-ranking[data-by-low] small[data-low]{font-weight:inherit}
 .hdb-ranking[data-basis=all] td:nth-child(3),.hdb-ranking[data-basis=long] td:nth-child(4){background:var(--rank-tint);font-weight:700}
 html.jt-theme-dark .article-body .hdb-ranking{--rank-line:#314663;--rank-tint:#123d3c;--rank-muted:#c0d4e5}
 html.jt-theme-dark .article-body .hdb-ranking select{border-color:#9db6ca}

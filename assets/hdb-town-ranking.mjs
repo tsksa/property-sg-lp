@@ -28,18 +28,32 @@ function setup(container) {
     row, all: Number(row.dataset.all), long: Number(row.dataset.long),
     allCount: Number(row.cells[2].querySelector('small b')?.textContent),
     longCount: Number(row.cells[3].querySelector('small b')?.textContent),
+    allLow: Number(row.cells[2].querySelector('[data-low]')?.dataset.low),
+    longLow: Number(row.cells[3].querySelector('[data-low]')?.dataset.low),
   }));
+  // Earlier copies of the article have medians but no individual prices.
+  if (metric && entries.length && entries.every(item =>
+    item.allLow > 0 && (!Number.isFinite(item.long) || item.longLow > 0))) {
+    metric.add(new Option('Lowest sale', 'low'));
+  }
 
   function update() {
     const basis = select.value;
     const byCount = metric?.value === 'count';
-    const sorted = rankTowns(entries, basis, byCount);
+    const byLow = metric?.value === 'low';
+    const sorted = rankTowns(entries, byLow ? basis + 'Low' : basis, byCount);
     container.dataset.basis = basis;
-    if (byCount !== container.hasAttribute('data-by-count')) {
+    if (byCount !== container.hasAttribute('data-by-count') || byLow !== container.hasAttribute('data-by-low')) {
       container.toggleAttribute('data-by-count', byCount);
+      container.toggleAttribute('data-by-low', byLow);
       for (const { row } of entries) {
         for (const cell of [row.cells[2], row.cells[3]]) {
-          cell.append(cell.querySelector(byCount ? 'span' : 'small'));
+          const median = cell.querySelector('span');
+          const count = cell.querySelector('small:not([data-low])');
+          const low = cell.querySelector('[data-low]');
+          cell.prepend(median, count);
+          if (byCount) cell.prepend(count);
+          if (byLow && low) cell.prepend(low);
         }
       }
     }
@@ -56,9 +70,10 @@ function setup(container) {
       status.textContent = `${sales} sales at ${metric.dataset.budget} or less${lease} across ${ranked} towns.`;
       return;
     }
+    const measure = byLow ? 'lowest sale' : 'median price';
     status.textContent = ranked === entries.length
-      ? `All ${ranked} towns ranked by median price, lowest first.`
-      : `${ranked} towns ranked. The last ${entries.length - ranked} have fewer than 10 qualifying sales.`;
+      ? `All ${ranked} towns ranked by ${measure}${byLow ? '' : ', lowest first'}.`
+      : `${ranked} towns ranked by ${measure}. The last ${entries.length - ranked} have fewer than 10 qualifying sales.`;
   }
 
   select.addEventListener('change', update);

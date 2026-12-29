@@ -110,6 +110,7 @@ def main():
                            'lease': st.median([lease_years(r['remaining_lease']) for r in a]),
                            'sqm': st.median([float(r['floor_area_sqm']) for r in a]),
                            'n70': len(young), 'med70': st.median(young) if len(young) >= 5 else None,
+                           'low70': min(young, default=None),
                            'within': sum(v <= budget for v in p), 'within70': sum(v <= budget for v in young)})
         cheapest[ft] = sorted(ranked, key=lambda x: x['med'])
         summary[f'window_deals_{ft}'] = sum(r['flat_type'] == ft for r in window)

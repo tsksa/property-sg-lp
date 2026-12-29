@@ -54,13 +54,19 @@ test('both rankings reconcile to the published sales and keep equal medians tied
     assert.equal(source.length, 26);
     const prices = rows.map(([rank, town, all, long], i) => {
       const parse = value => {
-        if (value === 'Median — 0 sales') return { median: NaN, sales: 0, matches: 0 };
-        const [, amount, matches, sales, cap] = value.match(/^Median (—|\$[\d,]+) (\d+) of (\d+) sales at \$(\d+)k or less$/);
+        if (value === 'Median — 0 sales') return { median: NaN, sales: 0, matches: 0, low: NaN };
+        const [, amount, matches, sales, cap, lowest] = value.match(/^Median (—|\$[\d,]+) (\d+) of (\d+) sales at \$(\d+)k or less(?: Lowest \$([\d,]+))?$/);
         assert.equal(Number(cap), index === 0 ? 500 : 600);
         assert.ok(Number(matches) <= Number(sales));
         assert.equal(amount === '—', Number(sales) < 10);
         const median = amount === '—' ? NaN : Number(amount.slice(1).replaceAll(',', ''));
-        return { median, sales: Number(sales), matches: Number(matches) };
+        assert.equal(lowest === undefined, Number(sales) < 10);
+        const low = Number(lowest?.replaceAll(',', ''));
+        if (Number.isFinite(low)) {
+          assert.ok(low > 0 && low <= median);
+          assert.equal(low <= Number(cap) * 1000, Number(matches) > 0);
+        }
+        return { median, sales: Number(sales), matches: Number(matches), low };
       };
       const a = parse(all);
       const b = parse(long);
@@ -69,8 +75,18 @@ test('both rankings reconcile to the published sales and keep equal medians tied
       assert.ok(a.sales >= b.sales);
       assert.ok(a.matches >= b.matches);
       return { rank: Number(rank), town, sales: a.sales, all: a.median, long: b.median,
-        allCount: a.matches, longCount: b.matches };
+        allCount: a.matches, longCount: b.matches, allLow: a.low, longLow: b.low };
     });
+    const lows = prices.flatMap(row => [row.allLow, row.longLow]).filter(Number.isFinite);
+    assert.deepEqual([...table.matchAll(/data-low="([\d.]+)"/g)].map(m => Number(m[1])), lows);
+    const lowest = rankTowns(prices, 'allLow');
+    assert.deepEqual(lowest.filter(x => x.rank === 1).map(x => x.town).sort(),
+      index === 0 ? ['Hougang', 'Woodlands'] : ['Jurong West']);
+    assert.equal(lowest[0].allLow, index === 0 ? 390000 : 420000);
+    const longLow = rankTowns(prices, 'longLow');
+    assert.equal(longLow.filter(x => x.rank !== null).length, qualified);
+    assert.deepEqual([longLow[0].town, longLow[0].longLow],
+      index === 0 ? ['Woodlands', 443000] : ['Choa Chu Kang', 485000]);
     assert.equal(prices.reduce((n, row) => n + row.sales, 0), count);
     assert.equal(prices[0].all, first);
     const ordered = rankTowns(prices, 'long');

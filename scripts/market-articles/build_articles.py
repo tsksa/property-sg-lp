@@ -326,14 +326,22 @@ def a3():
             raise ValueError(f'Check the {ft} ranking against the article before publishing')
         if sum(x['within'] for x in cheap[ft]) != within or sum(x['within70'] for x in cheap[ft]) != long:
             raise ValueError(f'Check the {ft} budget counts against the article before publishing')
+        if any('low70' not in x for x in cheap[ft]):
+            raise ValueError('Re-run analyse.py to add lowest sales for flats with 70+ years left')
+        lowest = min(x['low'] for x in cheap[ft])
+        lowest70 = min(x['low70'] for x in cheap[ft] if x['n70'])
+        expected = (390000, 443000) if ft == '4 ROOM' else (420000, 485000)
+        if (lowest, lowest70) != expected:
+            raise ValueError(f'Check the {ft} lowest sales against the article before publishing')
 
     def table(ft, size):
         budget = cheap['budgets'][ft]
 
-        def price_cell(amount, count, matches):
+        def price_cell(amount, count, matches, lowest):
             if not count:
                 return '<span>Median —</span><small><b>0</b> sales</small>'
-            return f'<span>Median {amount}</span><small><b>{matches}</b> of {count} sales at ${budget // 1000}k or less</small>'
+            low = f'<small data-low="{lowest}">Lowest {money(lowest)}</small>' if count >= 10 else ''
+            return f'<span>Median {amount}</span><small><b>{matches}</b> of {count} sales at ${budget // 1000}k or less</small>{low}'
 
         columns = ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']
         heads = ''.join(f'<th scope="col" role="columnheader">{name}</th>' for name in columns)
@@ -347,8 +355,8 @@ def a3():
             long_price = money(long_median) if long_median is not None else '—'
             town = x['town']
             link = f'<a href="/hdb-prices/{town_slug(town)}/#{size}-room">{town_label(town)}</a>'
-            values = [rank, link, price_cell(money(x['med']), x['n'], x['within']),
-                      price_cell(long_price, x['n70'], x['within70']), f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
+            values = [rank, link, price_cell(money(x['med']), x['n'], x['within'], x['low']),
+                      price_cell(long_price, x['n70'], x['within70'], x['low70']), f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
             cells = []
             for name, value in zip(columns, values):
                 if name == 'Town':
@@ -390,7 +398,7 @@ def a3():
 <p><a href="#what-the-cheapest-flats-actually-sold-for">See the lowest individual sales</a></p></div>
 
 <h2 id="how-this-ranking-works">How this ranking works</h2>
-<p>The tables cover <strong>5,925 four-room and 3,497 five-room sales</strong> registered from June to November 2026. Each price is the median for the whole group. The count below shows how many sold within budget. A dash in place of a price means fewer than ten sales.</p>
+<p>The tables cover <strong>5,925 four-room and 3,497 five-room sales</strong> registered from June to November 2026. “Lowest sale” compares the least expensive flat sold in each town. “Lowest median” compares the middle price of each group. Both use all sales that meet the lease filter. We show prices only for groups of at least ten sales.</p>
 <p>“Most in budget” ranks towns by how many flats sold at or below the price limit. Ties share a rank. The number of homes available today can differ.</p>
 <p>Lease left and floor area are medians for all sales of that flat type in the town. The 70-year comparison uses the lease left at registration. Check <a href="use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects CPF use</a> for your own purchase.</p>
 
@@ -407,13 +415,13 @@ def a3():
 <p>Jurong West recorded 313 sales with a median of $530,000. {town_link('YISHUN')} came next at $540,000, followed by Woodlands at $542,888. Among flats with at least 70 years left, {town_link('WOODLANDS')} had the lowest median at $555,000 across 287 sales.</p>
 <a class="launch-skip" href="#cheapest-5-room-resale-flats-by-town">Skip to 5-room prices</a>
 {table('4 ROOM', 4)}
-<p>For a $500,000 budget, 592 four-room flats sold at or below that price across Singapore. Only 55 of those had at least 70 years left. The lowest price in that group was $443,000 in Woodlands.</p>
+<p>Of the 592 four-room flats sold for $500,000 or less, 55 had at least 70 years left. The cheapest of those was a 90 m² flat at Block 5A Marsiling Drive in Woodlands. It sold for $443,000 in September with 74 years and 8 months left.</p>
 
 <h2 id="cheapest-5-room-resale-flats-by-town">Cheapest 5-room resale flats by town</h2>
 <p>{town_link('JURONG WEST')} had the lowest 5-room median at $623,000. It also led for flats with at least 70 years left at $630,000 across 141 sales. {town_link('SEMBAWANG')} followed at $632,944. All 132 Sembawang sales had at least 70 years left.</p>
 <a class="launch-skip" href="#what-the-cheapest-flats-actually-sold-for">Skip to the lowest individual sales</a>
 {table('5 ROOM', 5)}
-<p>Of 303 five-room flats sold for $600,000 or less, 198 had at least 70 years left. The least expensive of those sold for $485,000 in {town_link('CHOA CHU KANG')}.</p>
+<p>Of the 303 five-room flats sold for $600,000 or less, 198 had at least 70 years left. The cheapest was a 111 m² flat in {town_link('CHOA CHU KANG')}. It sold for $485,000 in September at Block 683A Choa Chu Kang Crescent with 74 years and 11 months left.</p>
 <script type="module" src="/assets/hdb-town-ranking.mjs"></script>
 
 <h2 id="what-the-cheapest-flats-actually-sold-for">What the cheapest flats actually sold for</h2>
