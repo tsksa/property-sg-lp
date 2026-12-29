@@ -60,6 +60,8 @@ html.jt-theme-dark .town-sales {
 .town-sales button:disabled { cursor: default; color: var(--ts-muted); border-color: var(--ts-line); }
 .town-sales button:hover:enabled { background: var(--ts-panel); }
 .town-sales .ts-count { margin-top: 18px; font-weight: 700; }
+.town-sales .ts-lease-hint { display: block; margin-top: 4px; font-weight: 400; }
+.town-sales .ts-lowest:not([hidden]) + .ts-lease-reset:not([hidden]) { display: block; margin-top: 8px; }
 .town-sales .ts-median { display: block; color: var(--emerald-text); }
 .town-sales .ts-dates { display: block; color: var(--ts-muted); font-weight: 400; font-size: .92rem; }
 .town-sales .ts-limits { display: block; margin: 3px 0; color: var(--ts-muted); font-size: .92rem; font-weight: 400; }

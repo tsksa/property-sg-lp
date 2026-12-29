@@ -1,5 +1,5 @@
 import { priceCents } from './property-amount.mjs';
-import { saleFilter } from './estate-sales.mjs';
+import { leaseHint, saleFilter } from './estate-sales.mjs';
 
 const pageSize = 6;
 const flatName = type => type === 'executive' ? 'Executive' : type;
@@ -321,6 +321,13 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     render();
     showResults();
   });
+  const clearLease = node('button', 'Clear lease filter', 'ts-lease-reset');
+  clearLease.type = 'button';
+  clearLease.addEventListener('click', () => {
+    lease.value = 'any';
+    render();
+    showResults();
+  });
   const list = node('ul');
   const pages = node('div', '', 'ts-pages');
   const prev = node('button', 'Previous');
@@ -344,7 +351,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   }
   toggle.addEventListener('click', () => expand(filters.hidden));
   tools.append(toggle, back);
-  panel.replaceChildren(tools, filters, status, useLowest, list, pages, note);
+  panel.replaceChildren(tools, filters, status, useLowest, clearLease, list, pages, note);
 
   let page = 0;
   function render(index = 0) {
@@ -354,10 +361,12 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const periodTitle = full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`;
     heading(selected ? `${flatName(type)} near ${selected} MRT` : periodTitle);
     const local = selected ? samples.get(selected) : rows;
-    const selection = townSelection(full ? local : local.filter(r => r.month >= from), {
+    const sample = full ? local : local.filter(r => r.month >= from);
+    const criteria = {
       address: address.value, budget: budget.value, order: order.value, lease: lease.value,
       minArea: Number(area.value), minStorey: Number(storey.value),
-    });
+    };
+    const selection = townSelection(sample, criteria);
     note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
     page = index;
     const matches = selection?.sales;
@@ -367,6 +376,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     useLowest.hidden = !selection?.lowest;
+    clearLease.hidden = true;
     pages.hidden = count <= pageSize;
     prev.disabled = page === 0;
     next.disabled = end === count;
@@ -383,9 +393,17 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
         status.textContent = selection.total === 1
           ? `The only sale${where} was ${count ? 'at or below' : 'above'} ${price}.`
           : `${count} of ${selection.total} sales${where} at ${price} or less`;
+      } else if (count) {
+        status.textContent = `${range ? range + ' of ' : ''}${count} ${count === 1 ? 'sale' : 'sales'}${where}`;
       } else {
-        status.textContent = count ? `${range ? range + ' of ' : ''}${count} ${count === 1 ? 'sale' : 'sales'}${where}`
-          : `No matching sales${where}. Change or clear the filters.`;
+        status.textContent = `No matching sales${where}.`;
+      }
+      if (!count) {
+        const hint = lease.value === 'any' ? ''
+          : leaseHint(searchTownSales(sample, { ...criteria, lease: 'any' }), lease.value);
+        clearLease.hidden = !hint;
+        if (hint) status.append(node('span', hint, 'ts-lease-hint'));
+        else if (!capped) status.textContent += ' Change or clear the filters.';
       }
       if (!full || capped) {
         const dates = `${monthLabel(from)} to ${monthLabel(data.to)}`;
@@ -448,6 +466,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       budget.removeAttribute('aria-invalid');
       list.replaceChildren();
       useLowest.hidden = true;
+      clearLease.hidden = true;
       note.replaceChildren();
       pages.hidden = true;
       clear.disabled = false;

@@ -37,6 +37,23 @@ export function saleLimits({ price = '', size = '', lease = '', station = '' }) 
       (lease === '60plus' ? sale.years >= 60 : lease === 'under60' && sale.years < 60)));
 }
 
+// Only offer to remove the lease filter when every other limit can stay put.
+export function leaseHint(sales, band) {
+  if (!sales.length) return '';
+  const years = sales.map(s => s.years);
+  let detail = '';
+  if (years.every(y => Number.isInteger(y) && y >= 0)) {
+    const low = Math.min(...years);
+    const high = Math.max(...years);
+    const span = band === '60to79' && low < 60 && high >= 80
+      ? 'under 60 or at least 80'
+      : low === high ? low : `${low} to ${high}`;
+    detail = ` with ${span} ${span === 1 ? 'year' : 'years'} left at sale`;
+  }
+  const count = sales.length === 1 ? '1 sale' : `${sales.length} sales`;
+  return `Clear the lease filter to see ${count}${detail}.`;
+}
+
 function setup(panel, list) {
   const query = panel.querySelector('#sale-query');
   const clear = panel.querySelector('button');
@@ -53,6 +70,15 @@ function setup(panel, list) {
   const station = panel.querySelector('#sale-station');
   const summary = limits?.querySelector('summary');
   const summaryText = summary?.textContent;
+  const clearLease = document.createElement('button');
+  clearLease.type = 'button';
+  clearLease.textContent = 'Clear lease filter';
+  clearLease.setAttribute('aria-controls', list.id);
+  clearLease.addEventListener('click', () => {
+    lease.value = '';
+    update();
+    showResults();
+  });
   const records = rows.map(row => ({
     row, size: row.dataset.size, station: row.dataset.station,
     years: parseInt(row.cells[2].textContent, 10),
@@ -70,18 +96,29 @@ function setup(panel, list) {
     const filtered = text || active || near;
     clear.disabled = !query.value && !active && !near;
     if (filtered && !previous) previous = groups.map(({ group }) => group.open);
-    const fits = saleLimits({ price: price?.value, size: size?.value, lease: lease?.value, station: near });
+    const other = { price: price?.value, size: size?.value, station: near };
+    const fits = saleLimits({ ...other, lease: lease?.value });
     if (summary) summary.textContent = summaryText + (active ? ` (${active} set)` : '');
     if (fits) price?.removeAttribute('aria-invalid');
     else price.setAttribute('aria-invalid', 'true');
     const matches = saleFilter(text);
+    function atAddress({ row }) {
+      const { b, s } = row.dataset;
+      return matches(b, s, names.get(s));
+    }
     let total = 0;
     for (const sale of records) {
       const { row } = sale;
-      const { b, s } = row.dataset;
-      row.hidden = !fits || !fits(sale) || !matches(b, s, names.get(s));
+      row.hidden = !fits || !fits(sale) || !atAddress(sale);
       if (!row.hidden) total++;
     }
+    let hint = '';
+    if (fits && !total && lease?.value) {
+      const keep = saleLimits(other);
+      hint = leaseHint(records.filter(s => keep(s) && atAddress(s)), lease.value);
+    }
+    if (hint) status.after(clearLease);
+    else clearLease.remove();
     list.hidden = !total;
     groups.forEach(({ group, title, rows }, i) => {
       const count = rows.filter(row => !row.hidden).length;
@@ -94,6 +131,7 @@ function setup(panel, list) {
     if (!filtered) previous = null;
     if (!filtered) status.textContent = help;
     else if (!fits) status.textContent = 'Enter a positive price such as 400,000 or 400k.';
+    else if (hint) status.textContent = (near ? 'No matching sales near ' + near + ' LRT. ' : 'No matching sales. ') + hint;
     else if (!total && near) status.textContent = 'No matching sales near ' + near + ' LRT. Try a different station or clear the filters.';
     else if (!total && active) status.textContent = 'No matching sales. Widen your price, area or lease range, or clear the filters.';
     else if (!total) status.textContent = 'No matching sales. Try just the block number or a shorter street name.';
@@ -149,6 +187,7 @@ function setup(panel, list) {
         query.value = '';
         clearLimits();
         price.value = budget.dataset.saleBudget;
+        if (budget.dataset.saleLease) lease.value = budget.dataset.saleLease;
         limits.open = true;
         update();
         showResults();

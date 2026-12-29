@@ -38,12 +38,12 @@ export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
   // New cross-link group so the existing guides stay fixed for the February comparison.
   { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, lrt: true, added: '2027-01-03' },
-  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
-  { town: 'YISHUN', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 350000, added: '2027-01-04' },
-  { town: 'CENTRAL AREA', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 1200000, added: '2027-01-04' },
-  { town: 'BEDOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
-  { town: 'SEMBAWANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
-  { town: 'PASIR RIS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
+  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
+  { town: 'YISHUN', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 350000, compareLeases: true, added: '2027-01-04' },
+  { town: 'CENTRAL AREA', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 1200000, compareLeases: true, added: '2027-01-04' },
+  { town: 'BEDOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
+  { town: 'SEMBAWANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
+  { town: 'PASIR RIS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -354,6 +354,27 @@ ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   </section>`;
 }
 
+function budgetLeaseDetails(page, sales) {
+  if ((!page.showBudgetLease && !page.compareLeases) || sales.length < MIN_BAND_SALES) return null;
+  const years = sales.map(remainingYears);
+  if (years.some(y => y === null || y < 0)) return null;
+  const long = sales.filter((_, i) => years[i] >= 60);
+  const note = ` Of these, ${long.length} had at least 60 years left on the lease at sale.`;
+  if (!page.compareLeases) return { note };
+  if (!long.length || long.length === sales.length) {
+    const lo = Math.min(...years);
+    const hi = Math.max(...years);
+    const range = lo === hi ? lo : `${lo} to ${hi}`;
+    return { note: ` All ${sales.length} had ${range} ${range === 1 ? 'year' : 'years'} left on the lease at sale.` };
+  }
+  if (long.length < MIN_BAND_SALES) return { note };
+  const price = money(median(long.map(priceOf)));
+  return {
+    note: note + ` The median price for those ${long.length} was ${price}.`,
+    button: `<button type="button" hidden data-sale-budget="${page.budget}" data-sale-lease="60plus" aria-controls="sale-records">Show ${long.length} with 60+ years left</button>`,
+  };
+}
+
 export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, lrt, mapDate }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
@@ -450,9 +471,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
   const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
-  const budgetYears = page.showBudgetLease ? withinBudget.map(remainingYears) : [];
-  const leaseNote = budgetYears.length >= MIN_BAND_SALES && !budgetYears.includes(null)
-    ? ` Of these, ${budgetYears.filter(y => y >= 60).length} had at least 60 years left on the lease at sale.` : '';
+  const leases = budgetLeaseDetails(page, withinBudget);
   const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
     ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
   const typeTip = page.model
@@ -464,8 +483,8 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <h2>Where can I find ${article(t)} ${esc(t)} ${page.noun} for sale?</h2>
   <p>${findListings(esc(t))} ${typeTip}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
-  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leaseNote}</p>
-  ${budgetButton}
+  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leases?.note || ''}</p>
+  ${[budgetButton, leases?.button].filter(Boolean).join(' ')}
   <p><a href="/buy/#compare-listings">Compare two asking prices</a> by floor area. Match the storey and lease against <a href="#all-sales">sales by block</a>.</p>
   <p><a href="/calculator/">Estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
   ${REQUEST_FOR_VALUE}
