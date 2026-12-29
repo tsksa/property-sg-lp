@@ -333,6 +333,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><a href="/condo-prices/">Condo prices by district</a><span>Resale prices per square foot from URA caveats.</span></li>
   <li><a href="/calculator/#hdb-budget">HDB flat budget calculator</a><span>Estimate a flat price from your income, CPF and cash.</span></li>
   <li><a href="/stamp-duty-calculator/">Stamp duty calculator</a><span>Buyer’s Stamp Duty and ABSD on your purchase.</span></li>
+  <li><a href="/renovation-loan-calculator/">Renovation loan calculator</a><span>Check the monthly payment and how much of a contractor’s quote you still need to cover.</span></li>
 </ul>
 <p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,
     faqs: [

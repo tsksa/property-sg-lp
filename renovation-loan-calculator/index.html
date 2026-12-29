@@ -6,7 +6,7 @@
 <title>Renovation Loan Calculator for HDB &amp; Condos | PropertySG</title>
 <link rel="modulepreload" href="/assets/calculator-input.mjs">
 <link rel="modulepreload" href="/assets/property-amount.mjs">
-<meta name="description" content="Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.">
+<meta name="description" content="Estimate monthly payments and interest for HDB or condo renovations in Singapore. See why a $30,000 DBS loan leaves $29,100 after deductions.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Renovation Loan Calculator for HDB &amp; Condos | PropertySG">
-<meta property="og:description" content="Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.">
+<meta property="og:description" content="Estimate monthly payments and interest for HDB or condo renovations in Singapore. See why a $30,000 DBS loan leaves $29,100 after deductions.">
 <meta property="og:url" content="https://joetay.com/renovation-loan-calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Renovation Loan Calculator for HDB &amp; Condos | PropertySG">
-<meta name="twitter:description" content="Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.">
+<meta name="twitter:description" content="Estimate monthly payments and interest for HDB or condo renovations in Singapore. See why a $30,000 DBS loan leaves $29,100 after deductions.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta name="twitter:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
@@ -40,7 +40,7 @@
   "@type": "WebPage",
   "name": "Renovation Loan Calculator for HDB & Condos | PropertySG",
   "url": "https://joetay.com/renovation-loan-calculator/",
-  "description": "Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.",
+  "description": "Estimate monthly payments and interest for HDB or condo renovations in Singapore. See why a $30,000 DBS loan leaves $29,100 after deductions.",
   "dateModified": "2026-12-29",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
@@ -60,7 +60,7 @@
  "@type": "SoftwareApplication",
  "name": "Singapore Renovation Loan Calculator",
  "url": "https://joetay.com/renovation-loan-calculator/",
- "description": "Estimate payments and total interest for an HDB flat or condo renovation in Singapore. Compare monthly rest and flat rates and check the $30,000 cap.",
+ "description": "Estimate monthly payments and interest for HDB or condo renovations in Singapore. See why a $30,000 DBS loan leaves $29,100 after deductions.",
  "applicationCategory": "FinanceApplication",
  "applicationSubCategory": "Loan Calculator",
  "operatingSystem": "Web",
@@ -77,6 +77,7 @@
   "Single-applicant estimate using six times monthly income up to $30,000",
   "Monthly rest or flat interest over one to five years",
   "Monthly instalment and total interest before fees",
+  "DBS example showing the amount for the contractor and the shortfall after deductions",
   "Worked examples with both rate types"
  ],
  "author": {
@@ -129,6 +130,11 @@
    "@type": "Question",
    "name": "Can I use CPF to pay for renovation?",
    "acceptedAnswer": {"@type": "Answer", "text": "No. CPF savings cannot pay for renovation or repairs. Plan how you will cover any costs above the amount the bank lends you."}
+  },
+  {
+   "@type": "Question",
+   "name": "Will a $30,000 loan cover a $30,000 renovation quote?",
+   "acceptedAnswer": {"@type": "Answer", "text": "With the DBS deductions in this example, $29,100 goes towards the work. The $600 handling fee and $300 insurance premium leave $900 for you to cover. Check the fees and payout on your own offer."}
   },
   {
    "@type": "Question",
@@ -252,7 +258,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .calc-main,.calc-form,.calc-results{min-width:0}
 .calc-field:last-child{margin-bottom:0}
 .calc-field legend{font-size:.82rem;font-weight:600;margin-bottom:6px}
-.calc-field input[type=number]{border-color:#767676}
+.calc-field :is(input[type=number],input[type=text]){border-color:#767676}
 .calc-field input[aria-invalid="true"]{border-color:#bc3022}
 .calc-field :is(.field-error,.hint){font-size:.8rem;margin:6px 0 0;color:#555}
 .calc-field .field-error{color:#a42b1d}
@@ -267,6 +273,19 @@ html.jt-theme-dark .calc-field input[aria-invalid="true"]{border-color:#fca5a5}
 .calc-count input:focus-visible+label,.calc-field input:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:2px}
 html.jt-theme-dark .calc-count input:focus-visible+label,html.jt-theme-dark .calc-field input:focus-visible{outline-color:#6ee7c1}
 .calc-main,.calc-faq [id],.calc-form input{scroll-margin-top:82px}
+#renoFields,#renoResults,.reno-view,.reno-links a{scroll-margin-block:90px}
+#fundingGap{font-weight:600;color:#fff}
+#fundingGap:empty{display:none}
+.reno-view{display:none}
+.reno-links{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap;margin-top:6px}
+.reno-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;color:#6ee7c1;text-decoration:underline;text-underline-offset:3px}
+.reno-links a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#renoResults:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+@media(max-width:860px){
+  .reno-view{display:block;width:100%;min-height:46px;border:0;border-radius:10px;background:var(--emerald-aa);padding:10px 12px;color:white;font:inherit;font-weight:700;cursor:pointer}
+  .reno-view:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+  html.jt-theme-dark :is(.reno-view,#renoResults):focus-visible{outline-color:#6ee7c1}
+}
 .calc-cta a.calc-cta-whatsapp{border:1px solid #fff}
 .calc-explain .return-link{display:inline-block;padding:10px 0}
 .calc-form :is(input,fieldset){scroll-margin-bottom:100px}
@@ -388,23 +407,23 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="eyebrow">Singapore · Bank loans</div>
     <h1 id="page-hero-title">Renovation loan calculator (HDB and condo)</h1>
     <p>Borrowing $30,000 for five years at an illustrative 4.5% costs <strong>$559.29 a month</strong> on monthly rest or <strong>$612.50</strong> at a flat rate, before fees.</p>
-    <nav aria-label="Renovation loan help"><a href="#rate-guide">Which rate?</a><a href="#examples">Worked examples</a><a href="#hdb-renovation-loan-title">HDB rules</a></nav>
+    <nav aria-label="Renovation loan help"><a href="#rate-guide">Which rate?</a><a href="#examples">Examples</a><a href="#reno-fees">DBS fees</a><a href="#hdb-renovation-loan-title">HDB rules</a></nav>
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
   <noscript><p>The calculator needs JavaScript. <a href="#examples">See monthly payments and interest for two loan amounts</a>.</p></noscript>
   <p id="renoFallback" hidden>The calculator couldn’t load. <a href="#examples">Compare monthly payments and interest for two loan amounts</a>.</p>
-  <div class="calc-form" id="renoFields" inert>
+  <div class="calc-form" id="renoFields" tabindex="-1" inert>
     <h2>Check a bank quote</h2>
     <p class="sub">Single applicant · Calculated on this device</p>
     <div class="calc-field">
       <label for="income">Gross monthly income ($)</label>
-      <input type="text" id="income" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="5000" aria-errormessage="incomeError">
+      <input type="text" id="income" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" enterkeyhint="go" value="5000" aria-errormessage="incomeError">
       <p class="field-error" id="incomeError" hidden>Enter a positive monthly income such as 5,000 or 5k.</p>
     </div>
     <div class="calc-field">
       <label for="amount">Renovation cost to finance ($)</label>
-      <input type="text" id="amount" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" value="30000" aria-describedby="amountHint" aria-errormessage="amountError">
+      <input type="text" id="amount" required data-sgd-min="0.01" autocomplete="off" spellcheck="false" inputmode="decimal" enterkeyhint="go" value="30000" aria-describedby="amountHint" aria-errormessage="amountError">
       <p class="hint" id="amountHint">For $30,000, enter 30000, 30,000 or 30k.</p>
       <p class="field-error" id="amountError" hidden>Enter a positive loan amount such as 30,000 or 30k.</p>
     </div>
@@ -417,7 +436,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </fieldset>
     <div class="calc-field">
       <label for="rate">Annual interest rate (%)</label>
-      <input type="number" id="rate" required min="0" max="20" step="0.0001" inputmode="decimal" value="4.5" aria-describedby="rateHint" aria-errormessage="rateError">
+      <input type="number" id="rate" required min="0" max="20" step="0.0001" inputmode="decimal" enterkeyhint="go" value="4.5" aria-describedby="rateHint" aria-errormessage="rateError">
       <p class="field-error" id="rateError" hidden>Enter a rate from 0 to 20 with up to four decimal places.</p>
       <p class="hint" id="rateHint">4.5% is an example. Use the bank’s annual rate for the selected method. <a href="#rate-guide">What about EIR?</a></p>
     </div>
@@ -431,8 +450,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <input type="radio" id="t5" name="tenure" value="5" checked><label for="t5">5</label>
       </div>
     </fieldset>
+    <button class="reno-view" id="renoView" type="button" aria-controls="renoResults" data-jt-result-actions>View payment and fees ↓</button>
   </div>
-  <aside class="calc-results" id="renoResults" inert aria-label="Renovation loan estimate">
+  <aside class="calc-results" id="renoResults" tabindex="-1" inert aria-label="Renovation loan estimate" data-jt-result-actions>
     <div aria-live="polite" aria-atomic="true">
       <div class="calc-result">
         <div class="calc-result-label">Monthly instalment</div>
@@ -449,6 +469,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div class="calc-result-value" id="totalInterest">—</div>
         <div class="calc-result-detail" id="interestDetail"></div>
       </div>
+      <div class="calc-result">
+        <div class="calc-result-label">For the contractor · DBS example</div>
+        <div class="calc-result-value" id="contractorAmount">—</div>
+        <div class="calc-result-detail" id="feeDetail"></div>
+        <div class="calc-result-detail" id="fundingGap"></div>
+      </div>
+    </div>
+    <div class="reno-links">
+      <a href="#reno-fees">How DBS fees work</a>
+      <a href="#renoFields">Edit figures ↑</a>
     </div>
     <div class="calc-cta">
       <p>Buying a home? Ask Joe Tay how the renovation payment fits your budget.</p>
@@ -467,13 +497,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </aside>
 </main>
 <section class="calc-disclaimer" aria-label="Renovation loan estimate limits">
-  <p><strong>Estimate only.</strong> The bank decides how much to lend. This example assumes one applicant, a fixed rate and equal monthly payments. It excludes fees and insurance. Bank rounding and repayment dates may change the final amount.</p>
+  <p><strong>Estimate only.</strong> The bank decides how much to lend. Payments assume one applicant, a fixed rate and equal instalments. Only the DBS payout example deducts fees and insurance. Your lender’s charges, rounding and repayment dates may differ.</p>
 </section>
 <section class="calc-faq calc-explain" aria-labelledby="hdb-renovation-loan-title">
   <h2 id="hdb-renovation-loan-title">Is there an HDB renovation loan?</h2>
   <p>No. An <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/housing-loan/housing-loan-from-hdb">HDB housing loan</a> pays for the flat purchase. If you need financing for renovations, ask a bank about a separate renovation loan. <a href="https://www.cpf.gov.sg/service/article/can-i-use-my-cpf-savings-for-renovation-and-repairs-of-my-property">CPF savings cannot pay for renovation work</a>.</p>
   <p>This calculator uses <a href="https://www.dbs.com.sg/personal/loans/home-loans/renovation">DBS’s single-applicant limit</a>, the lower of 6 times your monthly income or $30,000. For example, at $4,000 a month the limit is $24,000. That leaves $6,000 to cover on a $30,000 quote, before fees.</p>
   <p>DBS lists a minimum annual income of $24,000. Joint applicants have a different limit of up to 12 times the lower monthly income, still capped at $30,000. Check the <a href="https://www.dbs.com.sg/personal/articles/nav/my-home/getting-a-renovation-loan">DBS renovation loan guide</a> for eligibility, fees and disbursement.</p>
+  <h3 class="calc-explain-sub" id="reno-fees" tabindex="-1">How much reaches the contractor after DBS fees?</h3>
+  <p>On a $30,000 loan, <strong>$29,100 is available for the work</strong>. DBS deducts a 2% handling fee ($600) and a 1% insurance premium ($300) from the approved amount. The monthly payment is based on the full loan.</p>
+  <p>With $4,000 monthly income and a $30,000 quote, the example loan is $24,000. After $480 for handling and $240 for insurance, $23,280 remains for the work. You still need <strong>$6,720</strong>, including the $6,000 above the loan limit.</p>
+  <p>See <a href="https://www.dbs.com.sg/personal/support/loans-homeloan-reno-loan-application.html">how DBS pays out a renovation loan</a>. We show this example for amounts from $5,000 to $30,000, the range in the <a href="https://www.dbs.com.sg/personal/calculators/homeloans-calculators-renovation-loans.page">DBS calculator</a>. Check your offer for other charges and how the bank pays your contractor.</p>
   <h3 class="calc-explain-sub" id="rate-guide">Which rate should I enter?</h3>
   <p><strong>Monthly rest</strong> means interest is charged on the remaining balance each month. Choose <strong>flat rate</strong> if interest is charged on the original loan for the full term.</p>
   <p>Use the annual rate for the calculation method on your quote. If you only have the effective interest rate (EIR), ask the bank for the contractual rate. <a href="https://www.moneysense.gov.sg/costs-of-borrowing-flat-rate-monthly-rest-and-effective-interest-rate/">MoneySense explains how to compare rates and fees</a>.</p>
@@ -506,7 +540,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p><a class="return-link" href="#main">Back to the calculator ↑</a></p>
   <p>Applying for a mortgage too? Include the renovation instalment in your monthly debts. The <a href="https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr-thresholds">MAS total debt servicing ratio threshold</a> is generally 55% of gross monthly income for property loans subject to the rule.</p>
   <p>Plan the purchase separately with the <a href="/calculator/">home loan calculator</a>, <a href="/bto-calculator/">BTO calculator</a> and <a href="/stamp-duty-calculator/">stamp duty calculator</a>.</p>
-  <p class="calc-source">Rules checked 26 December 2026. A planning tool from <a href="/about-joe/">Joe Tay</a>, ERA Realty Network, CEA R009618D.</p>
+  <p class="calc-source">Rules checked 26 December 2026. DBS deductions checked 29 December 2026. A planning tool from <a href="/about-joe/">Joe Tay</a>, ERA Realty Network, CEA R009618D.</p>
 </section>
 <section class="calc-faq" aria-labelledby="calc-questions">
   <h2 id="calc-questions">Common questions</h2>
@@ -529,6 +563,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <details>
     <summary>Can I use CPF to pay for renovation?</summary>
     <p>No. CPF savings cannot pay for renovation or repairs. Plan how you will cover any costs above the amount the bank lends you.</p>
+  </details>
+  <details>
+    <summary>Will a $30,000 loan cover a $30,000 renovation quote?</summary>
+    <p>With the DBS deductions in this example, $29,100 goes towards the work. The $600 handling fee and $300 insurance premium leave $900 for you to cover. Check the fees and payout on your own offer.</p>
   </details>
   <details>
     <summary>Should I compare a renovation loan with a personal loan?</summary>
@@ -641,6 +679,7 @@ const RENO_CAP = 30000;
 const RENO_INCOME_MULTIPLE = 6;
 const RENO_MAX_TENURE_YEARS = 5;
 const DBS_MIN_ANNUAL_INCOME = 24000;
+const DBS_EXAMPLE_MIN_LOAN = 5000;
 
 function renovationEstimate(income, requested, percent, years, basis) {
   if (![income, requested, percent].every(Number.isFinite) || income <= 0 || requested <= 0
@@ -659,6 +698,17 @@ function renovationEstimate(income, requested, percent, years, basis) {
   const rate = annual / 12;
   const monthly = loan * rate / -Math.expm1(-months * Math.log1p(rate));
   return { cap, loan, monthly, interest: Math.max(0, monthly * months - loan) };
+}
+
+// DBS shows two deductions from the approved amount. Round each one
+// separately to cents, and keep the original principal for repayment.
+function contractorEstimate(requested, loan) {
+  const cents = Math.round(loan * 100);
+  const handling = Math.round(cents * 2 / 100);
+  const insurance = Math.round(cents / 100);
+  const available = cents - handling - insurance;
+  const gap = Math.round(requested * 100) - available;
+  return { handling: handling / 100, insurance: insurance / 100, available: available / 100, gap: gap / 100 };
 }
 
 const amountFormat = new Intl.NumberFormat('en-SG', { maximumFractionDigits: 2 });
@@ -698,9 +748,17 @@ function recalc() {
     field('maxLoanDetail').textContent += ' Your pay over 12 months would fall below the DBS annual minimum of $24,000.';
   }
   field('totalInterest').textContent = result ? costText(result.interest) : '—';
-  field('interestDetail').textContent = !result ? '' : flat
-    ? 'Interest on the original loan. Fees excluded.'
-    : 'Interest on the remaining balance. Fees excluded.';
+  field('interestDetail').textContent = result
+    ? `Total repayments of ${costText(result.loan + result.interest)} before fees.` : '';
+  const belowIncome = income * 12 < DBS_MIN_ANNUAL_INCOME;
+  const payment = result && !belowIncome && result.loan >= DBS_EXAMPLE_MIN_LOAN
+    ? contractorEstimate(requested, result.loan) : null;
+  field('contractorAmount').textContent = payment ? costText(payment.available) : '—';
+  field('feeDetail').textContent = payment
+    ? `After ${costText(payment.handling)} for handling and ${costText(payment.insurance)} for insurance.`
+    : !result ? '' : belowIncome ? 'Below the DBS income minimum.' : 'The DBS calculator starts at $5,000.';
+  field('fundingGap').textContent = payment
+    ? `${costText(payment.gap)} left to cover on a ${amountText(requested)} quote.` : '';
   const draft = result && `Hi Joe, can you help me plan my home budget? My renovation estimate is ${amountText(result.loan)} over ${years} year${years > 1 ? 's' : ''}, about ${costText(result.monthly)} a month (${method}).`;
   whatsapp.href = draft ? `https://wa.me/6581881488?text=${encodeURIComponent(draft)}` : genericLink;
   whatsapp.textContent = result ? 'WhatsApp Joe this estimate →' : 'Ask Joe about my budget →';
@@ -717,6 +775,25 @@ function update() {
   if (result) resultTimer = setTimeout(() => window.jtTrackCalculator?.('renovation-loan', 'result'), 250);
 }
 inputs.forEach(input => input.addEventListener('input', update));
+function showEstimate() {
+  const result = recalc();
+  const target = result ? field('renoResults') : inputs.find(input => input.getAttribute('aria-invalid') === 'true');
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  requestAnimationFrame(() => {
+    if (document.activeElement === target) {
+      target.scrollIntoView({ block: result ? 'start' : 'center', behavior: 'instant' });
+    }
+  });
+}
+field('renoView').addEventListener('click', showEstimate);
+for (const input of inputs) {
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.repeat) return;
+    event.preventDefault();
+    showEstimate();
+  });
+}
 document.querySelectorAll('.calc-form input[type="radio"]').forEach(input => input.addEventListener('change', update));
 window.addEventListener('pageshow', recalc);
 recalc();
