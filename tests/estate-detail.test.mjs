@@ -1484,7 +1484,15 @@ test('each town offers exactly the registered sales in its published flat types 
         const area = Math.round((left + (areas[middle] - left) / 2) * 10) / 10;
         const price = matchedMedian(matches).toLocaleString('en-SG');
         const summary = sentence.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-        assert.ok(summary.includes(`${type} (${matches.length} of ${eligible.length}) · $${price} · ${area} m²`), town + ' ' + type);
+        const count = `${type} (${matches.length} of ${eligible.length})`;
+        const figures = `$${price} · ${area} m²`;
+        if (ids === '2-room 3-room' && ['bukit-batok', 'hougang', 'yishun'].includes(town)) {
+          const rates = matches.map(sale => sale.cents / 100 / sale.area / 10.7639).sort((a, b) => a - b);
+          const psf = Math.round((rates[Math.floor((rates.length - 1) / 2)] + rates[middle]) / 2);
+          assert.ok(summary.includes(`${count} ${figures} · $${psf.toLocaleString('en-SG')} psf`), town + ' ' + type);
+        } else {
+          assert.ok(summary.includes(`${count} · ${figures}`), town + ' ' + type);
+        }
       }
     }
   }

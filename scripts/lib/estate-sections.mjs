@@ -159,8 +159,8 @@ const PRICE_TABLE_FOCUS = new Map([
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
 const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Jurong East', 'Sembawang', 'Sengkang', 'Tampines',
   ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
-const compareListings = t => t === 'Queenstown' || t === 'Jurong West' || t === 'Woodlands';
-export const linkToAskingPrice = t => compareSmallFlats(t) || BUYER_PRICE_TOWNS.has(t) || compareListings(t);
+const compareListings = t => compareSmallFlats(t) || t === 'Queenstown' || t === 'Jurong West' || t === 'Woodlands';
+export const linkToAskingPrice = t => BUYER_PRICE_TOWNS.has(t) || compareListings(t);
 
 // "Below $500k" excludes sales at exactly $500k. A zero count needs the
 // complete register, including any rows omitted from the published medians.
@@ -741,13 +741,24 @@ function sizeComparison({ t, id, budget, tx, matches, types, esc }) {
   const question = `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`;
   if (Math.min(small.leased.length, large.leased.length) >= MIN_TYPE_SALES) {
     const space = spaceExample(t, id, budget, matches);
-    const line = ({ leased, total }) =>
-      `(${leased.length} of ${total}) · <b>${money(median(leased.map(priceOf)))}</b> · ${medianFloorArea(leased)} m²`;
+    const showRate = smaller === '2-room' && compareSmallFlats(t);
+    const figures = showRate
+      ? 'Total price, area and price per square foot (psf) are separate medians for those sales.'
+      : 'Prices and areas are medians for those sales.';
+    // Calculate each sale's rate before taking the median. Price and area
+    // medians can come from different flats.
+    const line = ({ leased, total }) => {
+      const count = `(${leased.length} of ${total})`;
+      const values = `<b>${money(median(leased.map(priceOf)))}</b> · ${medianFloorArea(leased)} m²`;
+      return showRate
+        ? `${count}<br>${values} · ${money(median(leased.map(psfOf)))}\u00a0psf`
+        : `${count} · ${values}`;
+    };
     const street = large.leased.length < matches.length ? leadingStreet(large.leased) : null;
     const where = street ? `<br>${esc(titleCase(street.name))} had ${street.count} of those ${large.leased.length} ${id} sales.` : '';
     return [
       question,
-      `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">The counts show how many flats with at least 60 years left sold within budget. Prices and areas are medians for those sales.<br><a href="#${smaller}">${smaller}</a> ${line(small)}<br>${id} ${line(large)}${where}</span>`,
+      `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">The counts show how many flats with at least 60 years left sold within budget. ${figures}<br><a href="#${smaller}">${smaller}</a> ${line(small)}<br>${id} ${line(large)}${where}</span>${showRate ? '<br>' : ''}`,
       ...(space ? [space] : []),
     ];
   }
