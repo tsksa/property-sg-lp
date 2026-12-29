@@ -1081,6 +1081,12 @@ ${nearMrt}
 #near-mrt,#near-mrt h3{scroll-margin-top:88px}
 #near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
 #near-mrt p{margin:10px 0 14px}
+#near-mrt .town-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+#near-mrt .town-nav a{flex-direction:column;justify-content:center;gap:2px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+#near-mrt .town-nav span{font-size:.8125rem;color:var(--muted);font-weight:500}
+#near-mrt .mrt-links{display:flex;flex-wrap:wrap;gap:0 18px}
+#near-mrt .mrt-links a{display:flex;align-items:center;min-height:44px;scroll-margin-block:94px}
+#near-mrt .mrt-links a:focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 #near-mrt table.mini :is(th,td){padding:9px 6px}
 #near-mrt table.mini thead th{letter-spacing:.3px}
 #near-mrt table.mini tbody th{font:inherit;color:inherit;letter-spacing:normal;text-transform:none}

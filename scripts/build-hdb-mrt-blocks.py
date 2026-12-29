@@ -32,7 +32,9 @@ from pathlib import Path
 from pyproj import Geod
 
 TOWNS = {"JW": "Jurong West", "QT": "Queenstown", "SB": "Sembawang", "WL": "Woodlands",
-         "HG": "Hougang", "BB": "Bukit Batok", "YS": "Yishun", "JE": "Jurong East"}
+         "HG": "Hougang", "BB": "Bukit Batok", "YS": "Yishun", "JE": "Jurong East",
+         "AMK": "Ang Mo Kio", "BD": "Bedok", "BH": "Bishan", "CCK": "Choa Chu Kang",
+         "SGN": "Serangoon"}
 # Current stops on https://www.lta.gov.sg/map/mrt/BPL/station_list.html
 BPLRT = {"Choa Chu Kang", "South View", "Keat Hong", "Teck Whye", "Phoenix",
          "Bukit Panjang", "Petir", "Pending", "Bangkit", "Fajar", "Segar", "Jelapang", "Senja"}
@@ -46,7 +48,8 @@ LRT_LINES = {"BP": ("Bukit Panjang", BPLRT), "PG": ("Punggol", PGLRT), "SK": ("S
 ROADS = {"ST": "STREET", "AVE": "AVENUE", "RD": "ROAD", "DR": "DRIVE",
          "CTRL": "CENTRAL", "CRES": "CRESCENT", "CL": "CLOSE", "PL": "PLACE",
          "BT": "BUKIT", "GDNS": "GARDENS",
-         "C'WEALTH": "COMMONWEALTH", "SQ": "SQUARE", "UPP": "UPPER", "NTH": "NORTH"}
+         "C'WEALTH": "COMMONWEALTH", "SQ": "SQUARE", "UPP": "UPPER", "NTH": "NORTH",
+         "STH": "SOUTH", "JLN": "JALAN", "LOR": "LORONG"}
 EARTH = Geod(ellps="WGS84")
 
 

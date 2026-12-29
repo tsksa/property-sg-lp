@@ -864,8 +864,9 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     if (s.id === '2-room' && smallFlatNote) return smallFlatNote + section;
     // Leave room for the price comparison without dropping block rows.
     if (t === 'Hougang' && notes['4-room']) return section.replace(/\n +(?=<)/g, '\n');
-    return t === 'Queenstown' || t === 'Choa Chu Kang' || section.includes('data-ts-budget')
-      ? section.replace(/\n *(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, t === 'Queenstown' && notes['4-room'] ? '' : '\n') : section;
+    const compactTables = notes['4-room'] && ['Queenstown', 'Bishan', 'Serangoon'].includes(t);
+    return compactTables || t === 'Queenstown' || t === 'Choa Chu Kang' || section.includes('data-ts-budget')
+      ? section.replace(/\n *(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, compactTables ? '' : '\n') : section;
   }).join('\n');
 }
 

@@ -25,6 +25,7 @@
     {"town": "Sengkang", "station": "Fernvale", "street": "FERNVALE LANE", "blocks": ["403A", "405A", "405B", "405C"]},
     {"town": "Sengkang", "station": "Fernvale", "street": "FERNVALE LINK", "blocks": ["412A", "412B", "430D", "440B", "440C"]},
     {"town": "Sengkang", "station": "Fernvale", "street": "FERNVALE RD", "blocks": ["406B", "406C", "407A", "407B", "408A", "408B", "408C", "409A", "409B", "410A", "410B", "410C", "411A", "411B", "434A", "434B", "435A", "435B", "435C", "436A", "436B", "436C", "436D", "441A", "441B", "441C", "441D", "443A", "443B", "443C", "445A", "445B", "453A", "453B", "453C", "453D"]},
+    {"town": "Sengkang", "station": "Fernvale", "street": "JLN KAYU", "blocks": ["446A", "446B", "446C", "447A", "447B"]},
     {"town": "Sengkang", "station": "Fernvale", "street": "SENGKANG WEST AVE", "blocks": ["438A", "438B", "439A"]},
     {"town": "Sengkang", "station": "Fernvale", "street": "SENGKANG WEST WAY", "blocks": ["432A", "432B", "433B", "448A", "448B", "450B", "450C", "451A", "451B", "452A", "452B", "463B"]},
     {"town": "Sengkang", "station": "Kangkar", "street": "COMPASSVALE DR", "blocks": ["212A", "212B", "212C", "227A", "227B", "227C", "227D"]},

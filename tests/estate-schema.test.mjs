@@ -1260,11 +1260,18 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
   assert.match(section, /Singapore Land Authority/);
   assert.match(section, /data\.gov\.sg\/open-data-licence/);
   assert.match(section, /onemap\.gov\.sg\/legal\/opendatalicence\.html/);
-  const threeRoom = ['bukit-batok', 'jurong-east', 'yishun'];
-  for (const slug of ['sembawang','jurong-west','queenstown','woodlands','hougang', ...threeRoom]) {
+  const threeRoom = ['bukit-batok', 'jurong-east', 'yishun', 'ang-mo-kio'];
+  const fourRoom = ['bedok', 'bishan', 'choa-chu-kang', 'serangoon', 'hougang'];
+  const slugs = ['sembawang', 'jurong-west', 'queenstown', 'woodlands', ...threeRoom, ...fourRoom];
+  const nav = section.match(/<nav class="town-nav" aria-label="MRT prices by town and flat type">([\s\S]*?)<\/nav>/)[1];
+  assert.equal((nav.match(/<a href=/g) || []).length, slugs.length);
+  for (const slug of slugs) {
     const town = readTown(slug);
     const id = slug === 'jurong-west' ? '5-room' : threeRoom.includes(slug) ? '3-room' : '4-room';
     const group = section.split(`<h3 id="mrt-${slug}">`)[1].split('<h3')[0];
+    const place = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    assert.ok(nav.includes(`href="#mrt-${slug}">${place} <span>${id}</span></a>`));
+    assert.ok(group.includes('href="#near-mrt">Choose another town</a>'));
     assert.ok(group.includes(`/hdb-prices/${slug}/#${id}`));
     assert.ok(group.includes('12 months to ' + month));
     assert.ok(group.includes(`role="table" aria-labelledby="mrt-${slug}"`));
@@ -1312,7 +1319,7 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
       assert.ok(sample.includes(`data-mrt-label="Sales">${selected.length}</td>`), name);
       assert.ok(sample.includes('data-mrt-label="Lease left"'), name);
     }
-    if (threeRoom.includes(slug) || slug === 'hougang') {
+    if (threeRoom.includes(slug) || fourRoom.includes(slug)) {
       assert.match(detail, /500 m of an MRT exit in a straight line/);
       assert.ok(detail.includes('12 months to ' + month));
       if (samples.size > 2) {
