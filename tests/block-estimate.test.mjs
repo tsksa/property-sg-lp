@@ -242,7 +242,7 @@ test('both surfaces fetch the same block and street records and expose capped sa
   for (const rel of ['assets/block-estimate.js', 'neighbour-prices/index.html']) {
     const source = read(rel);
     assert.match(source, /import \{ fetchSales \} from ['"][^'"]*block-sales-data\.mjs['"]/);
-    assert.match(source, /fetchSales\(addr, fetchJSON\)/);
+    assert.match(source, /fetchSales\(addr, fetchJSON, \{ allowBlockOnly: true \}\)/);
     assert.doesNotMatch(source, /datastore_search|since January 2017|See every sale/);
   }
 });
@@ -265,6 +265,31 @@ test('shared retrieval handles raw-road fallback, empty results, missing totals 
   for (const bad of [{ success: false }, { success: true, result: {} }]) await assert.rejects(fetchSales(addr, async () => bad), /bad response/);
   let call = 0;
   await assert.rejects(fetchSales(addr, async () => { if (++call === 1) return response(block); throw new Error('street unavailable'); }), /street unavailable/, 'a partial request failure must not masquerade as a complete result');
+});
+
+test('an unavailable street comparison can preserve a usable block but cannot produce a false empty result', async () => {
+  const addr = { block: '123', road: 'TEST RD' };
+  const block = [550000, 575000, 600000].map(price => sale('2026-08', price, '4 ROOM', { street_name: addr.road }));
+  const lookup = (records, fail) => fetchSales(addr, async url => {
+    const filters = JSON.parse(new URL(url).searchParams.get('filters'));
+    if (filters.block) return response(records, records.length + 1);
+    return fail();
+  }, { allowBlockOnly: true });
+  const limited = () => { throw new Error('HTTP 429'); };
+  const partial = await lookup(block, limited);
+  assert.deepEqual(partial, { road: addr.road, block, street: [], blockTruncated: true, streetTruncated: false, streetUnavailable: true });
+  assert.deepEqual(await lookup(block, () => ({ success: false })), partial);
+  await assert.rejects(lookup([], limited), /HTTP 429/);
+  for (const invalid of [{ resale_price: '0' }, { month: 'bad' }, { month: '9999-01' },
+    { block: '124' }, { street_name: 'OTHER RD' }, { flat_type: ' ' }]) {
+    await assert.rejects(lookup([{ ...block[0], ...invalid }], limited), /HTTP 429/);
+  }
+  const mixed = await lookup([...block, { ...block[0], month: 'bad' }], limited);
+  assert.deepEqual(mixed, partial);
+  await assert.rejects(fetchSales(addr, limited, { allowBlockOnly: true }), /HTTP 429/);
+  const complete = await lookup(block, () => response([]));
+  assert.equal(complete.streetUnavailable, undefined);
+  assert.deepEqual(complete.street, []);
 });
 
 // Small DOM harness: execute both production renderers without making requests.
@@ -643,6 +668,44 @@ test('both actual renderers show identical per-type medians, periods and fallbac
   }
   assert.match(h.nodes.get('npBasisNote').textContent, /current month.*older sales within the stated periods may be missing/);
   assert.equal(h.nodes.get('resultsSub').textContent, '8 sales in this block.');
+});
+
+test('both result views label block-only prices when other street sales could not load', () => {
+  const h = renderHarness();
+  const addr = { block: '123', road: 'TEST ROAD' };
+  const block = [550000, 575000, 600000].map(price => sale('2026-08', price));
+  const sales = { block, street: [], streetUnavailable: true };
+  const root = new RenderNode();
+  root.id = 'test-widget';
+  const result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  const notice = 'The street comparison is temporarily unavailable.';
+  const show = data => {
+    h.neighbour(addr, data, '');
+    h.widget(root, { addr, sales: data, flatType: '4 ROOM', postal: '', now: NOW });
+  };
+  const complete = { block, street: [...block, sale('2026-08', 510000, '4 ROOM', { block: '125' })] };
+  show(complete);
+  assert.equal(h.nodes.get('npCompare').hidden, false);
+  show(sales);
+  assert.equal(h.nodes.get('npCompare').hidden, true);
+  assert.equal(h.nodes.get('streetTableWrap').style.display, 'none');
+  assert.equal(h.nodes.get('resultsSub').textContent, '3 sales in this block. ' + notice);
+  const heading = result.querySelector('h3');
+  const id = heading.attributes['aria-describedby'];
+  assert.equal(id, 'test-widget-p-scope');
+  assert.ok(descend(result).some(n => n.attributes.id === id && n.textContent.includes(notice)));
+  for (const view of [h.nodes.get('npSummary'), result]) {
+    assert.ok(view.textContent.includes('$575,000'));
+    assert.match(view.textContent, /in your block/);
+    assert.doesNotMatch(view.textContent, /Street change|along Test Road|No sales matched/);
+  }
+  show(complete);
+  assert.equal(h.nodes.get('npCompare').hidden, false);
+  assert.equal(h.nodes.get('resultsSub').textContent, '3 sales in this block.');
+  assert.equal(result.querySelector('h3').attributes['aria-describedby'], undefined);
+  assert.ok(!result.textContent.includes(notice));
 });
 
 test('result shortcuts, counts and HDB prefill follow the current block, even after a postal lookup', () => {
