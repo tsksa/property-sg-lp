@@ -61,6 +61,8 @@ export const DETAIL_PAGES = [
   { town: 'BUKIT PANJANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, network: 'LRT', added: '2027-01-07' },
   { town: 'BUKIT PANJANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, network: 'LRT', added: '2027-01-07' },
   { town: 'SEMBAWANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 650000, compareLeases: true, compareAtBudget: true, network: 'MRT', added: '2027-01-08' },
+  { town: 'CHOA CHU KANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, compareLeases: true, added: '2027-01-09' },
+  { town: 'ANG MO KIO', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-09' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -230,6 +232,15 @@ ${table(['At sale', 'This street', 'Rest of town'], rows)}
     <a href="#check-price">Check a flat</a>
   </nav>
   </section>`;
+}
+
+/** Says so when old and new flats sell so far apart that few sales are near the median. */
+function leaseSplit(st) {
+  const old = st.lease[0];
+  const recent = st.lease[st.lease.length - 1];
+  const share = Math.max(MIN_BAND_SALES, st.n / 4);
+  if (st.p75 < st.p25 * 1.5 || old === recent || old.n < share || recent.n < share || recent.med < old.med * 1.5) return '';
+  return `  <p id="lease-split" style="margin-bottom:16px"><strong>Older and newer flats sell at very different prices here.</strong> The ${old.n} with ${old.label.toLowerCase()} left on the lease sold for a median ${money(old.med)}. The ${recent.n} with ${recent.label.toLowerCase()} left sold for a median ${money(recent.med)}. Compare your flat with <a href="#by-lease">sales with a similar lease</a>.</p>`;
 }
 
 /** Explains a smaller size group that sold for more than the largest because its flats are newer. */
@@ -469,7 +480,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
-  const parts = [valueCard, links, mainStreet(st, page, span, esc)].filter(Boolean);
+  const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, mainStreet(st, page, span, esc)].filter(Boolean);
   if (nearStations && t === 'Jurong East' && page.id === '3-room') {
     parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
   }

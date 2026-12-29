@@ -33,6 +33,7 @@ const LIMITS = {
   'JURONG EAST 3-room': 400000, 'PUNGGOL 4-room': 650000, 'YISHUN 5-room': 700000,
   'BUKIT PANJANG 3-room': 450000, 'BUKIT PANJANG 5-room': 700000,
   'SEMBAWANG 5-room': 650000,
+  'CHOA CHU KANG 4-room': 600000, 'ANG MO KIO 4-room': 650000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -168,6 +169,23 @@ test('published street comparisons and FAQ answers use the same sales as the blo
     if (sales.every(s => s.years >= 0)) rows.push(['Median lease left', ...groups.map(g => `${middle(g.map(s => s.years))} yrs`)]);
     assert.deepEqual([...section.matchAll(/data-label="At sale">([^<]+)<.*?data-label="This street">([^<]+)<.*?data-label="Rest of town">([^<]+)</g)].map(m => m.slice(1)), rows, dir);
   }
+});
+
+test('older and newer flats that sell far apart are priced separately beside the median', () => {
+  const page = DETAIL_PAGES[0];
+  const render = (old, recent, price = '900000') => {
+    const tx = [
+      ...Array.from({ length: old }, (_, i) => sale({ street_name: `BT BATOK ST ${i}`, resale_price: '500000' })),
+      ...Array.from({ length: recent }, (_, i) => sale({ street_name: `BT BATOK ST ${i}`, remaining_lease: '90 years', resale_price: price })),
+    ];
+    return detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st: detailStats(tx), window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  };
+  assert.match(render(12, 8), /id="lease-split".*The 12 with under 60 years left on the lease sold for a median \$500,000\. The 8 with 80 years or more left sold for a median \$900,000\./);
+  assert.doesNotMatch(render(12, 8, '700000'), /id="lease-split"/);
+  assert.doesNotMatch(render(18, 4), /id="lease-split"/);
+  assert.doesNotMatch(render(20, 0), /id="lease-split"/);
+  const split = pages.filter(({ html }) => html.includes('id="lease-split"')).map(({ dir }) => dir);
+  assert.deepEqual(split, ['hdb-prices/bedok/4-room', 'hdb-prices/ang-mo-kio/4-room']);
 });
 
 test('the printed sale count matches the rows a visitor can look up, once each', () => {
@@ -454,8 +472,8 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 15);
-  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room']) {
+  assert.equal(selected.length, 17);
+  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
   }
   for (const { page, html, dir } of selected) {
