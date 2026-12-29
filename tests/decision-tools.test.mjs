@@ -184,7 +184,14 @@ test('repayment results offer privacy-safe next actions', () => {
   assert.doesNotMatch(js, /calculator_result_(?:generated|copied)'[^;]+(?:principal|annualRatePercent|years|paymentCents)/);
 });
 
-test('a second mortgage quote uses the same principal and term and stays out of the contact link', () => {
+test('the repayment field keeps dollar signs, commas and k or m suffixes for validation', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<input type="text" id="repaymentPrincipal"[^>]*inputmode="decimal"[^>]*required aria-describedby="repaymentIntro repaymentError"/);
+  assert.match(html, /id="repaymentIntro">[^<]*S\$300,000 or 300k/);
+  assert.match(html, /<dt>Loan amount used<\/dt><dd id="repaymentAmount"><\/dd>/);
+});
+
+test('mortgage quotes use the full loan amount and only the first rate reaches the contact link', () => {
   const js = fs.readFileSync(new URL('../assets/repayment-calculator.mjs', import.meta.url), 'utf8');
   const element = () => ({addEventListener() {}, append() {}, replaceChildren() {}, removeAttribute() {},
     setAttribute(key, value) { this[key] = value; }, focus() {}});
@@ -199,6 +206,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const fees2 = set('secondFees', '');
   for (const field of [fees1, fees2]) field.addEventListener = (name, fn) => { field[name] = fn; };
   get('repaymentForm').querySelectorAll = () => inputs;
+  get('repaymentForm').addEventListener = (name, fn) => { get('repaymentForm')[name] = fn; };
   const firstPeriod = get('changeAfterYears');
   const compareYears = get('compareYears');
   for (const select of [firstPeriod, compareYears]) {
@@ -224,6 +232,42 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentQuick').textContent, 'S$1,361.01');
   assert.equal(get('repaymentJump').hidden, false);
   assert.equal(get('repaymentHint').hidden, true);
+  for (const [input, expected] of [
+    ['450k', 450000], [' S$450,000 ', 450000], ['1.2M', 1200000], ['SGD 450.00001k', 450000.01],
+    ['0', 0], ['$0.00', 0], ['.50', 0.5], ['100,000,000', 100000000],
+  ]) {
+    set('repaymentPrincipal', input);
+    assert.ok(vm.runInContext('calculate()', context), input);
+    const summary = get('repaymentWhatsapp').href;
+    const amount = 'S$' + expected.toLocaleString('en-SG', { minimumFractionDigits: 2 });
+    assert.equal(get('repaymentAmount').textContent, amount);
+    assert.ok(new URL(summary).searchParams.get('text').includes('Loan amount: ' + amount + '\n'));
+    if (expected === 450000) assert.equal(get('repaymentQuick').textContent, 'S$2,041.51');
+  }
+  for (const bad of ['-450k', '4,50,000', '450kb', '1.123', '1e6', '100000000.01', '0.000000001m']) {
+    set('repaymentPrincipal', bad);
+    assert.equal(vm.runInContext('calculate()', context), false, bad);
+    assert.ok(get('repaymentOutput').hidden && get('repaymentJump').hidden);
+    assert.match(get('repaymentError').textContent, /loan amount/);
+    assert.equal(get('repaymentPrincipal')['aria-invalid'], 'true');
+    assert.equal(vm.runInContext('lastSummaryText', context), '');
+    assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  }
+  set('repaymentPrincipal', '300k');
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('repaymentWhatsapp').href, originalLink);
+  // Pressing Enter before the live update runs must leave the submitted error in place.
+  let pending;
+  context.setTimeout = fn => { pending = fn; return 1; };
+  context.clearTimeout = id => { if (id === 1) pending = null; };
+  set('repaymentPrincipal', '4,50,000');
+  get('repaymentForm').input();
+  assert.equal(typeof pending, 'function');
+  get('repaymentForm').submit({ preventDefault() {} });
+  assert.equal(pending, null);
+  assert.equal(get('repaymentPrincipal')['aria-invalid'], 'true');
+  set('repaymentPrincipal', 300000);
+  assert.ok(vm.runInContext('calculate()', context));
   for (const [field, previous, label] of [
     ['repaymentPrincipal', 300000, /loan amount/],
     ['repaymentYears', 25, /whole years/],
@@ -246,6 +290,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
     set('comparisonRate', rate, valid);
     return vm.runInContext('calculate()', context);
   }
+  set('repaymentPrincipal', 'S$300,000');
   assert.ok(compare(0));
   assert.equal(get('rateComparison').hidden, false);
   assert.equal(get('comparisonPayment').textContent, 'S$1,000.00 per month (S$361.01 less)');
