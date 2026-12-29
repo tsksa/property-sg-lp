@@ -9,6 +9,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(ROOT, 'valuation.html'), 'utf8');
 const homepage = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
+test('the valuation lookup starts its two imports together at low priority', () => {
+  const entry = '<script type="module" src="/assets/block-estimate.js"></script>';
+  assert.ok(html.includes(entry));
+  const script = fs.readFileSync(path.join(ROOT, 'assets/block-estimate.js'), 'utf8');
+  const imports = [...script.matchAll(/from ['"]\.\/([^'"]+\.mjs)['"]/g)].map(m => '/assets/' + m[1]);
+  const hints = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)" fetchpriority="low">/g)];
+  assert.equal(hints.length, 2);
+  assert.deepEqual(hints.map(m => m[1]).sort(), imports.sort());
+  assert.ok(hints.every(m => m.index < html.indexOf(entry)));
+});
+
 test('slow mobile fonts do not rewrap the heading over an active valuation form', () => {
   assert.match(html, /data-jt-fonts="optional"/);
   assert.doesNotMatch(html, /font-display:swap/);
