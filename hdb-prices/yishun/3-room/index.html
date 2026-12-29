@@ -375,6 +375,10 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
   main .tbl.detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
   .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
 }
+#lowest-prices h2{text-wrap:balance}
+#lowest-prices p+p,#lowest-prices .sales-links{margin-top:12px}
+#lowest-prices button{scroll-margin-block:max(96px,3rem)}
+
 #mrt-prices,#mrt-method,#mrt-budget,#mrt-prices button{scroll-margin-block:max(96px,3rem)}
 #mrt-sources{scroll-margin-top:max(158px,6rem)}
 #mrt-prices h2{text-wrap:balance}
@@ -628,6 +632,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a href="#for-sale">Find flats for sale</a>
     <a href="#check-price">Check a flat</a>
   </nav>
+  <section id="lowest-prices" aria-labelledby="lowest-heading">
+  <h2 id="lowest-heading">What was the cheapest <span class="room-label">3-room</span> resale flat in Yishun?</h2>
+  <p>From Dec 2025 to Nov 2026, the lowest of 412 registered prices was <strong>$318,888</strong> at Blk 734 Yishun Avenue 5 (67 m², storeys 1 to 3, Oct 2026). The flat had 57 years left on the lease.</p>
+  <p>For flats with at least 60 years left, the lowest price was <strong>$353,000</strong> at Blk 714 Yishun Street 71 (64 m², storeys 1 to 3, Aug 2026).</p>
+  <p>Of the 86 sales up to $400,000, <strong>19 had at least 60 years left</strong> at sale.</p>
+  <div class="sales-links" role="group" aria-label="Yishun 3-room sales up to $400,000">
+    <button type="button" hidden data-sale-budget="400000" aria-controls="sale-records">See all 86 up to $400,000</button>
+    <button type="button" hidden data-sale-budget="400000" data-sale-lease="60plus" aria-controls="sale-records">See 19 with 60+ years left</button>
+  </div>
+  </section>
   <section id="mrt-prices" aria-labelledby="mrt-heading">
   <h2 id="mrt-heading">What did <span class="room-label">3-room</span> flats near Yishun and Khatib MRT sell for?</h2>
   <p>From Dec 2025 to Nov 2026, the median price was <strong>$431,500</strong> near Yishun MRT (88 sales) and <strong>$460,000</strong> near Khatib MRT (37 sales). Size, floor and remaining lease can also affect prices.</p>

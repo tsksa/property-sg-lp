@@ -9,7 +9,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { buyerBudget, findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
 import { publishedStation } from './estate-mrt.mjs';
 
 // Keep "4-room" together at first paint without changing the searchable text.
@@ -475,7 +475,38 @@ function budgetLeaseDetails(page, sales) {
   };
 }
 
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, rail, peer, nearStations }) {
+// Follow the town's example price here. The MRT and listing comparisons have their own limit.
+export function lowestByLease(t, page, tx, window12, esc) {
+  if (t !== 'Yishun' || page.id !== '3-room' || window12.length !== 12) return '';
+  const limit = buyerBudget(t, page.id);
+  if (tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const sales = tx.filter(r => priceOf(r) <= limit).sort((a, b) => priceOf(a) - priceOf(b) || newest(a, b));
+  if (sales.some(r => remainingYears(r) === null || remainingYears(r) < 0)) return '';
+  const long = sales.filter(r => remainingYears(r) >= 60);
+  const short = sales.filter(r => remainingYears(r) < 60);
+  if (long.length < MIN_BAND_SALES || short.length < MIN_BAND_SALES) return '';
+
+  const first = sales[0];
+  const other = first === short[0] ? long[0] : short[0];
+  const condition = other === long[0] ? 'at least 60' : 'under 60';
+  function example(r) {
+    const price = priceOf(r).toLocaleString('en-SG', { maximumFractionDigits: 2 });
+    const area = areaOf(r) ? `${areaOf(r)} m², ` : '';
+    return `<strong>$${price}</strong> at Blk ${esc(r.block)} ${esc(streetName(r.street_name))} (${area}storeys ${esc(storeys(r.storey_range))}, ${monthLabel(r.month)})`;
+  }
+  return `  <section id="lowest-prices" aria-labelledby="lowest-heading">
+  <h2 id="lowest-heading">What was the cheapest 3-room resale flat in Yishun?</h2>
+  <p>From ${monthLabel(window12.at(-1))} to ${monthLabel(window12[0])}, the lowest of ${tx.length} registered prices was ${example(first)}. The flat had ${remainingYears(first)} years left on the lease.</p>
+  <p>For flats with ${condition} years left, the lowest price was ${example(other)}.</p>
+  <p>Of the ${sales.length} sales up to ${money(limit)}, <strong>${long.length} had at least 60 years left</strong> at sale.</p>
+  <div class="sales-links" role="group" aria-label="Yishun 3-room sales up to ${money(limit)}">
+    <button type="button" hidden data-sale-budget="${limit}" aria-controls="sale-records">See all ${sales.length} up to ${money(limit)}</button>
+    <button type="button" hidden data-sale-budget="${limit}" data-sale-lease="60plus" aria-controls="sale-records">See ${long.length} with 60+ years left</button>
+  </div>
+  </section>`;
+}
+
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -492,7 +523,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
-  const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, mainStreet(st, page, span, esc)].filter(Boolean);
+  const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, lowest, mainStreet(st, page, span, esc)].filter(Boolean);
   if (nearStations && t === 'Jurong East' && page.id === '3-room') {
     parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
   }
