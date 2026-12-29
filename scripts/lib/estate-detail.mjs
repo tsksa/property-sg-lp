@@ -30,10 +30,10 @@ export const DETAIL_PAGES = [
   { town: 'PUNGGOL', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-28' },
   { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
   { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, network: 'LRT', added: '2026-12-29' },
-  { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
-  { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-30' },
+  { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-29' },
+  { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-30' },
   { town: 'BEDOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-30' },
-  { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, added: '2026-12-30' },
+  { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, network: 'MRT', added: '2026-12-30' },
   { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, network: 'LRT', added: '2026-12-31' },
   { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
   { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
@@ -398,14 +398,16 @@ function lrtBudget(rail, budget, withinBudget, esc) {
 }
 
 function mrtBudget(rail, budget, withinBudget, esc, peer) {
-  const links = rail.rows.filter(r => r.within > 0).map(({ station, within }) =>
-    `<span data-station-sales="${esc(station)}" data-station-limit="${budget}">${esc(station)} · ${within} ${within === 1 ? 'sale' : 'sales'}</span>`);
+  // For longer lists put the full count on the shortcut instead of repeating every station.
+  const compact = rail.rows.length > 2;
+  const links = rail.rows.filter(r => r.within > 0).map(({ station, within, n }) =>
+    `<span data-station-sales="${esc(station)}" data-station-limit="${budget}">${esc(station)} · ${compact ? `${within} of ${n} sales` : `${within} ${within === 1 ? 'sale' : 'sales'}`}</span>`);
   if (peer) links.push(`<a href="${detailPath(peer, rail.slug)}#mrt-budget">Compare ${peer.type} sales at the same limit</a>`);
   const matched = rail.rows.reduce((total, row) => total + row.within, 0);
   const coverage = withinBudget.length
     ? `${matched} of the ${withinBudget.length} sales within budget were in the station groups above.`
     : 'No sales in the town were within this budget.';
-  const answer = rail.rows.map(({ station, n, within, lowest }) => {
+  const answer = rail.rows.filter(r => !compact || !r.within).map(({ station, n, within, lowest }) => {
     const near = `near ${esc(station)} MRT`;
     if (!within) return `None of the ${n} sales ${near} met this limit. The lowest price there was ${money(lowest)}.`;
     return `${within === n ? `All ${n}` : `${within} of ${n}`} sales ${near} met this limit.`;
@@ -413,7 +415,7 @@ function mrtBudget(rail, budget, withinBudget, esc, peer) {
   return `
   <div id="mrt-budget">
     <h3>How many ${rail.id} flats near the MRT sold for ${money(budget)} or less?</h3>
-    <p>${coverage} ${answer.join(' ')}</p>${links.length ? `
+    <p>${[coverage, ...answer].join(' ')}</p>${links.length ? `
     <div class="sales-links">${links.join('')}</div>` : ''}
   </div>`;
 }
@@ -422,7 +424,9 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   const { network, accessed } = rail;
   const prefix = network.toLowerCase();
   const sources = stationSources(rail);
-  const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line` : `${rail.rows.map(r => esc(r.station)).join(' and ')} MRT`;
+  const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line`
+    : rail.rows.length > 2 ? `MRT stations in ${esc(rail.town)}`
+    : `${rail.rows.map(r => esc(r.station)).join(' and ')} MRT`;
   const exits = sources.line ? `<a href="${sources.line}">${esc(rail.town)} LRT</a>` : 'MRT';
   const method = rail.town === 'Sengkang' && sources.line
     ? `We used exits along the ${exits} line. At Sengkang interchange, LTA lists <a href="https://www.sbstransit.com.sg/Service/TrainInformation?Station=SKG&amp;TrainLine=NEL">exits A to D</a> under Sengkang MRT. We included all four.`

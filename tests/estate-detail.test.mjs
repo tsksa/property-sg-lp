@@ -230,7 +230,13 @@ test('LRT sale filters combine with price, floor area and lease, including the b
   assert.equal(saleLimits({ station: 'Pending', price: '550,00' }), null);
 });
 
-for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']], ['Sengkang', 'STL', ['3-room', '4-room', '5-room']], ['Sembawang', null, ['4-room', '5-room']]]) {
+for (const [town, line, types] of [
+  ['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']],
+  ['Punggol', 'PTL', ['4-room']],
+  ['Sengkang', 'STL', ['3-room', '4-room', '5-room']],
+  ['Sembawang', null, ['4-room', '5-room']],
+  ['Woodlands', null, ['3-room', '4-room', '5-room']],
+]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
   }
@@ -317,12 +323,21 @@ function checkLine(townName, line, id) {
     const total = counts.reduce((sum, [, count]) => sum + count, 0);
     const under = upTo(salePrices(html));
     assert.ok(section.includes(under ? `${total} of the ${under} sales within budget` : 'No sales in the town were within this budget.'));
-    assert.ok(section.includes(`href="/hdb-prices/sembawang/${id === '4-room' ? '5-room' : '4-room'}/#mrt-budget"`));
+    if (townName === 'Sembawang') {
+      assert.ok(section.includes(`href="/hdb-prices/sembawang/${id === '4-room' ? '5-room' : '4-room'}/#mrt-budget"`));
+    } else {
+      assert.ok(!section.includes('at the same limit'));
+    }
+    if (counts.length > 2) {
+      assert.ok(section.includes(`near MRT stations in ${townName}`));
+    }
     for (const [name, count] of counts) {
       const button = `data-station-sales="${name}" data-station-limit="${cap}"`;
       assert.equal(section.includes(button), count > 0, name);
       const sales = samples.get(name);
-      if (count) {
+      if (count && counts.length > 2) {
+        assert.ok(section.includes(`${button}>${name} · ${count} of ${sales.length} sales<`));
+      } else if (count) {
         assert.ok(section.includes(`${button}>${name} · ${count} ${count === 1 ? 'sale' : 'sales'}<`));
         const quantity = count === sales.length ? `All ${count}` : `${count} of ${sales.length}`;
         assert.ok(section.includes(`${quantity} sales near ${name} MRT`));
