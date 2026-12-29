@@ -9,7 +9,7 @@
 // Recheck only the initial guide destination. Stop as soon as the reader interacts.
 (function () {
   const hash = window.location.hash;
-  const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
+  const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings', '#loan-from-payment',
     '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
@@ -278,7 +278,7 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit,#bank-cash-example{scroll-margin-top:96px}
+#main,#home-loan-rate-change,#refinancing-savings,#loan-from-payment,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit,#bank-cash-example{scroll-margin-top:96px}
 #cash-after-deposit{margin:24px 0 8px}
 #cash-after-deposit~p{margin-top:10px}
 #rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -492,6 +492,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 #calculatorModes label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
 #repaymentTitle{font-size:1.35rem;line-height:1.3}
 #repaymentPanel .repayment-intro{margin-top:6px;line-height:1.45}
+#repaymentPanel .repayment-switch{min-height:44px;padding:4px 0;background:none;color:var(--emerald-dark);text-decoration:underline;text-underline-offset:.18em;text-align:left;line-height:1.35;font-size:.94rem}
+html.jt-theme-dark #repaymentPanel .repayment-switch{color:#6ee7c1}
+#repaymentOutput .decision-summary{container-type:inline-size}
+#repaymentOutput .decision-summary #repaymentAmount:first-of-type{font-size:clamp(1rem,11cqi,1.65rem)}
 #repaymentForm .decision-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(45%,7rem)),1fr));gap:14px;margin-top:16px}
 #repaymentForm .decision-field{display:flex;flex-direction:column}
 #repaymentForm .decision-field label{line-height:1.4}
@@ -667,13 +671,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden><span id="repaymentQuick"></span><span>Breakdown ↓</span></a>
       <span id="repaymentHint"><a href="#worked-example-title">See a worked example ↓</a></span>
     </div>
-    <p class="repayment-intro" id="repaymentIntro">You can enter S$300,000 or 300k. Keep the HDB rate or enter your bank’s quote. No contact details needed.</p>
+    <p class="repayment-intro" id="repaymentIntro">Enter S$300,000 or 300k. No contact details needed.</p>
+    <button type="button" class="repayment-switch" id="repaymentSwitch" aria-controls="repaymentForm" hidden>Start with a monthly payment</button>
     <div class="decision-layout">
     <div class="decision-inputs">
     <form id="repaymentForm" novalidate>
       <div class="decision-grid">
         <div class="decision-field">
-          <label for="repaymentPrincipal">Loan amount (S$)</label>
+          <label for="repaymentPrincipal" id="repaymentInputLabel">Loan amount (S$)</label>
           <input type="text" id="repaymentPrincipal" value="300000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="repaymentIntro repaymentError">
         </div>
         <div class="decision-field">
@@ -693,6 +698,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <p class="decision-help" id="comparisonHelp">Enter a second rate to compare quotes after fees. For loans of two years or more, you can also test a rate change.</p>
         </div>
       </div>
+      <p class="decision-help" id="paymentNotice" role="status" hidden></p>
       <p id="repaymentError" class="decision-error" role="alert"></p>
       <div class="repayment-controls">
         <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
@@ -793,11 +799,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <p class="repayment-next-guide">Still checking eligibility? <a href="/insights/hdb-loan-eligibility-singapore.html">Read the HDB eligibility guide</a> before deciding what to borrow.</p>
       </div>
     </div>
-    <p class="decision-placeholder">Enter a loan amount, term and rate to see your monthly repayment here. <span id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</span></p>
+    <p class="decision-placeholder">Enter an amount, term and rate to see your repayment breakdown. <span id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</span></p>
     </div>
     </div>
     <h3>What does a S$300,000 home loan cost per month?</h3>
     <p>At a constant 2.6% a year, the monthly payment is about <strong>S$1,361 over 25 years</strong> or <strong>S$1,604 over 20 years</strong>. The shorter loan costs about S$243 more each month and saves interest overall. Try both terms using the rate in your own quote.</p>
+    <h3 id="loan-from-payment" tabindex="-1">How much of a home loan would S$2,000 a month cover?</h3>
+    <p>At a constant 2.6% a year, S$2,000 a month would cover a loan of about <strong>S$440,849 over 25 years</strong> or <strong>S$373,979 over 20 years</strong>. At 3.5% over 25 years, the same payment would cover about S$399,501.</p>
+    <p class="decision-help">These examples assume month-end payments and exclude fees. The calculator rounds the loan down to whole dollars. Check the final payment in the breakdown to see the adjustment for rounding. <a href="https://www.moneysense.gov.sg/buying-a-property-how-much-can-you-afford/">Check what affects your housing budget</a>.</p>
+    <button type="button" class="repayment-switch" id="tryMonthlyPayment" aria-controls="repaymentForm" hidden>Try your monthly payment</button>
     <p class="decision-help">For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 23 December 2026</a>.</p>
     <nav class="decision-help repayment-guides" aria-label="Home loan and resale guides">
       <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today" data-cta-location="repayment_compare" data-lead-type="buyer_financing">Compare HDB and bank loan rates →</a>
