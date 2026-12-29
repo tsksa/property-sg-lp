@@ -282,7 +282,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .duty-jump{color:var(--emerald-aa);margin-top:6px}
 .duty-edit{color:#a7f3d0;justify-content:center;width:100%}
 html.jt-theme-dark .duty-jump{color:#6ee7c1}
-#dutyInputs:disabled .duty-jump{display:none}
+#dutyInputs:disabled .duty-jump,#dutyInputs:disabled~.calc-results .duty-edit{display:none}
 @media(min-width:861px){.duty-jump,.duty-edit{display:none}}
 #valueImpact{font-size:.88rem;color:#a7f3d0;line-height:1.5;margin-top:8px}
 #marketHelp,.calc-result-detail{overflow-wrap:anywhere}
@@ -662,7 +662,6 @@ footer:has(> .jt-sf) > span{display:block}
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
 <script type="module">
-import { attachResultCopy } from '/assets/calculator-result-copy.mjs';
 // ─────────────────────────────────────────────────────────
 // Singapore stamp duty calculator (BSD + ABSD). Everything runs client-side.
 //
@@ -736,6 +735,7 @@ const field = id => document.getElementById(id);
 const priceField = field('price');
 const marketField = field('marketValue');
 const countInputs = document.querySelectorAll('[name="count"]');
+let copyReady = false;
 
 function recalc() {
   const purchaseCents = priceInCents(priceField.value);
@@ -800,7 +800,7 @@ function recalc() {
     : 'Hi Joe, I have a question about stamp duty.';
   field('calcWhatsapp').href = `https://wa.me/6581881488?text=${encodeURIComponent(message)}`;
   field('calcWhatsapp').textContent = valid ? 'WhatsApp Joe your numbers →' : 'Ask Joe about stamp duty →';
-  field('copyResult').hidden = !valid;
+  field('copyResult').hidden = !valid || !copyReady;
   if (!valid) return '';
   return [
     'Joe Tay residential stamp duty estimate (SGD)',
@@ -830,15 +830,23 @@ field('profile').addEventListener('change', update);
 countInputs.forEach(input => input.addEventListener('change', update));
 window.addEventListener('pageshow', recalc);
 
-attachResultCopy({
-  button: field('copyResult'),
-  status: field('copyResultStatus'),
-  fields: [...document.querySelectorAll('.calc-form input, .calc-form select')],
-  buildSummary: recalc,
-  calculator: 'stamp-duty',
-});
+// A slow or missing clipboard helper must not block the estimate.
 recalc();
 field('dutyInputs').disabled = false;
+import('/assets/calculator-result-copy.mjs').then(({ attachResultCopy }) => {
+  attachResultCopy({
+    button: field('copyResult'),
+    status: field('copyResultStatus'),
+    fields: [...document.querySelectorAll('.calc-form input, .calc-form select')],
+    buildSummary: recalc,
+    calculator: 'stamp-duty',
+  });
+  copyReady = true;
+  recalc();
+}).catch(() => {
+  copyReady = false;
+  field('copyResult').hidden = true;
+});
 </script>
 <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
   <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 14 12 8 18 14"/></svg>

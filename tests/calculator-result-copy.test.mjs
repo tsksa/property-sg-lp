@@ -68,12 +68,13 @@ test('analytics failure does not change clipboard success', async () => {
 });
 
 for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
-  test(`${page} wires accessible copy controls and recalculates the actual summary`, () => {
+  test(`${page} wires accessible copy controls and recalculates the actual summary`, async () => {
     const html = fs.readFileSync(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
     assert.match(html, /id="copyResult"[^>]*hidden>Copy result/);
     assert.match(html, /id="copyResultStatus"[^>]*role="status"[^>]*aria-live="polite"/);
     const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
-      .replace(/import \{ attachResultCopy \} from '[^']+';/, '');
+      .replace(/import \{ attachResultCopy \} from '[^']+';/, '')
+      .replace("import('/assets/calculator-result-copy.mjs')", 'copyModule');
     const nodes = new Map();
     const defaults = { income: '7000', savings: '60000', age: '30', flatType: '2000', price: '1000000', profile: 'SC' };
     const get = id => {
@@ -86,7 +87,19 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
     let count = '1';
     const countInputs = [element(), element(), element()];
     const document = { getElementById: get, querySelector: selector => ({ value: selector.includes('loanType') ? 'HDB' : count }), querySelectorAll: selector => selector === '[name="count"]' ? countInputs : [] };
-    vm.runInNewContext(code, { document, window: { addEventListener() {} }, attachResultCopy: c => { config = c; }, setTimeout, clearTimeout });
+    const attach = c => { config = c; };
+    const context = { document, window: { addEventListener() {} }, attachResultCopy: attach, setTimeout, clearTimeout };
+    if (page === 'stamp-duty-calculator') {
+      get('dutyInputs').disabled = true;
+      const offline = vm.runInNewContext(code, { ...context, copyModule: Promise.reject(new Error('offline')) });
+      assert.equal(get('dutyInputs').disabled, false);
+      assert.equal(get('totalDuty').textContent, '$24,600');
+      await offline;
+      assert.equal(get('copyResult').hidden, true);
+      assert.equal(get('totalDuty').textContent, '$24,600');
+      nodes.clear();
+    }
+    await vm.runInNewContext(code, { ...context, copyModule: Promise.resolve({ attachResultCopy: attach }) });
     const summary = config.buildSummary();
     assert.match(summary, /Planning estimate only/);
     assert.match(summary, new RegExp(`https://joetay.com/${page}/`));
