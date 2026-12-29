@@ -20,23 +20,23 @@ const TOP = 10;
 const TYPES = [
   ['3 ROOM', '3-room'], ['4 ROOM', '4-room'], ['5 ROOM', '5-room'], ['EXECUTIVE', 'Executive'], ['MULTI-GENERATION', 'Multi-generation'],
 ];
-const FLOORS = [
+export const FLOORS = [
   ['1 to 6', 1, 6], ['7 to 12', 7, 12], ['13 to 24', 13, 24], ['25 and above', 25, Infinity],
 ];
 
-const priceOf = (r) => Number(r.resale_price);
+export const priceOf = (r) => Number(r.resale_price);
 const isMillion = (r) => priceOf(r) >= MILLION;
-const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
-const num = (n) => n.toLocaleString('en-SG');
-const share = (part, whole) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '–');
-const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
-const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const lowFloor = (r) => parseInt(r.storey_range, 10);
-const floors = (r) => r.storey_range.toLowerCase().replace(/\b0(\d)/g, '$1');
+export const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
+export const num = (n) => n.toLocaleString('en-SG');
+export const share = (part, whole) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '–');
+export const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+export const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const lowFloor = (r) => parseInt(r.storey_range, 10);
+export const floors = (r) => r.storey_range.toLowerCase().replace(/\b0(\d)/g, '$1');
 const typeName = (ft) => TYPES.find(([key]) => key === ft)?.[1] ?? titleCase(ft);
 const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 const highestOf = (rows) => rows.reduce((best, r) => (!best || priceOf(r) > priceOf(best) ? r : best), null);
-const address = (r) => `Blk ${r.block} ${streetName(r.street_name)}`;
+export const address = (r) => `Blk ${r.block} ${streetName(r.street_name).replace(/\bGdns\b/, 'Gardens')}`;
 
 /** Count of all rows and of those at $1 million or more. */
 const count = (rows) => ({ n: rows.length, million: rows.filter(isMillion).length });
@@ -89,7 +89,7 @@ export function millionCopy(st) {
   };
 }
 
-function table(label, heads, rows) {
+export function table(label, heads, rows) {
   return `  <div class="tbl md-table"><table class="mini" aria-label="${label}">
     <thead><tr>${heads.map((h, i) => `<th scope="col"${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead>
     <tbody>
@@ -125,7 +125,7 @@ ${without.length ? `  <p>No flat reached $1 million in ${list(without.map((t) =>
   <h2 id="by-type">Which flat types sell for $1 million?</h2>
   <p>Most were ${esc(list(st.types.slice(0, 2).map((t) => `${t.name} (${num(t.million)})`)))} flats. The share column shows how common that price is within each type.</p>
 ${table('Resale flats sold for $1 million or more, by flat type', ['Flat type', '$1m or more', 'Share of type', 'Highest price'],
-    st.types.map((t) => [esc(t.name), num(t.million), share(t.million, t.n), money(priceOf(t.highest))]))}
+    st.types.map((t) => [/^([2-5]-room|Executive)$/.test(t.name) ? `<a href="/hdb-prices/${t.name.toLowerCase()}-flat-prices.html">${t.name}</a>` : esc(t.name), num(t.million), share(t.million, t.n), money(priceOf(t.highest))]))}
 ${terrace ? `  <p>${terrace.million === 1 ? 'The 3-room sale was an HDB terrace house, not a flat' : `All ${terrace.million} of the 3-room sales were HDB terrace houses, not flats`} in a block.</p>\n` : ''}  <h2 id="floor-lease">Do floor and remaining lease matter?</h2>
   <p>On floors 25 and above, ${num(high.million)} of ${num(high.n)} flats sold for $1 million or more (${share(high.million, high.n)}). On floors 1 to 6 it was ${share(low.million, low.n)}. ${high.years > low.years ? `The high flats were also newer, with a median ${high.years} years of lease left against ${low.years}, so height is not the only reason.` : 'Compare flats with a similar lease, because height is not the only reason.'}</p>
 ${table('Share of resale flats sold for $1 million or more, by floor', ['Floor', '$1m or more', 'All sales', 'Share'],

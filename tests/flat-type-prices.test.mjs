@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats } from '../scripts/lib/flat-type-prices.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const num = (s) => Number(s.replace(/[$,%]/g, ''));
+const rowsOf = (html, label) => {
+  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody>([\\s\\S]*?)</tbody>`))[1];
+  return [...body.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<br>.*/, '').replace(/<[^>]+>/g, '')));
+};
+const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
+const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
+
+for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
+  const html = read(pagePath.slice(1));
+  const [, total, median] = html.match(new RegExp(`<p class="lede">([\\d,]+) ${type} resale flats sold from .*?, at a median price of (\\$[\\d,]+)\\.`));
+
+  test(`${type}: the tables add up and match the price table for all towns`, () => {
+    const towns = rowsOf(html, `${type} HDB resale prices by town`);
+    for (const [label, col] of [['remaining lease', 2], ['floor', 3], ['3-month period', 2]]) {
+      assert.equal(sum(rowsOf(html, `${type} HDB resale prices by ${label}`), col), num(total), label);
+    }
+    assert.deepEqual(towns.map((r) => num(r[1])), towns.map((r) => num(r[1])).sort((a, b) => a - b));
+    const price = hubCsv[0].findIndex((h) => h === `${id.replace('-', '_')}_median_sgd`);
+    assert.ok(price > 0, hubCsv[0].join());
+    const towns26 = hubCsv.slice(1).filter((r) => r[0] !== 'Singapore');
+    const byTown = new Map(towns26.map((r) => [r[0], Number(r[price])]));
+    // Towns under 10 sales are named in the text, not ranked.
+    const listed = towns26.filter((r) => r[price] !== '');
+    assert.equal(towns.length, listed.length);
+    for (const [town] of towns26.filter((r) => r[price] === '')) assert.match(html, new RegExp(`${town}[^<]*(had fewer than 10 sales|\\.)`), town);
+    assert.deepEqual(towns.map((r) => num(r[3])), towns.map((r) => Number(listed.find((x) => x[0] === r[0])[price + 1])));
+    for (const [town, med] of towns) assert.ok(Math.abs(byTown.get(town) - num(med)) <= 1, town);
+    assert.equal(rowsOf(html, 'HDB resale prices in Singapore by flat type').find((r) => r[0] === type)[1], median);
+  });
+
+  test(`${type}: budgets rise in order and each share is right`, () => {
+    const rows = rowsOf(html, `${type} flats sold within each budget`);
+    assert.equal(rows.length, 5);
+    rows.forEach(([, n, share, towns], i) => {
+      assert.equal(share, `${((num(n) / num(total)) * 100).toFixed(1)}%`);
+      assert.match(towns, new RegExp(`^\\d+ of ${rowsOf(html, `${type} HDB resale prices by town`).length}$`));
+      if (i) assert.ok(num(n) >= num(rows[i - 1][1]) && parseInt(towns, 10) >= parseInt(rows[i - 1][3], 10));
+    });
+  });
+
+  test(`${type}: links, contact routes and markup`, () => {
+    assert.ok(html.includes(`<link rel="canonical" href="https://joetay.com${pagePath}">`));
+    assert.ok(html.match(/<title>(.*?)<\/title>/)[1].length <= 60);
+    assert.ok(html.match(/<meta name="description" content="(.*?)"/)[1].length <= 155);
+    for (const href of ['/neighbour-prices/', '/valuation.html', '/calculator/', '/insights/hfe-letter-singapore-guide.html']) assert.ok(html.includes(`href="${href}"`), href);
+    assert.ok(html.includes(`data-cta-location="${id.replace('-', '_')}_flat_prices" data-lead-type="valuation"`));
+    for (const other of FLAT_TYPE_PAGES) if (other.type !== type) assert.ok(html.includes(`href="${other.path}"`), other.path);
+    // Every town goes to its own page for this flat type where there is one.
+    for (const [, town, rest] of html.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
+      const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
+      if (rest === 'maisonette/') continue;
+      assert.equal(rest, own ? `${id}/` : `#${id}`, town);
+      if (!own) assert.ok(read(`hdb-prices/${town}/index.html`).includes(`id="${id}"`), `${town} #${id}`);
+    }
+    assert.ok(read('sitemap.xml').includes(`<loc>https://joetay.com${pagePath}</loc>`));
+    for (const page of ['hdb-prices/index.html', ...(id === '2-room' ? [] : ['hdb-prices/million-dollar-flats.html'])]) assert.ok(read(page).includes(`href="${pagePath}"`), page);
+    const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'] || []).find((n) => n['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, ['2-room', 'executive'].includes(id) ? 5 : 4);
+    for (const q of faq.mainEntity) assert.ok(html.includes(`<summary>${q.name}</summary><p>${q.acceptedAnswer.text}</p>`), q.name);
+  });
+}
+
+test('the wording follows the data', () => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const page = FLAT_TYPE_PAGES.find((p) => p.type === '3-room');
+  const sale = (extra, n = 1) => Array.from({ length: n }, (_, i) => ({ month: window12[i % 12], town: 'YISHUN', flat_type: '3 ROOM', block: '1', street_name: 'YISHUN AVE 1', storey_range: '04 TO 06', floor_area_sqm: '67', flat_model: 'New Generation', remaining_lease: '70 years', resale_price: '400000', ...extra }));
+  const rows = [
+    ...sale({}, 59), ...sale({ remaining_lease: '90 years' }), ...sale({ town: 'BEDOK', remaining_lease: '50 years', resale_price: '500000' }, 40),
+    ...sale({ town: 'BEDOK', resale_price: '600000' }, 12), ...sale({ town: 'BISHAN', remaining_lease: '90 years', storey_range: '25 TO 27', resale_price: '700000' }, 9),
+    ...sale({ town: 'BEDOK', flat_model: 'Terrace', resale_price: '1100000' }), ...sale({ flat_type: '4 ROOM' }, 5), ...sale({ month: '2025-12' }, 5),
+  ];
+  const st = flatTypeStats({ all: rows, window12, page });
+  assert.equal(st.n, 122);
+  assert.match(flatTypeCopy(st).title, /^3-Room HDB Resale Prices 2026: \$500k Median \| PropertySG$/);
+  const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: ['/hdb-prices/yishun/3-room/'], esc: String });
+  assert.match(body, /Bishan had fewer than 10 sales/);
+  assert.match(body, /href="\/hdb-prices\/yishun\/3-room\/">Yishun/);
+  assert.match(body, /href="\/hdb-prices\/bedok\/#3-room">Bedok/);
+  assert.match(body, /\$1,100,000 for an HDB terrace house at .*?highest for a flat in a block was \$700,000/);
+  // The oldest flats cost more overall but less within the one town with both.
+  assert.match(body, /60 to 79 years left sold for less than the oldest group.*1 of the 1 towns?/);
+  const faq = (yoy) => flatTypeSchema({ st, yoy, canonical: 'x', dateModified: '2026-12-29', DATASET: 'd' })[1].mainEntity;
+  assert.match(faq(0.4)[3].acceptedAnswer.text, /^Broadly flat\. .*rose 0\.4%/);
+  assert.match(faq(-3)[3].acceptedAnswer.text, /^Comparing similar flats, .*fell 3\.0%/);
+  assert.equal(faq(null).length, 3);
+  assert.match(faq(null)[1].acceptedAnswer.text, /^None of the 122/);
+  assert.throws(() => flatTypeStats({ all: rows.slice(0, 5), window12, page }), /too few/);
+});
+
+test('Executive: apartments and maisonettes add up, and the short-lease rule stays on the 2-room page', () => {
+  const html = read('hdb-prices/executive-flat-prices.html');
+  const kinds = rowsOf(html, 'Executive HDB resale prices by kind of flat');
+  assert.equal(sum(kinds, 3), num(html.match(/<p class="lede">([\d,]+) Executive/)[1]));
+  assert.match(html, /An executive condominium \(EC\) is a different type of home/);
+  assert.match(html, /How much is an Executive maisonette\?/);
+  const rule = /short-lease 2-room Flexi flat cannot be sold on the open market/;
+  assert.match(read('hdb-prices/2-room-flat-prices.html'), rule);
+  assert.doesNotMatch(html, rule);
+});
+
+test('Executive wording: no new flats, thin groups and ties', () => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const page = FLAT_TYPE_PAGES.find((p) => p.type === 'Executive');
+  const sale = (extra, n) => Array.from({ length: n }, (_, i) => ({ month: window12[i % 12], town: 'YISHUN', flat_type: 'EXECUTIVE', block: '1', street_name: 'YISHUN AVE 1', storey_range: '01 TO 03', floor_area_sqm: '145', flat_model: 'Apartment', remaining_lease: '70 years', resale_price: '900000', ...extra }));
+  const rows = [
+    ...sale({}, 50), ...sale({ town: 'BEDOK' }, 20), ...sale({ town: 'TAMPINES', flat_model: 'Maisonette', remaining_lease: '58 years', resale_price: '1000000' }, 30),
+    ...sale({ town: 'BISHAN', flat_model: 'Maisonette', resale_price: '1300000' }, 12), ...sale({ storey_range: '13 TO 15', resale_price: '890000' }, 11), ...sale({ storey_range: '25 TO 27' }, 3),
+    ...sale({ flat_type: '5 ROOM', town: 'PUNGGOL', flat_model: 'Model A-Maisonette' }, 2),
+  ];
+  const st = flatTypeStats({ all: rows, window12, page });
+  const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: ['/hdb-prices/yishun/maisonette/'], esc: String });
+  assert.match(body, /Bedok and Yishun had the lowest median at \$900,000, then Tampines/);
+  assert.match(body, /No Executive flat sold with 80 years or more left\. Executive flats with 60 to 79/);
+  assert.match(body, /Higher floors did not sell for more overall: floors 13 to 24/);
+  assert.match(body, /<td class="l">25 and above<\/td><td>–<\/td>/);
+  assert.match(body, /No Executive flat sold in Punggol\./);
+  assert.match(body, /another 2 maisonette sales as 5-room flats/);
+  assert.match(body, /for a maisonette at Blk 1/);
+  assert.match(body, /href="\/hdb-prices\/yishun\/maisonette\/"/);
+  assert.match(body, /Buying an Executive flat/);
+});
