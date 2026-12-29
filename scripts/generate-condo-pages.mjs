@@ -547,7 +547,7 @@ const lowestPsf = byPsf.at(-1);
 const comparison = lowest.d === lowestPsf.d
   ? `${districtLink(lowest)} had both the lowest median price (${money(lowest.med)}) and the lowest median price per square foot (${psfMoney(lowest.psf)}).`
   : `${districtLink(lowest)} had the lowest median price at ${money(lowest.med)}. ${districtLink(lowestPsf)} had the lowest median price per square foot at ${psfMoney(lowestPsf.psf)}.`;
-const directory = projectIndex(generatedAt, projectRecords);
+const directory = projectIndex(generatedAt, projectRecords, indexRows);
 const medians = projectMedians(directory, monthLabel(generatedAt), esc);
 const hubSchemaFaq = {
   '@type': 'FAQPage',

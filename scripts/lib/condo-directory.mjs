@@ -6,10 +6,14 @@ export function projectRecord(district, row) {
   };
 }
 
-export function projectIndex(period, records) {
+export function projectIndex(period, records, districts = []) {
   const sorted = [...records].sort((a, b) => b.sales - a.sales || Number(a.district) - Number(b.district)
     || a.id.localeCompare(b.id));
-  return { period, projects: sorted };
+  // Keep district-wide size groups separate from the all-size project rows.
+  const sizes = Object.fromEntries(districts.map(({ d, sizes }) => [d, Object.fromEntries(
+    sizes.map(({ label, med, psf, n }) => [label, { price: Math.round(med), psf: Math.round(psf), sales: n }])
+  )]));
+  return { period, projects: sorted, sizes };
 }
 
 // Rank project entries, not individual sales. Never split a tie at the cutoff.
