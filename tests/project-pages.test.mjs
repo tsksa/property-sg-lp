@@ -524,6 +524,20 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   }
   assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
   const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
+  const answers = [...availability.matchAll(/<article><h3>(.*?)<\/h3><p>(.*?)<\/p><p>(.*?)<\/p><\/article>/g)];
+  assert.equal(answers.length, 3);
+  assert.equal(answers[0][1], 'How many balance units are left at One Chuan Grove?');
+  assert.match(answers[0][2], /^No balance-unit count appears on Sing Holdings’ project page as of /);
+  assert.match(answers[0][2], /1,056 apartments are the total across five blocks\. The first release may be smaller\./);
+  const sourceIds = ['sing-holdings-one-chuan-grove', 'sing-holdings-chuan-grove-launch-2027', 'ura-chuan-grove-confirmed-list'];
+  assert.equal(project.availabilityStatus.sourceId, sourceIds[0]);
+  assert.equal(DATA.sources[project.availabilityStatus.sourceId].checkedAt, project.availabilityStatus.asOf);
+  for (const [i, id] of sourceIds.entries()) {
+    const source = DATA.sources[id];
+    assert.ok(answers[i][3].includes(`href="${source.url.replaceAll('&', '&amp;')}"`), id);
+  }
+  assert.match(answers[1][3], /launch plan \(PDF, page 2\)/);
+  assert.match(answers[2][3], /Appendix 1, site 5/);
   assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
   assert.match(decodeURIComponent(availability), /first official One Chuan Grove unit list and floor plans/);
   assert.match(availability, /href="#projectForm" data-cta-location="launch_unit_form"/);
@@ -562,15 +576,15 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.match(html, /class="project-timeline-step is-pending"/);
   assert.doesNotMatch(html, /is-expected"><time datetime="20\d\d-\d\d-\d\d"/, 'an expected step must not carry an exact date');
   assert.match(html, /Chuan Grove balance units and availability/);
-  assert.match(html, /No official balance-unit count has been published/);
+  assert.match(availability, /bedroom type, stack and floor/);
   assert.match(availability, /plans to launch One Chuan Grove by Q1 2027/);
   assert.match(html, /Expected launch by Q1 2027 · balance count unconfirmed/);
   const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(([, raw]) => JSON.parse(raw)).find(item => item['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 3);
-  for (const entry of faq.mainEntity) {
-    assert.ok(availability.includes(entry.name));
-    assert.ok(availability.includes(entry.acceptedAnswer.text));
+  for (const [i, entry] of faq.mainEntity.entries()) {
+    assert.equal(entry.name, answers[i][1]);
+    assert.equal(entry.acceptedAnswer.text, answers[i][2]);
   }
   assert.match(html, /WhatsApp for launch updates/);
   assert.doesNotMatch(html, /Sing Holdings \/ MCC Singapore|Expected Q3 2026/);

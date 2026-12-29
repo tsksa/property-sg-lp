@@ -121,13 +121,13 @@
       "name": "Sing Holdings — award of second Chuan Grove land parcel",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Chuan%20Grove.ashx?App=Announcement&FileID=858721",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     "sing-holdings-chuan-grove-launch-2027": {
       "name": "Sing Holdings — FY2025 annual report query responses",
       "category": "corporate-filing",
       "url": "https://links.sgx.com/FileOpen/Response%20to%20Queries%20on%20FY2025%20Annual%20Report.ashx?App=Announcement&FileID=884373",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     "99co-2026-guide": {
       "name": "99.co Full List of New Condo Launches in 2026",
@@ -398,7 +398,7 @@
       "name": "Sing Holdings — One Chuan Grove project details",
       "category": "developer",
       "url": "https://singholdings.com/projects/one-chuan-grove/",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     "cdl-wynwood-grand-launch-release": {
       "name": "City Developments newsroom: CDL to launch Wynwood Grand – Woodlands' first executive condominium in a decade (9 December 2026)",
@@ -458,19 +458,19 @@
       "name": "EdgeProp — February launch estimate, 27 Oct 2026",
       "category": "publisher-reporting",
       "url": "https://www.edgeprop.sg/property-news/gls-plots-chuan-grove-and-former-raffles-town-club-site-released-can-yield-930-and-250-residential",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     "ura-chuan-grove-reserve-site": {
       "name": "URA — October 2026 Reserve List release",
       "category": "government",
       "url": "https://www.ura.gov.sg/news/media/pr26-75/",
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     "ura-chuan-grove-confirmed-list": {
       "name": "URA — 1H 2027 Confirmed List, Appendix 1, site 5",
       "category": "government",
       "url": "https://www.ura.gov.sg/news/media/pr26-86/",
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-30"
     },
     "cdl-construction-progress": {
       "name": "CDL construction progress — Lucerne Grand TOP and vacant possession",
@@ -1682,10 +1682,10 @@
       "launchWindow": "2027-Q1",
       "status": "upcoming",
       "canonicalUrl": "https://joetay.com/new-launches/chuan-grove.html",
-      "verifiedAt": "2026-12-23",
+      "verifiedAt": "2026-12-30",
       "seoTitle": "One Chuan Grove Balance Units & Launch Date | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-26",
+        "asOf": "2026-12-30",
         "sourceIds": [
           "sing-holdings-one-chuan-grove",
           "sing-holdings-chuan-grove-award",
@@ -1742,8 +1742,8 @@
       "seoDescription": "Sing Holdings targets Q1 2027 for One Chuan Grove. The 1,056 planned homes are the project total. Booking dates and balance units remain unconfirmed.",
       "availabilityStatus": {
         "state": "pre-launch",
-        "asOf": "2026-12-23",
-        "sourceId": "sing-holdings-chuan-grove-launch-2027"
+        "asOf": "2026-12-30",
+        "sourceId": "sing-holdings-one-chuan-grove"
       },
       "priceFrom": {
         "value": null,
