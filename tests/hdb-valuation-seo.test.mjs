@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { ANSWER_LINK_SCRIPT } from '../scripts/lib/article-toc.mjs';
 import { summarise } from '../assets/block-estimate-core.mjs';
+import { dollarCents } from '../assets/property-amount.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, ROOT), 'utf8');
@@ -176,24 +177,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-29');
+  assert.equal(article.dateModified, '2026-12-30');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-29">Updated Dec 29, 2026</time>'));
+  assert.ok(visible.includes('<time datetime="2026-12-30">Updated Dec 30, 2026</time>'));
   assert.match(visible, /Reviewed 26 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-29"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-30"'));
   const card = read('insights/index.html').split('<a href="/insights/hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-29T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-30T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-29T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-30T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -377,13 +378,15 @@ test('the valuation guide ends with one HDB estimate and a separate WhatsApp rou
   assert.equal((end.match(/href="[^"]*valuation\.html/g) || []).length, 1);
 });
 
-test('COV calculator clears stale results and never suggests a negative cash payment', () => {
+async function covTool({ legacy = false, offline = false } = {}) {
   const fields = {};
-  for (const name of ['cov-price', 'cov-value']) {
+  for (const name of ['cov-price', 'cov-value', 'cov-budget']) {
     const input = visible.match(new RegExp(`<input id="${name}"[^>]+>`))[0];
     assert.doesNotMatch(input, / name=/);
+    assert.match(input, /inputmode="decimal" autocomplete="off"/);
+    if (legacy && name === 'cov-budget') continue;
     fields[name] = {
-      value: input.match(/value="([^"]+)"/)[1],
+      value: input.match(/value="([^"]+)"/)?.[1] ?? '',
       setAttribute(key, value) { this[key] = value; },
     };
   }
@@ -392,8 +395,19 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   const window = { jtTrackCalculator: (...args) => tracked.push(args) };
   fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { listeners[event] = fn; } };
   const result = fields['cov-result'] = {};
-  vm.runInNewContext(read('assets/hdb-cov.js'), { window, document: { getElementById: id => fields[id] } });
-  const update = listeners.input;
+  fields['cov-help'] = { textContent: visible.match(/<p id="cov-help">([^<]+)</)[1] };
+  if (!legacy) {
+    fields['cov-limit'] = { hidden: true };
+    fields['cov-comparison'] = {};
+  }
+  const script = read('assets/hdb-cov.js').replace("import('./property-amount.mjs')", 'moduleLoad');
+  await vm.runInNewContext(script, { window, document: { getElementById: id => fields[id] },
+    moduleLoad: offline ? Promise.reject(new Error('offline')) : Promise.resolve({ dollarCents }) });
+  return { fields, result, update: listeners.input, listeners, tracked };
+}
+
+test('COV calculator clears stale results and never suggests a negative cash payment', async () => {
+  const { fields, result, update, listeners, tracked } = await covTool();
   assert.deepEqual(tracked, [], 'initial illustration is not a calculator start');
   assert.equal(fields['cov-tool'].hidden, false);
   assert.match(result.textContent, /S\$12,000$/);
@@ -421,6 +435,80 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
   assert.equal(fields['cov-value']['aria-invalid'], 'false');
   assert.match(result.textContent, /S\$10,000$/);
+});
+
+test('COV budget compares only the cash gap and gives a minimum HDB value without predicting it', async () => {
+  const { fields, result, update, tracked, listeners } = await covTool();
+  const price = fields['cov-price'], value = fields['cov-value'], budget = fields['cov-budget'];
+  const comparison = fields['cov-comparison'];
+  assert.equal(fields['cov-limit'].hidden, false);
+  assert.equal(comparison.textContent, '');
+  assert.match(fields['cov-help'].textContent, /600k/);
+  assert.match(visible, /at least S\$590,000\. At S\$588,000, COV would be S\$12,000, or S\$2,000 over budget/);
+  assert.match(visible, /for="cov-price cov-value cov-budget" aria-live="polite"/);
+  budget.value = '10k';
+  value.value = 'SGD 588,000';
+  for (const entry of ['600k', 'S$600,000', '$600000', '0.6m', '600,000.00']) {
+    price.value = entry;
+    update();
+    assert.match(result.textContent, /S\$12,000$/);
+    assert.match(comparison.textContent, /^S\$2,000 over.*at least S\$590,000/);
+  }
+  value.value = '590k';
+  update();
+  assert.match(comparison.textContent, /^Exactly on your COV budget/);
+  value.value = '595k';
+  update();
+  assert.match(comparison.textContent, /^S\$5,000 under/);
+  budget.value = '0';
+  update();
+  assert.match(comparison.textContent, /^S\$5,000 over.*at least S\$600,000/);
+  value.value = '610k';
+  update();
+  assert.match(result.textContent, /S\$0$/);
+  assert.match(comparison.textContent, /^Exactly on/);
+  budget.value = '700k';
+  update();
+  assert.match(comparison.textContent, /covers the full agreed price/);
+  budget.value = '10k';
+  value.value = '';
+  update();
+  assert.match(comparison.textContent, /^The HDB value would need to be at least S\$590,000/);
+  price.value = '1.0000001m';
+  update();
+  assert.equal(comparison.textContent, '');
+  price.value = '600k';
+  value.value = '588k';
+  for (const bad of ['-1', '1e5', '9.99999k', '9,00', '0.99', '9007199254740992']) {
+    budget.value = bad;
+    update();
+    listeners.change();
+    assert.equal(budget['aria-invalid'], 'true');
+    assert.match(comparison.textContent, /^Enter a whole/);
+    assert.doesNotMatch(comparison.textContent, /S\$/);
+    assert.match(result.textContent, /S\$12,000$/);
+  }
+  assert.ok(tracked.every(args => args.join() === 'hdb_cov,start'));
+  budget.value = ' ';
+  update();
+  assert.equal(budget['aria-invalid'], 'false');
+  assert.equal(comparison.textContent, '');
+  listeners.change();
+  assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
+});
+
+test('COV calculations still work on older pages and without the optional amount parser', async () => {
+  for (const legacy of [false, true]) {
+    const { fields, result, update } = await covTool({ legacy, offline: true });
+    assert.doesNotMatch(fields['cov-help'].textContent, /600k/);
+    assert.match(result.textContent, /S\$12,000$/);
+    fields['cov-price'].value = '600k';
+    update();
+    assert.match(result.textContent, /^Enter a positive/);
+    fields['cov-price'].value = '599,000';
+    update();
+    assert.match(result.textContent, /S\$11,000$/);
+  }
 });
 
 test('resale buyers can move from financing and valuation to the offer example', () => {
