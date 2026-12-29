@@ -1,0 +1,283 @@
+// One page per main flat type for all of Singapore:
+// /hdb-prices/2-room-flat-prices.html, 3-room, 4-room, 5-room and Executive,
+// written by generate-estate-pages.mjs.
+//
+// Files, not folders, for the same reason as million-dollar-flats.mjs: every
+// folder under hdb-prices/ is a town. All figures and the sentences around
+// them come from the same 12-month rows as the town pages, so the monthly
+// refresh keeps them current.
+
+import { monthLabel, quantile } from './value-card.mjs';
+import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
+import { HUB_CSV } from './estate-csv.mjs';
+import { remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
+
+export const FLAT_TYPE_PAGES = [
+  { ft: '2 ROOM', type: '2-room', budgets: [300_000, 350_000, 400_000, 450_000, 500_000] },
+  { ft: '3 ROOM', type: '3-room', budgets: [350_000, 400_000, 450_000, 500_000, 600_000] },
+  { ft: '4 ROOM', type: '4-room', budgets: [500_000, 600_000, 700_000, 800_000, 1_000_000] },
+  { ft: '5 ROOM', type: '5-room', budgets: [600_000, 700_000, 800_000, 900_000, 1_000_000] },
+  { ft: 'EXECUTIVE', type: 'Executive', budgets: [750_000, 800_000, 900_000, 1_000_000, 1_200_000], kinds: true },
+].map((page) => ({ ...page, id: page.type.toLowerCase(), path: `/hdb-prices/${page.type.toLowerCase()}-flat-prices.html` }));
+
+// Executive flats are recorded by model: apartments (one level), maisonettes (two).
+const KINDS = [
+  ['Apartment', /apartment/i],
+  ['Maisonette', /maisonette/i],
+  ['Jumbo (adjoined) flat', /adjoined/i],
+];
+const isMaisonette = (r) => /maisonette/i.test(r.flat_model);
+// Checked 29 Dec 2026 (page last updated 12 February 2026).
+const HDB_SHORT_LEASE = 'https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/finding-a-new-flat/types-of-flats/shortlease-2room-flexi-flat';
+const SHORT_LEASE_RULE = 'A short-lease 2-room Flexi flat cannot be sold on the open market. You return it to HDB, which pays you the value of the unused lease.';
+const an = (type) => (/^[aeiou]/i.test(type) ? 'an' : 'a');
+
+const LOWEST = 5;
+const CHEAPEST_GUIDE = '/insights/cheapest-4-room-5-room-hdb-resale-flats.html';
+const TOWNS_CSV = `/hdb-prices/${HUB_CSV}`;
+const SQM_TO_SQFT = 10.7639;
+const area = (r) => Number(r.floor_area_sqm);
+const med = (values) => quantile(values, 0.5);
+const medPrice = (rows) => med(rows.map(priceOf));
+const medLease = (rows) => Math.round(med(rows.map(remainingYears).filter((y) => y !== null)));
+const thousand = (n) => money(Math.round(n / 1000) * 1000);
+const sqm = (n) => `${Number(n.toFixed(1))} m²`;
+const sqft = (n) => `${num(Math.round(n * SQM_TO_SQFT))} sq ft`;
+const isTerrace = (r) => /terrace/i.test(r.flat_model);
+
+/** Town with the most rows, and how many it had. */
+function busiest(rows, n) {
+  const towns = new Map();
+  for (const r of rows) towns.set(r.town, (towns.get(r.town) || 0) + 1);
+  return [...towns].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([town, count]) => ({ town: titleCase(town), n: count }));
+}
+
+/** Towns where flats with under 60 years left had a lower median than those with 60 to 79. */
+function olderCheaper(rows) {
+  const [old, middle] = LEASE_BANDS;
+  const inBand = (r, l) => remainingYears(r) !== null && l.test(remainingYears(r));
+  let compared = 0;
+  let cheaper = 0;
+  for (const town of new Set(rows.map((r) => r.town))) {
+    const inTown = rows.filter((r) => r.town === town);
+    const [a, b] = [old, middle].map((l) => inTown.filter((r) => inBand(r, l)));
+    if (Math.min(a.length, b.length) < MIN_TYPE_SALES) continue;
+    compared += 1;
+    if (medPrice(a) < medPrice(b)) cheaper += 1;
+  }
+  return { compared, cheaper };
+}
+
+export function flatTypeStats({ all, window12, page }) {
+  const rows = all.filter((r) => r.flat_type === page.ft && window12.includes(r.month) && Number.isFinite(priceOf(r)));
+  if (rows.length < 100) throw new Error(`too few ${page.type} sales for a Singapore page (${rows.length})`);
+  const prices = rows.map(priceOf);
+  const band = (label, inBand) => ({ label, n: inBand.length, med: inBand.length ? medPrice(inBand) : null, years: inBand.length ? medLease(inBand) : null, rows: inBand });
+  const months = [...window12].sort();
+  const byTown = [...new Set(rows.map((r) => r.town))].map((town) => {
+    const inTown = rows.filter((r) => r.town === town);
+    const p = inTown.map(priceOf);
+    return { town: titleCase(town), slug: slug(town), n: inTown.length, prices: p, med: med(p), p25: quantile(p, 0.25), p75: quantile(p, 0.75), years: medLease(inTown) };
+  }).sort((a, b) => a.med - b.med || a.town.localeCompare(b.town));
+  const byPrice = [...rows].sort((a, b) => priceOf(a) - priceOf(b) || b.month.localeCompare(a.month) || address(a).localeCompare(address(b)));
+  return {
+    page, rows, prices, n: rows.length, med: med(prices), p25: quantile(prices, 0.25), p75: quantile(prices, 0.75),
+    psf: med(rows.map((r) => priceOf(r) / (area(r) * SQM_TO_SQFT))),
+    from: months[0], to: months.at(-1),
+    size: { med: med(rows.map(area)), low: quantile(rows.map(area), 0.1), high: quantile(rows.map(area), 0.9) },
+    towns: byTown,
+    lease: LEASE_BANDS.map(({ label, test }) => band(label, rows.filter((r) => remainingYears(r) !== null && test(remainingYears(r))))),
+    floors: FLOORS.map(([label, lo, hi]) => band(label, rows.filter((r) => lowFloor(r) >= lo && lowFloor(r) <= hi))),
+    quarters: [0, 3, 6, 9].map((i) => band(`${monthLabel(months[i])} to ${monthLabel(months[i + 2])}`, rows.filter((r) => months.slice(i, i + 3).includes(r.month)))),
+    budgets: page.budgets.map((budget) => {
+      const within = rows.filter((r) => priceOf(r) <= budget);
+      const half = byTown.filter((t) => t.n >= MIN_TYPE_SALES && t.prices.filter((p) => p <= budget).length * 2 >= t.n);
+      return { budget, n: within.length, top: busiest(within, 1)[0], towns: half.length };
+    }),
+    olderCheaper: olderCheaper(rows),
+    noSales: [...new Set(all.filter((r) => window12.includes(r.month)).map((r) => r.town))].filter((town) => !rows.some((r) => r.town === town)).map(titleCase).sort(),
+    ...(page.kinds && {
+      kinds: KINDS.map(([label, re]) => band(label, rows.filter((r) => re.test(r.flat_model)))),
+      kindTowns: byTown.map((t) => ({ ...t, kinds: KINDS.slice(0, 2).map(([label, re]) => band(label, rows.filter((r) => titleCase(r.town) === t.town && re.test(r.flat_model)))) }))
+        .filter((t) => t.kinds.some((x) => x.n >= MIN_TYPE_SALES)).sort((a, b) => a.town.localeCompare(b.town)),
+      otherMaisonettes: all.filter((r) => window12.includes(r.month) && r.flat_type === '5 ROOM' && isMaisonette(r)).length,
+    }),
+    lowest: byPrice.slice(0, LOWEST),
+    highest: byPrice.at(-1),
+    highestFlat: byPrice.filter((r) => !isTerrace(r)).at(-1),
+  };
+}
+
+const period = (st) => `${monthLabel(st.from)} to ${monthLabel(st.to)}`;
+const k = (n) => (n < 1_000_000 && Math.round(n) % 1000 === 0 ? `$${Math.round(n) / 1000}k` : money(n));
+
+export function flatTypeCopy(st) {
+  const { type } = st.page;
+  return {
+    title: `${type.replace('room', 'Room')} HDB Resale Prices ${st.to.slice(0, 4)}: ${k(st.med)} Median | PropertySG`,
+    desc: `The median ${type} HDB resale price in Singapore is ${money(st.med)}, from ${num(st.n)} sales to ${monthLabel(st.to)}. Compare towns, ${st.kinds ? 'maisonettes, ' : ''}lease, floor and budget.`,
+    h1: `${type} HDB resale flat prices in Singapore`,
+    lede: `${num(st.n)} ${type} resale flats sold from ${period(st)}, at a median price of ${money(st.med)}.`,
+  };
+}
+
+/** Names of every town level with this one, so a tie is not shown as a ranking. */
+const tied = (towns, t) => list(towns.filter((x) => Math.round(x.med) === Math.round(t.med)).map((x) => x.town));
+
+function leaseText(st) {
+  const { type } = st.page;
+  const [old, middle, young] = st.lease;
+  const parts = [];
+  const newest = [young, middle].find((l) => l.n >= MIN_TYPE_SALES);
+  if (!young.n) parts.push(`No ${type} flat sold with 80 years or more left.`);
+  parts.push(`${type} flats with ${newest.label.toLowerCase()} left sold for a median ${money(newest.med)}. Those with under 60 years left sold for ${money(old.med)}.`);
+  if (middle.n >= MIN_TYPE_SALES && old.med > middle.med) {
+    const top = busiest(old.rows, 3);
+    const { compared, cheaper } = st.olderCheaper;
+    parts.push(newest === middle
+      ? `The oldest group had the most sales in ${list(top.map((t) => t.town))}.`
+      : `Flats with 60 to 79 years left sold for less than the oldest group, which had the most sales in ${list(top.map((t) => t.town))}.`);
+    if (cheaper * 2 > compared) parts.push(`Within a town, the oldest flats were usually cheaper: that was so in ${cheaper} of the ${compared} towns with enough sales of both.`);
+    else parts.push('Town and flat size also affect the price, so compare flats in the same town.');
+  } else {
+    parts.push('Newer flats are often in different towns and taller blocks, so lease is not the only reason for the gap.');
+  }
+  return parts.join(' ');
+}
+
+function floorText(st) {
+  const low = st.floors[0];
+  const high = st.floors.filter((f) => f.n >= MIN_TYPE_SALES).at(-1);
+  const compare = `loors ${high.label} sold for a median ${money(high.med)}, against ${money(low.med)} for floors ${low.label}.`;
+  if (high.med <= low.med) return `Higher floors did not sell for more overall: f${compare} The two groups cover different towns, so compare floors within one block or street.`;
+  return `F${compare} ${high.years > low.years
+    ? `The high flats were also newer, with a median ${high.years} years of lease left against ${low.years}.`
+    : 'Compare flats with a similar lease, because height is not the only reason.'}`;
+}
+
+/** Executive apartments and maisonettes, for all towns and by town. */
+function kindsHtml({ st, townLink, detailPaths }) {
+  const [flat, maisonette] = st.kinds;
+  const cell = (x) => (x.n >= MIN_TYPE_SALES ? `${money(x.med)}<br><span class="md-note">${num(x.n)} sales</span>` : '–');
+  const top = busiest(maisonette.rows, 2);
+  const yishun = '/hdb-prices/yishun/maisonette/';
+  return `
+  <h2 id="maisonettes">Executive apartments and maisonettes</h2>
+  <p>An Executive apartment is on one level and a maisonette has two. Maisonettes sold for a median ${money(maisonette.med)}, against ${money(flat.med)} for apartments. ${top[0].town} had the most maisonette sales (${num(top[0].n)}), then ${top[1].town} (${num(top[1].n)}).</p>
+${table('Executive HDB resale prices by kind of flat', ['Kind', 'Median price', 'Lease left', 'Sales'],
+    st.kinds.filter((x) => x.n).map((x) => [x.label, x.n >= MIN_TYPE_SALES ? money(x.med) : '–', `${x.years} yrs`, num(x.n)]))}
+${table('Executive apartment and maisonette prices by town', ['Town', 'Apartment', 'Maisonette'],
+    st.kindTowns.map((t) => [townLink(t), ...t.kinds.map(cell)]))}
+  <p>These are median prices. A dash means fewer than ${MIN_TYPE_SALES} sales.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a>.` : ''}</p>`;
+}
+
+const medianOrDash = (x) => (x.n >= MIN_TYPE_SALES ? money(x.med) : '–');
+const thinNote = (bands) => (bands.some((x) => x.n && x.n < MIN_TYPE_SALES) ? `\n  <p>A dash means fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.</p>` : '');
+
+export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
+  const { type } = st.page;
+  const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
+  const few = st.towns.filter((t) => t.n < MIN_TYPE_SALES);
+  const [cheapest] = enough;
+  const next = enough.find((t) => Math.round(t.med) > Math.round(cheapest.med));
+  const dearest = enough.at(-1);
+  const townHref = (t) => {
+    const detail = `/hdb-prices/${t.slug}/${st.page.id}/`;
+    return detailPaths.includes(detail) ? detail : `/hdb-prices/${t.slug}/#${st.page.id}`;
+  };
+  const townLink = (t) => `<a href="${townHref(t)}">${esc(t.town).replace('/', '/<wbr>')}</a>`;
+  const first = st.budgets[0];
+  const wa = encodeURIComponent(`Hi Joe, can you check what my ${type} HDB flat could sell for? It is at Block [number], [street].`);
+  const terrace = st.highest !== st.highestFlat;
+  return `${valueCard}
+  <nav class="town-nav" aria-label="On this page">
+    <a href="#by-town">By town</a>
+    <a href="#budget">Budget</a>${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}
+    <a href="#by-lease">Lease</a>
+    <a href="#by-floor">Floor</a>
+    <a href="#your-flat">Your flat</a>
+  </nav>
+  <h2 id="by-town">${type} resale prices by town</h2>
+  <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Choose a town for its ${type} sales.</p>
+${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
+    enough.map((t) => [townLink(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
+  <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download medians for every town and flat type (CSV)</a>.</p>
+  <h2 id="budget">What can you buy on your budget?</h2>
+  <p>${num(first.n)} of the ${num(st.n)} flats (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${first.top ? ` ${esc(first.top.town)} had the most, with ${num(first.top.n)}.` : ''}</p>
+${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
+    st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
+  <p>The last column counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
+  <h2 id="by-lease">Prices by remaining lease</h2>
+  <p>${esc(leaseText(st))}</p>
+${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],
+    st.lease.filter((l) => l.n).map((l) => [l.label, medianOrDash(l), num(l.n)]))}${thinNote(st.lease)}
+  <h2 id="by-floor">Prices by floor</h2>
+  <p>${esc(floorText(st))}</p>
+${table(`${type} HDB resale prices by floor`, ['Floor', 'Median price', 'Lease left', 'Sales'],
+    st.floors.filter((f) => f.n).map((f) => [f.label, medianOrDash(f), `${f.years} yrs`, num(f.n)]))}${thinNote(st.floors)}
+  <h2 id="lowest">Lowest and highest prices</h2>
+  <p>The highest ${type} price was ${money(priceOf(st.highest))} for ${terrace ? 'an HDB terrace house' : isMaisonette(st.highest) ? 'a maisonette' : 'a flat'} at ${esc(address(st.highest))}, ${esc(titleCase(st.highest.town))}.${terrace ? ` The highest for a flat in a block was ${money(priceOf(st.highestFlat))} at ${esc(address(st.highestFlat))}, ${esc(titleCase(st.highestFlat.town))}.` : ''} These were the ${LOWEST} lowest:</p>
+${table(`Lowest ${type} HDB resale prices`, ['Flat', 'Price', 'Size', 'Lease left'],
+    st.lowest.map((r) => [`${esc(address(r))}, ${esc(titleCase(r.town)).replace('/', '/<wbr>')}<br><span class="md-note">Floors ${floors(r)}, ${monthLabel(r.month)}</span>`, money(priceOf(r)), sqm(area(r)), `${remainingYears(r)} yrs`]))}
+  <p>One low sale is not the going rate for a town.${!['4-room', '5-room'].includes(type) ? ' Before you buy an older flat, check <a href="/insights/use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects your CPF use</a>.' : ` For the lowest prices in each town over the last 6 months, see <a href="${CHEAPEST_GUIDE}">cheapest 4-room and 5-room towns</a>.`}</p>
+  <h2 id="by-quarter">Prices over the last 12 months</h2>
+${table(`${type} HDB resale prices by 3-month period`, ['Months', 'Median price', 'Sales'],
+    [...st.quarters].reverse().map((q) => [q.label, money(q.med), num(q.n)]))}
+  <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>
+  <h2 id="other-types">Compare flat types</h2>
+${table('HDB resale prices in Singapore by flat type', ['Flat type', 'Median price', 'Median size', 'Sales'],
+    others.map((o) => [o.page === st.page ? `<strong>${o.page.type}</strong>` : `<a href="${o.page.path}">${o.page.type}</a>`, money(o.med), sqm(o.size.med), num(o.n)]))}
+  <h2 id="your-flat">What is your ${type} flat worth?</h2>
+  <p>A Singapore median cannot price one flat. Start with recent sales in your own block, then compare flats with a similar floor, size and remaining lease.</p>${st.page.ft === '2 ROOM' ? `\n  <p>${SHORT_LEASE_RULE} See <a href="${HDB_SHORT_LEASE}">HDB’s rule</a>.</p>` : ''}
+  <ul class="link-list">
+    <li><a href="/neighbour-prices/">Check your block’s sold prices</a></li>
+    <li><a href="/valuation.html">Ask Joe for a free price check</a></li>
+    <li><a href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-flat-type-prices" data-cta-location="${st.page.id.replace('-', '_')}_flat_prices" data-lead-type="valuation">WhatsApp Joe your block and floor</a></li>
+    <li><a href="/insights/how-to-sell-hdb-flat-singapore.html">See the steps to sell an HDB flat</a></li>
+  </ul>
+  <h3>Buying ${an(type)} ${type} flat</h3>
+  <p>Get your <a href="/insights/hfe-letter-singapore-guide.html">HFE letter</a> first. Then check your repayments with the <a href="/calculator/">HDB loan calculator</a> and see which <a href="/insights/hdb-resale-grants-singapore.html">resale grants</a> you may get.</p>`;
+}
+
+export function flatTypeSchema({ st, yoy, canonical, dateModified, DATASET }) {
+  const { type } = st.page;
+  const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
+  const budget = st.budgets[0];
+  const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
+  const change = yoy === null ? null : Math.abs(yoy) < 0.05 ? 'were unchanged' : `${yoy > 0 ? 'rose' : 'fell'} ${Math.abs(yoy).toFixed(1)}%`;
+  return [{
+    '@type': 'Dataset',
+    name: `${type} HDB resale prices in Singapore, ${period(st)}`,
+    description: `Median price, price range and number of ${type} HDB resale flats sold, by town, budget, remaining lease, floor and 3-month period, computed from registered resale transactions.`,
+    url: canonical, license: 'https://data.gov.sg/open-data-licence', isAccessibleForFree: true, dateModified,
+    temporalCoverage: `${st.from}/${st.to}`,
+    spatialCoverage: { '@type': 'Place', name: 'Singapore' },
+    creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
+    isBasedOn: `https://data.gov.sg/datasets/${DATASET}/view`,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://joetay.com${TOWNS_CSV}` }],
+    variableMeasured: [
+      { '@type': 'PropertyValue', name: `Median ${type} resale price`, value: Math.round(st.med), unitText: 'SGD' },
+      { '@type': 'PropertyValue', name: `${type} resale transactions`, value: st.n, unitText: 'count' },
+    ],
+  }, {
+    '@type': 'FAQPage',
+    mainEntity: [
+      q(`How much is ${an(type)} ${type} resale flat in Singapore?`, `The median ${type} resale price was ${money(st.med)} from ${period(st)}. Half of the ${num(st.n)} sales were between ${thousand(st.p25)} and ${thousand(st.p75)}. Town medians ranged from ${money(enough[0].med)} in ${tied(enough, enough[0])} to ${money(enough.at(-1).med)} in ${tied(enough, enough.at(-1))}.`),
+      q(`Can I buy ${an(type)} ${type} resale flat for ${money(budget.budget)}?`, budget.n
+        ? `Some sell for that. ${num(budget.n)} of ${num(st.n)} ${type} flats (${share(budget.n, st.n)}) sold for ${money(budget.budget)} or less from ${period(st)}. ${budget.top.town} had the most, with ${num(budget.top.n)}.`
+        : `None of the ${num(st.n)} ${type} flats sold from ${period(st)} went for ${money(budget.budget)} or less.`),
+      q(`How big is ${an(type)} ${type} HDB flat?`, `The median size of ${type} resale flats sold from ${period(st)} was ${sqm(st.size.med)}, or about ${sqft(st.size.med)}. Eight in ten were between ${sqm(st.size.low)} and ${sqm(st.size.high)}.`),
+      ...(change ? [q(`Are ${type} HDB resale prices going up?`, `${Math.abs(yoy) < HUB_FLAT_YOY ? 'Broadly flat. ' : ''}Comparing similar flats, ${type} resale prices ${change} in the 12 months to ${monthLabel(st.to)} from the 12 months before. This uses price per square foot for flats in the same town and lease group.`)] : []),
+      ...(st.page.ft === '2 ROOM' ? [q('Can I sell a short-lease 2-room Flexi flat?', `No. ${SHORT_LEASE_RULE}`)] : []),
+      ...(st.kinds ? [q('How much is an Executive maisonette?', `The median Executive maisonette resale price was ${money(st.kinds[1].med)} from ${period(st)}, from ${num(st.kinds[1].n)} sales. Executive apartments had a median of ${money(st.kinds[0].med)}.`)] : []),
+    ],
+  }];
+}
+
+// The price range under each town's median may wrap on the narrowest phones.
+export const FLAT_TYPE_CSS = `${MILLION_CSS}
+.tbl.md-table table.mini th{overflow-wrap:normal;word-break:normal}
+.room-label{white-space:nowrap}
+#your-flat ~ p + p{margin-top:14px}
+@media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}`;

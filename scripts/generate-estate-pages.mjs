@@ -33,6 +33,7 @@ import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
+import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema } from './lib/flat-type-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -798,6 +799,44 @@ const million = millionStats({ all, window12, prior12 });
   }));
 }
 
+// ── 2-room to Executive flats, all towns ──
+const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
+for (const st of flatTypes) {
+  const { path: pagePath, ft, type } = st.page;
+  const recs = all.filter((r) => r.flat_type === ft);
+  const likeForLike = {
+    monthOf: (r) => r.month,
+    psfOf: (r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT),
+    stratumOf: (r) => `${r.town}|${leaseBand(r.lease_commence_date)}`,
+  };
+  const yoy = likeForLikeChange(window12, prior12, recs, likeForLike);
+  const copy = flatTypeCopy(st);
+  const schema = flatTypeSchema({ st, yoy, canonical: SITE + pagePath, dateModified: today, DATASET });
+  const valueCard = valueCardHtml({
+    heading: `Typical ${type} resale price in Singapore`,
+    prices: st.prices, med: st.med, psf: st.psf, n: st.n, yoy, latestFullMonth, scope: `${type} flats only`,
+    series: rollingPsfSeries(window12, recs, { ...likeForLike, level: st.psf }),
+    mixNote: 'Weighted to the year’s mix of towns and lease ages, so a run of newer flats selling does not show up as a price rise.',
+  });
+  fs.writeFileSync(pagePath.slice(1), groupRoomLabels(pageShell({
+    path: pagePath,
+    titleTag: copy.title,
+    desc: esc(copy.desc),
+    h1: copy.h1,
+    lede: copy.lede,
+    srcLine: `${freshness}, <a href="${schema[0].isBasedOn}">HDB Resale Flat Prices</a>, counted by month of registration.`,
+    body: `${flatTypeBody({ st, others: flatTypes, valueCard, detailPaths, esc })}\n${faqHtml(schema[1], esc)}`,
+    breadcrumbName: `${type} flat prices`,
+    extraSchema: schema,
+    buyerGuideCss: FLAT_TYPE_CSS,
+    footCta: `  <div class="cta">
+    <h2>What would your ${type} flat fetch?</h2>
+    <p>These figures cover all of Singapore. Send Joe your block and floor, and he will compare your flat with the closest sales.</p>
+    <div class="btns"><a class="primary" href="/valuation.html">Check my price</a><a class="secondary" href="/neighbour-prices/">See my block’s sales</a></div>
+  </div>`,
+  })));
+}
+
 // ── Index page ──
 // JOE-469: the hub had no table, and its "lowest median" FAQ named a town of
 // mostly smaller flats. Now one row per town with medians by flat type, plus
@@ -889,6 +928,7 @@ ${hubRows}
 ${callouts}
 ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and street: ${detailHubLinks.join(', ')}.</p>` : ''}
   <p>${million.million.toLocaleString('en-SG')} flats sold for $1 million or more in these 12 months. See <a href="${MILLION_PATH}">million-dollar HDB flats by town and flat type</a>.</p>
+  <p>For one flat type across Singapore, see ${flatTypes.map(({ page }) => `<a href="${page.path}">${page.type} flat prices</a>`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -1091,7 +1131,7 @@ sm = sm.replace(/  <!-- hdb-prices:start -->[\s\S]*?<!-- hdb-prices:end -->\n/g,
 // hint about the PAGE, and these pages change (schema, links, copy) far more
 // often than the dataset month rolls over. refresh-sitemap-lastmod.mjs later
 // reconciles this against git history.
-const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths, MILLION_PATH]
+const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths, MILLION_PATH, ...FLAT_TYPE_PAGES.map((page) => page.path)]
   .map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`)
   .join('\n');
 sm = sm.replace('</urlset>', `  <!-- hdb-prices:start -->\n${entries}\n  <!-- hdb-prices:end -->\n</urlset>`);
