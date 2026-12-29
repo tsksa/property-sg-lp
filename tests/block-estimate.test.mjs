@@ -921,6 +921,29 @@ test('sale proceeds inputs distinguish zero from omissions, negatives and bad di
   for (const text of ['-1', '0.12345', '10.01', '', '3%']) assert.ok(Number.isNaN(core.proceedsInput(text, true)));
 });
 
+test('loan, CPF and legal costs allow cents without silently rounding incomplete or mistyped amounts', () => {
+  for (const [text, expected] of [['150,000.30', 150000.3], [' 200000.01 ', 200000.01], ['339.95', 339.95], ['3.4', 3.4], ['.05', .05], ['0', 0]]) {
+    assert.equal(core.proceedsInput(text, false, true), expected);
+  }
+  for (const text of ['', ' ', '1,00.00', '-.50', '3.456', '0.', '.', '1e4', '1,000..00', '90071992547409.92']) {
+    assert.ok(Number.isNaN(core.proceedsInput(text, false, true)), text);
+  }
+  for (const legalFees of [1.001, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => core.saleBudget({ salePrice: 600000, legalFees }), RangeError);
+  }
+});
+
+test('a cent can change the CPF, loan, selling cost and deposit checks', () => {
+  const sale = { salePrice: 600000, outstandingLoan: 599999.90, cpfRefund: 0.10, legalFees: 0, commissionRate: 0 };
+  assert.equal(core.saleBudget(sale).review, null);
+  assert.equal(core.saleBudget({ ...sale, cpfRefund: 0.11 }).review, 'cpf');
+  assert.equal(core.saleBudget({ ...sale, outstandingLoan: 600000.01 }).review, 'loan');
+  const close = { ...sale, outstandingLoan: 599919.90 };
+  assert.equal(core.saleBudget(close).cash, 0);
+  assert.equal(core.saleBudget({ ...close, legalFees: .01 }).cash, -.01);
+  assert.equal(core.saleBudget({ ...close, outstandingLoan: 594919.91, deposit: 5000 }).balance, -.01);
+});
+
 function renderProceeds(example = false) {
   const document = {
     querySelectorAll: () => [],
@@ -977,6 +1000,26 @@ test('a sale price cannot imply zero loan or CPF, but an explicit zero is valid'
   assert.equal(out.textContent, '$345,212');
 });
 
+test('the HDB fee example and personal loan and CPF amounts retain cents through editing and blur', () => {
+  const { field, out, enter, panel } = renderProceeds(true);
+  for (const key of ['price', 'deposit']) assert.equal(field(key).attributes.inputmode, 'numeric');
+  for (const key of ['rate', 'loan', 'cpf', 'legal']) assert.equal(field(key).attributes.inputmode, 'decimal');
+  enter('legal', '339.95');
+  assert.match(panel.textContent, /legal fees \$339\.95/);
+  assert.equal(out.textContent, '$236,500.05');
+  assert.match(field('note').textContent, /\$231,500\.05/);
+  enter('loan', '150000.1');
+  field('loan').blur();
+  assert.equal(field('loan').value, '150,000.10');
+  enter('cpf', '200,000.02');
+  assert.equal(out.textContent, '$236,499.93');
+  assert.match(field('note').textContent, /\$231,499\.93/);
+  enter('loan', '381500.04');
+  assert.match(field('note').textContent, /exceeds this net amount by \$0\.01/);
+  enter('loan', '386500.04');
+  assert.equal(out.textContent, '$0.01 short of selling costs');
+});
+
 test('worked proceeds stay labelled and invalid fields clear both estimate and breakdown', () => {
   const { field, out, enter, panel } = renderProceeds(true);
   assert.match(panel.textContent, /Worked example/);
@@ -984,9 +1027,12 @@ test('worked proceeds stay labelled and invalid fields clear both estimate and b
   assert.match(field('note').textContent, /\$229,340/);
   for (const [key, invalid, valid, prompt] of [
     ['price', '0', '600000', /above/],
-    ['cpf', '-1', '200000', /whole dollars/],
+    ['price', '600000.1', '600000', /whole dollars/],
+    ['loan', '1.234', '150000', /2 decimal places/],
+    ['cpf', '-1', '200000', /2 decimal places/],
     ['rate', '0.12345', '2', /4 decimal places/],
-    ['legal', '10,00', '2500', /whole dollars/],
+    ['legal', '10,00', '2500', /2 decimal places/],
+    ['deposit', '100.15', '5000', /whole dollars/],
     ['deposit', '5001', '5000', /5,000/],
   ]) {
     enter(key, invalid);
@@ -1039,6 +1085,16 @@ test('the MOP guide example reconciles with production proceeds calculations wit
   const example = core.saleBudget({ salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000, flatType: '4 ROOM' });
   assert.equal(example.cash, result.cash);
   assert.equal(example.balance, amounts['Cash still to receive after these costs']);
+  const hdb = core.saleBudget({ salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000,
+    flatType: '4 ROOM', legalFees: 280 + 59.95 });
+  const linked = read('insights/how-to-sell-hdb-flat-singapore.html');
+  assert.ok(linked.includes('id="net-proceeds-example"'));
+  assert.ok(guide.includes('href="/insights/how-to-sell-hdb-flat-singapore.html#net-proceeds-example"'));
+  assert.match(guide, /\$339\.95.*\$280 transfer fee and \$59\.95 mortgage discharge fee.*excludes title search/);
+  for (const amount of [hdb.cash, hdb.balance]) {
+    assert.ok(linked.includes(core.salePriceLabel(amount)));
+    assert.ok(guide.includes(core.salePriceLabel(amount)));
+  }
   assert.match(guide, /\$15,660 in fees leave <strong>\$234,340 in net cash/);
   assert.equal(amounts['Legal-fee budget'], PROCEEDS_DEFAULTS.legalFees);
   assert.equal(amounts["Seller's HDB application fee"], PROCEEDS_DEFAULTS.hdbFee);

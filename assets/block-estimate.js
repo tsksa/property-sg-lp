@@ -100,6 +100,8 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
 }
 
 function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
+  const allowsCents = key => ['loan', 'cpf', 'legal'].includes(key);
+  const parse = (key, value) => proceedsInput(value, key === 'rate', allowsCents(key));
   const id = key => `${idPrefix}-${key}`;
   const fields = {};
   const hints = {};
@@ -107,7 +109,7 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   const field = (key, label, value, help) => {
     const hint = el('p', { class: 'jte-help', id: id(key + '-help'), text: help });
     const input = el('input', { id: id(key), class: 'jte-input', type: 'text',
-      inputmode: key === 'rate' ? 'decimal' : 'numeric', autocomplete: 'off',
+      inputmode: key === 'rate' || allowsCents(key) ? 'decimal' : 'numeric', autocomplete: 'off',
       required: true, value: value === null ? '' : value.toLocaleString('en-SG'),
       placeholder: value === null ? '0 if none' : null, 'aria-describedby': hint.id });
     fields[key] = input;
@@ -130,8 +132,8 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
       field('price', 'Sale price (S$)', defaultPrice, 'Include the full deposit in this price.'),
       field('loan', 'Loan to repay (S$)', example ? 150000 : null, 'Use the amount due at completion.'),
       field('cpf', 'CPF refund (S$)', example ? 200000 : null, 'Include accrued interest for all owners.'),
-      field('rate', 'Agent commission (%)', PROCEEDS_DEFAULTS.commissionRate, 'Use your agreed rate before GST or 0 if none.'),
-      field('legal', 'Legal fees (S$)', PROCEEDS_DEFAULTS.legalFees, 'Replace the example with your quote.'),
+      field('rate', 'Agent commission (%)', PROCEEDS_DEFAULTS.commissionRate, 'Use your rate before GST or 0 if none. Commission rounds to the nearest dollar.'),
+      field('legal', 'Legal fees (S$)', PROCEEDS_DEFAULTS.legalFees, 'Use your quote, including cents.'),
       field('deposit', 'Deposit received (S$)', example ? 5000 : 0, 'Option and exercise fees, up to $5,000.'),
       flat && el('div', { class: 'jte-field' }, el('label', { for: flat.id, text: 'HDB flat type' }), flat)),
     el('label', { class: 'jte-gst', for: gst.id }, gst, 'Add 9% GST to the commission'),
@@ -148,12 +150,13 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
     const amounts = {};
     const issues = [];
     for (const [key, input] of Object.entries(fields)) {
-      const n = proceedsInput(input.value, key === 'rate');
+      const n = parse(key, input.value);
       amounts[key] = n;
       let issue = '';
       if (!Number.isFinite(n)) {
         if (key === 'rate') issue = 'Enter a rate from 0 to 10 with up to 4 decimal places.';
         else if (key === 'price') issue = 'Enter a positive sale price in whole dollars.';
+        else if (allowsCents(key)) issue = 'Enter a positive amount with up to 2 decimal places, or 0 if none.';
         else issue = 'Enter whole dollars, or 0 if none.';
       } else if (key === 'price' && n === 0) {
         issue = 'Enter a sale price above $0.';
@@ -184,7 +187,7 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
       const r = saleBudget({ salePrice: price, outstandingLoan: loan, cpfRefund: cpf, commissionRate: rate,
         gstRate: gst.checked ? PROCEEDS_DEFAULTS.gstRate : 0, legalFees: legal, deposit, flatType: flat?.value || flatType });
       out.classList.toggle('is-negative', !!r.review || r.cash < 0);
-      breakdown.textContent = `Commission${gst.checked ? ' with GST' : ''} ${money(r.commission)} · legal fees ${money(legal)} · HDB application fee ${money(r.hdbFee)}.`;
+      breakdown.textContent = `Commission${gst.checked ? ' with GST' : ''} ${salePriceLabel(r.commission)} · legal fees ${salePriceLabel(legal)} · HDB application fee ${salePriceLabel(r.hdbFee)}.`;
       if (r.review === 'loan') {
         out.textContent = 'Check the loan balance';
         note.textContent = 'The sale price is below the loan repayment. Confirm the amount needed with your lender before relying on an estimate.';
@@ -192,20 +195,20 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
         out.textContent = 'Check the CPF refund';
         note.textContent = 'The full CPF refund exceeds what is left after the loan. The refund depends on market value. Check with CPF and HDB before spending the deposit. Selling costs still apply.';
       } else if (r.cash < 0) {
-        out.textContent = `${money(-r.cash)} short of selling costs`;
+        out.textContent = `${salePriceLabel(-r.cash)} short of selling costs`;
         note.textContent = 'The sale covers the loan and CPF refund, but leaves too little for all the fees. The deposit is already part of the price.';
       } else {
-        out.textContent = money(r.cash);
+        out.textContent = salePriceLabel(r.cash);
         note.textContent = !deposit
           ? 'This includes the full sale price less the amounts above. Enter any deposit already received to see what remains.'
           : r.balance < 0
-          ? `The deposit already received exceeds this net amount by ${money(-r.balance)}. Allow for bills still to pay.`
-          : `After the ${money(deposit)} already received, ${money(r.balance)} remains in the budget. Your actual bank credit depends on when you pay the fees.`;
+          ? `The deposit already received exceeds this net amount by ${salePriceLabel(-r.balance)}. Allow for bills still to pay.`
+          : `After the ${salePriceLabel(deposit)} already received, ${salePriceLabel(r.balance)} remains in the budget. Your actual bank credit depends on when you pay the fees.`;
       }
     } catch {
       out.classList.remove('is-negative');
       out.textContent = 'Check your figures';
-      note.textContent = 'Enter whole dollars and a positive price. Use 0 for no deduction. Commission must be 0–10% and the deposit cannot exceed $5,000 or the price.';
+      note.textContent = 'Use whole dollars for the price and deposit. The sale price must be above $0. Loan, CPF and legal fees can include cents. Use 0 for no deduction. Commission must be 0–10% and the deposit cannot exceed $5,000 or the price.';
       breakdown.textContent = '';
     }
   };
@@ -216,8 +219,8 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
   for (const [key, input] of Object.entries(fields)) {
     if (key === 'rate') continue;
     input.addEventListener('blur', () => {
-      const n = proceedsInput(input.value);
-      if (Number.isFinite(n)) input.value = n.toLocaleString('en-SG');
+      const n = parse(key, input.value);
+      if (Number.isFinite(n)) input.value = n.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
     });
   }
   update();
