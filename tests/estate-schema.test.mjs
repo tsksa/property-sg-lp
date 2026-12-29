@@ -1335,8 +1335,16 @@ test('a buyer can compare two flat sizes at one price cap, including the exact p
     rows('2 ROOM', 48, 10).map((r, i) => ({ ...r, resale_price: String(i < 5 ? 350000 : 360000) })),
     [...rows('3 ROOM', 68, 10), { ...three[9], resale_price: '300000' }, above(three[0])]);
   assert.ok(qualified.includes('data-ts-budget="400000" data-ts-types="2-room 3-room"'));
-  assert.ok(qualified.includes('2-room</a> (10 of 10) · <b>$355,000</b> · 48.5 m²'));
-  assert.ok(qualified.includes('3-room (10 of 11) · <b>$400,000</b> · 68.5 m²'));
+  assert.ok(qualified.includes('2-room</a> (10 of 10)<br><b>$355,000</b> · 48.5 m² · $680\u00a0psf'));
+  assert.ok(qualified.includes('3-room (10 of 11)<br><b>$400,000</b> · 68.5 m² · $543\u00a0psf'));
+  assert.ok(qualified.includes('price per square foot (psf) are separate medians'));
+  // The median rate is $650. Dividing the two medians would give $588.
+  const varied = rows('2 ROOM', 40, 10).map((r, i) => ({
+    ...r, resale_price: i < 5 ? '360000' : '400000', floor_area_sqm: i < 5 ? '40' : '80',
+  }));
+  const comparison = render([...varied, above(two[0]), two[9]], rows('3 ROOM', 68, 10));
+  assert.ok(comparison.includes('2-room</a> (10 of 11)<br><b>$380,000</b> · 60 m² · $650\u00a0psf'));
+  assert.doesNotMatch(html, /\bpsf\b/);
   // Two more long leases above budget change only the denominator. The
   // smaller, cheap flat below 60 years must not move either median.
   const match = render(rows('2 ROOM', 48, 10), [
@@ -1344,7 +1352,7 @@ test('a buyer can compare two flat sizes at one price cap, including the exact p
     { ...three[9], resale_price: '300000', floor_area_sqm: '24', street_name: 'TEST ST' },
     above(three[0]), above(three[1]), above(three[9]),
   ]);
-  assert.ok(match.includes('3-room (10 of 12) · <b>$400,000</b> · 68.5 m²'));
+  assert.ok(match.includes('3-room (10 of 12)<br><b>$400,000</b> · 68.5 m²'));
   assert.ok(match.includes('Test St had 10 of those 10 3-room sales.'));
   const few = rows('3 ROOM', 68, 10).map((r, i) => ({ ...r, street_name: i ? 'TEST ST' : 'OTHER ST' }));
   assert.doesNotMatch(render(rows('2 ROOM', 48, 10), [...few, three[9]]), /had 9 of those 10/);
@@ -1450,10 +1458,10 @@ test('buyers can read the rendered budget comparisons and follow each town link 
   }
 });
 
-test('Queenstown, Jurong West and Woodlands link medians to a price check and the two-listing comparison', () => {
+test('small flat guides, Queenstown, Jurong West and Woodlands link prices to the two-listing comparison', () => {
   const buy = fs.readFileSync(path.join(ROOT, 'buy', 'index.html'), 'utf8');
   assert.equal(buy.split('id="compare-listings"').length, 2);
-  for (const town of ['queenstown', 'jurong-west', 'woodlands']) {
+  for (const town of ['bukit-batok', 'hougang', 'yishun', 'queenstown', 'jurong-west', 'woodlands']) {
     const html = readTown(town);
     const [before, buyer, extra] = html.split('<section data-est="buyer" id="for-sale">');
     assert.equal(extra, undefined, town);
