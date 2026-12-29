@@ -237,6 +237,11 @@ for (const [town, line, types] of [
   ['Sengkang', 'STL', ['3-room', '4-room', '5-room']],
   ['Sembawang', null, ['4-room', '5-room']],
   ['Woodlands', null, ['3-room', '4-room', '5-room']],
+  ['Bukit Batok', null, ['3-room', '4-room', '5-room']],
+  ['Hougang', null, ['4-room']],
+  ['Jurong East', null, ['3-room']],
+  ['Jurong West', null, ['3-room', '4-room', '5-room']],
+  ['Yishun', null, ['3-room', '4-room', '5-room']],
 ]) {
   for (const id of types) {
     test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
