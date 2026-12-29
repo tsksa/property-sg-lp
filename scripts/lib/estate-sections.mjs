@@ -133,6 +133,7 @@ const FOUR_ROOM_BUDGETS = new Map([
 ]);
 export const compareFourRoomLeases = t => FOUR_ROOM_BUDGETS.has(t);
 const FLOOR_AREA_TOWNS = new Set(['Choa Chu Kang', 'Pasir Ris', 'Punggol']);
+const FLOOR_AREA_BUDGET = 700000;
 // Sparse 3-month samples in these towns would hide the main comparison.
 const SIX_MONTH_TOWNS = new Set(['Bukit Timah', 'Central Area', 'Marine Parade']);
 export const recentPriceMonths = t => SIX_MONTH_TOWNS.has(t) ? 6 : 3;
@@ -222,9 +223,47 @@ function floorAreaNote(four, five) {
   return ` Within that budget, the median floor area was ${smaller}\u00a0m² for 4-room flats and ${larger}\u00a0m² for 5-room flats.`;
 }
 
+// Keep the two size and lease samples identical to the sales opened by
+// the buttons. The three-month example above uses a separate window.
+export function pasirRisBudget(types, latestFullMonth) {
+  const pair = [];
+  for (const id of ['4-room', '5-room']) {
+    const sales = types.find(s => s.id === id)?.tx;
+    if (!sales) return '';
+    const matches = salesWithinBudget(sales, FLOOR_AREA_BUDGET);
+    if (matches.length < MIN_TYPE_SALES) return '';
+    const area = medianFloorArea(matches);
+    const years = matches.map(remainingYears);
+    if (area === null || years.some(y => y === null || y < 0)) return '';
+    pair.push({
+      id, n: matches.length, total: sales.length, area, lease: median(years),
+      price: Math.round(median(matches.map(priceOf))),
+    });
+  }
+  const [four, five] = pair;
+  const gap = Math.abs(five.price - four.price);
+  const price = gap ? `Median prices were ${money(gap)} apart.` : 'Both groups had the same median price.';
+  const area = five.area > four.area
+    ? ` The median 5-room flat had ${Math.round((five.area - four.area) * 10) / 10} m² more floor space.` : '';
+  const head = pair.map(r => `<th scope="col" data-ts-flat="${r.id}" data-ts-total="${r.total}" data-ts-within="${r.n}" data-ts-median="${r.price}" data-ts-area="${r.area}" data-ts-lease="${r.lease}">${r.id}</th>`);
+  return `
+  <div id="pasir-ris-budget" data-ts-ceiling="${FLOOR_AREA_BUDGET}">
+    <h3>What did ${money(FLOOR_AREA_BUDGET)} buy in Pasir Ris?</h3>
+    <p>In the 12 months to ${monthLabel(latestFullMonth)}, <strong>${four.n} of ${four.total}</strong> 4-room flats and <strong>${five.n} of ${five.total}</strong> 5-room flats sold for ${money(FLOOR_AREA_BUDGET)} or less. ${price}${area}</p>
+    <div class="tbl"><table class="mini" aria-label="Pasir Ris flats sold for ${money(FLOOR_AREA_BUDGET)} or less">
+      <thead><tr><th scope="col">Median</th>${head.join('')}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td>${money(four.price)}</td><td>${money(five.price)}</td></tr>
+        <tr><th scope="row">Floor area</th><td>${four.area} m²</td><td>${five.area} m²</td></tr>
+        <tr><th scope="row">Lease left at sale</th><td>${four.lease} years</td><td>${five.lease} years</td></tr>
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
-export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false }) {
+export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false, annualBudget = false }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
   const includeTwo = compareSmallFlats(t);
@@ -257,7 +296,7 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
         continue;
       }
       if (t === 'Woodlands' || t === 'Sengkang' || FLOOR_AREA_TOWNS.has(t)) {
-        const budget = FLOOR_AREA_TOWNS.has(t) ? 700000 : t === 'Woodlands' ? 600000 : BUYER_BUDGETS[t][id];
+        const budget = FLOOR_AREA_TOWNS.has(t) ? FLOOR_AREA_BUDGET : t === 'Woodlands' ? 600000 : BUYER_BUDGETS[t][id];
         const other = id === '5-room' ? '4-room' : '3-room';
         const sales = recentSalesFor(types.find(s => s.id === other));
         const smaller = salesWithinBudget(sales, budget);
@@ -292,6 +331,10 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
   <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}${stations}</p>`;
     }
   }
+  if (annualBudget && t === 'Pasir Ris') {
+    example += `
+  <a class="est-sell-alt" href="#pasir-ris-budget">Compare 12 months of sales up to ${money(FLOOR_AREA_BUDGET)}</a>`;
+  }
   const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to ${monthLabel(months[0])}</caption>
@@ -304,7 +347,7 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
 
 // Match the landing page to the flat types buyers are comparing. Use only
 // published medians and fall back to the usual copy in sparse months.
-export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations }) {
+export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations, annualBudget }) {
   const byId = new Map(types.map(row => [row.id, row.med]));
   // The shared price links read this window and the compact 4-room figure.
   const period = `(${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)})`;
@@ -312,6 +355,12 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
   const three = byId.get('3-room');
   const four = byId.get('4-room');
   const five = byId.get('5-room');
+  if (t === 'Pasir Ris' && annualBudget && four && five) {
+    return {
+      title: 'Pasir Ris 4-Room vs 5-Room HDB Resale Prices | PropertySG',
+      desc: `Pasir Ris HDB medians ${period}. 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare sizes and leases of flats sold for ${money(FLOOR_AREA_BUDGET)} or less.`,
+    };
+  }
   if ((t === 'Bukit Batok' || t === 'Hougang') && two && three && four && five) {
     return {
       title: `${t} 2- to 5-Room HDB Resale Prices | PropertySG`,

@@ -125,6 +125,20 @@ export function matchesStationBudget(samples, { name, limit, total, within, medi
     sales.filter(r => r.cents <= cents).length === within;
 }
 
+// The annual comparison includes every lease length. Verify its entire
+// sample before showing a list from a separately cached sales file.
+export function matchesAnnualBudget(rows, { limit, total, within, median, area, lease }) {
+  const cents = priceCents(String(limit));
+  if (!cents || total !== rows.length || within < 10) return false;
+  const selected = rows.filter(r => r.cents <= cents);
+  if (selected.length !== within || matchedMedian(selected) !== median || selected.some(r => r.years === null)) return false;
+  const middle = key => {
+    const values = selected.map(r => r[key]).sort((a, b) => a - b);
+    return (values[Math.floor((within - 1) / 2)] + values[Math.floor(within / 2)]) / 2;
+  };
+  return Math.round(middle('area') * 10) / 10 === area && middle('years') === lease;
+}
+
 function node(tag, label, cls) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -186,6 +200,26 @@ function priceButtons(type, to, show) {
     cell.replaceChildren(button);
   }
   return periods;
+}
+
+function annualBudgetButton(type, show) {
+  const head = document.querySelector(`[data-ts-ceiling] [data-ts-flat="${type}"]`);
+  if (!head) return;
+  const box = head.closest('[data-ts-ceiling]');
+  const { tsTotal, tsWithin, tsMedian, tsArea, tsLease } = head.dataset;
+  const annual = {
+    limit: Number(box.dataset.tsCeiling), total: Number(tsTotal), within: Number(tsWithin),
+    median: Number(tsMedian), area: Number(tsArea), lease: Number(tsLease),
+  };
+  let group = box.querySelector('.ts-examples');
+  if (!group) {
+    group = node('div', '', 'ts-examples');
+    box.append(group);
+  }
+  const button = node('button', `See ${annual.within} ${type} sales`, 'ts-example');
+  button.type = 'button';
+  button.addEventListener('click', () => show({ annual, button }));
+  group.append(button);
 }
 
 function stationButtons(section, show) {
@@ -387,9 +421,10 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       if (event.key === 'Enter' && !event.isComposing) showResults();
     });
   }
-  function setFilters({ cap, comparison, size, near } = {}) {
+  function setFilters({ cap, comparison, size, near, annual } = {}) {
     address.value = '';
-    budget.value = near?.within ? near.limit.toLocaleString('en-SG') : cap || '';
+    const limit = annual?.limit || (near?.within ? near.limit : null);
+    budget.value = limit ? limit.toLocaleString('en-SG') : cap || '';
     area.value = size ? String(size.minArea) : '';
     storey.value = size ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : 'any';
@@ -399,7 +434,8 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const stale = size && searchTownSales(rows, {
       budget: cap, lease: '60plus', minArea: size.minArea, minStorey: size.minStorey,
     })?.length !== size.count;
-    if ((comparison && !verified.has(comparison)) || (near && !matchesStationBudget(samples, near)) || stale) {
+    if ((comparison && !verified.has(comparison)) || (near && !matchesStationBudget(samples, near)) ||
+        (annual && !matchesAnnualBudget(rows, annual)) || stale) {
       heading('');
       expand(true);
       budget.removeAttribute('aria-invalid');
@@ -528,6 +564,7 @@ function setup({ town, to, counts }) {
       open();
     }
     const periods = priceButtons(type, to, reveal);
+    annualBudgetButton(type, reveal);
     if (nearMrt) stationButtons(section, reveal);
     const example = document.querySelector(`[data-ts-budget][data-ts-types~="${type}"]`);
     let space;
