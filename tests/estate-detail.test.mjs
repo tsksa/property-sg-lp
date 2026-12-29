@@ -31,6 +31,7 @@ const LIMITS = {
   'BEDOK 4-room': 650000, 'SEMBAWANG 4-room': 650000, 'PASIR RIS 4-room': 650000,
   'HOUGANG 3-room': 450000, 'SENGKANG 5-room': 700000, 'PASIR RIS 5-room': 750000,
   'JURONG EAST 3-room': 400000, 'PUNGGOL 4-room': 650000, 'YISHUN 5-room': 700000,
+  'BUKIT PANJANG 3-room': 450000, 'BUKIT PANJANG 5-room': 700000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -210,12 +211,14 @@ test('LRT sale filters combine with price, floor area and lease, including the b
   assert.equal(saleLimits({ station: 'Pending', price: '550,00' }), null);
 });
 
-for (const [name, line] of [['Bukit Panjang', 'BPL'], ['Punggol', 'PTL']]) {
-  test(`the ${name} station table and filters match the published sales by block`, () => checkLine(name, line));
+for (const [town, line, types] of [['Bukit Panjang', 'BPL', ['3-room', '4-room', '5-room']], ['Punggol', 'PTL', ['4-room']]]) {
+  for (const id of types) {
+    test(`the ${town} ${id} station table and filters match the published sales by block`, () => checkLine(town, line, id));
+  }
 }
 
-function checkLine(townName, line) {
-  const { html, dir, page } = pages.find(({ page }) => page.town === townName.toUpperCase() && page.id === '4-room');
+function checkLine(townName, line, id) {
+  const { html, dir, page } = pages.find(({ page }) => page.town === townName.toUpperCase() && page.id === id);
   const { groups, accessed } = JSON.parse(read(`scripts/lib/hdb-${slug(townName)}-lrt.json`));
   const blocks = new Map();
   for (const { town, street, station, blocks: numbers } of groups) {
@@ -294,13 +297,17 @@ test('the Jurong East 3-room guide links to the station comparison only when pub
   assert.equal(html.includes('href="/hdb-prices/jurong-east/#jurong-east-mrt"'), town.includes('id="jurong-east-mrt"'));
 });
 
-test('Yishun compares 5-room and 4-room sales at the same $700,000 cap', () => {
-  const { html } = pages.find(({ dir }) => dir === 'hdb-prices/yishun/5-room');
-  const { sales } = JSON.parse(read('hdb-prices/yishun/sales.json'));
+for (const town of ['Yishun', 'Bukit Panjang']) {
+  test(`${town} compares 5-room and 4-room sales at the same $700,000 cap`, () => checkFiveRoomBudget(slug(town)));
+}
+
+function checkFiveRoomBudget(town) {
+  const { html } = pages.find(({ dir }) => dir === `hdb-prices/${town}/5-room`);
+  const { sales } = JSON.parse(read(`hdb-prices/${town}/sales.json`));
   const section = html.split('id="budget-compare"')[1].split('</section>')[0];
   const heading = section.match(/<h2 id="budget-heading">(.+?)<\/h2>/)[1];
   assert.equal(heading.replace(/<\/?span[^>]*>/g, ''), '5-room or 4-room for $700,000 or less?');
-  assert.ok(section.includes('href="/hdb-prices/yishun/4-room/#all-sales"'));
+  assert.ok(section.includes(`href="/hdb-prices/${town}/4-room/#all-sales"`));
   for (const type of ['5-room', '4-room']) {
     const within = sales[type].filter(row => row[6] <= 700000);
     const areas = within.map(row => row[4]).sort((a, b) => a - b);
@@ -308,7 +315,7 @@ test('Yishun compares 5-room and 4-room sales at the same $700,000 cap', () => {
     const cells = [...section.matchAll(/data-label="([45]-room)">([^<]+)</g)].filter(m => m[1] === type);
     assert.deepEqual(cells.map(m => m[2]), [String(within.length), `${mid} m²`, String(within.filter(row => row[5] >= 60).length)]);
   }
-});
+}
 
 test('the listing shortcut separates available homes from sales within the example budget', () => {
   for (const { html, page, dir } of pages) {
@@ -416,8 +423,8 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 12);
-  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room']) {
+  assert.equal(selected.length, 14);
+  for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
   }
   for (const { page, html, dir } of selected) {
