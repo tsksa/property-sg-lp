@@ -14,8 +14,9 @@ const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const slugs = ARTICLES.map((article) => article.slug);
 const dashboard = 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard';
+const requestChecklist = 'https://ask.gov.sg/hdb/questions/clos8228d007a5u0x23xzt0bh';
 const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
-const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker || url === dashboard;
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || [quotaChecker, dashboard, requestChecklist].includes(url);
 
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
@@ -312,8 +313,31 @@ test('the request answer connects the HDB buyer dashboard, the two deadlines and
   const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
   assert.equal(hub.name, HUB.headline);
-  assert.equal(hub.dateModified, '2026-12-28');
-  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 28, 2026</time>`));
+  assert.equal(hub.dateModified, '2026-12-29');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 29, 2026</time>`));
+});
+
+test('buyers can check the HDB valuation requirements before signing in without entering any details here', () => {
+  const html = read(HUB.path);
+  const intro = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  const jump = intro.indexOf('href="#valuation-checklist"');
+  assert.ok(jump >= 0 && jump < intro.indexOf(dashboard));
+  assert.equal(html.split('id="valuation-checklist"').length, 2);
+  const panel = html.split('<section id="valuation-checklist"')[1].split('</section>')[0];
+  assert.ok(panel.includes('aria-labelledby="valuation-checklist-heading"'));
+  assert.match(panel, /id="valuation-checklist-heading">What do I need for an HDB valuation request\?/);
+  assert.match(panel, /flat address.*HDB Flat Eligibility \(HFE\).*reference number/);
+  assert.match(panel, /page 1.*Option to Purchase.*serial number.*date.*resale price.*option fee/);
+  assert.match(panel, /names and NRIC numbers for the seller and every buyer/);
+  assert.match(panel, /contact details.*seller.*one buyer.*submitting/);
+  assert.match(panel, /Keep.*NRIC.*WhatsApp.*enquiry forms/);
+  assert.doesNotMatch(panel, /<(?:form|input|button|textarea|select|script)\b|wa\.me|data-jt-checklist|\d+ MB/i);
+  assert.equal(SOURCES.hdbRequestChecklist, requestChecklist);
+  for (const href of [dashboard, requestChecklist, '#hdb-valuation-request']) assert.ok(panel.includes(`href="${href}"`));
+  assert.match(HUB.description, /HDB valuation request.*next working day.*HFE.*OTP.*\$120/);
+  for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(html.includes(`<meta ${key} content="${esc(HUB.description)}">`));
+  }
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
