@@ -75,6 +75,55 @@ test('confirmed smaller loan is honoured without recalculating eligibility', () 
   assert.equal(resaleCashReadiness({ ...example, loan: 180000 }).cashForPrice, 5000000);
 });
 
+test('bank minimum reserves cash on the lower value and keeps COV and the deposit separate', () => {
+  const input = { price: 600000, valuation: 580000, loan: 435000, cpf: 145000, bankCashPercent: 5,
+    deposit: 5000, cash: 20000, reserve: 3000 };
+  const result = resaleCashReadiness(input);
+  assert.equal(result.cov, 2000000);
+  assert.equal(result.bankMinimum, 2900000);
+  assert.equal(result.cpfApplied, 11600000);
+  assert.equal(result.unusedCpf, 2900000);
+  assert.equal(result.cashForPrice, 4400000);
+  assert.equal(result.cashRequired, 4700000);
+  assert.equal(result.shortfall, 2700000);
+  const sample = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8')
+    .split('id="bank-cash-example"')[1].split('</section>')[0];
+  for (const cents of [result.price, 58000000, result.cov, result.bankMinimum,
+    result.cov + result.bankMinimum, result.deposit, result.cashForPrice]) {
+    assert.ok(sample.includes('S$' + (cents / 100).toLocaleString('en-SG')));
+  }
+  assert.equal(resaleCashReadiness({ ...input, deposit: 0 }).cashForPrice, 4900000);
+  assert.equal(resaleCashReadiness({ ...input, cpf: 116000 }).cashForPrice, 4400000);
+  assert.equal(resaleCashReadiness({ ...input, cpf: 100000 }).cashForPrice, 6000000);
+  assert.equal(resaleCashReadiness({ ...input, bankCashPercent: 0 }).cashForPrice, 1500000);
+  assert.deepEqual(resaleCashReadiness(example), resaleCashReadiness({ ...example, bankCashPercent: 0 }));
+});
+
+test('cash never falls below the selected percentage or the amount left after CPF', () => {
+  for (const pct of [5, 10, 25]) {
+    for (const price of [20000, 280000, 300000.01, 350000]) {
+      for (const cpf of [0, 10000, 600000]) {
+        for (const deposit of [0, 5000]) {
+          const basis = Math.min(price, 300000.01);
+          const loan = Math.floor(basis / 3);
+          const r = resaleCashReadiness({ ...example, bankCashPercent: pct, price,
+            valuation: 300000.01, deposit, cpf, loan });
+          const cents = Math.round(basis * 100);
+          const minimum = Math.ceil(cents * pct / 100);
+          assert.equal(r.bankMinimum, minimum);
+          assert.equal(r.cashForPrice, Math.max(0, r.price - cents + minimum - r.deposit,
+            r.price - r.loan - cpf * 100 - r.deposit));
+          assert.equal(r.cashForPrice + r.cpfApplied + r.loan + r.deposit, r.price);
+        }
+      }
+    }
+  }
+  for (const pct of [-1, 3, 100, NaN, null, '5', Infinity]) {
+    assert.throws(() => resaleCashReadiness({ ...example, bankCashPercent: pct }), /cash percentage/);
+  }
+  assert.throws(() => resaleCashReadiness({ ...example, loan: 270000, bankCashPercent: 5 }), /bank cash minimum/);
+});
+
 test('invalid, blank, non-finite and contradictory inputs fail closed', () => {
   for (const value of [-1, NaN, Infinity, '', null, 100000001]) {
     assert.throws(() => resaleCashReadiness({ ...example, cash: value }), RangeError);
@@ -125,6 +174,11 @@ test('resale entry reads all seven amounts as typed and refuses malformed or out
   const elements = {};
   const get = id => elements[id] ??= { addEventListener(k, fn) { this[k] = fn; } };
   const form = get('resaleCashForm');
+  const bank = get('resaleBankMinimum');
+  bank.value = '0';
+  const select = html.match(/<select id="resaleBankMinimum"[^]*?<\/select>/)[0];
+  assert.match(html, /label for="resaleBankMinimum"/);
+  assert.deepEqual([...select.matchAll(/option value="(\d+)"/g)].map(m => m[1]), ['0', '5', '10', '25']);
   form.querySelectorAll = () => inputs;
   let reveal;
   const document = { getElementById: get };
@@ -161,6 +215,24 @@ test('resale entry reads all seven amounts as typed and refuses malformed or out
   document.activeElement = inputs[0];
   reveal();
   assert.equal(get('resaleCashOutput').position, null);
+  assert.match(get('resaleBankNote').textContent, /No bank minimum applied/);
+  inputs.find(input => input.name === 'cpf').value = '70k';
+  inputs.find(input => input.name === 'price').value = '300k';
+  bank.value = '5';
+  form.input();
+  assert.equal(get('resaleCashOutput').hidden, true);
+  assert.equal(vm.runInContext('lastSummaryText', context), '');
+  submit();
+  assert.equal(get('resaleCashStatus').textContent, 'Additional cash needed: S$17,800.00');
+  const note = get('resaleBankNote').textContent;
+  assert.match(note, /5% bank minimum of S\$14,000\.00/);
+  assert.match(note, /S\$34,000\.00 in cash/);
+  assert.ok(vm.runInContext('lastSummaryText', context).includes(note));
+  for (const [calculator, action, ...extra] of events) {
+    assert.equal(calculator, 'resale_cash_readiness');
+    assert.ok(['start', 'result'].includes(action));
+    assert.deepEqual(extra, []);
+  }
   submit();
   form.input();
   reveal();
@@ -174,6 +246,7 @@ test('result actions keep financial figures private and copy only on request', (
   const whatsappMessage = new URL(whatsapp).searchParams.get('text') ?? '';
 
   assert.match(html, /id="copyResaleCashSummary"/);
+  assert.match(html, /role="group" aria-labelledby="resaleCashActionsTitle"/);
   assert.match(html, /id="resaleCashBooking"[^>]*href="\/#book"|href="\/#book"[^>]*id="resaleCashBooking"/);
   assert.match(whatsappMessage, /I used your resale cash-readiness tool/);
   assert.doesNotMatch(whatsappMessage, /(?:S\$|\$|price|loan|deposit|cpf|shortfall|\d)/i);

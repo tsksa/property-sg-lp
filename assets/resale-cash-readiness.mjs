@@ -15,12 +15,22 @@ export function resaleCashReadiness(input) {
   if (deposit > price || deposit > 500000) throw new RangeError('Deposit already paid cannot exceed S$5,000 or the purchase price.');
   if (loan + deposit > price) throw new RangeError('Loan plus deposit exceeds the purchase price. Check the actual loan drawdown.');
   const cov = price - basis;
+  const { bankCashPercent = 0 } = input;
+  if (![0, 5, 10, 25].includes(bankCashPercent)) {
+    throw new RangeError('Select the minimum cash percentage confirmed by your bank.');
+  }
+  // Keep the lender's minimum in cash even if the entered CPF would cover it.
+  // Round up to a cent so the estimate never falls below the chosen percentage.
+  const bankMinimum = Math.ceil(basis * bankCashPercent / 100);
+  if (loan + bankMinimum > basis) {
+    throw new RangeError('The loan and bank cash minimum exceed the lower of price and valuation. Check both with your bank.');
+  }
   const remainingPrice = price - loan - deposit;
   // CPF cannot fund COV; deposit is already part-payment, never an extra cost.
-  const cpfApplied = Math.min(cpf, basis - loan, remainingPrice);
+  const cpfApplied = Math.min(cpf, basis - loan - bankMinimum, remainingPrice);
   const cashForPrice = remainingPrice - cpfApplied;
   const cashRequired = cashForPrice + reserve;
-  return { price, loan, deposit, cov, cpfApplied, unusedCpf: cpf - cpfApplied,
+  return { price, loan, deposit, cov, bankMinimum, cpfApplied, unusedCpf: cpf - cpfApplied,
     cashForPrice, reserve, cashRequired, shortfall: Math.max(0, cashRequired - cash),
     cashRemaining: Math.max(0, cash - cashRequired) };
 }
