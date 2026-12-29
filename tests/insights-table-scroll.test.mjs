@@ -118,6 +118,7 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/hdb-valuation-explained.html', 1],
     ['insights/how-to-sell-condo-singapore.html', 2],
     ['insights/msr-vs-tdsr-singapore.html', 1],
+    ['insights/property-agent-commission-singapore.html', 2],
     ['insights/q3-2026-ura-private-home-prices.html', 1],
     ['insights/renting-out-hdb-condo-singapore.html', 2],
     ['insights/sell-hdb-first-or-buy-condo-first.html', 2],

@@ -54,7 +54,7 @@ export function findGuides(entries, value) {
 const topics = {
   '/insights/hdb-valuation-explained.html': 'request for value home valuation report cash over valuation',
   '/insights/renting-out-hdb-condo-singapore.html': 'rental eligibility landlord whole flat unit approval room rental',
-  '/insights/property-agent-commission-singapore.html': '99.co agent fee exclusive agreement',
+  '/insights/property-agent-commission-singapore.html': '99.co agent fee exclusive agreement flat fixed percentage calculator GST',
   '/insights/selling-hdb-after-mop-singapore.html': 'minimum occupation period',
   '/insights/sell-hdb-first-or-buy-condo-first.html': 'before buying',
   '/insights/seller-stamp-duty-singapore.html': 'SSD',

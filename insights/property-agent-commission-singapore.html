@@ -316,10 +316,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Ask for the services, payment date and extra costs in writing. I quote separately for rental and commercial work. Only GST-registered agencies can charge GST. Check whether the quote already includes <a href="https://www.iras.gov.sg/taxes/goods-services-tax-%28gst%29/charging-gst-%28output-tax%29/when-to-charge-goods-and-services-tax-%28gst%29" rel="noopener">GST at 9%</a>.</p>
 <section class="decision-tool commission-tool" aria-labelledby="commissionToolTitle">
 <h2 id="commissionToolTitle">Compare two property agent commission quotes</h2>
-<p>Try your sale price and two agreed rates. The starting figures are examples. Calculations stay in your browser.</p>
-<p id="commissionFallback">Multiply the sale price by the agreed rate. For a fee quoted before GST, add any applicable GST to the fee. Add separately agreed expenses once. <a href="#commission-worked-examples">See three worked examples</a>.</p>
+<p>Compare a fixed fee with a percentage at the same sale price. The starting figures are examples. Calculations stay in your browser.</p>
+<p id="commissionFallback">Use the fixed amount or multiply the sale price by the agreed percentage. Add any applicable GST unless it’s included. Count extras once. <a href="#the-discount-agent-question">Compare a fixed fee with 1%</a> or <a href="#commission-worked-examples">see three worked examples</a>.</p>
 <form id="commissionForm" novalidate hidden>
-  <div class="decision-field">
+  <div class="decision-field" id="commissionPriceBox">
     <label for="commissionPrice">Sale price (S$)</label>
     <input type="text" id="commissionPrice" data-sgd-min="0" data-sgd-max="100000000" autocomplete="off" spellcheck="false" value="600000" inputmode="decimal" required aria-describedby="commissionPriceHelp">
     <p class="decision-help" id="commissionPriceHelp">You can enter S$600,000 as 600000, 600,000 or 600k.</p>
@@ -327,13 +327,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="decision-grid">
     <fieldset>
       <legend>Quote A</legend>
-      <div class="decision-field"><label for="commissionRateA">Commission rate (%) — A</label><input type="number" id="commissionRateA" min="0" max="100" step="0.01" value="1" inputmode="decimal" required></div>
+      <div class="decision-field" id="commissionChoiceA" hidden><label for="commissionBasisA">Fee type — A</label><select id="commissionBasisA"><option value="rate">Percentage of price</option><option value="fixed">Fixed fee</option></select></div>
+      <div class="decision-field" id="commissionRateBoxA"><label for="commissionRateA">Commission rate (%) — A</label><input type="number" id="commissionRateA" min="0" max="100" step="0.01" value="1" inputmode="decimal" required></div>
+      <div class="decision-field" id="commissionFixedBoxA" hidden><label for="commissionFixedA">Fixed fee (S$) — A</label><input type="text" id="commissionFixedA" data-sgd-max="100000000" placeholder="e.g. 6,000" autocomplete="off" spellcheck="false" inputmode="decimal" disabled required></div>
       <div class="decision-field"><label for="commissionGstA">GST on commission — A</label><select id="commissionGstA"><option value="exclusive">Add 9% GST</option><option value="inclusive">9% GST included</option><option value="none">No GST</option></select></div>
       <div class="decision-field"><label for="commissionExtrasA">All-in extras (S$) — A</label><input type="text" id="commissionExtrasA" data-sgd-min="0" data-sgd-max="1000000" autocomplete="off" spellcheck="false" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
     </fieldset>
     <fieldset>
       <legend>Quote B</legend>
-      <div class="decision-field"><label for="commissionRateB">Commission rate (%) — B</label><input type="number" id="commissionRateB" min="0" max="100" step="0.01" value="2" inputmode="decimal" required></div>
+      <div class="decision-field" id="commissionChoiceB" hidden><label for="commissionBasisB">Fee type — B</label><select id="commissionBasisB"><option value="rate">Percentage of price</option><option value="fixed">Fixed fee</option></select></div>
+      <div class="decision-field" id="commissionRateBoxB"><label for="commissionRateB">Commission rate (%) — B</label><input type="number" id="commissionRateB" min="0" max="100" step="0.01" value="2" inputmode="decimal" required></div>
+      <div class="decision-field" id="commissionFixedBoxB" hidden><label for="commissionFixedB">Fixed fee (S$) — B</label><input type="text" id="commissionFixedB" data-sgd-max="100000000" placeholder="e.g. 6,000" autocomplete="off" spellcheck="false" inputmode="decimal" disabled required></div>
       <div class="decision-field"><label for="commissionGstB">GST on commission — B</label><select id="commissionGstB"><option value="exclusive">Add 9% GST</option><option value="inclusive">9% GST included</option><option value="none">No GST</option></select></div>
       <div class="decision-field"><label for="commissionExtrasB">All-in extras (S$) — B</label><input type="text" id="commissionExtrasB" data-sgd-min="0" data-sgd-max="1000000" autocomplete="off" spellcheck="false" value="0" inputmode="decimal" required aria-describedby="commissionExtrasHelp"></div>
     </fieldset>
@@ -344,19 +348,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </form>
 <div id="commissionOutput" hidden>
   <p id="commissionDifference" class="decision-summary" tabindex="-1"></p>
-  <div class="decision-table-wrap" role="region" aria-label="Commission quote results" tabindex="0">
-    <table>
+  <div class="decision-table-wrap guide-data cols-3" role="region" aria-label="Commission quote results" tabindex="0">
+    <table role="table">
       <caption>Estimated costs in Singapore dollars (S$)</caption>
-      <thead><tr><th scope="col">Cost</th><th scope="col">Quote A</th><th scope="col">Quote B</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Fee before GST</th><td id="commissionFeeA"></td><td id="commissionFeeB"></td></tr>
-        <tr><th scope="row">GST on fee</th><td id="commissionTaxA"></td><td id="commissionTaxB"></td></tr>
-        <tr><th scope="row">Extras</th><td id="commissionExtrasTotalA"></td><td id="commissionExtrasTotalB"></td></tr>
-        <tr><th scope="row">Total</th><td id="commissionTotalA"></td><td id="commissionTotalB"></td></tr>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cost</th><th scope="col" role="columnheader">Quote A</th><th scope="col" role="columnheader">Quote B</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader" data-label="Cost">Fee type</th><td role="cell" data-label="Quote A"><span id="commissionTypeA">Percentage</span></td><td role="cell" data-label="Quote B"><span id="commissionTypeB">Percentage</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader" data-label="Cost">Fee before GST</th><td role="cell" data-label="Quote A"><span id="commissionFeeA"></span></td><td role="cell" data-label="Quote B"><span id="commissionFeeB"></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader" data-label="Cost">GST on fee</th><td role="cell" data-label="Quote A"><span id="commissionTaxA"></span></td><td role="cell" data-label="Quote B"><span id="commissionTaxB"></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader" data-label="Cost">Extras</th><td role="cell" data-label="Quote A"><span id="commissionExtrasTotalA"></span></td><td role="cell" data-label="Quote B"><span id="commissionExtrasTotalB"></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader" data-label="Cost">Total</th><td role="cell" data-label="Quote A"><span id="commissionTotalA"></span></td><td role="cell" data-label="Quote B"><span id="commissionTotalB"></span></td></tr>
       </tbody>
     </table>
   </div>
-  <a href="#commissionPrice">Edit quotes</a>
+  <a id="commissionEdit" href="#commissionPrice">Edit quotes</a>
 </div>
 <h3>Ask for the same scope in both quotes</h3>
 <ul>
@@ -476,7 +481,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </a>
 </div>
 <h2 id="the-discount-agent-question">Is a fixed-fee or 1% agent cheaper than a 2% agent?</h2>
-<p><strong>The fee is lower. Whether you keep more depends on the work included and the price you get.</strong> Ask each agent the same five questions before you compare the totals.</p>
+<p><strong>At a S$500,000 sale price, 1% costs less than a fixed S$6,000. At S$700,000 the fixed fee costs less.</strong> A fixed S$6,000 equals 1% of S$600,000 or 2% of S$300,000 before GST. Compare the same services, extras and GST treatment.</p>
+<div class="decision-table-wrap guide-data cols-3">
+<table role="table">
+  <caption>Fees including 9% GST, before extras</caption>
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Sale price</th><th scope="col" role="columnheader">Fixed fee</th><th scope="col" role="columnheader">1% fee</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader" data-label="Sale price">S$500,000</th><td role="cell" data-label="Fixed fee">S$6,540</td><td role="cell" data-label="1% fee">S$5,450</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Sale price">S$600,000</th><td role="cell" data-label="Fixed fee">S$6,540</td><td role="cell" data-label="1% fee">S$6,540</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Sale price">S$700,000</th><td role="cell" data-label="Fixed fee">S$6,540</td><td role="cell" data-label="1% fee">S$7,630</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Section 4 of <a href="https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/" rel="noopener">CEA’s sale agreement for residential property</a> lets the parties record a dollar amount or a percentage and specify whether GST applies and is included. <a href="#commissionToolTitle">Compare your two quotes</a> and ask each agent the same five questions.</p>
 <ul>
   <li>Who takes the photos, and is a floor plan included?</li>
   <li>Which portals will you use, and who pays for boosts?</li>

@@ -100,9 +100,14 @@ export function rateChangeEstimate({ principal, annualRatePercent, years, afterY
 export function commissionEstimate({ salePrice, ratePercent, gstTreatment, extras }) {
   amount(salePrice, 'Sale price', 100000000);
   amount(ratePercent, 'Commission rate', 100);
+  return fixedCommissionEstimate({ fee: salePrice * ratePercent / 100, gstTreatment, extras });
+}
+
+export function fixedCommissionEstimate({ fee, gstTreatment, extras }) {
+  amount(fee, 'Quoted fee', 100000000);
   amount(extras, 'All-in extras', 1000000);
   if (!['none', 'exclusive', 'inclusive'].includes(gstTreatment)) throw new RangeError('Choose a GST treatment.');
-  const quotedCents = cents(salePrice * ratePercent / 100);
+  const quotedCents = cents(fee);
   const feeCents = gstTreatment === 'inclusive' ? Math.round(quotedCents / 1.09) : quotedCents;
   const gstCents = gstTreatment === 'exclusive' ? Math.round(feeCents * 0.09)
     : gstTreatment === 'inclusive' ? quotedCents - feeCents : 0;
