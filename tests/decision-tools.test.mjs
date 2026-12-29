@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { loanFromPayment, repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
+import { loanFromPayment, repaymentEstimate, rateChangeEstimate, commissionEstimate, fixedCommissionEstimate } from '../assets/decision-calculations.mjs';
 import { dollarCents } from '../assets/property-amount.mjs';
 import { calculatorValue } from '../assets/calculator-input.mjs';
 
@@ -154,6 +154,20 @@ test('GST-inclusive quotes preserve the quoted total, and non-GST quotes add non
   const none = commissionEstimate({ ...quote, gstTreatment: 'none' });
   assert.equal(none.totalCents, 600000);
   assert.equal(none.gstCents, 0);
+});
+
+test('a fixed quote and a percentage producing the same fee handle GST and extras identically', () => {
+  for (const gstTreatment of ['none', 'inclusive', 'exclusive']) {
+    const costs = { gstTreatment, extras: 109.11 };
+    assert.deepEqual(fixedCommissionEstimate({ fee: 6000, ...costs }),
+      commissionEstimate({ salePrice: 600000, ratePercent: 1, ...costs }));
+  }
+  assert.deepEqual(fixedCommissionEstimate({ fee: 6540, gstTreatment: 'inclusive', extras: 109.11 }),
+    { feeCents: 600000, gstCents: 54000, extrasCents: 10911, totalCents: 664911 });
+  assert.equal(fixedCommissionEstimate({ fee: 0, gstTreatment: 'none', extras: 129.45 }).totalCents, 12945);
+  for (const fee of [NaN, Infinity, null, -1, '6000', 100000001]) {
+    assert.throws(() => fixedCommissionEstimate({ fee, gstTreatment: 'exclusive', extras: 0 }), RangeError);
+  }
 });
 
 test('fractional commission amounts reconcile to cents in every GST mode', () => {
@@ -591,6 +605,12 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
     return Object.assign(get(id), { value, dataset, valueAsNumber: dataset.sgdMin ? NaN : Number(value) });
   });
   const extra = { id: 'website_url_0', value: '', validity: { valid: true } };
+  for (const side of ['A', 'B']) {
+    get('commissionBasis' + side).value = 'rate';
+    numbers.push(Object.assign(get('commissionFixed' + side), {
+      disabled: true, dataset: { sgdMax: '100000000' }, value: '',
+    }));
+  }
   Object.assign(get('commissionForm'), {
     hidden: true,
     querySelectorAll: s => s === 'input[type="number"], input[data-sgd-min]' ? numbers : [...numbers, extra],
@@ -601,7 +621,7 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   let reveal;
   vm.runInNewContext(script.replace(/^import .+;$/gm, ''), {
     document: { getElementById: get, get activeElement() { return elements[focused]; } },
-    commissionEstimate, calculatorValue, requestAnimationFrame(fn) { reveal = fn; },
+    pricing: { commissionEstimate, fixedCommissionEstimate }, calculatorValue, requestAnimationFrame(fn) { reveal = fn; },
   });
   assert.equal(get('commissionForm').hidden, false);
   assert.equal(get('commissionFallback').hidden, true);
@@ -657,6 +677,55 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   assert.equal(get('commissionOutput').hidden, true);
   compare();
   assert.equal(get('commissionDifference').textContent, 'Quote B costs S$540.00 less.');
+  const changeType = (side, value) => {
+    get('commissionBasis' + side).value = value;
+    listeners.change({ target: { tagName: 'SELECT' } });
+    assert.equal(get('commissionOutput').hidden, true);
+    assert.equal(get('commissionRate' + side).disabled, value === 'fixed');
+    assert.equal(get('commissionFixed' + side).disabled, value === 'rate');
+  };
+  changeType('A', 'fixed');
+  const fixed = get('commissionFixedA');
+  compare();
+  assert.equal(focused, fixed.id);
+  assert.equal(fixed.attrs['aria-invalid'], 'true');
+  fixed.value = 'S$6,000';
+  price.value = '500k';
+  get('commissionGstB').value = 'exclusive';
+  compare();
+  assert.equal(get('commissionTypeA').textContent, 'Fixed fee');
+  assert.equal(get('commissionTypeB').textContent, '1%');
+  assert.equal(get('commissionTotalA').textContent, '6,540.00');
+  assert.equal(get('commissionTotalB').textContent, '5,450.00');
+  assert.equal(get('commissionDifference').textContent, 'Quote B costs S$1,090.00 less.');
+  price.value = '700k';
+  compare();
+  assert.equal(get('commissionTotalB').textContent, '7,630.00');
+  assert.equal(get('commissionDifference').textContent, 'Quote A costs S$1,090.00 less.');
+  changeType('B', 'fixed');
+  assert.equal(price.disabled, true);
+  assert.equal(get('commissionEdit').href, '#commissionBasisA');
+  price.value = '';
+  get('commissionFixedB').value = '6.54k';
+  get('commissionGstB').value = 'inclusive';
+  compare();
+  assert.equal(get('commissionDifference').textContent, 'Both quotes cost S$6,540.00 each.');
+  fixed.value = '6,00';
+  compare();
+  assert.equal(focused, fixed.id);
+  changeType('A', 'rate');
+  assert.equal(price.disabled, false);
+  assert.equal(get('commissionEdit').href, '#commissionPrice');
+  compare();
+  assert.equal(focused, 'commissionPrice');
+  price.value = '700k';
+  compare();
+  assert.equal(get('commissionTotalA').textContent, '7,630.00');
+  assert.equal(get('commissionTypeB').textContent, 'Fixed fee');
+  changeType('B', 'rate');
+  compare();
+  assert.equal(get('commissionTypeA').textContent, '1%');
+  assert.equal(get('commissionTypeB').textContent, '1%');
 });
 
 test('using the fee tool leaves reCAPTCHA for the actual lead form on the same guide', () => {
