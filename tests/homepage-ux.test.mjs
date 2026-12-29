@@ -96,7 +96,7 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
       documentElement: {},
       fonts: { ready: fonts.promise },
       querySelector(selector) {
-        assert.equal(selector, '#main > section:target');
+        assert.equal(selector, '#main > section:target, #next-move-transcript[open] #block-sales-example:target');
         return target ? section : null;
       },
     },
@@ -109,6 +109,11 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
   if (event) window.dispatchEvent(new Event(event));
   fonts.resolve();
   await new Promise(resolve => setImmediate(resolve));
+  if (hash === '#block-sales-example') {
+    frames.shift()?.();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.length, 0, 'give the expanded transcript time to reflow');
+  }
   for (const frame of frames) frame();
   return calls;
 }
@@ -116,6 +121,9 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
 test('fresh homepage links correct a missed section once, after styles and fonts settle', async () => {
   assert.deepEqual(await sectionVisit(), [['start', 'instant']]);
   assert.deepEqual(await sectionVisit({ hash: '#faq', top: -240 }), [['start', 'instant']]);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', top: 830 }), [['start', 'instant']]);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', event: 'wheel' }), []);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', target: false }), []);
   for (const top of [94, 100, 107]) assert.deepEqual(await sectionVisit({ top }), []);
 });
 

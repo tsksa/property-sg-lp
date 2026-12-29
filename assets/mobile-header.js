@@ -113,6 +113,39 @@
 
   document.querySelectorAll(HEADER_SELECTOR).forEach(enhanceHeader);
 
+  // Font changes can move a linked heading out of view after
+  // the browser positions it. Leave history, reader input and pages with
+  // their own initial link handling alone.
+  function settleSharedLink() {
+    const fragment = window.location.hash;
+    if (!fragment || !document.fonts || window.navigator?.userActivation?.hasBeenActive) return;
+    if (window.performance?.getEntriesByType?.('navigation')[0]?.type !== 'navigate') return;
+    if (document.querySelector('script[data-jt-answer-link], script[data-jt-loan-link], script[data-home-section-link]')) return;
+    const header = document.querySelector(HEADER_SELECTOR);
+    if (!header) return;
+    const guard = new AbortController();
+    const stop = () => guard.abort();
+    for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+      window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+    }
+    window.addEventListener('load', async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        if (guard.signal.aborted) return;
+        stop();
+        if (window.location.hash !== fragment) return;
+        // Town pages handle their own [data-est] sections in estate-lead.js.
+        const target = document.querySelector('h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target');
+        if (!target || !target.getClientRects().length) return;
+        const top = target.getBoundingClientRect().top;
+        if (top < header.getBoundingClientRect().bottom - 1 || top >= window.innerHeight) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
+    }, { once: true, signal: guard.signal });
+  }
+  settleSharedLink();
+
   // Project links can point past the first 20 rows. Leave native fragment
   // navigation alone when the browser has already revealed the disclosure.
   if (document.querySelector('details.more .ptbl')) {

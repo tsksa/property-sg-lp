@@ -65,6 +65,55 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
 });
 
+async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed } = {}) {
+  const window = new EventTarget();
+  window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
+  window.innerHeight = 780;
+  window.matchMedia = () => ({ matches: true });
+  window.navigator = { userActivation: { hasBeenActive: active } };
+  window.performance = { getEntriesByType: () => [{ type }] };
+  const fonts = Promise.withResolvers();
+  const calls = [];
+  const frames = [];
+  const document = {
+    fonts: { ready: fonts.promise },
+    querySelectorAll: () => [],
+    querySelector(selector) {
+      if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
+      if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
+      if (selector !== 'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target') return null;
+      return {
+        getClientRects: () => hidden ? [] : [{}],
+        getBoundingClientRect: () => ({ top }),
+        scrollIntoView: opts => calls.push([opts.block, opts.behavior]),
+      };
+    },
+  };
+  vm.runInNewContext(js, { window, document, AbortController, requestAnimationFrame: fn => frames.push(fn) });
+  window.dispatchEvent(new Event('load'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(frames.length, 0, 'wait for the web fonts');
+  if (cancel) window.dispatchEvent(new Event(cancel));
+  if (changed) window.location.hash = '#by-street';
+  fonts.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  for (const frame of frames) frame();
+  return calls;
+}
+
+test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {
+  assert.deepEqual(await visitHeading(), [['start', 'instant']]);
+  assert.deepEqual(await visitHeading({ top: -230 }), [['start', 'instant']]);
+  assert.deepEqual(await visitHeading({ top: 1064 }), [['start', 'instant']]);
+  for (const opts of [{ top: 83 }, { top: 144 }, { hidden: true }, { managed: true }, { active: true },
+    { type: 'reload' }, { type: 'back_forward' }, { changed: true }]) {
+    assert.deepEqual(await visitHeading(opts), []);
+  }
+  for (const cancel of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+    assert.deepEqual(await visitHeading({ cancel }), [], cancel);
+  }
+});
+
 test('a linked condo row opens the extra projects if the browser left them collapsed', () => {
   const more = { open: false };
   let visits = 0;

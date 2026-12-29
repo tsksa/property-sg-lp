@@ -247,11 +247,14 @@
     // Give the deferred walkthrough styles a frame to apply before checking fonts.
     await new Promise(requestAnimationFrame);
     await document.fonts.ready;
+    // The transcript expands after native fragment navigation. Give its
+    // line breaks a frame to settle before correcting the position.
+    if (fragment === '#block-sales-example') await new Promise(requestAnimationFrame);
     requestAnimationFrame(() => {
       if (guard.signal.aborted) return;
       stop();
       if (window.location.hash !== fragment) return;
-      const section = document.querySelector('#main > section:target');
+      const section = document.querySelector('#main > section:target, #next-move-transcript[open] #block-sales-example:target');
       if (!section) return;
       const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
         + parseFloat(getComputedStyle(section).scrollMarginTop);
