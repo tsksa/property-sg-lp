@@ -143,7 +143,7 @@
      "name": "Which street in Central Area had the most 4-room sales?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Cantonment Road, with 46 of the 90 sales in the 12 months to Nov 2026."
+      "text": "Cantonment Road, with 46 of the 90 sales in the 12 months to Nov 2026, at a median $1,361,000. The other 44 sold for a median $780,000."
      }
     },
     {
@@ -586,13 +586,29 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="vc-note">Median of 90 sales in the 12 months to Nov 2026, 4-room flats only.</p>
     </div>
   </section>
-  <p id="main-street" style="margin-bottom:16px"><strong>Cantonment Road had 46 of these 90 sales</strong>, at a median $1,361,000. The other 44 sold for a median $780,000, so check <a href="#by-street">prices on your own street</a>.</p>
   <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>
     <a href="#by-street">Street prices</a>
     <button type="button" hidden data-sale-budget="1200000" aria-controls="sale-records">Sales up to $1,200,000</button>
     <a href="#for-sale">Find flats for sale</a>
   </nav>
+  <section id="main-street" aria-labelledby="street-heading">
+  <h2 id="street-heading">How do 4‑room prices on Cantonment Road compare?</h2>
+  <p style="margin-bottom:12px">From Dec 2025 to Nov 2026, <strong>Cantonment Road had 46 of these 90 sales</strong>, at a median $1,361,000. The other 44 sold for a median $780,000.</p>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">At sale</th><th scope="col" role="columnheader">This street</th><th scope="col" role="columnheader">Rest of town</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="At sale">Up to $1,200,000</td><td role="cell" data-label="This street">11 of 46</td><td role="cell" data-label="Rest of town">44 of 44</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="At sale">Median area</td><td role="cell" data-label="This street">95 m²</td><td role="cell" data-label="Rest of town">86 m²</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="At sale">Median lease left</td><td role="cell" data-label="This street">83 yrs</td><td role="cell" data-label="Rest of town">55 yrs</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src" style="margin-block:8px 12px">Medians include sales at all prices. Lease figures use whole years left at the time of sale.</p>
+  <nav class="sales-links" aria-label="Compare streets and flats">
+    <a href="#by-street">All street prices</a>
+    <a href="#check-price">Check a flat</a>
+  </nav>
+  </section>
   <section class="fc" id="check-price" aria-labelledby="fc-h">
     <h2 id="fc-h">Own a Central Area 4-room flat? Compare it with recent sales</h2>
     <form id="flatCheckForm" class="fc-form" data-town="Central Area" data-hdb-type="4-room" data-noun="4-room flat" method="post" novalidate>
@@ -931,7 +947,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="faq">
       <details class="faq-item"><summary>What is the median price of a 4-room flat in Central Area?</summary><p>$1,160,000, from 90 resale transactions in the 12 months to Nov 2026. Half sold between $780,000 and $1,362,000.</p></details>
       <details class="faq-item"><summary>What were the lowest and highest prices for Central Area 4-room HDB flats?</summary><p>In the 12 months to Nov 2026, the lowest was $565,000 for Blk 663 Buffalo Road, storeys 1 to 3, in Oct 2026. The highest was $1,588,000 for Blk 1A Cantonment Road, storeys 28 to 30, in Oct 2026.</p></details>
-      <details class="faq-item"><summary>Which street in Central Area had the most 4-room sales?</summary><p>Cantonment Road, with 46 of the 90 sales in the 12 months to Nov 2026.</p></details>
+      <details class="faq-item"><summary>Which street in Central Area had the most 4-room sales?</summary><p>Cantonment Road, with 46 of the 90 sales in the 12 months to Nov 2026, at a median $1,361,000. The other 44 sold for a median $780,000.</p></details>
       <details class="faq-item"><summary>How do Central Area 4-room prices change with remaining lease?</summary><p>Under 60 years: median $783,000 from 39 sales. 60 to 79 years: median $705,000 from 5 sales. 80 years or more: median $1,361,000 from 46 sales.</p></details>
   </div>
   <div class="cta">

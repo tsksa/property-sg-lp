@@ -102,8 +102,56 @@ test('a street with at least half the sales is named beside the median, with the
   assert.match(render(6, 6), /had 6 of these 12 sales<\/strong>/);
   assert.match(render(7, 5), /Bukit Batok Street 11 had 7 of these 12 sales<\/strong>, at a median \$900,000\. The other 5 sold for a median \$500,000/);
   assert.doesNotMatch(render(20, 4), /id="main-street"/);
-  const named = pages.filter(({ html }) => html.includes('id="main-street"')).map(({ dir }) => dir);
-  assert.deepEqual(named, ['hdb-prices/central-area/4-room']);
+});
+
+test('street comparisons apply the same price ceiling and omit incomplete measurements', () => {
+  const page = DETAIL_PAGES[0];
+  const group = street_name => ['399999.99', '400000', '400000.01', '410000', '420000']
+    .map(resale_price => sale({ street_name, resale_price }));
+  const tx = [...group('BT BATOK ST 11'), ...group('BT BATOK CTRL')];
+  const render = () => detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st: detailStats(tx),
+    window12, compare: [], rent: null, other: null, valueCard: '', esc: String }).split('id="main-street"')[1].split('</section>')[0];
+  assert.match(render(), /Up to \$400,000.*?This street">2 of 5<.*?Rest of town">2 of 5</);
+  assert.match(render(), /Median area.*?67 m²/);
+  assert.match(render(), /Median lease left.*?58 yrs/);
+  tx[0].remaining_lease = '';
+  assert.doesNotMatch(render(), /Median lease left|Lease figures/);
+  assert.match(render(), /Median area/);
+  tx[9].floor_area_sqm = '0';
+  assert.doesNotMatch(render(), /Median area|NaN|undefined/);
+});
+
+test('published street comparisons and FAQ answers use the same sales as the block list', () => {
+  const middle = values => {
+    values.sort((a, b) => a - b);
+    return (values[Math.floor(values.length / 2)] + values[Math.floor((values.length - 1) / 2)]) / 2;
+  };
+  for (const { html, dir, page } of pages) {
+    const sales = [...html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)".*?data-label="Lease">([^<]+)<.*?data-label="Price">([^<]+)<.*?data-label="Area">([^<]+)</g)]
+      .map(([, street, years, price, area]) => ({ street, years: parseInt(years, 10), cents: priceCents(price), area: parseFloat(area) }));
+    assert.equal(sales.length, salePrices(html).length, dir);
+    const counts = new Map();
+    for (const { street } of sales) counts.set(street, (counts.get(street) || 0) + 1);
+    const [name, n] = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b))[0];
+    const section = html.match(/<section id="main-street"[\s\S]*?<\/section>/)?.[0];
+    assert.equal(Boolean(section), n >= 5 && 2 * n >= sales.length && sales.length - n >= 5, dir);
+    if (!section) continue;
+    assert.ok(section.includes('href="#by-street">All street prices</a>'), dir);
+    assert.ok(section.includes('href="#check-price">Check a flat</a>'), dir);
+    const groups = [sales.filter(s => s.street === name), sales.filter(s => s.street !== name)];
+    const cap = LIMITS[`${page.town} ${page.id}`];
+    const [onStreet, rest] = groups.map(rows => Math.round(middle(rows.map(r => r.cents)) / 100).toLocaleString('en-SG'));
+    const prices = `at a median $${onStreet}. The other ${sales.length - n} sold for a median $${rest}.`;
+    assert.ok(section.includes(`${streetName(name)} had ${n} of these ${sales.length} sales</strong>, ${prices}`), dir);
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] || []);
+    const answer = graph.find(n => n['@type'] === 'FAQPage').mainEntity.find(q => q.name.startsWith('Which street')).acceptedAnswer.text;
+    assert.ok(answer.endsWith(prices) && html.includes(`<p>${answer}</p>`), dir);
+    const rows = [[`Up to $${cap.toLocaleString('en-SG')}`, ...groups.map(g => `${g.filter(s => s.cents <= cap * 100).length} of ${g.length}`)]];
+    if (sales.every(s => s.area > 0)) rows.push(['Median area', ...groups.map(g => `${middle(g.map(s => s.area))} m²`)]);
+    if (sales.every(s => s.years >= 0)) rows.push(['Median lease left', ...groups.map(g => `${middle(g.map(s => s.years))} yrs`)]);
+    assert.deepEqual([...section.matchAll(/data-label="At sale">([^<]+)<.*?data-label="This street">([^<]+)<.*?data-label="Rest of town">([^<]+)</g)].map(m => m.slice(1)), rows, dir);
+  }
 });
 
 test('the printed sale count matches the rows a visitor can look up, once each', () => {

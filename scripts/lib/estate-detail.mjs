@@ -183,12 +183,43 @@ const areaOf = r => {
   return Number.isFinite(sqm) && sqm > 0 ? sqm : null;
 };
 
-/** Says so when one street made up at least half the sales, because its prices then set the median. */
-function mainStreet(st) {
+// A single street can account for half the sales. Compare it with the
+// remaining transactions as one group so each sale carries equal weight.
+function streetSplit(st) {
   const [top, ...rest] = st.streets;
   const others = rest.flatMap((s) => s.rows);
-  if (top.rows.length * 2 < st.n || top.rows.length < MIN_BAND_SALES || others.length < MIN_BAND_SALES) return '';
-  return `  <p id="main-street" style="margin-bottom:16px"><strong>${top.name} had ${top.rows.length} of these ${st.n} sales</strong>, at a median ${money(median(top.rows.map(priceOf)))}. The other ${others.length} sold for a median ${money(median(others.map(priceOf)))}, so check <a href="#by-street">prices on your own street</a>.</p>`;
+  if (top.rows.length * 2 < st.n || top.rows.length < MIN_BAND_SALES || others.length < MIN_BAND_SALES) return null;
+  return {
+    name: top.name, groups: [top.rows, others],
+    prices: `at a median ${money(median(top.rows.map(priceOf)))}. The other ${others.length} sold for a median ${money(median(others.map(priceOf)))}.`,
+  };
+}
+
+function mainStreet(st, page, span, esc) {
+  const split = streetSplit(st);
+  if (!split) return '';
+  const { name, groups, prices } = split;
+  const rows = [{ cells: [`Up to ${money(page.budget)}`, ...groups.map(sales =>
+    `${sales.filter(r => fitsBudget(priceOf(r), page)).length} of ${sales.length}`)] }];
+  if (groups.every(sales => sales.every(r => areaOf(r) !== null))) {
+    rows.push({ cells: ['Median area', ...groups.map(sales => `${median(sales.map(areaOf))} m²`)] });
+  }
+  const leases = groups.map(sales => sales.map(remainingYears));
+  const complete = leases.every(years => years.every(y => y !== null && y >= 0));
+  if (complete) {
+    rows.push({ cells: ['Median lease left', ...leases.map(years => `${median(years)} yrs`)] });
+  }
+  const type = page.model ? 'maisonette' : page.type.replace('-room', '‑room');
+  return `  <section id="main-street" aria-labelledby="street-heading">
+  <h2 id="street-heading">How do ${type} prices on ${esc(name)} compare?</h2>
+  <p style="margin-bottom:12px">From ${span}, <strong>${esc(name)} had ${groups[0].length} of these ${st.n} sales</strong>, ${prices}</p>
+${table(['At sale', 'This street', 'Rest of town'], rows)}
+  <p class="src" style="margin-block:8px 12px">Medians include sales at all prices.${complete ? ' Lease figures use whole years left at the time of sale.' : ''}</p>
+  <nav class="sales-links" aria-label="Compare streets and flats">
+    <a href="#by-street">All street prices</a>
+    <a href="#check-price">Check a flat</a>
+  </nav>
+  </section>`;
 }
 
 /** Explains a smaller size group that sold for more than the largest because its flats are newer. */
@@ -403,7 +434,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>${lrt ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
-  const parts = [valueCard, mainStreet(st), links].filter(Boolean);
+  const parts = [valueCard, links, mainStreet(st, page, span, esc)].filter(Boolean);
   if (nearStations && t === 'Jurong East' && page.id === '3-room') {
     parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
   }
@@ -523,12 +554,14 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   const to = monthLabel(window12[0]);
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
   const busiest = st.streets[0];
+  const split = streetSplit(st);
   const [a, b] = [st.lease.find((l) => l.med !== null), [...st.lease].reverse().find((l) => l.med !== null)];
   const questions = [
     q(page.model ? `How much does a maisonette in ${t} cost?` : `What is the median price of a ${page.type} flat in ${t}?`,
       `${money(st.med)}, from ${st.n} resale transactions in the 12 months to ${to}. Half sold between ${k1000(st.p25)} and ${k1000(st.p75)}.`),
     q(`What were the lowest and highest prices for ${t} ${plural}?`, `In the 12 months to ${to}, the lowest was ${saleText(st.lowest)}. The highest was ${saleText(st.highest)}.`),
-    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`, `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}.`),
+    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`,
+      `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}${split ? ', ' + split.prices : '.'}`),
   ];
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
