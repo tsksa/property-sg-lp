@@ -712,13 +712,32 @@ test('the lease split includes every recent 4-room sale, even above the example 
   }
 });
 
-test('Woodlands checks the raw register before reporting zero 1-room resales', () => {
-  const rows = window12.map(month => sale({ month, town: 'WOODLANDS', flat_type: '2 ROOM' }));
-  const render = (inWin) => flatTypeSections({ t: 'Woodlands', inWin, types: typeStats(inWin), window12, esc });
-  assert.match(render(rows), /no 1-room resales in Woodlands from Aug 2025 to Jul 2026/);
-  assert.doesNotMatch(render(rows.slice(1)), /no 1-room/);
-  for (const flat_type of ['1 ROOM', '', 'UNKNOWN']) {
-    assert.doesNotMatch(render([...rows, { ...rows[0], flat_type }]), /no 1-room/);
+test('the one-bedroom shortcut and answer need a complete register and enough 2-room sales', () => {
+  for (const t of ['Woodlands', 'Yishun']) {
+    const town = t.toUpperCase();
+    const two = window12.map(month => sale({ month, town, flat_type: '2 ROOM' }));
+    const other = ['3 ROOM', '4 ROOM', '5 ROOM'].flatMap(flat_type =>
+      Array.from({ length: 12 }, () => sale({ town, flat_type, resale_price: '390000' })));
+    const render = (rows, months = window12) => {
+      const inWin = [...rows, ...other];
+      const params = { t, inWin, types: typeStats(inWin), window12: months, esc };
+      return buyerPriceTable(params) + flatTypeSections(params);
+    };
+    const html = render(two);
+    assert.match(html, /href="#one-bedroom">Which flat has one bedroom\?/);
+    const answer = html.split('id="one-bedroom">')[1].split('</section>')[0];
+    assert.ok(answer.includes(`no 1-room resales in ${t} from Aug 2025 to Jul 2026`));
+    assert.match(answer, /www\.hdb\.gov\.sg\/[^"]+\/types-of-flats">HDB’s 2-room layout<\/a> has one bedroom/);
+    assert.match(answer, /href="#2-room">See 12 2-room sales/);
+    assert.match(answer, /href="\/buy\/#resale-listings"/);
+    assert.match(render([...two, two[0]]), /See 13 2-room sales/);
+    const omitted = /no 1-room|one-bedroom/;
+    assert.doesNotMatch(render(two.slice(0, -1)), omitted);
+    assert.doesNotMatch(render(two, [window12[0], ...window12.slice(0, -1)]), omitted);
+    assert.doesNotMatch(render(two.map((r, i) => i < 4 ? { ...r, flat_type: '4 ROOM' } : r)), omitted);
+    for (const change of [{ flat_type: '1 ROOM' }, { flat_type: '' }, { flat_type: 'UNKNOWN' }, { month: '2025-07' }, { town: 'BEDOK' }]) {
+      assert.doesNotMatch(render([...two, { ...two[0], ...change }]), omitted);
+    }
   }
 });
 
