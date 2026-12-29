@@ -675,7 +675,7 @@ function spaceExample(t, id, budget, matches) {
 
 // At the town's highest example budget, compare the next smaller flat type
 // at that same price cap. Its own example may use a different budget.
-function sizeComparison({ t, id, budget, matches, types }) {
+function sizeComparison({ t, id, budget, tx, matches, types, esc }) {
   if (budget !== Math.max(...Object.values(BUYER_BUDGETS[t]))) return null;
   const smaller = { '3-room': '2-room', '4-room': '3-room', '5-room': '4-room' }[id];
   const other = types.find(s => s.id === smaller);
@@ -683,27 +683,32 @@ function sizeComparison({ t, id, budget, matches, types }) {
   const alternatives = salesWithinBudget(other.tx, budget);
   if (alternatives.length < MIN_TYPE_SALES) return null;
 
-  function describe(rows) {
-    const areas = rows.map(r => Number(r.floor_area_sqm));
+  function describe(rows, all) {
+    const area = medianFloorArea(rows);
     const years = rows.map(remainingYears);
-    if (years.some(y => y === null || y < 0) || areas.some(a => !Number.isFinite(a) || a <= 0)) return null;
-    const prices = rows.filter((_, i) => years[i] >= 60).map(priceOf);
-    const long = prices.length;
-    const count = long === rows.length ? `all ${long}` : `${long} of ${rows.length}`;
+    if (years.some(y => y === null || y < 0) || area === null) return null;
+    const leased = rows.filter((_, i) => years[i] >= 60);
+    const long = leased.length;
+    // The sales buttons apply the lease filter first, then the price ceiling.
+    // The fallback below compares all sales within budget when either sample is small.
     return {
-      area: Math.round(median(areas) * 10) / 10, count,
-      price: long >= MIN_TYPE_SALES ? median(prices) : null,
+      area, count: long === rows.length ? `all ${long}` : `${long} of ${rows.length}`,
+      leased, total: all.filter(r => remainingYears(r) >= 60).length,
     };
   }
-  const small = describe(alternatives);
-  const large = describe(matches);
+  const small = describe(alternatives, other.tx);
+  const large = describe(matches, tx);
   if (!small || !large) return null;
   const question = `<strong>${smaller} or ${id} for up to ${money(budget)}?</strong>`;
-  if (small.price && large.price) {
+  if (Math.min(small.leased.length, large.leased.length) >= MIN_TYPE_SALES) {
     const space = spaceExample(t, id, budget, matches);
+    const line = ({ leased, total }) =>
+      `(${leased.length} of ${total}) · <b>${money(median(leased.map(priceOf)))}</b> · ${medianFloorArea(leased)} m²`;
+    const street = large.leased.length < matches.length ? leadingStreet(large.leased) : null;
+    const where = street ? `<br>${esc(titleCase(street.name))} had ${street.count} of those ${large.leased.length} ${id} sales.` : '';
     return [
       question,
-      `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">Median floor areas were ${small.area} m² for <a href="#${smaller}">${smaller} flats</a> and ${large.area} m² for ${id}. With at least 60 years left on the lease, median prices were ${money(small.price)} for ${smaller} (${small.count}) and ${money(large.price)} for ${id} (${large.count}).</span>`,
+      `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">The counts show how many flats with at least 60 years left sold within budget. Prices and areas are medians for those sales.<br><a href="#${smaller}">${smaller}</a> ${line(small)}<br>${id} ${line(large)}${where}</span>`,
       ...(space ? [space] : []),
     ];
   }
@@ -714,23 +719,28 @@ function sizeComparison({ t, id, budget, matches, types }) {
   ];
 }
 
+function leadingStreet(rows) {
+  const streets = new Map();
+  for (const { street_name } of rows) {
+    if (street_name) streets.set(street_name, (streets.get(street_name) || 0) + 1);
+  }
+  const [name, count] = [...streets].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))[0] || [];
+  return count >= MIN_TYPE_SALES ? { name, count } : null;
+}
+
 export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
   const budget = buyerBudget(t, id);
   if (!budget) return '';
   const matches = salesWithinBudget(tx, budget);
   if (matches.length < MIN_TYPE_SALES) return '';
-  const comparison = sizeComparison({ t, id, budget, matches, types });
+  const comparison = sizeComparison({ t, id, budget, tx, matches, types, esc });
   const leases = matches.map(remainingYears);
   const short = leases.filter(y => y !== null && y < 60).length;
   const leaseNote = leases.includes(null) ? '' : short === matches.length
     ? ' All had under 60 years left on the lease at sale.'
     : ` Of those, ${matches.length - short} had at least 60 years left on the lease at sale.`;
-  const streets = new Map();
-  for (const { street_name } of matches) {
-    if (street_name) streets.set(street_name, (streets.get(street_name) || 0) + 1);
-  }
-  const [street, count] = [...streets].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))[0] || [];
-  const streetNote = count >= MIN_TYPE_SALES ? ` ${esc(titleCase(street))} accounted for ${count} of the ${matches.length}.` : '';
+  const street = leadingStreet(matches);
+  const streetNote = street ? ` ${esc(titleCase(street.name))} accounted for ${street.count} of the ${matches.length}.` : '';
   const paragraphs = [
     `<strong>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${comparison ? '' : leaseNote}${streetNote}`,
   ];
