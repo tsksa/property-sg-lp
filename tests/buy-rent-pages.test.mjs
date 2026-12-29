@@ -12,7 +12,7 @@ import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|webapp\/BR12AWEnquireTenant\/BR12PEnquirer\.jsp|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|file\.go\.gov\.sg\/hdb-rfl-buyer-guide\.pdf#page=38$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|webapp\/BR12AWEnquireTenant\/BR12PEnquirer\.jsp|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -85,7 +85,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-28');
+  assert.equal(page.dateModified, '2026-12-29');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -231,6 +231,32 @@ test('the dated two-town example distinguishes price, lease and floor area', () 
     const guide = read(dir + 'index.html');
     for (const id of ['by-size', 'sale-size', 'sale-lease', 'sale-price']) assert.ok(guide.includes('id="' + id + '"'));
   }
+});
+
+test('the HDB listing guide separates browsing, booking and buying', () => {
+  const html = read('buy/index.html');
+  const body = html.split('<section class="article-body"')[1];
+  assert.match(body, /browse listings<\/a> before your HDB Flat Eligibility \(HFE\) letter arrives.*valid letter before the seller grants/);
+  const question = 'Can I browse HDB resale listings without an HFE letter?';
+  const answer = PAGES[0].faqs.find(([q]) => q === question)?.[1];
+  assert.match(answer, /^Yes\..*HDB Flat Portal without an HFE letter.*valid letter.*contact details, book a viewing or appoint an agent/);
+  assert.ok(body.includes(`<h3>${question}</h3>\n<p>${answer}</p>`));
+  assert.match(body, /valid HFE letter before you obtain an Option to Purchase.*when you submit the resale application/);
+  assert.equal(SOURCES.hdbListingGuide, 'https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=38');
+  assert.ok(PAGES[0].citations.includes(SOURCES.hdbListingGuide));
+  assert.ok(body.includes(`href="${SOURCES.hdbListingGuide}" target="_blank" rel="noopener">HDB’s buyer guide (PDF, page 38)`));
+});
+
+test('the listing fallback offers saved price comparisons and registered sales without leaving the site', () => {
+  const html = read('buy/index.html');
+  const section = html.split('<h2 id="resale-listings">')[1].split('<ol>')[0];
+  const help = section.match(/<details class="listing-method">\s*<summary id="listing-help">([\s\S]*?)<\/details>/)[1];
+  assert.match(help, /Find a Flat won’t open/);
+  assert.deepEqual([...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#compare-listings', '/hdb-prices/#resale-budgets']);
+  assert.ok(html.includes('<h2 id="compare-listings">'));
+  assert.ok(read('hdb-prices/index.html').includes('id="resale-budgets"'));
+  assert.match(help, /past sales.*availability with the seller/);
+  assert.doesNotMatch(read('rent/index.html'), /listing-help|hdb-rfl-buyer-guide/);
 });
 
 test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
