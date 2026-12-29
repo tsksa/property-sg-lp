@@ -1,17 +1,18 @@
 // Seller's Stamp Duty from a purchase date, a sale date and a price (JOE-504).
 // Rates and counting follow IRAS's "Seller's Stamp Duty (SSD) for Residential
-// Property" and "Stamp Duty" rates pages, checked 27 Dec 2026.
+// Property" and "Stamp Duty" rates pages, checked 30 Dec 2026.
 // Dates are plain calendar dates held at midnight UTC, so the reader's own time
 // zone never moves one by a day.
 
+import { priceCents } from './property-amount.mjs';
+
 const NEW_RULES = Date.UTC(2025, 6, 4); // bought on or after 4 Jul 2025
 const OLD_RULES = Date.UTC(2017, 2, 11); // bought 11 Mar 2017 to 3 Jul 2025
+const day = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** Accept pasted Singapore amounts. Reject broken digit groups and partial cents. */
 export function ssdAmount(value) {
-  const match = /^(?:S?\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/i.exec(value.trim());
-  if (!match) return null;
-  const cents = Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  const cents = priceCents(value);
   return cents >= 100 && cents <= 100_000_000 * 100 ? cents / 100 : null;
 }
 
@@ -26,6 +27,20 @@ export function ssdRates(bought) {
   if (bought >= NEW_RULES) return [16, 12, 8, 4];
   if (bought >= OLD_RULES) return [12, 8, 4];
   return null;
+}
+
+function leapDay(ms) {
+  const date = new Date(ms);
+  return date.getUTCMonth() === 1 && date.getUTCDate() === 29;
+}
+
+/** Use the same anniversary and rate bands as the full estimate. */
+export function ssdPeriodHint(bought) {
+  if (!Number.isFinite(bought)) return 'Enter this date to see when SSD ends.';
+  if (bought < OLD_RULES) return 'Older rules apply. Sales from 11 March 2021 fall outside the SSD period.';
+  if (leapDay(bought)) return 'For a 29 February purchase, ask your lawyer to confirm the exact anniversary.';
+  const years = ssdRates(bought).length;
+  return `No SSD from ${day.format(anniversary(bought, years))} (${years} years).`;
 }
 
 /**
@@ -65,24 +80,33 @@ const form = globalThis.document?.getElementById('ssdForm');
 if (form) {
   const $ = (id) => document.getElementById(id);
   const money = (n) => 'S$' + n.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
-  const day = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const fields = [$('ssdBought'), $('ssdSold'), $('ssdPrice'), $('ssdMarket')];
   const [bought, sold, price, market] = fields;
   const error = $('ssdError');
   const output = $('ssdOutput');
+  const period = $('ssdPeriod');
+  const showPeriod = () => {
+    if (!period) return; // Older copies of the guide still support the full estimate.
+    const hint = ssdPeriodHint(bought.validity.valid ? bought.valueAsNumber : null);
+    if (period.textContent !== hint) period.textContent = hint;
+  };
+  bought.addEventListener('input', showPeriod);
+  window.addEventListener('pageshow', showPeriod);
+  showPeriod();
+  const help = (field) => field.id + 'Help' + (field === bought && period ? ' ssdPeriod' : '');
   const clear = () => {
     output.hidden = true;
     error.textContent = '';
     fields.forEach((f) => {
       f.removeAttribute('aria-invalid');
-      f.setAttribute('aria-describedby', f.id + 'Help');
+      f.setAttribute('aria-describedby', help(f));
     });
   };
   const fail = (field, message) => {
     field.after(error);
     error.textContent = message;
     field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-describedby', 'ssdError ' + field.id + 'Help');
+    field.setAttribute('aria-describedby', 'ssdError ' + help(field));
     field.focus({ preventScroll: true });
     field.scrollIntoView({ block: 'center' });
   };
@@ -95,7 +119,7 @@ if (form) {
     if (sold.valueAsNumber < bought.valueAsNumber) return fail(sold, 'The sale date must be on or after the purchase date.');
     const salePrice = ssdAmount(price.value);
     const marketValue = ssdAmount(market.value);
-    const amountHelp = 'Enter S$1 to S$100,000,000 with up to 2 decimal places.';
+    const amountHelp = 'Enter S$1 to S$100,000,000, for example 950k or 1.5m.';
     if (salePrice === null) return fail(price, amountHelp);
     if (market.value.trim() && marketValue === null) return fail(market, amountHelp + ' Leave blank if unknown.');
     let result;
@@ -123,7 +147,11 @@ if (form) {
     } else {
       notes.push('This sale date falls outside the holding period.');
     }
-    if (result.onAnniversary) notes.push('Your sale date falls exactly on an anniversary. IRAS gives no example for that day, so ask your lawyer to confirm the rate.');
+    if (leapDay(bought.valueAsNumber) && result.freeFrom) {
+      notes.push('This estimate uses 1 March in years without 29 February. Confirm the exact dates with your lawyer.');
+    } else if (result.onAnniversary) {
+      notes.push('Your sale date falls exactly on an anniversary. IRAS gives no example for that day, so ask your lawyer to confirm the rate.');
+    }
     $('ssdNote').textContent = notes.join(' ');
     output.hidden = false;
     output.scrollIntoView({ block: 'nearest' });
