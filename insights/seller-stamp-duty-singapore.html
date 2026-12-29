@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Seller’s Stamp Duty Singapore: SSD Calculator | PropertySG</title>
-<meta name="description" content="Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.">
+<meta name="description" content="Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Seller’s Stamp Duty in Singapore: rates and calculator">
-<meta property="og:description" content="Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.">
+<meta property="og:description" content="Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.">
 <meta property="og:url" content="https://joetay.com/insights/seller-stamp-duty-singapore.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/seller-stamp-duty-singapore.jpg">
@@ -23,12 +23,12 @@
 <meta property="og:image:alt" content="Seller’s Stamp Duty: 16% sold in the first year · bought from 4 Jul 2025; 4% sold in the fourth year · bought from 4 Jul 2025.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Seller’s Stamp Duty in Singapore: rates and calculator">
-<meta name="twitter:description" content="Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.">
+<meta name="twitter:description" content="Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/seller-stamp-duty-singapore.jpg">
 <meta name="twitter:image:alt" content="Seller’s Stamp Duty: 16% sold in the first year · bought from 4 Jul 2025; 4% sold in the fourth year · bought from 4 Jul 2025.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-11-15">
-<meta property="article:modified_time" content="2026-12-27">
+<meta property="article:modified_time" content="2026-12-30">
 <meta property="article:section" content="Selling">
 <script data-jt-answer-link>
 (function () {
@@ -63,10 +63,10 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Seller’s Stamp Duty in Singapore: rates and calculator",
-  "description": "Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.",
+  "description": "Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.",
   "image": "https://joetay.com/img/insights/seller-stamp-duty-singapore.jpg",
   "datePublished": "2026-11-15",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-30",
   "inLanguage": "en-SG",
   "author": {
     "@type": "Person",
@@ -129,7 +129,7 @@
       "name": "How long must I hold a property to avoid SSD?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. In the IRAS example, a purchase on 7 July 2025 has no SSD on a sale from 7 July 2029. Check the option or agreement dates before you sign."
+        "text": "The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. If you bought on 3 July 2025, no SSD applies from 3 July 2028. If you bought on 4 July 2025, no SSD applies from 4 July 2029. Check the option or agreement dates before you sign."
       }
     },
     {
@@ -162,13 +162,16 @@
 .ssd-tool .decision-field :is(label,input,button),.ssd-tool button,#ssdOutput{scroll-margin-block:100px}
 .ssd-tool .decision-field input{min-width:0;font-size:1rem}
 .ssd-tool .decision-field label{line-height:1.35}
+.ssd-tool #ssdPeriod{margin:8px 0 0;font-size:.94rem;font-weight:700;line-height:1.45;color:#065f46}
+.ssd-tool #ssdPeriod:not(:empty){padding:9px 12px;border-radius:8px;background:#ebf7f1}
+html.jt-theme-dark .ssd-tool #ssdPeriod{background:#07172f;color:#6ee7c1}
 .ssd-tool button{width:100%}
 .ssd-tool #ssd-calculator{margin:0;line-height:1.2;scroll-margin-top:114px}
 .ssd-tool .decision-summary{margin:16px 0 0;line-height:1.4}
 .ssd-tool .decision-summary dl{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 12px;font-variant-numeric:tabular-nums;align-items:baseline}
 .ssd-tool .decision-summary dd{text-align:right;margin:0}
 .ssd-tool #ssdDuty{font-size:1.25rem}
-.ssd-tool #ssdNote{margin:12px 0 0;font-size:.94rem;line-height:1.5}
+.ssd-tool .decision-summary p{margin:12px 0 0;font-size:.94rem;line-height:1.5}
 .ssd-tool .ssd-scope{margin:14px 0 0;font-size:.875rem;line-height:1.5}
 html.jt-theme-dark .ssd-tool{background:#102447;border-color:#40506b}
 html.jt-theme-dark .ssd-tool .decision-error{color:#fecaca}
@@ -177,6 +180,7 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 .article-body .ssd-rates :is(th,td){letter-spacing:normal;text-transform:none;line-height:1.45;font-size:.92rem}
 .article-body .ssd-rates tr>:not(:first-child){text-align:center}
 @media(max-width:600px){
+  .ssd-tool #ssd-calculator{scroll-margin-top:88px}
   .ssd-tool .decision-grid{gap:10px}
   .article-body .ssd-rates :is(th,td){padding:10px 5px;font-size:.875rem}
   .article-body .ssd-rates th:first-child{width:39%}
@@ -251,7 +255,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">Seller’s Stamp Duty in Singapore: rates and calculator</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-30">Updated Dec 30, 2026</time></div>
 <h1 id="article-title">Seller’s Stamp Duty in Singapore: rates and calculator</h1><p class="article-lede">For a home bought from 4 July 2025, Seller’s Stamp Duty (SSD) starts at 16% and falls to 12%, 8% and 4% over four years. Use the higher of the sale price and market value.</p>
 <nav class="seller-jumps" aria-label="Seller’s Stamp Duty checks">
   <a href="#ssd-calculator">Calculate SSD</a>
@@ -283,12 +287,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
 <section class="decision-tool ssd-tool" aria-labelledby="ssd-calculator">
   <h2 id="ssd-calculator">Seller’s Stamp Duty calculator</h2>
-  <p id="ssdManual">Multiply the higher of your selling price and market value by the <a href="#ssd-rates-by-purchase-date">rate for your dates</a>. Round down to whole dollars, with a $1 minimum if duty applies. <a href="#what-ssd-is-charged-on">See the worked example</a>.</p>
+  <p id="ssdManual">Count three years from your purchase date if you bought from 11 March 2017 to 3 July 2025, or four years if you bought from 4 July 2025. For an earlier sale, multiply the higher of your selling price and market value by the <a href="#ssd-rates-by-purchase-date">rate for your dates</a>. Round down to whole dollars, with a $1 minimum if duty applies. <a href="#what-ssd-is-charged-on">See the worked example</a>.</p>
   <form id="ssdForm" hidden novalidate autocomplete="off">
     <div class="decision-grid">
       <div class="decision-field">
         <label for="ssdBought">Date you bought</label>
-        <input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp">
+        <input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp ssdPeriod">
+        <p id="ssdPeriod" role="status" aria-atomic="true"></p>
         <p class="decision-help" id="ssdBoughtHelp">Usually when you accepted the option. For a new HDB flat, use the Agreement for Lease.</p>
       </div>
       <div class="decision-field">
@@ -299,12 +304,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="decision-field">
         <label for="ssdPrice">Sale price (S$)</label>
         <input id="ssdPrice" type="text" inputmode="decimal" required aria-describedby="ssdPriceHelp">
-        <p class="decision-help" id="ssdPriceHelp">Enter your agreed or expected price.</p>
+        <p class="decision-help" id="ssdPriceHelp">Use 950k, 1.5m or the full price.</p>
       </div>
       <div class="decision-field">
         <label for="ssdMarket">Market value (S$, optional)</label>
         <input id="ssdMarket" type="text" inputmode="decimal" aria-describedby="ssdMarketHelp">
-        <p class="decision-help" id="ssdMarketHelp">Use the value at the sale date. We calculate on the higher figure.</p>
+        <p class="decision-help" id="ssdMarketHelp">We use the higher value on the sale date.</p>
       </div>
     </div>
     <button type="submit">Calculate SSD</button>
@@ -317,8 +322,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <dt>Estimated duty</dt><dd id="ssdDuty"></dd>
     </dl>
     <p id="ssdNote"></p>
+    <p>Selling a condo? Enter the estimated duty in the <a href="/insights/how-to-sell-condo-singapore.html#condo-proceeds">condo sale proceeds calculator</a> to check how much cash you could keep.</p>
   </div>
-  <p class="ssd-scope">Your figures stay in this browser. This estimate uses one purchase date. Check <a href="#sales-that-are-exempt">exemptions</a> and ask your lawyer about inherited homes, transfers or shares bought on different dates.</p>
+  <p class="ssd-scope">Your figures stay in this browser. This estimate uses one purchase date. For HDB flats, check the <a href="#does-ssd-apply-to-hdb-flats">Minimum Occupation Period</a> separately. Check <a href="#sales-that-are-exempt">exemptions</a> and ask your lawyer about inherited homes, transfers or shares bought on different dates.</p>
 </section>
 
 <h2 id="what-seller-s-stamp-duty-is">What Seller’s Stamp Duty is</h2>
@@ -338,7 +344,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </tbody>
 </table>
 </div>
-<p><strong>What happens on the final anniversary?</strong> IRAS gives an example of a home bought on 7 July 2025. No SSD is due on a sale from 7 July 2029. A sale one day earlier, on 6 July 2029, is still in the 4% band.</p>
+<p><strong>When can I sell without Seller’s Stamp Duty?</strong> For a home bought on 3 July 2025, no SSD applies from 3 July 2028. Buy one day later, on 4 July 2025, and the first sale date outside the holding period is 4 July 2029. These examples assume you bought the entire property on one date.</p>
+<p>In the <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">IRAS example</a>, the purchase date is 7 July 2025. A sale on 6 July 2029 falls in the 4% band. From 7 July 2029, no SSD is due.</p>
 <p>The July 2025 change lengthened the holding period from three years to four and raised each rate by four percentage points. IRAS states it applies to purchases on or after 4 July 2025, with no transition period. Older bands, for homes bought before 11 March 2017, are listed on the <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">IRAS Seller’s Stamp Duty page</a>.</p>
 
 <h2 id="how-the-holding-period-is-counted">How the holding period is counted</h2>
@@ -382,7 +389,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </ol>
 
 <h2 id="official-sources-and-review-date">Official sources and review date</h2>
-<p>Reviewed 27 Dec 2026 against IRAS’s <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" rel="noopener">stamp duty rates</a> page.</p>
+<p>Reviewed 30 Dec 2026 against IRAS’s <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty" rel="noopener">stamp duty rates</a> page.</p>
 <aside class="callout" aria-labelledby="related-guides-title"><strong id="related-guides-title">More for sellers and landlords</strong><ul style="margin-bottom:0">
     <li><a href="/sell/guide/">The seller’s guide: every selling guide in order</a></li>
     <li><a href="/faq/">Selling and renting out: common questions</a></li>
@@ -423,7 +430,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>How much is Seller’s Stamp Duty in Singapore?</h3>
 <p>For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value.</p>
 <h3>How long must I hold a property to avoid SSD?</h3>
-<p>The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. In the IRAS example, a purchase on 7 July 2025 has no SSD on a sale from 7 July 2029. Check the option or agreement dates before you sign.</p>
+<p>The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. If you bought on 3 July 2025, no SSD applies from 3 July 2028. If you bought on 4 July 2025, no SSD applies from 4 July 2029. Check the option or agreement dates before you sign.</p>
 <h3>Who pays Seller’s Stamp Duty, and when is it due?</h3>
 <p>The seller pays. For a sale contract executed in Singapore, pay within 14 days of execution. Confirm when your lawyer needs the funds because completion may be later.</p>
 <h3>Does Seller’s Stamp Duty apply to HDB flats?</h3>

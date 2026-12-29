@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { sellerStampDuty, ssdAmount, ssdRates } from '../assets/ssd-calculator.mjs';
+import { sellerStampDuty, ssdAmount, ssdPeriodHint, ssdRates } from '../assets/ssd-calculator.mjs';
+import { findGuides } from '../assets/insight-search.mjs';
 
 const at = (iso) => Date.parse(`${iso}T00:00:00Z`);
 const ssd = (bought, sold, price = 1_500_000) => sellerStampDuty({ bought: at(bought), sold: at(sold), price });
@@ -22,7 +23,11 @@ test('sale prices accept cents and grouped amounts, and reject invalid or incomp
     assert.equal(ssdAmount(value), 1_550_000.50);
   }
   assert.equal(ssdAmount('100,000,000'), 100_000_000);
-  for (const value of ['', ' ', '0', '-10', '2,00,000', '1500000.009', '1e6', '100000000.01', '0.99']) {
+  assert.equal(ssdAmount('SGD 950k'), 950_000);
+  assert.equal(ssdAmount('1.55M'), 1_550_000);
+  assert.equal(ssdAmount('S$1.00000001m'), 1_000_000.01);
+  assert.equal(ssdAmount('100m'), 100_000_000);
+  for (const value of ['', ' ', '0', '-10', '2,00,000', '1500000.009', '1e6', '100000000.01', '0.99', '100.00000001m', '1.2kk', '1.000001k', '0.00099k']) {
     assert.equal(ssdAmount(value), null, value);
   }
 });
@@ -50,6 +55,29 @@ test('the rules change for purchases on 4 July 2025', () => {
   assert.deepEqual(ssdRates(at('2025-07-04')), [16, 12, 8, 4]);
   assert.deepEqual(ssdRates(at('2017-03-11')), [12, 8, 4]);
   assert.equal(ssdRates(at('2017-03-10')), null);
+});
+
+test('the date alone agrees with the last 4% day and the first day outside SSD', () => {
+  for (const [bought, first, label] of [
+    ['2017-03-11', '2020-03-11', '11 March 2020 (3 years)'],
+    ['2025-07-03', '2028-07-03', '3 July 2028 (3 years)'],
+    ['2025-07-04', '2029-07-04', '4 July 2029 (4 years)'],
+    ['2025-07-07', '2029-07-07', '7 July 2029 (4 years)'],
+    ['2026-12-31', '2030-12-31', '31 December 2030 (4 years)'],
+  ]) {
+    assert.equal(ssdPeriodHint(at(bought)), `No SSD from ${label}.`);
+    const last = sellerStampDuty({ bought: at(bought), sold: at(first) - 86_400_000, price: 950_000 });
+    assert.equal(last.freeFrom, at(first));
+    assert.equal(last.rate, 4);
+    assert.equal(last.duty, 38_000);
+    assert.equal(ssd(bought, first).duty, 0);
+  }
+});
+
+test('the date check avoids giving a precise anniversary for incomplete, older or leap-day purchases', () => {
+  for (const value of [null, undefined, NaN, Infinity]) assert.match(ssdPeriodHint(value), /^Enter this date/);
+  assert.match(ssdPeriodHint(at('2017-03-10')), /Older rules/);
+  assert.match(ssdPeriodHint(at('2024-02-29')), /confirm the exact anniversary/);
 });
 
 test('says when the rate next falls and what waiting saves', () => {
@@ -85,6 +113,9 @@ test('the guide loads the calculator and its rates agree with the printed table'
   assert.equal(rows.length, 5);
   assert.equal((table.match(/<th scope="col" role="columnheader">/g) || []).length, 3);
   assert.match(html, /<form id="ssdForm" hidden novalidate autocomplete="off">/);
+  assert.match(html, /id="ssdPeriod" role="status" aria-atomic="true"/);
+  assert.match(html, /id="ssdOutput"[\s\S]*href="\/insights\/how-to-sell-condo-singapore\.html#condo-proceeds"/);
+  assert.match(html, /3 July 2028[\s\S]*4 July 2029/);
   assert.match(html, /<p id="ssdManual">.*href="#ssd-rates-by-purchase-date".*href="#what-ssd-is-charged-on"/);
   assert.match(html, /id="ssdMarket" type="text" inputmode="decimal" aria-describedby="ssdMarketHelp"/);
   assert.match(html, /<strong>\$124,000<\/strong>/);
@@ -92,5 +123,23 @@ test('the guide loads the calculator and its rates agree with the printed table'
   for (const id of ['ssd-calculator', 'ssd-rates-by-purchase-date', 'does-ssd-apply-to-hdb-flats', 'sales-that-are-exempt']) {
     assert.ok(links.includes(`href="#${id}"`));
     assert.ok(html.includes(`id="${id}"`));
+  }
+});
+
+test('the seller guide, feeds and directory search describe the same date check', () => {
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const slug = '/insights/seller-stamp-duty-singapore.html';
+  const item = JSON.parse(read('insights/feed.json')).items.find(row => row.url.endsWith(slug));
+  const schema = [...read(slug.slice(1)).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(row => row['@type'] === 'Article');
+  assert.equal(item.summary, schema.description);
+  assert.equal(item.date_modified.slice(0, 10), schema.dateModified);
+  assert.ok(read('insights/index.html').includes(item.summary));
+  const atom = read('insights/feed.xml').split(`<id>${item.url}</id>`)[1].split('</entry>')[0];
+  assert.ok(atom.includes(item.date_modified) && atom.includes(item.summary));
+  const detail = read('assets/insight-search.mjs').split(`'${slug}': '`)[1].split("'")[0];
+  const guide = { title: item.title, kind: 'Guide', detail };
+  for (const query of ['SSD end date', 'HDB seller stamp duty', 'SSD holding period', 'when can I sell without SSD']) {
+    assert.deepEqual(findGuides([guide], query), [guide], query);
   }
 });
