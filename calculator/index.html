@@ -10,7 +10,7 @@
 (function () {
   const hash = window.location.hash;
   const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
-    '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
+    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
   const stop = () => guard.abort();
@@ -526,6 +526,10 @@ html.jt-theme-dark #feeComparison :is(input,select){border-color:#93a0b4}
 html.jt-theme-dark #feeComparison input[aria-invalid="true"]{border-color:#fca5a5}
 html.jt-theme-dark #showQuoteFees{background:#102447;color:#f8fafc;border-color:#6ee7c1}
 #repaymentOutput{scroll-margin-top:96px}
+#resaleCashForm,#resaleCashForm input,#resaleCashError,#resaleCashOutput{scroll-margin-block:96px}
+#resaleCashStatus{margin:0;overflow-wrap:anywhere}
+#resaleCashOutput .calc-edit{display:inline-flex;align-items:center;min-height:44px;color:var(--emerald-aa);font-weight:700;text-decoration:underline;text-underline-offset:.15em}
+html.jt-theme-dark #resaleCashOutput .calc-edit{color:#6ee7c1}
 .repayment-quick{display:none}
 @media(max-width:899px){
   .repayment-quick{display:block;margin:4px 0 8px;min-height:48px}
@@ -816,7 +820,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="calc-budget-quick">
       <button type="button" id="budgetJump"><strong id="budgetQuick"></strong><span id="budgetAction">See breakdown ↓</span></button>
     </div>
-    <p class="sub">For an HDB flat with an HDB loan or a first bank loan. Replace the examples with your figures. Enter 0 where needed. Calculations stay in your browser.</p>
+    <p class="sub">For an HDB flat with an HDB loan or a first bank loan. Enter amounts like S$8,000 or 8k. Use 0 where needed. Calculations stay in your browser.</p>
     <div class="calc-loan-type" role="radiogroup" aria-label="Loan type">
       <input type="radio" id="loanHDB" name="loanType" value="HDB" checked>
       <label for="loanHDB">HDB loan<span class="type-sub">Concessionary · 2.6%</span></label>
@@ -825,17 +829,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <div class="calc-field">
       <label for="income">Monthly household income <span class="hint">gross, before CPF</span></label>
-      <input type="number" id="income" min="0" step="0.01" inputmode="decimal" required aria-errormessage="incomeProblem" value="8000" placeholder="e.g. 8000">
+      <input type="text" id="income" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="incomeProblem" value="8000" placeholder="e.g. 8000">
     </div>
     <p class="budget-problem" id="incomeProblem" hidden></p>
     <div class="calc-row">
       <div class="calc-field">
         <label for="cash">Cash (S$)</label>
-        <input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cashProblem" value="50000" placeholder="50000">
+        <input type="text" id="cash" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="cashProblem" value="50000" placeholder="50000">
       </div>
       <div class="calc-field">
         <label for="cpfOA">Usable CPF OA (S$)</label>
-        <input type="number" id="cpfOA" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cpfOAProblem" value="80000" placeholder="80000">
+        <input type="text" id="cpfOA" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="cpfOAProblem" value="80000" placeholder="80000">
       </div>
     </div>
     <p class="budget-problem" id="cashProblem" hidden></p>
@@ -857,7 +861,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <legend>Bank assessment</legend>
       <div class="calc-field">
         <label for="otherDebt">Other monthly debt payments (S$)</label>
-        <input type="number" id="otherDebt" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="debtHelp" aria-errormessage="otherDebtProblem">
+        <input type="text" id="otherDebt" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" required aria-describedby="debtHelp" aria-errormessage="otherDebtProblem">
         <p class="sub" id="debtHelp">Include car loans and credit card repayments. Enter 0 if you have none.</p>
       </div>
       <p class="budget-problem" id="otherDebtProblem" hidden></p>
@@ -915,45 +919,45 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section class="decision-tool" id="resaleCashPanel" aria-labelledby="resaleCashTitle" tabindex="-1" style="grid-column:1/-1">
     <h2 id="resaleCashTitle" tabindex="-1">How much cash do I still need for an HDB resale flat?</h2>
     <p>Start with the agreed price. Subtract your confirmed loan, the CPF you can apply to the price and the deposit already paid. Add unpaid costs you’ll cover in cash and your buffer. <a href="#cash-after-deposit">See a S$600,000 example</a>.</p>
-    <p class="decision-help">Enter Singapore dollars. Calculations stay in your browser. Use only the CPF allocated to the flat price. CPF and housing loans cannot cover cash over valuation (COV). <a href="/stamp-duty-calculator/">Estimate stamp duty separately</a> and include any unpaid cash-funded duty in your reserve.</p>
+    <p class="decision-help">Enter Singapore dollars, such as S$280,000 or 280k. Calculations stay in your browser. Use only the CPF allocated to the flat price. CPF and housing loans cannot cover cash over valuation (COV). <a href="/stamp-duty-calculator/">Estimate stamp duty separately</a> and include any unpaid cash-funded duty in your reserve.</p>
     <p class="decision-help">Still deciding what to offer? <a href="/buy/#offer-budget">Compare two resale offers against your cash budget</a>. This tool does not calculate loan eligibility, grant entitlement, stamp duty or CPF usage limits.</p>
     <div class="decision-layout">
     <div class="decision-inputs">
-    <form id="resaleCashForm" novalidate>
+    <form id="resaleCashForm" aria-labelledby="resaleCashTitle" tabindex="-1" novalidate>
       <div class="decision-grid">
         <div class="decision-field">
           <label for="resaleInput-price">Agreed purchase price (S$)</label>
-          <input id="resaleInput-price" name="price" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-price resaleCashError">
+          <input id="resaleInput-price" name="price" type="text" data-min="0.01" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-price resaleCashError">
           <p class="decision-help" id="resaleHelp-price">Enter the full resale price, including any deposit already paid.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-valuation">HDB valuation (S$)</label>
-          <input id="resaleInput-valuation" name="valuation" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-valuation resaleCashError">
+          <input id="resaleInput-valuation" name="valuation" type="text" data-min="0.01" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-valuation resaleCashError">
           <p class="decision-help" id="resaleHelp-valuation">Use the Request for Value amount. If it is not available, this breakdown cannot confirm cash readiness.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-loan">Confirmed loan amount to draw (S$)</label>
-          <input id="resaleInput-loan" name="loan" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-loan resaleCashError">
+          <input id="resaleInput-loan" name="loan" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-loan resaleCashError">
           <p class="decision-help" id="resaleHelp-loan">Use your lender-confirmed amount for this purchase, not a theoretical maximum. Your HFE/lender determines eligibility.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-cpf">Usable CPF for the flat price (S$)</label>
-          <input id="resaleInput-cpf" name="cpf" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-cpf resaleCashError">
+          <input id="resaleInput-cpf" name="cpf" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-cpf resaleCashError">
           <p class="decision-help" id="resaleHelp-cpf">After CPF retention, lease/usage limits and any CPF allocated to fees. Include confirmed grants only if not already counted in this amount.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-deposit">Option/exercise deposit already paid (S$)</label>
-          <input id="resaleInput-deposit" name="deposit" type="number" min="0" max="5000" step="0.01" inputmode="decimal" required value="0" aria-describedby="resaleHelp-deposit resaleCashError">
+          <input id="resaleInput-deposit" name="deposit" type="text" data-min="0" data-max="5000" inputmode="decimal" autocomplete="off" spellcheck="false" required value="0" aria-describedby="resaleHelp-deposit resaleCashError">
           <p class="decision-help" id="resaleHelp-deposit">Part of the price, not an extra charge. Enter 0 if unpaid; combined resale deposit is capped at S$5,000.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-cash">Cash available now (S$)</label>
-          <input id="resaleInput-cash" name="cash" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-cash resaleCashError">
+          <input id="resaleInput-cash" name="cash" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-cash resaleCashError">
           <p class="decision-help" id="resaleHelp-cash">Exclude the deposit already paid. Do not include CPF or sale proceeds not yet available.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-reserve">Remaining costs and cash buffer (S$)</label>
-          <input id="resaleInput-reserve" name="reserve" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-reserve resaleCashError">
+          <input id="resaleInput-reserve" name="reserve" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-reserve resaleCashError">
           <p class="decision-help" id="resaleHelp-reserve">Cash reserved for unpaid BSD/ABSD, legal/admin/valuation fees, insurance, agreed agent fees and your buffer. Exclude costs already paid or separately funded by CPF; do not count the deposit again.</p>
         </div>
       </div>
@@ -964,7 +968,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <div class="decision-result">
     <div id="resaleCashOutput" class="decision-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <h3 id="resaleCashStatus"></h3>
+      <h3 id="resaleCashStatus" tabindex="-1"></h3>
+      <a class="calc-edit" href="#resaleCashForm">Edit amounts ↑</a>
       <dl>
         <dt>Purchase price</dt><dd id="resale-price"></dd>
         <dt>Less confirmed loan</dt><dd id="resale-loan"></dd>
@@ -1324,7 +1329,9 @@ footer:has(> .jt-sf) > span{display:block}
   <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
-<script>
+<script type="module">
+import { dollarCents } from '/assets/property-amount.mjs';
+
 // ─────────────────────────────────────────────────────────
 // HDB / Bank loan affordability calculator
 // Everything runs client-side.
@@ -1377,9 +1384,9 @@ function recalc(trackResult = false){
   const input = id => document.getElementById(id);
   const values = {};
   let problem = '';
-  function read(id, message, valid) {
+  function read(id, message, parse, valid = () => true) {
     const field = input(id);
-    const value = Number(field.value);
+    const value = parse(field.value);
     const ok = field.value.trim() !== '' && Number.isFinite(value) && field.validity?.valid !== false && valid(value);
     if (!ok && !problem) problem = message;
     const error = input(id + 'Problem');
@@ -1388,15 +1395,18 @@ function recalc(trackResult = false){
     field.setAttribute('aria-invalid', String(!ok));
     values[id] = value;
   }
-  const money = value => value >= 0 && Number.isSafeInteger(Math.round(value * 100));
+  const money = raw => {
+    const cents = dollarCents(raw);
+    return cents === null ? null : cents / 100;
+  };
   read('income', 'Enter monthly income in dollars and cents, or 0 if none.', money);
   read('cash', 'Enter your available cash, or 0 if none.', money);
   read('cpfOA', 'Enter usable CPF savings, or 0 if none.', money);
-  read('age', 'Enter a loan age from 21 to 64. Check other ages with HDB or your bank.', value => value >= 21 && value <= 64);
-  read('tenure', 'Enter a whole number of years from 1 to 25.', value => Number.isInteger(value) && value >= 1 && value <= 25);
+  read('age', 'Enter a loan age from 21 to 64. Check other ages with HDB or your bank.', Number, value => value >= 21 && value <= 64);
+  read('tenure', 'Enter a whole number of years from 1 to 25.', Number, value => Number.isInteger(value) && value >= 1 && value <= 25);
   if (bank) {
     read('otherDebt', 'Enter other monthly debt payments, or 0 if none.', money);
-    read('bankRate', 'Enter a bank assessment rate from 0% to 100%. Use 4% to test the floor.', value => value >= 0 && value <= 100);
+    read('bankRate', 'Enter a bank assessment rate from 0% to 100%. Use 4% to test the floor.', Number, value => value >= 0 && value <= 100);
   }
   const { income, cash, cpfOA, age, tenure: requestedYears, otherDebt, bankRate } = values;
   const waLink = input('calcWhatsapp');
@@ -1535,11 +1545,11 @@ function recalc(trackResult = false){
 // all four values on every keystroke. ~250ms feels instantaneous to
 // sighted users but lets screen-reader announcements settle.
 let recalcTimer = null;
-function scheduleRecalc(){
+function scheduleRecalc(event){
   clearTimeout(recalcTimer);
   document.getElementById('calcWhatsapp').href = budgetContact;
   const pending = document.querySelector('#affordabilityForm input:enabled:invalid');
-  if (pending) {
+  if (pending || (event.target.type === 'text' && dollarCents(event.target.value) === null)) {
     recalcTimer = null;
     recalc(false);
     return;

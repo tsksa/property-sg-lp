@@ -1,5 +1,5 @@
 import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
-import { priceCents } from './property-amount.mjs';
+import { dollarCents } from './property-amount.mjs';
 
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
@@ -65,8 +65,7 @@ function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
 }
 
 function loanCents(raw) {
-  // A loan or fee can be zero. The shared property price parser is positive-only.
-  const cents = /^(?:S?\$|SGD)?\s*0+(?:\.0{1,2})?$/i.test(raw) ? 0 : priceCents(raw);
+  const cents = dollarCents(raw);
   return cents !== null && cents <= 100000000 * 100 ? cents : null;
 }
 
@@ -205,7 +204,7 @@ function resetResultActions() {
 function calculate(trackResult = false, { quiet = false } = {}) {
   fields.forEach(field => field.removeAttribute('aria-invalid'));
   // Keep the original text until parsing. Number inputs can silently turn 450k into 450.
-  const principalCents = loanCents(loanAmount.value.trim().replace(/^\.(?=\d)/, '0.'));
+  const principalCents = loanCents(loanAmount.value);
   const invalid = fields.find(field => {
     if (!field.validity.valid || (field.required && field.value.trim() === '')) return true;
     if (field === loanAmount) return principalCents === null;

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { dollarCents } from '../assets/property-amount.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -218,7 +219,7 @@ test('worked example affordability results match the affordability script (JOE-4
       activeElement: null,
     };
     const source = html.slice(html.indexOf('const fmt ='), html.indexOf('// Debounce recalc'));
-    vm.runInNewContext(`${source}\nrecalc(false);`, { document, window: {} });
+    vm.runInNewContext(`${source}\nrecalc(false);`, { document, dollarCents, window: {} });
     return elements.get('maxPrice').textContent.replace('$', 'S$');
   };
   const visible = stripTags(html);
