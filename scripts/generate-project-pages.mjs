@@ -255,16 +255,19 @@ function availabilityFaqEntries(project) {
     const homes = nf.format(project.unitCount);
     return [
       [
-        `When is the ${project.name} launch date?`,
-        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+        `How many balance units are left at ${project.name}?`,
+        `No balance-unit count appears on Sing Holdings’ project page as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} apartments are the total across five blocks. The first release may be smaller.`,
+        { id: project.availabilityStatus.sourceId, label: 'Sing Holdings project details' },
       ],
       [
-        `How many balance units are left at ${project.name}?`,
-        `No official balance-unit count has been published as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} homes include all planned apartments. Ask for the first release list by bedroom type, stack and floor to see what you can book.`,
+        `When is the ${project.name} launch date?`,
+        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+        { id: 'sing-holdings-chuan-grove-launch-2027', label: 'Sing Holdings launch plan (PDF, page 2)' },
       ],
       [
         'What does URA’s March 2027 date mean for One Chuan Grove?',
         `March 2027 is URA’s estimate for a separate land sale to developers. That site could yield about 930 homes. One Chuan Grove’s booking date remains unconfirmed. Its ${homes} apartments are spread across ${project.massing}.`,
+        { id: 'ura-chuan-grove-confirmed-list', label: 'URA land sale list (Appendix 1, site 5)' },
       ],
     ];
   }
@@ -1115,10 +1118,15 @@ function availabilitySection(project) {
     <div class="project-eyebrow">Launch and unit status · checked ${esc(formatDate(project.availabilityStatus.asOf))}</div>
     <h2 tabindex="-1" id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
     <div class="project-availability-grid">
-${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
+${availabilityFaqEntries(project).map(([question, answer, source]) => {
+    const link = source
+      ? `<p><a class="project-answer-source" href="${esc(sourcesById.get(source.id).url)}" rel="noopener">${esc(source.label)}</a></p>`
+      : '';
+    return `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p>${link}</article>`;
+  }).join('\n')}
     </div>
     <p class="project-availability-note">${project.slug === 'chuan-grove'
-      ? `The ${project.unitCount.toLocaleString('en-SG')} homes are the project total. The first release may be smaller. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
+      ? `Check which units the developer releases by bedroom type, stack and floor. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
       : 'A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.'}</p>
   </div>
 </section>`;
