@@ -83,6 +83,7 @@ html.jt-theme-dark .town-sales {
 #medians .ts-comparison span { display: block; color: var(--emerald-text); text-decoration: underline; text-underline-offset: 3px; }
 #medians .ts-comparison:focus-visible { outline: 2px solid var(--emerald-text); outline-offset: 2px; }
 #medians .ts-comparison:hover span { text-decoration-thickness: 2px; }
+[data-ts-station] { white-space: nowrap; font-weight: 700; }
 .ts-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: fit-content; max-width: 100%; }
 button.ts-example {
   flex: 1 1 auto;

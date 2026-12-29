@@ -1,7 +1,7 @@
 // The refresh joins the same twelve months of HDB sales used on each town page
 // to a dated map. Only scripts/build-hdb-mrt-blocks.py needs coordinates.
 import { monthLabel, quantile } from './value-card.mjs';
-import { MIN_TYPE_SALES, remainingYears } from './estate-sections.mjs';
+import { MIN_TYPE_SALES, buyerBudget, remainingYears } from './estate-sections.mjs';
 
 const comparisonTypes = new Map([
   ['Sembawang', '4-room'], ['Jurong West', '5-room'],
@@ -42,14 +42,17 @@ export function stationComparison(town, { id, tx }, groups, network = 'MRT') {
     stations.get(station).blocks.add(key);
     stations.get(station).sales.push(sale);
   }
+  const budget = network === 'MRT' && town === 'Sembawang' && id === '4-room' ? buyerBudget(town, id) : null;
   const rows = [];
   for (const [station, { blocks, sales }] of stations) {
     if (sales.length < MIN_TYPE_SALES || blocks.size < 3) continue;
     const years = sales.map(remainingYears);
     const areas = sales.map(r => Number(r.floor_area_sqm));
+    const prices = sales.map(r => Number(r.resale_price));
     rows.push({
       station, n: sales.length,
-      price: median(sales.map(r => Number(r.resale_price))),
+      price: median(prices),
+      ...(budget ? { budget, within: prices.filter(p => p <= budget).length, lowest: Math.min(...prices) } : {}),
       lease: years.every(y => y !== null && y >= 0) ? median(years) : null,
       area: areas.every(a => Number.isFinite(a) && a > 0) ? median(areas) : null,
     });
@@ -82,6 +85,15 @@ export function stationSales({ id, rows, stationByBlock }, data) {
   return { type: id, stations };
 }
 
+function stationBudget(a, b, latestFullMonth) {
+  if (!a.budget || a.budget !== b.budget) return '';
+  const sample = r => `<span data-ts-station="${r.station}" data-ts-total="${r.n}" data-ts-within="${r.within}" data-ts-median="${Math.round(r.price)}" data-ts-low="${r.lowest}">${r.within} of ${r.n}</span>`;
+  const lows = [a, b].filter(r => !r.within).map(r =>
+    ` The lowest sale price near ${r.station} MRT was $${r.lowest.toLocaleString('en-SG')}.`);
+  return `
+  <p data-ts-limit="${a.budget}"><strong>How many 4-room flats near each MRT station sold for ${money(a.budget)} or less?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, ${sample(a)} sales within 500 m of a Sembawang MRT exit met this budget, compared with ${sample(b)} near Canberra MRT.${lows.join('')}</p>`;
+}
+
 export function mrtNote(comparison, latestFullMonth, esc) {
   if (!comparison) return '';
   const { town, id, anchor, rows } = comparison;
@@ -94,7 +106,7 @@ export function mrtNote(comparison, latestFullMonth, esc) {
       ? ` The median remaining lease was ${a.lease} years near Sembawang and ${b.lease} near Canberra.` : '';
     return `
   <h3 id="sembawang-mrt">How much is a 4-room resale flat near Sembawang MRT?</h3>
-  <p>In the 12 months to ${monthLabel(latestFullMonth)}, ${a.n} four-room flats within 500 m of a Sembawang MRT exit sold for a median <strong>${money(a.price)}</strong>. Near Canberra MRT, the median was <strong>${money(b.price)}</strong> across ${b.n} sales.${size}${leases}</p>
+  <p>In the 12 months to ${monthLabel(latestFullMonth)}, ${a.n} four-room flats within 500 m of a Sembawang MRT exit sold for a median <strong>${money(a.price)}</strong>. Near Canberra MRT, the median was <strong>${money(b.price)}</strong> across ${b.n} sales.${size}${leases}</p>${stationBudget(a, b, latestFullMonth)}
   <p>We measured straight-line distances from the block to an exit. Walk the route from the flat before making an offer. <a href="${link}">Compare stations and see how we matched HDB, SLA and LTA data</a>.</p>`;
   }
   const pioneer = find('Pioneer'), boonLay = find('Boon Lay');

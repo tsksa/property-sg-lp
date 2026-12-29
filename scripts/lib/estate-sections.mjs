@@ -391,6 +391,10 @@ const BUYER_BUDGETS = {
   Yishun: { '2-room': 350000, '3-room': 400000 },
 };
 
+export function buyerBudget(town, id) {
+  return BUYER_BUDGETS[town]?.[id];
+}
+
 // Group exact sale prices once per refresh. Towns with unpublished samples
 // contribute to Singapore totals without adding a link or town-level result.
 export function budgetSales({ inWin, indexRows, latestFullMonth, types }) {
@@ -595,7 +599,7 @@ function sizeComparison({ t, id, budget, matches, types }) {
 }
 
 export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
-  const budget = BUYER_BUDGETS[t]?.[id];
+  const budget = buyerBudget(t, id);
   if (!budget) return '';
   const matches = salesWithinBudget(tx, budget);
   if (matches.length < MIN_TYPE_SALES) return '';

@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { comparisonSales, isTownPage, labelTownTable, matchedMedian, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { saleFilter, saleLimits } from '../assets/estate-sales.mjs';
@@ -687,7 +687,7 @@ test('minimum size and storey use exact areas and the lower edge of each reporte
   assert.equal(blocks({}).length, 4);
 });
 
-function mountTownSales(tx) {
+function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice } = {}) {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const elements = [];
   function createElement(tag) {
@@ -711,9 +711,31 @@ function mountTownSales(tx) {
   vm.runInNewContext(source, context);
   const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
   const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: tx.length });
-  context.mount(createElement('div'), rows, data, '3-room', new Map(), [], null, () => {});
+  const apply = context.mount(createElement('div'), rows, data, '3-room', samples(rows), [], null, heading);
+  if (choice) apply(choice);
   return elements;
 }
+
+test('a station shortcut keeps short leases, names the station and can open all sales cheapest first', () => {
+  const tx = Array.from({ length: 10 }, (_, i) => sale({ resale_price: String(409000 - i * 1000) }));
+  for (const within of [0, 1]) {
+    let title;
+    const elements = mountTownSales(tx, {
+      samples: rows => new Map([['Central', rows]]),
+      heading: text => { title = text; },
+      choice: { near: { name: 'Central', limit: within ? 400000 : 399999, total: 10, within, median: 404500, lowest: 400000 } },
+    });
+    const status = elements.find(e => e.className === 'ts-count');
+    assert.equal(title, '3-room near Central MRT');
+    assert.equal(status.textContent, within ? '1 of 10 sales near Central MRT at $400,000 or less' : '1–6 of 10 sales near Central MRT');
+    const first = elements.find(e => e.tag === 'ul').children[0];
+    const line = first.children.find(e => e.className === 'ts-line');
+    assert.equal(line.children.at(-1).textContent, '$400,000');
+    elements.find(e => e.textContent === 'Clear').click();
+    assert.equal(title, '');
+    assert.equal(status.textContent, '1–6 of 10 sales');
+  }
+});
 
 test('changing either minimum updates the visible sales immediately, and Clear restores them', () => {
   const elements = mountTownSales([sale({ floor_area_sqm: '67.5' }), sale({ floor_area_sqm: '70' }),
@@ -1064,6 +1086,18 @@ test('station filters use complete, distinct samples for the correct type or fal
     { ...a, name: 'South' },
   ]) assert.equal(stationSamples({ type, stations: [a, invalid] }, type, rows).size, 0);
   assert.equal(stationSamples(mrt, type, rows.map(r => ({ ...r, block: '1' }))).size, 0);
+});
+
+test('the station shortcut verifies both the price cap and the lowest price when no sale fits', () => {
+  const sales = Array.from({ length: 10 }, (_, i) => ({ cents: 55000000 + i, years: 45 + i }));
+  const samples = new Map([['Central', sales]]);
+  const item = { name: 'Central', limit: 550000, total: 10, within: 1, median: 550000, lowest: 550000 };
+  assert.ok(matchesStationBudget(samples, item));
+  assert.ok(matchesStationBudget(samples, { ...item, limit: 549999, within: 0 }));
+  assert.equal(matchesStationBudget(samples, { ...item, limit: 549999, within: 0, lowest: 550000.01 }), false);
+  for (const stale of [{ name: 'Other' }, { limit: 0 }, { total: 9 }, { within: 0 }, { median: 550001 }, { lowest: 0 }]) {
+    assert.equal(matchesStationBudget(samples, { ...item, ...stale }), false);
+  }
 });
 
 test('each town offers exactly the registered sales in its published flat types and month window', () => {
