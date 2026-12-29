@@ -191,9 +191,9 @@ test('upgrader guide preserves funding and tax caveats and discoverability', () 
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.ok(article.mainEntityOfPage.endsWith('/' + slug + '.html'));
   assert.equal(article.datePublished, '2026-09-20');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-30');
   assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
-  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 27, 2026</time>`));
+  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 30, 2026</time>`));
   const faq = schemas.find(s => s['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 4);
   for (const entry of faq.mainEntity) {

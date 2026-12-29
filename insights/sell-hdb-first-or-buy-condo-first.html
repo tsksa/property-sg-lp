@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sell HDB or Buy Condo First? Costs and Dates | PropertySG</title>
-<meta name="description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
+<meta name="description" content="Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Sell HDB or Buy Condo First? Costs and Dates">
-<meta property="og:description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
+<meta property="og:description" content="Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.">
 <meta property="og:url" content="https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/sell-hdb-first-or-buy-condo-first.jpg">
@@ -23,12 +23,12 @@
 <meta property="og:image:alt" content="Sell HDB first or buy condo first?: $480,000 illustrative funds after sale; $25,000 illustrative deposit shortfall before sale.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sell HDB or Buy Condo First? Costs and Dates">
-<meta name="twitter:description" content="Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.">
+<meta name="twitter:description" content="Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/sell-hdb-first-or-buy-condo-first.jpg">
 <meta name="twitter:image:alt" content="Sell HDB first or buy condo first?: $480,000 illustrative funds after sale; $25,000 illustrative deposit shortfall before sale.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-09-20">
-<meta property="article:modified_time" content="2026-12-27">
+<meta property="article:modified_time" content="2026-12-30">
 <meta property="article:section" content="Buying">
 
 
@@ -38,7 +38,39 @@
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
 <link rel="stylesheet" href="/assets/flat-check.css">
+<link rel="stylesheet" href="/assets/decision-tools.css">
 <style>
+.upgrade-tool{margin:28px 0;overflow-wrap:anywhere}
+.upgrade-tool [hidden],.upgrade-tool .decision-error:empty{display:none}
+.upgrade-tool #upgrade-check{margin:0 0 12px;line-height:1.25;font-size:1.3rem}
+.upgrade-tool :is(h3,button,input,a,.decision-summary){scroll-margin-block:106px}
+.upgrade-tool .upgrade-tip{border-left:3px solid #087a5b;padding-left:14px}
+.upgrade-tool fieldset{min-width:0;padding:0;margin:20px 0;border:0}
+.upgrade-tool legend{font-weight:700;line-height:1.4;padding:0}
+.upgrade-tool .decision-grid{gap:16px 20px;margin:12px 0 0}
+.upgrade-tool .decision-field input{min-width:0;font-size:1rem}
+.upgrade-tool .decision-field label{line-height:1.35}
+.upgrade-tool :is(.decision-help,.decision-error,.upgrade-note){font-size:.9rem;line-height:1.5;margin:6px 0 0}
+.upgrade-tool .decision-error{color:#a21d28}
+.upgrade-tool .upgrade-note{margin-top:16px}
+.upgrade-tool .upgrade-try,.upgrade-tool .upgrade-actions{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.upgrade-tool .upgrade-try p{flex:1 1 17rem;font-size:.94rem;line-height:1.5;margin:0}
+.upgrade-tool button{width:100%;white-space:normal;line-height:1.35}
+.upgrade-tool button[type=button]{background:transparent;color:#065f46;border:1px solid currentColor;padding:10px 14px;width:auto}
+.upgrade-tool .decision-summary{margin:16px 0 0}
+.upgrade-tool .decision-summary p{margin:0 0 12px;line-height:1.5}
+.upgrade-tool .decision-summary strong{display:block;font-size:1.13rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.upgrade-tool .decision-summary a{display:inline-flex;min-height:44px;align-items:center;margin-top:6px}
+html.jt-theme-dark .upgrade-tool{background:#102447;border-color:#40506b}
+html.jt-theme-dark .upgrade-tool button[type=button]{color:#6ee7c1}
+html.jt-theme-dark .upgrade-tool .decision-error{color:#fecaca}
+html.jt-theme-dark .upgrade-tool [aria-invalid=true]{border-color:#fca5a5}
+html.jt-theme-dark .upgrade-tool :focus-visible{outline-color:#6ee7c1}
+@media(max-width:600px){
+  .upgrade-tool .decision-grid{grid-template-columns:1fr;gap:14px}
+  .upgrade-tool .decision-summary{padding:12px}
+  .upgrade-tool button[type=button]{width:100%}
+}
 .article-body .order-compare{line-height:1.45}
 .article-body .order-compare :is(th,td){font-size:1rem;letter-spacing:normal;text-transform:none;vertical-align:top}
 .article-body .order-compare tbody th{background:transparent;white-space:nowrap;text-align:left}
@@ -99,9 +131,9 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Sell HDB or Buy Condo First? Costs and Dates",
-  "description": "Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.",
+  "description": "Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.",
   "datePublished": "2026-09-20",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-30",
   "inLanguage": "en-SG",
   "author": {
     "@type": "Person",
@@ -244,7 +276,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">HDB-to-condo upgrade</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Buying</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Buying</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-30">Updated Dec 30, 2026</time></div>
 <h1 id="article-title">Sell your HDB first or buy a condo first?</h1><p class="article-lede">Sell first if you need the flat’s proceeds for your condo deposit. Buying first can work if you can pay the deposit, stamp duties and both loans while you wait for a sale.</p>
 <nav class="seller-jumps" aria-label="HDB to condo decisions">
   <a href="#eligibility">Keep my HDB?</a>
@@ -281,7 +313,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </ul>
 </aside>
 <h2 id="choose-sequence">Should I sell my HDB before buying a condo?</h2>
-<p>Start with the earliest payment you need to make. In the <a href="#worked-example">$1.5 million example</a>, the owners expect enough money after selling. They are still $25,000 short on the day the condo deposit is due.</p>
+<p>Start with the earliest payment you need to make. In the <a href="#worked-example">$1.5 million example</a>, the owners expect enough money after selling. They are still $25,000 short on the day the condo deposit is due. <a href="#upgrade-check">Check your early payments and overall budget</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Sell first, buy first or both together">
 <table class="order-compare" role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Order</th><th scope="col" role="columnheader">Money you need</th><th scope="col" role="columnheader">What can go wrong</th></tr></thead>
@@ -333,6 +365,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Deduct your remaining loan, CPF housing refund and selling costs from the sale price to estimate cash. Add only the CPF amount available for the new purchase. Check when each amount will arrive before you agree to a deposit date.</p>
 <p>Start with your CPF principal and accrued interest. A property pledge can increase the refund. From age 55, part or all of the refund may go towards the Full Retirement Sum in your Retirement Account. Check your available Ordinary Account balance before counting on the refund.</p>
 <p>Use the <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">HDB sale proceeds calculator</a>. Check CPF Board’s guides to <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home" rel="noopener">sale proceeds</a>, <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/selling-your-flat-age-55-cpf-refund" rel="noopener">refunds from age 55</a> and <a href="https://www.cpf.gov.sg/service/article/when-i-sell-my-existing-property-what-can-i-do-with-the-sale-proceeds-that-are-refunded-to-my-cpf-accounts" rel="noopener">using the money for housing</a>.</p>
+<p><strong>When will the CPF refund arrive?</strong> <a href="https://www.cpf.gov.sg/service/article/how-long-does-it-take-to-process-the-refunds-from-sale-of-my-property-to-my-cpf-account" rel="noopener">CPF Board</a> normally processes electronic refunds within three working days. Manual refunds can take up to 15 working days from receipt of the cheque or cashier’s order. Allow time to use the funds for the condo too.</p>
 <h2 id="worked-example">How much cash do I need for a $1.5 million condo?</h2>
 <p><strong>In this example the owners have $45,000 left after selling but are $25,000 short if the deposit comes first.</strong> They have $50,000 in savings. The condo needs a $75,000 deposit before their flat sale completes.</p>
 <p><strong>Illustrative assumptions, not a loan offer or client result.</strong> The owners sell their HDB for $700,000. They repay a $250,000 loan, refund $200,000 to CPF and set aside $20,000 in sale costs. Assume they can reuse the full CPF refund once it arrives.</p>
@@ -360,6 +393,72 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </table>
 </div>
 <p>The deposit is counted once. After paying $75,000 towards the $375,000 price balance, another $300,000 remains. That balance is separate from any <a href="#absd">ABSD on a second home</a>.</p>
+<section class="decision-tool upgrade-tool" aria-labelledby="upgrade-check">
+  <h3 id="upgrade-check">Will my HDB sale cover the condo deposit?</h3>
+  <p>If the deposit falls due before your sale money arrives, you need another source of cash for that payment. In the example above, $50,000 covers only part of the $75,000 deposit. The <strong>$25,000 shortfall</strong> comes first, even though the full budget leaves $45,000.</p>
+  <p class="upgrade-tip"><strong>What if stamp duty is due early too?</strong> If you also pay the $44,600 BSD in cash before the sale proceeds arrive, the gap rises to <strong>$69,600</strong>. Move the duty out of later costs so you count it once. Check <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty">IRAS payment deadlines</a> with your lawyer.</p>
+  <form id="upgrade-form" hidden novalidate data-jt-result-actions autocomplete="off" aria-labelledby="upgrade-check">
+    <div class="upgrade-try">
+      <p>Enter Singapore dollars or 0 if none. Your figures stay in this browser.</p>
+      <button id="upgrade-example" type="button">Try the example</button>
+    </div>
+    <fieldset>
+      <legend>Before the sale funds arrive</legend>
+      <div class="decision-grid">
+        <div class="decision-field">
+          <label for="upgrade-cash">Cash available now</label>
+          <input id="upgrade-cash" type="text" inputmode="decimal" data-example="50,000" required aria-describedby="upgrade-cash-hint">
+          <p class="decision-help" id="upgrade-cash-hint">Use cash set aside for the move. Leave out money you haven’t received.</p>
+        </div>
+        <div class="decision-field">
+          <label for="upgrade-early">Cash payments due early</label>
+          <input id="upgrade-early" type="text" inputmode="decimal" data-example="75,000" required aria-describedby="upgrade-early-hint">
+          <p class="decision-help" id="upgrade-early-hint">Include the deposit, <a href="/stamp-duty-calculator/#marketValue">stamp duties</a> and fees due before the sale money arrives.</p>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>After the sale funds arrive</legend>
+      <div class="decision-grid">
+        <div class="decision-field">
+          <label for="upgrade-sale">HDB sale cash still to come</label>
+          <input id="upgrade-sale" type="text" inputmode="decimal" data-example="230,000" required aria-describedby="upgrade-sale-hint">
+          <p class="decision-help" id="upgrade-sale-hint">Use <a href="/insights/selling-hdb-after-mop-singapore.html#hdb-sale-proceeds-calculator">net proceeds</a> after loan, CPF refund and costs. Exclude cash already received.</p>
+        </div>
+        <div class="decision-field">
+          <label for="upgrade-balance">Condo price still to pay</label>
+          <input id="upgrade-balance" type="text" inputmode="decimal" data-example="300,000" required aria-describedby="upgrade-balance-hint">
+          <p class="decision-help" id="upgrade-balance-hint">Subtract the confirmed loan and any deposit counted above from the price.</p>
+        </div>
+        <div class="decision-field">
+          <label for="upgrade-cpf">CPF for the remaining price</label>
+          <input id="upgrade-cpf" type="text" inputmode="decimal" data-example="200,000" required aria-describedby="upgrade-cpf-hint">
+          <p class="decision-help" id="upgrade-cpf-hint">Use only the CPF available and approved for this balance when it falls due.</p>
+        </div>
+        <div class="decision-field">
+          <label for="upgrade-costs">Other cash costs due later</label>
+          <input id="upgrade-costs" type="text" inputmode="decimal" data-example="60,000" required aria-describedby="upgrade-costs-hint">
+          <p class="decision-help" id="upgrade-costs-hint">Include remaining duties, legal fees and moving costs. Leave out bills already counted.</p>
+        </div>
+      </div>
+    </fieldset>
+    <p id="upgrade-error" class="decision-error" role="alert"></p>
+    <button type="submit">Check both payment stages</button>
+    <div class="decision-summary" id="upgrade-result" role="region" aria-labelledby="upgrade-before upgrade-after" tabindex="-1" hidden>
+      <p><strong id="upgrade-before"></strong></p>
+      <p><strong id="upgrade-after"></strong></p>
+      <p id="upgrade-need"></p>
+      <p id="upgrade-note"></p>
+      <div class="upgrade-actions">
+        <button type="button" id="upgrade-edit">Edit figures</button>
+        <button type="button" id="upgrade-restore" hidden>Restore my figures</button>
+      </div>
+      <a href="#discuss-plan">Discuss my timeline with Joe</a>
+    </div>
+  </form>
+  <p class="upgrade-note">The example assumes only the deposit is due early and excludes ABSD. Add any ABSD when it falls due, even if you expect a refund. This check assumes the loan and usable CPF are confirmed. Include any temporary financing costs separately.</p>
+</section>
+<script type="module" src="/assets/upgrade-cash.mjs"></script>
 <h3>Can I still borrow 75% if I buy first?</h3>
 <p>Check how your bank will count the HDB mortgage. Under <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">MAS loan limits</a>, if one existing housing loan counts, the usual maximum is 45% with at least 25% cash. On $1.5 million, that is at most $675,000 borrowed and at least $375,000 in cash. Age and loan tenure can lower the limit further.</p>
 <p>Ask the lender to confirm both scenarios in writing. Use each loan quote to <a href="/calculator/#repaymentPanel">estimate monthly repayments</a>. The separate HDB resale cash estimate is not a private-condo approval assessment.</p>
