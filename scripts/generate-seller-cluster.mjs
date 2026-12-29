@@ -51,6 +51,8 @@ export const SOURCES = {
   irasSsd: "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property",
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
   irasStampTiming: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties',
+  irasLease: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property',
+  irasPayer: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/who-should-pay-stamp-duty/',
   irasRentalIncome: 'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out',
   uraRenting: 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
@@ -421,8 +423,8 @@ html.jt-theme-dark .proceeds-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'renting-out-hdb-condo-singapore',
     stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-29',
-    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
+    modified: '2026-12-30',
+    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting, SOURCES.hdbRentRegulations, SOURCES.hdbRoomRegulations, SOURCES.irasLease, SOURCES.irasPayer],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
     category: 'Renting out',
@@ -495,7 +497,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 `,
     body: `
 <h2 id="hdb-rental-limits">HDB rental fees and limits by flat size</h2>
-<p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>.</p>
+<p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>. <a href="/rent/#lease-duty">Check the lease term and stamp duty</a>.</p>
 <details class="rent-count" id="rent-count" hidden>
   <summary>Check how many people can stay</summary>
   <fieldset>
@@ -559,7 +561,8 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h3>Who can rent out a flat?</h3>
 <p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
 <h3>When do you need HDB rental approval?</h3>
-<p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
+<p>Get written approval from HDB online before your tenants move in. Reapply for each new tenancy or renewal. The minimum stay is 6 months per tenant. These limits apply to both <a href="${SOURCES.hdbRentRegulations}" rel="noopener">whole flats</a> and <a href="${SOURCES.hdbRoomRegulations}" rel="noopener">bedrooms</a>.</p>
+<p><strong>Can I offer a three-year lease?</strong> HDB can approve up to 3 years if every tenant is Singaporean or Malaysian. If any tenant is neither, including a non-Malaysian Singapore permanent resident, the maximum is 2 years per approval. Check the dates on the approval letter before handover.</p>
 <h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
   <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. You can print proof that you qualify to rent out the whole flat.</li>
@@ -572,7 +575,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h3 id="hdb-tenant-list">How do I prove a tenant is registered?</h3>
 <p>Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> and go to My Flat → Purchased Flat → Renting Out. Choose the flat or bedroom option, then <strong>Enquiry on Tenants</strong> to print HDB’s letter listing the registered tenants. Tenants can also <a href="/rent/#hdb-tenant-check">check their own registration with HDB</a>.</p>
 <h3>Who may be your tenant</h3>
-<p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
+<p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. For a whole flat, Work Permit holders in construction, manufacturing, marine and process must be Malaysian. The manufacturing restriction does not apply to bedrooms. Tourists cannot rent. Check the <a href="/rent/#hdb-bedroom">separate bedroom rules</a>.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
 <h3>How many tenants</h3>
 <div class="guide-data cols-2">
@@ -636,8 +639,11 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <p>Check your development’s by-laws too. The management corporation can set house rules on move-ins, renovation hours and use of facilities that your tenant must follow.</p>
 
 <h2>The tenancy agreement and stamp duty</h2>
-<p>A written tenancy agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. The agreement normally makes the tenant responsible for paying it. Stamp duty is due within 14 days of signing if the document is signed in Singapore.</p>
-<div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = <strong>$326</strong>, rounded down to the nearest dollar.</p></div>
+<p>Put the rent, term, deposit, repairs and early exit terms in writing. The <a href="${SOURCES.irasPayer}" rel="noopener">tenant pays stamp duty</a> unless the agreement says otherwise. Pay <a href="${SOURCES.irasStampTiming}" rel="noopener">within 14 days of signing</a> in Singapore, or within 30 days of receiving the agreement in Singapore if it was signed overseas.</p>
+<p><a href="${SOURCES.irasLease}" rel="noopener">IRAS uses the higher of contract rent and market rent</a>. Include charges for furniture, maintenance and services. Exclude GST. Average annual rent of $1,000 or less is exempt. Otherwise, for a lease of up to four years duty is 0.4% of the total rent. For longer or indefinite leases use 0.4% of four times the average annual rent.</p>
+<div class="callout"><strong>How much stamp duty applies to a two-year lease?</strong>
+<p>A two-year lease at $3,400 a month has a total rent of $81,600. If market rent is no higher and there are no extra charges, lease duty is 0.4% × $81,600 = <strong>$326</strong>, rounded down to the nearest dollar.</p>
+<p>With market rent of $3,600 a month, use $86,400 over 24 months. Duty rises to <strong>$345</strong>. <a href="/rent/#lease-duty">Calculate stamp duty for your lease</a>.</p></div>
 
 <h2>Tax on rental income</h2>
 <p>Net rental income is taxable and is declared in your own income tax return. IRAS taxes rent from the date it is due, not the date you receive it. You may deduct expenses incurred to produce the rent, such as mortgage interest, property tax, fire insurance, maintenance and the cost of securing a tenant.</p>
@@ -658,13 +664,14 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h2>Official sources and review date</h2>
 <p>Reviewed ${reviewed} against HDB’s <a href="${SOURCES.hdbRentEligibility}" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="${SOURCES.hdbRentRegulations}" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="${SOURCES.uraRenting}" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> and IRAS’s <a href="${SOURCES.irasRentalIncome}" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
 <p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>
+<p>On 30 December 2026 we checked the approval periods for flats and bedrooms, the Work Permit conditions and the lease duty examples against HDB and IRAS.</p>
 <p>On 27 December 2026, we checked the fees, room limits and lease end dates against HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">application process</a> and <a href="${SOURCES.hdbRoomEligibility}" rel="noopener">bedroom rules</a>, plus the separate <a href="${SOURCES.hdbEcConditions}" rel="noopener">EC conditions</a> and <a href="${SOURCES.uraRenting}" rel="noopener">URA occupancy limits</a>.</p>`,
     faqs: [
       ['Can I rent out my whole HDB flat?', 'Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP.'],
       ['How much does HDB rental approval cost?', 'HDB charges an administrative fee of $18 for each application to rent out a whole flat, and $9 for each bedroom if you rent out rooms. A renewal counts as a new application.'],
       ['Can I rent out a room in my HDB flat?', 'Yes, if you own a 3-room or bigger flat, get HDB’s approval first and keep living there. You may rent out 1 bedroom in a 3-room flat and 2 in a 4-room or bigger flat.'],
       ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. You may rent out bedrooms during the MOP if you register the rental with HDB within 7 days.'],
-      ['What is the minimum rental period in Singapore?', 'For an HDB flat, each tenant must rent for at least 6 months per application. For a private home, URA requires every occupant to stay at least three consecutive months. Short-term letting is not allowed in either.'],
+      ['What is the minimum rental period in Singapore?', 'The minimum is 6 months per tenant for an HDB flat or bedroom and three consecutive months for a private home. HDB approval can cover up to three years if all tenants are Singaporean or Malaysian, or up to two years otherwise. Owners must reapply for renewals.'],
       ['How many tenants can I have?', 'In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.'],
       ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],
       ['Is rental income taxable in Singapore?', 'Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.'],

@@ -253,6 +253,7 @@ const nextSteps = {
   'how-much-is-sellers-stamp-duty-in-singapore': ['Seller’s Stamp Duty (SSD) calculator', '/insights/seller-stamp-duty-singapore.html#ssd-calculator'],
   'how-much-is-absd-for-a-singapore-citizen-buying-a-second-property': ['BSD and ABSD calculator', '/stamp-duty-calculator/#purchase-title'],
   'how-much-does-hdb-rental-approval-cost': ['Check HDB rental application steps', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-application'],
+  'what-is-the-minimum-rental-period-in-singapore': ['Check your lease term and stamp duty', '/rent/#lease-duty'],
   'what-is-the-average-rent-for-a-4-room-hdb-flat': ['Compare HDB rents by town', '/insights/singapore-rental-market-3q-2026.html#hdb-median-rents-by-town'],
 };
 

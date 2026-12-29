@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, SOURCES, servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { listingRates, priceDifference, areaThousandths, dollars } from '../assets/listing-comparison.mjs';
+import { leaseStampDuty, leaseTermHint } from '../assets/lease-duty.mjs';
 import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -331,6 +332,64 @@ test('the rent page agrees with the landlord guide and its lease duty example ad
   assert.ok(rent.includes('0.4% × $81,600 = $326'));
   assert.equal(24 * 3400, 81_600);
   assert.equal(Math.floor(0.004 * 81_600), 326);
+});
+
+test('residential lease lengths distinguish the private minimum from HDB approval limits', () => {
+  for (const s of ['', '2 years', '3.5', '-6', '1e3', '0', '9007199254740992']) {
+    assert.match(leaseTermHint(s), /Enter whole months/);
+    assert.deepEqual(leaseStampDuty({ months: s, rent: '3400' }), { invalid: 'months' });
+  }
+  assert.match(leaseTermHint('2'), /Too short/);
+  assert.deepEqual(leaseStampDuty({ months: '2', rent: '3400' }), { invalid: 'months' });
+  for (const months of ['3', '5']) assert.match(leaseTermHint(months), /private home minimum.*6 months/);
+  for (const months of ['6', '24']) assert.match(leaseTermHint(months), /HDB duration limits.*approval/);
+  for (const months of ['25', '36']) assert.match(leaseTermHint(months), /Singaporean or Malaysian.*24 months/);
+  assert.match(leaseTermHint('37'), /exceeds.*single HDB approval/);
+});
+
+test('lease duty uses the higher monthly rent and truncates only once at the end', () => {
+  const quote = (rent, months = '24', market) => leaseStampDuty({ rent, months, market });
+  const example = { basis: 8_160_000n, duty: 326n, capped: false, higherMarket: false };
+  for (const market of [undefined, ' ', '3200.99', '3.4k']) assert.deepEqual(quote('S$3,400', '24', market), example);
+  assert.deepEqual(quote('3400', '24', 'SGD 3,600'), { ...example, basis: 8_640_000n, duty: 345n, higherMarket: true });
+  assert.equal(quote('83.33', '3').duty, 0n);
+  assert.equal(quote('83.34', '3').duty, 1n);
+  assert.equal(quote('80', '6', '300').duty, 7n);
+  assert.equal(quote('999.99', '12').duty, 47n);
+  assert.equal(quote('1000', '12').duty, 48n);
+  assert.equal(quote('1000', '47').duty, 188n);
+  const four = { basis: 4_800_000n, duty: 192n, capped: false, higherMarket: false };
+  assert.deepEqual(quote('1000', '48'), four);
+  for (const months of ['49', '60']) assert.deepEqual(quote('1000', months), { ...four, capped: true });
+  for (const invalid of ['3,60', '0', '1e3', '-2', '5.005', '3.4kk', '90071992547409.92']) {
+    assert.deepEqual(quote(invalid), { invalid: 'rent' });
+    assert.deepEqual(quote('3400', '12', invalid), { invalid: 'market' });
+  }
+});
+
+test('tenant, landlord and FAQ answers lead to the same calculator with a fallback for unavailable scripts', () => {
+  const rent = read('rent/index.html');
+  const owners = read('insights/renting-out-hdb-condo-singapore.html');
+  for (const page of [rent, owners]) {
+    assert.ok(page.includes(SOURCES.irasLease) && page.includes(SOURCES.irasPayer));
+    assert.match(page, /higher of.*market rent/);
+    assert.match(page, /\$3,600.*\$86,400.*<strong>\$345<\/strong>/);
+    assert.match(page, /30 days of receiving/);
+    assert.match(page, /non-Malaysian Singapore permanent resident/);
+    assert.match(page, /four times the average annual rent/);
+    const schemas = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const source = schemas.find(s => s['@type'] === 'WebPage' || s['@type'] === 'Article');
+    assert.ok(source.citation.includes(SOURCES.irasLease) && source.citation.includes(SOURCES.irasPayer));
+  }
+  for (const html of [owners, read('faq/index.html')]) assert.ok(html.includes('href="/rent/#lease-duty"'));
+  assert.ok(rent.includes('href="#hdb-lease-term"') && rent.includes('id="hdb-lease-term"'));
+  assert.match(rent, /<h3 id="lease-duty">Lease stamp duty calculator<\/h3>/);
+  const form = rent.split('<form id="lease-form"')[1].split('</form>')[0];
+  assert.match(form, /^ hidden novalidate autocomplete="off"/);
+  assert.doesNotMatch(form, /\s(?:action|name)=/);
+  assert.equal((form.match(/<input /g) || []).length, 3);
+  assert.match(rent, /src="\/assets\/lease-duty\.mjs"/);
+  assert.doesNotMatch(read('assets/lease-duty.mjs'), /localStorage|sessionStorage|gtag\(|fetch\(|XMLHttpRequest|\.innerHTML/);
 });
 
 test('tenants can check HDB eligibility, the family exception and the correct quota month', () => {
