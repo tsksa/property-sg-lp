@@ -35,7 +35,7 @@ export const FAQ_HEADLINE = 'Singapore property FAQ';
 export const FAQ_DESCRIPTION = 'Who pays the HDB valuation fee? When can you sell after MOP? Check Singapore rules on CPF refunds, agent commission, stamp duty and renting out your home.';
 
 // Record an actual link review, never the build date.
-const linksChecked = '2026-12-27';
+const linksChecked = '2026-12-30';
 
 // Topic order follows a sale: can I sell, how, how long, at what price, what it
 // costs. `skip` drops a question that another topic already answers.
@@ -130,6 +130,7 @@ export const FAQ_TOPICS = [
     id: 'selling-condo',
     references: [
       ['CEA private property sale checklist', 'https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/'],
+      ['CPF Board order of payment', 'https://www.cpf.gov.sg/service/article/what-will-happen-to-my-sales-proceeds-after-the-sale-of-my-property'],
     ],
     title: 'Selling a condo',
     source: 'insights/how-to-sell-condo-singapore.html',
@@ -248,6 +249,7 @@ const nextSteps = {
   'what-is-cash-over-valuation-cov': ['Cash over valuation (COV) calculator', '/insights/hdb-valuation-explained.html#cov-calculator'],
   'why-is-my-flats-valuation-lower-than-recent-sales-nearby': ['Can an HDB valuation calculator guide my offer?', '/insights/hdb-valuation-explained.html#hdb-valuation-calculator'],
   'what-is-the-property-agent-commission-for-selling-an-hdb-flat-in-singapore': ['Compare two agent commission quotes', '/insights/property-agent-commission-singapore.html#commissionToolTitle'],
+  'does-the-option-fee-increase-my-condo-sale-proceeds': ['Estimate cash proceeds when you sell a condo', '/insights/how-to-sell-condo-singapore.html#condo-proceeds'],
   'how-much-is-sellers-stamp-duty-in-singapore': ['Seller’s Stamp Duty (SSD) calculator', '/insights/seller-stamp-duty-singapore.html#ssd-calculator'],
   'how-much-is-absd-for-a-singapore-citizen-buying-a-second-property': ['BSD and ABSD calculator', '/stamp-duty-calculator/#purchase-title'],
   'how-much-does-hdb-rental-approval-cost': ['Check HDB rental application steps', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-application'],
