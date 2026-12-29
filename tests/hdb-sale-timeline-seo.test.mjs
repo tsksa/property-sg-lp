@@ -178,7 +178,7 @@ test('sellers can reach the applicable deadlines, fees, prices and cash estimate
   const mop = 'insights/selling-hdb-after-mop-singapore.html';
   for (const [file, targets, reviewed] of [
     [GUIDE, ['#intent-to-sell', '#grant-otp', '#selling-costs', `/${mop}#hdb-sale-proceeds-calculator`], '2026-12-27'],
-    [mop, ['#hdb-sale-proceeds-calculator', '#step-1-confirm-mop-has-actually-cleared', '#step-2-work-out-your-net-proceeds-especially-cpf-refund', '/neighbour-prices/#block-search'], '2026-12-28'],
+    [mop, ['#hdb-sale-proceeds-calculator', '#step-1-confirm-mop-has-actually-cleared', '#step-2-work-out-your-net-proceeds-especially-cpf-refund', '/neighbour-prices/#block-search'], '2026-12-30'],
   ]) {
     const guide = read(file);
     const header = guide.split('<figure class="article-cover"')[0];
