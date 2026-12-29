@@ -18,7 +18,7 @@ test('the six-month guide separates individual prices from town medians in both 
     .map(match => JSON.parse(match[1]));
   const article = data.find(item => item['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-09-17');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-29');
   assert.match(article.description, /\$390,000.*June to November 2026/);
   assert.ok(html.includes(`<meta name="description" content="${article.description}">`));
   assert.doesNotMatch(html, /March to August 2026|April to September 2026|\$385,000/);
@@ -54,16 +54,22 @@ test('both rankings reconcile to the published sales and keep equal medians tied
     assert.equal(source.length, 26);
     const prices = rows.map(([rank, town, all, long], i) => {
       const parse = value => {
-        const [, amount, sales] = value.match(/^(—|\$[\d,]+) (\d+) sales$/);
+        if (value === 'Median — 0 sales') return { median: NaN, sales: 0, matches: 0 };
+        const [, amount, matches, sales, cap] = value.match(/^Median (—|\$[\d,]+) (\d+) of (\d+) sales at \$(\d+)k or less$/);
+        assert.equal(Number(cap), index === 0 ? 500 : 600);
+        assert.ok(Number(matches) <= Number(sales));
         assert.equal(amount === '—', Number(sales) < 10);
-        return { median: amount === '—' ? NaN : Number(amount.slice(1).replaceAll(',', '')), sales: Number(sales) };
+        const median = amount === '—' ? NaN : Number(amount.slice(1).replaceAll(',', ''));
+        return { median, sales: Number(sales), matches: Number(matches) };
       };
       const a = parse(all);
       const b = parse(long);
       assert.equal(a.median, Number(source[i][1]));
       assert.equal(b.median, Number(source[i][2]));
       assert.ok(a.sales >= b.sales);
-      return { rank: Number(rank), town, sales: a.sales, all: a.median, long: b.median };
+      assert.ok(a.matches >= b.matches);
+      return { rank: Number(rank), town, sales: a.sales, all: a.median, long: b.median,
+        allCount: a.matches, longCount: b.matches };
     });
     assert.equal(prices.reduce((n, row) => n + row.sales, 0), count);
     assert.equal(prices[0].all, first);
@@ -72,9 +78,27 @@ test('both rankings reconcile to the published sales and keep equal medians tied
     assert.equal(ordered.filter(row => row.rank != null).length, qualified);
     assert.ok(ordered.slice(qualified).every(row => row.rank === null));
     assert.deepEqual(rankTowns(prices, 'all'), prices);
+    const expected = index === 0
+      ? [['all', 592, 19, 'Yishun', 121], ['long', 55, 7, 'Woodlands', 17]]
+      : [['all', 303, 14, 'Jurong West', 80], ['long', 198, 9, 'Sembawang', 45]];
+    for (const [basis, total, towns, top, most] of expected) {
+      const byCount = rankTowns(prices, basis, true);
+      const key = basis + 'Count';
+      assert.equal(byCount.reduce((n, row) => n + row[key], 0), total);
+      assert.deepEqual([byCount[0].town, byCount[0][key]], [top, most]);
+      assert.equal(byCount.filter(row => row.rank !== null).length, towns);
+      assert.ok(byCount.slice(towns).every(row => row[key] === 0 && row.rank === null));
+    }
     assert.equal(table.split(`/#${index + 4}-room"`).length - 1, 26);
     if (index === 1) assert.deepEqual(ordered.slice(0, 5).map(x => x.rank), [1, 2, 3, 3, 5]);
   }
+});
+
+test('budget ranks allow small counts, share ties and do not reorder the source', () => {
+  const rows = [0, 1, 3, 3, 2].map(longCount => ({ longCount, long: NaN }));
+  assert.deepEqual(rankTowns(rows, 'long', true).map(x => x.rank), [1, 1, 3, 4, null]);
+  assert.ok(rankTowns(rows, 'long').every(x => x.rank === null));
+  assert.deepEqual(rows.map(x => x.longCount), [0, 1, 3, 3, 2]);
 });
 
 test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', () => {
