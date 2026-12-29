@@ -626,6 +626,15 @@ const cases = [
       background: [card, 'background'],
     }));
   }),
+  ...['', 'html.jt-theme-dark '].map(prefix => {
+    const row = prefix + '.project-unitmix-table tr.is-sold-out :is(th,td)';
+    return {
+      name: `project sold-out unit type and values, ${prefix ? 'dark' : 'light'}`,
+      file: 'new-launches/new-launches.css',
+      foreground: [row, 'color'],
+      background: [row, 'background'],
+    };
+  }),
   // JOE-451: the rest of each project page in dark mode. Literal colours
   // restated outside the token remap, each against the surface it sits on.
   ...[

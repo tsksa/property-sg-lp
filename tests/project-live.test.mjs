@@ -10,7 +10,8 @@ const script = fs.readFileSync(new URL('../new-launches/project-live.js', import
 
 function node(text = '') {
   return {
-    textContent: text, hidden: false, style: {}, children: [],
+    textContent: text, hidden: false, style: {}, children: [], attributes: {},
+    setAttribute(key, value) { this.attributes[key] = value; },
     classList: { values: new Set(), add(value) { this.values.add(value); } },
     appendChild(child) { this.children.push(child); this.textContent += child.textContent; },
   };
@@ -18,28 +19,37 @@ function node(text = '') {
 function setup(fetchImpl) {
   const rows = new Map(['Sold out', 'Available', 'Unknown', 'Awaiting price'].map((type) => {
     const row = node();
-    row.cells = Object.fromEntries(['price', 'psf', 'available'].map((key) => [key, node('—')]));
+    Object.defineProperty(row, 'cells', { get: () => Object.fromEntries(row.children.map(cell => [cell.attributes['data-live'], cell])) });
     row.getAttribute = () => type;
     row.querySelector = (selector) => row.cells[selector.match(/data-live="([^"]+)"/)[1]];
     return [type, row];
   }));
-  const totals = Object.fromEntries(['soldPercent', 'available', 'from', 'psf'].map((key) => [key, node('—')]));
   const summary = node(); summary.hidden = true;
+  const header = node(); const footer = node();
+  const caption = node();
+  const table = { querySelector: selector => ({ 'thead tr': header, 'tfoot tr': footer })[selector], createCaption: () => caption };
+  header.querySelector = () => header.children.find(cell => 'data-live' in cell.attributes);
   const status = node("Live prices load here; ask Joe for today's price list.");
-  const bar = node(); const section = node();
+  const section = node();
   section.getAttribute = key => ({ 'data-slug': 'pinery-residences', 'data-home-count': '588' })[key];
   section.querySelectorAll = () => [...rows.values()];
-  section.querySelector = (selector) => {
-    const total = selector.match(/data-live-total="([^"]+)"/);
-    return total ? totals[total[1]] : ({ '[data-live-summary]': summary, '[data-live-status]': status, '[data-live-bar]': bar })[selector];
-  };
+  section.querySelector = (selector) => ({
+    '.project-unitmix-table': table,
+    '[data-live-summary]': summary, '[data-live-status]': status,
+  })[selector];
   const requests = [];
   const fetch = (...args) => { requests.push(args); return fetchImpl(...args); };
   vm.runInNewContext(script, {
     window: { fetch }, fetch, Intl, Date,
     document: { title: 'Pinery Residences', querySelector: () => section, createElement: () => node(), createTextNode: node },
   });
-  return { rows, totals, summary, status, bar, section, requests };
+  return {
+    rows, summary, status, header, footer, caption, section, requests,
+    get totals() {
+      return Object.fromEntries(summary.children.filter(n => n.className === 'project-live-stat')
+        .map(n => [n.children[0].attributes['data-live-total'], n.children[0]]));
+    },
+  };
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 function liveData({ available = 35, mix } = {}) {
@@ -51,7 +61,7 @@ function liveData({ available = 35, mix } = {}) {
       { unitType: 'Available', numberOfAvailableUnits: 35, minPrice: 2842000, maxPrice: 3100000, minPsf: 2378, maxPsf: 2784 },
     ],
   }, { now: new Date('2026-10-22T12:00:00Z') });
-  return { ...summary, source: { url: summary.detailUrl }, fetchedAt: '2026-10-22T12:00:00Z' };
+  return { ...summary, slug: 'pinery-residences', source: { url: summary.detailUrl }, fetchedAt: '2026-10-22T12:00:00Z' };
 }
 const response = (data) => ({ ok: true, json: async () => data });
 
@@ -59,11 +69,24 @@ test('delayed live prices leave static fallback intact, then show only available
   let resolve;
   const ui = setup(() => new Promise((done) => { resolve = done; }));
   assert.equal(ui.summary.hidden, true);
-  assert.equal(ui.totals.from.textContent, '—');
+  assert.equal(ui.header.children.length, 0);
+  assert.equal(ui.summary.children.length, 0);
+  assert.equal(ui.footer.children.length, 0);
+  assert.equal(ui.rows.get('Available').children.length, 0);
   assert.match(ui.status.textContent, /ask Joe/);
   resolve(response(liveData()));
   await settle();
   assert.equal(ui.summary.hidden, false);
+  assert.match(ui.caption.textContent, /Scroll across for prices and availability/);
+  assert.deepEqual(ui.summary.children.slice(0, 4).map(stat => stat.children[1].textContent),
+    ['sold', 'units left', 'available units from', 'available units psf']);
+  assert.deepEqual(ui.header.children.map(th => th.textContent), ['From', 'PSF', 'Available']);
+  assert.ok(ui.header.children.every(th => th.scope === 'col'));
+  assert.equal(ui.footer.children[0].colSpan, 3);
+  for (const row of ui.rows.values()) assert.deepEqual(Object.keys(row.cells), ['price', 'psf', 'available']);
+  assert.equal(ui.rows.get('Unknown').cells.available.textContent, 'Unconfirmed');
+  assert.equal(ui.summary.children[4].children[0].style.width, '94%');
+  assert.equal(ui.status.children.at(-2).attributes['data-cta-location'], 'launch_unit_mix');
   assert.equal(ui.totals.from.textContent, '$2.842m');
   assert.equal(ui.totals.psf.textContent, '$2,378–2,784');
   assert.equal(ui.totals.available.textContent, '35 of 588');
@@ -79,9 +102,28 @@ test('an agency count that includes other units cannot replace the residential f
   const ui = setup(async () => response(data));
   await settle();
   assert.equal(ui.summary.hidden, true);
-  assert.equal(ui.rows.get('Available').cells.price.textContent, '—');
+  assert.equal(ui.rows.get('Available').children.length, 0);
   assert.equal(ui.section.classList.values.has('is-live'), false);
   assert.match(ui.status.textContent, /ask Joe/);
+});
+
+test('cached unit tables with existing price cells do not gain duplicate columns', async () => {
+  const ui = setup(async () => response(liveData()));
+  for (const key of ['price', 'psf', 'available']) {
+    const th = node(key);
+    th.setAttribute('data-live', '');
+    ui.header.appendChild(th);
+    for (const row of ui.rows.values()) {
+      const td = node('—');
+      td.setAttribute('data-live', key);
+      row.appendChild(td);
+    }
+  }
+  await settle();
+  assert.equal(ui.header.children.length, 3);
+  for (const row of ui.rows.values()) assert.equal(row.children.length, 3);
+  assert.equal(ui.rows.get('Available').cells.price.textContent, '$2.842m');
+  assert.equal(ui.rows.get('Sold out').cells.price.textContent, 'Sold out');
 });
 
 test('unknown row availability never displays its launch price as purchasable stock', async () => {
@@ -128,12 +170,19 @@ test('HTTP, network, malformed and non-live responses preserve the static fallba
     async () => ({ ok: true, json: async () => { throw new Error('invalid JSON'); } }),
     async () => response({ live: false }),
     async () => response({ live: true, totals: {}, mix: [] }),
+    async () => response({ ...liveData(), slug: 'another-project' }),
+    async () => response({ ...liveData(), fetchedAt: 'invalid' }),
+    async () => response({ ...liveData(), totals: { ...liveData().totals, soldPercent: null } }),
+    async () => response({ ...liveData(), totals: { ...liveData().totals, available: -1 } }),
+    async () => response({ ...liveData(), mix: [{ type: 'Unknown', available: -1 }] }),
+    async () => response({ ...liveData(), mix: [{ type: 'Unknown', available: 36 }] }),
   ]) {
     const ui = setup(fetchImpl);
     await settle();
     assert.equal(ui.summary.hidden, true);
-    assert.equal(ui.totals.from.textContent, '—');
-    assert.equal(ui.rows.get('Available').cells.price.textContent, '—');
+    assert.equal(ui.header.children.length, 0);
+    assert.equal(ui.summary.children.length, 0);
+    assert.equal(ui.rows.get('Available').children.length, 0);
     assert.equal(ui.section.classList.values.has('is-live'), false);
     assert.match(ui.status.textContent, /ask Joe/);
   }
