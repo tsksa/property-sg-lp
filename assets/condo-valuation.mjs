@@ -1,6 +1,6 @@
 import { findProjects, validDirectory } from './condo-districts.mjs';
-import { hasProjectName } from './condo-projects.mjs';
-import { dollars, listingRates } from './listing-comparison.mjs';
+import { hasProjectName, sizeBand } from './condo-projects.mjs';
+import { areaThousandths, dollars, listingRates } from './listing-comparison.mjs';
 import { priceCents } from './property-amount.mjs';
 
 const districts = new Set(Array.from({ length: 28 }, (_, index) => index + 1));
@@ -35,10 +35,30 @@ export function compareCondo(project, input) {
   };
 }
 
+// A project spans many sizes. A district spans many projects. Never use one
+// median to fill a gap in the other, including with an older directory.
+export function districtComparison(sizes, district, area, unit) {
+  const size = areaThousandths(area);
+  if (!size || !['sqft', 'sqm'].includes(unit)) return null;
+  const { label } = sizeBand(size / 1000, unit);
+  const group = sizes?.[district]?.[label];
+  const title = 'District ' + Number(district) + ' · ' + label;
+  if (!group || group.sales < 5 || ![group.price, group.psf, group.sales].every(n => Number.isSafeInteger(n) && n > 0)) {
+    return { title, text: 'No median available here for this size. Check the district table.' };
+  }
+  const money = value => 'S$' + value.toLocaleString('en-SG');
+  return {
+    title,
+    text: 'The median was ' + money(group.price) + ' across ' + group.sales.toLocaleString('en-SG') +
+      ' resales in this size range. The median per sq ft was ' + money(group.psf) + '.',
+  };
+}
+
 export async function setupComparison(root) {
   const response = await fetch('/condo-prices/projects.json', { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error('Project prices unavailable');
-  const data = condoDirectory(await response.json());
+  const directory = await response.json();
+  const data = condoDirectory(directory);
   if (!data) throw new Error('Invalid project directory');
 
   const get = id => root.querySelector('#cv-' + id);
@@ -121,20 +141,33 @@ export async function setupComparison(root) {
   function compare() {
     if (!selected) return;
     clearAnswer();
-    const result = compareCondo(selected, { price: price.value, area: area.value, unit: unit.value });
-    if (!result) {
-      const field = priceCents(price.value) ? area : price;
-      answer.textContent = field === price ? 'Enter a positive asking price, such as 1,800,000 or 1.8m.'
+    const district = districtComparison(directory.sizes, selected.district, area.value, unit.value);
+    const asking = price.value.trim();
+    if (!district || (asking && !priceCents(asking))) {
+      const field = district ? price : area;
+      answer.textContent = field === price ? 'Enter a positive asking price, such as 1,800,000 or 1.8m, or leave it blank.'
         : 'Enter a positive floor area with up to three decimal places. Check the unit too.';
       field.setAttribute('aria-invalid', 'true');
       field.setAttribute('aria-describedby', answer.id);
       field.focus();
       return;
     }
-    const rate = document.createElement('strong');
-    rate.textContent = result.rate;
-    answer.append(rate, result.text);
-    if (answer.getBoundingClientRect().bottom > window.innerHeight - 90) answer.scrollIntoView({ block: 'center' });
+    if (asking) {
+      const result = compareCondo(selected, { price: asking, area: area.value, unit: unit.value });
+      const rate = document.createElement('strong');
+      rate.textContent = result.rate;
+      answer.append(rate, result.text);
+    }
+    const group = document.createElement('span');
+    group.className = 'cv-district';
+    const title = document.createElement('strong');
+    title.textContent = district.title;
+    const link = document.createElement('a');
+    link.href = '/condo-prices/d' + selected.district + '/#district-sizes';
+    link.textContent = 'View all sizes in District ' + Number(selected.district);
+    group.append(title, data.period + '. ' + district.text, document.createElement('br'), link);
+    answer.append(group);
+    if (answer.getBoundingClientRect().bottom > window.innerHeight - 90) answer.scrollIntoView({ block: 'start' });
   }
 
   search.addEventListener('input', list);

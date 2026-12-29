@@ -97,6 +97,33 @@ test('the valuation page exposes direct contact until the POST handler and steps
   assert.match(html.slice(activate),/fields.hidden=false;[\s\S]*form\.querySelector\('\.val-direct'\).hidden=true;/);
 });
 
+test('the condo estimate links can set the property type only on an empty first step', () => {
+  const handler = html.match(/document\.querySelectorAll\('#condo-valuation a\[href="#valForm"\]'\)[\s\S]*?\n\}\);/)?.[0];
+  assert.ok(handler);
+  for (const draft of [{}, { type: 'HDB' }, { postal: '123' }, { unit: '#05-02' }, { step: 1 },
+    { step: 2 }, { disabled: true }, { ctrlKey: true }]) {
+    const condo = new EventTarget();
+    const events = [];
+    for (const name of ['input', 'change']) condo.addEventListener(name, e => events.push([name, e.bubbles]));
+    const form = {
+      propType: { value: draft.type || '' }, postalCode: { value: draft.postal || '' }, unitNumber: { value: draft.unit || '' },
+      querySelector(selector) {
+        assert.equal(selector, '[name="propType"][value="Condo / Apartment"]');
+        return condo;
+      },
+    };
+    const link = new EventTarget();
+    vm.runInNewContext(handler, {
+      document: { querySelectorAll: () => [link] }, form, Event,
+      current: draft.step || 0, submitButton: { disabled: !!draft.disabled },
+    });
+    link.dispatchEvent(Object.assign(new Event('click'), { ctrlKey: !!draft.ctrlKey }));
+    const empty = !Object.keys(draft).length;
+    assert.equal(!!condo.checked, empty);
+    assert.deepEqual(events, empty ? [['input', true], ['change', true]] : []);
+  }
+});
+
 test('property, contact, and consent fields are split into focused steps', () => {
   const property = step(1);
   const contact = step(2);

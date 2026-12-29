@@ -4,6 +4,21 @@ const words = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, ''
   .replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
 const streetTypes = { rd: 'road', ave: 'avenue', st: 'street', dr: 'drive', ln: 'lane', cres: 'crescent' };
 
+// Use the same conversion and unrounded boundaries for the URA tables and the
+// owner's floor area. A missing size group must never fall into the next one.
+export const SQM_TO_SQFT = 10.7639;
+export const SIZE_BANDS = [
+  { label: 'Up to 700 sqft', upToSqft: 700 },
+  { label: '701–1,000 sqft', upToSqft: 1000 },
+  { label: '1,001–1,400 sqft', upToSqft: 1400 },
+  { label: 'Above 1,400 sqft', upToSqft: Infinity },
+];
+
+export function sizeBand(area, unit) {
+  const sqft = unit === 'sqm' ? area * SQM_TO_SQFT : area;
+  return SIZE_BANDS.find(b => sqft <= b.upToSqft);
+}
+
 // This label appears on different streets and does not identify a development.
 export function hasProjectName(name) {
   return typeof name === 'string' && !!name.trim() && !/^residential\s+apartments$/i.test(name.trim());

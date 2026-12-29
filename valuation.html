@@ -154,8 +154,12 @@ html.jt-theme-dark .cv-check{--cv-bg:#102447;--cv-text:#f1f5f9;--cv-link:#83f5ce
 #cv-options button{text-align:left}
 #cv-options button:hover{background:var(--cv-light)}
 #cv-options button span,#cv-answer strong{display:block}
+#cv-answer .cv-district{display:block}
+#cv-answer .cv-district:not(:first-child){margin-top:12px;border-top:1px solid var(--cv-edge);padding-top:12px}
+#cv-answer a{display:inline-flex;align-items:center;min-height:44px;color:var(--cv-link);font-weight:600}
 #cv-options button span,#cv-sample,#cv-hint{font-size:.93rem;font-weight:400}
-#cv-compare{background:var(--cv-link);color:var(--cv-bg);border:0}
+#cv-compare{background:var(--cv-link);color:var(--cv-bg);border:0;margin-top:12px}
+#cv-answer{scroll-margin-block:100px}
 #cv-compare:focus-visible{outline-color:var(--cv-link)}
 #cv-reset{width:auto;background:none;color:var(--cv-link);margin:0;border:none;text-decoration:underline}
 .cv-check .cv-actions{margin-bottom:0}
@@ -693,7 +697,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p>IRAS charges Buyer’s Stamp Duty on the purchase price or the market value, whichever is higher. <a href="/stamp-duty-calculator/">Calculate the duty</a>, and ask your lawyer if your price is well below recent sales.</p>
   <div id="condo-valuation" role="region" aria-labelledby="condo-heading">
     <h3 id="condo-heading">How do I get a free condo valuation?</h3>
-    <p><a href="#valForm">Ask Joe for a free price estimate</a> based on recent sales of similar homes. To check an asking price yourself, compare the total price and price per square foot with resales in the same project. Look for units of a similar size and floor level.</p>
+    <p><a href="#valForm">Ask Joe for a free price estimate</a> based on recent sales of similar homes. To check prices yourself, find your project and enter your floor area. You can compare resales in your size range across the district before you set an asking price.</p>
     <div class="cv-check" id="cv-check" hidden>
       <label for="cv-search">Find your condo or apartment</label>
       <p id="cv-hint">Search by project or street. Your search and figures stay in this browser.</p>
@@ -710,16 +714,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </dl>
         <p id="cv-sample"></p>
         <a id="cv-source">View the project in the district table</a>
-        <h4>How does your asking price compare?</h4>
-        <label for="cv-price">Asking price (S$)</label>
-        <input id="cv-price" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,800,000">
+        <h4>What did similar-sized homes sell for?</h4>
         <div class="cv-size">
           <div><label for="cv-area">Floor area</label><input id="cv-area" inputmode="decimal" autocomplete="off" placeholder="e.g. 800"></div>
           <div><label for="cv-unit">Area unit</label><select id="cv-unit" autocomplete="off"><option value="sqft">sq ft</option><option value="sqm">m²</option></select></div>
         </div>
+        <label for="cv-price">Asking price (S$, optional)</label>
+        <input id="cv-price" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,800,000">
         <button type="button" id="cv-compare">Compare prices</button>
         <p id="cv-answer" role="status" aria-atomic="true"></p>
-        <p>These figures combine different homes. Check the actual floor, facing and condition before setting your price. Your bank may use a different valuation.</p>
+        <p>These medians cover different homes. Check the floor, facing and condition before setting your price. Your bank may use a different valuation.</p>
         <div class="cv-actions">
           <a href="#valForm">Ask Joe for a free estimate</a>
           <button type="button" id="cv-reset">Start again</button>
@@ -727,6 +731,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </div>
     </div>
     <p>Check <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch">URA’s private home transactions</a> or <a href="/condo-prices/#districts">browse condo prices by district</a>. We use resale caveats for condos and apartments. Some sales have no caveat. New sales and executive condominiums are excluded.</p>
+    <h4>How do I check my condo’s value without an asking price?</h4>
+    <p>Start with sales in your project, then check similar-sized homes nearby. For an 800 sq ft home at Parc Clematis, the <a href="/condo-prices/d05/#district-sizes">District 5 median for 701–1,000 sq ft homes</a> was <strong>$1,610,000</strong> across 251 resales from December 2025 to November 2026. That covers multiple projects. Floor level, facing and condition can all affect what a buyer offers for your unit.</p>
     <h4>Can a condo cost more overall but less per square foot?</h4>
     <p>Yes. From December 2025 to November 2026, <a href="/condo-prices/d05/#p-parc-clematis">138 Parc Clematis resales</a> had a median price of <strong>$1,710,000</strong> and a median of <strong>$2,285 per sq ft</strong>.</p>
     <p>Suppose you ask $1,800,000 for 800 sq ft. That works out to $2,250 per sq ft. Your price is <strong>$90,000 above</strong> the project median overall and <strong>$35 below</strong> the median per sq ft. The two medians can come from different units.</p>
@@ -1062,6 +1068,19 @@ document.querySelectorAll('[data-next]').forEach(button=>button.addEventListener
   if(validateStep(current)) showStep(current+1);
 }));
 document.querySelectorAll('[data-prev]').forEach(button=>button.addEventListener('click',()=>showStep(current-1)));
+
+// A condo comparison can suggest a property type on an empty form. Keep the
+// project, price and floor area out of the request and preserve any draft.
+document.querySelectorAll('#condo-valuation a[href="#valForm"]').forEach(link=>{
+  link.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if(current || submitButton.disabled || form.propType.value || form.postalCode.value || form.unitNumber.value) return;
+    const condo=form.querySelector('[name="propType"][value="Condo / Apartment"]');
+    condo.checked=true;
+    condo.dispatchEvent(new Event('input',{bubbles:true}));
+    condo.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+});
 
 // ── OneMap postal code lookup (Singapore) ─────────────
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}

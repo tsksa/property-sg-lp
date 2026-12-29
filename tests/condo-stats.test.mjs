@@ -11,7 +11,7 @@ import {
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { districtOptions, findDistricts, findProjects, sizeSelection, validDirectory } from '../assets/condo-districts.mjs';
-import { compareCondo, condoDirectory } from '../assets/condo-valuation.mjs';
+import { compareCondo, condoDirectory, districtComparison } from '../assets/condo-valuation.mjs';
 import { projectRecord, projectIndex, projectMedians, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
@@ -685,6 +685,8 @@ test('valuation example compares total and unit prices separately and leaves a d
   assert.ok(!page.split('id="valForm"')[1].split('</form>')[0].includes('id="cv-'));
   for (const text of [
     'How do I get a free condo valuation?', 'href="#valForm"', 'href="/condo-prices/#districts"',
+    'How do I check my condo’s value without an asking price?', 'href="/condo-prices/d05/#district-sizes"',
+    'District 5 median for 701–1,000 sq ft homes', '$1,610,000', '251 resales', 'Asking price (S$, optional)',
     'https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch',
     'Some sales have no caveat', 'December 2025 to November 2026',
     'href="/condo-prices/d05/#p-parc-clematis">138 Parc Clematis resales',
@@ -708,6 +710,35 @@ test('valuation preserves cents and unit conversions and refuses malformed price
   for (const bad of [{ price: '1,00,000' }, { price: '-1' }, { price: '0' }, { area: '' },
     { area: '0' }, { area: '9.0001' }, { unit: 'ft' }]) {
     assert.equal(compareCondo(project, { ...input, ...bad }), null);
+  }
+});
+
+test('a floor area alone selects the same district size group as the published URA tables', () => {
+  const groups = SIZE_BANDS.map(({ label }, i) => ({ label, med: 1234567.5 + i, psf: 2004.4, n: 12 + i, raw: 'private' }));
+  const { sizes } = projectIndex('2026-11', [], [{ d: '05', sizes: groups }]);
+  assert.deepEqual(sizes['05']['701–1,000 sqft'], { price: 1234569, psf: 2004, sales: 13 });
+  for (const [value, i] of [['700', 0], ['700.001', 1], ['1,000', 1], ['1000.001', 2], ['1,400', 2], ['1400.001', 3]]) {
+    const result = districtComparison(sizes, '05', value, 'sqft');
+    assert.equal(result.title, 'District 5 · ' + SIZE_BANDS[i].label);
+    assert.ok(result.text.includes((12 + i) + ' resales'));
+    assert.ok(result.text.includes('S$' + (1234568 + i).toLocaleString('en-SG')));
+    assert.ok(result.text.includes('S$2,004'));
+  }
+  for (const area of ['65.032', '65.033', '92.903', '92.904', '130.064', '130.065']) {
+    assert.equal(districtComparison(sizes, '05', area, 'sqm').title, 'District 5 · ' + bandFor({ area }).label);
+  }
+  for (const area of ['', '0', '8,00', '.3', '-10', '88.0001']) assert.equal(districtComparison(sizes, '05', area, 'sqft'), null);
+  assert.equal(districtComparison(sizes, '05', '800', 'feet'), null);
+});
+
+test('unavailable district figures never borrow prices from another size, project or district', () => {
+  const row = { price: 1610000, psf: 2004, sales: 251 };
+  const label = '701–1,000 sqft';
+  for (const sizes of [undefined, null, { '15': { [label]: row } }, { '05': { 'Up to 700 sqft': row } },
+    ...[{ sales: 4 }, { sales: 5.1 }, { price: '100' }, { psf: -5 }, { price: 0 }].map(bad => ({ '05': { [label]: { ...row, ...bad } } }))]) {
+    const result = districtComparison(sizes, '05', '800', 'sqft');
+    assert.match(result.text, /No median available here/);
+    assert.ok(!result.text.includes('S$'));
   }
 });
 
@@ -743,17 +774,24 @@ test('each islandwide project links to the same district, row, price, PSF, sales
   const districts = [...hub.matchAll(/class="town-card" href="\/condo-prices\/d(\d\d)\/"/g)].map(m => m[1]);
   assert.ok(validDirectory(data, period, Number(size), new Set(districts.map(Number))));
   const published = [];
+  const breakdowns = [];
   const num = s => Number(s.replace(/[,$]/g, ''));
   const decode = s => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
   for (const district of districts) {
     const html = fs.readFileSync(path.join(dir, 'd' + district, 'index.html'), 'utf8');
     assert.ok(html.includes('latest full month ' + period), district);
+    const table = html.split('aria-labelledby="district-sizes"')[1].split('</table>')[0];
+    const sizes = [...table.matchAll(/<th scope="row" role="rowheader">([^<]+)<\/th>(.+?)<\/tr>/g)].map(([, label, cells]) => {
+      const [med, psf, n] = [...cells.matchAll(/<td [^>]*>(.*?)<\/td>/g)].map(m => num(m[1]));
+      return { label, med, psf, n };
+    });
+    breakdowns.push({ d: district, sizes });
     for (const [, id, row] of html.matchAll(/<tr id="(p-[^"]+)" role="row">(.*?)<\/tr>/g)) {
       const [project, street, , sales, psf, price] = [...row.matchAll(/<t[dh]\b[^>]*>(.*?)<\/t[dh]>/g)].map(m => decode(m[1]));
       published.push({ district, id, project, street, sales: num(sales), psf: num(psf), price: num(price) });
     }
   }
-  assert.deepEqual(data, projectIndex(period, published));
+  assert.deepEqual(data, projectIndex(period, published, breakdowns));
   const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const { guide, field } = projectMedians(data, monthLabel(period), escape);
   assert.ok(hub.includes(guide) && hub.includes(field));
