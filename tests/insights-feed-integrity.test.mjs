@@ -48,6 +48,36 @@ test('launch calendar counts match the projects, buyer answers, feeds and share 
   assert.doesNotMatch(html, /2,928 homes|997 homes|Oriental Pacific Holdings|4Q 2027/);
 });
 
+test('2027 launch comparison and FAQ rank projects by planned homes', () => {
+  const html = fs.readFileSync(path.join(INSIGHTS_DIR, 'new-condo-launches-2026-2027-calendar.html'), 'utf8');
+  const { projects } = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/projects.json'), 'utf8'));
+  const largest = projects.filter(p => p.status === 'upcoming' && /^2027-/.test(p.bookingDate || p.launchWindow))
+    .sort((a, b) => b.unitCount - a.unitCount).slice(0, 3);
+  const id = '2027-chuan-grove-three-ecs-and-hougang-central';
+  assert.ok(html.includes(`href="#${id}"`));
+  const comparison = html.split(`<h2 id="${id}">`)[1].split('</ol>')[0];
+  const items = comparison.split('<li>').slice(1);
+  assert.equal(items.length, 3);
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const questions = schemas.find(s => s['@type'] === 'FAQPage').mainEntity;
+  const answer = questions.find(q => q.name.includes('2027 projects in this calendar')).acceptedAnswer.text;
+  assert.ok(html.includes(`<p>${answer}</p>`));
+  let remaining = answer;
+  for (const [i, project] of largest.entries()) {
+    const homes = project.unitCount.toLocaleString('en-SG');
+    assert.ok(items[i].includes(`href="/new-launches/${project.slug}.html">${project.name}</a>`));
+    assert.ok(items[i].includes(homes + ' homes'));
+    const pos = remaining.indexOf(project.name);
+    assert.ok(pos >= 0, project.name);
+    remaining = remaining.slice(pos + project.name.length);
+    assert.equal(remaining.match(/\d[\d,]*/)?.[0], homes, project.name);
+  }
+  assert.doesNotMatch(questions.find(q => q.name.includes('in 2026')).acceptedAnswer.text, /2027/);
+  assert.ok(comparison.includes('href="/new-launches/chuan-grove.html#availability-chuan-grove"'));
+  const chuan = fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/chuan-grove.html'), 'utf8');
+  assert.equal(chuan.split('id="availability-chuan-grove"').length, 2);
+});
+
 test('English and Chinese EC guides use the land tender dates for both eligibility changes', () => {
   for (const folder of ['.', '../zh/insights']) {
     const html = fs.readFileSync(path.join(INSIGHTS_DIR, folder, 'ec-vs-private-condo-2027.html'), 'utf8');
