@@ -223,22 +223,27 @@ function floorAreaNote(four, five) {
   return ` Within that budget, the median floor area was ${smaller}\u00a0m² for 4-room flats and ${larger}\u00a0m² for 5-room flats.`;
 }
 
-// Keep the two size and lease samples identical to the sales opened by
-// the buttons. The three-month example above uses a separate window.
+// Use the same sales for all three medians and the list behind the button.
+function annualSample(sales, limit) {
+  if (!sales) return null;
+  const matches = salesWithinBudget(sales, limit);
+  if (matches.length < MIN_TYPE_SALES) return null;
+  const area = medianFloorArea(matches);
+  const years = matches.map(remainingYears);
+  if (area === null || years.some(y => y === null || y < 0)) return null;
+  return {
+    matches, n: matches.length, total: sales.length, area, lease: median(years),
+    price: Math.round(median(matches.map(priceOf))),
+  };
+}
+
+// The three-month example at the top of the page uses a separate window.
 export function pasirRisBudget(types, latestFullMonth) {
   const pair = [];
   for (const id of ['4-room', '5-room']) {
-    const sales = types.find(s => s.id === id)?.tx;
-    if (!sales) return '';
-    const matches = salesWithinBudget(sales, FLOOR_AREA_BUDGET);
-    if (matches.length < MIN_TYPE_SALES) return '';
-    const area = medianFloorArea(matches);
-    const years = matches.map(remainingYears);
-    if (area === null || years.some(y => y === null || y < 0)) return '';
-    pair.push({
-      id, n: matches.length, total: sales.length, area, lease: median(years),
-      price: Math.round(median(matches.map(priceOf))),
-    });
+    const sample = annualSample(types.find(s => s.id === id)?.tx, FLOOR_AREA_BUDGET);
+    if (!sample) return '';
+    pair.push({ id, ...sample });
   }
   const [four, five] = pair;
   const gap = Math.abs(five.price - four.price);
@@ -259,6 +264,51 @@ export function pasirRisBudget(types, latestFullMonth) {
       </tbody>
     </table></div>
   </div>`;
+}
+
+// Split the whole year by lease before applying the ceiling. A buyer can
+// then see both the share that fitted the budget and what those homes cost.
+export function bukitMerahBudget(types, latestFullMonth, streetName, esc) {
+  const sales = types.find(s => s.id === '4-room')?.tx;
+  if (!sales || sales.some(r => remainingYears(r) === null || remainingYears(r) < 0)) return null;
+  const limit = FOUR_ROOM_BUDGETS.get('Bukit Merah');
+  const short = annualSample(sales.filter(r => remainingYears(r) < 60), limit);
+  const long = annualSample(sales.filter(r => remainingYears(r) >= 60), limit);
+  if (!short || !long) return null;
+
+  function streetExample(group) {
+    const counts = new Map();
+    for (const { street_name } of group.matches) {
+      if (!street_name) return null;
+      counts.set(street_name, (counts.get(street_name) || 0) + 1);
+    }
+    const [road, n] = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b))[0];
+    return n >= MIN_TYPE_SALES ? { name: esc(streetName(road)), n } : null;
+  }
+  const longStreet = streetExample(long), shortStreet = streetExample(short);
+  const example = street => street ? `, including ${street.n} on ${street.name}` : '';
+  function head(group, band, label, street) {
+    const road = street ? ` data-ts-street="${street.name.replaceAll('"', '&quot;')}" data-ts-street-sales="${street.n}"` : '';
+    return `<th scope="col" data-ts-flat="4-room" data-ts-band="${band}" data-ts-total="${group.total}" data-ts-within="${group.n}" data-ts-median="${group.price}" data-ts-area="${group.area}" data-ts-lease="${group.lease}"${road}>${label}</th>`;
+  }
+  return {
+    summary: `${long.n} four-room flats sold for ${money(limit)} or less with at least 60 years left.`,
+    html: `
+  <div id="bukit-merah-budget" data-ts-ceiling="${limit}">
+    <h3>Which 4-room flats in Bukit Merah sold for ${money(limit)} or less?</h3>
+    <p>In the 12 months to ${monthLabel(latestFullMonth)}, <strong>${short.n + long.n} of ${sales.length}</strong> four-room flats sold for ${money(limit)} or less. Of these, ${long.n} had at least 60 years left on the lease${example(longStreet)}. The other ${short.n} had shorter leases${example(shortStreet)}.</p>
+    <div class="tbl"><table class="mini" aria-label="Bukit Merah 4-room flats sold for ${money(limit)} or less">
+      <thead><tr><th scope="col">Years left at sale</th>${head(short, 'under60', 'Under 60', shortStreet)}${head(long, '60plus', '60 or more', longStreet)}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Within budget</th><td>${short.n} of ${short.total}</td><td>${long.n} of ${long.total}</td></tr>
+        <tr><th scope="row">Median paid</th><td>${money(short.price)}</td><td>${money(long.price)}</td></tr>
+        <tr><th scope="row">Median size</th><td>${short.area} m²</td><td>${long.area} m²</td></tr>
+        <tr><th scope="row">Median lease left</th><td>${short.lease} years</td><td>${long.lease} years</td></tr>
+      </tbody>
+    </table></div>
+    <p>Medians cover only the flats sold within budget. Lease length is measured at the time of sale.</p>
+  </div>`,
+  };
 }
 
 // Give buyers a comparison by flat size before the town-wide median. Both
@@ -335,6 +385,10 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
     example += `
   <a class="est-sell-alt" href="#pasir-ris-budget">Compare 12 months of sales up to ${money(FLOOR_AREA_BUDGET)}</a>`;
   }
+  if (annualBudget && t === 'Bukit Merah') {
+    example += `
+  <a class="est-sell-alt" href="#bukit-merah-budget">Compare 12 months of 4-room sales by lease</a>`;
+  }
   const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to ${monthLabel(months[0])}</caption>
@@ -347,7 +401,7 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
 
 // Match the landing page to the flat types buyers are comparing. Use only
 // published medians and fall back to the usual copy in sparse months.
-export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations, annualBudget }) {
+export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStations, annualBudget, leaseBudget }) {
   const byId = new Map(types.map(row => [row.id, row.med]));
   // The shared price links read this window and the compact 4-room figure.
   const period = `(${n.toLocaleString('en-SG')} sales, 12 months to ${monthLabel(latestFullMonth)})`;
@@ -355,6 +409,12 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
   const three = byId.get('3-room');
   const four = byId.get('4-room');
   const five = byId.get('5-room');
+  if (t === 'Bukit Merah' && leaseBudget && four) {
+    return {
+      title: 'Bukit Merah HDB Resale Prices by Lease | PropertySG',
+      desc: `Bukit Merah HDB medians ${period}. 4-room ${shortPrice(four)}. ${leaseBudget.summary}`,
+    };
+  }
   if (t === 'Pasir Ris' && annualBudget && four && five) {
     return {
       title: 'Pasir Ris 4-Room vs 5-Room HDB Resale Prices | PropertySG',

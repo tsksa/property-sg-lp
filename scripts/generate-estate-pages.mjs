@@ -31,11 +31,11 @@ import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mj
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, townSalesData, streetName } from './lib/estate-detail.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, budgetSales, buyerPriceTable, pasirRisBudget, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
+  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -549,9 +549,10 @@ for (const town of towns) {
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
   const nearStations = Boolean(stationBudgetPair(mrt));
-  const budgetNote = t === 'Pasir Ris' ? pasirRisBudget(types, generatedAt) : '';
+  const leaseBudget = t === 'Bukit Merah' ? bukitMerahBudget(types, generatedAt, streetName, esc) : null;
+  const budgetNote = t === 'Pasir Ris' ? pasirRisBudget(types, generatedAt) : leaseBudget?.html;
   const annualBudget = Boolean(budgetNote);
-  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations, annualBudget });
+  const buyerCopy = buyerSearchCopy({ t, types, models, n: cur.n, latestFullMonth: generatedAt, nearStations, annualBudget, leaseBudget });
   const desc = buyerCopy && buyerCopy.desc.length <= 158
     ? buyerCopy.desc : townDescription({ t, types, n: cur.n, latestFullMonth: generatedAt });
 
@@ -652,7 +653,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
       + (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
-      + (annualBudget ? '\n#pasir-ris-budget{margin:20px 0;scroll-margin-top:94px}#pasir-ris-budget h3{margin:0 0 8px}#pasir-ris-budget :is(td,th){padding:9px 6px}#pasir-ris-budget strong{white-space:nowrap}' : '')
+      + (annualBudget ? `\n#${s}-budget{margin:20px 0;scroll-margin-top:94px}#${s}-budget h3{margin:0 0 8px}#${s}-budget :is(td,th){padding:9px 6px}#${s}-budget strong{white-space:nowrap}` : '')
       + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareLeases ? `
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}

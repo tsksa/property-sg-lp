@@ -49,7 +49,7 @@
 - [Bedok 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bedok/)
 - [Bishan 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bishan/)
 - [Bukit Batok 2- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bukit-batok/)
-- [Bukit Merah 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bukit-merah/)
+- [Bukit Merah HDB Resale Prices by Lease](https://joetay.com/hdb-prices/bukit-merah/)
 - [Bukit Panjang 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bukit-panjang/)
 - [Bukit Timah 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/bukit-timah/)
 - [Central Area 3- to 5-Room HDB Resale Prices](https://joetay.com/hdb-prices/central-area/)
