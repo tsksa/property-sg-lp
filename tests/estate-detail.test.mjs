@@ -699,7 +699,7 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
       append(...items) { this.children.push(...items); },
       replaceChildren(...items) { this.children = items; },
       addEventListener(event, handler) { this[event] = handler; },
-      focus() {}, setAttribute() {}, removeAttribute() {},
+      focus() { this.focused = true; }, scrollIntoView() {}, setAttribute() {}, removeAttribute() {},
     };
     elements.push(el);
     return el;
@@ -797,17 +797,70 @@ test('the budget summary distinguishes no comparable sales from one sale above t
   const budget = controls.find(e => e.inputMode === 'decimal');
   const address = controls.find(e => e.type === 'search');
   const status = controls.find(e => e.className === 'ts-count');
+  const lowest = controls.find(e => e.className === 'ts-lowest');
   budget.value = '400000';
   address.value = 'Blk 12';
   address.input();
   assert.equal(status.textContent, 'The only sale was above $400,000.');
+  assert.ok(status.children.some(e => e.textContent === 'Sale price · $410,000'));
+  assert.equal(lowest.hidden, false);
   budget.value = '410000';
   budget.input();
   assert.equal(status.textContent, 'The only sale was at or below $410,000.');
+  assert.equal(lowest.hidden, true);
+  budget.value = '380000';
+  budget.input();
+  assert.equal(lowest.hidden, false);
   address.value = 'Blk 17';
   address.input();
   assert.match(status.textContent, /No matching sales/);
-  assert.ok(status.children.some(e => e.textContent === 'Up to $410,000 · Blk 17'));
+  assert.ok(status.children.some(e => e.textContent === 'Up to $380,000 · Blk 17'));
+  assert.equal(lowest.hidden, true);
+});
+
+test('the lowest sale keeps the other filters, includes ties and only changes the limit on request', () => {
+  const controls = mountTownSales([
+    sale({ resale_price: '420000' }),
+    sale({ block: '12', resale_price: '350000' }),
+    sale({ floor_area_sqm: '60', resale_price: '370000' }),
+    sale({ resale_price: '410000.01' }),
+    sale({ resale_price: '410000.01' }),
+  ]);
+  const budget = controls.find(e => e.inputMode === 'decimal');
+  const address = controls.find(e => e.type === 'search');
+  const area = controls.find(e => e.className === 'ts-area');
+  const lowest = controls.find(e => e.className === 'ts-lowest');
+  const status = controls.find(e => e.className === 'ts-count');
+  const list = controls.find(e => e.tag === 'ul');
+  assert.equal(lowest.hidden, true);
+  budget.value = '345k';
+  budget.input();
+  assert.equal(lowest.textContent, 'Set limit to $350,000');
+  address.value = 'Blk 123';
+  address.input();
+  assert.equal(lowest.textContent, 'Set limit to $370,000');
+  area.value = '67';
+  area.change();
+  assert.equal(budget.value, '345k');
+  assert.equal(list.children.length, 0);
+  assert.equal(status.textContent, '0 of 3 sales at $345,000 or less');
+  assert.ok(status.children.some(e => e.textContent === 'Lowest sale · $410,000.01'));
+  assert.equal(lowest.textContent, 'Set limit to $410,000.01');
+  assert.equal(lowest.hidden, false);
+  budget.value = '345k?';
+  budget.input();
+  assert.equal(lowest.hidden, true);
+  budget.value = '410000';
+  budget.input();
+  assert.equal(lowest.hidden, false);
+  lowest.click();
+  assert.equal(budget.value, '410,000.01');
+  assert.equal(address.value, 'Blk 123');
+  assert.equal(area.value, '67');
+  assert.equal(status.textContent, '2 of 3 sales at $410,000.01 or less');
+  assert.equal(status.focused, true);
+  assert.equal(lowest.hidden, true);
+  assert.equal(list.children.length, 2);
 });
 
 test('matching medians cover the entire filtered list, keep sort order and round to whole dollars once', () => {
