@@ -38,6 +38,12 @@ export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
   // New cross-link group so the existing guides stay fixed for the February comparison.
   { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, lrt: true, added: '2027-01-03' },
+  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
+  { town: 'YISHUN', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 350000, added: '2027-01-04' },
+  { town: 'CENTRAL AREA', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 1200000, added: '2027-01-04' },
+  { town: 'BEDOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
+  { town: 'SEMBAWANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
+  { town: 'PASIR RIS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2027-01-04' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -107,8 +113,9 @@ export function detailCopy({ page, t, st, latestFullMonth, lrt }) {
   const dollars = Math.round(st.med);
   const price = dollars < 1_000_000 && dollars % 1000 === 0 ? `$${dollars / 1000}k` : money(dollars);
   const title = `${subject} Prices: ${price} Median | PropertySG`;
+  const titles = [title, `${subject} Median Price: ${price} | PropertySG`, `${subject} Median: ${price} | PropertySG`];
   return {
-    title: title.length <= 60 ? title : `${subject} Median Price: ${price} | PropertySG`,
+    title: titles.find((v) => v.length <= 60) || titles[2],
     desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${lrt ? 'Compare LRT stations.' : 'Compare sales by block.'}`,
     budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
@@ -168,6 +175,14 @@ const areaOf = r => {
   const sqm = Number(r.floor_area_sqm);
   return Number.isFinite(sqm) && sqm > 0 ? sqm : null;
 };
+
+/** Says so when one street made up at least half the sales, because its prices then set the median. */
+function mainStreet(st) {
+  const [top, ...rest] = st.streets;
+  const others = rest.flatMap((s) => s.rows);
+  if (top.rows.length * 2 < st.n || top.rows.length < MIN_BAND_SALES || others.length < MIN_BAND_SALES) return '';
+  return `  <p id="main-street" style="margin-bottom:16px"><strong>${top.name} had ${top.rows.length} of these ${st.n} sales</strong>, at a median ${money(median(top.rows.map(priceOf)))}. The other ${others.length} sold for a median ${money(median(others.map(priceOf)))}, so check <a href="#by-street">prices on your own street</a>.</p>`;
+}
 
 /** Explains a smaller size group that sold for more than the largest because its flats are newer. */
 function newerSmaller(tx, bands) {
@@ -356,7 +371,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>${lrt ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
-  const parts = [valueCard, links];
+  const parts = [valueCard, mainStreet(st), links].filter(Boolean);
   if (lrt) parts.push(lrtPrices(lrt, span, st.n, mapDate, esc, page.budget, withinBudget));
   const comparison = budgetComparison(page, withinBudget, other, townSlug, esc(t), span);
   if (comparison) parts.push(comparison);
