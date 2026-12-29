@@ -2,11 +2,48 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
+import { loanFromPayment, repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
 import { dollarCents } from '../assets/property-amount.mjs';
 import { calculatorValue } from '../assets/calculator-input.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
+
+test('a monthly payment gives the present value of the instalments, rounded down to dollars', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  const example = html.split('id="loan-from-payment"')[1].split('</p>')[0];
+  for (const [annualRatePercent, years, expected] of [[2.6, 25, 440849], [2.6, 20, 373979], [3.5, 25, 399501]]) {
+    const principal = loanFromPayment({ paymentCents: 200000, years, annualRatePercent });
+    assert.equal(principal, expected);
+    assert.ok(example.includes('S$' + expected.toLocaleString('en-SG')));
+  }
+  for (const years of [1, 10, 25, 30]) {
+    for (const annualRatePercent of [0, 0.0001, 2.6, 3.625, 5.75, 12]) {
+      const paymentCents = 123456;
+      const principal = loanFromPayment({ paymentCents, years, annualRatePercent });
+      let discounted = 0;
+      for (let i = 1; i <= years * 12; i++) discounted += paymentCents / (1 + annualRatePercent / 1200) ** i;
+      assert.equal(principal, Math.floor(discounted / 100));
+      const result = repaymentEstimate({ principal, years, annualRatePercent });
+      assert.ok(result.paymentCents <= paymentCents);
+      assert.equal(result.schedule.at(-1).balanceCents, 0);
+    }
+  }
+});
+
+test('monthly payment input respects cents, term, rate and supported principal range', () => {
+  const from = (paymentCents, years = 25, annualRatePercent = 0) =>
+    loanFromPayment({ paymentCents, years, annualRatePercent });
+  assert.equal(from(200000), 600000);
+  assert.equal(from(1), 3);
+  assert.equal(from(1, 1), null);
+  assert.equal(from(33333333), 99999999);
+  assert.equal(from(33333334), null);
+  for (const invalid of [null, '', 0, -1, 1.5, Infinity, Number.NaN, Number.MAX_SAFE_INTEGER]) {
+    assert.equal(from(invalid), null);
+  }
+  for (const years of [0, 1.5, 31]) assert.throws(() => from(100, years), RangeError);
+  for (const rate of [-1, 101, NaN]) assert.throws(() => from(100, 10, rate), RangeError);
+});
 const quote = { salePrice: 600000, ratePercent: 1, gstTreatment: 'exclusive', extras: 0 };
 
 test('repayment matches the published example and reconciles every cent', () => {
@@ -218,7 +255,7 @@ test('mortgage quotes use the full loan amount and only the first rate reaches t
   const budgetMode = { set checked(value) { repaymentMode.checked = !value; } };
   const jump = { hash: '#home-loan-rate-change', addEventListener(name, listener) { this[name] = listener; } };
   const win = { location: { hash: '' }, addEventListener: jump.addEventListener };
-  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, dollarCents, window:win, document:{
+  const context = vm.createContext({repaymentEstimate, loanFromPayment, rateChangeEstimate, dollarCents, window:win, document:{
     getElementById:get, createElement:element,
     querySelector:selector => selector.includes('value="affordability"') ? budgetMode
       : selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,
@@ -467,6 +504,62 @@ test('mortgage quotes use the full loan amount and only the first rate reaches t
   win.hashchange({ oldURL: 'https://joetay.com/calculator/#repaymentPanel' });
   assert.equal(panel.hidden, true);
   assert.equal(scrolls, 1);
+
+  // A payment question reopens the repayment panel. The two amounts stay separate.
+  win.location.hash = '#loan-from-payment';
+  get('loan-from-payment').getClientRects = () => [{}];
+  win.hashchange({});
+  assert.equal(panel.hidden, false);
+  let leading;
+  get('repaymentPrincipal').scrollIntoView = () => {};
+  for (const name of ['repaymentAmount', 'repaymentMonthly']) {
+    get(name).previousElementSibling = {};
+    get(name).parentElement = { prepend(label, figure) { leading = figure; } };
+  }
+  set('repaymentYears', 25);
+  set('repaymentRate', 2.6);
+  set('repaymentPrincipal', 'S$300,000');
+  set('comparisonRate', 3.5);
+  get('repaymentForm').input();
+  vm.runInContext('usePayment(true)', context);
+  assert.equal(pending, null);
+  assert.equal(leading, get('repaymentAmount'));
+  assert.equal(get('repaymentPrincipal').value, '2000');
+  assert.equal(get('repaymentQuick').textContent, 'S$440,849');
+  assert.equal(get('repaymentAmount').previousElementSibling.textContent, 'Estimated loan amount');
+  assert.equal(get('repaymentMonthly').textContent, 'S$2,000.00');
+  assert.equal(get('repaymentFinal').textContent, 'S$1,998.93');
+  assert.equal(get('paymentNotice').hidden, true);
+  const message = new URL(get('repaymentWhatsapp').href).searchParams.get('text');
+  assert.match(message, /Loan amount: S\$440,849\.00/);
+  assert.doesNotMatch(message, /3\.5%/);
+  set('repaymentRate', 4);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('paymentNotice').hidden, false);
+  assert.match(get('paymentNotice').textContent, /final payment is S\$2,002\.64/);
+  set('repaymentRate', 100);
+  set('repaymentYears', 30);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.match(get('paymentNotice').textContent, /only cover interest.*S\$25,998\.92/);
+  set('repaymentRate', 2.6);
+  set('repaymentPrincipal', '2k');
+  set('repaymentYears', 20);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('repaymentQuick').textContent, 'S$373,979');
+  assert.equal(get('paymentNotice').hidden, true);
+  vm.runInContext('usePayment(false)', context);
+  assert.equal(leading, get('repaymentMonthly'));
+  assert.equal(get('repaymentAmount').previousElementSibling.textContent, 'Loan amount used');
+  assert.equal(get('repaymentPrincipal').value, 'S$300,000');
+  vm.runInContext('usePayment(true)', context);
+  assert.equal(get('repaymentPrincipal').value, '2k');
+  for (const invalid of ['0', '3,00k', '2000000']) {
+    set('repaymentPrincipal', invalid);
+    assert.equal(vm.runInContext('calculate()', context), false);
+    assert.ok(get('repaymentOutput').hidden);
+    assert.match(get('repaymentError').textContent, /payment/);
+    assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  }
 });
 
 test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {
