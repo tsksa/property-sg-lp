@@ -1,5 +1,7 @@
 import { priceCents } from './property-amount.mjs';
-import { leaseHint, saleFilter } from './estate-sales.mjs';
+import { leaseHint, matchedMedian, saleFilter } from './estate-sales.mjs';
+
+export { matchedMedian };
 
 const pageSize = 6;
 const flatName = type => type === 'executive' ? 'Executive' : type;
@@ -75,16 +77,6 @@ function townSelection(rows, {
   if (order === 'low') selected.sort((a, b) => a.cents - b.cents);
   if (order === 'high') selected.sort((a, b) => b.cents - a.cents);
   return { sales: selected, total: comparable.length, limit, lowest };
-}
-
-// As in the town's lease table, show a median only for five or more sales.
-// Use the entire filtered set and round once to the nearest dollar.
-export function matchedMedian(rows) {
-  if (rows.length < 5) return null;
-  const prices = rows.map(r => r.cents).sort((a, b) => a - b);
-  const low = prices[Math.floor((prices.length - 1) / 2)];
-  const high = prices[Math.floor(prices.length / 2)];
-  return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
 // A missing or inconsistent optional comparison must not hide town-wide results.

@@ -3,6 +3,7 @@ import { priceCents } from './property-amount.mjs';
 // Filter registered sales in place. The separate price check reads the same
 // rows, including the ones currently hidden from the full list.
 const words = text => text.toLowerCase().match(/[a-z]+|\d+[a-z]?/g) || [];
+const formatPrice = dollars => Number(dollars).toLocaleString('en-SG');
 
 export function saleFilter(text) {
   const terms = words(text.trim()
@@ -35,6 +36,16 @@ export function saleLimits({ price = '', size = '', lease = '', station = '' }) 
     (limit === Infinity || (sale.cents > 0 && sale.cents <= limit)) &&
     (!lease || (Number.isFinite(sale.years) &&
       (lease === '60plus' ? sale.years >= 60 : lease === 'under60' && sale.years < 60)));
+}
+
+// Use the full set of matching sales, even when street groups are collapsed.
+// As in the town lease table, require five sales and round once to whole dollars.
+export function matchedMedian(rows) {
+  if (rows.length < 5 || rows.some(r => !Number.isSafeInteger(r.cents) || r.cents <= 0)) return null;
+  const prices = rows.map(r => r.cents).sort((a, b) => a - b);
+  const low = prices[Math.floor((prices.length - 1) / 2)];
+  const high = prices[Math.floor(prices.length / 2)];
+  return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
 // Only offer to remove the lease filter when every other limit can stay put.
@@ -107,12 +118,13 @@ function setup(panel, list) {
       const { b, s } = row.dataset;
       return matches(b, s, names.get(s));
     }
-    let total = 0;
+    const matching = [];
     for (const sale of records) {
       const { row } = sale;
       row.hidden = !fits || !fits(sale) || !atAddress(sale);
-      if (!row.hidden) total++;
+      if (!row.hidden) matching.push(sale);
     }
+    const total = matching.length;
     let hint = '';
     if (fits && !total && lease?.value) {
       const keep = saleLimits(other);
@@ -142,6 +154,12 @@ function setup(panel, list) {
       const place = near ? ' near ' + near + ' ' + network : '';
       const quantity = near && total === count ? 'All ' + total : total + ' of ' + count;
       status.textContent = quantity + ' sales' + place + '.' + (collapsed ? ' Open a street for details.' : '');
+      const median = matchedMedian(matching);
+      if (median !== null) {
+        const label = document.createElement('strong');
+        label.textContent = 'Median of matching sales · $' + formatPrice(median);
+        status.append(document.createElement('br'), label);
+      }
     }
   }
 
@@ -187,7 +205,7 @@ function setup(panel, list) {
       budget.addEventListener('click', () => {
         query.value = '';
         clearLimits();
-        price.value = budget.dataset.saleBudget;
+        price.value = formatPrice(budget.dataset.saleBudget);
         if (budget.dataset.saleLease) lease.value = budget.dataset.saleLease;
         limits.open = true;
         update();
@@ -210,7 +228,7 @@ function setup(panel, list) {
     if (stop) {
       button.dataset.stationSales = stop;
       if (limit) button.dataset.stationLimit = limit;
-      const budget = limit ? ' up to $' + Number(limit).toLocaleString('en-SG') : '';
+      const budget = limit ? ' up to $' + formatPrice(limit) : '';
       const name = stop + ' ' + network;
       const label = limit ? button.textContent + ' within 500 m of ' + name + budget : name + ', show sales within 500 m';
       button.setAttribute('aria-label', label);
@@ -221,7 +239,7 @@ function setup(panel, list) {
       query.value = band || stop ? '' : button.textContent;
       if (stop) station.value = stop;
       if (limit) {
-        price.value = limit;
+        price.value = formatPrice(limit);
         limits.open = true;
       }
       if (band) {
