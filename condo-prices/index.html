@@ -197,7 +197,15 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
   .condo-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));max-width:24rem}
   .condo-jumps a{justify-content:center}
 }
-.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
+.median-guide{margin:0 0 16px;background:rgba(16,185,129,.06);border-radius:10px;padding:0 16px;font-size:.93rem}
+.median-guide summary{padding:12px 0;color:var(--emerald-text);font-weight:700;cursor:pointer}
+.median-guide summary:focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+.median-guide p{margin:0;padding-bottom:12px}
+.median-guide ul{padding-left:20px;margin:0 0 12px}
+.median-guide li+li{margin-top:8px}
+.median-guide a{font-weight:700;text-decoration:underline}
+.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 11rem 11rem auto;align-items:end;margin-bottom:16px}
+.district-find .project-limit[hidden]{display:none}
 :is(.district-find,.size-pick) label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 :is(.district-find,.size-pick) :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
 :is(.district-find,.size-pick) :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
@@ -215,7 +223,8 @@ html.jt-theme-dark :is(.district-find,.size-pick) :is(input,select){border-color
 .town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
 .town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-size:min(1.16rem,14cqi);font-variant-numeric:tabular-nums}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:52rem){.district-find:not([hidden]){grid-template-columns:1fr 1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:33rem){.district-find:not([hidden]){grid-template-columns:minmax(0,1fr) auto}.district-find label:nth-child(2){grid-column:1/-1}}
 @media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
 .tbl.fit,.size-compare{container-type:inline-size}
 .tbl.fit table{min-width:0;font-variant-numeric:tabular-nums}
@@ -572,8 +581,18 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
   <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the 26 districts with at least 30 resales in the 12 months to Nov 2026, <a href="/condo-prices/d17/">District 17 (Changi)</a> had the lowest median price at $1,270,000. <a href="/condo-prices/d25/">District 25 (Kranji)</a> had the lowest median price per square foot at $1,151.</p>
+  <details class="median-guide">
+    <summary>Which condos had a median price of $1m or less?</summary>
+    <p>We counted projects with at least 5 resales in one district in the 12 months to Nov 2026. Each limit includes lower medians. Examples show the projects with the most sales.</p>
+    <ul>
+      <li><strong>$1m or less</strong> · 39 project entries. <a href="/condo-prices/d19/#p-watertown">WATERTOWN</a> (D19) had 44 sales at a median of $975,500.</li>
+      <li><strong>$1.5m or less</strong> · 168 project entries. <a href="/condo-prices/d19/#p-the-florence-residences">THE FLORENCE RESIDENCES</a> (D19) had 109 sales at a median of $1,276,000.</li>
+      <li><strong>$2m or less</strong> · 351 project entries. <a href="/condo-prices/d05/#p-parc-clematis">PARC CLEMATIS</a> (D05) had 138 sales at a median of $1,710,000. <a href="/condo-prices/d18/#p-treasure-at-tampines">TREASURE AT TAMPINES</a> (D18) tied on sales, with a median of $1,572,500.</li>
+    </ul>
+    <p>These are past sale prices. Individual units can sell above or below the project median.</p>
+  </details>
   <div class="district-find" role="search" aria-label="Condo prices" data-minimum="30" data-period="2026-11" data-projects="882" hidden>
-    <label>Project, street, area or district
+    <label><span class="search-prompt">Project, street, area or district</span>
       <input type="search" placeholder="e.g. The Scala, Punggol or D19" autocomplete="off" spellcheck="false" maxlength="100" aria-controls="district-list project-list">
     </label>
     <label>Sort by
@@ -582,6 +601,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <option value="price">Lowest price</option>
         <option value="psf">Lowest $psf</option>
         <option value="sales">Most sales</option>
+      </select>
+    </label>
+    <label class="project-limit" hidden>Project median
+      <select aria-controls="district-list project-list" data-sales="5" autocomplete="off">
+        <option value="">Any price</option>
+        <option value="1000000">$1m or less</option>
+        <option value="1500000">$1.5m or less</option>
+        <option value="2000000">$2m or less</option>
       </select>
     </label>
     <button type="button">Reset</button>

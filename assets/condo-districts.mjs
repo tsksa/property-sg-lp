@@ -19,18 +19,19 @@ export function findDistricts(rows, query, sort) {
 }
 
 // The published list has no unit or owner details. Load it once per page on
-// the first non-empty search. The terms never leave the browser.
+// the first search or price selection. The terms never leave the browser.
 const numberQuery = /^(?:district|d)?\s*(\d{1,2})$/i;
 const pageSize = 8;
 
-export function findProjects(projects, query, sort) {
+export function findProjects(projects, query, sort, filter = null) {
   const value = query.trim();
   const only = value.match(numberQuery);
   const prefix = value.match(/^(?:district|d)\s*(\d{1,2})\s+(.+)$/i);
   const district = (only || prefix)?.[1];
   const match = only ? null : projectMatcher(prefix ? prefix[2] : value);
-  if (!district && !match) return [];
+  if (!district && !match && (!filter || value)) return [];
   return projects.filter(p =>
+    (!filter || (p.price <= filter.limit && p.sales >= filter.minimum)) &&
     (!district || Number(p.district) === Number(district)) && (!match || match(p.project, p.street))
   ).sort((a, b) => {
     const diff = sort === 'price' ? a.price - b.price : sort === 'psf' ? a.psf - b.psf
@@ -67,6 +68,8 @@ function projectCard(p) {
 function enableFinder(panel) {
   const input = panel.querySelector('input');
   const sort = panel.querySelector('select');
+  const median = panel.querySelector('.project-limit select');
+  const prompt = panel.querySelector('.search-prompt');
   const clear = panel.querySelector('button');
   const status = panel.querySelector('[role="status"]');
   const grid = document.getElementById('district-list');
@@ -117,25 +120,34 @@ function enableFinder(panel) {
 
   function update() {
     const query = /[\p{L}\p{N}]/u.test(input.value) ? input.value.trim() : '';
-    const areas = findDistricts(rows, query, sort.value);
+    const filter = median?.value ? { limit: Number(median.value), minimum: Number(median.dataset.sales) } : null;
+    const searching = !!query || !!filter;
+    if (prompt) prompt.textContent = filter ? 'Project, street or district number' : 'Project, street, area or district';
+    // A district median can exceed the limit even when a project qualifies.
+    const areas = filter ? [] : findDistricts(rows, query, sort.value);
     for (const row of rows) row.card.hidden = !areas.includes(row);
     for (const row of areas) grid.append(row.card);
-    matches = projects && query ? findProjects(projects, query, sort.value) : [];
+    matches = projects && searching ? findProjects(projects, query, sort.value, filter) : [];
     list.replaceChildren();
     results.hidden = !matches.length;
-    offline.hidden = !query || !failed;
-    if (examples) examples.hidden = !!query;
+    offline.hidden = !searching || !failed;
+    if (examples) examples.hidden = searching;
     if (matches.length) showMore();
     const count = (n, label) => `${n.toLocaleString('en-SG')} ${label}${n === 1 ? '' : 's'}`;
-    const areaCount = count(areas.length, 'district');
-    if (!query) {
-      status.textContent = `${areaCount} · ${count(expected, 'project')} available to search`;
+    const areaCount = filter ? 'Project medians' : count(areas.length, 'district');
+    if (!searching) {
+      status.textContent = `${areaCount} · ${expected.toLocaleString('en-SG')} project entries`;
       return;
     }
     if (!projects && !failed && !loading) load();
     if (loading) status.textContent = `${areaCount} · Searching projects…`;
     else if (failed) status.textContent = `${areaCount} · Project search unavailable`;
-    else if (matches.length || areas.length) {
+    else if (filter) {
+      const sample = `at least ${filter.minimum} sales`;
+      status.textContent = matches.length
+        ? `${count(matches.length, 'result')} · ${sample} per project`
+        : `No projects match this price with ${sample}. Try a district number such as D19 or choose Any price.`;
+    } else if (matches.length || areas.length) {
       status.textContent = [areas.length && areaCount, matches.length && count(matches.length, 'project')]
         .filter(Boolean).join(' · ');
     } else if (numberQuery.test(query)) {
@@ -145,9 +157,14 @@ function enableFinder(panel) {
 
   input.addEventListener('input', update);
   sort.addEventListener('change', update);
+  if (median) {
+    median.parentElement.hidden = false;
+    median.addEventListener('change', update);
+  }
   clear.addEventListener('click', () => {
     input.value = '';
     sort.value = 'district';
+    if (median) median.value = '';
     update();
     input.focus();
   });

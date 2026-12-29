@@ -11,7 +11,7 @@
 // contract — so the two clusters stay maintainable as one pattern.
 
 import { projectComparison } from './lib/local-comparisons.mjs';
-import { projectRecord, projectIndex, projectHighlights, districtSizes } from './lib/condo-directory.mjs';
+import { projectRecord, projectIndex, projectMedians, projectHighlights, districtSizes } from './lib/condo-directory.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtBreakdown, recentDistrictSales } from './lib/condo-projects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,7 +144,15 @@ html.jt-theme-dark .condo-jumps a:first-child{background:var(--emerald-text);col
   .condo-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));max-width:24rem}
   .condo-jumps a{justify-content:center}
 }
-.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 250px auto;align-items:end;margin-bottom:16px}
+.median-guide{margin:0 0 16px;background:rgba(16,185,129,.06);border-radius:10px;padding:0 16px;font-size:.93rem}
+.median-guide summary{padding:12px 0;color:var(--emerald-text);font-weight:700;cursor:pointer}
+.median-guide summary:focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+.median-guide p{margin:0;padding-bottom:12px}
+.median-guide ul{padding-left:20px;margin:0 0 12px}
+.median-guide li+li{margin-top:8px}
+.median-guide a{font-weight:700;text-decoration:underline}
+.district-find:not([hidden]){display:grid;gap:10px 14px;grid-template-columns:1fr 11rem 11rem auto;align-items:end;margin-bottom:16px}
+.district-find .project-limit[hidden]{display:none}
 :is(.district-find,.size-pick) label{display:block;font-weight:700;font-size:.9rem;min-width:0}
 :is(.district-find,.size-pick) :is(input,select,button){font:inherit;font-size:1rem;min-height:46px;line-height:1.4;border-radius:9px}
 :is(.district-find,.size-pick) :is(input,select){width:100%;display:block;font-weight:400;padding:9px 11px;background:white;color:var(--navy);border:1px solid var(--muted);margin-top:4px}
@@ -162,7 +170,8 @@ html.jt-theme-dark :is(.district-find,.size-pick) :is(input,select){border-color
 .town-grid .town-card .m{display:block;font-size:.91rem;margin-top:auto;line-height:1.55}
 .town-grid .m strong{display:block;color:var(--navy);font-size:1.16rem;font-size:min(1.16rem,14cqi);font-variant-numeric:tabular-nums}
 .town-grid a:hover .area{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:680px){.district-find:not([hidden]){grid-template-columns:1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:52rem){.district-find:not([hidden]){grid-template-columns:1fr 1fr auto}.district-find label:first-child{grid-column:1/-1}}
+@media(max-width:33rem){.district-find:not([hidden]){grid-template-columns:minmax(0,1fr) auto}.district-find label:nth-child(2){grid-column:1/-1}}
 @media(max-width:600px){main#main{padding-top:24px}main .eyebrow{letter-spacing:1px;margin-bottom:12px}.condo-jumps{gap:0 14px;margin:14px 0 6px}.condo-jumps a{font-size:.9rem}.condo-jumps a:first-child{padding:0 12px}.district-find:not([hidden]){column-gap:6px}.district-find button{font-size:.9rem}}
 .tbl.fit,.size-compare{container-type:inline-size}
 .tbl.fit table{min-width:0;font-variant-numeric:tabular-nums}
@@ -534,6 +543,7 @@ const comparison = lowest.d === lowestPsf.d
   ? `${districtLink(lowest)} had both the lowest median price (${money(lowest.med)}) and the lowest median price per square foot (${psfMoney(lowest.psf)}).`
   : `${districtLink(lowest)} had the lowest median price at ${money(lowest.med)}. ${districtLink(lowestPsf)} had the lowest median price per square foot at ${psfMoney(lowestPsf.psf)}.`;
 const directory = projectIndex(generatedAt, projectRecords);
+const medians = projectMedians(directory, monthLabel(generatedAt), esc);
 const hubSchemaFaq = {
   '@type': 'FAQPage',
   mainEntity: [
@@ -580,8 +590,9 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
   <p class="src" style="margin:8px 0 0">Regions are URA’s market segments. The medians are not adjusted for unit size, age or tenure.</p>
   <h2 id="districts" tabindex="-1">Search condo resale prices</h2>
   <p class="district-intro">Among the ${indexRows.length} districts with at least ${MIN_TX_12M} resales in the 12 months to ${monthLabel(generatedAt)}, ${comparison}</p>
+  ${medians.guide}
   <div class="district-find" role="search" aria-label="Condo prices" data-minimum="${MIN_TX_12M}" data-period="${generatedAt}" data-projects="${directory.projects.length}" hidden>
-    <label>Project, street, area or district
+    <label><span class="search-prompt">Project, street, area or district</span>
       <input type="search" placeholder="e.g. The Scala, Punggol or D19" autocomplete="off" spellcheck="false" maxlength="100" aria-controls="district-list project-list">
     </label>
     <label>Sort by
@@ -592,6 +603,7 @@ fs.writeFileSync(`${OUT}/index.html`, pageShell({
         <option value="sales">Most sales</option>
       </select>
     </label>
+    ${medians.field}
     <button type="button">Reset</button>
     <p role="status" aria-atomic="true"></p>
   </div>

@@ -12,7 +12,7 @@ import {
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
 import { findDistricts, findProjects, sizeSelection, validDirectory } from '../assets/condo-districts.mjs';
 import { compareCondo, condoDirectory } from '../assets/condo-valuation.mjs';
-import { projectRecord, projectIndex, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
+import { projectRecord, projectIndex, projectMedians, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
@@ -589,6 +589,34 @@ test('a project search handles numbered streets, optional district and punctuati
   assert.deepEqual(projects.map(p => p.id), ['p-1', 'p-2', 'p-3']);
 });
 
+test('project median limits include the boundary, enforce the sales sample and preserve the full search', () => {
+  const rows = [
+    { district: '05', id: 'p-a', project: 'River & Bay', street: 'FIRST ROAD', sales: 5, price: 1000000 },
+    { district: '19', id: 'p-b', project: 'River View', street: 'SECOND ROAD', sales: 15, price: 1000001 },
+    { district: '19', id: 'p-c', project: 'River Point', street: 'THIRD ROAD', sales: 4, price: 900000 },
+    { district: '19', id: 'p-d', project: 'Park View', street: 'FIRST ROAD', sales: 9, price: 990000 },
+  ];
+  const ids = (query, sort, limit = 1000000) => findProjects(rows, query, sort, { limit, minimum: 5 }).map(p => p.id);
+  assert.deepEqual(ids(''), ['p-a', 'p-d']);
+  assert.deepEqual(ids('', 'price'), ['p-d', 'p-a']);
+  assert.deepEqual(ids('first rd', 'sales'), ['p-d', 'p-a']);
+  assert.deepEqual(ids('19'), ['p-d']);
+  assert.deepEqual(ids('D19 river'), []);
+  assert.deepEqual(ids('D19 river', 'sales', 1500000), ['p-b']);
+  assert.deepEqual(findProjects(rows, 'D19 river', 'sales'), rows.slice(1, 3));
+  assert.deepEqual(findProjects(rows, '', 'price'), []);
+  const index = projectIndex('2026-10', rows.slice(0, 3));
+  const { guide, field } = projectMedians(index, 'Oct 2026', s => s.replaceAll('&', '&amp;'));
+  assert.ok(guide.includes('12 months to Oct 2026'));
+  assert.ok(guide.includes('1 project entry. <a href="/condo-prices/d05/#p-a">River &amp; Bay</a>'));
+  assert.ok(guide.includes('2 project entries. <a href="/condo-prices/d19/#p-b">River View</a>'));
+  assert.ok(!guide.includes('River Point'));
+  assert.ok(field.includes('data-sales="5"'));
+  const tied = projectIndex('2026-10', [rows[0], { ...rows[3], sales: 5 }]);
+  assert.ok(projectMedians(tied, 'Oct 2026', s => s).guide.includes('Park View</a> (D19) tied on sales, with a median of $990,000.'));
+  assert.ok(projectMedians({ projects: [] }, 'Oct 2026', s => s).guide.includes('No qualifying projects'));
+});
+
 test('project index exposes only rounded published values, rejects stale or unsafe rows and escapes the static examples', () => {
   const raw = { id: 'p-sample', project: 'A & <B>', n: 3, psf: 1000.7, med: 1200000.2, extra: 'ignore' };
   const p = projectRecord('05', raw);
@@ -686,6 +714,15 @@ test('each islandwide project links to the same district, row, price, PSF, sales
     }
   }
   assert.deepEqual(data, projectIndex(period, published));
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const { guide, field } = projectMedians(data, monthLabel(period), escape);
+  assert.ok(hub.includes(guide) && hub.includes(field));
+  const limits = [...field.matchAll(/<option value="(\d+)"/g)].map(m => Number(m[1]));
+  assert.deepEqual(limits, [1000000, 1500000, 2000000]);
+  for (const limit of limits) {
+    const actual = findProjects(data.projects, '', 'price', { limit, minimum: 5 });
+    assert.deepEqual(new Set(actual), new Set(data.projects.filter(p => p.sales >= 5 && p.price <= limit)));
+  }
   assert.ok(!published.some(p => !p.project.trim() || /^residential\s+apartments$/i.test(p.project.trim())));
   assert.ok(hub.includes('href="/valuation.html#condo-valuation"'));
   assert.ok(published.length > 0);
