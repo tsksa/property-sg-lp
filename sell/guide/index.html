@@ -103,8 +103,10 @@ html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
 #valuation-deadlines summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #valuation-deadlines .sg-request-links{margin-top:6px}
 #hdb-option-tool label,#otp-dates span{display:block;font-weight:600}
+@media (scripting:none){#hdb-option-tool{display:none}}
 #otp-date{display:block;box-sizing:border-box;width:100%;max-width:22rem;min-width:0;min-height:48px;font:inherit;color:inherit;background:transparent;border:1px solid #65758b;border-radius:8px;padding:8px 10px;margin:6px 0}
 #otp-date:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#otp-date:disabled{cursor:not-allowed;opacity:.55}
 #otp-dates{display:block;line-height:1.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
 #otp-request:not(:empty){margin-bottom:6px}
 html.jt-theme-dark .article-body #valuation-deadlines{border-color:rgba(255,255,255,.25)}
@@ -215,10 +217,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section id="valuation-deadlines" aria-labelledby="deadline-heading" tabindex="-1">
 <h3 id="deadline-heading">When is my HDB valuation request due?</h3>
 <p>If you’re using CPF or a loan, apply by the next working day after the Option Date. You have 21 calendar days to exercise the OTP.</p>
-<div id="hdb-option-tool" data-dates-only="true" hidden>
+<div id="hdb-option-tool" data-dates-only="true">
   <label for="otp-date">Option Date on your OTP</label>
-  <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates">
-  <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry"></span></output>
+  <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates" disabled>
+  <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry">See the holiday example below.</span></output>
 </div>
 <details>
 <summary>Example over a holiday weekend</summary>

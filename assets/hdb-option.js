@@ -81,7 +81,10 @@
 
   date.addEventListener('input', checkDate);
   checkDate();
-  if (!datesOnly) {
+  if (datesOnly) {
+    // The guide reserves space above its fee and checklist links on first paint.
+    date.disabled = false;
+  } else {
     fee.addEventListener('input', checkFee);
     checkFee();
   }
