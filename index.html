@@ -521,7 +521,18 @@ body.dark-mode .testi-note{color:rgba(232,236,243,0.6)}
 .testi-featured{border-color:rgba(16,185,129,.55);box-shadow:0 10px 34px rgba(11,30,63,.1);background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(255,255,255,0) 130px),#fff}
 .testi-flag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#047857;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:100px;padding:5px 12px;margin-bottom:12px}
 .testi-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.06)}
-.testi-stars{color:#f5c518;font-size:0.85rem;letter-spacing:3px;margin-bottom:20px}
+/* A single local star repeats beside each score without a symbol font. */
+@supports (mask-image:linear-gradient(black,black)){
+  .hero-stars::before,.testi-stars::before,.rating-score::after{
+    content:"";display:inline-block;width:5.6em;height:1em;vertical-align:-.12em;background-color:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 1 12.3 6.7 18.5 7.2 13.7 11.3 15.2 17.3 10 13.9 4.8 17.3 6.3 11.3 1.5 7.2 7.7 6.7Z'/%3E%3C/svg%3E") left center/20% 100% repeat-x;
+  }
+  .rating-score::after{width:1em;mask-size:100% 100%}
+  @media(forced-colors:active){
+    .hero-stars::before,.testi-stars::before,.rating-score::after{forced-color-adjust:none;background-color:CanvasText}
+  }
+}
+.testi-stars{color:#f5c518;font-size:1.05rem;margin-bottom:20px}
 .testi-card blockquote{font-size:1.05rem;line-height:1.7;color:#444;margin-bottom:28px;font-style:normal}
 .testi-meta{padding-top:18px;border-top:1px solid #eee}
 .testi-author{font-size:0.9rem;font-weight:600;color:var(--navy);letter-spacing:-0.2px}
@@ -883,6 +894,8 @@ body.dark-mode .val-popup-note{color:rgba(232,236,243,0.75)}
 @media(max-width:768px){
   /* Leave 25px below the fixed nav and keep submit clear of the call bar. */
   .hero{padding:24px 20px 48px;min-height:100svh}
+  /* Skip the decorative noise filter on small screens. */
+  .hero-grain{display:none}
   .hero h1{letter-spacing:-.7px;margin-bottom:12px;text-wrap:balance;font-variation-settings:"opsz" 54,"SOFT" 50}
   .hero-inner{gap:4px}
   .hero-tag{margin-bottom:10px}
@@ -1026,7 +1039,6 @@ body.dark-mode .logo-bar .logos span{color:#fff}
 @media(prefers-reduced-motion:reduce){.wa-float::before{animation:none;opacity:0}}
 
 /* ── Testimonial polish ── */
-.testi-stars{font-size:1.05rem !important;letter-spacing:2px !important}
 .testi-rating{color:var(--navy);font-family:'DM Sans',sans-serif;font-weight:700;margin-left:8px;font-size:0.78rem;letter-spacing:0}
 body.dark-mode .testi-rating{color:#fff}
 .testi-result{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;background:rgba(16,185,129,0.08);color:var(--navy);border:1px solid rgba(16,185,129,0.22);border-radius:100px;font-size:0.76rem;font-weight:600;margin-bottom:22px;letter-spacing:0.2px}
@@ -1037,7 +1049,7 @@ body.dark-mode .testi-result{background:rgba(16,185,129,0.12);color:#fff;border-
 body.dark-mode .testi-verified{background:rgba(16,185,129,0.18);color:#3edfa0}
 
 /* ── Hero testimonial: add stars + cleaner spacing ── */
-.hero-stars{display:block;color:#f5c518;letter-spacing:2px;font-size:0.8rem;margin-bottom:6px}
+.hero-stars{display:block;color:#f5c518;font-size:0.8rem;margin-bottom:6px}
 .hero-fineprint{font-size:0.7rem;color:rgba(255,255,255,0.45);margin-top:16px;letter-spacing:0.1px;text-align:center}
 .hero-fineprint a{color:rgba(255,255,255,0.7);text-decoration:underline}
 .hero-fineprint a:hover{color:#fff}
@@ -1221,7 +1233,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <a class="hero-paths-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20found%20you%20on%20joetay.com%20and%20would%20like%20to%20ask%20about%20my%20property." target="_blank" rel="noopener" data-cta-location="home_hero_paths" data-lead-type="general">WhatsApp Joe</a>
       </nav>
       <div class="hero-testimonial" aria-label="Customer testimonial">
-        <span class="hero-stars" aria-hidden="true">★★★★★</span><span class="sr-only">Rated 5 out of 5 stars.</span>
+        <span class="hero-stars" aria-hidden="true"></span><span class="sr-only">Rated 5 out of 5 stars.</span>
         <em><span class="hero-testimonial-mark" aria-hidden="true">&ldquo;</span>Joe priced my 4-room right from day one — sold at $18k above valuation.<span class="hero-testimonial-mark" aria-hidden="true">&rdquo;</span></em>
         <cite>Mr Ng · HDB Seller, Serangoon North · Verified</cite>
       </div>
@@ -1370,7 +1382,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <span class="trust-dot" aria-hidden="true"></span>
     <div class="trust-badge" role="listitem"><span class="trust-num">$8M+</span> Secured Above Valuation</div>
     <span class="trust-dot" aria-hidden="true"></span>
-    <div class="trust-badge" role="listitem"><a class="trust-link" href="#testimonials"><span class="trust-num">5.0★</span> from 8 reviews</a></div>
+    <div class="trust-badge" role="listitem"><a class="trust-link" href="#testimonials"><span class="trust-num rating-score">5.0<span class="sr-only"> out of 5</span></span> from 8 reviews</a></div>
   </div>
 </section>
 <section class="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
@@ -1381,7 +1393,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="testi-list" role="list" aria-label="Customer reviews">
       <div class="testi-card testi-featured reveal" role="listitem" id="review-serene-ong">
         <p class="testi-flag">Latest review</p>
-        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★<span class="testi-rating">5.0</span></span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"I spoke to several agents who told me my price expectation was not achievable. Joe took a different approach. With his strategy and dedication, he sold my 4-room HDB at a record price, above market valuation. I highly recommend Joe to anyone looking to sell."</blockquote>
         <div class="testi-result">4-room HDB sale · Sold above valuation · September 2026</div>
         <div class="testi-meta">
@@ -1395,7 +1407,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </div>
       <!-- PropertyGuru lists this 4 Sep 2026 review as Reviewer; Joe confirmed the display name Ms Lai. -->
       <div class="testi-card reveal" role="listitem" id="review-ms-lai">
-        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★<span class="testi-rating">5.0</span></span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"He can explain n give me a peace of mind regards time . I am very happy w his service"</blockquote>
         <div class="testi-result">Flat seller · Referred by her sibling · September 2026</div>
         <div class="testi-meta">
@@ -1408,7 +1420,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"We knew Joe since he helped us sell our condo a few years back. I recommended him to my siblings to market our parent's HDB flat and he was very professional and was able to help us find a buyer fast. He negotiated a good deal for us and guided us along the way. We are lucky to have Joe to represent us."</blockquote>
         <div class="testi-result">HDB sale · Repeat client · June 2026</div>
         <div class="testi-meta">
@@ -1420,7 +1432,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal reveal-delay-1" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"Joe is professional and super helpful. Can always rely on him for latest property trends and updates. Recommended many of my friends and colleagues to him for their property related enquiries and transactions."</blockquote>
         <div class="testi-result">Trusted advisor · 5-star review · May 2026</div>
         <div class="testi-meta">
@@ -1432,7 +1444,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal reveal-delay-2" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"Joe is patient and direct on information provided. He is sincere and patient during the whole process. Thank you very much."</blockquote>
         <div class="testi-result">Buyer representation · 5-star review · May 2026</div>
         <div class="testi-meta">
@@ -1444,7 +1456,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal reveal-delay-3" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"Joe was easy to work with and very responsive. The whole rental process was smooth and straightforward. Happy to recommend him."</blockquote>
         <div class="testi-result">Rental transaction · 5-star review</div>
         <div class="testi-meta">
@@ -1456,7 +1468,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal reveal-delay-1" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"Joe went the extra mile ensuring we got the right tenant — persistent, with great communication from years of experience, and honest feedback on every potential tenant. Would highly recommend anyone looking for a 110% on the job agent."</blockquote>
         <div class="testi-result">Rental placement · 5-star review</div>
         <div class="testi-meta">
@@ -1468,7 +1480,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </div>
       </div>
       <div class="testi-card reveal reveal-delay-2" role="listitem">
-        <div class="testi-stars">★★★★★<span class="testi-rating">5.0</span></div>
+        <div class="testi-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true" class="testi-rating">5.0</span></div>
         <blockquote>"Sold my 4-room HDB at Serangoon North Ave 1 for $18k above valuation. Joe priced it right from the start and kept me in the loop every step of the way — clear, honest, no pressure."</blockquote>
         <div class="testi-result">Sold · $18k above valuation · March 2026</div>
         <div class="testi-meta">
@@ -1541,7 +1553,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </picture>
       <div class="advisor-badge">
         <div class="advisor-badge-item"><strong>16+</strong>Years Experience</div>
-        <div class="advisor-badge-item"><strong>5.0★</strong>Rated</div>
+        <div class="advisor-badge-item" role="img" aria-label="Rated 5.0 out of 5"><strong class="rating-score">5.0</strong>Rated</div>
       </div>
     </div>
     <div class="advisor-content reveal reveal-delay-1">

@@ -136,6 +136,14 @@ test('homepage links respect visitor input, history, and targets outside the mai
   }
 });
 
+test('the mobile hero keeps the photo and skips the decorative noise filter', () => {
+  const html = read('index.html');
+  const mobile = [...html.matchAll(/@media\(max-width:768px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n');
+  assert.match(mobile, /\.hero-grain\{display:none\}/);
+  assert.doesNotMatch(mobile, /\.hero-bg\{[^}]*display:none/);
+  assert.match(html, /class="hero-bg" role="img" aria-label="[^"]+"/);
+});
+
 test('the mobile portrait reserves its full height before loading so booking links stay in view', () => {
   const html = read('index.html');
   assert.match(html, /\.advisor-photo-wrap\{[^}]*aspect-ratio:4\/5/);
@@ -367,7 +375,8 @@ test('the homepage keeps proof near the top and drops the sections that repeated
     assert.ok(!homepage.includes(gone), `${gone} should no longer be on the homepage`);
   }
   const strip = homepage.match(/<section class="trust-strip"[\s\S]*?<\/section>/)[0];
-  for (const figure of ['500+', '$200M+', '$8M+', '5.0★']) assert.ok(strip.includes(figure), `stat row missing ${figure}`);
+  for (const figure of ['500+', '$200M+', '$8M+']) assert.ok(strip.includes(figure), `stat row missing ${figure}`);
+  assert.match(strip, /href="#testimonials"><span class="trust-num rating-score">5\.0<span class="sr-only"> out of 5<\/span><\/span> from \d+ reviews/);
   for (const id of ['heroForm', 'finalForm', 'valPopupForm', 'exitForm', 'footerNewsletter']) assert.match(homepage, new RegExp(`id="${id}"`), `lead form ${id} missing`);
 });
 
