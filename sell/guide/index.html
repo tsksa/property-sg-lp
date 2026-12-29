@@ -97,6 +97,13 @@ html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
 .sg-request-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:-8px 0 14px}
 .article-body .sg-request-links a{display:flex;align-items:center;min-height:44px;padding:6px 0;border-bottom:0;text-decoration:underline;text-underline-offset:3px;line-height:1.45;font-weight:600}
 .sg-request-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.article-body #valuation-request-details{scroll-margin-top:max(84px,4.25rem)}
+.sg-request-facts{container-type:inline-size;margin:0 0 12px;line-height:1.5}
+.sg-request-facts>div{display:grid;gap:3px 20px;padding:8px 0;border-top:1px solid rgba(11,30,63,.14);overflow-wrap:anywhere}
+.sg-request-facts dt{font-weight:700}
+.sg-request-facts dd{margin:0}
+@container (min-width:30rem){.sg-request-facts>div{grid-template-columns:32% 1fr;padding:12px 0}}
+html.jt-theme-dark .sg-request-facts>div{border-color:rgba(255,255,255,.18)}
 .article-body #valuation-checklist{scroll-margin-top:100px;margin-top:32px}
 .article-body #valuation-checklist-heading{margin-top:0;text-wrap:balance}
 .article-body #valuation-checklist li{margin-bottom:12px}
@@ -239,19 +246,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <li><a href="/insights/renting-out-hdb-condo-singapore.html">Renting out an HDB flat or condo</a><span>Who may rent out, minimum periods, occupancy caps, stamp duty and tax.</span></li>
   <li><a href="/insights/singapore-rental-market-3q-2026.html">Rental market 3Q 2026</a><span>Median HDB rents for every town and gross yields.</span></li>
 </ul>
-<h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
-<p>HDB calls this the Request for Value. It sets the value used for the buyer’s CPF usage and housing loan. Sellers don’t apply for one before listing.</p>
-<div role="region" aria-label="HDB valuation request facts" tabindex="0" style="overflow-x:auto">
-<table aria-label="HDB valuation request: who applies, fee, deadline and validity">
-  <tr><th>Question</th><th>HDB’s answer</th></tr>
-  <tr><td>Who submits it?</td><td>The buyer, or the buyer’s salesperson</td></tr>
-  <tr><td>When is it due?</td><td>By the next working day after the Option Date</td></tr>
-  <tr><td>What does it cost?</td><td>$120 including GST, paid to HDB</td></tr>
-  <tr><td>What do you upload?</td><td>A scan of page 1 of the Option to Purchase</td></tr>
-  <tr><td>How long does it take?</td><td>The outcome is typically ready within 10 working days, and HDB emails the buyer</td></tr>
-  <tr><td>How long is it valid?</td><td>3 months from the day it appears in My Flat Dashboard</td></tr>
-</table>
-</div>
+<h2 id="valuation-request-details">HDB valuation request fee and deadlines</h2>
+<dl class="sg-request-facts" aria-label="HDB valuation request facts">
+  <div><dt>What is the HDB valuation fee?</dt><dd>$120 including GST, paid to HDB.</dd></div>
+  <div><dt>When is the request due?</dt><dd>By the next working day after the Option Date.</dd></div>
+  <div><dt>How long does it take?</dt><dd>The outcome is typically ready within 10 working days of submission. HDB emails the buyer.</dd></div>
+  <div><dt>How long is it valid?</dt><dd>3 months from the day it appears in My Flat Dashboard.</dd></div>
+  <div><dt>Who submits the request?</dt><dd>The buyer or the buyer’s appointed salesperson.</dd></div>
+  <div><dt>What do you upload?</dt><dd>A scan of page 1 of the Option to Purchase.</dd></div>
+</dl>
+<nav class="sg-request-links" aria-label="HDB valuation request steps">
+  <a href="/buy/#hdb-option-calculator">Calculate my OTP deadlines</a>
+  <a href="#hdb-valuation-request">How to submit the request</a>
+</nav>
 <section id="valuation-checklist" aria-labelledby="valuation-checklist-heading" tabindex="-1">
 <h3 id="valuation-checklist-heading">What do I need for an HDB valuation request?</h3>
 <ul>
@@ -267,6 +274,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </section>
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
+<p>HDB’s valuation is a reference for the buyer’s CPF usage and housing loan. Sellers don’t submit a Request for Value before listing.</p>
 <h3>When must the seller let the valuer in?</h3>
 <p>If HDB requires an inspection, the appointed valuer contacts the seller. The seller must allow access within <b>3 working days after HDB notifies them of the assigned valuer</b> (HDB resale terms, clause 4.6). The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
 <h3>What do I do when the result is ready?</h3>

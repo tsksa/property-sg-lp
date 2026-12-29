@@ -299,6 +299,31 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
+test('valuation facts pair each question with its answer in reading order without a scrolling table', () => {
+  const html = read(HUB.path);
+  const details = html.split('id="valuation-request-details"')[1].split('id="valuation-checklist"')[0];
+  assert.match(details, /HDB valuation request fee and deadlines<\/h2>\s*<dl/);
+  assert.match(html, /Sellers don’t submit a Request for Value before listing/);
+  assert.doesNotMatch(details, /<table|overflow-x|tabindex="0"/);
+  const list = details.split('<dl class="sg-request-facts"')[1].split('</dl>')[0];
+  const rows = [...list.matchAll(/<div><dt>([^<]+)<\/dt><dd>([^<]+)<\/dd><\/div>/g)];
+  const expected = [
+    [/valuation fee/, /\$120 including GST/],
+    [/due/, /next working day after the Option Date/],
+    [/take/, /10 working days of submission/],
+    [/valid/, /3 months.*My Flat Dashboard/],
+    [/submits/, /buyer.*appointed salesperson/],
+    [/upload/, /page 1 of the Option to Purchase/],
+  ];
+  assert.equal(rows.length, expected.length);
+  for (const [i, [, question, answer]] of rows.entries()) {
+    assert.match(question, expected[i][0]);
+    assert.match(answer, expected[i][1]);
+  }
+  assert.ok(details.includes('href="/buy/#hdb-option-calculator"'));
+  assert.ok(details.includes('href="#hdb-valuation-request"'));
+});
+
 test('the request answer connects the HDB buyer dashboard, the two deadlines and the result', () => {
   const html = read(HUB.path);
   const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
