@@ -22,7 +22,7 @@ export function groupRoomLabels(html) {
 export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
   { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
-  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000 },
+  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000, compareLeases: true },
   { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, added: '2026-12-28' },
@@ -108,6 +108,29 @@ const table = (heads, rows, cls = 'mini') => `  <div class="tbl detail-table"><t
 
 const band = (label, tx) => ({ label, n: tx.length, med: tx.length >= MIN_BAND_SALES ? median(tx.map(priceOf)) : null });
 const bandRow = (b) => ({ cells: [b.label, b.med === null ? '–' : money(b.med), b.n] });
+
+function maisonetteStreets(page, town, streets, sales, span, esc) {
+  const blocks = new Set(sales.map(r => [r.street_name, r.block].join('|'))).size;
+  const counts = new Map();
+  for (const r of sales) counts.set(r.street_name, (counts.get(r.street_name) || 0) + 1);
+  const budget = money(page.budget);
+  const rows = streets.map(({ raw, name, rows }) => {
+    const within = counts.get(raw) || 0;
+    const label = `<span data-street-sales="${esc(raw)}">${esc(name)}</span>`;
+    const { med } = band(label, rows);
+    const share = `${within} of ${rows.length}`;
+    const matches = within
+      ? `<span data-budget-street="${esc(raw)}" data-street-limit="${page.budget}">${share}</span>` : share;
+    return { cells: [label, med === null ? '–' : money(med), matches] };
+  });
+  const where = sales.length ? ` across ${blocks} ${blocks === 1 ? 'block' : 'blocks'} on ${counts.size} ${counts.size === 1 ? 'street' : 'streets'}` : '';
+  const busy = streets.filter(s => counts.get(s.raw) >= MIN_BAND_SALES).slice(0, 2);
+  const examples = busy.map(s => `${counts.get(s.raw)} of ${s.rows.length} sales on ${esc(s.name)}`);
+  return `  <h2 id="by-street">Which ${esc(town)} streets had maisonettes at ${budget} or less?</h2>
+  <p>From ${span}, <strong>${sales.length} ${sales.length === 1 ? 'maisonette sold' : 'maisonettes sold'} for ${budget} or less</strong>${where}.${examples.length ? ` That included ${examples.join(' and ')}.` : ''}</p>
+${table(['Street', 'Median', 'Up to ' + budget], rows)}
+  <p class="src">Medians include sales at all prices. A dash means fewer than ${MIN_BAND_SALES} sales on that street. <a href="#for-sale">Find current listings</a>.</p>`;
+}
 
 /** Every figure the page prints, from the 12-month rows. */
 export function detailStats(tx) {
@@ -524,6 +547,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
     <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
   const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, lowest, mainStreet(st, page, span, esc)].filter(Boolean);
+  if (page.model) parts.push(maisonetteStreets(page, t, st.streets, withinBudget, span, esc));
   if (nearStations && t === 'Jurong East' && page.id === '3-room') {
     parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
   }
@@ -558,9 +582,12 @@ ${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${row
   }
 
   const gap = known.length > 1 ? longest.med - shortest.med : 0;
+  const lo = Math.min(...years), hi = Math.max(...years);
+  const range = lo === hi ? lo : `${lo} to ${hi}`;
+  const leaseRange = years.length === tx.length && lo >= 0 ? `The flats had ${range} years left at sale. ` : '';
   const leaseText = known.length > 1
     ? `${esc(t)} ${plural} with ${longest.label.toLowerCase()} left sold for a median ${money(longest.med)}, ${k1000(Math.abs(gap))} ${gap >= 0 ? 'more' : 'less'} than those with ${shortest.label.toLowerCase()} left. Newer flats are often on different streets, so lease is not the only reason for the gap.`
-    : `Every one of these ${plural} had between ${Math.min(...years)} and ${Math.max(...years)} years left when it sold, so lease explains little of the price difference between them. Compare the floor, street and condition first.`;
+    : `${leaseRange}${known.length ? 'Only one' : 'No'} lease band had at least ${MIN_BAND_SALES} sales. Compare individual flats by remaining lease, street and floor.`;
   parts.push(`  <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${leaseText}</p>${known.length > 1 ? `\n${table(['Lease left at sale', 'Median', 'Sales'], st.lease.map(bandRow))}` : ''}`);
 
@@ -569,7 +596,7 @@ ${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${row
   <p>${page.model ? `Each range had only ${Math.min(...floorCounts)} to ${Math.max(...floorCounts)} sales, so one unusual flat can move its median. Compare flats in your own block first.` : lowFloor && highFloor && lowFloor !== highFloor ? `Floors ${highFloor.label} sold for a median ${money(highFloor.med)}, against ${money(lowFloor.med)} for floors ${lowFloor.label}. Part of that comes from taller, newer blocks, so compare floors within your own block where you can.` : 'Compare floors within your own block where you can.'}</p>
 ${table(['Floor', 'Median', 'Sales'], st.floors.map(bandRow))}`);
 
-  parts.push(`  <h2 id="by-street">Prices by street</h2>
+  if (!page.model) parts.push(`  <h2 id="by-street">Prices by street</h2>
 ${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(`<span data-street-sales="${esc(s.raw)}">${esc(s.name)}</span>`, s.rows))))}
   <p class="src">A dash means fewer than ${MIN_BAND_SALES} sales, too few for a fair median.</p>`);
 

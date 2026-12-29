@@ -554,6 +554,7 @@ for (const town of towns) {
       return { page, tx, lowest: lowestByLease(t, page, tx, window12, esc), rail: stations && { ...stations, network, accessed: map.accessed } };
     });
   const detailLinks = Object.fromEntries(detailPages.map(({ page, tx, lowest }) => [page.id,
+    (page.model ? `<p><a href="${detailPath(page, s)}#by-street">Which ${esc(t)} streets had maisonettes at ${money(page.budget)} or less?</a></p>\n  ` : '') +
     (lowest ? `<p><a href="${detailPath(page, s)}#lowest-prices">Compare the lowest ${page.type} prices by remaining lease</a></p>\n  ` : '') +
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
   const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.rail).map(({ page, rail }) => [page.id,
