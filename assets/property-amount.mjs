@@ -8,3 +8,9 @@ export function priceCents(value) {
   const cents = Number(whole.replaceAll(',', '') + fraction.padEnd(places, '0'));
   return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
 }
+
+// Calculator amounts can be zero. A blank or invalid entry must stay distinct.
+export function dollarCents(value) {
+  const raw = value.trim().replace(/^\.(?=\d)/, '0.');
+  return /^(?:S?\$|SGD)?\s*0+(?:\.0{1,2})?$/i.test(raw) ? 0 : priceCents(raw);
+}

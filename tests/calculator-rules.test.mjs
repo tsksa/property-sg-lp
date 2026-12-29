@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { dollarCents, priceCents } from '../assets/property-amount.mjs';
 
 // The affordability calculator models an HDB purchase (MSR is applied on both the HDB
 // and bank branches). Two regulatory constants drive every number it shows, and both
@@ -32,10 +33,43 @@ function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
   };
   const source = html.slice(html.indexOf('const fmt ='), html.indexOf('// Debounce recalc'));
   vm.runInNewContext(source + `\nrecalc(${tracking.interacted === true});`, {
-    document, window: {jtTrackCalculator: (...args) => tracking.events?.push(args)},
+    dollarCents, document, window: {jtTrackCalculator: (...args) => tracking.events?.push(args)},
   });
   return (id, prop = 'textContent') => elements.get(id)[prop];
 }
+
+test('calculator amounts accept explicit zero without changing the positive-only property price parser', () => {
+  for (const raw of ['0', ' S$0.00 ', 'SGD 0', '.00']) {
+    assert.equal(dollarCents(raw), 0);
+    assert.equal(priceCents(raw), null);
+  }
+  assert.equal(dollarCents('S$1,700.50'), 170050);
+  assert.equal(dollarCents('.50'), 50);
+  assert.equal(dollarCents('3.8k'), 380000);
+  assert.equal(dollarCents('1.2M'), 120000000);
+  for (const raw of ['', '  ', '8k+2k', '-10', '1,00', '100.001', '0.000000001m', '1e10', 'USD 2000']) {
+    assert.equal(dollarCents(raw), null, raw);
+  }
+});
+
+test('HDB and bank budgets keep the full income, cash, CPF and debt amounts', () => {
+  const grouped = { income: '8k', cash: 'S$20,000', cpfOA: '0.05M', otherDebt: '1.7005k' };
+  for (const branch of ['HDB', 'Bank']) {
+    const plain = renderAffordability({ otherDebt: 1700.50 }, branch);
+    const result = renderAffordability(grouped, branch);
+    for (const key of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment', 'downpaymentDetail']) {
+      assert.equal(result(key), plain(key), key);
+    }
+    assert.equal(result('calcWhatsapp', 'href'), plain('calcWhatsapp', 'href'));
+  }
+  assert.equal(renderAffordability(grouped)('maxPrice'), '$280,000');
+  for (const key of Object.keys(grouped)) {
+    const result = renderAffordability({ ...grouped, [key]: '2,0,000' }, 'Bank');
+    assert.equal(result('maxPrice'), '—');
+    assert.equal(result(key, 'aria-invalid'), 'true');
+    assert.doesNotMatch(decodeURIComponent(result('calcWhatsapp', 'href')), /budget|tenure|\$/);
+  }
+});
 
 test('HDB renders the actual-rate repayment and the correct CPF/cash split', () => {
   const result = renderAffordability();
@@ -115,7 +149,7 @@ test('invalid budget fields each explain their own error when several entries ar
   const complete = renderAffordability({}, 'Bank');
   for (const [id, label] of Object.entries(labels)) {
     const error = id + 'Problem';
-    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
+    const field = html.match(new RegExp('<input type="(?:text|number)" id="' + id + '"[^>]*>'))[0];
     assert.ok(field.includes('aria-errormessage="' + error + '"'));
     assert.equal(html.split('id="' + error + '"').length, 2);
     assert.equal(incomplete(error, 'hidden'), false);
@@ -159,8 +193,8 @@ test('round a binding monthly allowance of S$1,049.50 up to S$1,050', () => {
 
 test('the budget fields allow the worked salary and fractional debt payments', () => {
   for (const id of ['income', 'cash', 'cpfOA', 'otherDebt']) {
-    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
-    assert.match(field, /step="0\.01"/);
+    const field = html.match(new RegExp('<input type="text" id="' + id + '"[^>]*>'))[0];
+    assert.match(field, /inputmode="decimal" autocomplete="off"/);
     assert.match(field, /required/);
     assert.ok(field.includes('aria-errormessage="' + id + 'Problem"'));
   }

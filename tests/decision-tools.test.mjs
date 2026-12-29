@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
-import { priceCents } from '../assets/property-amount.mjs';
+import { dollarCents } from '../assets/property-amount.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
 const quote = { salePrice: 600000, ratePercent: 1, gstTreatment: 'exclusive', extras: 0 };
@@ -217,7 +217,7 @@ test('mortgage quotes use the full loan amount and only the first rate reaches t
   const budgetMode = { set checked(value) { repaymentMode.checked = !value; } };
   const jump = { hash: '#home-loan-rate-change', addEventListener(name, listener) { this[name] = listener; } };
   const win = { location: { hash: '' }, addEventListener: jump.addEventListener };
-  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, priceCents, window:win, document:{
+  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, dollarCents, window:win, document:{
     getElementById:get, createElement:element,
     querySelector:selector => selector.includes('value="affordability"') ? budgetMode
       : selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,

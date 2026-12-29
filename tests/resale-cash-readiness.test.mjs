@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import vm from 'node:vm';
+import { dollarCents } from '../assets/property-amount.mjs';
 import { resaleCashReadiness } from '../assets/resale-cash-readiness.mjs';
 
 const example = { price: 280000, valuation: 280000, loan: 210000, cpf: 50000, deposit: 0, cash: 20000, reserve: 3800 };
@@ -96,12 +98,73 @@ test('UI requires explicit amounts and hides stale results when inputs change', 
     assert.match(html, new RegExp('id="resaleInput-' + key + '"[^>]*required'));
   }
   assert.match(html, /id="resaleCashOutput"[^>]*role="status"[^>]*hidden/);
+  assert.match(html, /id="resaleCashStatus" tabindex="-1"/);
+  assert.match(html, /href="#resaleCashForm">Edit amounts/);
+  assert.match(html, /<form id="resaleCashForm"[^>]+tabindex="-1"/);
   assert.match(ui, /addEventListener\('input',[\s\S]*?output.hidden = true/);
   assert.match(ui, /invalid.focus\(\)/);
   assert.match(html, /id="resaleCashSubmit" disabled/);
   assert.match(ui, /jtTrackCalculator\('resale_cash_readiness', 'result'\)/);
   assert.doesNotMatch(ui, /jtTrackConversion\('calculator_result_generated',\s*\{[^}]*\b(?:price|valuation|loan|cpf|deposit|cash|reserve|shortfall)\b/i);
   assert.doesNotMatch(ui, /fetch\(|localStorage|gtag\(/);
+});
+
+test('resale entry reads all seven amounts as typed and refuses malformed or out-of-range text', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  const ui = fs.readFileSync(new URL('../assets/resale-cash-readiness-ui.mjs', import.meta.url), 'utf8');
+  const amounts = { price: '280k', valuation: 'S$280,000', loan: '0.21m', cpf: '50k', deposit: '$0', cash: '20,000', reserve: '3.8k' };
+  const events = [];
+  let focused;
+  const inputs = Object.entries(amounts).map(([name, value]) => {
+    const min = ['price', 'valuation'].includes(name) ? '0.01' : '0';
+    const max = name === 'deposit' ? '5000' : '100000000';
+    assert.ok(html.includes(`id="resaleInput-${name}" name="${name}" type="text" data-min="${min}" data-max="${max}" inputmode="decimal"`));
+    return { name, value, dataset: { min, max }, validity: { valid: true },
+      focus() { focused = name; }, setAttribute(k, v) { this[k] = v; }, removeAttribute(k) { delete this[k]; } };
+  });
+  const elements = {};
+  const get = id => elements[id] ??= { addEventListener(k, fn) { this[k] = fn; } };
+  const form = get('resaleCashForm');
+  form.querySelectorAll = () => inputs;
+  let reveal;
+  const document = { getElementById: get };
+  get('resaleCashStatus').focus = () => { focused = 'result'; document.activeElement = get('resaleCashStatus'); };
+  get('resaleCashOutput').scrollIntoView = ({ block }) => { get('resaleCashOutput').position = block; };
+  const context = vm.createContext({ document, requestAnimationFrame: fn => { reveal = fn; }, resaleCashReadiness, dollarCents,
+    window: { jtTrackCalculator: (...args) => events.push(args) } });
+  vm.runInContext(ui.replace(/^import .*$/gm, ''), context);
+  const submit = () => form.submit({ preventDefault() {} });
+  submit();
+  assert.equal(get('resaleCashOutput').hidden, false);
+  assert.equal(focused, 'result');
+  reveal();
+  assert.equal(get('resaleCashOutput').position, 'start');
+  assert.equal(get('resaleCashStatus').textContent, 'Additional cash needed: S$3,800.00');
+  assert.match(vm.runInContext('lastSummaryText', context), /Confirmed loan: S\$210,000.00/);
+  for (const [key, bad] of [['price', '0'], ['valuation', '0'], ['loan', '2,10,000'], ['cash', '-1'],
+    ['deposit', '5.001k'], ['cpf', ''], ['reserve', '100000000.01'], ['reserve', '3.8kb']]) {
+    const field = inputs.find(input => input.name === key);
+    field.value = bad;
+    form.input();
+    submit();
+    assert.equal(focused, key);
+    assert.equal(field['aria-invalid'], 'true');
+    assert.equal(get('resaleCashOutput').hidden, true);
+    assert.equal(vm.runInContext('lastSummaryText', context), '');
+    field.value = amounts[key];
+  }
+  assert.deepEqual(events.filter(([, action]) => action === 'result'), [['resale_cash_readiness', 'result']]);
+  submit();
+  assert.equal(get('resaleCashOutput').hidden, false);
+  assert.equal(get('resaleCashError').textContent, '');
+  get('resaleCashOutput').position = null;
+  document.activeElement = inputs[0];
+  reveal();
+  assert.equal(get('resaleCashOutput').position, null);
+  submit();
+  form.input();
+  reveal();
+  assert.equal(get('resaleCashOutput').position, null);
 });
 
 test('result actions keep financial figures private and copy only on request', () => {
