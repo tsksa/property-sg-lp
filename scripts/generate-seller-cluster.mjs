@@ -57,6 +57,7 @@ export const SOURCES = {
   myHdb: 'https://www.hdb.gov.sg/myhdb-page',
   hdbRoomApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/application-process',
   hdbDashboard: 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard',
+  hdbRequestChecklist: 'https://ask.gov.sg/hdb/questions/clos8228d007a5u0x23xzt0bh',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
   hdbResaleQuota: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota',
   hdbRoomEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility',
@@ -569,10 +570,10 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  modified: '2026-12-28',
+  modified: '2026-12-29',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'HDB valuation request and selling steps',
-  description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
+  description: 'Submit your HDB valuation request by the next working day after the Option Date. Have your HFE reference and OTP scan ready. The buyer pays $120.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -808,6 +809,13 @@ html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
 @media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
 .article-body h2[id]{scroll-margin-top:84px}
 .article-body #hdb-valuation-request{scroll-margin-top:88px;margin-top:0;font-size:1rem}
+.sg-request-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:-8px 0 14px}
+.article-body .sg-request-links a{display:flex;align-items:center;min-height:44px;padding:6px 0;border-bottom:0;text-decoration:underline;text-underline-offset:3px;line-height:1.45;font-weight:600}
+.sg-request-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.article-body #valuation-checklist{scroll-margin-top:100px;margin-top:32px}
+.article-body #valuation-checklist-heading{margin-top:0;text-wrap:balance}
+.article-body #valuation-checklist li{margin-bottom:12px}
+.article-body #valuation-checklist .sg-actions{margin-bottom:0}
 .article-body #request-heading{font-size:1.3rem;line-height:1.35;margin:0 0 10px}
 .article-body .callout li::marker{color:var(--emerald-aa);font-weight:700}
 .article-body .callout li{margin-bottom:14px}
@@ -830,9 +838,13 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 </nav>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
-<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
+<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading" tabindex="-1">
 <h2 id="request-heading">How to submit an HDB valuation request</h2>
-<p>The buyer or their appointed salesperson submits the Request for Value. If you’re applying yourself, open <a href="${SOURCES.hdbDashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<p>The buyer or their appointed salesperson submits the Request for Value. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<nav class="sg-request-links" aria-label="Prepare and submit your request">
+  <a href="#valuation-checklist">Check what to prepare</a>
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>
+</nav>
 <ol>
   <li><b>Check the Option to Purchase (OTP).</b> Apply by the next working day after the Option Date. If it’s Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a>.</li>
   <li><b>Choose “I am a resale flat buyer”.</b> Sign in with Singpass, confirm how you’ll pay and upload a scan of page 1 of the OTP. Pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s submission instructions</a>.</li>
@@ -854,6 +866,19 @@ ${steps}
   <tr><td>How long is it valid?</td><td>3 months from the day it appears in My Flat Dashboard</td></tr>
 </table>
 </div>
+<section id="valuation-checklist" aria-labelledby="valuation-checklist-heading" tabindex="-1">
+<h3 id="valuation-checklist-heading">What do I need for an HDB valuation request?</h3>
+<ul>
+  <li><b>Flat details.</b> Have the flat address and your HDB Flat Eligibility (HFE) letter reference number ready.</li>
+  <li><b>Purchase option.</b> Scan page 1 of the Option to Purchase (OTP). Check the serial number, date the seller granted the option, agreed resale price and option fee.</li>
+  <li><b>Buyer and seller details.</b> HDB needs names and NRIC numbers for the seller and every buyer. Have contact details for the seller, one buyer and the person submitting the request.</li>
+</ul>
+<p>Use <a href="${SOURCES.hdbRequestChecklist}" rel="noopener">HDB’s checklist</a> before signing in. Keep the scan and NRIC numbers out of WhatsApp and this site’s enquiry forms.</p>
+<nav class="sg-actions" aria-label="HDB valuation request">
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">Open My Flat Dashboard</a>
+  <a href="#hdb-valuation-request">Back to submission steps</a>
+</nav>
+</section>
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
 <h3>When must the seller let the valuer in?</h3>
