@@ -56,18 +56,53 @@ const LOAN_SOURCES = {
   ocbc: 'https://www.ocbc.com/personal-banking/loans/new-purchase-of-hdb-private-property',
 };
 
-// REFRESH STEP (monthly, and whenever HDB revises its rate in Jan/Apr/Jul/Oct):
-// 1. Re-check HDB's rate page, the CPF OA rate, and the DBS, UOB and OCBC pages
-//    above. Update the rates table, quick answer and FAQs in the
-//    hdb-loan-vs-bank-loan-singapore entry; drop any package a bank no longer
-//    publishes.
-// 2. Read the latest 3M compounded SORA from MAS and update SORA_LATEST, the
-//    SORA table and the break-even sentence.
-// 3. Re-run the instalment maths if any rate changed, then bump `modified`,
-//    the "Reviewed" line and BANK_RATES_CHECKED, and regenerate.
-const BANK_RATES_CHECKED = { iso: '2026-12-27', label: '27 Dec 2026' };
-const SORA_LATEST = { value: '1.5105%', valueDate: '23 Dec 2026', published: '24 Dec 2026' };
+// Refresh the lender terms and FAQs against the pages above. Copy the 3M
+// compounded SORA value and both dates from MAS, then regenerate. The tables
+// use the remaining balance at each change of spread and round for display only.
+const BANK_RATES_CHECKED = { iso: '2026-12-29', label: '29 Dec 2026' };
+const SORA_LATEST = { percent: 1.5525, valueDate: '28 Dec 2026', published: '29 Dec 2026' };
 const RATE_STALE_DAYS = 45;
+
+function dollars(amount, digits = 0) {
+  return '$' + amount.toLocaleString('en-SG', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits,
+  });
+}
+
+// The comparison holds both benchmarks constant unless a scenario says otherwise.
+function loanExample(stages) {
+  let balance = 450000;
+  let interest = 0;
+  const interestThroughYear = [];
+  const payments = [];
+  let rate, payment, firstCents;
+  for (let year = 1; year <= 25; year++) {
+    if (Object.hasOwn(stages, year)) {
+      rate = stages[year] / 1200;
+      const months = (26 - year) * 12;
+      payment = rate === 0 ? balance / months : balance * rate / -Math.expm1(-months * Math.log1p(rate));
+      payments.push(dollars(payment, 2));
+      if (year === 1) firstCents = Math.round(payment * 100);
+    }
+    for (let month = 0; month < 12; month++) {
+      const cost = balance * rate;
+      interest += cost;
+      balance -= payment - cost;
+    }
+    interestThroughYear[year] = interest;
+  }
+  return { payments, firstCents, interestThroughYear };
+}
+
+const sora = SORA_LATEST.percent;
+const soraRate = spread => (sora + spread).toFixed(4) + '%';
+const hdb = loanExample({ 1: 2.60 });
+const dbs = loanExample({ 1: 1.88, 4: 2.20, 6: 2.40 });
+const uobRates = { 1: sora + 0.70, 3: sora + 0.80, 4: sora + 1.00 };
+const uob = loanExample(uobRates);
+const higherSora = loanExample({ ...uobRates, 4: uobRates[4] + 0.50 });
+const firstSaving = loan => dollars((hdb.firstCents - loan.firstCents) / 100, 2);
+const fiveYearSaving = loan => dollars(hdb.interestThroughYear[5] - loan.interestThroughYear[5]);
 
 const ARTICLES = [
   {
@@ -284,14 +319,14 @@ const ARTICLES = [
   {
     slug: 'hdb-loan-vs-bank-loan-singapore',
     title: 'HDB Loan vs Bank Loan Interest Rates for Resale | PropertySG',
-    modified: '2026-12-27',
+    modified: BANK_RATES_CHECKED.iso,
     headline: 'HDB loan vs bank loan in 2026: interest rates, cash and which costs less',
     description: 'Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.',
     category: 'Loan comparison',
     readTime: '15 min read',
-    lede: 'For a $450,000 loan over 25 years, the first instalment is $2,041.51 with HDB, $1,881.16 in the DBS example and $1,953.80 in the UOB example. These examples use December 2026 rates.',
+    lede: `For a $450,000 loan over 25 years, the first instalment is ${hdb.payments[0]} with HDB, ${dbs.payments[0]} in the DBS example and ${uob.payments[0]} in the UOB example. These examples use December 2026 rates.`,
     body: `
-<div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. In the ${BANK_RATES_CHECKED.label} comparison, DBS lists 1.88% for years one to three. UOB offers 3-month compounded SORA plus 0.70 percentage point for years one and two, or 2.2105% in this example. Check the cash you need before choosing a lower initial rate.</p></div>
+<div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for years one to three. UOB’s rate for years one and two works out to ${soraRate(0.70)} using 3-month compounded SORA plus 0.70 percentage point. Both bank rates can change. <a href="#bank-loan-for-hdb-resale">See how a lower valuation affects the cash you need</a>.</p></div>
 
 <h2 id="bank-loan-rates-today">HDB bank loan interest rates (checked ${BANK_RATES_CHECKED.label})</h2>
 <div class="guide-data cols-3">
@@ -299,15 +334,14 @@ const ARTICLES = [
   <caption>First payment on a $450,000 loan over 25 years</caption>
   <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lender</th><th scope="col" role="columnheader">Rate p.a.</th><th scope="col" role="columnheader">Monthly</th></tr></thead>
   <tbody role="rowgroup">
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.hdbRate}">HDB</a></th><td role="cell" data-label="Rate p.a.">2.60%</td><td role="cell" data-label="Monthly">$2,041.51</td></tr>
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.dbs}">DBS</a></th><td role="cell" data-label="Rate p.a.">1.88%</td><td role="cell" data-label="Monthly">$1,881.16</td></tr>
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.uob}">UOB</a></th><td role="cell" data-label="Rate p.a.">2.2105%</td><td role="cell" data-label="Monthly">$1,953.80</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.hdbRate}">HDB</a></th><td role="cell" data-label="Rate p.a.">2.60%</td><td role="cell" data-label="Monthly">${hdb.payments[0]}</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.dbs}">DBS</a></th><td role="cell" data-label="Rate p.a.">1.88%</td><td role="cell" data-label="Monthly">${dbs.payments[0]}</td></tr>
+    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.uob}">UOB</a></th><td role="cell" data-label="Rate p.a.">${soraRate(0.70)}</td><td role="cell" data-label="Monthly">${uob.payments[0]}</td></tr>
   </tbody>
 </table>
 </div>
-<p>Compared with HDB, the first payment shown is $160.35 lower with DBS and $87.71 lower with UOB. The UOB example uses <a href="${LOAN_SOURCES.sora}">MAS’s ${SORA_LATEST.value} SORA for ${SORA_LATEST.valueDate}</a>. Rates can change. Ask for a written bank offer.</p>
-<p><strong>How much cash do you need?</strong> With a $600,000 resale price and matching valuation, a 75% bank loan requires at least $30,000 in cash. An HDB loan has no minimum cash percentage, but you still pay the resale deposit in cash. <a href="/calculator/#resaleCashPanel">Check your cash and CPF shortfall</a>.</p>
-
+<p>Compared with HDB, the first payment shown is ${firstSaving(dbs)} lower with DBS and ${firstSaving(uob)} lower with UOB. The UOB example uses <a href="${LOAN_SOURCES.sora}">MAS’s ${soraRate(0)} SORA for ${SORA_LATEST.valueDate}</a>. DBS sets a $100,000 minimum loan.</p>
+<p>UOB’s limited offer requires at least $250,000 and a completed flat. Only “New Direct-to-Bank” customers qualify. Check the terms in your bank’s written offer.</p>
 <div class="article-cta">
   <h3>Comparing a bank quote for a resale flat?</h3>
   <p>Enter the same loan amount and term for both rates. Test your bank’s later rate too.</p>
@@ -324,10 +358,20 @@ const ARTICLES = [
   <tr><th scope="col">Lender and package</th><th scope="col">Early years</th><th scope="col">After that</th><th scope="col">How the rate moves</th><th scope="col">Lock-in and conditions</th></tr>
   <tr><td><a href="${LOAN_SOURCES.hdbRate}" rel="noopener">HDB housing loan</a></td><td>2.60%</td><td>2.60% for now</td><td>CPF OA rate (2.5%) plus 0.10 point. HDB can revise it in January, April, July and October.</td><td>No lock-in and no early repayment penalty</td></tr>
   <tr><td><a href="${LOAN_SOURCES.dbs}" rel="noopener">DBS 3-Year CPF-OA HDB Loan</a></td><td>1.88% in years 1 to 3</td><td>2.20% in years 4 and 5, then 2.40%</td><td>CPF OA rate minus 0.62 percentage point, then 0.30, then 0.10</td><td>3-year commitment. Minimum loan $100,000.</td></tr>
-  <tr><td><a href="${LOAN_SOURCES.uob}" rel="noopener">UOB HDB Home Loan, SORA package</a></td><td>SORA + 0.70% in years 1 and 2 (2.2105% here), SORA + 0.80% in year 3 (2.3105%)</td><td>SORA + 1.00% (2.5105% here)</td><td>3-month compounded SORA plus a fixed spread, so it rises and falls with SORA</td><td>2-year lock-in. Minimum loan $250,000. Limited offer for new direct customers buying or refinancing completed flats.</td></tr>
+  <tr><td><a href="${LOAN_SOURCES.uob}" rel="noopener">UOB HDB Home Loan, SORA package</a></td><td>SORA + 0.70% in years 1 and 2 (${soraRate(0.70)} here), SORA + 0.80% in year 3 (${soraRate(0.80)})</td><td>SORA + 1.00% (${soraRate(1.00)} here)</td><td>3-month compounded SORA plus a fixed spread, so it rises and falls with SORA</td><td>2-year lock-in. Minimum loan $250,000. Limited offer for new direct customers buying or refinancing completed flats.</td></tr>
 </table>
 </div>
-<p>The UOB example uses 3-month compounded SORA of <strong>${SORA_LATEST.value}</strong> for ${SORA_LATEST.valueDate}, published by the <a href="${LOAN_SOURCES.sora}" rel="noopener">Monetary Authority of Singapore</a> on ${SORA_LATEST.published}. The UOB figures will move as SORA moves. OCBC's <a href="${LOAN_SOURCES.ocbc}" rel="noopener">home loan page</a> lists 3-month SORA and fixed packages. Ask OCBC for the rate and lock-in for your flat.</p>
+<p>The UOB example uses 3-month compounded SORA of <strong>${soraRate(0)}</strong> for ${SORA_LATEST.valueDate}, published by the <a href="${LOAN_SOURCES.sora}" rel="noopener">Monetary Authority of Singapore</a> on ${SORA_LATEST.published}. The UOB figures will move as SORA moves. OCBC's <a href="${LOAN_SOURCES.ocbc}" rel="noopener">home loan page</a> lists 3-month SORA and fixed packages. Ask OCBC for the rate and lock-in for your flat.</p>
+
+<h2 id="bank-loan-for-hdb-resale">How much cash do I need for a bank loan on an HDB resale flat?</h2>
+<p>For a $600,000 flat valued at $600,000, you need at least <strong>$30,000 in cash</strong> if you qualify for a 75% bank loan. If the valuation is $580,000, the minimum rises to <strong>$49,000</strong> before fees and duties.</p>
+<ul>
+  <li>The bank can lend up to 75% of $580,000, or $435,000.</li>
+  <li>You pay <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">5% of the lower value</a> ($29,000) plus the $20,000 difference between the price and valuation in cash.</li>
+  <li>That leaves $116,000 to pay with eligible CPF Ordinary Account savings or cash.</li>
+</ul>
+<p>The resale deposit counts towards the price. An HDB loan has no minimum cash percentage, but you still pay the deposit and any amount above valuation in cash.</p>
+<p><a href="/calculator/#resaleCashPanel">Check your cash and CPF shortfall</a>. For this example, enter $116,000 as usable CPF if you can apply that amount to the price. Keep enough cash for the lender’s minimum payment.</p>
 
 <h2>HDB bank loan interest rate: how bank packages are priced</h2>
 <p>Banks price loans for HDB flats in three ways:</p>
@@ -358,11 +402,11 @@ const ARTICLES = [
   <tr role="row"><td role="cell" data-label="Date">October 2026</td><td role="cell" data-label="3M compounded SORA">1.2337%</td></tr>
   <tr role="row"><td role="cell" data-label="Date">November 2026</td><td role="cell" data-label="3M compounded SORA">1.3034%</td></tr>
   <tr role="row"><td role="cell" data-label="Date">December 2026</td><td role="cell" data-label="3M compounded SORA">1.3928%</td></tr>
-  <tr role="row"><td role="cell" data-label="Date">${SORA_LATEST.valueDate} (example date)</td><td role="cell" data-label="3M compounded SORA">${SORA_LATEST.value}</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">${SORA_LATEST.valueDate} (example date)</td><td role="cell" data-label="3M compounded SORA">${soraRate(0)}</td></tr>
   </tbody>
 </table>
 </div>
-<p><strong>When does a SORA loan cost more?</strong> A package at SORA + 1.00% costs more than an HDB loan once SORA is above 1.60%, assuming HDB stays at 2.60%. At SORA + 0.70%, the break-even level is 1.90%. The ${SORA_LATEST.valueDate} figure of ${SORA_LATEST.value} is 0.0895 percentage point below the first threshold. Check the spread for the year you are comparing.</p>
+<p><strong>When does a SORA loan cost more?</strong> A package at SORA + 1.00% costs more than an HDB loan once SORA is above 1.60%, assuming HDB stays at 2.60%. At SORA + 0.70%, the break-even level is 1.90%. Use the spread that applies in the year you are comparing.</p>
 <p>A CPF-OA-pegged package such as DBS's carries no SORA risk, because every stage of the published package is pegged below the CPF OA rate. Its risks are the commitment period and giving up the HDB loan for good.</p>
 
 <h2>HDB loan vs bank loan: side-by-side</h2>
@@ -393,13 +437,14 @@ const ARTICLES = [
 <div class="loan-terms" role="region" aria-label="Scrollable worked instalment comparison" tabindex="0" style="overflow-x:auto">
 <table aria-label="Monthly instalments and interest on a $450,000 loan over 25 years" style="min-width:600px">
   <tr><th scope="col">Loan</th><th scope="col">Rate</th><th scope="col">Monthly instalment</th><th scope="col">Interest, first 3 years</th><th scope="col">Interest, first 5 years</th></tr>
-  <tr><td>HDB</td><td>2.6%</td><td>$2,041.51</td><td>$33,608</td><td>$54,233</td></tr>
-  <tr><td>DBS CPF-OA package</td><td>1.88%, then 2.20% (years 4 to 5), then 2.40%</td><td>$1,881.16, then $1,943.61, then $1,979.94</td><td>$24,198</td><td>$41,469</td></tr>
-  <tr><td>UOB SORA package</td><td>2.2105% (SORA ${SORA_LATEST.value} + 0.70%), then 2.3105% (+ 0.80%, year 3), then 2.5105% (+ 1.00%)</td><td>$1,953.80, then $1,974.48, then $2,014.59</td><td>$28,926</td><td>$48,749</td></tr>
+  <tr><td>HDB</td><td>2.6%</td><td>${hdb.payments[0]}</td><td>${dollars(hdb.interestThroughYear[3])}</td><td>${dollars(hdb.interestThroughYear[5])}</td></tr>
+  <tr><td>DBS CPF-OA package</td><td>1.88%, then 2.20% (years 4 to 5), then 2.40%</td><td>${dbs.payments[0]}, then ${dbs.payments[1]}, then ${dbs.payments[2]}</td><td>${dollars(dbs.interestThroughYear[3])}</td><td>${dollars(dbs.interestThroughYear[5])}</td></tr>
+  <tr><td>UOB SORA package</td><td>${soraRate(0.70)} (SORA ${soraRate(0)} + 0.70%), then ${soraRate(0.80)} (+ 0.80%, year 3), then ${soraRate(1.00)} (+ 1.00%)</td><td>${uob.payments[0]}, then ${uob.payments[1]}, then ${uob.payments[2]}</td><td>${dollars(uob.interestThroughYear[3])}</td><td>${dollars(uob.interestThroughYear[5])}</td></tr>
 </table>
 </div>
-<p><strong>Five-year comparison.</strong> Before fees, the examples save about $12,765 in interest with DBS and $5,484 with UOB compared with HDB. These differences use unrounded figures. The calculation assumes the CPF OA rate stays at 2.5% and 3-month compounded SORA stays at ${SORA_LATEST.value}. At each change in the package spread, the monthly payment is recalculated on the remaining balance over the remaining term. Extending these assumptions to 25 years gives about $162,454 in interest with HDB, $139,555 with DBS and $152,436 with UOB. Your actual cost will depend on future rates and fees.</p>
-<p>Check the cash payment and lock-in before switching. You cannot move the same flat back to an HDB loan. From year four, the UOB example exceeds 2.6% if 3-month compounded SORA rises above 1.60%.</p>
+<p><strong>Five-year comparison.</strong> Before fees, the examples save about ${fiveYearSaving(dbs)} in interest with DBS and ${fiveYearSaving(uob)} with UOB compared with HDB. These differences use unrounded figures. The calculation assumes the CPF OA rate stays at 2.5% and 3-month compounded SORA stays at ${soraRate(0)}. At each change in the package spread, the monthly payment is recalculated on the remaining balance over the remaining term. Extending these assumptions to 25 years gives about ${dollars(hdb.interestThroughYear[25])} in interest with HDB, ${dollars(dbs.interestThroughYear[25])} with DBS and ${dollars(uob.interestThroughYear[25])} with UOB. Your actual cost will depend on future rates and fees.</p>
+<p><strong>What if SORA rises in year four?</strong> With 3-month compounded SORA at ${soraRate(0)}, the UOB spread of 1.00 percentage point gives a rate of ${soraRate(1)}. That works out to ${uob.payments[2]} a month. If SORA rose by half a percentage point to ${soraRate(0.5)} at the start of year four, the rate would be ${soraRate(1.5)} and the payment would be <strong>${higherSora.payments[2]} a month</strong>. Both examples use the same balance after three years, with 22 years left. Future rates are uncertain.</p>
+<p>Check the cash payment and lock-in before switching. You cannot move the same flat back to an HDB loan.</p>
 
 <h2>Stress test: why a bank may lend you less than HDB</h2>
 <p>Neither lender approves a loan on today's rate. <a href="${SOURCES.loan}" rel="noopener">HDB</a> checks the 30% MSR at the higher of 3% or its own rate, which is 3% now. Banks use the higher of 4% or the package's thereafter rate, which is 4% for every package above. <a href="${LOAN_SOURCES.mas2022}" rel="noopener">MAS raised its floor to 4% and HDB brought in its 3% floor</a> from 30 September 2022.</p>
@@ -484,7 +529,7 @@ const ARTICLES = [
 <h2>What changed in 2024 to 2026</h2>
 <ul>
   <li><strong>20 August 2024:</strong> HDB cut its loan limit from 80% to 75% for complete resale applications from that date, and for new flats from the October 2024 sales exercise.</li>
-  <li><strong>SORA fell, then turned up:</strong> from 3.7012% in January 2024 to 1.0356% in May 2026, the lowest of the dates in the table above. It has risen since, to ${SORA_LATEST.value} on ${SORA_LATEST.valueDate}.</li>
+  <li><strong>SORA fell, then turned up:</strong> from 3.7012% in January 2024 to 1.0356% in May 2026, the lowest of the dates in the table above. It has risen since, to ${soraRate(0)} on ${SORA_LATEST.valueDate}.</li>
   <li><strong>Bank rates went below HDB's:</strong> the packages above start under 2.6%. CPF Board notes some bank rates went above 4% in 2022 and 2023, when HDB was the cheaper loan.</li>
   <li><strong>24 August 2026:</strong> HDB loan income ceilings rose to $16,000 for families, $24,000 for extended families and $8,000 for singles, for HFE applications from that date. See the <a href="hdb-income-ceiling-2026-ndr-changes.html">income-ceiling changes</a>.</li>
   <li><strong>Unchanged:</strong> MAS's 4% stress-test floor and HDB's 3% floor, both in place since 30 September 2022, and the 2.5% legislated minimum for the CPF OA rate.</li>
@@ -521,13 +566,13 @@ for (const region of document.querySelectorAll('.loan-terms')) {
 <p>We calculated the instalments and interest using the rates shown in each example. The refinancing rates and fees are hypothetical. Bank packages change often. Only a Letter of Offer confirms your rate.</p>`,
     faqs: [
       ['What is the current HDB housing loan interest rate?', 'HDB charges 2.6% a year in December 2026. The concessionary rate remains 2.6% for 1 January to 31 March 2027. HDB reviews it quarterly and sets it 0.1 percentage point above the CPF Ordinary Account rate.'],
-      ['Is a bank loan cheaper than an HDB loan now?', `On a $450,000 loan over 25 years, the examples checked on ${BANK_RATES_CHECKED.label} start at $1,881.16 a month with DBS and $1,953.80 with UOB, compared with $2,041.51 for HDB. Check the later rate, lock-in, fees and minimum cash payment before deciding. You cannot switch the same flat from a bank loan back to HDB.`],
-      ['What is the bank loan interest rate for an HDB flat?', `On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for the first three years of its CPF OA package. UOB listed 3-month compounded SORA plus 0.70 percentage point for the first two years. That gives 2.2105% using the ${SORA_LATEST.valueDate} SORA of ${SORA_LATEST.value}. Your Letter of Offer sets your rate.`],
+      ['Is a bank loan cheaper than an HDB loan now?', `On a $450,000 loan over 25 years, the examples checked on ${BANK_RATES_CHECKED.label} start at ${dbs.payments[0]} a month with DBS and ${uob.payments[0]} with UOB, compared with ${hdb.payments[0]} for HDB. Check the later rate, lock-in, fees and minimum cash payment before deciding. You cannot switch the same flat from a bank loan back to HDB.`],
+      ['What is the bank loan interest rate for an HDB flat?', `On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for the first three years of its CPF OA package. UOB listed 3-month compounded SORA plus 0.70 percentage point for the first two years. That gives ${soraRate(0.70)} using the ${SORA_LATEST.valueDate} SORA of ${soraRate(0)}. Your Letter of Offer sets your rate.`],
       ['What is the stress test rate for an HDB bank loan?', 'Banks must work out your instalment at the higher of 4% or the thereafter rate of your package, under MAS rules in place since 30 September 2022. HDB uses the higher of 3% or its own loan rate. On a $450,000 loan over 25 years, that means about $7,918 of monthly income for a bank loan against about $7,114 for an HDB loan under the 30% MSR.'],
       ['What is the maximum bank loan tenure for an HDB flat?', 'MAS allows up to 30 years. But for an HDB flat, a tenure over 25 years, or a loan that runs past age 65, cuts the bank loan limit from 75% to 55% and raises the minimum cash downpayment from 5% to 10%. An HDB loan is capped at 25 years.'],
       ['Can I switch from a bank loan back to an HDB loan?', 'No. CPF Board states that a flat already financed with a bank loan cannot switch back to an HDB housing loan for that property.'],
       ['Where can I compare the cost of refinancing my HDB bank loan?', 'Start with the repayment schedules and fee quotes from your current bank and the new bank. In the home loan calculator, enter both rates against the same balance and remaining term. Select Compare fees. Enter the same fixed-rate period for both offers and each set of fees paid separately. Compare the cost of interest plus fees before either rate changes.'],
-      ['How much cash is required for an HDB flat with a bank loan?', 'For a resale flat at 75% LTV, at least 5% of the lower of price and valuation must be cash. The remaining 20% can come from cash or eligible CPF OA savings. Budget cash for the option and exercise fees and any cash over valuation.'],
+      ['How much cash is required for an HDB flat with a bank loan?', 'For a 75% bank loan, pay at least 5% of the lower of the resale price and valuation in cash, plus any amount above valuation. A $600,000 flat valued at $580,000 requires at least $49,000 in cash before fees and duties. That covers $29,000 of the downpayment and the $20,000 valuation gap. The deposit counts towards the price.'],
       ['Does the 30% MSR apply to a bank loan for an HDB flat?', 'Yes. The Mortgage Servicing Ratio applies to housing loans for HDB flats and executive condominiums whether the lender is HDB or a bank, and a bank loan must also pass the 55% Total Debt Servicing Ratio at the stress-test rate.'],
     ],
   },
