@@ -16,6 +16,16 @@
   "favicon": "https://joetay.com/apple-touch-icon.png",
   "items": [
     {
+      "id": "https://joetay.com/insights/hdb-intent-to-sell.html",
+      "url": "https://joetay.com/insights/hdb-intent-to-sell.html",
+      "title": "HDB Intent to Sell: Validity & How to Register",
+      "summary": "An HDB Intent to Sell is free and lasts 12 months. Register with Singpass, wait at least 7 days before granting an OTP, and see what to do if it expires.",
+      "content_text": "An HDB Intent to Sell is free and lasts 12 months. Register with Singpass, wait at least 7 days before granting an OTP, and see what to do if it expires.",
+      "date_published": "2026-12-29T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
+    },
+    {
       "id": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
       "url": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
       "title": "When Are HDB Sale Proceeds Paid? Cash and CPF",

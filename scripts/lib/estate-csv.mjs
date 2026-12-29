@@ -29,7 +29,7 @@ export function townPricesCsv({ indexRows, singapore, window12, flatTypes, sourc
   return [columns.join(','), ...indexRows.map(row => record(row, false)), record(singapore, true), ''].join('\n');
 }
 
-function csvField(value) {
+export function csvField(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   if (typeof value !== 'string' || (/^[\s=+@-]/.test(value) && !/^-\d+\.\d$/.test(value))) {
     throw new Error('Invalid field in the HDB town comparison');

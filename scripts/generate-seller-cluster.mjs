@@ -8,6 +8,7 @@
 //   insights/hdb-sale-proceeds-when-you-get-the-money.html (content/hdb-sale-proceeds.mjs)
 //   insights/hdb-temporary-extension-of-stay-sellers.html (content/hdb-seller-questions.mjs)
 //   insights/hdb-legal-fees-for-sellers.html (content/hdb-seller-questions.mjs)
+//   insights/hdb-intent-to-sell.html (content/hdb-intent-to-sell.mjs)
 //   sell/guide/index.html
 //
 // Same shape as generate-hdb-grants-cluster.mjs. Every rule and rate below was
@@ -33,6 +34,7 @@ import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 import { SALE_PROCEEDS_ARTICLE, SALE_SOURCES } from './content/hdb-sale-proceeds.mjs';
 import { SELLER_QUESTION_ARTICLES } from './content/hdb-seller-questions.mjs';
+import { INTENT_TO_SELL_ARTICLE } from './content/hdb-intent-to-sell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
@@ -564,6 +566,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
   },
   SALE_PROCEEDS_ARTICLE,
   ...SELLER_QUESTION_ARTICLES,
+  INTENT_TO_SELL_ARTICLE,
 ];
 
 // The seller's guide hub: every selling guide, in the order an owner needs it.
@@ -590,6 +593,7 @@ export const HUB = {
       intro: 'An HDB flat must meet its Minimum Occupation Period. Any home sold soon after purchase may attract Seller’s Stamp Duty.',
       links: [
         ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'Check when you can sell and estimate your cash with the HDB sale proceeds calculator.'],
+        ['/insights/hdb-intent-to-sell.html', 'HDB Intent to Sell', 'How to register, the 7-day wait, and what to do if it expires.'],
         ['/insights/seller-stamp-duty-singapore.html', 'Seller’s Stamp Duty: rates and rules', 'The holding period and rates for homes bought before and after 4 July 2025.'],
       ],
     },

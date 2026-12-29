@@ -336,6 +336,7 @@ const EDITORIAL_GUIDES = [
   ['hdb-sale-proceeds-when-you-get-the-money', 'When HDB sale proceeds are paid'],
   ['hdb-temporary-extension-of-stay-sellers', 'HDB temporary extension of stay'],
   ['hdb-legal-fees-for-sellers', 'HDB legal fees for sellers'],
+  ['hdb-intent-to-sell', 'HDB Intent to Sell'],
   ['renting-out-hdb-condo-singapore', 'Renting out an HDB flat or condo'],
 ];
 

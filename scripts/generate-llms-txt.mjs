@@ -44,6 +44,7 @@ const COMMON_QUESTIONS = [
   ['insights/hdb-sale-proceeds-when-you-get-the-money.html', 'How long does the CPF refund take after selling an HDB flat?'],
   ['insights/hdb-temporary-extension-of-stay-sellers.html', 'How long can I stay in my HDB flat after selling it?'],
   ['insights/hdb-legal-fees-for-sellers.html', 'How much are HDB legal fees for selling a flat?'],
+  ['insights/hdb-intent-to-sell.html', 'How long is an HDB Intent to Sell valid for?'],
   ['insights/hdb-valuation-explained.html', 'How much does an HDB valuation cost, and who pays?'],
   ['insights/hdb-valuation-explained.html', 'Where can I check my HDB valuation result and how long does it take?'],
   ['insights/selling-hdb-after-mop-singapore.html', 'When does the 5-year MOP start?'],
