@@ -733,10 +733,26 @@ ${faqHtml(schema[1], esc)}`;
 #${prefix}-prices h2{text-wrap:balance}
 #${prefix}-prices p+p{margin-top:10px}
 #${prefix}-budget h3{margin-bottom:6px;line-height:1.3;text-wrap:balance}
-#${prefix}-budget .sales-links{margin-top:12px}
+#${prefix}-budget .sales-links{margin-top:12px}${rail.network === 'MRT' ? `
+#mrt-budget .station-counts{min-width:0;table-layout:fixed;font-size:.94rem}
+#mrt-budget :is(th,td){padding:6px 8px;overflow-wrap:anywhere;line-height:1.4}
+#mrt-budget th{font-size:.85rem;letter-spacing:normal;text-transform:none;padding-block:10px}
+#mrt-budget :is(td,th):not(:first-child),#mrt-budget table button{text-align:center}
+#mrt-budget td:first-child{font-weight:600}
+#mrt-budget table button:focus-visible{outline-offset:0}
+@container detail (max-width:18rem){
+  #mrt-budget table,#mrt-budget tbody{display:block}
+  #mrt-budget thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #mrt-budget tr{display:block;padding:9px 12px}
+  #mrt-budget tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #mrt-budget tr td{display:block;padding:3px 0;border:0}
+  #mrt-budget tr td:not(:first-child){display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between;text-align:left}
+  #mrt-budget td:not(:first-child)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.85rem;color:var(--muted)}
+  #mrt-budget .detail-table td button{width:auto;text-align:right}
+}` : `
 #${prefix}-budget .sales-links span{font-weight:600;flex:1 1 9rem}
 #${prefix}-budget .sales-links button{background:none;border:1px solid currentColor;text-align:center;text-decoration:none}
-#${prefix}-budget .sales-links button:hover{text-decoration:underline}
+#${prefix}-budget .sales-links button:hover{text-decoration:underline}`}
 #${prefix}-prices .detail-table{margin-block:14px}
 #${prefix}-prices .detail-table button{width:100%;min-width:44px}
 #${prefix}-prices .mini th{font-size:.86rem;letter-spacing:normal;text-transform:none}

@@ -65,6 +65,10 @@ export function stationComparison(town, { id, tx, limit }, groups, network = 'MR
       station, n: sales.length,
       price: median(prices),
       ...(budget ? { budget, within: budgetYears.length, lowest: Math.min(...prices) } : {}),
+      ...(limit && network === 'MRT' ? {
+        within60: budgetYears.every(y => Number.isInteger(y) && y >= 0 && y <= 99)
+          ? budgetYears.filter(y => y >= 60).length : null,
+      } : {}),
       ...(budget && (town === 'Jurong East' || town === 'Queenstown') ? { budgetYears } : {}),
       lease: years.every(y => y !== null && y >= 0) ? median(years) : null,
       area: areas.every(a => Number.isFinite(a) && a > 0) ? median(areas) : null,

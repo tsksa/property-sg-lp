@@ -220,6 +220,43 @@ test('LRT groups use the correct network, station, town and minimum number of di
   assert.throws(() => stationComparison(town, { id: '4-room', tx: a }, [...groups, groups[0]], 'LRT'), /Two LRT assignments/);
 });
 
+test('MRT counts include both boundaries and distinguish missing lease data from zero matches', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'BUKIT BATOK' && p.id === '3-room');
+  const town = 'Bukit Batok';
+  const groups = ['Bukit Batok', 'Bukit Gombak'].map((station, i) => ({
+    town, station, street: `BT BATOK ST ${i + 1}`, blocks: ['10', '11', '12'],
+  }));
+  const tx = groups.flatMap(({ street, blocks }) => Array.from({ length: 10 }, (_, i) =>
+    sale({ street_name: street, block: blocks[i % 3], remaining_lease: i % 2 ? '59 years 11 months' : '60 years' })));
+  tx[0].resale_price = '400000.01';
+  tx[0].remaining_lease = null;
+  const render = () => {
+    const rail = { ...stationComparison(town, { id: page.id, tx, limit: page.budget }, groups), network: 'MRT' };
+    return detailBody({ page, t: town, townSlug: 'bukit-batok', tx, st: detailStats(tx), rail, window12,
+      compare: [], rent: null, other: null, valueCard: '', esc: String }).split('<div id="mrt-budget">')[1].split('</section>')[0];
+  };
+  const first = render();
+  assert.match(first, /data-station-lease="Bukit Batok" data-station-limit="400000">4</);
+  assert.match(first, /data-station-lease="Bukit Gombak" data-station-limit="400000">5</);
+  assert.doesNotMatch(first, /incomplete/);
+  for (const missing of [null, '100 years', '-1 year']) {
+    tx[10].remaining_lease = missing;
+    const partial = render();
+    assert.match(partial, /data-station-sales="Bukit Gombak" data-station-limit="400000">10 of 10</);
+    assert.doesNotMatch(partial, /data-station-lease="Bukit Gombak"/);
+    assert.match(partial, /data-label="Also 60\+ yrs">–</);
+    assert.match(partial, /A dash means lease data is incomplete/);
+  }
+  for (const r of tx) r.remaining_lease = '59 years 11 months';
+  const short = render();
+  assert.doesNotMatch(short, /data-station-lease|incomplete/);
+  assert.match(short, /data-label="Also 60\+ yrs">0</);
+  for (const r of tx) r.resale_price = '400001';
+  const empty = render();
+  assert.doesNotMatch(empty, /data-station-|undefined/);
+  assert.match(empty, /No sales in the town were within this budget/);
+});
+
 test('LRT sale filters combine with price, floor area and lease, including the boundaries', () => {
   const row = { station: 'Pending', size: 'large', years: 60, cents: 55000000 };
   const fits = saleLimits({ station: 'Pending', size: 'large', lease: '60plus', price: '550k' });
@@ -300,7 +337,8 @@ function checkLine(townName, line, id) {
       continue;
     }
     if (!samples.has(station)) samples.set(station, []);
-    samples.get(station).push({ key, label, cents: priceCents(cells.match(/data-label="Price">([^<]+)/)[1]) });
+    samples.get(station).push({ key, label, cents: priceCents(cells.match(/data-label="Price">([^<]+)/)[1]),
+      years: parseInt(cells.match(/data-label="Lease">([^<]+)/)[1], 10) });
   }
   const enough = rows => rows.length >= 10 && new Set(rows.map(r => r.key)).size >= 3;
   const eligible = [...samples].filter(([, rows]) => enough(rows));
@@ -364,20 +402,37 @@ function checkLine(townName, line, id) {
     if (counts.length > 2) {
       assert.ok(section.includes(`near MRT stations in ${townName}`));
     }
-    for (const [name, count] of counts) {
+    const budget = section.split('<div id="mrt-budget">')[1];
+    assert.ok(budget.includes(`Up to $${cap.toLocaleString('en-SG')}`));
+    const rows = [...budget.matchAll(/<tr role="row"><td class="l" role="cell" data-label="MRT station">([^<]+)<\/td>(.*?)<\/tr>/g)];
+    assert.deepEqual(rows.map(r => r[1]), stops.map(s => s[1]));
+    const ranking = [];
+    for (const [, name, cells] of rows) {
+      const count = counts.find(([station]) => name === station)[1];
       const button = `data-station-sales="${name}" data-station-limit="${cap}"`;
-      assert.equal(section.includes(button), count > 0, name);
+      assert.equal(cells.includes(button), count > 0, name);
       const sales = samples.get(name);
-      if (count && counts.length > 2) {
-        assert.ok(section.includes(`${button}>${name} · ${count} of ${sales.length} sales<`));
-      } else if (count) {
-        assert.ok(section.includes(`${button}>${name} · ${count} ${count === 1 ? 'sale' : 'sales'}<`));
-        const quantity = count === sales.length ? `All ${count}` : `${count} of ${sales.length}`;
-        assert.ok(section.includes(`${quantity} sales near ${name} MRT`));
-      } else {
+      const longer = sales.filter(r => r.cents <= cap * 100 && r.years >= 60).length;
+      const label = `${count} of ${sales.length}`;
+      assert.ok(cells.includes(count ? `${button}>${label}</span>` : `>${label}</td>`));
+      assert.equal(cells.includes('data-station-lease='), longer > 0, name);
+      assert.ok(cells.includes(longer ? `data-station-lease="${name}" data-station-limit="${cap}">${longer}</span>`
+        : 'data-label="Also 60+ yrs">0</td>'));
+      if (count) ranking.push({ name, label, count, longer });
+      else {
         const min = Math.min(...sales.map(row => row.cents));
         assert.ok(section.includes(`None of the ${sales.length} sales near ${name} MRT`));
         assert.ok(section.includes(`The lowest price there was $${Math.round(min / 100).toLocaleString('en-SG')}.`));
+      }
+    }
+    if (ranking.length) {
+      const best = ranking.sort((a, b) => b.longer - a.longer || b.count - a.count)[0];
+      const period = section.match(/From (.*?), the median price/)[1];
+      const sales = best.count === samples.get(best.name).length ? `all ${best.count}` : best.label;
+      assert.ok(budget.includes(`For ${id} flats within 500 m of ${best.name} MRT, ${sales} sales were $${cap.toLocaleString('en-SG')} or less from ${period}.`));
+      if (best.count > 1) {
+        const quantity = !best.longer ? 'None of those flats' : best.longer === best.count ? `All ${best.count}` : `Of those, ${best.longer}`;
+        assert.ok(budget.includes(`${quantity} had at least 60 years left on the lease at sale.`));
       }
     }
     return;
