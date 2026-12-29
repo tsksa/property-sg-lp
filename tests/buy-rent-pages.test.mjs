@@ -93,7 +93,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), url);
 });
 
-function optionTool() {
+function optionTool(datesOnly = false) {
   const input = () => ({
     value: '', validity: {}, type: 'date', valueAsNumber: NaN,
     addEventListener(name, fn) { this[name] = fn; },
@@ -103,10 +103,48 @@ function optionTool() {
     'hdb-option-tool': { hidden: true }, 'otp-date': input(), 'otp-fee': input(),
     'otp-request': {}, 'otp-expiry': {}, 'otp-maximum': {},
   };
+  if (datesOnly) {
+    fields['hdb-option-tool'].dataset = { datesOnly: 'true' };
+    delete fields['otp-fee'];
+    delete fields['otp-maximum'];
+  }
   vm.runInNewContext(read('assets/hdb-option.js'), { document: { getElementById: id => fields[id] } });
   assert.equal(fields['hdb-option-tool'].hidden, false);
   return fields;
 }
+
+test('the valuation guide shows weekdays without an option fee and clears outdated deadlines', () => {
+  const fields = optionTool(true);
+  const date = fields['otp-date'];
+  const request = fields['otp-request'];
+  const expiry = fields['otp-expiry'];
+  const choose = value => {
+    date.value = value;
+    date.valueAsNumber = Date.parse(value);
+    date.input();
+  };
+  assert.match(expiry.textContent, /Select a date/);
+  for (const [start, due, end] of [
+    ['2026-12-31', 'Monday, 4 January 2027', 'Thursday, 21 January 2027'],
+    ['2027-02-05', 'Tuesday, 9 February 2027', 'Friday, 26 February 2027'],
+    ['2027-04-01', 'Friday, 2 April 2027', 'Thursday, 22 April 2027'],
+  ]) {
+    choose(start);
+    assert.equal(request.textContent, `Using CPF or a loan? Submit the Request for Value by ${due}.`);
+    assert.equal(expiry.textContent, `Exercise by 4pm on ${end} (Singapore time).`);
+  }
+  choose('2027-12-31');
+  assert.match(request.textContent, /date unavailable/);
+  assert.match(expiry.textContent, /Friday, 21 January 2028/);
+  choose('');
+  assert.equal(request.textContent, '');
+  assert.match(expiry.textContent, /Select a date/);
+  date.validity.badInput = true;
+  choose('');
+  assert.equal(request.textContent, '');
+  assert.match(expiry.textContent, /complete Option Date/);
+  assert.equal(date['aria-invalid'], 'true');
+});
 
 test('the option deadline counts 21 calendar days across weekends, leap days and year ends', () => {
   const fields = optionTool();
