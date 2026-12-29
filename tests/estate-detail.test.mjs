@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
-import { leaseHint, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
+import { leaseHint, matchedMedian as detailMedian, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -956,7 +956,7 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
     return el;
   }
   const context = {
-    priceCents, leaseHint, saleFilter, document: { createElement, querySelector: () => null },
+    priceCents, leaseHint, matchedMedian, saleFilter, document: { createElement, querySelector: () => null },
     Option: class { constructor(text, value) { this.text = text; this.value = value; } },
   };
   vm.runInNewContext(source, context);
@@ -1277,6 +1277,20 @@ test('matching medians cover the entire filtered list, keep sort order and round
   assert.equal(matchedMedian(sample([100, 200, 349, 351, 500, 600])), 4);
 });
 
+test('flat-type medians require five complete sales after combining station, budget and lease filters', () => {
+  const sales = [625000, 535000, 650000, 615000, 575000, 650001]
+    .map(price => ({ cents: price * 100, station: 'Rumbia', years: 60 }));
+  sales.push({ ...sales[0], station: 'Layar' }, { ...sales[0], years: 59 });
+  const limits = { station: 'Rumbia', price: '650,000', lease: '60plus' };
+  const matches = sales.filter(saleLimits(limits));
+  assert.equal(detailMedian(matches), 615000);
+  assert.equal(detailMedian(matches), matchedMedian(matches));
+  assert.equal(detailMedian(sales.filter(saleLimits({ ...limits, price: '649k' }))), null);
+  for (const cents of [null, 0, NaN, -1, 120.5]) {
+    assert.equal(detailMedian([...matches, { cents }]), null);
+  }
+});
+
 test('a town comparison requires the exact period, published count and rounded median', () => {
   const rows = ['2027-02', '2027-01', '2026-12', '2026-11', '2026-10', '2026-08', '2026-07', '2026-02', '2026-01']
     .flatMap((month, i) => Array.from({ length: 4 }, () => ({ month, cents: 50000050 + i * 100 })));
@@ -1446,7 +1460,7 @@ test('only displayed median counts become controls, with the visible text in the
     addEventListener(name, handler) { this[name] = handler; },
     append(...items) { this.children = items; },
   });
-  const context = { document: { createElement: element, querySelector: () => null }, priceCents };
+  const context = { document: { createElement: element, querySelector: () => null }, priceCents, matchedMedian };
   vm.runInNewContext(source, context);
   context.document.querySelector = () => table;
   for (const cell of row.cells) {
