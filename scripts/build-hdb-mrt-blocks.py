@@ -34,7 +34,8 @@ from pyproj import Geod
 TOWNS = {"JW": "Jurong West", "QT": "Queenstown", "SB": "Sembawang", "WL": "Woodlands",
          "HG": "Hougang", "BB": "Bukit Batok", "YS": "Yishun", "JE": "Jurong East",
          "AMK": "Ang Mo Kio", "BD": "Bedok", "BH": "Bishan", "CCK": "Choa Chu Kang",
-         "SGN": "Serangoon"}
+         "SGN": "Serangoon", "BM": "Bukit Merah", "CT": "Central Area", "GL": "Geylang",
+         "KWN": "Kallang/Whampoa", "MP": "Marine Parade", "TAP": "Tampines", "TP": "Toa Payoh"}
 # Current stops on https://www.lta.gov.sg/map/mrt/BPL/station_list.html
 BPLRT = {"Choa Chu Kang", "South View", "Keat Hong", "Teck Whye", "Phoenix",
          "Bukit Panjang", "Petir", "Pending", "Bangkit", "Fajar", "Segar", "Jelapang", "Senja"}
@@ -49,7 +50,9 @@ ROADS = {"ST": "STREET", "AVE": "AVENUE", "RD": "ROAD", "DR": "DRIVE",
          "CTRL": "CENTRAL", "CRES": "CRESCENT", "CL": "CLOSE", "PL": "PLACE",
          "BT": "BUKIT", "GDNS": "GARDENS",
          "C'WEALTH": "COMMONWEALTH", "SQ": "SQUARE", "UPP": "UPPER", "NTH": "NORTH",
-         "STH": "SOUTH", "JLN": "JALAN", "LOR": "LORONG"}
+         "STH": "SOUTH", "JLN": "JALAN", "LOR": "LORONG", "PK": "PARK",
+         "HTS": "HEIGHTS", "TER": "TERRACE", "KG": "KAMPONG", "TG": "TANJONG",
+         "MKT": "MARKET", "ST.": "SAINT"}
 EARTH = Geod(ellps="WGS84")
 
 
@@ -76,7 +79,7 @@ def build(hdb, addresses, exits, lrt=None):
         elif lrt == "SK" and label == "SENGKANG LRT STATION":
             raise ValueError("Review the new LRT exits at Sengkang interchange before updating.")
         elif label.endswith(suffix):
-            name = label.removesuffix(suffix).title()
+            name = label.removesuffix(suffix).title().replace("Macpherson", "MacPherson")
             if stops is None or name in stops:
                 stations.append((row["geometry"]["coordinates"], name))
     if lrt == "SK" and sorted(interchange) != ["Exit A", "Exit B", "Exit C", "Exit D"]:
@@ -92,7 +95,10 @@ def build(hdb, addresses, exits, lrt=None):
             blocks[key] = (town, street)
     points = defaultdict(set)
     for row in addresses:
-        key = row["ROAD_NAME"], row["BLK_NO"]
+        # SLA uses both ST. and SAINT for St. George's Lane. Check every
+        # address point for agreement before assigning the block to an exit.
+        road = row["ROAD_NAME"].replace("ST. GEORGE'S ", "SAINT GEORGE'S ")
+        key = road, row["BLK_NO"]
         if key in blocks:
             points[key].add((row["POSTAL"], float(row["LONGITUDE"]), float(row["LATITUDE"])))
 
