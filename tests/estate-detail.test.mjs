@@ -29,6 +29,7 @@ const LIMITS = {
   'BUKIT PANJANG 4-room': 550000,
   'HOUGANG 4-room': 650000, 'YISHUN 2-room': 350000, 'CENTRAL AREA 4-room': 1200000,
   'BEDOK 4-room': 650000, 'SEMBAWANG 4-room': 650000, 'PASIR RIS 4-room': 650000,
+  'HOUGANG 3-room': 450000, 'SENGKANG 5-room': 700000, 'PASIR RIS 5-room': 750000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -1436,7 +1437,9 @@ test('later pages use size groups for their flat type, and pages in one town lin
   const groups = { '2-room': ['Under 45', '45 or more'], '3-room': ['Under 65', '65 to under 70', '70 or more'], '4-room': ['Under 90', '90 to under 100', '100 or more'], '5-room': ['Under 115', '115 to under 125', '125 or more'] };
   for (const { page, html, dir } of pages.filter(({ page }) => page.added)) {
     // Punggol and Sengkang sold no 3-room flats under 65 m², so that group is left out.
-    const expected = page.id === '3-room' && ['PUNGGOL', 'SENGKANG'].includes(page.town) ? groups[page.id].slice(1) : groups[page.id];
+    // Sengkang sold no 5-room flats of 125 m² or more, so that group is left out too.
+    const expected = page.id === '3-room' && ['PUNGGOL', 'SENGKANG'].includes(page.town) ? groups[page.id].slice(1)
+      : page.id === '5-room' && page.town === 'SENGKANG' ? groups[page.id].slice(0, -1) : groups[page.id];
     assert.deepEqual([...html.matchAll(/<span data-size-sales="\w+">([^<]+)</g)].map((m) => m[1]), expected, dir);
     const counts = [...html.matchAll(/<span data-size-sales="\w+">.*?data-label="Sales">([\d,]+)</g)].map((m) => Number(m[1].replace(',', '')));
     assert.equal(counts.reduce((a, b) => a + b), (html.match(/<tr data-b="/g) || []).length, dir);
