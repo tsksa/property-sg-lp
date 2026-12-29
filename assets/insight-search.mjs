@@ -58,6 +58,7 @@ const topics = {
   '/insights/selling-hdb-after-mop-singapore.html': 'minimum occupation period',
   '/insights/sell-hdb-first-or-buy-condo-first.html': 'before buying',
   '/insights/seller-stamp-duty-singapore.html': 'SSD',
+  '/insights/how-to-sell-condo-singapore.html': 'sale proceeds calculator net cash CPF refund costs deposit option money SSD',
   '/insights/use-cpf-buy-hdb-flat-singapore.html': 'use CPF',
   '/new-launches/chuan-grove.html': 'One Chuan Grove launch date balance units',
   '/new-launches/thomson-reserve.html': 'balance units dual key unit mix',

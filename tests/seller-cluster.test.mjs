@@ -9,6 +9,8 @@ import { EXAMPLE, workingDaysAfter } from '../scripts/content/hdb-sale-proceeds.
 import { DISCHARGE_FEES, hdbTransferFee } from '../scripts/content/hdb-seller-questions.mjs';
 import { INTENT_EXAMPLE, INTENT_SOURCES, daysAfter } from '../scripts/content/hdb-intent-to-sell.mjs';
 import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
+import { condoProceeds } from '../assets/condo-proceeds.mjs';
+import { findGuides } from '../assets/insight-search.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -40,6 +42,59 @@ test('each new guide is indexable, sourced from official pages and linked to a n
     assert.match(html, /<div class="article-cta">/);
     assert.match(html, /href="https:\/\/wa\.me\/6581881488\?text=/);
     assert.match(html, /CEA R009618D/);
+  }
+});
+
+test('condo sale proceeds include money already received exactly once', () => {
+  const terms = { price: '1.6m', loan: '700,000', cpf: '300k', costs: 'S$40,000', duty: '0', received: '16000' };
+  assert.deepEqual(condoProceeds(terms), { cash: 56000000n, remaining: 54400000n });
+  assert.deepEqual(condoProceeds({ ...terms, received: '0' }), { cash: 56000000n, remaining: 56000000n });
+  assert.deepEqual(condoProceeds({ ...terms, duty: '64k', costs: '40,000.01' }), { cash: 49599999n, remaining: 47999999n });
+  assert.deepEqual(condoProceeds({ ...terms, cpf: '860,000' }), { cash: 0n, remaining: -1600000n });
+  assert.deepEqual(condoProceeds({ ...terms, costs: '544000' }), { cash: 5600000n, remaining: 4000000n });
+});
+
+test('a condo loan or CPF shortfall stops the estimate before costs and receipts', () => {
+  const terms = { price: '100000', loan: '75000', cpf: '25000', duty: '0', costs: '0', received: '10000' };
+  assert.deepEqual(condoProceeds({ ...terms, loan: '100000.01' }), { review: 'loan' });
+  assert.deepEqual(condoProceeds({ ...terms, loan: '100000' }), { review: 'cpf' });
+  assert.deepEqual(condoProceeds({ ...terms, cpf: '25000.01' }), { review: 'cpf' });
+  assert.deepEqual(condoProceeds({ ...terms, duty: '1570', costs: '0.01' }), { review: 'costs', gap: 157001n });
+  assert.deepEqual(condoProceeds(terms), { cash: 0n, remaining: -1000000n });
+  for (const key of Object.keys(terms)) {
+    for (const value of [undefined, '', '1,00', '-3', '1.456', '1k2', '9007199254740992']) {
+      assert.deepEqual(condoProceeds({ ...terms, [key]: value }), { invalid: key });
+    }
+  }
+  assert.deepEqual(condoProceeds({ ...terms, price: '0' }), { invalid: 'price' });
+  assert.deepEqual(condoProceeds({ ...terms, received: '100000.01' }), { invalid: 'received' });
+});
+
+test('the condo guide, example, source links, local search and feeds agree', () => {
+  const slug = '/insights/how-to-sell-condo-singapore.html';
+  const page = read(slug.slice(1));
+  const calculator = page.split('id="condo-proceeds"')[1].split('</section>')[0];
+  const example = Object.fromEntries([...calculator.matchAll(/<input id="proceeds-(\w+)"[^>]+data-example="([^"]+)"/g)].map(([, key, value]) => [key, value]));
+  assert.deepEqual(condoProceeds(example), { cash: 56000000n, remaining: 54400000n });
+  const visible = calculator.split('<form')[0];
+  for (const amount of ['S$560,000', 'S$16,000', 'S$544,000']) assert.ok(visible.includes(amount));
+  assert.match(calculator, /<form id="condo-proceeds-form" hidden novalidate autocomplete="off"/);
+  assert.doesNotMatch(calculator, /<input[^>]+name=|<form[^>]+action=/);
+  assert.ok(calculator.includes('1 September 2002') && calculator.includes(SOURCES.cpfOrder));
+  for (const href of ['#condo-proceeds', '/valuation.html#condo-valuation', '/insights/seller-stamp-duty-singapore.html#ssd-calculator',
+    '/insights/property-agent-commission-singapore.html#commissionToolTitle']) assert.ok(page.includes(`href="${href}"`), href);
+  const item = JSON.parse(read('insights/feed.json')).items.find(row => row.url.endsWith(slug));
+  const schema = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(row => row['@type'] === 'Article');
+  assert.ok(schema.citation.includes(SOURCES.cpfOrder) && schema.citation.includes(SOURCES.ceaFees));
+  assert.equal(item.summary, schema.description);
+  assert.equal(item.date_modified.slice(0, 10), schema.dateModified);
+  const feed = read('insights/feed.xml').split(`<id>${item.url}</id>`)[1].split('</entry>')[0];
+  assert.ok(feed.includes(item.date_modified) && feed.includes(item.summary));
+  const detail = read('assets/insight-search.mjs').split(`'${slug}': '`)[1].split("'")[0];
+  const guide = { title: item.title, kind: 'Guide', detail };
+  for (const query of ['condo sale proceeds calculator', 'condo cpf refund', 'condo net cash']) {
+    assert.deepEqual(findGuides([guide], query), [guide], query);
   }
 });
 
