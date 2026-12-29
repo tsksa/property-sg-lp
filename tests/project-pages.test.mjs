@@ -708,9 +708,9 @@ test('Lucerne Grand describes conditional live availability without freezing cur
   assert.match(timeline, /Indicative prices and availability load in the unit-mix table when ERA's figures pass checks/);
   assert.match(timeline, /otherwise, ask Joe for the current unit list/);
   assert.match(unitmix, /data-project-live data-slug="lucerne-grand"/);
-  const liveCells = [...unitmix.matchAll(/data-live(?:-total)?="[^"]+">([^<]*)</g)];
-  assert.ok(liveCells.length > 0, 'live price and availability placeholders must remain');
-  assert.ok(liveCells.every(([, value]) => value === '—'), 'current prices and inventory must not be hardcoded');
+  assert.match(unitmix, /data-unit-type=/);
+  assert.match(unitmix, /data-live-summary hidden><\/div>/);
+  assert.doesNotMatch(unitmix, /data-live(?:-total)?="/, 'keep conditional figures out of the static table');
   for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
   assert.doesNotMatch(html, /Final pricing, layouts and launch timing must be confirmed/);
   assert.match(html, /Current unit prices, layouts and availability must be confirmed/);
@@ -1209,6 +1209,14 @@ test('residential tables exclude shops and withhold layout counts that disagree 
     assert.doesNotMatch(section, /data-unit-type="Shop[s]?"/i);
     assert.doesNotMatch(pageFor(project), /\bthe the\b/i);
     assert.match(section, /Current prices and remaining units are unconfirmed here/);
+    assert.ok(section.indexOf('data-live-status') < section.indexOf('<table'), project.slug);
+    assert.match(section, /data-live-summary hidden><\/div>/, project.slug);
+    assert.doesNotMatch(section, /data-live-total|\bdata-live[ =>]|units left|available units from|colspan="3"/i, project.slug);
+    const columns = section.match(/<thead>.*?<\/thead>/)[0].match(/scope="col"/g).length;
+    assert.ok([2, 3].includes(columns));
+    for (const [row] of section.matchAll(/<tr[ >].*?<\/tr>/g)) {
+      assert.equal(row.match(/<t[hd][ >]/g).length, columns, project.slug);
+    }
     assert.match(section, /data-cta-location="launch_unit_mix" data-lead-type="project_enquiry"/);
     assert.match(section, /eservice\.ura\.gov\.sg\/property-market-information\/pmiResidentialDeveloperSalesPrice/);
     const counts = [...section.matchAll(/<tr data-unit-type="[^"]+"><th[^>]*>[^<]+<\/th><td>[^<]+<\/td><td>([\d,]+)<\/td>/g)]
@@ -1256,8 +1264,8 @@ test('live-price FAQs describe the table and its fallback without claiming no pr
     assert.match(availability, /A missing availability figure means the count is unconfirmed/);
     assert.doesNotMatch(price, /No verified price is published/);
     const html = pageFor(project);
-    assert.match(html, /<small>available units from<\/small>/);
-    assert.match(html, /<small>available units psf<\/small>/);
+    assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+    assert.doesNotMatch(html, /<small>available units (?:from|psf)<\/small>/);
     assert.ok(html.includes(price));
   }
   const unmapped = { ...DATA.projects.find(({ slug }) => slug === 'pinery-residences'), slug: 'no-live-listing' };
@@ -1298,7 +1306,7 @@ test('default launch titles follow the page status and stay inside the title bud
       assert.match(title, /(Unit Types|Units).* & Availability \| PropertySG$/, project.slug);
       // The title promises the unit table and the availability answer, so both must be on the page.
       const html = pageFor(project);
-      assert.match(html, /unit types, sizes and prices\./, project.slug);
+      assert.match(html, /unit types and sizes\./, project.slug);
       assert.match(html, new RegExp(`Is ${project.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} still available\\?`), project.slug);
     }
     if (project.status === 'sold-out') {
