@@ -25,7 +25,7 @@ export function mrtComparison(town, types, groups) {
 }
 
 // The station list and block assignments come from a separate map for each network.
-export function stationComparison(town, { id, tx }, groups, network = 'MRT') {
+export function stationComparison(town, { id, tx, limit }, groups, network = 'MRT') {
   const index = new Map();
   for (const group of groups) {
     if (group.town !== town) continue;
@@ -46,8 +46,8 @@ export function stationComparison(town, { id, tx }, groups, network = 'MRT') {
     stations.get(station).blocks.add(key);
     stations.get(station).sales.push(sale);
   }
-  const budget = network === 'MRT' && budgetStations.has(town) && comparisonTypes.get(town) === id
-    ? buyerBudget(town, id) : null;
+  const budget = limit ?? (network === 'MRT' && budgetStations.has(town) && comparisonTypes.get(town) === id
+    ? buyerBudget(town, id) : null);
   const rows = [];
   for (const [station, { blocks, sales }] of stations) {
     if (sales.length < MIN_TYPE_SALES || blocks.size < 3) continue;

@@ -93,6 +93,7 @@
 - [Punggol 3-Room HDB Prices: $548k Median](https://joetay.com/hdb-prices/punggol/3-room/)
 - [Punggol 4-Room HDB Prices: $680k Median](https://joetay.com/hdb-prices/punggol/4-room/)
 - [Sembawang 4-Room HDB Prices: $600k Median](https://joetay.com/hdb-prices/sembawang/4-room/)
+- [Sembawang 5-Room HDB Prices: $640k Median](https://joetay.com/hdb-prices/sembawang/5-room/)
 - [Sengkang 4-Room HDB Prices: $640k Median](https://joetay.com/hdb-prices/sengkang/4-room/)
 - [Sengkang 3-Room HDB Prices: $544k Median](https://joetay.com/hdb-prices/sengkang/3-room/)
 - [Sengkang 5-Room HDB Prices: $695k Median](https://joetay.com/hdb-prices/sengkang/5-room/)
