@@ -12,6 +12,7 @@
 
 import { quantile, monthLabel } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
+import { monthsBack } from './estate-windows.mjs';
 
 const SQM_TO_SQFT = 10.7639;
 const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
@@ -429,13 +430,15 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
   <a class="est-sell-alt" href="#${t.toLowerCase()}-budget">Compare Bishan and Serangoon at ${money(BISHAN_SERANGOON_LIMIT)}</a>`;
   }
   const check = linkToAskingPrice(t) ? '\n  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>' : '';
+  const bedroom = oneBedroomAlternative(t, types, inWin, window12)
+    ? '\n  <a class="est-sell-alt" href="#one-bedroom">Which flat has one bedroom?</a>' : '';
   return `<div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to ${monthLabel(months[0])}</caption>
     <thead><tr><th scope="col">Flat type</th><th scope="col">${months.length} months</th><th scope="col">12 months</th></tr></thead>
     <tbody>
       ${rows.join('\n      ')}
     </tbody>
-  </table></div>${example}${split}${check}`;
+  </table></div>${example}${split}${check}${bedroom}`;
 }
 
 // Match the landing page to the flat types buyers are comparing. Use only
@@ -810,18 +813,34 @@ function hougangStreetCounts(sales) {
   <p>HDB recorded ${central} of these sales on Hougang Central (HOUGANG CTRL) and ${avenue} on Hougang Ave 8.</p>`;
 }
 
+// typeStats excludes 1-room flats and thin samples. Check the full town
+// register before reporting no sales or linking to the two-room alternative.
+function oneBedroomAlternative(t, types, inWin, window12) {
+  if (!['Woodlands', 'Yishun'].includes(t) || window12.length !== 12) return null;
+  const months = monthsBack(12, `${window12[0]}-01T12:00:00`);
+  if (!months.every((month, i) => month === window12[i] && inWin.some(r => r.month === month))) return null;
+  const town = t.toUpperCase();
+  if (inWin.some(r => r.town !== town || !months.includes(r.month)
+    || r.flat_type === '1 ROOM' || !FLAT_TYPES.includes(r.flat_type))) return null;
+  return types.find(s => s.id === '2-room');
+}
+
 /**
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
 export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {}, stationLinks = {} }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
-  // typeStats omits 1-room flats and thin samples. Only raw records can
-  // establish that the full year had no 1-room sales.
-  const smallFlatNote = t === 'Woodlands' && window12.length === 12
-    && window12.every(month => inWin.some(r => r.month === month))
-    && inWin.every(r => r.flat_type !== '1 ROOM' && FLAT_TYPES.includes(r.flat_type))
-    ? `<p>HDB recorded no 1-room resales in Woodlands from ${monthLabel(window12[11])} to ${monthLabel(window12[0])}. The smallest flat type sold was a 2-room flat.</p>\n  ` : '';
+  const two = oneBedroomAlternative(t, types, inWin, window12);
+  const smallFlatNote = two ? `  <section data-est="layout" id="one-bedroom">
+  <h2>Did any <span>1-room</span> flats sell in ${esc(t)}?</h2>
+  <p>HDB recorded no 1-room resales in ${esc(t)} from ${monthLabel(window12[11])} to ${monthLabel(window12[0])}.</p>
+  <p><a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/finding-a-new-flat/types-of-flats">HDB’s 2-room layout</a> has one bedroom and a living area. Check the flat’s floor plan before viewing.</p>
+  <div class="est-sell-actions">
+    <a class="est-sell-alt" href="#2-room">See ${two.n} 2-room sales</a>
+    <a class="est-sell-alt" href="/buy/#resale-listings">Find current listings</a>
+  </div>
+  </section>\n` : '';
   return types.map((s) => {
     const latest = [...s.tx]
       .sort((a, b) => b.month.localeCompare(a.month))
@@ -831,7 +850,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
   <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}
-  ${s.id === '2-room' ? smallFlatNote : ''}<p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
+  <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
   ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
@@ -840,6 +859,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     </tbody>
   </table></div>`}${notes[s.id] || ''}${priceCheck(t, s.id)}
   </section>`;
+    if (s.id === '2-room' && smallFlatNote) return smallFlatNote + section;
     // Leave room for the price comparison without dropping block rows.
     if (t === 'Hougang' && notes['4-room']) return section.replace(/\n +(?=<)/g, '\n');
     return t === 'Queenstown' || t === 'Choa Chu Kang' || section.includes('data-ts-budget')
