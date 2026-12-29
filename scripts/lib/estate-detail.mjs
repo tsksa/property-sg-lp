@@ -21,7 +21,7 @@ export function groupRoomLabels(html) {
 
 export const DETAIL_PAGES = [
   { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
-  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
+  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT' },
   { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000, compareLeases: true },
   { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
   { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
@@ -498,6 +498,24 @@ function budgetLeaseDetails(page, sales) {
   };
 }
 
+// The town page uses a lower price than the 3-room guide. Keep the same
+// limit for the 12-month lease range and for the button that opens those sales.
+function townLeaseExample(t, page, tx, span) {
+  if (t !== 'Ang Mo Kio' || page.id !== '3-room') return '';
+  const limit = buyerBudget(t, page.id);
+  if (!(limit < page.budget) || tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const sales = tx.filter(r => priceOf(r) <= limit);
+  const years = sales.map(remainingYears);
+  if (sales.length < MIN_BAND_SALES || years.some(y => y === null || y < 0 || y > 99)) return '';
+  const low = Math.min(...years);
+  const high = Math.max(...years);
+  const range = low === high ? low : `${low} to ${high}`;
+  return `
+  <h3 id="lease-budget">How much lease was left on 3-room flats sold for ${money(limit)} or less?</h3>
+  <p>From ${span}, ${sales.length} of ${tx.length} Ang Mo Kio 3-room flats sold for ${money(limit)} or less. They had <strong>${range} whole ${range === 1 ? 'year' : 'years'} left on the lease</strong> at sale. The median price was ${money(median(sales.map(priceOf)))}.</p>
+  <button type="button" hidden data-sale-budget="${limit}" aria-controls="sale-records">Show ${sales.length} sales up to ${money(limit)}</button>`;
+}
+
 // Follow the town's example price here. The MRT and listing comparisons have their own limit.
 export function lowestByLease(t, page, tx, window12, esc) {
   if (t !== 'Yishun' || page.id !== '3-room' || window12.length !== 12) return '';
@@ -645,7 +663,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <p>${findListings(esc(t))} ${typeTip}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
   <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leases?.note || ''}</p>
-  ${[budgetButton, leases?.button].filter(Boolean).join(' ')}
+  ${[budgetButton, leases?.button].filter(Boolean).join(' ')}${townLeaseExample(t, page, tx, span)}
   <p><a href="/buy/#compare-listings">Compare two asking prices</a> by floor area. Match the storey and lease against <a href="#all-sales">sales by block</a>.</p>
   <p><a href="/calculator/">Estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
   ${REQUEST_FOR_VALUE}
