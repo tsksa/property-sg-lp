@@ -11,7 +11,7 @@
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
 import { streetComparison } from './lib/local-comparisons.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationBudgetPair, stationComparison, stationSales } from './lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationComparison, stationSales } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -558,7 +558,7 @@ for (const town of towns) {
     ` <a href="${detailPath(page, s)}#${rail.network.toLowerCase()}-prices">Compare prices near ${rail.rows.length} ${rail.network} stations</a>`]));
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
-  const nearStations = Boolean(stationBudgetPair(mrt));
+  const nearStations = Boolean(stationBudgetRows(mrt));
   const leaseBudget = t === 'Bukit Merah' ? bukitMerahBudget(types, generatedAt, streetName, esc) : null;
   const pairedBudget = pairedBudgets[t] || '';
   const budgetNote = t === 'Pasir Ris' ? pasirRisBudget(types, generatedAt) : leaseBudget?.html;
@@ -649,7 +649,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     h1: `${t} HDB resale prices`,
     priceTable,
     // Keep the price comparison within the page budget without dropping block sales.
-    schemaIndent: compareFourSizes || compareThreeSizes || (t === 'Woodlands' && priceTable) ? 0 : 1,
+    schemaIndent: compareFourSizes || compareThreeSizes || (t === 'Woodlands' && priceTable) || (t === 'Queenstown' && nearStations) ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
     srcLine: priceTable
       ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last ${recentPriceMonths(t)} months are part of that total.`

@@ -410,11 +410,13 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
             : ` All ${matches.length} had under 60 years left on the lease.`;
         }
       }
-      const stations = !nearStations ? '' : t === 'Jurong East'
-        ? ' <a href="#jurong-east-mrt">Compare 12 months of 3-room sales near Jurong East and Chinese Garden MRT</a>.'
-        : ' <a href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT</a>.';
+      const stations = nearStations && {
+        'Jurong East': ' <a href="#jurong-east-mrt">Compare 12 months of 3-room sales near Jurong East and Chinese Garden MRT</a>.',
+        Queenstown: ' <a href="#queenstown-mrt">See 12 months of 4-room sales near Queenstown MRT</a>.',
+        Sembawang: ' <a href="#sembawang-mrt">Compare 12-month prices near Sembawang and Canberra MRT</a>.',
+      }[t];
       example = `
-  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}${stations}</p>`;
+  <p class="lede">From ${monthLabel(months[2])} to ${monthLabel(months[0])}, <strong>${matches.length} of ${recent.length}</strong> ${id} flats in ${t} sold for ${money(budget)} or less.${lease}${stations || ''}</p>`;
     }
   }
   if (annualBudget && t === 'Pasir Ris') {
@@ -518,7 +520,7 @@ export function priceCheck(t, id) {
       '3-room': 'Check the remaining lease against other 3-room flats on the same street.',
       '5-room': 'Compare the floor area and storey with other 5-room flats in the same block.',
     },
-    Queenstown: { '4-room': 'Start with 4-room flats of a similar age before comparing prices across Queenstown.' },
+    Queenstown: { '4-room': 'Compare flats by size, storey and remaining lease.' },
     Yishun: {
       '5-room': 'Compare 5-room flats with a similar floor area and lease before making an offer.',
       maisonette: 'For a maisonette, compare other two-level homes before using the wider Executive median.',
@@ -863,7 +865,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     // Leave room for the price comparison without dropping block rows.
     if (t === 'Hougang' && notes['4-room']) return section.replace(/\n +(?=<)/g, '\n');
     return t === 'Queenstown' || t === 'Choa Chu Kang' || section.includes('data-ts-budget')
-      ? section.replace(/\n +(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, '\n') : section;
+      ? section.replace(/\n *(?=<\/?(?:div|table|thead|tbody|tr)\b)/g, t === 'Queenstown' && notes['4-room'] ? '' : '\n') : section;
   }).join('\n');
 }
 
