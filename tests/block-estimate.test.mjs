@@ -43,6 +43,11 @@ test('median, quantile and month arithmetic', () => {
 test('the public block example reconciles to the six sales and the live summary method', () => {
   const page = read('neighbour-prices/index.html');
   const example = page.split('id="block-example"')[1].split('</section>')[0];
+  const leases = example.split('id="lease-at-sale"')[1].split('</h3>')[1];
+  assert.match(leases, /52 years 10 months to 53 years 5 months/);
+  assert.match(leases, /91 m² flat at Block 640 sold for \$560,000 in October 2026 with 52 years 10 months left/);
+  assert.match(leases, /Block 700B, a 90 m² flat sold for \$900,000 in July 2026 with 76 years 2 months left/);
+  assert.match(leases, /19–21 compared with 10–12.*HDB records.*lease alone/);
   const rows = [...example.matchAll(/<tr><td>(\w+) 2026<\/td><td>([\d–]+)<\/td><td>(\d+) m²<\/td><td class="price">\$([\d,]+)<\/td><\/tr>/g)]
     .map(([, month, storeys, area, amount]) => [month, storeys, +area, Number(amount.replaceAll(',', ''))]);
   assert.deepEqual(rows, [
@@ -237,7 +242,7 @@ test('both surfaces fetch the same block and street records and expose capped sa
   assert.deepEqual(urls.map((u) => JSON.parse(u.searchParams.get('filters'))), [{ block: '123', street_name: 'ANG MO KIO AVE 3' }, { street_name: 'ANG MO KIO AVE 3' }]);
   for (const u of urls) {
     assert.equal(u.searchParams.get('sort'), 'month desc');
-    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price');
+    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price,remaining_lease');
   }
   for (const rel of ['assets/block-estimate.js', 'neighbour-prices/index.html']) {
     const source = read(rel);
@@ -328,9 +333,20 @@ function saleDialogHarness() {
   return { Control, head, body, context, focused: () => active };
 }
 
+test('lease labels preserve the HDB registration months and skip missing or invalid terms', () => {
+  assert.equal(core.leaseAtSale('52 years 10 months'), '52 yr 10 mo');
+  assert.equal(core.leaseAtSale(' 53 years 01 month '), '53 yr 1 mo');
+  assert.equal(core.leaseAtSale('77 years'), '77 yr');
+  assert.equal(core.leaseAtSale('63 years 00 months'), '63 yr');
+  for (const value of [null, undefined, 52, '', '0 years', '104 years', '56 years 12 months', '7', '-1 year', '51 years <img>']) {
+    assert.equal(core.leaseAtSale(value), '');
+  }
+});
+
 test('the block and street sale list marks the middle rows and never submits the surrounding form', async () => {
   const { Control, head, body, context, focused } = saleDialogHarness();
-  const street = [sale('2026-08', 543210.25), sale('2026-05', 510000), sale('2026-04', 575000)];
+  const street = [sale('2026-08', 543210.25, '4 ROOM', { remaining_lease: '52 years 10 months' }),
+    sale('2026-05', 510000), sale('2026-04', 575000)];
   for (const extra of [[], [sale('2026-03', 555000)]]) {
     const s = summarise({ blockRecords: street.slice(0, 1), streetRecords: [...street, ...extra], flatType: '4 ROOM', now: NOW });
     const host = new Control();
@@ -345,6 +361,8 @@ test('the block and street sale list marks the middle rows and never submits the
     assert.match(dialog.textContent, /Older sales may be missing/);
     const rows = dialog.querySelector('ol').children;
     assert.equal(rows.length, 3 + extra.length);
+    assert.doesNotMatch(rows[0].textContent, /left at sale/);
+    assert.match(rows[1].textContent, /\$543,210\.25.*52 yr 10 mo left at sale/);
     assert.deepEqual(rows.filter(r => r.querySelector('.bss-mark')).map(r => r.querySelector('strong').textContent),
       extra.length ? ['$543,210.25', '$555,000'] : ['$543,210.25']);
     const buttons = [trigger, ...descend(dialog).filter(n => n.tagName === 'button')];
@@ -562,6 +580,29 @@ test('range details explain the actual sample, even if the table shows just one 
   assert.equal(values()[1], '$543,210.25 each');
   render(block);
   assert.equal(result.querySelector('details'), null);
+});
+
+test('the block widget and both sales tables pair the right lease with each sale even when a lease is missing', () => {
+  const h = renderHarness();
+  const addr = { block: '123', road: 'TEST ROAD' };
+  const block = [sale('2026-08', 610000, '4 ROOM', { remaining_lease: '51 years 06 months' }), sale('2026-07', 630000)];
+  const street = [...block, sale('2026-06', 645000, '4 ROOM', { block: '124', remaining_lease: '68 years' })];
+  h.neighbour(addr, { block, street }, '');
+  const root = new RenderNode(), result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  h.widget(root, { addr, sales: { block, street }, flatType: '4 ROOM', postal: '', now: NOW });
+  for (const view of [h.nodes.get('blockTableWrap'), result]) {
+    const table = view.querySelector('table');
+    assert.match(table.querySelector('caption').textContent, /Lease left at sale/);
+    const [first, second] = table.querySelector('tbody').children;
+    assert.match(first.textContent, /51 yr 6 mo.*\$610,000/);
+    assert.doesNotMatch(second.textContent, / yr| mo|undefined/);
+    assert.match(second.textContent, /\$630,000/);
+  }
+  assert.match(h.nodes.get('streetTableWrap').textContent, /68 yr.*\$645,000/);
+  h.neighbour(addr, { block: block.slice(1), street: [] }, '');
+  assert.doesNotMatch(h.nodes.get('blockTableWrap').textContent, /Lease left at sale|51 yr/);
 });
 
 test('the sold prices table keeps recorded cents separate from estimated medians', () => {

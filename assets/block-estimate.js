@@ -13,7 +13,7 @@
 // ever parsed as HTML.
 
 import {
-  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, salePriceLabel, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, salePriceLabel, leaseAtSale, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
@@ -79,11 +79,15 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
   const scope = street ? `along ${road}` : 'in your block';
   const type = flatLabel(flatType).toLowerCase();
   const label = recent.length === 1 ? `Latest ${type} sale ${scope}` : `${recent.length} most recent ${type} sales ${scope}`;
+  const caption = recent.some(r => leaseAtSale(r.remaining_lease)) ? label + ' · Lease left at sale' : label;
   const head = el('tr', {}, ...['Sold', 'Storey', 'Size', 'Price'].map((h) => el('th', { scope: 'col', text: h })));
   const rows = recent.map((r) => {
     const sqm = Number(r.floor_area_sqm);
+    const lease = leaseAtSale(r.remaining_lease);
     return el('tr', {},
-      el('td', { text: fmtMonth(r.month) }, street && r.block && el('span', { class: 'jte-block', text: `Blk ${r.block}` })),
+      el('td', { text: fmtMonth(r.month) },
+        street && r.block && el('span', { class: 'jte-block', text: `Blk ${r.block}` }),
+        lease && el('span', { class: 'jte-block', text: lease })),
       el('td', { text: String(r.storey_range || '—').replace(/\s*TO\s*/i, '–') }),
       el('td', { text: Number.isFinite(sqm) && sqm > 0 ? `${sqm} m²` : '—' }),
       el('td', { class: 'jte-num', text: salePriceLabel(r.resale_price) }),
@@ -92,7 +96,7 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
   return el('div', {},
     el('p', { class: 'jte-table-hint', id: hintId, text: 'If a column is out of view, scroll sideways or use the left and right arrow keys.' }),
     el('div', { class: 'jte-table-wrap', role: 'region', 'aria-label': label, 'aria-describedby': hintId, tabindex: '0' },
-      el('table', { class: 'jte-table' }, el('caption', { text: label }), el('thead', {}, head), el('tbody', {}, rows))));
+      el('table', { class: 'jte-table' }, el('caption', { text: caption }), el('thead', {}, head), el('tbody', {}, rows))));
 }
 
 function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
