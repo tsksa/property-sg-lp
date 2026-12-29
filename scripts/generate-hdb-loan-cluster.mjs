@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { compareInstalments, dollars, loanExample } from '../assets/hdb-loan-comparison.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
@@ -63,44 +64,18 @@ const BANK_RATES_CHECKED = { iso: '2026-12-29', label: '29 Dec 2026' };
 const SORA_LATEST = { percent: 1.5525, valueDate: '28 Dec 2026', published: '29 Dec 2026' };
 const RATE_STALE_DAYS = 45;
 
-function dollars(amount, digits = 0) {
-  return '$' + amount.toLocaleString('en-SG', {
-    minimumFractionDigits: digits, maximumFractionDigits: digits,
-  });
-}
-
-// The comparison holds both benchmarks constant unless a scenario says otherwise.
-function loanExample(stages) {
-  let balance = 450000;
-  let interest = 0;
-  const interestThroughYear = [];
-  const payments = [];
-  let rate, payment, firstCents;
-  for (let year = 1; year <= 25; year++) {
-    if (Object.hasOwn(stages, year)) {
-      rate = stages[year] / 1200;
-      const months = (26 - year) * 12;
-      payment = rate === 0 ? balance / months : balance * rate / -Math.expm1(-months * Math.log1p(rate));
-      payments.push(dollars(payment, 2));
-      if (year === 1) firstCents = Math.round(payment * 100);
-    }
-    for (let month = 0; month < 12; month++) {
-      const cost = balance * rate;
-      interest += cost;
-      balance -= payment - cost;
-    }
-    interestThroughYear[year] = interest;
-  }
-  return { payments, firstCents, interestThroughYear };
-}
-
 const sora = SORA_LATEST.percent;
 const soraRate = spread => (sora + spread).toFixed(4) + '%';
-const hdb = loanExample({ 1: 2.60 });
-const dbs = loanExample({ 1: 1.88, 4: 2.20, 6: 2.40 });
-const uobRates = { 1: sora + 0.70, 3: sora + 0.80, 4: sora + 1.00 };
-const uob = loanExample(uobRates);
-const higherSora = loanExample({ ...uobRates, 4: uobRates[4] + 0.50 });
+const packages = {
+  HDB: { minimum: 0, rates: { 1: 2.60 } },
+  DBS: { minimum: 100000, rates: { 1: 1.88, 4: 2.20, 6: 2.40 } },
+  UOB: { minimum: 250000, rates: { 1: sora + 0.70, 3: sora + 0.80, 4: sora + 1.00 } },
+};
+const snapshot = compareInstalments(packages, 450000, 25);
+const hdb = loanExample(packages.HDB.rates);
+const dbs = loanExample(packages.DBS.rates);
+const uob = loanExample(packages.UOB.rates);
+const higherSora = loanExample({ ...packages.UOB.rates, 4: packages.UOB.rates[4] + 0.50 });
 const firstSaving = loan => dollars((hdb.firstCents - loan.firstCents) / 100, 2);
 const fiveYearSaving = loan => dollars(hdb.interestThroughYear[5] - loan.interestThroughYear[5]);
 
@@ -321,30 +296,56 @@ const ARTICLES = [
     title: 'HDB Loan vs Bank Loan Interest Rates for Resale | PropertySG',
     modified: BANK_RATES_CHECKED.iso,
     headline: 'HDB loan vs bank loan in 2026: interest rates, cash and which costs less',
-    description: 'Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.',
+    description: 'Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.',
     category: 'Loan comparison',
     readTime: '15 min read',
     lede: `For a $450,000 loan over 25 years, the first instalment is ${hdb.payments[0]} with HDB, ${dbs.payments[0]} in the DBS example and ${uob.payments[0]} in the UOB example. These examples use December 2026 rates.`,
     body: `
-<div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for years one to three. UOB’s rate for years one and two works out to ${soraRate(0.70)} using 3-month compounded SORA plus 0.70 percentage point. Both bank rates can change. <a href="#bank-loan-for-hdb-resale">See how a lower valuation affects the cash you need</a>.</p></div>
+<div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for years one to three. UOB’s rate for years one and two works out to ${soraRate(0.70)} using 3-month compounded SORA plus 0.70 percentage point. Both bank rates can change. <a href="#bank-loan-rates-today">Compare payments in months 1 and 37</a> or <a href="#bank-loan-for-hdb-resale">check the cash needed for a lower valuation</a>.</p></div>
 
 <h2 id="bank-loan-rates-today">HDB bank loan interest rates (checked ${BANK_RATES_CHECKED.label})</h2>
+<details id="loan-options" data-packages='${JSON.stringify(packages)}' hidden>
+  <summary>Change amount or term</summary>
+  <form aria-label="Compare HDB and bank payments" novalidate autocomplete="off">
+    <label>Loan amount (S$)
+      <input type="text" inputmode="decimal" required value="450,000" aria-describedby="loan-hint loan-error">
+    </label>
+    <label>Term
+      <select>${Array.from({ length: 21 }, (_, i) => `<option value="${25 - i}"${i === 0 ? ' selected' : ''}>${25 - i} years</option>`).join('')}</select>
+    </label>
+    <p id="loan-hint">Enter the amount you plan to borrow, such as 300k. Choose a term of 5 to 25 years.</p>
+    <p id="loan-error" role="alert" hidden>Enter a loan amount between S$1 and S$100,000,000.</p>
+    <button type="submit">Compare payments</button>
+  </form>
+</details>
+<div id="loan-payments" aria-live="polite" aria-atomic="true">
 <div class="guide-data cols-3">
 <table class="loan-snapshot resale-compare" role="table">
-  <caption>First payment on a $450,000 loan over 25 years</caption>
-  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lender</th><th scope="col" role="columnheader">Rate p.a.</th><th scope="col" role="columnheader">Monthly</th></tr></thead>
+  <caption>${snapshot.caption}</caption>
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lender</th><th scope="col" role="columnheader">Month 1</th><th scope="col" role="columnheader">Month 37</th></tr></thead>
   <tbody role="rowgroup">
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.hdbRate}">HDB</a></th><td role="cell" data-label="Rate p.a.">2.60%</td><td role="cell" data-label="Monthly">${hdb.payments[0]}</td></tr>
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.dbs}">DBS</a></th><td role="cell" data-label="Rate p.a.">1.88%</td><td role="cell" data-label="Monthly">${dbs.payments[0]}</td></tr>
-    <tr role="row"><th scope="row" role="rowheader" data-label="Lender"><a href="${LOAN_SOURCES.uob}">UOB</a></th><td role="cell" data-label="Rate p.a.">${soraRate(0.70)}</td><td role="cell" data-label="Monthly">${uob.payments[0]}</td></tr>
+${Object.entries(snapshot.rows).map(([name, [first, later]]) => {
+  const { rates } = packages[name];
+  const url = { HDB: LOAN_SOURCES.hdbRate, DBS: LOAN_SOURCES.dbs, UOB: LOAN_SOURCES.uob }[name];
+  const rate = value => value.toFixed(name === 'UOB' ? 4 : 2) + '% p.a.';
+  return `    <tr role="row">
+      <th scope="row" role="rowheader" data-label="Lender"><a href="${url}" data-lender="${name}">${name}</a></th>
+      <td role="cell" data-label="Month 1"><span><b data-first>${first}</b><small>${rate(rates[1])}</small></span></td>
+      <td role="cell" data-label="Month 37"><span><b data-later>${later}</b><small>${rate(rates[4] ?? rates[1])}</small></span></td>
+    </tr>`;
+}).join('\n')}
   </tbody>
 </table>
 </div>
-<p>Compared with HDB, the first payment shown is ${firstSaving(dbs)} lower with DBS and ${firstSaving(uob)} lower with UOB. The UOB example uses <a href="${LOAN_SOURCES.sora}">MAS’s ${soraRate(0)} SORA for ${SORA_LATEST.valueDate}</a>. DBS sets a $100,000 minimum loan.</p>
-<p>UOB’s limited offer requires at least $250,000 and a completed flat. Only “New Direct-to-Bank” customers qualify. Check the terms in your bank’s written offer.</p>
+<p data-interest>${snapshot.interest}</p>
+<p data-excluded></p>
+</div>
+<script type="module" src="/assets/hdb-loan-form.mjs"></script>
+<p>Month 37 starts year four. The estimates apply each rate change to the remaining balance and assume CPF OA stays at 2.5% and <a href="${LOAN_SOURCES.sora}">3-month compounded SORA stays at ${soraRate(0)} (${SORA_LATEST.valueDate})</a>. Actual rates and payments can change.</p>
+<p>DBS sets a $100,000 minimum loan. UOB’s limited offer requires at least $250,000 and a completed flat. Only “New Direct-to-Bank” customers qualify. Check the terms in your bank’s written offer.</p>
 <div class="article-cta">
   <h3>Comparing a bank quote for a resale flat?</h3>
-  <p>Enter the same loan amount and term for both rates. Test your bank’s later rate too.</p>
+  <p>Use the home loan calculator for your own rates and fees. Enter both quotes for the same loan amount and term.</p>
   <div class="article-cta-actions">
     <a href="/calculator/#repaymentPanel" data-calculator="repayment" data-entry-point="hdb_vs_bank_guide" data-cta-location="insights_hdb_vs_bank_mid" data-lead-type="hdb_buyer">Compare two home loan rates →</a>
     <a class="article-cta-secondary" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%E2%80%99m%20buying%20an%20HDB%20resale%20flat.%20Can%20we%20compare%20the%20monthly%20payments%20and%20upfront%20cash%20for%20an%20HDB%20loan%20and%20a%20bank%20loan%3F" target="_blank" rel="noopener" data-cta-location="insights_hdb_vs_bank_mid" data-lead-type="hdb_buyer">WhatsApp Joe about your loan</a>
@@ -442,6 +443,7 @@ const ARTICLES = [
   <tr><td>UOB SORA package</td><td>${soraRate(0.70)} (SORA ${soraRate(0)} + 0.70%), then ${soraRate(0.80)} (+ 0.80%, year 3), then ${soraRate(1.00)} (+ 1.00%)</td><td>${uob.payments[0]}, then ${uob.payments[1]}, then ${uob.payments[2]}</td><td>${dollars(uob.interestThroughYear[3])}</td><td>${dollars(uob.interestThroughYear[5])}</td></tr>
 </table>
 </div>
+<p>On this $450,000 loan, the first payment is ${firstSaving(dbs)} lower with DBS and ${firstSaving(uob)} lower with UOB than with HDB.</p>
 <p><strong>Five-year comparison.</strong> Before fees, the examples save about ${fiveYearSaving(dbs)} in interest with DBS and ${fiveYearSaving(uob)} with UOB compared with HDB. These differences use unrounded figures. The calculation assumes the CPF OA rate stays at 2.5% and 3-month compounded SORA stays at ${soraRate(0)}. At each change in the package spread, the monthly payment is recalculated on the remaining balance over the remaining term. Extending these assumptions to 25 years gives about ${dollars(hdb.interestThroughYear[25])} in interest with HDB, ${dollars(dbs.interestThroughYear[25])} with DBS and ${dollars(uob.interestThroughYear[25])} with UOB. Your actual cost will depend on future rates and fees.</p>
 <p><strong>What if SORA rises in year four?</strong> With 3-month compounded SORA at ${soraRate(0)}, the UOB spread of 1.00 percentage point gives a rate of ${soraRate(1)}. That works out to ${uob.payments[2]} a month. If SORA rose by half a percentage point to ${soraRate(0.5)} at the start of year four, the rate would be ${soraRate(1.5)} and the payment would be <strong>${higherSora.payments[2]} a month</strong>. Both examples use the same balance after three years, with 22 years left. Future rates are uncertain.</p>
 <p>Check the cash payment and lock-in before switching. You cannot move the same flat back to an HDB loan.</p>
@@ -684,7 +686,7 @@ function page(article) {
 <meta property="article:section" content="${esc(article.category)}">
 ${schemas(article)}
 ${fontLinksHtml()}
-<link rel="stylesheet" href="blog.css">
+<link rel="stylesheet" href="blog.css">${article.slug === 'hdb-loan-vs-bank-loan-singapore' ? '\n<link rel="stylesheet" href="/assets/hdb-loan-comparison.css">' : ''}
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { compareInstalments } from '../assets/hdb-loan-comparison.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -192,7 +193,8 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
 test('the phone-sized comparison and later instalments follow each dated rate change', () => {
   const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
   const initial = guide.match(/<table class="loan-snapshot resale-compare" role="table">[\s\S]*?<\/table>/)?.[0];
-  assert.ok(initial?.includes('First payment on a $450,000 loan over 25 years'));
+  assert.ok(initial?.includes('Monthly payments on a $450,000 loan over 25 years'));
+  assert.match(initial, /Month 1<\/th>.*Month 37<\/th>/);
   assert.ok(guide.indexOf(initial) < guide.indexOf('Compare two home loan rates'));
   assert.ok(guide.indexOf('Compare two home loan rates') < guide.indexOf('HDB loan rate and bank-published'));
   assert.match(guide, /href="\/calculator\/#resaleCashPanel"/);
@@ -212,7 +214,7 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
     ['DBS', [[1, 1.88], [37, 2.20], [61, 2.40]]],
     ['UOB', [[1, sora + 0.70], [25, sora + 0.80], [37, sora + 1.00]]],
   ];
-  const starts = [...initial.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="Lender">(.*?)<\/tr>/g)].map(m => m[1]);
+  const starts = [...initial.matchAll(/<tr role="row">\s*<th scope="row" role="rowheader" data-label="Lender">([\s\S]*?)<\/tr>/g)].map(m => m[1]);
   assert.equal(starts.length, cases.length);
   let basePayment, baseInterest;
   for (const [index, [name, stages]] of cases.entries()) {
@@ -244,6 +246,10 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
           else assert.ok(guide.includes(money((basePayment - cents) / 100, true)));
         }
       }
+      if (month === 37) {
+        assert.ok(starts[index].includes('<b data-later>' + money(monthly, true) + '</b>'));
+        assert.ok(starts[index].includes((rate * 1200).toFixed(name === 'UOB' ? 4 : 2) + '% p.a.'));
+      }
       interest += balance * rate;
       balance += balance * rate - monthly;
       if (month === 36 || month === 60) assert.ok(rows[index].includes(money(interest)));
@@ -255,6 +261,32 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
     assert.ok(Math.abs(balance) < 0.01);
     assert.ok(guide.includes(money(interest)));
   }
+});
+
+test('the guide compares the same balance and term and respects each published minimum', () => {
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const packages = JSON.parse(guide.match(/id="loan-options" data-packages='([^']+)' hidden/)[1]);
+  const compare = (amount, years) => compareInstalments(packages, amount, years);
+  const example = compare(300000, 20);
+  assert.deepEqual(example.rows, {
+    HDB: ['$1,604.36', '$1,604.36'],
+    DBS: ['$1,500.66', '$1,539.76'],
+    UOB: ['$1,553.79', '$1,591.97'],
+  });
+  assert.match(example.interest, /\$8,319 less with DBS and \$3,011 less with UOB before fees/);
+  assert.deepEqual(compare(250000, 5).rows.UOB, ['$4,409.61', '$4,425.44']);
+  const below = compare(249999.99, 25);
+  assert.ok(below.caption.includes('$249,999.99'));
+  assert.deepEqual(Object.keys(below.rows), ['HDB', 'DBS']);
+  assert.ok(!below.interest.includes('UOB'));
+  assert.equal(below.excluded, 'UOB requires at least $250,000.');
+  assert.ok(compare(100000, 25).rows.DBS);
+  const hdb = compare(99999.99, 12);
+  assert.deepEqual(hdb.rows, { HDB: ['$809.15', '$809.15'] });
+  assert.equal(hdb.interest, '');
+  assert.equal(hdb.excluded, 'DBS requires at least $100,000. UOB requires at least $250,000.');
+  for (const amount of [NaN, null, -1, 0, 0.99, 100000000.01, Infinity]) assert.equal(compare(amount, 25), null);
+  for (const term of [NaN, 0, 4, 24.5, 26]) assert.equal(compare(300000, term), null);
 });
 
 test('resale cash answer covers a lower valuation and the full price before fees', () => {
