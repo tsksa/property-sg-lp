@@ -215,16 +215,23 @@ function setup(panel, list) {
     }
   }
   const sizes = limits ? [...document.querySelectorAll('[data-size-sales]')] : [];
+  const budgetStreets = limits ? [...document.querySelectorAll('[data-budget-street]')] : [];
   const stops = station ? [...document.querySelectorAll('[data-station-sales]')] : [];
-  for (const span of [...streets, ...sizes, ...stops]) {
+  for (const span of [...streets, ...sizes, ...stops, ...budgetStreets]) {
     const band = span.dataset.sizeSales;
     const stop = span.dataset.stationSales;
-    const limit = span.dataset.stationLimit;
+    const street = names.get(span.dataset.budgetStreet);
+    const limit = span.dataset.stationLimit || span.dataset.streetLimit;
+    if (span.dataset.budgetStreet && (!street || !limit)) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = band ? 'show-size' : 'show-street';
     button.textContent = span.textContent;
     if (band) button.setAttribute('aria-label', button.textContent + ' m², show sales');
+    if (street) {
+      button.style.marginInlineStart = 'auto';
+      button.setAttribute('aria-label', button.textContent + ' sales on ' + street + ' up to $' + formatPrice(limit));
+    }
     if (stop) {
       button.dataset.stationSales = stop;
       if (limit) button.dataset.stationLimit = limit;
@@ -236,7 +243,7 @@ function setup(panel, list) {
     button.setAttribute('aria-controls', list.id);
     button.addEventListener('click', () => {
       clearLimits();
-      query.value = band || stop ? '' : button.textContent;
+      query.value = band || stop ? '' : street || button.textContent;
       if (stop) station.value = stop;
       if (limit) {
         price.value = formatPrice(limit);

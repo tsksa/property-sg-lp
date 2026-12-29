@@ -485,6 +485,45 @@ test('the listing shortcut separates available homes from sales within the examp
   }
 });
 
+test('maisonette street counts include the limit, keep all-price medians and count each address once', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'YISHUN' && p.id === 'maisonette');
+  const row = (street_name, price, block = '123') => sale({ town: page.town, flat_type: 'EXECUTIVE',
+    flat_model: 'Maisonette', street_name, block, resale_price: String(price) });
+  const render = tx => detailBody({ page, t: 'Yishun', townSlug: 'yishun', tx, st: detailStats(tx),
+    window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
+  const first = [810000, 890000, 900000, 900000.01, 950000].map(n => row('YISHUN ST 61', n));
+  const body = render([...first, row('YISHUN ST 81', 940000), row('YISHUN RING RD', 900000)]);
+  assert.equal(body.split('id="by-street"').length, 2);
+  assert.ok(body.indexOf('id="by-street"') < body.indexOf('id="sale-records"'));
+  assert.ok(body.includes('4 maisonettes sold for $900,000 or less</strong> across 2 blocks on 2 streets.'));
+  assert.ok(body.includes('data-label="Median">$900,000</td><td role="cell" data-label="Up to $900,000"><span data-budget-street="YISHUN ST 61" data-street-limit="900000">3 of 5</span>'));
+  assert.ok(body.includes('data-label="Median">–</td><td role="cell" data-label="Up to $900,000">0 of 1</td>'));
+  assert.ok(!body.includes('data-budget-street="YISHUN ST 81"'));
+  assert.ok(render([row('YISHUN ST 61', 900000)]).includes('1 maisonette sold for $900,000 or less</strong> across 1 block on 1 street.'));
+  assert.doesNotMatch(render([row('YISHUN ST 61', 0), row('YISHUN ST 61', 900001)]), /data-budget-street|across 0 blocks/);
+});
+
+test('town and maisonette pages agree on the street link, limit and transaction counts', () => {
+  const { page, html } = pages.find(p => p.dir === 'hdb-prices/yishun/maisonette');
+  const town = read('hdb-prices/yishun/index.html');
+  assert.ok(town.includes('href="/hdb-prices/yishun/maisonette/#by-street">Which Yishun streets had maisonettes at $900,000 or less?'));
+  assert.ok(html.includes('id="by-street">Which Yishun streets had maisonettes at $900,000 or less?'));
+  const rows = [...html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)".*?data-label="Price">([^<]+)</g)];
+  const streets = [...html.matchAll(/data-street-sales="([^"]+)">([^<]+)<.*?data-label="Up to \$900,000">(?:<span [^>]*>)?(\d+) of (\d+)/g)];
+  assert.equal(streets.length, new Set(rows.map(r => r[1])).size);
+  for (const [, street, name, n, total] of streets) {
+    const group = rows.filter(r => r[1] === street);
+    assert.equal(group.length, Number(total), name);
+    assert.equal(group.filter(r => priceCents(r[2]) <= page.budget * 100).length, Number(n), name);
+    assert.equal(html.includes(`data-budget-street="${street}" data-street-limit="${page.budget}"`), Number(n) > 0);
+    assert.equal(rows.filter(r => saleFilter(name)('', r[1], streetName(r[1]))).length, group.length, name);
+  }
+  for (const p of pages) {
+    assert.doesNotMatch(p.html, /lease explains little/);
+    if (!p.page.model) assert.doesNotMatch(p.html, /data-budget-street=/);
+  }
+});
+
 test('the two flat types use the same inclusive price limit, with complete size and lease samples', () => {
   const page = DETAIL_PAGES.find(p => p.town === 'BUKIT BATOK' && p.id === '4-room');
   const rows = (flat_type, size) => ['59 years 11 months', '60 years', '50 years', '69 years', '77 years']
@@ -560,7 +599,8 @@ test('lease shortcuts use the same budget as the all-lease count and round the m
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 19);
+  assert.equal(selected.length, 20);
+  assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/yishun/maisonette'));
   for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room', 'clementi/3-room', 'clementi/4-room']) {
     assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/' + route), route);
   }
@@ -719,7 +759,8 @@ test('thin groups show no median, and one lease band is described rather than co
   assert.equal(st.floors.find((b) => b.n === 4).med, null);
   const html = detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx, st, window12, compare: [], rent: null, other: null, valueCard: '', esc: String });
   assert.match(html, /<span data-street-sales="BT BATOK CTRL">Bukit Batok Central<\/span><\/td><td role="cell" data-label="Median">–<\/td><td role="cell" data-label="Sales">4<\/td>/);
-  assert.match(html, /between 58 and 90 years left when it sold/);
+  assert.match(html, /58 to 90 years left at sale\. Only one lease band had at least 5 sales\./);
+  assert.doesNotMatch(html, /lease explains/);
   assert.doesNotMatch(html, /Rent it out|Move to a|undefined|NaN/);
   const [, faq] = detailSchema({ page, t: 'Bukit Batok', st, canonical: 'https://joetay.com/x/', window12, dateModified: '2026-12-27', DATASET: 'd' });
   assert.equal(faq.mainEntity.length, 3);
