@@ -39,6 +39,7 @@ export const SOURCES = {
   hdbApplication: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process',
   hdbApproval: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application',
   hdbFindFlat: 'https://homes.hdb.gov.sg/home/finding-a-flat',
+  hdbListingGuide: 'https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=38',
   hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
   cpfLease: 'https://www.cpf.gov.sg/service/article/how-much-cpf-savings-can-i-use-to-buy-a-property-if-its-lease-does-not-cover-the-youngest-buyer-to-age-95',
   cpfUsage: 'https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage',
@@ -90,8 +91,8 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-28',
-    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
+    modified: '2026-12-29',
+    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.hdbListingGuide, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
   <a href="#compare-listings">Compare prices</a>
@@ -199,7 +200,7 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark;border-color:#93a0b4}
 html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
     body: `
-<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a>. Buying a <a href="#private">resale condo</a> follows different steps.</p></div>
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>You can <a href="#resale-listings">browse listings</a> before your HDB Flat Eligibility (HFE) letter arrives. You need a valid letter before the seller grants you an Option to Purchase (OTP). Already have an OTP? <a href="#hdb-steps">Check how to request the valuation</a>. Buying a <a href="#private">resale condo</a> follows different steps.</p></div>
 
 <h2 id="representation">Who works for you when you buy</h2>
 <p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: ${src('ceaBuying', 'CEA, buying or selling with a property agent')}.</p>
@@ -254,7 +255,12 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 
 <h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
 <p>Open ${src('hdbFindFlat', 'Find a Flat on the HDB Flat Portal')}. Under <strong>Mode of sale</strong>, choose <strong>Resale</strong>. Set your location, flat type and price range. Use <strong>More filters</strong> to narrow the remaining lease and floor range.</p>
-<p>The listing shows the seller’s asking price. Check what buyers paid for similar flats before making an offer. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing.</p>
+<p>You can see the asking price without an HFE letter. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing. See ${src('hdbListingGuide', 'HDB’s buyer guide (PDF, page 38)')}.</p>
+<details class="listing-method">
+  <summary id="listing-help">What if Find a Flat won’t open?</summary>
+  <p>If you saved two listings, <a href="#compare-listings">compare their asking prices</a> using the price and floor area of each flat.</p>
+  <p>Still looking? <a href="/hdb-prices/#resale-budgets">See which towns had sales within your budget</a>. These are past sales. Check current availability with the seller or their agent.</p>
+</details>
 <ol>
   <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Compare <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
@@ -334,12 +340,13 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
       ['Why can a more expensive flat have a lower price per square foot?', 'A larger floor area can offset the higher price. For example, S$630,000 for 100 sq m works out to S$585.29 per sq ft, while S$600,000 for 90 sq m works out to S$619.35 per sq ft. Compare recent sales with a similar lease, floor level and condition before making an offer.'],
       ['Do I need my own agent to buy a resale flat?', 'No. You may buy without one. The agent advertising a flat represents the seller, so appoint your own agent only if you want someone negotiating for you, and agree the fee in writing first.'],
       ['Who pays a buyer’s agent?', 'The buyer who appoints them. CEA says an agent cannot collect commission from more than one party in the same transaction, and there are no fixed commission rates.'],
-      ['When do I need an HFE letter?', 'Before you obtain an Option to Purchase from an HDB flat seller, and again when you submit the resale application. It is valid for 9 months from the date of issue.'],
+      ['Can I browse HDB resale listings without an HFE letter?', 'Yes. You can browse resale flats on the HDB Flat Portal without an HFE letter. You need a valid letter to use the portal to see a seller’s contact details, book a viewing or appoint an agent.'],
+      ['When do I need an HFE letter?', 'You need a valid HFE letter before you obtain an Option to Purchase from an HDB flat seller and when you submit the resale application. It is valid for 9 months from the date of issue.'],
       ['Can I exercise my HDB option while waiting for the valuation?', 'If you’re using CPF or a housing loan, wait for the Request for Value outcome before exercising the OTP. The 21 calendar days run from the Option Date. If you’re borrowing from a bank, you also need its valid Letter of Offer before you exercise.'],
       ['How much is the HDB Option Exercise Fee?', 'The buyer and seller agree the fee in the OTP. Subtract the Option Fee already paid from S$5,000 to find the maximum exercise fee. For example, paying S$800 for the option leaves a maximum of S$4,200. Both fees count towards the purchase price.'],
       ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
     ],
-    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked the listing service and CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026.`,
+    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026. Checked when buyers need an HFE letter against HDB’s listing guide and eligibility rules on 29 Dec 2026.`,
   },
   {
     path: 'rent/index.html',
