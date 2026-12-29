@@ -5,7 +5,7 @@ import { abbrevRoad, validSalesRecords } from './block-estimate-core.mjs';
 export const SALES_FETCH_LIMITS = Object.freeze({ block: 200, street: 600 });
 const DATASET_ID = 'd_8b84c4ee58e3cfc0ece0d773c8ca6abc';
 const DATA_API = 'https://data.gov.sg/api/action/datastore_search';
-const FIELDS = 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price';
+const FIELDS = 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price,remaining_lease';
 
 async function queryTransactions(filters, limit, fetchJSON) {
   const url = `${DATA_API}?resource_id=${DATASET_ID}&filters=${encodeURIComponent(JSON.stringify(filters))}&fields=${FIELDS}&sort=${encodeURIComponent('month desc')}&limit=${limit}`;

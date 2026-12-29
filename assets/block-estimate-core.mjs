@@ -10,6 +10,16 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 const singaporeMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
 export const MEDIAN_ROUNDING_LABEL = 'Median (nearest $1,000)';
 
+// HDB records the lease remaining at registration, sometimes in whole years.
+// Keep the reported months so an older sale always shows the same lease.
+export function leaseAtSale(value) {
+  if (typeof value !== 'string') return '';
+  const match = /^(\d{1,2}) years?(?: (0?\d|1[01]) months?)?$/.exec(value.trim());
+  if (!match) return '';
+  const years = Number(match[1]), months = Number(match[2] || 0);
+  return [years && years + ' yr', months && months + ' mo'].filter(Boolean).join(' ');
+}
+
 // A registered price can contain cents. Only round calculated estimates.
 export function salePriceLabel(value) {
   const price = Number(value);

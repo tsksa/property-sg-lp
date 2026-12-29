@@ -1,6 +1,6 @@
 // Optional, loaded when a search has enough sales for a median. Only use
 // the records already selected by summarise(). Never look the address up again.
-import { flatTypeLabel, monthLabel, salePriceLabel } from './block-estimate-core.mjs';
+import { flatTypeLabel, leaseAtSale, monthLabel, salePriceLabel } from './block-estimate-core.mjs';
 import { priceCents } from './property-amount.mjs';
 
 let stylesheet;
@@ -48,6 +48,8 @@ function saleRow(sale, rank, middle) {
   row.append(node('span', String(rank), 'bss-rank'), price);
   if (middle) row.append(node('span', 'Middle price', 'bss-mark'));
   row.append(node('span', details.join(' · '), 'bss-details'));
+  const lease = leaseAtSale(sale.remaining_lease);
+  if (lease) row.append(node('span', lease + ' left at sale', 'bss-details'));
   return row;
 }
 

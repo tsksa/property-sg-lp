@@ -161,8 +161,9 @@ td.psf{color:#666}
 #results table{font-variant-numeric:tabular-nums}
 #results th{color:#48556a}
 .np-detail{display:none}
+.np-lease{display:block;margin-top:3px;font-size:.8rem;font-weight:400;color:#48556a;white-space:normal}
 html.jt-theme-dark #results :is(.np-results-head,.np-summary b,.np-summary strong,caption){color:#f8fafc}
-html.jt-theme-dark #results :is(.np-results-sub,.np-note,th,.np-detail){color:#c1cad8}
+html.jt-theme-dark #results :is(.np-results-sub,.np-note,th,.np-detail,.np-lease){color:#c1cad8}
 html.jt-theme-dark #results .np-review-link{color:#6ee7c1}
 @media(max-width:860px){
   #results table{min-width:0}
@@ -191,7 +192,7 @@ html.jt-theme-dark #results .np-review-link{color:#6ee7c1}
 .np-how h3{font-size:1.05rem;color:var(--navy);margin:22px 0 8px;line-height:1.4}
 .np-how p{font-size:0.92rem;color:#555;margin-bottom:12px}
 .np-how a,.np-source a{text-decoration:underline;text-underline-offset:3px}
-#block-example,#block-median,#price-updates{scroll-margin-top:100px}
+#block-example,#block-median,#price-updates,#lease-at-sale{scroll-margin-top:100px}
 #block-example table{min-width:0;font-variant-numeric:tabular-nums}
 #block-example th{color:#4b5568;letter-spacing:normal;text-transform:none;font-size:.84rem}
 #block-example :is(th,td){padding:9px clamp(4px,1.6vw,16px)}
@@ -360,6 +361,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </table>
     </div>
     <p>The April and June flats both measured 91 m² and were on storeys 4–6. One sold for <strong>$40,000 more</strong>. The records don’t show either flat’s facing or condition. Check those details before using either sale to set your price.</p>
+    <h3 id="lease-at-sale">How much lease was left at Block 640?</h3>
+    <p>The six 4-room flats had <strong>52 years 10 months to 53 years 5 months</strong> left when they sold. The lookup shows the lease at each sale date.</p>
+    <p>Compare two 4-room flats on Ang Mo Kio Avenue 6. A 91 m² flat at Block 640 sold for $560,000 in October 2026 with 52 years 10 months left. At Block 700B, a 90 m² flat sold for $900,000 in July 2026 with 76 years 2 months left.</p>
+    <p>The second flat was also higher up, on storeys 19–21 compared with 10–12. These <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB records</a> can’t tell us how much of the price gap came from the lease alone.</p>
     <h3 id="compare-asking-price">How does a $565,000 asking price compare with these sales?</h3>
     <p>Four of the six flats sold for less than $565,000, none sold at that price and two sold for more. The closest sale price was <strong>$568,000</strong>, or $3,000 higher. The two flats at that price were on different floors.</p>
     <p>To check your own price, <a href="#block-search">find your block</a>, open the sales behind a median and choose <strong>Compare an asking price</strong>. Check the street and dates shown. The comparison uses those registered prices and does not determine the <a href="/insights/hdb-valuation-explained.html#hdb-valuation-calculator">HDB valuation</a>.</p>
@@ -584,7 +589,7 @@ footer:has(> .jt-sf) > span{display:block}
   <p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p>
 </footer>
 <script type="module">
-import { blockAddress, summarise, flatTypesByVolume, psf, sampleLabel, salePriceLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
+import { blockAddress, summarise, flatTypesByVolume, leaseAtSale, psf, sampleLabel, salePriceLabel, validSalesRecords, MEDIAN_ROUNDING_LABEL } from '/assets/block-estimate-core.mjs';
 import { fetchSales } from '/assets/block-sales-data.mjs';
 
 (function(){
@@ -691,7 +696,9 @@ function buildTable(captionText, records, cap, showBlock){
   var wrap = document.createDocumentFragment();
   var table = document.createElement('table');
   var caption = document.createElement('caption');
-  caption.textContent = captionText;
+  var rows = records.slice(0, cap);
+  var leases = rows.map(function(r){ return leaseAtSale(r.remaining_lease); });
+  caption.textContent = leases.some(Boolean) ? captionText + ' · Lease left at sale' : captionText;
   table.appendChild(caption);
 
   var thead = document.createElement('thead');
@@ -711,7 +718,7 @@ function buildTable(captionText, records, cap, showBlock){
   table.appendChild(thead);
 
   var tbody = document.createElement('tbody');
-  records.slice(0, cap).forEach(function(rec){
+  rows.forEach(function(rec, index){
     var tr = document.createElement('tr');
     var p = psf(rec);
     var area = Number(rec.floor_area_sqm);
@@ -735,6 +742,12 @@ function buildTable(captionText, records, cap, showBlock){
       if(!compact.includes(h)) td.className = 'np-wide';
       if(h === 'Price') td.className = 'price';
       if(h === '$psf') td.className += ' psf';
+      if(h === 'Flat type' && leases[index]){
+        var lease = document.createElement('span');
+        lease.className = 'np-lease';
+        lease.textContent = leases[index];
+        td.appendChild(lease);
+      }
       (details[h] || []).forEach(function(text){
         var detail = document.createElement('span');
         detail.className = 'np-detail';
