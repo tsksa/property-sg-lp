@@ -61,6 +61,17 @@ export function matchedMedian(rows) {
   return Number((BigInt(low) + BigInt(high) + 100n) / 200n);
 }
 
+// Block results show up to five nearby floors. For the street use all sales
+// for this flat type, including any hidden by the separate table filters.
+export function streetComparison(records, street, block) {
+  const sales = records.filter(({ row }) => row.dataset.s === street);
+  const median = matchedMedian(sales);
+  if (median === null) return null;
+  const address = block.trim().toUpperCase();
+  const own = sales.filter(({ row }) => row.dataset.b.toUpperCase() === address).length;
+  return own === sales.length ? null : { count: sales.length, median, own };
+}
+
 // Use the whole budget selection, including sales on other pages or collapsed streets.
 export function matchedLease(rows) {
   if (rows.length < 5 || rows.some(r => !Number.isInteger(r.years) || r.years < 0 || r.years > 99)) return '';
@@ -219,6 +230,46 @@ function setup(panel, list) {
       panel.offsetHeight > window.innerHeight * 0.65 ? status : panel;
     target.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
+  const form = document.getElementById('flatCheckForm');
+  const matches = form?.querySelector('[data-matches]');
+  if (matches) matches.addEventListener('jte:flat-matches', () => {
+    const street = form.elements.street.value;
+    const name = names.get(street);
+    const sample = streetComparison(records, street, form.elements.block.value);
+    if (!name || !sample) return;
+
+    const { median, count, own } = sample;
+    const note = document.createElement('div');
+    note.className = 'fc-street';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Street median · $' + formatPrice(median);
+    const detail = document.createElement('p');
+    const included = own ? ', including ' + own + ' in this block' : '';
+    detail.textContent = count + ' sales on ' + name + included + '. Compare floor area, storey and remaining lease.';
+    const view = document.createElement('button');
+    view.type = 'button';
+    view.textContent = 'View all ' + count + ' street sales';
+    view.setAttribute('aria-controls', list.id);
+    view.addEventListener('click', () => {
+      clearLimits();
+      query.value = name;
+      update();
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.textContent = 'Back to block check';
+      back.setAttribute('aria-controls', form.id);
+      back.addEventListener('click', () => {
+        const target = view.isConnected && !matches.hidden ? view : form.elements.block;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center' });
+      });
+      status.append(' ', back);
+      showResults();
+    });
+    note.append(heading, detail, view);
+    matches.append(note);
+  });
+
   function keydown(event) {
     if (event.isComposing) return;
     if (event.key === 'Enter') {

@@ -124,17 +124,27 @@
     add(results, 'p', lead);
     if (found.rows.length) {
       var list = add(results, 'ul');
+      list.className = 'fc-records';
+      list.setAttribute('role', 'list');
       found.rows.forEach(function (row) {
         var area = row.cells[5] && row.cells[5].textContent;
         var month = row.cells[4].textContent;
+        var item = add(list, 'li');
+        add(item, 'strong', row.cells[3].textContent);
+        item.append(' ');
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
-          month = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-SG', {
+          var label = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-SG', {
             month: 'short', year: 'numeric', timeZone: 'UTC',
           }).replace(' ', '\u00a0');
-        }
-        add(list, 'li', row.cells[3].textContent + ', Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + (area && area !== '–' ? ', ' + area : '') + ', ' + row.cells[2].textContent + ' of lease left, ' + month);
+          add(item, 'time', label).dateTime = month;
+        } else add(item, 'span', month);
+        item.append(' ');
+        add(item, 'span', 'Blk ' + row.getAttribute('data-b') + ', floors ' + row.cells[1].textContent + (area && area !== '–' ? ', ' + area : '') + ', ' + row.cells[2].textContent + ' of lease left');
       });
     }
+    // The sales table can add a street comparison before focus moves.
+    // Keep the block check usable when the optional module is unavailable.
+    if (found.total && value('street') !== 'other') results.dispatchEvent(new Event('jte:flat-matches'));
     var buying = value('intent') === 'Buying';
     if (buying) {
       var link = add(add(results, 'p'), 'a', 'See the steps for buyers');
