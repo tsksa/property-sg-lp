@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats } from '../scripts/lib/flat-type-prices.mjs';
+import { twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -55,8 +56,10 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     for (const href of ['/neighbour-prices/', '/valuation.html', '/calculator/', '/insights/hfe-letter-singapore-guide.html']) assert.ok(html.includes(`href="${href}"`), href);
     assert.ok(html.includes(`data-cta-location="${id.replace('-', '_')}_flat_prices" data-lead-type="valuation"`));
     for (const other of FLAT_TYPE_PAGES) if (other.type !== type) assert.ok(html.includes(`href="${other.path}"`), other.path);
-    // Every town goes to its own page for this flat type where there is one.
-    for (const [, town, rest] of html.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
+    // The size comparison links to a preset filter in the town section.
+    // All other links still prefer the dedicated flat-type pages.
+    const general = html.replace(/<h2 id="space-and-lease">[\s\S]*?<\/table>/, '');
+    for (const [, town, rest] of general.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
       const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
       if (rest === 'maisonette/') continue;
       if (rest === '#maisonettes') {
@@ -75,6 +78,57 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     for (const q of faq.mainEntity) assert.ok(html.includes(`<summary>${q.name}</summary><p>${q.acceptedAnswer.text}</p>`), q.name);
   });
 }
+
+test('2-room examples include the boundaries and suppress a median for a thin or incomplete sample', () => {
+  const row = { floor_area_sqm: '45', remaining_lease: '60 years', resale_price: '350000' };
+  const nine = Array.from({ length: 9 }, () => row);
+  assert.equal(twoRoomSpace(nine).median, null);
+  const result = twoRoomSpace([...nine, { ...row, resale_price: '400000' },
+    { ...row, floor_area_sqm: '44.9' }, { ...row, remaining_lease: '59 years 11 months' },
+    { ...row, resale_price: '400000.01' }]);
+  assert.equal(result.comparable.length, 11);
+  assert.equal(result.matches.length, 10);
+  assert.equal(result.lowerTotal, 11);
+  assert.equal(result.lowerMatches, 9);
+  assert.equal(result.within, 12);
+  assert.equal(result.median, 350000);
+  for (const invalid of [{ remaining_lease: '' }, { remaining_lease: '100 years' },
+    { floor_area_sqm: '' }, { floor_area_sqm: 'n/a' }, { resale_price: '0' }]) {
+    assert.equal(twoRoomSpace([...nine, { ...row, ...invalid }]), null);
+  }
+});
+
+test('the national 2-room table and town shortcuts agree with the individual sales', () => {
+  const html = read('hdb-prices/2-room-flat-prices.html');
+  const section = html.split('id="space-and-lease"')[1].split('<h2')[0];
+  const links = [...section.matchAll(/href="\/hdb-prices\/([a-z-]+)\/#2-room"/g)].map(m => m[1]);
+  const expected = [];
+  for (const entry of fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const town = entry.name;
+    const sales = JSON.parse(read(`hdb-prices/${town}/sales.json`)).sales['2-room'] || [];
+    const page = read(`hdb-prices/${town}/index.html`);
+    const matches = sales.filter(r => r[4] >= 45 && r[5] >= 60);
+    const prices = matches.map(r => r[6]).filter(p => p <= 400000).sort((a, b) => a - b);
+    const n = prices.length;
+    const button = page.match(/data-ts-area="45" data-ts-limit="400000" data-ts-matches="(\d+)" data-ts-total="(\d+)" data-ts-median="(\d+)"/);
+    if (n < 10) {
+      assert.ok(!button, town);
+      continue;
+    }
+    const middle = Math.round((prices[Math.floor((n - 1) / 2)] + prices[Math.floor(n / 2)]) / 2);
+    assert.deepEqual(button?.slice(1).map(Number), [n, matches.length, middle], town);
+    assert.ok(page.includes('href="/hdb-prices/2-room-flat-prices.html#space-and-lease"'));
+    assert.ok(page.includes('id="2-room"'));
+    expected.push({ town, n, total: matches.length, middle });
+  }
+  expected.sort((a, b) => b.n - a.n || a.town.localeCompare(b.town));
+  assert.ok(expected.length);
+  assert.deepEqual(links, expected.map(r => r.town));
+  const actual = rowsOf(html, '2-room sales with at least 45 m² and 60 years left for up to \\$400,000');
+  assert.deepEqual(actual.map(([, count, price]) => [count, num(price)]),
+    expected.map(r => [`${r.n} of ${r.total}`, r.middle]));
+});
 
 test('the wording follows the data', () => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
