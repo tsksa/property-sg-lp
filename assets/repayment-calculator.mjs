@@ -39,6 +39,10 @@ const quoteFees = document.getElementById('quoteFees');
 const firstFees = document.getElementById('firstFees');
 const secondFees = document.getElementById('secondFees');
 const showQuoteFees = document.getElementById('showQuoteFees');
+const termLabel = document.getElementById('repaymentTermsLabel');
+const terms = document.getElementById('repaymentTerms');
+const resultFields = [...fields, firstPeriod, compareYears];
+let renderedValues;
 let quotes = null;
 const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
 
@@ -231,6 +235,7 @@ function calculate(trackResult = false, { quiet = false } = {}) {
   }
   hint.hidden = !invalid;
   if (invalid) {
+    renderedValues = resultFields.map(field => field.value);
     resetResultActions();
     output.hidden = true;
     jump.hidden = true;
@@ -261,11 +266,17 @@ function calculate(trackResult = false, { quiet = false } = {}) {
   document.getElementById('repaymentMonthly').textContent = monthly;
   const amount = byPayment ? 'S$' + principal.toLocaleString('en-SG') : money(principalCents);
   document.getElementById('repaymentAmount').textContent = amount;
+  if (termLabel && terms) {
+    terms.textContent = `${years} ${years === 1 ? 'year' : 'years'} at ${annualRatePercent}%`;
+    termLabel.hidden = terms.hidden = false;
+  }
   quick.textContent = byPayment ? amount : monthly;
   document.getElementById('repaymentInterest').textContent = money(result.interestCents);
   document.getElementById('repaymentTotal').textContent = money(result.totalPaidCents);
   document.getElementById('repaymentFinal').textContent = money(result.finalPaymentCents);
   showComparison(principal, years, annualRatePercent, result);
+  // Comparison periods can change when a shorter term limits the options.
+  renderedValues = resultFields.map(field => field.value);
   const body = document.getElementById('repaymentSchedule');
   body.replaceChildren(...result.schedule.map(year => {
     const row = document.createElement('tr');
@@ -453,6 +464,14 @@ function restoreMode(event) {
   if (hidden) target.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 window.addEventListener('hashchange', restoreMode);
+// Browsers can restore controls silently after the initial calculation.
+// Keep the visible quote, schedule and share actions on the same inputs.
+window.addEventListener('pageshow', () => {
+  changeMode();
+  if (resultFields.every((field, i) => field.value === renderedValues[i])) return;
+  error.textContent = '';
+  calculate(false, { quiet: true });
+});
 restoreMode();
 modes.disabled = false;
 document.getElementById('repaymentSubmit').disabled = false;
