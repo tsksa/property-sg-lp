@@ -16,10 +16,24 @@ const schemas = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\
   .map(match => JSON.parse(match[1]));
 const text = value => value.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 
+test('valuation costs reflow at large text sizes without losing the table headers', () => {
+  const page = read('valuation.html');
+  const table = page.split('<div class="val-comparison">')[1]?.split('</div>')[0] || '';
+  assert.match(table, /<table role="table" aria-labelledby="valuation-types-title">/);
+  assert.match(table, /<thead role="rowgroup">/);
+  assert.match(table, /<tbody role="rowgroup">/);
+  assert.equal((table.match(/<tr role="row">/g) || []).length, 4);
+  assert.equal((table.match(/<th scope="col" role="columnheader">/g) || []).length, 2);
+  assert.equal((table.match(/<th scope="row" role="rowheader">/g) || []).length, 3);
+  assert.equal((table.match(/<td role="cell">/g) || []).length, 3);
+  assert.match(page, /@container valuation \(width < 21rem\)[\s\S]*?\.val-comparison :is\(tbody,tr,th,td\)\{display:block\}/);
+  assert.match(page, /\.val-comparison thead\{[^}]*clip-path:inset\(50%\)/);
+});
+
 test('the valuation comparison distinguishes the seller estimate from the official buyer fee', () => {
   const page = read('valuation.html');
   const guide = page.split('id="valuation-types"')[1].split('</section>')[0];
-  const rows = [...guide.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)].map(row => text(row[1]));
+  const rows = [...guide.matchAll(/<tr role="row"><th scope="row" role="rowheader">([\s\S]*?)<\/tr>/g)].map(row => text(row[1]));
   assert.equal(rows.length,3);
   assert.match(rows[0],/^Agent’s estimateFree here/);
   assert.match(rows[1],/^HDB Request for Value\$120 including GST.*buyer using CPF savings or a housing loan.*next working day after the Option Date/);

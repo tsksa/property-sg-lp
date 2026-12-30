@@ -382,6 +382,15 @@ footer > span a{text-decoration:underline;text-underline-offset:0.18em}
   .val-review-row{display:block}
   .val-review-row strong{display:block;text-align:left;margin-top:2px}
 }
+.val-comparison{container:valuation / inline-size}
+/* Use the space available at the reader’s text size. Keep the column headers accessible. */
+@container valuation (width < 21rem){
+  .val-comparison table,.val-comparison :is(tbody,tr,th,td){display:block}
+  .val-comparison thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .val-comparison th:first-child{width:auto}
+  .val-comparison tbody th{padding:14px 0 0;border:0}
+  .val-comparison td{padding:5px 0 14px}
+}
 /* Keep the right edge free for the collapsed reCAPTCHA badge. */
 @media(max-width:900px){.val-nav{margin-right:44px}}
 @media(max-width:380px){
@@ -669,14 +678,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="val-guide" id="valuation-types" aria-labelledby="valuation-types-title">
   <h2 id="valuation-types-title">Which property valuation do I need in Singapore?</h2>
   <p>If you’re setting an asking price, start with an agent’s estimate based on recent sales. For a resale HDB purchase or a mortgage, you may need a separate valuation.</p>
-  <table>
-    <thead><tr><th scope="col">Valuation</th><th scope="col">When to use it and what it costs</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Agent’s estimate</th><td><strong>Free here.</strong> Before listing, <a href="#valForm">request a selling range</a> and the sales behind it from <a href="/about-joe/">Joe Tay</a>.</td></tr>
-      <tr><th scope="row">HDB Request for Value</th><td><strong>$120 including GST.</strong> A resale flat buyer using CPF savings or a housing loan applies to HDB by the next working day after the Option Date. The buyer pays HDB directly.</td></tr>
-      <tr><th scope="row">Bank valuation</th><td><strong>Check the fee with your bank.</strong> When buying or refinancing a private home, the lender uses its valuation to assess the loan.</td></tr>
-    </tbody>
-  </table>
+  <div class="val-comparison">
+    <table role="table" aria-labelledby="valuation-types-title">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Valuation</th><th scope="col" role="columnheader">When to use it and what it costs</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">Agent’s estimate</th><td role="cell"><strong>Free here.</strong> Before listing, <a href="#valForm">request a selling range</a> and the sales behind it from <a href="/about-joe/">Joe Tay</a>.</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">HDB Request for Value</th><td role="cell"><strong>$120 including GST.</strong> A resale flat buyer using CPF savings or a housing loan applies to HDB by the next working day after the Option Date. The buyer pays HDB directly.</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">Bank valuation</th><td role="cell"><strong>Check the fee with your bank.</strong> When buying or refinancing a private home, the lender uses its valuation to assess the loan.</td></tr>
+      </tbody>
+    </table>
+  </div>
   <h3 id="house-value">How do I check my house value in Singapore?</h3>
   <p>Look at what similar homes sold for in the past 12 months. Then adjust for size, lease, floor and condition.</p>
   <ul class="val-guide-list">
