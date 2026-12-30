@@ -48,6 +48,36 @@ test('launch calendar counts match the projects, buyer answers, feeds and share 
   assert.doesNotMatch(html, /2,928 homes|997 homes|Oriental Pacific Holdings|4Q 2027/);
 });
 
+test('2027 launch comparison and FAQ rank projects by planned homes', () => {
+  const html = fs.readFileSync(path.join(INSIGHTS_DIR, 'new-condo-launches-2026-2027-calendar.html'), 'utf8');
+  const { projects } = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/projects.json'), 'utf8'));
+  const largest = projects.filter(p => p.status === 'upcoming' && /^2027-/.test(p.bookingDate || p.launchWindow))
+    .sort((a, b) => b.unitCount - a.unitCount).slice(0, 3);
+  const id = '2027-chuan-grove-three-ecs-and-hougang-central';
+  assert.ok(html.includes(`href="#${id}"`));
+  const comparison = html.split(`<h2 id="${id}">`)[1].split('</ol>')[0];
+  const items = comparison.split('<li>').slice(1);
+  assert.equal(items.length, 3);
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const questions = schemas.find(s => s['@type'] === 'FAQPage').mainEntity;
+  const answer = questions.find(q => q.name.includes('2027 projects in this calendar')).acceptedAnswer.text;
+  assert.ok(html.includes(`<p>${answer}</p>`));
+  let remaining = answer;
+  for (const [i, project] of largest.entries()) {
+    const homes = project.unitCount.toLocaleString('en-SG');
+    assert.ok(items[i].includes(`href="/new-launches/${project.slug}.html">${project.name}</a>`));
+    assert.ok(items[i].includes(homes + ' homes'));
+    const pos = remaining.indexOf(project.name);
+    assert.ok(pos >= 0, project.name);
+    remaining = remaining.slice(pos + project.name.length);
+    assert.equal(remaining.match(/\d[\d,]*/)?.[0], homes, project.name);
+  }
+  assert.doesNotMatch(questions.find(q => q.name.includes('in 2026')).acceptedAnswer.text, /2027/);
+  assert.ok(comparison.includes('href="/new-launches/chuan-grove.html#availability-chuan-grove"'));
+  const chuan = fs.readFileSync(path.join(INSIGHTS_DIR, '../new-launches/chuan-grove.html'), 'utf8');
+  assert.equal(chuan.split('id="availability-chuan-grove"').length, 2);
+});
+
 test('English and Chinese EC guides use the land tender dates for both eligibility changes', () => {
   for (const folder of ['.', '../zh/insights']) {
     const html = fs.readFileSync(path.join(INSIGHTS_DIR, folder, 'ec-vs-private-condo-2027.html'), 'utf8');
@@ -161,9 +191,9 @@ test('upgrader guide preserves funding and tax caveats and discoverability', () 
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.ok(article.mainEntityOfPage.endsWith('/' + slug + '.html'));
   assert.equal(article.datePublished, '2026-09-20');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-30');
   assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
-  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 27, 2026</time>`));
+  assert.ok(html.includes(`<time datetime="${article.dateModified}">Updated Dec 30, 2026</time>`));
   const faq = schemas.find(s => s['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 4);
   for (const entry of faq.mainEntity) {
@@ -340,11 +370,11 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   const article = schemas.find(s => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${slug}.html`);
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-28');
+  assert.equal(article.dateModified, '2026-12-30');
   assert.ok(html.includes(`<link rel="canonical" href="${article.mainEntityOfPage}">`));
   assert.match(html, /<meta name="robots" content="index,follow/);
-  assert.match(html, /<time datetime="2026-12-28">Updated Dec 28, 2026<\/time>/);
-  assert.match(html, /<meta property="article:modified_time" content="2026-12-28">/);
+  assert.match(html, /<time datetime="2026-12-30">Updated Dec 30, 2026<\/time>/);
+  assert.match(html, /<meta property="article:modified_time" content="2026-12-30">/);
   const faq = schemas.find(s => s['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 6);
   for (const entry of faq.mainEntity) {
@@ -358,7 +388,7 @@ test('MOP seller guide preserves canonical, FAQ parity, sources and consistent r
   for (const host of ['www.hdb.gov.sg', 'www.cpf.gov.sg', 'www.iras.gov.sg']) assert.ok(html.includes(`https://${host}/`));
   const feed = JSON.parse(fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.json'), 'utf8')).items.find(i => i.id === article.mainEntityOfPage);
   assert.equal(feed.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(feed.date_modified, '2026-12-28T00:00:00+08:00');
+  assert.equal(feed.date_modified, '2026-12-30T00:00:00+08:00');
   const entry = [...fs.readFileSync(path.join(INSIGHTS_DIR, 'feed.xml'), 'utf8').matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(m => m[1].includes(article.mainEntityOfPage))[1];
   assert.ok(entry.includes(`<updated>${feed.date_modified}</updated>`));
   assert.ok(entry.includes(feed.summary));

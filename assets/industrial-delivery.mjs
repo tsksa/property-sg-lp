@@ -1,3 +1,5 @@
+import { comparisonValues, revealComparison } from './calculator-input.mjs';
+
 // Work in tenths of a minute and cents. Round once for the monthly comparison.
 export function deliveryCost({ minutes, trips, days, hourly, premium }) {
   if (![minutes, trips, days, hourly, premium].every(Number.isFinite)
@@ -18,8 +20,9 @@ function setup(form) {
   form.addEventListener('input', () => { result.textContent = ''; });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const values = [...form.querySelectorAll('input')].map(input => [input.id, input.valueAsNumber]);
-    const comparison = deliveryCost(Object.fromEntries(values));
+    const values = comparisonValues(form);
+    if (!values) return;
+    const comparison = deliveryCost(values);
     if (!comparison) {
       result.textContent = 'Check the trip counts, times and costs and try again.';
       return;
@@ -30,6 +33,7 @@ function setup(form) {
       : balance > 0 ? `Time saved is worth S$${difference} more than the extra rent each month.`
       : `Extra rent exceeds the value of time saved by S$${difference} each month.`;
     result.textContent = `${verdict}\nMonthly time saved: ${money.format(hours)} hours, worth S$${money.format(timeValue)}.`;
+    revealComparison(form);
   });
   form.hidden = false;
 }

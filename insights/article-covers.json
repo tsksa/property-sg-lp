@@ -18,6 +18,14 @@
       ]
     },
     {
+      "slug": "hdb-intent-to-sell",
+      "title": "HDB Intent to Sell",
+      "figures": [
+        {"value": "7 days", "label": "minimum wait before granting an OTP"},
+        {"value": "12 months", "label": "how long it stays valid"}
+      ]
+    },
+    {
       "slug": "hdb-legal-fees-for-sellers",
       "title": "HDB legal fees for sellers",
       "figures": [
@@ -286,15 +294,16 @@
     },
     {
       "slug": "msr-vs-tdsr-singapore",
-      "title": "MSR vs TDSR: the two limits on your loan",
+      "version": "20261230",
+      "title": "MSR and TDSR when buying an HDB flat",
       "figures": [
         {
           "value": "30%",
-          "label": "MSR: housing instalment, of gross income"
+          "label": "of gross income for housing payments (MSR, HDB or bank)"
         },
         {
           "value": "55%",
-          "label": "TDSR: all monthly debt, of gross income"
+          "label": "of gross income for all debt payments (TDSR, bank only)"
         }
       ]
     },

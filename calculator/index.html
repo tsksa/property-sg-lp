@@ -9,8 +9,8 @@
 // Recheck only the initial guide destination. Stop as soon as the reader interacts.
 (function () {
   const hash = window.location.hash;
-  const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings',
-    '#resaleCashPanel', '#resaleCashTitle', '#cash-after-deposit', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
+  const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings', '#loan-from-payment',
+    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#bank-loan-by-age', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
   const stop = () => guard.abort();
@@ -68,7 +68,7 @@
   "name": "Home Loan Calculator Singapore – Repayments | PropertySG",
   "url": "https://joetay.com/calculator/",
   "description": "Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-30",
   "author": {"@id": "https://joetay.com/about-joe/#joe-tay"},
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
@@ -278,7 +278,7 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#main,#home-loan-rate-change,#refinancing-savings,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit{scroll-margin-top:96px}
+#main,#home-loan-rate-change,#refinancing-savings,#loan-from-payment,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#bank-loan-by-age,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit,#bank-cash-example{scroll-margin-top:96px}
 #cash-after-deposit{margin:24px 0 8px}
 #cash-after-deposit~p{margin-top:10px}
 #rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -422,6 +422,8 @@ html.jt-theme-dark #affordabilityForm .calc-loan-type input:checked+label{backgr
 html.jt-theme-dark #affordabilityForm .calc-field input{border-color:#93a0b4}
 html.jt-theme-dark #affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#fca5a5}
 html.jt-theme-dark #affordabilityForm .budget-problem{color:#fecaca}
+html.jt-theme-dark #affordabilityResults .calc-cta :is(p,p a){color:#fff}
+html.jt-theme-dark #affordabilityResults .calc-cta>a:not(.calc-cta-whatsapp){color:var(--navy)}
 html.jt-theme-dark #affordabilityForm :focus-visible,html.jt-theme-dark #affordabilityForm .calc-loan-type input:focus-visible+label{outline-color:#6ee7c1}
 @media(max-width:860px){
   .calc-budget-quick{display:block;min-height:44px;margin:0 0 10px}
@@ -492,6 +494,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 #calculatorModes label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
 #repaymentTitle{font-size:1.35rem;line-height:1.3}
 #repaymentPanel .repayment-intro{margin-top:6px;line-height:1.45}
+#repaymentPanel .repayment-switch{min-height:44px;padding:4px 0;background:none;color:var(--emerald-dark);text-decoration:underline;text-underline-offset:.18em;text-align:left;line-height:1.35;font-size:.94rem}
+html.jt-theme-dark #repaymentPanel .repayment-switch{color:#6ee7c1}
+#repaymentOutput .decision-summary{container-type:inline-size}
+#repaymentOutput .decision-summary #repaymentAmount:first-of-type{font-size:clamp(1rem,11cqi,1.65rem)}
 #repaymentForm .decision-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(45%,7rem)),1fr));gap:14px;margin-top:16px}
 #repaymentForm .decision-field{display:flex;flex-direction:column}
 #repaymentForm .decision-field label{line-height:1.4}
@@ -526,6 +532,10 @@ html.jt-theme-dark #feeComparison :is(input,select){border-color:#93a0b4}
 html.jt-theme-dark #feeComparison input[aria-invalid="true"]{border-color:#fca5a5}
 html.jt-theme-dark #showQuoteFees{background:#102447;color:#f8fafc;border-color:#6ee7c1}
 #repaymentOutput{scroll-margin-top:96px}
+#resaleCashForm,#resaleCashForm input,#resaleCashError,#resaleCashOutput{scroll-margin-block:96px}
+#resaleCashStatus{margin:0;overflow-wrap:anywhere}
+#resaleCashOutput .calc-edit{display:inline-flex;align-items:center;min-height:44px;color:var(--emerald-aa);font-weight:700;text-decoration:underline;text-underline-offset:.15em}
+html.jt-theme-dark #resaleCashOutput .calc-edit{color:#6ee7c1}
 .repayment-quick{display:none}
 @media(max-width:899px){
   .repayment-quick{display:block;margin:4px 0 8px;min-height:48px}
@@ -567,7 +577,8 @@ html.jt-theme-dark #repaymentForm input[aria-invalid="true"]{border-color:#fca5a
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Even a short transition on every element can shift a link target as text resizes. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -663,14 +674,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a href="#repaymentOutput" id="repaymentJump" aria-describedby="repaymentTitle" hidden><span id="repaymentQuick"></span><span>Breakdown ↓</span></a>
       <span id="repaymentHint"><a href="#worked-example-title">See a worked example ↓</a></span>
     </div>
-    <p class="repayment-intro">The example uses the HDB rate. For a bank loan, enter the quoted amount, term and rate. No contact details needed.</p>
+    <p class="repayment-intro" id="repaymentIntro">Enter S$300,000 or 300k. No contact details needed.</p>
+    <button type="button" class="repayment-switch" id="repaymentSwitch" aria-controls="repaymentForm" hidden>Start with a monthly payment</button>
     <div class="decision-layout">
     <div class="decision-inputs">
     <form id="repaymentForm" novalidate>
       <div class="decision-grid">
         <div class="decision-field">
-          <label for="repaymentPrincipal">Loan amount (S$)</label>
-          <input type="number" id="repaymentPrincipal" min="0" max="100000000" step="0.01" value="300000" inputmode="decimal" required aria-describedby="repaymentError">
+          <label for="repaymentPrincipal" id="repaymentInputLabel">Loan amount (S$)</label>
+          <input type="text" id="repaymentPrincipal" value="300000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="repaymentIntro repaymentError">
         </div>
         <div class="decision-field">
           <label for="repaymentYears">Loan term (years)</label>
@@ -689,6 +701,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
           <p class="decision-help" id="comparisonHelp">Enter a second rate to compare quotes after fees. For loans of two years or more, you can also test a rate change.</p>
         </div>
       </div>
+      <p class="decision-help" id="paymentNotice" role="status" hidden></p>
       <p id="repaymentError" class="decision-error" role="alert"></p>
       <div class="repayment-controls">
         <button type="submit" id="repaymentSubmit" disabled>Calculate repayment</button>
@@ -702,6 +715,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="decision-summary" aria-live="polite" aria-atomic="true">
         <dl>
           <dt>Regular monthly repayment</dt><dd id="repaymentMonthly"></dd>
+          <dt>Loan amount used</dt><dd id="repaymentAmount"></dd>
+          <dt id="repaymentTermsLabel" hidden>Term and annual rate</dt><dd id="repaymentTerms" hidden></dd>
           <dt>Total interest over the term</dt><dd id="repaymentInterest"></dd>
           <dt>Total repaid, including principal</dt><dd id="repaymentTotal"></dd>
           <dt>Final payment, adjusted for rounding</dt><dd id="repaymentFinal"></dd>
@@ -788,11 +803,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <p class="repayment-next-guide">Still checking eligibility? <a href="/insights/hdb-loan-eligibility-singapore.html">Read the HDB eligibility guide</a> before deciding what to borrow.</p>
       </div>
     </div>
-    <p class="decision-placeholder">Enter a loan amount, term and rate to see your monthly repayment here. <span id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</span></p>
+    <p class="decision-placeholder">Enter an amount, term and rate to see your repayment breakdown. <span id="repaymentFallback">If the calculator doesn’t load, <a href="#worked-example-title">see a worked example</a>.</span></p>
     </div>
     </div>
     <h3>What does a S$300,000 home loan cost per month?</h3>
     <p>At a constant 2.6% a year, the monthly payment is about <strong>S$1,361 over 25 years</strong> or <strong>S$1,604 over 20 years</strong>. The shorter loan costs about S$243 more each month and saves interest overall. Try both terms using the rate in your own quote.</p>
+    <h3 id="loan-from-payment" tabindex="-1">How much of a home loan would S$2,000 a month cover?</h3>
+    <p>At a constant 2.6% a year, S$2,000 a month would cover a loan of about <strong>S$440,849 over 25 years</strong> or <strong>S$373,979 over 20 years</strong>. At 3.5% over 25 years, the same payment would cover about S$399,501.</p>
+    <p class="decision-help">These examples assume month-end payments and exclude fees. The calculator rounds the loan down to whole dollars. Check the final payment in the breakdown to see the adjustment for rounding. <a href="https://www.moneysense.gov.sg/buying-a-property-how-much-can-you-afford/">Check what affects your housing budget</a>.</p>
+    <button type="button" class="repayment-switch" id="tryMonthlyPayment" aria-controls="repaymentForm" hidden>Try your monthly payment</button>
     <p class="decision-help">For home loans only. Your HFE letter or bank sets the actual loan. <a href="#loan-rules">Rules checked 23 December 2026</a>.</p>
     <nav class="decision-help repayment-guides" aria-label="Home loan and resale guides">
       <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-rates-today" data-cta-location="repayment_compare" data-lead-type="buyer_financing">Compare HDB and bank loan rates →</a>
@@ -815,7 +834,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="calc-budget-quick">
       <button type="button" id="budgetJump"><strong id="budgetQuick"></strong><span id="budgetAction">See breakdown ↓</span></button>
     </div>
-    <p class="sub">For an HDB flat with an HDB loan or a first bank loan. Replace the examples with your figures. Enter 0 where needed. Calculations stay in your browser.</p>
+    <p class="sub">For an HDB flat with an HDB loan or a first bank loan. Enter amounts like S$8,000 or 8k. Use 0 where needed. Calculations stay in your browser.</p>
     <div class="calc-loan-type" role="radiogroup" aria-label="Loan type">
       <input type="radio" id="loanHDB" name="loanType" value="HDB" checked>
       <label for="loanHDB">HDB loan<span class="type-sub">Concessionary · 2.6%</span></label>
@@ -824,17 +843,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <div class="calc-field">
       <label for="income">Monthly household income <span class="hint">gross, before CPF</span></label>
-      <input type="number" id="income" min="0" step="0.01" inputmode="decimal" required aria-errormessage="incomeProblem" value="8000" placeholder="e.g. 8000">
+      <input type="text" id="income" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="incomeProblem" value="8000" placeholder="e.g. 8000">
     </div>
     <p class="budget-problem" id="incomeProblem" hidden></p>
     <div class="calc-row">
       <div class="calc-field">
         <label for="cash">Cash (S$)</label>
-        <input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cashProblem" value="50000" placeholder="50000">
+        <input type="text" id="cash" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="cashProblem" value="50000" placeholder="50000">
       </div>
       <div class="calc-field">
         <label for="cpfOA">Usable CPF OA (S$)</label>
-        <input type="number" id="cpfOA" min="0" step="0.01" inputmode="decimal" required aria-errormessage="cpfOAProblem" value="80000" placeholder="80000">
+        <input type="text" id="cpfOA" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-errormessage="cpfOAProblem" value="80000" placeholder="80000">
       </div>
     </div>
     <p class="budget-problem" id="cashProblem" hidden></p>
@@ -851,12 +870,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <p class="budget-problem" id="ageProblem" hidden></p>
     <p class="budget-problem" id="tenureProblem" hidden></p>
-    <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
+    <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See a joint example</a>. This estimate uses whole years up to age 65. <a href="#bank-loan-by-age">Compare bank loans by age</a>.</p>
     <fieldset id="bankChecks" hidden disabled>
       <legend>Bank assessment</legend>
       <div class="calc-field">
         <label for="otherDebt">Other monthly debt payments (S$)</label>
-        <input type="number" id="otherDebt" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="debtHelp" aria-errormessage="otherDebtProblem">
+        <input type="text" id="otherDebt" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" required aria-describedby="debtHelp" aria-errormessage="otherDebtProblem">
         <p class="sub" id="debtHelp">Include car loans and credit card repayments. Enter 0 if you have none.</p>
       </div>
       <p class="budget-problem" id="otherDebtProblem" hidden></p>
@@ -914,45 +933,55 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section class="decision-tool" id="resaleCashPanel" aria-labelledby="resaleCashTitle" tabindex="-1" style="grid-column:1/-1">
     <h2 id="resaleCashTitle" tabindex="-1">How much cash do I still need for an HDB resale flat?</h2>
     <p>Start with the agreed price. Subtract your confirmed loan, the CPF you can apply to the price and the deposit already paid. Add unpaid costs you’ll cover in cash and your buffer. <a href="#cash-after-deposit">See a S$600,000 example</a>.</p>
-    <p class="decision-help">Enter Singapore dollars. Calculations stay in your browser. Use only the CPF allocated to the flat price. CPF and housing loans cannot cover cash over valuation (COV). <a href="/stamp-duty-calculator/">Estimate stamp duty separately</a> and include any unpaid cash-funded duty in your reserve.</p>
+    <p class="decision-help">Enter Singapore dollars, such as S$280,000 or 280k. Calculations stay in your browser. Use only the CPF allocated to the flat price. CPF and housing loans cannot cover cash over valuation (COV). <a href="/stamp-duty-calculator/">Estimate stamp duty separately</a> and include any unpaid cash-funded duty in your reserve.</p>
     <p class="decision-help">Still deciding what to offer? <a href="/buy/#offer-budget">Compare two resale offers against your cash budget</a>. This tool does not calculate loan eligibility, grant entitlement, stamp duty or CPF usage limits.</p>
     <div class="decision-layout">
     <div class="decision-inputs">
-    <form id="resaleCashForm" novalidate>
+    <form id="resaleCashForm" aria-labelledby="resaleCashTitle" tabindex="-1" novalidate>
       <div class="decision-grid">
         <div class="decision-field">
           <label for="resaleInput-price">Agreed purchase price (S$)</label>
-          <input id="resaleInput-price" name="price" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-price resaleCashError">
+          <input id="resaleInput-price" name="price" type="text" data-min="0.01" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-price resaleCashError">
           <p class="decision-help" id="resaleHelp-price">Enter the full resale price, including any deposit already paid.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-valuation">HDB valuation (S$)</label>
-          <input id="resaleInput-valuation" name="valuation" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-valuation resaleCashError">
+          <input id="resaleInput-valuation" name="valuation" type="text" data-min="0.01" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-valuation resaleCashError">
           <p class="decision-help" id="resaleHelp-valuation">Use the Request for Value amount. If it is not available, this breakdown cannot confirm cash readiness.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-loan">Confirmed loan amount to draw (S$)</label>
-          <input id="resaleInput-loan" name="loan" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-loan resaleCashError">
-          <p class="decision-help" id="resaleHelp-loan">Use your lender-confirmed amount for this purchase, not a theoretical maximum. Your HFE/lender determines eligibility.</p>
+          <input id="resaleInput-loan" name="loan" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-loan resaleCashError">
+          <p class="decision-help" id="resaleHelp-loan">Enter the amount your lender has confirmed for this purchase.</p>
+        </div>
+        <div class="decision-field">
+          <label for="resaleBankMinimum">Bank’s minimum cash downpayment</label>
+          <select id="resaleBankMinimum" aria-describedby="resaleHelp-bank resaleCashError" autocomplete="off">
+            <option value="0">Off</option>
+            <option value="5">5%</option>
+            <option value="10">10%</option>
+            <option value="25">25%</option>
+          </select>
+          <p class="decision-help" id="resaleHelp-bank">For a bank loan, choose the percentage your bank confirms. It applies to the lower of the price and valuation. Leave this off for an HDB loan. <a href="#bank-cash-example">See a 5% example</a>.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-cpf">Usable CPF for the flat price (S$)</label>
-          <input id="resaleInput-cpf" name="cpf" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-cpf resaleCashError">
+          <input id="resaleInput-cpf" name="cpf" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-cpf resaleCashError">
           <p class="decision-help" id="resaleHelp-cpf">After CPF retention, lease/usage limits and any CPF allocated to fees. Include confirmed grants only if not already counted in this amount.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-deposit">Option/exercise deposit already paid (S$)</label>
-          <input id="resaleInput-deposit" name="deposit" type="number" min="0" max="5000" step="0.01" inputmode="decimal" required value="0" aria-describedby="resaleHelp-deposit resaleCashError">
+          <input id="resaleInput-deposit" name="deposit" type="text" data-min="0" data-max="5000" inputmode="decimal" autocomplete="off" spellcheck="false" required value="0" aria-describedby="resaleHelp-deposit resaleCashError">
           <p class="decision-help" id="resaleHelp-deposit">Part of the price, not an extra charge. Enter 0 if unpaid; combined resale deposit is capped at S$5,000.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-cash">Cash available now (S$)</label>
-          <input id="resaleInput-cash" name="cash" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-cash resaleCashError">
+          <input id="resaleInput-cash" name="cash" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-cash resaleCashError">
           <p class="decision-help" id="resaleHelp-cash">Exclude the deposit already paid. Do not include CPF or sale proceeds not yet available.</p>
         </div>
         <div class="decision-field">
           <label for="resaleInput-reserve">Remaining costs and cash buffer (S$)</label>
-          <input id="resaleInput-reserve" name="reserve" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="resaleHelp-reserve resaleCashError">
+          <input id="resaleInput-reserve" name="reserve" type="text" data-min="0" data-max="100000000" inputmode="decimal" autocomplete="off" spellcheck="false" required aria-describedby="resaleHelp-reserve resaleCashError">
           <p class="decision-help" id="resaleHelp-reserve">Cash reserved for unpaid BSD/ABSD, legal/admin/valuation fees, insurance, agreed agent fees and your buffer. Exclude costs already paid or separately funded by CPF; do not count the deposit again.</p>
         </div>
       </div>
@@ -963,7 +992,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <div class="decision-result">
     <div id="resaleCashOutput" class="decision-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <h3 id="resaleCashStatus"></h3>
+      <h3 id="resaleCashStatus" tabindex="-1"></h3>
+      <a class="calc-edit" href="#resaleCashForm">Edit amounts ↑</a>
+      <p id="resaleBankNote"></p>
       <dl>
         <dt>Purchase price</dt><dd id="resale-price"></dd>
         <dt>Less confirmed loan</dt><dd id="resale-loan"></dd>
@@ -975,10 +1006,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <dt>Additional cash shortfall</dt><dd id="resale-shortfall"></dd>
         <dt>Cash left after entered costs/buffer</dt><dd id="resale-cashRemaining"></dd>
         <dt>Cash-over-valuation (included above, not added again)</dt><dd id="resale-cov"></dd>
-        <dt>Entered CPF not needed for the remaining price</dt><dd id="resale-unusedCpf"></dd>
+        <dt>Entered CPF left unused in this estimate</dt><dd id="resale-unusedCpf"></dd>
       </dl>
       <p class="decision-help">The deposit reduces the purchase balance; it is not added to the costs again. A zero shortfall depends on complete cost reserves and confirmed funding. It does not prove that early option fees can be paid on time. Confirm CPF allocation, loan drawdown, grants and payment dates with HDB or your solicitor. Unused CPF here does not establish a right to retain it under HDB loan rules.</p>
-      <div class="repayment-result-actions" aria-labelledby="resaleCashActionsTitle">
+      <div class="repayment-result-actions" role="group" aria-labelledby="resaleCashActionsTitle">
         <h3 id="resaleCashActionsTitle">Want help reviewing your cash plan?</h3>
         <p>Keep a private copy or ask Joe to review the assumptions. Financial figures are not placed in the WhatsApp or booking links.</p>
         <div class="repayment-action-grid">
@@ -1005,12 +1036,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>Take the <a href="/insights/hdb-valuation-explained.html#a-worked-example">S$600,000 flat valued at S$588,000</a>. The agreed price already includes S$12,000 of COV. Assume a confirmed HDB loan of S$420,000, S$150,000 from CPF and a S$5,000 deposit already paid. That leaves <strong>S$25,000 in cash</strong> to pay towards the price.</p>
     <p>Allow another S$10,000 for unpaid costs and a buffer in this example. You need <strong>S$35,000 from now</strong>. With S$30,000 on hand after paying the deposit, the shortfall is <strong>S$5,000</strong>. <a href="#resaleCashPanel">Check your own figures</a>.</p>
     <p class="decision-help">Sources checked 26 December 2026. <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase">HDB resale deposit</a> · <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/guide-for-first-time-resale-flat-buyers">CPF Board on cash over valuation</a> · <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/3-differences-between-hdb-loan-and-bank-loan">CPF and financing rules</a>.</p>
+    <h3 id="bank-cash-example" tabindex="-1">How much of an HDB resale downpayment must be in cash?</h3>
+    <p>With no other housing loan and a bank loan limit of 75%, you must pay at least <strong>5% of the lower of price and valuation</strong> in cash. Add the full amount above valuation. For a 55% loan limit with no other housing loan, the minimum is 10%. MAS lists 25% for borrowers with an outstanding housing loan. Confirm your limit with your bank.</p>
+    <p>For a S$600,000 flat valued at S$580,000, 5% is S$29,000. Add S$20,000 above valuation for a <strong>S$49,000 cash minimum</strong>. If you already paid a S$5,000 deposit, that leaves at least <strong>S$44,000</strong> towards the price. You may need more if your loan or usable CPF falls short. Budget for taxes and fees separately.</p>
+    <p><a href="#resaleCashForm">Check your cash payment</a> or <a href="/insights/hdb-loan-vs-bank-loan-singapore.html#bank-loan-for-hdb-resale">compare HDB and bank loans</a>.</p>
+    <p class="decision-help">Sources checked 29 December 2026. <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits">MAS cash downpayment limits</a> · <a href="https://www.cpf.gov.sg/service/article/can-i-use-my-cpf-savings-for-the-down-payment-of-my-property">CPF Board on paying for a flat</a>.</p>
   </section>
 </main>
 <section class="calc-guide" aria-labelledby="hdb-loan-guide-title">
   <div class="calc-guide-inner">
     <h2 id="hdb-loan-guide-title">HDB loan calculator guide</h2>
-    <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-27">27 Dec 2026</time></p>
+    <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-30">30 Dec 2026</time></p>
     <p class="guide-intro">Use the estimate to set a realistic viewing budget, then confirm your eligibility and loan amount through an HDB Flat Eligibility (HFE) application before committing to a flat.</p>
     <h3>Choose the right HDB calculator estimate</h3>
     <p><strong>Already know your loan amount?</strong> Start with <a href="#repaymentPanel">Monthly repayment</a> to see the instalment, interest and balance schedule. <strong>Still choosing a flat budget?</strong> Select <a href="#hdb-budget">HDB flat budget</a> and enter income, cash, CPF and existing debts. A repayment you can calculate is not automatically a loan you qualify for.</p>
@@ -1045,6 +1081,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>With S$3,000 in other monthly debt payments, a first bank loan could be about <strong>S$265,233</strong> over 25 years at the 4% assessment floor. This assumes gross household income of S$8,000, age 35 and a flat that qualifies for 75% financing.</p>
       <p>The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" rel="noopener">30% mortgage limit</a> allows S$2,400 a month. The 55% total debt limit allows S$4,400 for all repayments. After the other S$3,000, only S$1,400 remains for this mortgage.</p>
       <p>With S$30,000 in cash and S$120,000 of usable CPF, that gives a flat budget of about S$415,233. At a hypothetical <a href="https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr" rel="noopener">thereafter rate</a> of 4.5%, the loan falls to S$251,874 and the budget to S$401,874. Both assume the price equals the valuation and exclude fees and stamp duty.</p>
+    </div>
+    <div class="calc-guide-block">
+      <h3 id="bank-loan-by-age" tabindex="-1">How much can I borrow for an HDB flat at 55?</h3>
+      <p>At 55, a buyer earning S$8,000 gross a month with no other debts could borrow about <strong>S$237,048 over 10 years</strong> from a bank. With S$130,000 available towards the purchase, that gives an estimated flat budget of <strong>S$367,048</strong>.</p>
+      <p>Assume a single borrower, a first bank loan at a 4% assessment rate and a flat valued at its purchase price. The 30% <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" rel="noopener">mortgage servicing limit</a> allows S$2,400 a month. To keep the <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">75% financing limit</a>, the calculator stops at 25 years or age 65, whichever comes first.</p>
+      <div class="calc-table-wrap" role="region" aria-label="Compare first bank loans by age" tabindex="0">
+        <table class="calc-table">
+          <caption>Bank loan estimates at the same income and savings</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col">Years</th><th scope="col">Bank loan</th><th scope="col">Flat budget</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">35</th><td>25</td><td>S$390,000</td><td>S$520,000</td></tr>
+            <tr><th scope="row">45</th><td>20</td><td>S$390,000</td><td>S$520,000</td></tr>
+            <tr><th scope="row">50</th><td>15</td><td>S$324,461</td><td>S$454,461</td></tr>
+            <tr><th scope="row">55</th><td>10</td><td>S$237,048</td><td>S$367,048</td></tr>
+            <tr><th scope="row">60</th><td>5</td><td>S$130,318</td><td>S$260,318</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At ages 35 and 45, the S$130,000 downpayment sets the limit. At 50, 55 and 60, the shorter term limits the loan. Borrowing past 65 reduces the financing limit to 55% in this example.</p>
+      <p>To try these figures, select <strong>Bank loan</strong> in <a href="#hdb-budget">HDB flat budget</a>. Use S$50,000 cash, S$80,000 of usable CPF, 25 requested years and zero other debt. Allow separately for stamp duty and fees. Check your usable CPF balance and confirm the loan with your bank.</p>
     </div>
     <div class="calc-guide-block">
       <h3 id="how-it-works-title">How the affordability check works</h3>
@@ -1323,7 +1379,9 @@ footer:has(> .jt-sf) > span{display:block}
   <p>&copy; 2026 PropertySG · Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K</p>
   <p class="creds">CEA Reg. No. R009618D · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p>
 </footer>
-<script>
+<script type="module">
+import { dollarCents } from '/assets/property-amount.mjs';
+
 // ─────────────────────────────────────────────────────────
 // HDB / Bank loan affordability calculator
 // Everything runs client-side.
@@ -1364,8 +1422,12 @@ function calcMonthlyPayment(principal, annualRate, years){
 }
 
 const budgetContact = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20affordability%20calculator';
+const budgetFields = new Map();
+let selectedLoan;
 function recalc(trackResult = false){
-  const loanType = document.querySelector('[name="loanType"]:checked').value;
+  selectedLoan = document.querySelector('[name="loanType"]:checked');
+  const loanType = selectedLoan.value;
+  budgetFields.clear();
   const bank = loanType === 'Bank';
   const bankChecks = document.getElementById('bankChecks');
   bankChecks.hidden = bankChecks.disabled = !bank;
@@ -1376,9 +1438,10 @@ function recalc(trackResult = false){
   const input = id => document.getElementById(id);
   const values = {};
   let problem = '';
-  function read(id, message, valid) {
+  function read(id, message, parse, valid = () => true) {
     const field = input(id);
-    const value = Number(field.value);
+    budgetFields.set(field, field.value);
+    const value = parse(field.value);
     const ok = field.value.trim() !== '' && Number.isFinite(value) && field.validity?.valid !== false && valid(value);
     if (!ok && !problem) problem = message;
     const error = input(id + 'Problem');
@@ -1387,15 +1450,18 @@ function recalc(trackResult = false){
     field.setAttribute('aria-invalid', String(!ok));
     values[id] = value;
   }
-  const money = value => value >= 0 && Number.isSafeInteger(Math.round(value * 100));
+  const money = raw => {
+    const cents = dollarCents(raw);
+    return cents === null ? null : cents / 100;
+  };
   read('income', 'Enter monthly income in dollars and cents, or 0 if none.', money);
   read('cash', 'Enter your available cash, or 0 if none.', money);
   read('cpfOA', 'Enter usable CPF savings, or 0 if none.', money);
-  read('age', 'Enter a loan age from 21 to 64. Check other ages with HDB or your bank.', value => value >= 21 && value <= 64);
-  read('tenure', 'Enter a whole number of years from 1 to 25.', value => Number.isInteger(value) && value >= 1 && value <= 25);
+  read('age', 'Enter a loan age from 21 to 64. Check other ages with HDB or your bank.', Number, value => value >= 21 && value <= 64);
+  read('tenure', 'Enter a whole number of years from 1 to 25.', Number, value => Number.isInteger(value) && value >= 1 && value <= 25);
   if (bank) {
     read('otherDebt', 'Enter other monthly debt payments, or 0 if none.', money);
-    read('bankRate', 'Enter a bank assessment rate from 0% to 100%. Use 4% to test the floor.', value => value >= 0 && value <= 100);
+    read('bankRate', 'Enter a bank assessment rate from 0% to 100%. Use 4% to test the floor.', Number, value => value >= 0 && value <= 100);
   }
   const { income, cash, cpfOA, age, tenure: requestedYears, otherDebt, bankRate } = values;
   const waLink = input('calcWhatsapp');
@@ -1534,11 +1600,11 @@ function recalc(trackResult = false){
 // all four values on every keystroke. ~250ms feels instantaneous to
 // sighted users but lets screen-reader announcements settle.
 let recalcTimer = null;
-function scheduleRecalc(){
+function scheduleRecalc(event){
   clearTimeout(recalcTimer);
   document.getElementById('calcWhatsapp').href = budgetContact;
   const pending = document.querySelector('#affordabilityForm input:enabled:invalid');
-  if (pending) {
+  if (pending || (event.target.type === 'text' && dollarCents(event.target.value) === null)) {
     recalcTimer = null;
     recalc(false);
     return;
@@ -1572,6 +1638,14 @@ document.getElementById('budgetJump').addEventListener('click', () => {
 document.querySelectorAll('#affordabilityForm input, #affordabilityForm select').forEach(el => {
   el.addEventListener('input', () => window.jtTrackCalculator?.('affordability', 'start'));
   el.addEventListener('change', () => window.jtTrackCalculator?.('affordability', 'start'));
+});
+
+// Back can restore the selected loan and inputs without firing change or input.
+// Leave an unchanged live region alone and never track a restored estimate.
+window.addEventListener('pageshow', () => {
+  if (!selectedLoan.checked || [...budgetFields].some(([field, value]) => field.value !== value)) {
+    recalc();
+  }
 });
 
 // Initial render

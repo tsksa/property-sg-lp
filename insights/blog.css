@@ -162,7 +162,7 @@ html.jt-theme-dark .seller-jumps a:first-child{background:#6ee7c1;color:#04231a}
 html.jt-theme-dark .seller-jumps a:focus-visible{outline-color:#6ee7c1}
 @media(max-width:680px){
   .seller-jumps{grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}
-  .article:has(.seller-jumps) h1{font-size:clamp(1.58rem,7vw,1.82rem);line-height:1.14;margin-bottom:12px}
+  .article:has(.seller-jumps) h1{--guide-title-size:clamp(1.58rem,7vw,1.82rem);font-size:var(--guide-title-size);line-height:1.14;margin-bottom:12px}
   .article:has(.seller-jumps) .article-lede{font-size:1.04rem;line-height:1.45;margin-bottom:14px}
 }
 @media print{.seller-jumps{display:none}}
@@ -294,7 +294,7 @@ html.jt-theme-dark .quarterly-figures{--figures-line:#314663;--figures-muted:#c0
 }
 .article-body .hdb-ranking{container-type:inline-size;--rank-line:#d9e1df;--rank-tint:#e8f6ef;--rank-muted:#405471;font-size:1rem}
 .hdb-ranking .rank-options:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
-.hdb-ranking label{font-weight:700}
+.hdb-ranking label{font-weight:700;max-width:100%}
 .hdb-ranking select{background:white;color:var(--navy);font:inherit;font-weight:600;border:1px solid #718097;border-radius:8px;min-height:44px;max-width:100%;padding:6px 10px}
 .hdb-ranking [role=status]{flex-basis:100%;color:var(--rank-muted);font-size:.9rem}
 .hdb-ranking table{font-variant-numeric:tabular-nums}
@@ -304,7 +304,9 @@ html.jt-theme-dark .quarterly-figures{--figures-line:#314663;--figures-muted:#c0
 .hdb-ranking :is(a,select,.table-scroll){scroll-margin-block:96px}
 .hdb-ranking :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .hdb-ranking .table-scroll:focus-visible{outline-offset:-2px}
-.hdb-ranking small{display:block;color:var(--rank-muted);font-size:.85rem;font-weight:400}
+.hdb-ranking small,.hdb-ranking[data-by-count] td>span,.hdb-ranking[data-by-low] td>span:not(:first-child){display:block;color:var(--rank-muted);font-size:.85rem;font-weight:400}
+.hdb-ranking:is([data-by-count],[data-by-low]) small:first-child{color:inherit;font-size:inherit}
+.hdb-ranking[data-by-low] small[data-low]{font-weight:inherit}
 .hdb-ranking[data-basis=all] td:nth-child(3),.hdb-ranking[data-basis=long] td:nth-child(4){background:var(--rank-tint);font-weight:700}
 html.jt-theme-dark .article-body .hdb-ranking{--rank-line:#314663;--rank-tint:#123d3c;--rank-muted:#c0d4e5}
 html.jt-theme-dark .article-body .hdb-ranking select{border-color:#9db6ca}
@@ -447,6 +449,17 @@ html.jt-theme-dark .article-cta a{color:#fff}
   .blog-main{padding:40px 20px 64px}
   .article-cta{padding:32px 22px}
   .article-body{font-size:0.98rem}
+}
+
+/* Leave space for long words like “downpayment” when the reader enlarges
+   text. Keep a rem floor so headings can keep growing on narrow screens. */
+@media screen and (max-width:640px){
+  .article:lang(en) h1{font-size:clamp(1.25rem,.55rem + 7vw,var(--guide-title-size,1.9rem))}
+  .article-body:lang(en) h2{font-size:clamp(1.2rem,.6rem + 5.9vw,1.55rem)}
+  .article-cta:lang(en) h3{font-size:clamp(1.08rem,.5rem + 5.75vw,1.55rem)}
+  .blog-card:lang(en) h2{font-size:clamp(1.08rem,.5rem + 5.75vw,1.35rem)}
+  .article-cta:lang(en){padding-inline:clamp(14px,14vw - 1rem,22px)}
+  .blog-card:lang(en){padding-inline:clamp(14px,14vw - 1rem,28px)}
 }
 
 /* ── Print styles — clean reading copy for paper / PDF ── */

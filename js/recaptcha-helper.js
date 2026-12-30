@@ -19,7 +19,7 @@
   // the honeypot and reCAPTCHA. Adding a second text field to the launch
   // search would also stop Enter from taking buyers to their first match.
   function isLocalTool(form) {
-    return form.id === 'commissionForm' || form.id === 'nlCatalogControls' ||
+    return form.id === 'commissionForm' || form.id === 'upgrade-form' || form.id === 'nlCatalogControls' ||
       form.matches('form.jte-form[method="get"]');
   }
 

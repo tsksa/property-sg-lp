@@ -287,6 +287,18 @@ const cases = [
     background: ['.calc-cta', 'background'],
   },
   {
+    name: 'calculator budget text and stamp duty link, dark',
+    file: 'calculator/index.html',
+    foreground: ['html.jt-theme-dark #affordabilityResults .calc-cta :is(p,p a)', 'color'],
+    background: ['.calc-cta', 'background'],
+  },
+  {
+    name: 'calculator budget booking link, dark',
+    file: 'calculator/index.html',
+    foreground: ['html.jt-theme-dark #affordabilityResults .calc-cta>a:not(.calc-cta-whatsapp)', 'color'],
+    background: ['.calc-cta>a', 'background'],
+  },
+  {
     // JOE-470: must out-rank site-theme.css's (1,1,2) dark :is(...) p grey.
     name: 'calculator guide-end CTA text, dark',
     file: 'calculator/index.html',
@@ -625,6 +637,15 @@ const cases = [
       foreground: [selector, 'color'],
       background: [card, 'background'],
     }));
+  }),
+  ...['', 'html.jt-theme-dark '].map(prefix => {
+    const row = prefix + '.project-unitmix-table tr.is-sold-out :is(th,td)';
+    return {
+      name: `project sold-out unit type and values, ${prefix ? 'dark' : 'light'}`,
+      file: 'new-launches/new-launches.css',
+      foreground: [row, 'color'],
+      background: [row, 'background'],
+    };
   }),
   // JOE-451: the rest of each project page in dark mode. Literal colours
   // restated outside the token remap, each against the surface it sits on.

@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/jurong-west/",
  "description": "Jurong West HDB medians (1,562 sales, 12 months to Nov 2026). 3-room $388k, 4-room $530k, 5-room $635k. Compare recent sales by block.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-28",
+ "dateModified": "2026-12-30",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -79,7 +79,7 @@
    "url": "https://joetay.com/hdb-prices/jurong-west/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-28",
+   "dateModified": "2026-12-30",
    "temporalCoverage": "2025-12/2026-11",
    "spatialCoverage": {
     "@type": "Place",
@@ -326,6 +326,8 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
 #medians{scroll-margin-top:72px}
+#medians~a.est-sell-alt{text-decoration:underline}
+@media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -428,6 +430,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="lede">From Sep 2026 to Nov 2026, <strong>40 of 111</strong> 5-room flats in Jurong West sold for $600,000 or less.</p>
+  <a class="est-sell-alt" href="#for-sale">Check an asking price</a>
   <p class="src">Data to Nov 2026 (data.gov.sg). <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">Registered HDB sales</a> cover the 12 months Dec 2025 to Nov 2026 unless stated. The last 3 months are part of that total. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
@@ -458,7 +461,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in Jurong West?</h2>
   <p><a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to Jurong West.</p>
-  <p>We show registered sales, not live listings. Match flat type, size, storey and lease.</p>
+  <p>We show registered sales, not live listings. Match flat type, size, storey and lease. <a href="/buy/#compare-listings">Compare two asking prices</a>.</p>
   <div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong><div class="est-sell-actions"><a class="est-sell-alt" href="#3-room">3-room · $388,000</a><a class="est-sell-alt" href="#4-room">4-room · $530,000</a><a class="est-sell-alt" href="#5-room">5-room · $635,000</a><a class="est-sell-alt" href="#maisonettes">Maisonettes</a></div></div>
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20can%20you%20check%20the%20asking%20price%20for%20this%20HDB%20flat%20in%20Jurong%20West%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
@@ -502,6 +505,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section data-est="type" id="2-room">
   <h2>How much is a 2-room HDB resale flat in Jurong West?</h2>
   <p>A 2-room resale flat in Jurong West sold for a median <strong>$360,000</strong> (47 sqm, 29 sales, Dec 2025–Nov 2026). Half sold between $350,000 and $375,000; the median was $721 psf.</p>
+  <p><span data-ts-area="45" data-ts-limit="400000" data-ts-matches="24" data-ts-total="26" data-ts-median="361500">Of 26 2-room flats in Jurong West with at least 45 m² and 60 years left on the lease at sale, <strong>24 sold for $400,000 or less</strong>. Their median was $361,500.</span> <a href="/hdb-prices/2-room-flat-prices.html#space-and-lease">Compare towns</a>.</p>
   <p class="src">Lowest: $300,000 at Blk 188 Boon Lay Dr, storeys 7 to 9, Mar 2026. Highest: $428,000 at Blk 698A Jurong West Ctrl 3, storeys 10 to 12, Dec 2025.</p>
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
@@ -514,7 +518,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <section data-est="type" id="3-room">
   <h2>How much is a 3-room HDB resale flat in Jurong West?</h2>
-  <p>A 3-room resale flat in Jurong West sold for a median <strong>$388,000</strong> (68 sqm, 313 sales, Dec 2025–Nov 2026). Half sold between $330,000 and $439,000; the median was $512 psf.</p>
+  <p>A 3-room resale flat in Jurong West sold for a median <strong>$388,000</strong> (68 sqm, 313 sales, Dec 2025–Nov 2026). Half sold between $330,000 and $439,000; the median was $512 psf. <a href="/hdb-prices/jurong-west/3-room/#mrt-prices">Compare prices near 2 MRT stations</a></p>
   <p><strong>How many 3-room flats in Jurong West sold for $400,000 or less?</strong> 191 of 313 in the 12 months to Nov 2026. Of those, 17 had at least 60 years left on the lease at sale. Boon Lay Pl accounted for 50 of the 191. <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>
   <p class="src">Lowest: $260,000 at Blk 185 Boon Lay Ave, storeys 4 to 6, Nov 2026. Highest: $628,000 at Blk 697A Jurong West Ctrl 3, storeys 13 to 15, Feb 2026.</p>
   <p><a href="/hdb-prices/jurong-west/3-room/">See all 313 Jurong West 3-room flat sales by lease, floor and street</a></p>
@@ -522,16 +526,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <section data-est="type" id="4-room">
   <h2>How much is a 4-room HDB resale flat in Jurong West?</h2>
-  <p>A 4-room resale flat in Jurong West sold for a median <strong>$530,000</strong> (99 sqm, 611 sales, Dec 2025–Nov 2026). Half sold between $500,000 and $580,000; the median was $510 psf.</p>
+  <p>A 4-room resale flat in Jurong West sold for a median <strong>$530,000</strong> (99 sqm, 611 sales, Dec 2025–Nov 2026). Half sold between $500,000 and $580,000; the median was $510 psf. <a href="/hdb-prices/jurong-west/4-room/#mrt-prices">Compare prices near 3 MRT stations</a></p>
   <p class="src">Lowest: $395,000 at Blk 112 Ho Ching Rd, storeys 10 to 12, Nov 2026. Highest: $820,000 at Blk 698C Jurong West Ctrl 3, storeys 13 to 15, Mar 2026.</p>
   <p><a href="/hdb-prices/jurong-west/4-room/">See all 611 Jurong West 4-room flat sales by lease, floor and street</a></p>
   </section>
   <section data-est="type" id="5-room">
   <h2>How much is a 5-room HDB resale flat in Jurong West?</h2>
-  <p>A 5-room resale flat in Jurong West sold for a median <strong>$635,000</strong> (113 sqm, 471 sales, Dec 2025–Nov 2026). Half sold between $598,000 and $672,000; the median was $507 psf.</p>
+  <p>A 5-room resale flat in Jurong West sold for a median <strong>$635,000</strong> (113 sqm, 471 sales, Dec 2025–Nov 2026). Half sold between $598,000 and $672,000; the median was $507 psf. <a href="/hdb-prices/jurong-west/5-room/#mrt-prices">Compare prices near 3 MRT stations</a></p>
   <p><strong>How many 5-room flats in Jurong West sold for $600,000 or less?</strong> 139 of 471 in the 12 months to Nov 2026. Jurong West St 81 accounted for 26 of the 139.</p>
   <p><strong>4-room or 5-room for up to $600,000?</strong></p>
-  <p><span data-ts-budget="600000" data-ts-types="4-room 5-room">Median floor areas were 103 m² for <a href="#4-room">4-room flats</a> and 119 m² for 5-room. With at least 60 years left on the lease, median prices were $525,000 for 4-room (385 of 493) and $572,500 for 5-room (122 of 139).</span></p>
+  <p><span data-ts-budget="600000" data-ts-types="4-room 5-room">The counts show how many flats with at least 60 years left sold within budget. Prices and areas are medians for those sales.<br><a href="#4-room">4-room</a> (385 of 497) · <b>$525,000</b> · 102 m²<br>5-room (122 of 416) · <b>$572,500</b> · 115 m²<br>Jurong West St 81 had 26 of those 122 5-room sales.</span></p>
   <p><span data-ts-area="120" data-ts-storey="7" data-ts-matches="15"><strong>At least 120 m² on storey 7 or higher?</strong> Of 122 5-room flats sold for up to $600,000 with at least 60 years left, 58 met the size limit and 15 met both.</span> <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>
   <p class="src">Lowest: $420,000 at Blk 198 Boon Lay Dr, storeys 1 to 3, Jul 2026. Highest: $958,888 at Blk 138B Yuan Ching Rd, storeys 16 to 18, May 2026.</p>
   <p><a href="/hdb-prices/jurong-west/5-room/">See all 471 Jurong West 5-room flat sales by lease, floor and street</a></p>

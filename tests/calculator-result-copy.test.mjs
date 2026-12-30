@@ -68,12 +68,13 @@ test('analytics failure does not change clipboard success', async () => {
 });
 
 for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
-  test(`${page} wires accessible copy controls and recalculates the actual summary`, () => {
+  test(`${page} wires accessible copy controls and recalculates the actual summary`, async () => {
     const html = fs.readFileSync(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
     assert.match(html, /id="copyResult"[^>]*hidden>Copy result/);
     assert.match(html, /id="copyResultStatus"[^>]*role="status"[^>]*aria-live="polite"/);
     const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
-      .replace(/import \{ attachResultCopy \} from '[^']+';/, '');
+      .replace(/import \{ attachResultCopy \} from '[^']+';/, '')
+      .replace("import('/assets/calculator-result-copy.mjs')", 'copyModule');
     const nodes = new Map();
     const defaults = { income: '7000', savings: '60000', age: '30', flatType: '2000', price: '1000000', profile: 'SC' };
     const get = id => {
@@ -86,12 +87,65 @@ for (const page of ['bto-calculator', 'stamp-duty-calculator']) {
     let count = '1';
     const countInputs = [element(), element(), element()];
     const document = { getElementById: get, querySelector: selector => ({ value: selector.includes('loanType') ? 'HDB' : count }), querySelectorAll: selector => selector === '[name="count"]' ? countInputs : [] };
-    vm.runInNewContext(code, { document, window: { addEventListener() {} }, attachResultCopy: c => { config = c; }, setTimeout, clearTimeout });
+    const attach = c => { config = c; };
+    const context = { document, window: { addEventListener() {} }, attachResultCopy: attach, setTimeout, clearTimeout };
+    if (page === 'stamp-duty-calculator') {
+      get('dutyInputs').disabled = true;
+      const offline = vm.runInNewContext(code, { ...context, copyModule: Promise.reject(new Error('offline')) });
+      assert.equal(get('dutyInputs').disabled, false);
+      assert.equal(get('totalDuty').textContent, '$24,600');
+      await offline;
+      assert.equal(get('copyResult').hidden, true);
+      assert.equal(get('totalDuty').textContent, '$24,600');
+      nodes.clear();
+    }
+    await vm.runInNewContext(code, { ...context, copyModule: Promise.resolve({ attachResultCopy: attach }) });
     const summary = config.buildSummary();
     assert.match(summary, /Planning estimate only/);
     assert.match(summary, new RegExp(`https://joetay.com/${page}/`));
     if (page === 'stamp-duty-calculator') {
       assert.match(summary, /BSD: \$24,600/);
+      const market = get('marketValue');
+      assert.equal(get('valueImpact').hidden, true);
+      count = '2';
+      market.value = 'S$1,050,000';
+      const higher = config.buildSummary();
+      assert.match(higher, /Taxable value \(market value\): \$1,050,000/);
+      assert.match(higher, /Total estimated duty: \$236,600/);
+      assert.equal(get('totalDuty').textContent, '$236,600');
+      assert.match(get('valueImpact').textContent, /\$12,000/);
+      assert.equal(get('valueImpact').hidden, false);
+      assert.match(get('bsdWork').textContent, /4% of \$50,000/);
+      assert.match(decodeURIComponent(get('calcWhatsapp').href), /\$236,600.*market value of \$1,050,000/);
+      market.value = '1,000,000.01';
+      assert.match(config.buildSummary(), /Total estimated duty: \$224,600/);
+      assert.match(get('valueImpact').textContent, /rounding/);
+      for (const value of ['999,333.33', '1,000,000', '  ']) {
+        market.value = value;
+        const lower = config.buildSummary();
+        assert.match(lower, /Taxable value \(purchase price\): \$1,000,000/);
+        assert.doesNotMatch(lower + decodeURIComponent(get('calcWhatsapp').href), /999,333|1,050,000/);
+        assert.equal(get('valueImpact').hidden, true);
+        assert.equal(get('valueImpact').textContent, '');
+      }
+      for (const value of ['0', '-3', '1e6', '2,00', '12.456']) {
+        market.value = value;
+        assert.equal(config.buildSummary(), '');
+        assert.equal(market['aria-invalid'], 'true');
+        assert.equal(get('marketValueError').hidden, false);
+        assert.equal(get('priceError').hidden, true);
+        assert.equal(get('copyResult').hidden, true);
+        assert.equal(get('totalDuty').textContent, '—');
+        assert.equal(get('bsdWork').textContent, '');
+        assert.doesNotMatch(decodeURIComponent(get('calcWhatsapp').href), /\$/);
+      }
+      market.value = '1050000';
+      get('price').value = '';
+      assert.equal(config.buildSummary(), '');
+      assert.equal(market['aria-invalid'], 'false');
+      assert.equal(get('priceError').hidden, false);
+      market.value = '';
+      count = '1';
       get('price').value = '2000000';
       assert.match(config.buildSummary(), /BSD: \$69,600/);
       count = '3';

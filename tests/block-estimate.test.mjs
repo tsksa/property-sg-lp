@@ -39,10 +39,15 @@ test('median, quantile and month arithmetic', () => {
 });
 
 // data.gov.sg d_8b84c4ee58e3cfc0ece0d773c8ca6abc, block 640 ANG MO KIO AVE 6,
-// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 28 Dec 2026.
+// 4 ROOM, Dec 2025–Nov 2026. Fixed example checked 29 Dec 2026.
 test('the public block example reconciles to the six sales and the live summary method', () => {
   const page = read('neighbour-prices/index.html');
   const example = page.split('id="block-example"')[1].split('</section>')[0];
+  const leases = example.split('id="lease-at-sale"')[1].split('</h3>')[1];
+  assert.match(leases, /52 years 10 months to 53 years 5 months/);
+  assert.match(leases, /91 m² flat at Block 640 sold for \$560,000 in October 2026 with 52 years 10 months left/);
+  assert.match(leases, /Block 700B, a 90 m² flat sold for \$900,000 in July 2026 with 76 years 2 months left/);
+  assert.match(leases, /19–21 compared with 10–12.*HDB records.*lease alone/);
   const rows = [...example.matchAll(/<tr><td>(\w+) 2026<\/td><td>([\d–]+)<\/td><td>(\d+) m²<\/td><td class="price">\$([\d,]+)<\/td><\/tr>/g)]
     .map(([, month, storeys, area, amount]) => [month, storeys, +area, Number(amount.replaceAll(',', ''))]);
   assert.deepEqual(rows, [
@@ -88,6 +93,19 @@ test('the public block example reconciles to the six sales and the live summary 
   assert.ok(example.includes(`<a href="/about-joe/">${app.provider.alternateName}</a>`));
   assert.ok(example.includes('CEA R009618D'));
   assert.ok(page.indexOf('id="block-example"') > page.indexOf('id="npWa"'));
+});
+
+test('the block search explains daily updates and the difference from full town months', () => {
+  const html = read('neighbour-prices/index.html');
+  const app = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const answer = html.split('<h3 id="price-updates">')[1].split('<h3')[0];
+  assert.ok(html.includes('href="#price-updates"'));
+  assert.ok(answer.includes(`href="${app.isBasedOn}"`));
+  assert.ok(answer.includes('href="#block-search"'));
+  assert.match(answer, /daily.*current registration month.*town guides.*complete months/);
+  const december = new Date('2026-12-10T00:00:00+08:00');
+  assert.deepEqual(core.registrationWindow(12, december), { startMonth: '2026-01', endMonth: '2026-12' });
+  assert.deepEqual(core.registrationWindow(12, december, 1), { startMonth: '2025-12', endMonth: '2026-11' });
 });
 
 test('flat types are offered most-traded first', () => {
@@ -224,12 +242,12 @@ test('both surfaces fetch the same block and street records and expose capped sa
   assert.deepEqual(urls.map((u) => JSON.parse(u.searchParams.get('filters'))), [{ block: '123', street_name: 'ANG MO KIO AVE 3' }, { street_name: 'ANG MO KIO AVE 3' }]);
   for (const u of urls) {
     assert.equal(u.searchParams.get('sort'), 'month desc');
-    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price');
+    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price,remaining_lease');
   }
   for (const rel of ['assets/block-estimate.js', 'neighbour-prices/index.html']) {
     const source = read(rel);
     assert.match(source, /import \{ fetchSales \} from ['"][^'"]*block-sales-data\.mjs['"]/);
-    assert.match(source, /fetchSales\(addr, fetchJSON\)/);
+    assert.match(source, /fetchSales\(addr, fetchJSON, \{ allowBlockOnly: true \}\)/);
     assert.doesNotMatch(source, /datastore_search|since January 2017|See every sale/);
   }
 });
@@ -252,6 +270,31 @@ test('shared retrieval handles raw-road fallback, empty results, missing totals 
   for (const bad of [{ success: false }, { success: true, result: {} }]) await assert.rejects(fetchSales(addr, async () => bad), /bad response/);
   let call = 0;
   await assert.rejects(fetchSales(addr, async () => { if (++call === 1) return response(block); throw new Error('street unavailable'); }), /street unavailable/, 'a partial request failure must not masquerade as a complete result');
+});
+
+test('an unavailable street comparison can preserve a usable block but cannot produce a false empty result', async () => {
+  const addr = { block: '123', road: 'TEST RD' };
+  const block = [550000, 575000, 600000].map(price => sale('2026-08', price, '4 ROOM', { street_name: addr.road }));
+  const lookup = (records, fail) => fetchSales(addr, async url => {
+    const filters = JSON.parse(new URL(url).searchParams.get('filters'));
+    if (filters.block) return response(records, records.length + 1);
+    return fail();
+  }, { allowBlockOnly: true });
+  const limited = () => { throw new Error('HTTP 429'); };
+  const partial = await lookup(block, limited);
+  assert.deepEqual(partial, { road: addr.road, block, street: [], blockTruncated: true, streetTruncated: false, streetUnavailable: true });
+  assert.deepEqual(await lookup(block, () => ({ success: false })), partial);
+  await assert.rejects(lookup([], limited), /HTTP 429/);
+  for (const invalid of [{ resale_price: '0' }, { month: 'bad' }, { month: '9999-01' },
+    { block: '124' }, { street_name: 'OTHER RD' }, { flat_type: ' ' }]) {
+    await assert.rejects(lookup([{ ...block[0], ...invalid }], limited), /HTTP 429/);
+  }
+  const mixed = await lookup([...block, { ...block[0], month: 'bad' }], limited);
+  assert.deepEqual(mixed, partial);
+  await assert.rejects(fetchSales(addr, limited, { allowBlockOnly: true }), /HTTP 429/);
+  const complete = await lookup(block, () => response([]));
+  assert.equal(complete.streetUnavailable, undefined);
+  assert.deepEqual(complete.street, []);
 });
 
 // Small DOM harness: execute both production renderers without making requests.
@@ -290,9 +333,20 @@ function saleDialogHarness() {
   return { Control, head, body, context, focused: () => active };
 }
 
+test('lease labels preserve the HDB registration months and skip missing or invalid terms', () => {
+  assert.equal(core.leaseAtSale('52 years 10 months'), '52 yr 10 mo');
+  assert.equal(core.leaseAtSale(' 53 years 01 month '), '53 yr 1 mo');
+  assert.equal(core.leaseAtSale('77 years'), '77 yr');
+  assert.equal(core.leaseAtSale('63 years 00 months'), '63 yr');
+  for (const value of [null, undefined, 52, '', '0 years', '104 years', '56 years 12 months', '7', '-1 year', '51 years <img>']) {
+    assert.equal(core.leaseAtSale(value), '');
+  }
+});
+
 test('the block and street sale list marks the middle rows and never submits the surrounding form', async () => {
   const { Control, head, body, context, focused } = saleDialogHarness();
-  const street = [sale('2026-08', 543210.25), sale('2026-05', 510000), sale('2026-04', 575000)];
+  const street = [sale('2026-08', 543210.25, '4 ROOM', { remaining_lease: '52 years 10 months' }),
+    sale('2026-05', 510000), sale('2026-04', 575000)];
   for (const extra of [[], [sale('2026-03', 555000)]]) {
     const s = summarise({ blockRecords: street.slice(0, 1), streetRecords: [...street, ...extra], flatType: '4 ROOM', now: NOW });
     const host = new Control();
@@ -307,6 +361,8 @@ test('the block and street sale list marks the middle rows and never submits the
     assert.match(dialog.textContent, /Older sales may be missing/);
     const rows = dialog.querySelector('ol').children;
     assert.equal(rows.length, 3 + extra.length);
+    assert.doesNotMatch(rows[0].textContent, /left at sale/);
+    assert.match(rows[1].textContent, /\$543,210\.25.*52 yr 10 mo left at sale/);
     assert.deepEqual(rows.filter(r => r.querySelector('.bss-mark')).map(r => r.querySelector('strong').textContent),
       extra.length ? ['$543,210.25', '$555,000'] : ['$543,210.25']);
     const buttons = [trigger, ...descend(dialog).filter(n => n.tagName === 'button')];
@@ -502,6 +558,10 @@ test('range details explain the actual sample, even if the table shows just one 
   const render = records => widget(root, { addr:{block:'123', road:'TEST ROAD'}, flatType:'4 ROOM',
     sales:{block, street:records}, postal:'', now:NOW });
   render(street);
+  const source = result.querySelector('.jte-source');
+  assert.match(source.textContent, /HDB updates its resale records on data\.gov\.sg daily\..*current month/);
+  assert.equal(source.querySelector('a').attributes.href,
+    'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view');
   assert.match(result.textContent, /3 4-room sales along Test Road.*24 registration months/);
   assert.match(result.querySelector('caption').textContent, /Latest 4-room sale in your block/);
   const details = result.querySelector('details');
@@ -520,6 +580,29 @@ test('range details explain the actual sample, even if the table shows just one 
   assert.equal(values()[1], '$543,210.25 each');
   render(block);
   assert.equal(result.querySelector('details'), null);
+});
+
+test('the block widget and both sales tables pair the right lease with each sale even when a lease is missing', () => {
+  const h = renderHarness();
+  const addr = { block: '123', road: 'TEST ROAD' };
+  const block = [sale('2026-08', 610000, '4 ROOM', { remaining_lease: '51 years 06 months' }), sale('2026-07', 630000)];
+  const street = [...block, sale('2026-06', 645000, '4 ROOM', { block: '124', remaining_lease: '68 years' })];
+  h.neighbour(addr, { block, street }, '');
+  const root = new RenderNode(), result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  h.widget(root, { addr, sales: { block, street }, flatType: '4 ROOM', postal: '', now: NOW });
+  for (const view of [h.nodes.get('blockTableWrap'), result]) {
+    const table = view.querySelector('table');
+    assert.match(table.querySelector('caption').textContent, /Lease left at sale/);
+    const [first, second] = table.querySelector('tbody').children;
+    assert.match(first.textContent, /51 yr 6 mo.*\$610,000/);
+    assert.doesNotMatch(second.textContent, / yr| mo|undefined/);
+    assert.match(second.textContent, /\$630,000/);
+  }
+  assert.match(h.nodes.get('streetTableWrap').textContent, /68 yr.*\$645,000/);
+  h.neighbour(addr, { block: block.slice(1), street: [] }, '');
+  assert.doesNotMatch(h.nodes.get('blockTableWrap').textContent, /Lease left at sale|51 yr/);
 });
 
 test('the sold prices table keeps recorded cents separate from estimated medians', () => {
@@ -624,8 +707,46 @@ test('both actual renderers show identical per-type medians, periods and fallbac
     assert.match(table.textContent, /93 m²/);
     if (scope === 'in your block') assert.doesNotMatch(table.textContent, /Blk 123/);
   }
-  assert.match(h.nodes.get('npBasisNote').textContent, /older sales within the stated periods may be missing/);
+  assert.match(h.nodes.get('npBasisNote').textContent, /current month.*older sales within the stated periods may be missing/);
   assert.equal(h.nodes.get('resultsSub').textContent, '8 sales in this block.');
+});
+
+test('both result views label block-only prices when other street sales could not load', () => {
+  const h = renderHarness();
+  const addr = { block: '123', road: 'TEST ROAD' };
+  const block = [550000, 575000, 600000].map(price => sale('2026-08', price));
+  const sales = { block, street: [], streetUnavailable: true };
+  const root = new RenderNode();
+  root.id = 'test-widget';
+  const result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  const notice = 'The street comparison is temporarily unavailable.';
+  const show = data => {
+    h.neighbour(addr, data, '');
+    h.widget(root, { addr, sales: data, flatType: '4 ROOM', postal: '', now: NOW });
+  };
+  const complete = { block, street: [...block, sale('2026-08', 510000, '4 ROOM', { block: '125' })] };
+  show(complete);
+  assert.equal(h.nodes.get('npCompare').hidden, false);
+  show(sales);
+  assert.equal(h.nodes.get('npCompare').hidden, true);
+  assert.equal(h.nodes.get('streetTableWrap').style.display, 'none');
+  assert.equal(h.nodes.get('resultsSub').textContent, '3 sales in this block. ' + notice);
+  const heading = result.querySelector('h3');
+  const id = heading.attributes['aria-describedby'];
+  assert.equal(id, 'test-widget-p-scope');
+  assert.ok(descend(result).some(n => n.attributes.id === id && n.textContent.includes(notice)));
+  for (const view of [h.nodes.get('npSummary'), result]) {
+    assert.ok(view.textContent.includes('$575,000'));
+    assert.match(view.textContent, /in your block/);
+    assert.doesNotMatch(view.textContent, /Street change|along Test Road|No sales matched/);
+  }
+  show(complete);
+  assert.equal(h.nodes.get('npCompare').hidden, false);
+  assert.equal(h.nodes.get('resultsSub').textContent, '3 sales in this block.');
+  assert.equal(result.querySelector('h3').attributes['aria-describedby'], undefined);
+  assert.ok(!result.textContent.includes(notice));
 });
 
 test('result shortcuts, counts and HDB prefill follow the current block, even after a postal lookup', () => {
@@ -800,6 +921,29 @@ test('sale proceeds inputs distinguish zero from omissions, negatives and bad di
   for (const text of ['-1', '0.12345', '10.01', '', '3%']) assert.ok(Number.isNaN(core.proceedsInput(text, true)));
 });
 
+test('loan, CPF and legal costs allow cents without silently rounding incomplete or mistyped amounts', () => {
+  for (const [text, expected] of [['150,000.30', 150000.3], [' 200000.01 ', 200000.01], ['339.95', 339.95], ['3.4', 3.4], ['.05', .05], ['0', 0]]) {
+    assert.equal(core.proceedsInput(text, false, true), expected);
+  }
+  for (const text of ['', ' ', '1,00.00', '-.50', '3.456', '0.', '.', '1e4', '1,000..00', '90071992547409.92']) {
+    assert.ok(Number.isNaN(core.proceedsInput(text, false, true)), text);
+  }
+  for (const legalFees of [1.001, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => core.saleBudget({ salePrice: 600000, legalFees }), RangeError);
+  }
+});
+
+test('a cent can change the CPF, loan, selling cost and deposit checks', () => {
+  const sale = { salePrice: 600000, outstandingLoan: 599999.90, cpfRefund: 0.10, legalFees: 0, commissionRate: 0 };
+  assert.equal(core.saleBudget(sale).review, null);
+  assert.equal(core.saleBudget({ ...sale, cpfRefund: 0.11 }).review, 'cpf');
+  assert.equal(core.saleBudget({ ...sale, outstandingLoan: 600000.01 }).review, 'loan');
+  const close = { ...sale, outstandingLoan: 599919.90 };
+  assert.equal(core.saleBudget(close).cash, 0);
+  assert.equal(core.saleBudget({ ...close, legalFees: .01 }).cash, -.01);
+  assert.equal(core.saleBudget({ ...close, outstandingLoan: 594919.91, deposit: 5000 }).balance, -.01);
+});
+
 function renderProceeds(example = false) {
   const document = {
     querySelectorAll: () => [],
@@ -856,6 +1000,26 @@ test('a sale price cannot imply zero loan or CPF, but an explicit zero is valid'
   assert.equal(out.textContent, '$345,212');
 });
 
+test('the HDB fee example and personal loan and CPF amounts retain cents through editing and blur', () => {
+  const { field, out, enter, panel } = renderProceeds(true);
+  for (const key of ['price', 'deposit']) assert.equal(field(key).attributes.inputmode, 'numeric');
+  for (const key of ['rate', 'loan', 'cpf', 'legal']) assert.equal(field(key).attributes.inputmode, 'decimal');
+  enter('legal', '339.95');
+  assert.match(panel.textContent, /legal fees \$339\.95/);
+  assert.equal(out.textContent, '$236,500.05');
+  assert.match(field('note').textContent, /\$231,500\.05/);
+  enter('loan', '150000.1');
+  field('loan').blur();
+  assert.equal(field('loan').value, '150,000.10');
+  enter('cpf', '200,000.02');
+  assert.equal(out.textContent, '$236,499.93');
+  assert.match(field('note').textContent, /\$231,499\.93/);
+  enter('loan', '381500.04');
+  assert.match(field('note').textContent, /exceeds this net amount by \$0\.01/);
+  enter('loan', '386500.04');
+  assert.equal(out.textContent, '$0.01 short of selling costs');
+});
+
 test('worked proceeds stay labelled and invalid fields clear both estimate and breakdown', () => {
   const { field, out, enter, panel } = renderProceeds(true);
   assert.match(panel.textContent, /Worked example/);
@@ -863,9 +1027,12 @@ test('worked proceeds stay labelled and invalid fields clear both estimate and b
   assert.match(field('note').textContent, /\$229,340/);
   for (const [key, invalid, valid, prompt] of [
     ['price', '0', '600000', /above/],
-    ['cpf', '-1', '200000', /whole dollars/],
+    ['price', '600000.1', '600000', /whole dollars/],
+    ['loan', '1.234', '150000', /2 decimal places/],
+    ['cpf', '-1', '200000', /2 decimal places/],
     ['rate', '0.12345', '2', /4 decimal places/],
-    ['legal', '10,00', '2500', /whole dollars/],
+    ['legal', '10,00', '2500', /2 decimal places/],
+    ['deposit', '100.15', '5000', /whole dollars/],
     ['deposit', '5001', '5000', /5,000/],
   ]) {
     enter(key, invalid);
@@ -918,6 +1085,16 @@ test('the MOP guide example reconciles with production proceeds calculations wit
   const example = core.saleBudget({ salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000, flatType: '4 ROOM' });
   assert.equal(example.cash, result.cash);
   assert.equal(example.balance, amounts['Cash still to receive after these costs']);
+  const hdb = core.saleBudget({ salePrice: 600000, outstandingLoan: 150000, cpfRefund: 200000, deposit: 5000,
+    flatType: '4 ROOM', legalFees: 280 + 59.95 });
+  const linked = read('insights/how-to-sell-hdb-flat-singapore.html');
+  assert.ok(linked.includes('id="net-proceeds-example"'));
+  assert.ok(guide.includes('href="/insights/how-to-sell-hdb-flat-singapore.html#net-proceeds-example"'));
+  assert.match(guide, /\$339\.95.*\$280 transfer fee and \$59\.95 mortgage discharge fee.*excludes title search/);
+  for (const amount of [hdb.cash, hdb.balance]) {
+    assert.ok(linked.includes(core.salePriceLabel(amount)));
+    assert.ok(guide.includes(core.salePriceLabel(amount)));
+  }
   assert.match(guide, /\$15,660 in fees leave <strong>\$234,340 in net cash/);
   assert.equal(amounts['Legal-fee budget'], PROCEEDS_DEFAULTS.legalFees);
   assert.equal(amounts["Seller's HDB application fee"], PROCEEDS_DEFAULTS.hdbFee);
@@ -957,7 +1134,7 @@ test('the widget renders API data as text, keeps its figures labelled and tracks
   const js = read('assets/block-estimate.js');
   assert.doesNotMatch(js, /\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\(/, 'API data must never be parsed as HTML');
   assert.match(js, /Not a valuation/);
-  assert.match(js, /Source: HDB resale flat prices via data\.gov\.sg/);
+  assert.doesNotMatch(js, /official records updated monthly/i);
   for (const event of ['estimate_search', 'estimate_shown', 'estimate_cta']) assert.match(js, new RegExp(`'${event}'`), event);
   assert.match(js, /new CustomEvent\('jte:valuation'/);
 });

@@ -44,7 +44,7 @@
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
   },
-  "dateModified": "2026-12-27"
+  "dateModified": "2026-12-29"
 }
 </script>
 <script type="application/ld+json">
@@ -267,15 +267,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Multiply the extra minutes per round trip by trips per day and working days per month. Divide by 60, then multiply by the hourly cost of everyone delayed.</p>
 <p>For example, five extra minutes across eight trips a day for 22 days adds 14 hours and 40 minutes. At S$30 an hour, that time is worth S$440. If the faster unit costs S$350 more a month, the time saved exceeds the premium by S$90.</p>
 <form class="lease-compare" data-delivery-cost hidden aria-label="Monthly delivery cost comparison">
+<p>For dollar amounts, you can enter S$1,000 as 1,000 or 1k.</p>
 <fieldset>
 <legend>Try your own figures</legend>
 <div class="lease-pair">
 <label>Extra minutes per round trip<input type="number" id="minutes" min="0" max="1440" step="0.1" inputmode="decimal" value="5" required></label>
 <label>Trips per working day<input type="number" id="trips" min="1" step="1" inputmode="numeric" value="8" required></label>
 <label>Working days per month<input type="number" id="days" min="1" max="31" step="1" inputmode="numeric" value="22" required></label>
-<label>Team cost per hour (S$)<input type="number" id="hourly" min="0" step="0.01" inputmode="decimal" value="30" required></label>
+<label>Team cost per hour (S$)<input type="text" id="hourly" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="30" required></label>
 </div>
-<label>Extra monthly rent for faster access (S$)<input type="number" id="premium" min="0" step="0.01" inputmode="decimal" value="350" required></label>
+<label>Extra monthly rent for faster access (S$)<input type="text" id="premium" data-sgd-min="0" autocomplete="off" spellcheck="false" inputmode="decimal" value="350" required></label>
 </fieldset>
 <button type="submit">Compare time and rent</button>
 <div role="status" aria-atomic="true"></div>
@@ -301,7 +302,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>It can show what a tenant might view next. For pricing, look for recent agreed rents at Vertex with similar floor area, fittings and loading access. An advertised rent may differ from the signed rent.</p>
 <h3>What should I check before viewing a 4,000 sq ft unit near Jurong East?</h3>
 <p>Ask for a floor plan showing columns, doors and the loading point. If the space is split into two units, confirm whether your equipment can move between them and whether any opening you need is allowed.</p>
-<p><em>Guide reviewed on 19 December 2026. Delivery example and enquiry links checked on 27 December 2026.</em></p>
+<p><em>Guide reviewed on 19 December 2026. Enquiry links checked on 27 December 2026. Delivery cost calculator checked on 29 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>The figures illustrate a comparison. Confirm prices, availability, access and permitted activities for the specific unit.</p></div>
 <div class="article-cta">
   <h3>Have two units in mind?</h3>

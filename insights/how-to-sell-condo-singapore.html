@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>How to Sell a Condo in Singapore: Steps &amp; Costs | PropertySG</title>
-<meta name="description" content="How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.">
+<meta name="description" content="Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="How to sell a condo in Singapore: steps, costs and what you keep">
-<meta property="og:description" content="How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.">
+<meta property="og:description" content="Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.">
 <meta property="og:url" content="https://joetay.com/insights/how-to-sell-condo-singapore.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/img/insights/how-to-sell-condo-singapore.jpg">
@@ -23,23 +23,58 @@
 <meta property="og:image:alt" content="How to sell a condo: 5% usual deposit once the option is exercised; 8 to 12 weeks usual time from exercise to completion.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to sell a condo in Singapore: steps, costs and what you keep">
-<meta name="twitter:description" content="How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.">
+<meta name="twitter:description" content="Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.">
 <meta name="twitter:image" content="https://joetay.com/img/insights/how-to-sell-condo-singapore.jpg">
 <meta name="twitter:image:alt" content="How to sell a condo: 5% usual deposit once the option is exercised; 8 to 12 weeks usual time from exercise to completion.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-11-15">
-<meta property="article:modified_time" content="2026-11-15">
+<meta property="article:modified_time" content="2026-12-30">
 <meta property="article:section" content="Selling">
+<script data-jt-answer-link>
+(function () {
+  const fragment = window.location.hash;
+  if (!fragment || !document.fonts || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+
+  const guard = new AbortController();
+  const stop = () => guard.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+  }
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (guard.signal.aborted) return;
+      stop();
+      if (window.location.hash !== fragment) return;
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      if (!heading) return;
+      const top = heading.getBoundingClientRect().top;
+      const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
+      if (top < offset - 16 || top > offset + 64) {
+        heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }, { once: true, signal: guard.signal });
+})();
+</script>
+<link rel="stylesheet" href="/assets/decision-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "How to sell a condo in Singapore: steps, costs and what you keep",
-  "description": "How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.",
+  "description": "Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.",
   "image": "https://joetay.com/img/insights/how-to-sell-condo-singapore.jpg",
   "datePublished": "2026-11-15",
-  "dateModified": "2026-11-15",
+  "dateModified": "2026-12-30",
   "inLanguage": "en-SG",
+  "citation": [
+    "https://www.cpf.gov.sg/service/article/what-will-happen-to-my-sales-proceeds-after-the-sale-of-my-property",
+    "https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home",
+    "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property",
+    "https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/",
+    "https://www.cea.gov.sg/consumers/engaging-a-property-agent/what-to-take-note-of-when-engaging-a-property-agent/"
+  ],
   "author": {
     "@type": "Person",
     "@id": "https://joetay.com/about-joe/#joe-tay",
@@ -109,7 +144,15 @@
       "name": "Do I have to refund CPF when I sell my condo?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. CPF Board requires the principal you withdrew and its accrued interest to be refunded to your own CPF account. If the proceeds are not enough to cover it, you do not need to top up the shortfall in cash provided the property is sold at market value."
+        "text": "If you used CPF, check each owner’s required refund including accrued interest. A sale at market value can limit the refund to the proceeds after your housing loan. If there is a shortfall, cash option money you received still counts towards the refund. Check the payment order with CPF Board, especially for older loans."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the option fee increase my condo sale proceeds?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The option fee is part of the agreed sale price. If your cash after costs is S$560,000 and you already received S$16,000, you have S$544,000 left in that budget. Count only money actually paid to you."
       }
     },
     {
@@ -127,7 +170,36 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans-latin.woff2" crossorigin>
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
-<style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}</style>
+<style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
+.proceeds-tool{margin:28px 0;overflow-wrap:anywhere}
+.proceeds-tool [hidden],.proceeds-tool .decision-error:empty{display:none}
+.proceeds-tool #condo-proceeds{margin:0 0 12px;line-height:1.2}
+.proceeds-tool :is(h2,button,input,a,.decision-summary){scroll-margin-block:106px}
+.proceeds-tool .proceeds-example{border-left:3px solid #087a5b;padding-left:14px}
+.proceeds-tool .decision-grid{gap:16px 20px;margin:18px 0}
+.proceeds-tool .decision-field input{min-width:0;font-size:1rem}
+.proceeds-tool .decision-field label{line-height:1.35}
+.proceeds-tool :is(.decision-help,.decision-error,.proceeds-note){font-size:.9rem;line-height:1.5;margin:6px 0 0}
+.proceeds-tool .decision-error{color:#a21d28}
+.proceeds-tool .proceeds-note{margin-top:16px}
+.proceeds-tool .proceeds-try{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.proceeds-tool .proceeds-try p{flex:1 1 17rem;font-size:.94rem;line-height:1.5;margin:0}
+.proceeds-tool button{width:100%;white-space:normal;line-height:1.35}
+.proceeds-tool button[type=button]{background:transparent;color:#065f46;border:1px solid currentColor;padding:10px 14px;width:auto}
+.proceeds-tool .decision-summary{margin:16px 0 0}
+.proceeds-tool .proceeds-actions{display:flex;gap:10px;flex-wrap:wrap}
+.proceeds-tool #proceeds-summary{margin:0 0 12px;line-height:1.5}
+.proceeds-tool #proceeds-summary strong{display:block;font-size:1.2rem;line-height:1.35;margin-bottom:6px;font-variant-numeric:tabular-nums}
+html.jt-theme-dark .proceeds-tool{background:#102447;border-color:#40506b}
+html.jt-theme-dark .proceeds-tool button[type=button]{color:#6ee7c1}
+html.jt-theme-dark .proceeds-tool .decision-error{color:#fecaca}
+html.jt-theme-dark .proceeds-tool [aria-invalid=true]{border-color:#fca5a5}
+html.jt-theme-dark .proceeds-tool :focus-visible{outline-color:#6ee7c1}
+@media(max-width:600px){
+  .proceeds-tool .decision-grid{gap:14px}
+  .proceeds-tool .decision-summary{padding:12px}
+  .proceeds-tool button[type=button]{width:100%}
+}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
@@ -192,15 +264,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">How to sell a condo in Singapore: steps, costs and what you keep</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-11-15">Nov 15, 2026</time></div>
-<h1 id="article-title">How to sell a condo in Singapore: steps, costs and what you keep</h1><p class="article-lede">A condo sale is a private contract run by two law firms, not an HDB process. The steps are fewer than for a flat, but more of the terms are yours to negotiate.</p>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Selling</span><span class="dot" aria-hidden="true">·</span><span>8 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-30">Updated Dec 30, 2026</time></div>
+<h1 id="article-title">How to sell a condo in Singapore: steps, costs and what you keep</h1><p class="article-lede">Before you accept an offer, check how much cash you will keep. Compare recent sales in your project, then allow for your bank loan, CPF refund, stamp duty and fees.</p>
+<nav class="seller-jumps" aria-label="Condo sale checks">
+  <a href="#condo-proceeds">Cash proceeds</a>
+  <a href="/valuation.html#condo-valuation">Check prices</a>
+  <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">Check SSD</a>
+  <a href="#what-comes-out-of-the-sale-price">Selling costs</a>
+</nav>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/how-to-sell-condo-singapore-640.webp 640w, /img/insights/how-to-sell-condo-singapore.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/how-to-sell-condo-singapore.jpg" srcset="/img/insights/how-to-sell-condo-singapore-640.jpg 640w, /img/insights/how-to-sell-condo-singapore.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="How to sell a condo: 5% usual deposit once the option is exercised; 8 to 12 weeks usual time from exercise to completion." fetchpriority="high" decoding="async"></picture></figure>
 <section class="article-body" aria-labelledby="article-title">
 <nav class="article-toc" data-jt-article-toc aria-labelledby="article-toc-title">
   <details>
-    <summary class="article-toc-title" id="article-toc-title">On this page <span>10 sections</span></summary>
+    <summary class="article-toc-title" id="article-toc-title">On this page <span>11 sections</span></summary>
   <ol>
+    <li><a href="#condo-proceeds">Condo sale proceeds calculator</a></li>
     <li><a href="#how-a-condo-sale-differs-from-an-hdb-sale">How a condo sale differs from an HDB sale</a></li>
     <li><a href="#step-1-check-what-you-would-owe-before-you-price">Step 1: check what you would owe before you price</a></li>
     <li><a href="#step-2-price-it-from-caveats-in-your-own-project">Step 2: price it from caveats in your own project</a></li>
@@ -215,7 +294,61 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </details>
 </nav>
 
-<div class="callout"><strong>The short answer</strong><p>Price the unit from recent caveats in your project, check whether Seller’s Stamp Duty applies, grant an Option to Purchase, and let your conveyancing lawyer take the sale to completion. Your cash proceeds are the price less the outstanding loan, the CPF refund with accrued interest, any Seller’s Stamp Duty, legal fees and agent commission.</p></div>
+<div class="callout"><strong>How do I sell my condo?</strong><p>Check the amount needed to repay your loan and refund CPF. Price your unit using recent sales, agree the terms with your buyer and grant an Option to Purchase. Your conveyancing lawyer handles completion after the buyer exercises the option.</p></div>
+
+<section class="decision-tool proceeds-tool" aria-labelledby="condo-proceeds">
+  <h2 id="condo-proceeds">Condo sale proceeds calculator</h2>
+  <p>Use the full sale price for all owners. Deduct the loan, CPF refunds, Seller’s Stamp Duty (SSD) and other selling costs. Any option money you have received is part of that price.</p>
+  <p class="proceeds-example"><strong>How much cash do I keep if I sell my condo for S$1.6 million?</strong> With a S$700,000 bank loan, S$300,000 in CPF refunds, no SSD and S$40,000 in costs, you keep <strong>S$560,000</strong> in cash. If you already received S$16,000, that leaves <strong>S$544,000</strong> in your budget. These are example amounts.</p>
+  <form id="condo-proceeds-form" hidden novalidate autocomplete="off" aria-labelledby="condo-proceeds">
+    <div class="proceeds-try">
+      <p>Enter amounts in Singapore dollars. Use 0 where a cost does not apply. Your figures stay in this browser.</p>
+      <button id="proceeds-example" type="button">Try the example</button>
+    </div>
+    <div class="decision-grid">
+      <div class="decision-field">
+        <label for="proceeds-price">Full sale price</label>
+        <input id="proceeds-price" type="text" inputmode="decimal" data-example="1,600,000" required aria-describedby="proceeds-price-hint">
+        <p class="decision-help" id="proceeds-price-hint">Include the option money in the total price.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-loan">Bank redemption amount</label>
+        <input id="proceeds-loan" type="text" inputmode="decimal" data-example="700,000" required aria-describedby="proceeds-loan-hint">
+        <p class="decision-help" id="proceeds-loan-hint">Get the amount to repay on your expected completion date.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-cpf">CPF refund for all owners</label>
+        <input id="proceeds-cpf" type="text" inputmode="decimal" data-example="300,000" required aria-describedby="proceeds-cpf-hint">
+        <p class="decision-help" id="proceeds-cpf-hint">Add up the required refunds, including accrued interest.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-duty">Seller’s Stamp Duty</label>
+        <input id="proceeds-duty" type="text" inputmode="decimal" data-example="0" required aria-describedby="proceeds-duty-hint">
+        <p class="decision-help" id="proceeds-duty-hint">Use your <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">SSD estimate</a> or enter 0 if no duty applies.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-costs">Other selling costs</label>
+        <input id="proceeds-costs" type="text" inputmode="decimal" data-example="40,000" required aria-describedby="proceeds-costs-hint">
+        <p class="decision-help" id="proceeds-costs-hint">Include <a href="/insights/property-agent-commission-singapore.html#commissionToolTitle">commission with any GST</a>, legal fees and other charges. Leave out SSD.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-received">Cash already received</label>
+        <input id="proceeds-received" type="text" inputmode="decimal" data-example="16,000" required aria-describedby="proceeds-received-hint">
+        <p class="decision-help" id="proceeds-received-hint">Include only money paid to you. Leave out any deposit still held by a lawyer.</p>
+      </div>
+    </div>
+    <p id="proceeds-error" class="decision-error" role="alert"></p>
+    <button type="submit">Estimate cash after costs</button>
+    <div class="decision-summary" id="proceeds-result" role="region" aria-labelledby="proceeds-summary" tabindex="-1" hidden>
+      <p id="proceeds-summary"></p>
+      <div class="proceeds-actions">
+        <button type="button" id="proceeds-edit">Edit figures</button>
+        <button type="button" id="proceeds-restore" hidden>Restore my figures</button>
+      </div>
+    </div>
+  </form>
+  <p class="proceeds-note">Use this for a private home bought or refinanced on or after 1 September 2002. For older loans, check <a href="https://www.cpf.gov.sg/service/article/what-will-happen-to-my-sales-proceeds-after-the-sale-of-my-property" rel="noopener">CPF Board’s order of payment</a>. Ask your lawyer for the final completion statement.</p>
+</section>
 
 <h2 id="how-a-condo-sale-differs-from-an-hdb-sale">How a condo sale differs from an HDB sale</h2>
 <div class="guide-data cols-3">
@@ -263,18 +396,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <tr role="row"><td role="cell" data-label="Item">CPF refund</td><td role="cell" data-label="What to know">CPF Board requires the principal withdrawn and its accrued interest to be refunded to your own CPF account. It is your money, but not cash in hand.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Seller’s Stamp Duty</td><td role="cell" data-label="What to know">Only if you sell within the holding period.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Legal fees</td><td role="cell" data-label="What to know">Agreed with your law firm.</td></tr>
-  <tr role="row"><td role="cell" data-label="Item">Agent commission</td><td role="cell" data-label="What to know">Agreed with your agent; GST is added if the agency is GST-registered.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Agent commission</td><td role="cell" data-label="What to know">Check whether the agreed fee includes GST. Count any applicable GST once.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Property tax and management fees</td><td role="cell" data-label="What to know">Yours up to the completion date, then the buyer’s.</td></tr>
   </tbody>
 </table>
 </div>
-<p>CPF Board says that if the sale proceeds are not enough to cover the refund, you do not need to top up the shortfall in cash provided the property is sold at market value. It also counts option money you received in cash as part of the selling price.</p>
+<p>For a private home bought or refinanced on or after 1 September 2002, the housing loan comes first, followed by the required CPF refund, then other selling expenses. If you sell at market value and the proceeds after the loan fall short of the required refund, CPF Board generally does not require a cash top-up for the shortfall. You must still account for any option money you received in cash and refund it to CPF in this situation. Confirm the amounts with CPF Board and your lawyer before spending the deposit.</p>
 
 <h2 id="if-you-are-buying-your-next-home-as-well">If you are buying your next home as well</h2>
 <p>The order matters more than the sale itself. Buying before you sell can mean paying Additional Buyer’s Stamp Duty on the next home; selling first can mean renting in between. Work through <a href="/insights/sell-hdb-first-or-buy-condo-first.html">sell first or buy first</a> and check the duty with the <a href="/stamp-duty-calculator/">stamp duty calculator</a> before you grant an option.</p>
 
 <h2 id="official-sources-and-review-date">Official sources and review date</h2>
-<p>Reviewed 15 Nov 2026 against CEA’s <a href="https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/" rel="noopener">Buying or selling a private residential property</a>, IRAS’s <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">Seller’s Stamp Duty for Residential Property</a> and CPF Board’s <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home" rel="noopener">Sales proceeds after selling your home</a>. Option fee, option period and completion time are market conventions, not rules, and are described as such above.</p>
+<p>Calculator checked 30 Dec 2026 against CPF Board’s <a href="https://www.cpf.gov.sg/service/article/what-will-happen-to-my-sales-proceeds-after-the-sale-of-my-property" rel="noopener">order of payment</a> and <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home" rel="noopener">refund rules</a>, IRAS’s <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property" rel="noopener">residential SSD rules</a> and CEA’s <a href="https://www.cea.gov.sg/consumers/engaging-a-property-agent/what-to-take-note-of-when-engaging-a-property-agent/" rel="noopener">commission guidance</a>.</p>
+<p>Sale steps reviewed 15 Nov 2026 against CEA’s <a href="https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/" rel="noopener">Buying or selling a private residential property</a>. Option fees, option periods and completion dates depend on the agreement.</p>
 <aside class="callout" aria-labelledby="related-guides-title"><strong id="related-guides-title">More for sellers and landlords</strong><ul style="margin-bottom:0">
     <li><a href="/sell/guide/">The seller’s guide: every selling guide in order</a></li>
     <li><a href="/faq/">Selling and renting out: common questions</a></li>
@@ -283,6 +417,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <li><a href="hdb-sale-proceeds-when-you-get-the-money.html">When do you get the money after selling your HDB flat?</a></li>
     <li><a href="hdb-temporary-extension-of-stay-sellers.html">HDB temporary extension of stay: can you stay on after selling?</a></li>
     <li><a href="hdb-legal-fees-for-sellers.html">HDB legal fees when you sell: what HDB charges and when you need a lawyer</a></li>
+    <li><a href="hdb-intent-to-sell.html">HDB Intent to Sell: how to register and how long it lasts</a></li>
     <li><a href="hdb-resale-price-changes-by-town-2026.html">HDB Resale Price Changes by Town in 2026</a></li>
     <li><a href="singapore-rental-market-3q-2026.html">Singapore Rental Market 3Q 2026: Landlord Guide</a></li>
     <li><a href="hdb-resale-prices-3q-2026-by-town.html">HDB Resale Prices 3Q 2026 by Town</a></li>
@@ -316,7 +451,9 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h3>Do I need to meet an MOP before selling a private condo?</h3>
 <p>No. Private condos have no Minimum Occupation Period. Check Seller’s Stamp Duty instead: it applies if you sell within four years of a purchase made on or after 4 July 2025, or within three years of one made between 11 March 2017 and 3 July 2025. Executive condominiums have their own occupation rules.</p>
 <h3>Do I have to refund CPF when I sell my condo?</h3>
-<p>Yes. CPF Board requires the principal you withdrew and its accrued interest to be refunded to your own CPF account. If the proceeds are not enough to cover it, you do not need to top up the shortfall in cash provided the property is sold at market value.</p>
+<p>If you used CPF, check each owner’s required refund including accrued interest. A sale at market value can limit the refund to the proceeds after your housing loan. If there is a shortfall, cash option money you received still counts towards the refund. Check the payment order with CPF Board, especially for older loans.</p>
+<h3>Does the option fee increase my condo sale proceeds?</h3>
+<p>No. The option fee is part of the agreed sale price. If your cash after costs is S$560,000 and you already received S$16,000, you have S$544,000 left in that budget. Count only money actually paid to you.</p>
 <h3>Is the option fee for a private property fixed?</h3>
 <p>No. For a private sale the option fee, the option period and the exercise deposit are agreed between seller and buyer. A 1% option fee, a 14-day option and a further 4% on exercise are market conventions, not rules.</p>
 <div class="callout"><strong>Important</strong><p>This guide is general education, not legal, tax or financial advice. IRAS, HDB, URA and CPF Board apply the prevailing rules to the facts of your own case; check the official page or ask a conveyancing lawyer before you commit.</p></div>
@@ -418,6 +555,7 @@ footer:has(> .jt-sf) > span{display:block}
 <div class="blog-footer-inner"><p>&copy; 2026 PropertySG · <a href="/">Home</a> · <a href="/privacy-policy.html">Privacy Policy</a> · <a href="mailto:joe@joetay.com">joe@joetay.com</a></p><p class="creds">Joe Tay, Division Director · ERA Realty Network Pte Ltd · Agency Lic. No. L3002382K · CEA Reg. No. R009618D</p></div>
 </footer>
 <script src="/assets/conversion-tracking.js" defer></script>
+<script type="module" src="/assets/condo-proceeds.mjs"></script>
 <div class="jt-cb" data-jt-consent-banner id="jtConsentBanner" role="region" aria-labelledby="jtConsentBannerHeading">
   <p><strong id="jtConsentBannerHeading">Your cookie choice</strong> — Accept optional cookies for Google analytics and Google/Meta advertising, including personalization. No thanks keeps optional tracking off. Browsing is not consent. <a href="/privacy-policy.html">Privacy Policy &amp; withdrawal</a>.</p>
   <div class="jt-cb-actions">

@@ -166,7 +166,7 @@ def a1():
 <p>For a flat with less than 60 years left, start with <a href="/neighbour-prices/">sales in the same block or street</a> and check how much lease remained. A town median may include far newer flats. See <a href="hdb-valuation-explained.html#hdb-valuation-result">how to check the HDB valuation result</a> before working out a cash shortfall.</p>
 
 <h2 id="million-dollar-flats">Million-dollar flats</h2>
-<p>596 flats sold for $1 million or more between July and September, a record, up from 490 in the second quarter and 480 a year earlier. The count comes from the transaction records. Most were 4-room (241) and 5-room (202) flats, plus 146 executive flats, and 23 of the 26 towns had at least one. Toa Payoh (93), Queenstown (86) and Bukit Merah (56) led. The highest price was $1,720,000 for a 5-room flat on the 19th to 21st floors of Block 1C Cantonment Road, sold in September.</p>
+<p>596 flats sold for $1 million or more between July and September, a record, up from 490 in the second quarter and 480 a year earlier. The count comes from the transaction records. Most were 4-room (241) and 5-room (202) flats, plus 146 executive flats, and 23 of the 26 towns had at least one. Toa Payoh (93), Queenstown (86) and Bukit Merah (56) led. The highest price was $1,720,000 for a 5-room flat on the 19th to 21st floors of Block 1C Cantonment Road, sold in September. For the latest 12 months, see <a href="/hdb-prices/million-dollar-flats.html">million-dollar flats by town and flat type</a>.</p>
 
 <h2 id="october-early-read">What did HDB flats sell for in October and November 2026?</h2>
 <p>The median 4-room resale price was <strong>$625,000 in November</strong>, down from $629,444 in October. The 5-room median moved from $760,000 to $750,000. The 23 December download covered two complete months after the quarter.</p>
@@ -319,11 +319,30 @@ def a3():
     # The commentary and chart caption describe this exact six-month snapshot.
     if cheap.get('months') != [f'2026-{month:02}' for month in range(6, 12)]:
         raise ValueError('Check the cheapest window and re-run analyse.py before rebuilding this guide')
-    for ft, total in [('4 ROOM', 5925), ('5 ROOM', 3497)]:
+    if cheap.get('budgets') != {'4 ROOM': 500000, '5 ROOM': 600000}:
+        raise ValueError('Check the price limits and re-run analyse.py before rebuilding this guide')
+    for ft, total, within, long in [('4 ROOM', 5925, 592, 55), ('5 ROOM', 3497, 303, 198)]:
         if len(cheap[ft]) != 26 or sum(x['n'] for x in cheap[ft]) != total:
             raise ValueError(f'Check the {ft} ranking against the article before publishing')
+        if sum(x['within'] for x in cheap[ft]) != within or sum(x['within70'] for x in cheap[ft]) != long:
+            raise ValueError(f'Check the {ft} budget counts against the article before publishing')
+        if any('low70' not in x for x in cheap[ft]):
+            raise ValueError('Re-run analyse.py to add lowest sales for flats with 70+ years left')
+        lowest = min(x['low'] for x in cheap[ft])
+        lowest70 = min(x['low70'] for x in cheap[ft] if x['n70'])
+        expected = (390000, 443000) if ft == '4 ROOM' else (420000, 485000)
+        if (lowest, lowest70) != expected:
+            raise ValueError(f'Check the {ft} lowest sales against the article before publishing')
 
     def table(ft, size):
+        budget = cheap['budgets'][ft]
+
+        def price_cell(amount, count, matches, lowest):
+            if not count:
+                return '<span>Median —</span><small><b>0</b> sales</small>'
+            low = f'<small data-low="{lowest}">Lowest {money(lowest)}</small>' if count >= 10 else ''
+            return f'<span>Median {amount}</span><small><b>{matches}</b> of {count} sales at ${budget // 1000}k or less</small>{low}'
+
         columns = ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']
         heads = ''.join(f'<th scope="col" role="columnheader">{name}</th>' for name in columns)
         rows = []
@@ -336,8 +355,8 @@ def a3():
             long_price = money(long_median) if long_median is not None else '—'
             town = x['town']
             link = f'<a href="/hdb-prices/{town_slug(town)}/#{size}-room">{town_label(town)}</a>'
-            values = [rank, link, f'{money(x["med"])}<small>{x["n"]} sales</small>',
-                      f'{long_price}<small>{x["n70"]} sales</small>', f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
+            values = [rank, link, price_cell(money(x['med']), x['n'], x['within'], x['low']),
+                      price_cell(long_price, x['n70'], x['within70'], x['low70']), f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
             cells = []
             for name, value in zip(columns, values):
                 if name == 'Town':
@@ -350,11 +369,18 @@ def a3():
             rows.append(f'    <tr role="row" {prices}>{"".join(cells)}</tr>')
         return f'''<div class="hdb-ranking">
   <div class="rank-options" hidden>
-    <label for="rank-{size}">Rank {size}-room prices by</label>
-    <select id="rank-{size}">
-      <option value="all">All leases</option>
-      <option value="long">70+ years left</option>
-    </select>
+    <label>Lease left<br>
+      <select id="rank-{size}" aria-label="Lease left for {size}-room flats">
+        <option value="all">All leases</option>
+        <option value="long">70+ years left</option>
+      </select>
+    </label>
+    <label hidden>Rank towns by<br>
+      <select id="rank-by-{size}" aria-label="Rank towns by price or sales for {size}-room flats" data-budget="{money(budget)}">
+        <option value="price">Lowest median</option>
+        <option value="count">Most in budget</option>
+      </select>
+    </label>
     <span role="status"></span>
   </div>
 <table aria-label="Median {size}-room HDB resale price by town, June to November 2026" role="table">
@@ -366,12 +392,15 @@ def a3():
 </div>'''
 
     body = f'''
-<div class="callout"><strong>Where is a longer lease cheapest?</strong>
-<p>Among flats with at least 70 years left, {town_link('WOODLANDS')} had the lowest 4-room median at <strong>$555,000</strong> across 287 sales. {town_link('JURONG WEST')} led for 5-room flats at <strong>$630,000</strong> across 141 sales.</p>
-<p><a href="#cheapest-4-room-resale-flats-by-town">4-room prices</a> · <a href="#cheapest-5-room-resale-flats-by-town">5-room prices</a> · <a href="#what-the-cheapest-flats-actually-sold-for">Lowest individual sales</a></p></div>
+<div class="callout"><strong>Which towns had the most sales within budget?</strong>
+<p>From June to November 2026, Yishun had the most <a href="#cheapest-4-room-resale-flats-by-town">4-room sales at $500,000 or less</a> (121 of 592). Among the 55 flats with at least 70 years left, Woodlands came first with 17 sales.</p>
+<p>Jurong West had the most <a href="#cheapest-5-room-resale-flats-by-town">5-room sales at $600,000 or less</a> (80 of 303). Of the 198 flats with at least 70 years left, Sembawang accounted for the most (45).</p>
+<p><a href="#what-the-cheapest-flats-actually-sold-for">See the lowest individual sales</a></p></div>
 
 <h2 id="how-this-ranking-works">How this ranking works</h2>
-<p>The tables cover <strong>5,925 four-room and 3,497 five-room sales</strong> registered from June to November 2026. Each price is the median for that group, with its sale count underneath. A dash means fewer than ten sales. Equal prices share a rank.</p>
+<p>The tables cover <strong>5,925 four-room and 3,497 five-room sales</strong> registered from June to November 2026. “Lowest sale” compares the least expensive flat sold in each town. “Lowest median” compares the middle price of each group. Both use all sales that meet the lease filter. We show prices only for groups of at least ten sales.</p>
+<p>For a full year of sales across Singapore, by town, floor and lease, see <a href="/hdb-prices/4-room-flat-prices.html">4-room flat prices</a> and <a href="/hdb-prices/5-room-flat-prices.html">5-room flat prices</a>.</p>
+<p>“Most in budget” ranks towns by how many flats sold at or below the price limit. Ties share a rank. The number of homes available today can differ.</p>
 <p>Lease left and floor area are medians for all sales of that flat type in the town. The 70-year comparison uses the lease left at registration. Check <a href="use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects CPF use</a> for your own purchase.</p>
 
 <div class="article-cta">
@@ -384,16 +413,16 @@ def a3():
 </div>
 
 <h2 id="cheapest-4-room-resale-flats-by-town">Cheapest 4-room resale flats by town</h2>
-<p>Jurong West recorded 313 sales with a median of $530,000. {town_link('YISHUN')} came next at $540,000, followed by Woodlands at $542,888. Compare the same towns with at least 70 years left and Woodlands moves ahead of both.</p>
+<p>Jurong West recorded 313 sales with a median of $530,000. {town_link('YISHUN')} came next at $540,000, followed by Woodlands at $542,888. Among flats with at least 70 years left, {town_link('WOODLANDS')} had the lowest median at $555,000 across 287 sales.</p>
 <a class="launch-skip" href="#cheapest-5-room-resale-flats-by-town">Skip to 5-room prices</a>
 {table('4 ROOM', 4)}
-<p>For a $500,000 budget, 592 four-room flats sold at or below that price across Singapore. Only 55 of those had at least 70 years left. The lowest price in that group was $443,000 in Woodlands.</p>
+<p>Of the 592 four-room flats sold for $500,000 or less, 55 had at least 70 years left. The cheapest of those was a 90 m² flat at Block 5A Marsiling Drive in Woodlands. It sold for $443,000 in September with 74 years and 8 months left.</p>
 
 <h2 id="cheapest-5-room-resale-flats-by-town">Cheapest 5-room resale flats by town</h2>
-<p>Jurong West had the lowest 5-room median at $623,000. {town_link('SEMBAWANG')} followed at $632,944. All 132 Sembawang sales had at least 70 years left, so its median stays the same in both columns.</p>
+<p>{town_link('JURONG WEST')} had the lowest 5-room median at $623,000. It also led for flats with at least 70 years left at $630,000 across 141 sales. {town_link('SEMBAWANG')} followed at $632,944. All 132 Sembawang sales had at least 70 years left.</p>
 <a class="launch-skip" href="#what-the-cheapest-flats-actually-sold-for">Skip to the lowest individual sales</a>
 {table('5 ROOM', 5)}
-<p>Of 303 five-room flats sold for $600,000 or less, 198 had at least 70 years left. The least expensive of those sold for $485,000 in {town_link('CHOA CHU KANG')}.</p>
+<p>Of the 303 five-room flats sold for $600,000 or less, 198 had at least 70 years left. The cheapest was a 111 m² flat in {town_link('CHOA CHU KANG')}. It sold for $485,000 in September at Block 683A Choa Chu Kang Crescent with 74 years and 11 months left.</p>
 <script type="module" src="/assets/hdb-town-ranking.mjs"></script>
 
 <h2 id="what-the-cheapest-flats-actually-sold-for">What the cheapest flats actually sold for</h2>
@@ -419,7 +448,7 @@ def a3():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Prices checked <time datetime="2026-12-27">27 December 2026</time> against <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB resale registrations on data.gov.sg</a> under the Singapore Open Data Licence. The six complete months run from June to November 2026. The town links show a separate 12-month view. Registered prices describe past sales. Ask the seller whether a particular flat is available.</p>
+<p>Prices and sale counts checked <time datetime="2026-12-29">29 December 2026</time> against <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB resale registrations on data.gov.sg</a> under the Singapore Open Data Licence. The six complete months run from June to November 2026. The town links show a separate 12-month view. Registered prices describe past sales. Ask the seller whether a particular flat is available.</p>
 '''
     faqs = [
         ('What was the cheapest 4-room resale flat in Singapore?', 'From June to November 2026, two 4-room flats shared the lowest registered price of $390,000. One was in Hougang with 48 years and 4 months left. The other was in Woodlands with 46 years and 9 months left.'),
@@ -427,7 +456,7 @@ def a3():
         ('Can a $500,000 budget buy a 4-room HDB flat with at least 70 years left?', 'HDB recorded 592 four-room sales at $500,000 or less from June to November 2026. Of those, 55 had at least 70 years left at registration. The lowest was $443,000 in Woodlands.'),
         ('Which town had the cheapest 5-room HDB resale flats?', 'Jurong West had both the lowest individual 5-room sale at $420,000 and the lowest town median at $623,000 from June to November 2026. Its median for 5-room flats with at least 70 years left was $630,000.'),
     ]
-    return dict(slug='cheapest-4-room-5-room-hdb-resale-flats', title='Cheapest 4-Room and 5-Room HDB Resale Towns', cat='Buying', mins=7, modified='2026-12-27',
+    return dict(slug='cheapest-4-room-5-room-hdb-resale-flats', title='Cheapest 4-Room and 5-Room HDB Resale Towns', cat='Buying', mins=7, modified='2026-12-29',
                 headline='Cheapest 4-room and 5-room HDB resale flats in Singapore',
                 crumb='Cheapest 4-room and 5-room resale flats',
                 desc='Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.',
@@ -652,7 +681,7 @@ def a5():
 <div class="callout"><strong>The short version</strong><p>This calendar tracks {len(upcoming)} upcoming projects with about <strong>{up_units:,} homes</strong>. Five could launch in the first quarter of 2027. Booking starts on 16 January for {link('woodlands-drive-17-ec')}. Gamuda targets March for Chencharu Central Residences. The other dates are estimates. Keppel Bay Plot 6 has no confirmed launch window.</p></div>
 
 <h2 id="upcoming-launches-september-2026-to-2027">Upcoming launches: January to December 2027</h2>
-<p>Ordered by expected launch. "Homes" is the developer's or planning figure; ECs are marked so eligible buyers can find them quickly.</p>
+<p>The “Homes” column counts the whole project. Developers can release fewer homes on booking day. <a href="#2027-chuan-grove-three-ecs-and-hougang-central">Compare the three largest projects in this calendar</a>.</p>
 <a class="launch-skip" href="#already-launched-selling-and-sold-out">Skip to projects already launched</a>
 <div class="table-scroll" style="overflow-x:auto">
 <table aria-label="Upcoming new condo and EC launches in Singapore, 2027" class="launch-rows launch-calendar" role="table">
@@ -676,12 +705,19 @@ def a5():
 <p>{link('thomson-reserve')} at Bright Hill, the largest launch of the year, opened on 31 October 2026. After VIP bookings on 30 October, 1,143 of its 1,268 homes, or 90.1%, were sold over the two days at an average of about $2,900 psf, according to the developers. Every three- and four-bedroom unit was taken.</p>
 <p>Three projects once guided for late 2026 have not launched. {link('chencharu-close')} has a March 2027 target. Wee Hur targets the first half of 2027 for {link('upper-thomson-road')}. Keppel told analysts in April 2026 that it intended to launch {link('keppel-bay-plot-6')} in the second half of the year, but we found no launch announcement as of 23 December.</p>
 
-<h2 id="2027-chuan-grove-three-ecs-and-hougang-central">2027: Chuan Grove, three ECs and Hougang Central</h2>
-<p>The first quarter of 2027 is expected to bring about {q1_units:,} homes. {link('chuan-grove')} has {P['chuan-grove']['unitCount']:,} of them, at Chuan Grove off Lorong Chuan, and {link('chencharu-close')} near Khatib MRT has {P['chencharu-close']['unitCount']:,}. The other three are ECs with {ec_units:,} homes between them: {link('senja-close-ec')} in Bukit Panjang, {link('woodlands-drive-17-ec')} in Woodlands and {link('sembawang-road-ec')}. All three keep the $16,000 household income ceiling, because their sites were tendered before the 24 August 2026 cut-off. <a href="ec-vs-private-condo-2027.html">EC vs private condo in 2027</a> explains the ceiling and compares prices.</p>
+<h2 id="2027-chuan-grove-three-ecs-and-hougang-central">2027 project sizes and launch dates</h2>
+<p>These are the three largest projects in this calendar with a 2027 launch target, ranked by planned homes.</p>
+<ol>
+  <li>{link('chuan-grove')} near Lorong Chuan MRT. <a href="https://singholdings.com/projects/one-chuan-grove/" rel="noopener">Sing Holdings</a> lists <strong>{P['chuan-grove']['unitCount']:,} homes</strong> and aims to launch by Q1 2027. <a href="/new-launches/chuan-grove.html#availability-chuan-grove">Check One Chuan Grove balance units</a>.</li>
+  <li>{link('chencharu-close')} near Khatib MRT. <a href="https://www.gamudaland.com.my/developments/township/chencharu-central" rel="noopener">Gamuda Land</a> plans <strong>up to {P['chencharu-close']['unitCount']:,} homes</strong> and targets March 2027.</li>
+  <li>{link('hougang-central-residences')} at Hougang MRT. <a href="https://www.capitaland.com/en/about-capitaland/newsroom/news-releases/international/2026/january/CICT-and-consortium-awarded-hougang-central-site.html" rel="noopener">CapitaLand</a> estimates <strong>about {P['hougang-central-residences']['unitCount']:,} homes</strong>. UOL targets the second half of 2027.</li>
+</ol>
+<p>One Chuan Grove and Chencharu Central Residences are among five projects targeting the first quarter of 2027, with about {q1_units:,} homes in total.</p>
+<p>The other three are ECs with {ec_units:,} homes between them. They are {link('senja-close-ec')} in Bukit Panjang, {link('woodlands-drive-17-ec')} in Woodlands and {link('sembawang-road-ec')}. All three keep the $16,000 household income ceiling, because their sites were tendered before the 24 August 2026 cut-off. <a href="ec-vs-private-condo-2027.html">EC vs private condo in 2027</a> explains the ceiling and compares prices.</p>
 <p><a href="https://links.sgx.com/FileOpen/CDL%20Operational%20Update%20for%20the%20Quarter%20Ended%2030%20Sep%202026.ashx?App=Announcement&amp;FileID=911007#page=1" rel="noopener">CDL’s November update</a> puts Solano Grand at 300 homes and Wynwood Grand at 430. <a href="https://www.edgeprop.sg/property-news/singapore-2027-residential-outlook-which-launches-will-be-next-blockbusters" rel="noopener">EdgeProp’s 2027 outlook</a> lists the 265-home Sembawang Road EC as Fablewoode Residences. The figures cover whole projects. Check the developer’s release for how many units are open for booking.</p>
 <p>Wynwood Grand is the only one with confirmed dates and prices. <a href="https://www.cdl.com.sg/newsroom/cdl-to-launch-wynwood-grand-woodlands-first-executive-condominium-in-a-decade" rel="noopener">CDL</a> says three-bedroom homes start from $1.478 million, four-bedroom homes from $1.908 million and five-bedroom homes from $2.348 million. Its 430 homes keep the five-year Minimum Occupation Period and the Deferred Payment Scheme.</p>
 <p>{link('dorset-road')}, about 428 homes in two towers in District 8, is targeted for the first half of 2027. So is {link('upper-thomson-road')}, with 596 homes beside Springleaf MRT.</p>
-<p>{link('hougang-central-residences')}, 830 homes above Hougang MRT, has a launch target in the second half of 2027. <a href="singapore-mega-launches-2027.html">Singapore's 2027 mega launches</a> covers the wider 2027 pipeline and how upgraders should time a sale around it.</p>
+<p><a href="singapore-mega-launches-2027.html">Singapore’s 2027 mega launches</a> covers other planned projects and how to time a sale around them.</p>
 <div class="callout"><strong>Hougang Central Residences launch date</strong><p>UOL’s target spans July to December 2027. The developer has yet to name a quarter. No preview or booking date has been announced. The <a href="/new-launches/hougang-central-residences.html">Hougang Central Residences page</a> tracks every verified step towards launch, and you can register there for the first official release.</p></div>
 
 <h2 id="already-launched-selling-and-sold-out">Already launched: selling and sold out</h2>
@@ -724,15 +760,17 @@ def a5():
 </div>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Reviewed 17 Sep 2026 and updated 27 Dec 2026 against this site's project tracker, which records a source for every fact. Those sources include developer announcements and results filings (City Developments, UOL, CapitaLand, GuocoLand, Sing Holdings, Keppel, Wee Hur, Far East Organization, Sim Lian), HDB's list of upcoming EC sites, URA's list of uncompleted private projects and published launch coverage. Expected windows are guidance, not commitments; a project's page shows a preview or booking date only once it is confirmed. The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">loan limits</a> are MAS's and the ABSD refund rule is <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS's</a>.</p>
+<p>Reviewed 17 Sep 2026 and updated 29 Dec 2026. We checked launch targets against <a href="https://links.sgx.com/FileOpen/Response%20to%20Queries%20on%20FY2025%20Annual%20Report.ashx?App=Announcement&amp;FileID=884373#page=2" rel="noopener">Sing Holdings’ annual report answers (PDF)</a>, <a href="https://www.gamudaland.com.my/news/gamuda-banks-on-rm10b-in-launches-to-lift-property-sales" rel="noopener">Gamuda’s launch plans</a> and <a href="https://links.sgx.com/1.0.0/corporate-announcements/3CFDCDH76FO4QD3O/900463_UOL%201H2026%20Results%20Presentation.pdf#page=14" rel="noopener">UOL’s half-year results (PDF)</a>.</p>
+<p>The calendar also uses developer announcements and results filings (City Developments, UOL, CapitaLand, GuocoLand, Sing Holdings, Keppel, Wee Hur, Far East Organization, Sim Lian), HDB's list of upcoming EC sites, URA's list of uncompleted private projects and published launch coverage. Target dates can change. Check the developer’s latest notice before making plans. The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">loan limits</a> are MAS's and the ABSD refund rule is <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS's</a>.</p>
 '''
     faqs = [
         ('What new condo launches are coming in early 2027?', f'Wynwood Grand EC opens for booking on 16 January 2027. Chencharu Central Residences, One Chuan Grove, Solano Grand EC and Sembawang Road EC are also expected in the first quarter. Together they have about {q1_units:,} homes.'),
         ('Which ECs are launching in 2027?', 'Three ECs are expected in the first quarter of 2027: Wynwood Grand (Woodlands Drive 17), with booking from 16 January, Solano Grand at Senja Close and the Sembawang Road EC, reported as Fablewoode Residences. All three keep the $16,000 income ceiling because their land tenders closed before 24 August 2026.'),
-        ('What is the biggest new launch in 2026?', 'Thomson Reserve at Bright Hill Drive, with 1,268 homes, is the largest launch of 2026. It opened on 31 October and sold 90.1% that weekend, per the developers. In 2027, One Chuan Grove (1,056 homes) and Hougang Central Residences (830 homes) are the largest.'),
+        ('What is the biggest new launch in 2026?', 'Thomson Reserve at Bright Hill Drive, with 1,268 homes, is the largest launch of 2026. It opened on 31 October and sold 90.1% that weekend, per the developers.'),
+        ('Which 2027 projects in this calendar have the most homes?', f"One Chuan Grove has {P['chuan-grove']['unitCount']:,} planned homes, followed by Chencharu Central Residences with up to {P['chencharu-close']['unitCount']:,} and Hougang Central Residences with about {P['hougang-central-residences']['unitCount']:,}. The developer’s release list shows which homes you can book."),
         ('Are new launch dates confirmed?', 'Only Wynwood Grand has confirmed dates: e-applications from 11 to 27 December 2026 and booking from 16 January 2027. The other dates in the table are targets or estimates from developer announcements, results filings and published reporting. Check the project page for a dated sales notice.'),
     ]
-    return dict(slug='new-condo-launches-2026-2027-calendar', modified='2026-12-27', title='New Condo Launches 2026–2027: Launch Calendar', cat='New launches', mins=7,
+    return dict(slug='new-condo-launches-2026-2027-calendar', modified='2026-12-29', title='New Condo Launches 2026–2027: Launch Calendar', cat='New launches', mins=7,
                 headline='New condo and EC launches in Singapore for 2027: the launch calendar',
                 crumb='New launch calendar 2026–2027',
                 desc=f'Compare {len(upcoming)} upcoming Singapore condo and EC projects with about {up_units:,} homes. Check 2027 launch targets, locations and confirmed booking dates.',

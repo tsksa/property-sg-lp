@@ -1,9 +1,12 @@
 import { resaleCashReadiness } from './resale-cash-readiness.mjs';
+import { dollarCents } from './property-amount.mjs';
 
 const form = document.getElementById('resaleCashForm');
 const output = document.getElementById('resaleCashOutput');
 const error = document.getElementById('resaleCashError');
 const fields = [...form.querySelectorAll('input')];
+const bankMinimum = document.getElementById('resaleBankMinimum');
+const bankNote = document.getElementById('resaleBankNote');
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const copyButton = document.getElementById('copyResaleCashSummary');
 const copyStatus = document.getElementById('resaleCashCopyStatus');
@@ -39,27 +42,49 @@ form.addEventListener('input', () => {
 form.addEventListener('submit', event => {
   event.preventDefault();
   output.hidden = true;
+  resetResultActions();
   fields.forEach(field => field.removeAttribute('aria-invalid'));
-  const invalid = fields.find(field => !field.validity.valid || field.value.trim() === '');
+  const values = {};
+  const invalid = fields.find(field => {
+    const cents = dollarCents(field.value);
+    if (cents === null || !field.validity.valid) return true;
+    const dollars = cents / 100;
+    if (dollars < Number(field.dataset.min) || dollars > Number(field.dataset.max)) return true;
+    values[field.name] = dollars;
+    return false;
+  });
   if (invalid) {
-    error.textContent = 'Complete every amount with a valid number. Use 0 only where nothing is payable or available.';
+    error.textContent = invalid.name === 'deposit'
+      ? 'Enter the deposit already paid, from S$0 to S$5,000.'
+      : `Enter ${money(Number(invalid.dataset.min) * 100)} to S$100,000,000. For example, enter S$280,000 or 280k.`;
     invalid.setAttribute('aria-invalid', 'true');
     invalid.focus();
     return;
   }
   try {
-    const result = resaleCashReadiness(Object.fromEntries(fields.map(field => [field.name, field.valueAsNumber])));
+    values.bankCashPercent = bankMinimum.value === '' ? NaN : Number(bankMinimum.value);
+    const result = resaleCashReadiness(values);
     for (const [key, value] of Object.entries(result)) {
       const target = document.getElementById('resale-' + key);
       if (target) target.textContent = money(value);
     }
-    document.getElementById('resaleCashStatus').textContent = result.shortfall > 0
+    let minimumNote = 'No bank minimum applied. For a bank loan, select the cash percentage your bank confirmed.';
+    if (values.bankCashPercent) {
+      minimumNote = `The breakdown includes the ${values.bankCashPercent}% bank minimum of ${money(result.bankMinimum)}.`;
+      if (result.cov) {
+        minimumNote += ` With ${money(result.cov)} above valuation, that’s ${money(result.bankMinimum + result.cov)} in cash before deducting your deposit.`;
+      }
+    }
+    bankNote.textContent = minimumNote;
+    const status = document.getElementById('resaleCashStatus');
+    status.textContent = result.shortfall > 0
       ? `Additional cash needed: ${money(result.shortfall)}`
       : 'No cash shortfall for the amounts entered — not a loan or purchase approval.';
     lastSummaryText = [
       'Joe Tay resale cash-readiness estimate',
       `Purchase price: ${money(result.price)}`,
       `Confirmed loan: ${money(result.loan)}`,
+      minimumNote,
       `Deposit already paid: ${money(result.deposit)}`,
       `CPF applied: ${money(result.cpfApplied)}`,
       `Cash needed from now: ${money(result.cashRequired)}`,
@@ -68,6 +93,13 @@ form.addEventListener('submit', event => {
     ].join('\n');
     error.textContent = '';
     output.hidden = false;
+    // Let the browser finish scrolling to the last edited field on Enter.
+    status.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (document.activeElement === status && !output.hidden) {
+        output.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
     if (typeof window.jtTrackCalculator === 'function') {
       window.jtTrackCalculator('resale_cash_readiness', 'result');
     }

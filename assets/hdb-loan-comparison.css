@@ -1,0 +1,25 @@
+/* The comparison remains readable with scripts unavailable. */
+.article-body #loan-options{container-type:inline-size;margin:16px 0 12px;border:1px solid #a9c6bc;border-radius:12px;overflow-wrap:anywhere}
+#loan-options summary{cursor:pointer;font-size:.95rem;font-weight:600;color:var(--emerald-aa);padding:12px 14px;scroll-margin-top:88px}
+#loan-options form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;padding:4px 14px 16px}
+#loan-options[data-income-check] form{align-items:end}
+#loan-options[data-income-check] :is(input,button,#income-result){scroll-margin-block:88px}
+#loan-options label{font-size:.9375rem;font-weight:600;min-width:0}
+#loan-options :is(input,select,button){display:block;box-sizing:border-box;font:inherit;font-size:1rem;line-height:1.4;width:100%;min-height:46px;padding:9px 8px;border:1px solid currentColor;border-radius:8px}
+#loan-options :is(input,select){background:transparent;color:inherit;margin-top:4px;font-weight:400}
+#loan-options :is(p,button){grid-column:1/-1;margin:0}
+#loan-options p{font-size:.9rem;line-height:1.5}
+#loan-options button{background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+#loan-options #loan-error{color:#962822;font-weight:600}
+#loan-options :focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#loan-payments [hidden],#loan-payments p:empty{display:none}
+#loan-payments small{display:block;font-size:.875rem;font-variant-numeric:tabular-nums}
+#loan-payments b{font-weight:600}
+#loan-payments [data-excluded]{font-weight:600}
+html.jt-theme-dark #loan-options{border-color:#497575;color-scheme:dark}
+html.jt-theme-dark #loan-options summary{color:#6ee7c1}
+html.jt-theme-dark #loan-options #loan-error{color:#ffb4ac}
+html.jt-theme-dark #loan-options :focus-visible{outline-color:#6ee7c1}
+@container(max-width:19rem){
+  #loan-options form{grid-template-columns:minmax(0,1fr)}
+}

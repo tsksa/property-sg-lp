@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { MILLION_CSV, MILLION_PATH, buyerStampDuty, millionBody, millionCopy, millionCsv, millionSchema, millionStats } from '../scripts/lib/million-dollar-flats.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const html = read(MILLION_PATH.slice(1));
+const csv = read(MILLION_CSV.slice(1)).trim().split('\n').slice(1).map((line) => line.split(','));
+const num = (s) => Number(s.replace(/[$,%]/g, ''));
+const rowsOf = (label) => {
+  const body = html.match(new RegExp(`aria-label="${label}">[\\s\\S]*?<tbody role="rowgroup">([\\s\\S]*?)</tbody>`))[1];
+  return [...body.matchAll(/<tr role="row">(.*?)<\/tr>/g)].map(([, cells]) => [...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')));
+};
+
+test('each value keeps its column label when price tables reflow on a narrow screen', () => {
+  const guides = [html, ...['2-room', '3-room', '4-room', '5-room', 'executive']
+    .map(type => read(`hdb-prices/${type}-flat-prices.html`))];
+  for (const guide of guides) {
+    const tables = [...guide.matchAll(/<div class="tbl md-table"><table class="mini" role="table" aria-label="([^"]+)">([\s\S]*?)<\/table>/g)];
+    assert.ok(tables.length >= 7);
+    assert.equal(tables.length, guide.split('class="tbl md-table"').length - 1);
+    assert.ok(guide.includes('@container prices') && guide.includes('content:attr(data-label)'));
+    for (const [, name, table] of tables) {
+      const headers = [...table.matchAll(/<th scope="col" role="columnheader"[^>]*>([^<]+)<\/th>/g)].map(m => m[1]);
+      assert.ok(headers.length >= 3, name);
+      const rows = table.split('<tbody role="rowgroup">')[1].match(/<tr role="row">.*?<\/tr>/g);
+      assert.ok(rows.length > 0, name);
+      for (const row of rows) {
+        const labels = [...row.matchAll(/<td[^>]*role="cell" data-label="([^"]+)">/g)].map(m => m[1]);
+        assert.deepEqual(labels, headers, name);
+      }
+    }
+  }
+});
+const [, total, all] = html.match(/<p class="lede">([\d,]+) HDB resale flats sold for \$1 million or more .*? of the ([\d,]+) resale flats sold/);
+const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
+
+test('every breakdown on the page adds up to the total in the first sentence', () => {
+  const tables = {
+    town: rowsOf('Resale flats sold for \\$1 million or more, by town'),
+    type: rowsOf('Resale flats sold for \\$1 million or more, by flat type'),
+    floor: rowsOf('Share of resale flats sold for \\$1 million or more, by floor'),
+    lease: rowsOf('Share of resale flats sold for \\$1 million or more, by remaining lease'),
+    month: rowsOf('Resale flats sold for \\$1 million or more, by month'),
+  };
+  for (const [name, rows] of Object.entries(tables)) assert.equal(sum(rows, 1), num(total), name);
+  for (const name of ['floor', 'lease', 'month']) {
+    assert.equal(sum(tables[name], 2), num(all), name);
+    for (const [label, part, whole, share] of tables[name]) assert.equal(share, `${((num(part) / num(whole)) * 100).toFixed(1)}%`, label);
+  }
+  assert.equal(tables.month.length, 12);
+  assert.deepEqual(tables.town.map((r) => num(r[1])), tables.town.map((r) => num(r[1])).sort((a, b) => b - a));
+});
+
+test('the town download holds all 26 towns and matches each town page’s sales', () => {
+  assert.equal(csv.length, 26);
+  assert.equal(csv.reduce((n, r) => n + Number(r[3]), 0), num(total));
+  assert.equal(csv.reduce((n, r) => n + Number(r[4]), 0), num(all));
+  const shown = new Map(rowsOf('Resale flats sold for \\$1 million or more, by town').map((r) => [r[0], r]));
+  for (const [town, , , million, sales, share, highest] of csv) {
+    const dir = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    assert.ok(html.includes(`<a href="/hdb-prices/${dir}/">${town.replace('/', '/<wbr>')}</a>`), town);
+    assert.match(read(`hdb-prices/${dir}/index.html`), new RegExp(`\\(${Number(sales).toLocaleString('en-SG')} sales`), town);
+    if (Number(million)) assert.deepEqual(shown.get(town).slice(1).map(num), [Number(million), Number(share), Number(highest)], town);
+    else assert.ok(!shown.has(town) && Number(highest) < 1e6, town);
+  }
+});
+
+test('the page keeps its limits, contact routes and links', () => {
+  assert.match(html, new RegExp(`<link rel="canonical" href="https://joetay\\.com${MILLION_PATH}">`));
+  assert.ok(html.match(/<title>(.*?)<\/title>/)[1].length <= 60);
+  assert.ok(html.match(/<meta name="description" content="(.*?)"/)[1].length <= 155);
+  assert.match(html, /One high sale nearby does not set your price/);
+  for (const href of ['/neighbour-prices/', '/valuation.html', '/stamp-duty-calculator/', '/calculator/', MILLION_CSV]) assert.ok(html.includes(`href="${href}"`), href);
+  assert.match(html, /data-cta-location="million_dollar_flats" data-lead-type="valuation"/);
+  assert.ok(read('sitemap.xml').includes(`<loc>https://joetay.com${MILLION_PATH}</loc>`));
+  for (const page of ['hdb-prices/index.html', 'insights/hdb-resale-prices-3q-2026-by-town.html', 'insights/hdb-resale-price-changes-by-town-2026.html']) {
+    assert.ok(read(page).includes(`href="${MILLION_PATH}"`), page);
+  }
+  // The questions in the markup must be answered in the visible text.
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'] || []).find((n) => n['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 5);
+  for (const q of faq.mainEntity) assert.ok(html.includes(`<summary>${q.name}</summary><p>${q.acceptedAnswer.text}</p>`), q.name);
+});
+
+// IRAS, Buyer's Stamp Duty for residential property from 15 Feb 2023.
+test('Buyer’s Stamp Duty follows the residential bands', () => {
+  for (const [price, duty] of [[180_000, 1_800], [360_000, 5_400], [1_000_000, 24_600], [1_500_000, 44_600], [3_000_000, 119_600], [4_000_000, 179_600]]) assert.equal(buyerStampDuty(price), duty);
+  assert.match(html, /Buyer’s Stamp Duty on a \$1 million home is \$24,600/);
+});
+
+test('$1,000,000 counts, $999,999 does not, and the wording follows the data', () => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const prior12 = window12.map((m) => m.replace('2026', '2025'));
+  const sale = (extra) => ({ month: '2026-12', town: 'YISHUN', flat_type: '4 ROOM', block: '1', street_name: 'YISHUN AVE 1', storey_range: '04 TO 06', floor_area_sqm: '90', flat_model: 'Model A', remaining_lease: '70 years', resale_price: '999999', ...extra });
+  const rows = [
+    sale({}), sale({ month: '2026-11' }), sale({ resale_price: '1000000' }), sale({ month: '2025-12', resale_price: '2000000' }),
+    sale({ town: 'BEDOK', flat_type: '3 ROOM', flat_model: 'Terrace', resale_price: '1100000', storey_range: '01 TO 03' }),
+    sale({ town: 'BEDOK', storey_range: '25 TO 27', remaining_lease: '95 years' }), sale({ town: 'PUNGGOL' }),
+  ];
+  const st = millionStats({ all: rows, window12, prior12 });
+  assert.deepEqual([st.million, st.n, st.prior.million, st.prior.n], [2, 6, 1, 1]);
+  assert.match(millionCopy(st).lede, /^2 HDB resale flats .* That is 33\.3% of the 6 /);
+  const body = millionBody(st, String);
+  assert.match(body, /The 3-room sale was an HDB terrace house/);
+  assert.match(body, /No flat reached \$1 million in <a href="\/hdb-prices\/punggol\/">Punggol<\/a> \(highest \$999,999\)\./);
+  assert.match(body, /median 95 years of lease left against 70/);
+  assert.match(millionSchema({ st, canonical: 'x', dateModified: '2026-12-29', DATASET: 'd' })[1].mainEntity[3].acceptedAnswer.text, /^Yes\. 1 did from .* or 20\.0% of the 5 4-room/);
+  assert.equal(millionCsv(st, { sourceUrl: 'https://x', licence: 'y' }).trim().split('\n').length, 4);
+  assert.throws(() => millionStats({ all: [sale({})], window12, prior12 }), /no sales/);
+});

@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { ANSWER_LINK_SCRIPT } from '../scripts/lib/article-toc.mjs';
 import { summarise } from '../assets/block-estimate-core.mjs';
+import { dollarCents } from '../assets/property-amount.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, ROOT), 'utf8');
@@ -15,10 +16,24 @@ const schemas = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\
   .map(match => JSON.parse(match[1]));
 const text = value => value.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 
+test('valuation costs reflow at large text sizes without losing the table headers', () => {
+  const page = read('valuation.html');
+  const table = page.split('<div class="val-comparison">')[1]?.split('</div>')[0] || '';
+  assert.match(table, /<table role="table" aria-labelledby="valuation-types-title">/);
+  assert.match(table, /<thead role="rowgroup">/);
+  assert.match(table, /<tbody role="rowgroup">/);
+  assert.equal((table.match(/<tr role="row">/g) || []).length, 4);
+  assert.equal((table.match(/<th scope="col" role="columnheader">/g) || []).length, 2);
+  assert.equal((table.match(/<th scope="row" role="rowheader">/g) || []).length, 3);
+  assert.equal((table.match(/<td role="cell">/g) || []).length, 3);
+  assert.match(page, /@container valuation \(width < 21rem\)[\s\S]*?\.val-comparison :is\(tbody,tr,th,td\)\{display:block\}/);
+  assert.match(page, /\.val-comparison thead\{[^}]*clip-path:inset\(50%\)/);
+});
+
 test('the valuation comparison distinguishes the seller estimate from the official buyer fee', () => {
   const page = read('valuation.html');
   const guide = page.split('id="valuation-types"')[1].split('</section>')[0];
-  const rows = [...guide.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)].map(row => text(row[1]));
+  const rows = [...guide.matchAll(/<tr role="row"><th scope="row" role="rowheader">([\s\S]*?)<\/tr>/g)].map(row => text(row[1]));
   assert.equal(rows.length,3);
   assert.match(rows[0],/^Agent’s estimateFree here/);
   assert.match(rows[1],/^HDB Request for Value\$120 including GST.*buyer using CPF savings or a housing loan.*next working day after the Option Date/);
@@ -176,24 +191,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-27');
+  assert.equal(article.dateModified, '2026-12-30');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-27">Updated Dec 27, 2026</time>'));
+  assert.ok(visible.includes('<time datetime="2026-12-30">Updated Dec 30, 2026</time>'));
   assert.match(visible, /Reviewed 26 Dec 2026/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-27"'));
+  assert.ok(html.includes('property="article:modified_time" content="2026-12-30"'));
   const card = read('insights/index.html').split('<a href="/insights/hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-27T00:00:00+08:00');
+  assert.equal(item.date_modified, '2026-12-30T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-27T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2026-12-30T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -202,8 +217,23 @@ test('review date and descriptions stay aligned across the article, card and fee
   assert.ok(feedUpdated >= Math.max(...entryUpdates), 'feed timestamp must cover its newest entry');
 });
 
+test('the valuation header separates the fee from COV and links directly to each answer', () => {
+  const header = visible.split('<header class="article-header">')[1].split('<div class="article-byline">')[0];
+  const lead = text(header.split('<p class="article-lede">')[1].split('</p>')[0]);
+  assert.match(lead, /^The buyer pays \$120 including GST for an HDB Request for Value\. Cash over valuation \(COV\) is separate\./);
+  const amounts = [...lead.matchAll(/\$([\d,]+)/g)].map(([, n]) => Number(n.replaceAll(',', '')));
+  assert.deepEqual(amounts, [120, 600000, 588000, 12000]);
+  assert.equal(amounts[1] - amounts[2], amounts[3]);
+  const nav = header.split('<nav class="seller-jumps" aria-label="HDB valuation tools and fees">')[1].split('</nav>')[0];
+  const links = [...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(([, id, label]) => [id, text(label)]);
+  assert.deepEqual(links, [
+    ['home-valuation', 'Check block sales'], ['cov-calculator', 'Calculate COV'],
+    ['hdb-valuation-fee', 'Fee & deadline'], ['hdb-valuation-result', 'Find my result'],
+  ]);
+  for (const [id] of links) assert.equal(visible.split('id="'+id+'"').length, 2, id);
+});
+
 test('sellers can check block sales directly from the valuation guide', () => {
-  assert.match(html, /class="article-lede"[^>]*>.*href="#home-valuation"/);
   const start = html.indexOf('<section id="home-valuation"');
   const end = html.indexOf('<h2 id="a-worked-example"', start);
   assert.ok(start > 0 && end > start);
@@ -214,6 +244,9 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.equal(amounts[0] - amounts[1], amounts[2]);
   assert.match(section, /id="guide-estimate" data-jt-estimate data-context="hdb-valuation-guide"/);
   assert.match(section, /data-scroll-on-result="start"/);
+  assert.ok(section.indexOf('id="guide-estimate"') < section.indexOf('href="/neighbour-prices/#block-example"'));
+  const offer = section.split('id="hdb-valuation-calculator"')[1];
+  for (const id of ['home-valuation', 'cov-calculator']) assert.ok(offer.includes('href="#'+id+'"'));
   assert.match(section, /<form class="jte-form" action="\/neighbour-prices\/#block-search" method="get"/);
   assert.doesNotMatch(section, /<form[^>]+novalidate/i);
   assert.match(read('assets/block-estimate.js'), /form\.noValidate = true/);
@@ -271,7 +304,7 @@ test('valuation fee intent: title, answer box, fee section and sources', () => {
   const snippet = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.ok(snippet.length <= 155);
   assert.match(snippet, /\$600,000 purchase.*\$12,000/);
-  assert.match(visible, /\$588,000, the \$12,000 gap is <a href="#a-worked-example">/);
+  assert.match(visible, /\$600,000.*\$588,000.*\$12,000 in cash for COV/);
   assert.ok(title.length <= 60, title);
   assert.ok((visible.match(/valuation fee/gi) || []).length >= 2);
   assert.match(visible, /<h2 id="hdb-valuation-fee">HDB valuation fee and who pays<\/h2>/);
@@ -299,6 +332,8 @@ test('valuation introduction distinguishes estimates from the official value and
   const intro = visible.split('<section class="article-body"')[1].split('<h2 ')[0].split('</nav>').pop();
   assert.match(intro, /only HDB can confirm the official value/);
   assert.ok(intro.includes('href="/neighbour-prices/"'));
+  assert.ok(intro.includes('href="#home-valuation">HDB valuation calculator</a>'));
+  assert.match(intro, /at least three sales of your flat type/);
   assert.ok(intro.includes('href="#a-worked-example"'));
   assert.ok(visible.includes('id="a-worked-example"'));
 });
@@ -357,13 +392,15 @@ test('the valuation guide ends with one HDB estimate and a separate WhatsApp rou
   assert.equal((end.match(/href="[^"]*valuation\.html/g) || []).length, 1);
 });
 
-test('COV calculator clears stale results and never suggests a negative cash payment', () => {
+async function covTool({ legacy = false, offline = false } = {}) {
   const fields = {};
-  for (const name of ['cov-price', 'cov-value']) {
+  for (const name of ['cov-price', 'cov-value', 'cov-budget']) {
     const input = visible.match(new RegExp(`<input id="${name}"[^>]+>`))[0];
     assert.doesNotMatch(input, / name=/);
+    assert.match(input, /inputmode="decimal" autocomplete="off"/);
+    if (legacy && name === 'cov-budget') continue;
     fields[name] = {
-      value: input.match(/value="([^"]+)"/)[1],
+      value: input.match(/value="([^"]+)"/)?.[1] ?? '',
       setAttribute(key, value) { this[key] = value; },
     };
   }
@@ -372,8 +409,19 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   const window = { jtTrackCalculator: (...args) => tracked.push(args) };
   fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { listeners[event] = fn; } };
   const result = fields['cov-result'] = {};
-  vm.runInNewContext(read('assets/hdb-cov.js'), { window, document: { getElementById: id => fields[id] } });
-  const update = listeners.input;
+  fields['cov-help'] = { textContent: visible.match(/<p id="cov-help">([^<]+)</)[1] };
+  if (!legacy) {
+    fields['cov-limit'] = { hidden: true };
+    fields['cov-comparison'] = {};
+  }
+  const script = read('assets/hdb-cov.js').replace("import('./property-amount.mjs')", 'moduleLoad');
+  await vm.runInNewContext(script, { window, document: { getElementById: id => fields[id] },
+    moduleLoad: offline ? Promise.reject(new Error('offline')) : Promise.resolve({ dollarCents }) });
+  return { fields, result, update: listeners.input, listeners, tracked };
+}
+
+test('COV calculator clears stale results and never suggests a negative cash payment', async () => {
+  const { fields, result, update, listeners, tracked } = await covTool();
   assert.deepEqual(tracked, [], 'initial illustration is not a calculator start');
   assert.equal(fields['cov-tool'].hidden, false);
   assert.match(result.textContent, /S\$12,000$/);
@@ -401,6 +449,80 @@ test('COV calculator clears stale results and never suggests a negative cash pay
   assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
   assert.equal(fields['cov-value']['aria-invalid'], 'false');
   assert.match(result.textContent, /S\$10,000$/);
+});
+
+test('COV budget compares only the cash gap and gives a minimum HDB value without predicting it', async () => {
+  const { fields, result, update, tracked, listeners } = await covTool();
+  const price = fields['cov-price'], value = fields['cov-value'], budget = fields['cov-budget'];
+  const comparison = fields['cov-comparison'];
+  assert.equal(fields['cov-limit'].hidden, false);
+  assert.equal(comparison.textContent, '');
+  assert.match(fields['cov-help'].textContent, /600k/);
+  assert.match(visible, /at least S\$590,000\. At S\$588,000, COV would be S\$12,000, or S\$2,000 over budget/);
+  assert.match(visible, /for="cov-price cov-value cov-budget" aria-live="polite"/);
+  budget.value = '10k';
+  value.value = 'SGD 588,000';
+  for (const entry of ['600k', 'S$600,000', '$600000', '0.6m', '600,000.00']) {
+    price.value = entry;
+    update();
+    assert.match(result.textContent, /S\$12,000$/);
+    assert.match(comparison.textContent, /^S\$2,000 over.*at least S\$590,000/);
+  }
+  value.value = '590k';
+  update();
+  assert.match(comparison.textContent, /^Exactly on your COV budget/);
+  value.value = '595k';
+  update();
+  assert.match(comparison.textContent, /^S\$5,000 under/);
+  budget.value = '0';
+  update();
+  assert.match(comparison.textContent, /^S\$5,000 over.*at least S\$600,000/);
+  value.value = '610k';
+  update();
+  assert.match(result.textContent, /S\$0$/);
+  assert.match(comparison.textContent, /^Exactly on/);
+  budget.value = '700k';
+  update();
+  assert.match(comparison.textContent, /covers the full agreed price/);
+  budget.value = '10k';
+  value.value = '';
+  update();
+  assert.match(comparison.textContent, /^The HDB value would need to be at least S\$590,000/);
+  price.value = '1.0000001m';
+  update();
+  assert.equal(comparison.textContent, '');
+  price.value = '600k';
+  value.value = '588k';
+  for (const bad of ['-1', '1e5', '9.99999k', '9,00', '0.99', '9007199254740992']) {
+    budget.value = bad;
+    update();
+    listeners.change();
+    assert.equal(budget['aria-invalid'], 'true');
+    assert.match(comparison.textContent, /^Enter a whole/);
+    assert.doesNotMatch(comparison.textContent, /S\$/);
+    assert.match(result.textContent, /S\$12,000$/);
+  }
+  assert.ok(tracked.every(args => args.join() === 'hdb_cov,start'));
+  budget.value = ' ';
+  update();
+  assert.equal(budget['aria-invalid'], 'false');
+  assert.equal(comparison.textContent, '');
+  listeners.change();
+  assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
+});
+
+test('COV calculations still work on older pages and without the optional amount parser', async () => {
+  for (const legacy of [false, true]) {
+    const { fields, result, update } = await covTool({ legacy, offline: true });
+    assert.doesNotMatch(fields['cov-help'].textContent, /600k/);
+    assert.match(result.textContent, /S\$12,000$/);
+    fields['cov-price'].value = '600k';
+    update();
+    assert.match(result.textContent, /^Enter a positive/);
+    fields['cov-price'].value = '599,000';
+    update();
+    assert.match(result.textContent, /S\$11,000$/);
+  }
 });
 
 test('resale buyers can move from financing and valuation to the offer example', () => {

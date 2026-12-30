@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HDB BTO Calculator — Budget & Downpayment 2026 | PropertySG</title>
-<meta name="description" content="Estimate your HDB BTO budget, downpayment and monthly instalment. Check the cash option fee and what you pay at signing and key collection.">
+<meta name="description" content="Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <meta name="application-name" content="PropertySG">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="HDB BTO Calculator — Budget & Downpayment | Joe Tay">
-<meta property="og:description" content="See how savings, income and the first-timer family grant affect your BTO budget. Check what you pay at booking, signing and key collection.">
+<meta property="og:description" content="Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.">
 <meta property="og:url" content="https://joetay.com/bto-calculator/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HDB BTO Calculator — Budget & Downpayment | Joe Tay">
-<meta name="twitter:description" content="See how savings, income and the first-timer family grant affect your BTO budget. Check what you pay at booking, signing and key collection.">
+<meta name="twitter:description" content="Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta name="twitter:image:alt" content="Sunlit living room with keys on the coffee table and a dining table by the balcony.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230b1e3f'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' font-weight='700' text-anchor='middle' fill='%2310b981'%3EP%3C/text%3E%3C/svg%3E">
@@ -38,8 +38,8 @@
   "@type": "WebPage",
   "name": "HDB BTO Calculator — Budget & Downpayment | Joe Tay",
   "url": "https://joetay.com/bto-calculator/",
-  "dateModified": "2026-12-27",
-  "description": "Estimate your HDB BTO budget, downpayment and monthly instalment. Check the option fee, first-timer family grant and payment schedule.",
+  "dateModified": "2026-12-30",
+  "description": "Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
   "primaryImageOfPage": {"@type": "ImageObject", "url": "https://joetay.com/joetay-social-preview.jpg"},
@@ -109,6 +109,11 @@
    "@type": "Question",
    "name": "How much downpayment do I need for a BTO flat?",
    "acceptedAnswer": {"@type": "Answer", "text": "If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself."}
+  },
+  {
+   "@type": "Question",
+   "name": "Is $10,000 cash plus $90,000 in CPF savings enough for a $400,000 BTO flat with a 75% bank loan?",
+   "acceptedAnswer": {"@type": "Answer", "text": "No. The $100,000 covers the 25% downpayment in total, but at least $20,000 must be cash under the standard payment schedule. That leaves a $10,000 cash shortfall. For a 4-room flat, the $2,000 option fee paid at booking forms part of the downpayment. Stamp duty and legal costs are separate."}
   },
   {
    "@type": "Question",
@@ -235,6 +240,8 @@ html.jt-theme-dark .calc-form :is(input,select){border-color:#8593a7}
 .calc-result-value.big{font-size:2.3rem;font-size:min(2.3rem,16cqi);color:var(--emerald);text-shadow:0 2px 20px rgba(16,185,129,0.25)}
 .calc-result-detail{font-size:0.86rem;color:#dbe5ef;margin-top:4px;line-height:1.45}
 #budgetCaution{color:#ffe2a8;margin-top:10px}
+#cashCheck{margin-top:10px}
+#savingsHelp,#bookingCashHelp,#btoError{margin-top:7px}
 #timelineDetail span{display:block;margin-top:8px}
 #timelineDetail br{display:none}
 #btoBreakdown .calc-result:not(:last-child, [hidden]){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
@@ -324,7 +331,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -417,6 +424,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="field-error" id="savingsError" hidden>Enter savings in dollars and cents, for example 60,000.</p>
       <p id="savingsHelp" class="sub">Include the cash option fee. Exclude grants, stamp duty and legal costs.</p>
     </div>
+    <div class="calc-field">
+      <label for="bookingCash">Cash included in savings <span class="hint">optional</span></label>
+      <input type="text" id="bookingCash" inputmode="decimal" autocomplete="off" placeholder="e.g. 10,000" aria-describedby="bookingCashHelp btoError" aria-errormessage="bookingCashError">
+      <p class="field-error" id="bookingCashError" hidden>Enter the cash amount from $0 up to your total downpayment savings.</p>
+      <p class="field-error" id="btoError" hidden></p>
+      <p id="bookingCashHelp" class="sub">Enter your cash before booking to check the option fee and bank minimum. Leave blank if you only know the total.</p>
+    </div>
     <div class="bto-pair">
       <div class="calc-field">
         <label for="age">Age for loan</label>
@@ -451,7 +465,6 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       </label>
       <p id="grantHelp" class="sub">A core member needs 12 months&#39; continuous employment and must still be working at HFE application. <a href="#bto-assumptions">Check the grant conditions</a>.</p>
     </div>
-    <p class="field-error" id="btoError" hidden></p>
     <a class="bto-jump" href="#btoResults" data-jt-result-actions>View budget and payments ↓</a>
   </fieldset>
   <aside class="calc-results" id="btoResults" aria-labelledby="bto-result-title" tabindex="-1" data-jt-result-actions>
@@ -461,6 +474,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="calc-result-value big" id="maxBudget">$—</div>
       <div class="calc-result-detail" id="maxBudgetDetail">Use the examples below if the calculator does not load.</div>
       <p class="calc-result-detail" id="budgetCaution" hidden></p>
+      <p class="calc-result-detail" id="cashCheck" hidden></p>
     </div>
     <div id="btoBreakdown" hidden>
       <div class="calc-result">
@@ -514,16 +528,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="calc-disclaimer" id="bto-assumptions" aria-labelledby="bto-assumptions-title">
   <h2 id="bto-assumptions-title">What the BTO estimate assumes</h2>
   <p><strong>Planning estimate only.</strong> Your <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/application-for-an-hdb-flat-eligibility-hfe-letter">HDB Flat Eligibility (HFE) letter</a> confirms your flat eligibility, grants and HDB loan. Check the <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families">income ceiling for your flat and household</a>. Allow separately for <a href="/stamp-duty-calculator/">stamp duty</a> and legal fees.</p>
-  <p><strong>Cash and CPF.</strong> You need <a href="https://www.mynicehome.gov.sg/get-started/hdb-bto-sbf-buying-guide/">cash for the option fee</a> at booking. It counts towards the downpayment. The calculator combines cash and CPF Ordinary Account (OA) savings. Check how much is available in cash. Figures are rounded to whole dollars.</p>
+  <p><strong>Cash and CPF.</strong> You need <a href="https://www.mynicehome.gov.sg/get-started/hdb-bto-sbf-buying-guide/">cash for the option fee</a> at booking. It counts towards the downpayment. To check the cash minimum, include cash and usable CPF Ordinary Account (OA) savings in your total, then enter the cash portion separately. The calculator uses the displayed flat price for the 5% bank minimum. Other figures are rounded to whole dollars.</p>
   <p><strong>Family grant.</strong> Only tick the box for a first-timer family. HDB uses average gross household income over the months worked in the 12-month period ending two months before the HFE application. Use that average for the estimate. The ceiling is $9,000. The full grant assumes the lease covers the youngest core member to age 95. Check <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/enhanced-cpf-housing-grant">HDB’s EHG conditions</a> and <a href="/insights/enhanced-cpf-housing-grant-singapore.html">grant amounts by income</a>.</p>
   <p><strong>Loan and monthly instalment.</strong> We assume a 99-year lease, no other debts or housing loans, a 75% loan limit and a 30% Mortgage Servicing Ratio. The term is capped at 25 years or the whole years remaining to age 65, whichever is shorter. We assess an <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">HDB loan at 3%</a> and show repayment at the <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate">2.6% concessionary rate</a>. For a bank loan, we use the <a href="https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/ppd/notice-645/21082025-notice-645_tdsr---notice-2025-clean.pdf#page=15">4% assessment floor</a>. A higher rate after a promotion can reduce the loan. Use your bank’s quote for actual repayments.</p>
-  <p>Calculator updated <time datetime="2026-12-27">27 December 2026</time>.</p>
+  <p>Calculator updated <time datetime="2026-12-30">30 December 2026</time>.</p>
 </section>
 <section class="calc-faq" aria-labelledby="calc-questions">
   <h2 id="calc-questions">Common questions</h2>
   <details>
     <summary>How much downpayment do I need for a BTO flat?</summary>
     <p>If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself.</p>
+  </details>
+  <details>
+    <summary>Is $10,000 cash plus $90,000 in CPF savings enough for a $400,000 BTO flat with a 75% bank loan?</summary>
+    <p>No. The $100,000 covers the 25% downpayment in total, but at least $20,000 must be cash under the standard payment schedule. That leaves a $10,000 cash shortfall. For a 4-room flat, the $2,000 option fee paid at booking forms part of the downpayment. Stamp duty and legal costs are separate.</p>
   </details>
   <details>
     <summary>What is the Staggered Downpayment Scheme?</summary>
@@ -562,6 +580,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </table>
   </div>
   <p>For a 75% loan limit, the calculator follows HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/sign-agreement-for-lease" target="_blank" rel="noopener">standard signing schedule</a>. It counts the option fee once. With a bank loan, at least 5% of the price must come from cash. With an HDB loan, you can use CPF Ordinary Account savings, cash or both for the downpayment. If you borrow less than 75%, the amount you need to cover at <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/overview/plan-finances" target="_blank" rel="noopener">key collection</a> increases.</p>
+  <p><strong>How much cash do you need for a $400,000 BTO flat?</strong> On the standard schedule with a 75% bank loan, you pay $80,000 by signing. At least $20,000 of that must be cash. A $2,000 <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/booking-of-flat">4-room booking fee</a> counts towards the downpayment. Enter your total savings and <a href="#bookingCash">check the cash portion</a> before setting a budget.</p>
   <p class="calc-source">Source: HDB, <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/hdb-launches-9012-flats-in-february-2026-bto-and-sbf-exercises/Annex-B.pdf" target="_blank" rel="noopener">administrative details for the February 2026 BTO exercise</a> (option fees, signing within nine months, 10% and 20% at signing, 2.5% for deferred income assessment) and <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/increase-in-income-ceilings-and-greater-support-for-families-with-children/Annex-A.pdf" target="_blank" rel="noopener">revised income ceilings, August 2026</a>. Checked 30 October 2026.</p>
 </section>
 <section class="calc-faq calc-explain" aria-labelledby="bto-examples-title">
@@ -590,6 +609,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <li><a href="/insights/hdb-downpayment-cash-cpf-grants.html">HDB downpayment: cash, CPF and grants</a><span>How the 25% is actually paid on a new flat.</span></li>
     <li><a href="/insights/hdb-loan-vs-bank-loan-singapore.html">HDB loan vs bank loan</a><span>Rate, cash portion and the one-way switch.</span></li>
     <li><a href="/insights/hdb-income-ceiling-2026-ndr-changes.html">HDB income ceiling 2026</a><span>What changed on 24 August and who it affects.</span></li>
+    <li><a href="/renovation-loan-calculator/">Renovation loan calculator</a><span>Budget for work after key collection separately from the downpayment.</span></li>
   </ul>
 </section>
 <footer class="calc-footer">
@@ -755,6 +775,10 @@ function dollars(value) {
   return Number.isSafeInteger(cents * 100) ? cents / 100 : null;
 }
 
+function cashLabel(cents) {
+  return '$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: cents % 100 ? 2 : 0 });
+}
+
 function checkField(id, valid) {
   const error = field(id + 'Error');
   field(id).setCustomValidity(valid ? '' : error.textContent);
@@ -778,6 +802,8 @@ function clearEstimate(message) {
   field('btoBreakdown').hidden = true;
   field('ehgRow').hidden = true;
   field('budgetCaution').hidden = true;
+  field('cashCheck').textContent = '';
+  field('cashCheck').hidden = true;
   field('copyResult').hidden = true;
   field('maxBudgetDetail').textContent = message;
   setContact('Hi Joe, I used the BTO calculator');
@@ -786,17 +812,22 @@ function clearEstimate(message) {
 function recalc() {
   const income = dollars(field('income').value);
   const savings = dollars(field('savings').value);
+  const cashGiven = field('bookingCash').value.trim() !== '';
+  const cash = cashGiven ? dollars(field('bookingCash').value) : null;
+  const validCash = !cashGiven || (cash !== null && (savings === null || cash <= savings));
   const age = Number(field('age').value);
   const optionFee = Number(field('flatType').value);
   const loanType = document.querySelector('[name="loanType"]:checked').value;
   const ageValid = Number.isFinite(age) && age >= 21 && age <= 64;
   checkField('income', income > 0);
   checkField('savings', savings !== null);
+  checkField('bookingCash', validCash);
+  field('bookingCashHelp').hidden = !validCash;
   checkField('age', ageValid);
   field('flatHelp').hidden = optionFee !== 500;
   field('btoError').textContent = '';
   field('btoError').hidden = true;
-  if (income === null || income <= 0 || savings === null || !ageValid) {
+  if (income === null || income <= 0 || savings === null || !validCash || !ageValid) {
     clearEstimate('Check the highlighted fields to see a budget and payment schedule.');
     return;
   }
@@ -826,17 +857,25 @@ function recalc() {
   const downpayment = Math.round(maxPrice) - Math.round(loan);
   const signing = Math.round(maxPrice * (loanType === 'HDB' ? 0.10 : 0.20));
   const atKeys = downpayment - signing;
-  const cashAtSigning = Math.ceil(Math.round(maxPrice) / 20);
+  // Five cents per dollar of the displayed price, even for a non-round budget.
+  const signingCashCents = Math.round(maxPrice) * 5;
 
-  // CPF and grants do not replace the cash needed for booking or a bank loan.
-  // The combined savings entry is an upper bound on the cash available.
+  // The option fee is part of the downpayment. Compare cash before booking
+  // to each requirement, without adding the fee to the bank's 5% minimum.
+  // With no cash split, savings are only an upper bound on the cash available.
+  const availableCents = Math.round((cashGiven ? cash : savings) * 100);
+  const minimumCents = Math.max(optionFee * 100, loanType === 'Bank' ? signingCashCents : 0);
   let shortfall = '';
-  if (savings < optionFee) {
+  if (availableCents < optionFee * 100) {
     shortfall = `You need ${fmt(optionFee)} in cash to book this flat. CPF and grants cannot pay the option fee.`;
-  } else if (loanType === 'Bank' && savings < cashAtSigning) {
-    shortfall = `The grant-based estimate would need ${fmt(cashAtSigning)} in cash by signing. Your savings are lower. Check a smaller purchase with your bank.`;
+    if (cashGiven) shortfall += ` You are ${cashLabel(optionFee * 100 - availableCents)} short at booking.`;
+  } else if (availableCents < minimumCents) {
+    shortfall = `The ${fmt(maxPrice)} estimate needs ${cashLabel(minimumCents)} in cash by signing. `
+      + (cashGiven ? `You are ${cashLabel(minimumCents - availableCents)} short.` : 'Your total savings are lower.')
+      + ' Check a lower price with your bank.';
   }
   if (shortfall) {
+    field('bookingCashHelp').hidden = true;
     field('btoError').textContent = shortfall;
     field('btoError').hidden = false;
     clearEstimate(shortfall);
@@ -855,6 +894,12 @@ function recalc() {
   }
   field('budgetCaution').textContent = caution.join(' ');
   field('budgetCaution').hidden = !caution.length;
+  field('cashCheck').hidden = !cashGiven;
+  field('cashCheck').textContent = cashGiven
+    ? loanType === 'Bank' && signingCashCents >= optionFee * 100
+      ? `Your cash covers the ${cashLabel(signingCashCents)} minimum by signing, including the booking fee.`
+      : `Your cash covers the ${fmt(optionFee)} booking fee.`
+    : '';
   field('maxBudget').textContent = fmt(maxPrice);
   field('maxBudgetDetail').textContent = maxPrice === funds / (1 - ltv)
     ? 'Limited by your 25% downpayment.' : 'Limited by what you can borrow.';
@@ -880,7 +925,7 @@ function recalc() {
     field('tlSigning').textContent = '2. The option fee exceeds the standard signing amount. Confirm the split with HDB.';
     field('tlKeys').textContent = '3. Check the remaining payment with HDB before key collection.';
   } else {
-    field('tlSigning').textContent = `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${fmt(cashAtSigning)} in cash by then.` : ''}`;
+    field('tlSigning').textContent = `2. Pay ${fmt(signing - optionFee)} more at signing.${loanType === 'Bank' ? ` Have at least ${cashLabel(signingCashCents)} in cash by then.` : ''}`;
     field('tlKeys').textContent = `3. Pay ${fmt(atKeys)} at key collection. The loan covers ${fmt(loan)}.`;
   }
 
@@ -909,7 +954,7 @@ function update() {
   window.jtTrackCalculator?.('bto', 'start');
   if (resultSummary) recalcTimer = setTimeout(() => window.jtTrackCalculator?.('bto', 'result'), 250);
 }
-for (const id of ['income', 'savings', 'age']) field(id).addEventListener('input', update);
+for (const id of ['income', 'savings', 'bookingCash', 'age']) field(id).addEventListener('input', update);
 for (const id of ['flatType', 'firstTimer']) field(id).addEventListener('change', update);
 document.querySelectorAll('[name="loanType"]').forEach(el => el.addEventListener('change', update));
 window.addEventListener('pageshow', () => {

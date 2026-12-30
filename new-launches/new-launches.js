@@ -43,8 +43,19 @@
     });
   }
 
+  function searchDestination(terms, balance, timeline){
+    if(balance && (terms.includes('balance') || terms.includes('availability'))){
+      var label = balance.startsWith('availability-') ? 'Check release details' : 'See the sales breakdown';
+      return { section:balance, label:label };
+    }
+    if(timeline && terms.some(function(term){ return /^(dates?|preview|booking)$/.test(term); })){
+      return { section:timeline, label:'See the launch timeline' };
+    }
+    return { section:'', label:'View project details' };
+  }
+
   if(typeof document === 'undefined'){
-    if(typeof module !== 'undefined') module.exports = { searchTokens, matchesSearch };
+    if(typeof module !== 'undefined') module.exports = { searchTokens, matchesSearch, searchDestination };
     return;
   }
 
@@ -75,6 +86,23 @@
   if(toTop){
     toTop.addEventListener('click', function(){
       window.scrollTo({top:0, behavior:'smooth'});
+    });
+  }
+
+  // WebKit can place the next field under the fixed contact bar on Tab.
+  var contactBar = document.querySelector('.nl-mobile-cta');
+  var projectForm = document.querySelector('form#projectForm');
+  if(contactBar && projectForm){
+    projectForm.addEventListener('focusin', function(event){
+      var field = event.target;
+      requestAnimationFrame(function(){
+        if(document.activeElement !== field || !contactBar.offsetHeight) return;
+        var box = field.getBoundingClientRect();
+        var top = contactBar.getBoundingClientRect().top;
+        if(box.height && box.height < top && box.bottom > top && box.top < window.innerHeight){
+          window.scrollBy({top:Math.ceil(box.bottom - top + 8), behavior:'instant'});
+        }
+      });
     });
   }
 
@@ -175,6 +203,17 @@
       return Number(a.getAttribute('data-default-order')) - Number(b.getAttribute('data-default-order'));
     }
 
+    // A named question can open the relevant section. A plain project
+    // search, including after Reset or browser Back, opens the full page.
+    function setCardDestination(card, terms){
+      var next = searchDestination(terms, card.getAttribute('data-balance'), card.getAttribute('data-timeline'));
+      var link = card.querySelector('a.nl-card');
+      if(!link || link.hash.slice(1) === next.section) return;
+      link.setAttribute('href', link.getAttribute('href').split('#')[0] + (next.section ? '#' + next.section : ''));
+      var label = link.querySelector('.nl-card-link');
+      if(label) label.firstChild.textContent = next.label + ' ';
+    }
+
     function applyCatalogControls(announce){
       var terms = searchTokens(search.value);
       var shown = 0;
@@ -193,7 +232,10 @@
           (!typeFilter.value || card.getAttribute('data-property-type') === typeFilter.value) &&
           (!tenureFilter.value || card.getAttribute('data-tenure') === tenureFilter.value);
         card.hidden = !visible;
-        if(visible) shown++;
+        if(visible){
+          setCardDestination(card, terms);
+          shown++;
+        }
       });
       resultCount.textContent = shown;
       if(resultUnit) resultUnit.textContent = shown === 1 ? 'project' : 'projects';

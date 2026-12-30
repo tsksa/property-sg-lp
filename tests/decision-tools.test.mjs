@@ -2,10 +2,48 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { repaymentEstimate, rateChangeEstimate, commissionEstimate } from '../assets/decision-calculations.mjs';
-import { priceCents } from '../assets/property-amount.mjs';
+import { loanFromPayment, repaymentEstimate, rateChangeEstimate, commissionEstimate, fixedCommissionEstimate } from '../assets/decision-calculations.mjs';
+import { dollarCents } from '../assets/property-amount.mjs';
+import { calculatorValue } from '../assets/calculator-input.mjs';
 
 const loan = { principal: 300000, annualRatePercent: 2.6, years: 25 };
+
+test('a monthly payment gives the present value of the instalments, rounded down to dollars', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  const example = html.split('id="loan-from-payment"')[1].split('</p>')[0];
+  for (const [annualRatePercent, years, expected] of [[2.6, 25, 440849], [2.6, 20, 373979], [3.5, 25, 399501]]) {
+    const principal = loanFromPayment({ paymentCents: 200000, years, annualRatePercent });
+    assert.equal(principal, expected);
+    assert.ok(example.includes('S$' + expected.toLocaleString('en-SG')));
+  }
+  for (const years of [1, 10, 25, 30]) {
+    for (const annualRatePercent of [0, 0.0001, 2.6, 3.625, 5.75, 12]) {
+      const paymentCents = 123456;
+      const principal = loanFromPayment({ paymentCents, years, annualRatePercent });
+      let discounted = 0;
+      for (let i = 1; i <= years * 12; i++) discounted += paymentCents / (1 + annualRatePercent / 1200) ** i;
+      assert.equal(principal, Math.floor(discounted / 100));
+      const result = repaymentEstimate({ principal, years, annualRatePercent });
+      assert.ok(result.paymentCents <= paymentCents);
+      assert.equal(result.schedule.at(-1).balanceCents, 0);
+    }
+  }
+});
+
+test('monthly payment input respects cents, term, rate and supported principal range', () => {
+  const from = (paymentCents, years = 25, annualRatePercent = 0) =>
+    loanFromPayment({ paymentCents, years, annualRatePercent });
+  assert.equal(from(200000), 600000);
+  assert.equal(from(1), 3);
+  assert.equal(from(1, 1), null);
+  assert.equal(from(33333333), 99999999);
+  assert.equal(from(33333334), null);
+  for (const invalid of [null, '', 0, -1, 1.5, Infinity, Number.NaN, Number.MAX_SAFE_INTEGER]) {
+    assert.equal(from(invalid), null);
+  }
+  for (const years of [0, 1.5, 31]) assert.throws(() => from(100, years), RangeError);
+  for (const rate of [-1, 101, NaN]) assert.throws(() => from(100, 10, rate), RangeError);
+});
 const quote = { salePrice: 600000, ratePercent: 1, gstTreatment: 'exclusive', extras: 0 };
 
 test('repayment matches the published example and reconciles every cent', () => {
@@ -118,6 +156,20 @@ test('GST-inclusive quotes preserve the quoted total, and non-GST quotes add non
   assert.equal(none.gstCents, 0);
 });
 
+test('a fixed quote and a percentage producing the same fee handle GST and extras identically', () => {
+  for (const gstTreatment of ['none', 'inclusive', 'exclusive']) {
+    const costs = { gstTreatment, extras: 109.11 };
+    assert.deepEqual(fixedCommissionEstimate({ fee: 6000, ...costs }),
+      commissionEstimate({ salePrice: 600000, ratePercent: 1, ...costs }));
+  }
+  assert.deepEqual(fixedCommissionEstimate({ fee: 6540, gstTreatment: 'inclusive', extras: 109.11 }),
+    { feeCents: 600000, gstCents: 54000, extrasCents: 10911, totalCents: 664911 });
+  assert.equal(fixedCommissionEstimate({ fee: 0, gstTreatment: 'none', extras: 129.45 }).totalCents, 12945);
+  for (const fee of [NaN, Infinity, null, -1, '6000', 100000001]) {
+    assert.throws(() => fixedCommissionEstimate({ fee, gstTreatment: 'exclusive', extras: 0 }), RangeError);
+  }
+});
+
 test('fractional commission amounts reconcile to cents in every GST mode', () => {
   for (const gstTreatment of ['none', 'inclusive', 'exclusive']) {
     const result = commissionEstimate({ salePrice: 543210.12, ratePercent: 1.23, gstTreatment, extras: 123.45 });
@@ -184,7 +236,14 @@ test('repayment results offer privacy-safe next actions', () => {
   assert.doesNotMatch(js, /calculator_result_(?:generated|copied)'[^;]+(?:principal|annualRatePercent|years|paymentCents)/);
 });
 
-test('a second mortgage quote uses the same principal and term and stays out of the contact link', () => {
+test('the repayment field keeps dollar signs, commas and k or m suffixes for validation', () => {
+  const html = fs.readFileSync(new URL('../calculator/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<input type="text" id="repaymentPrincipal"[^>]*inputmode="decimal"[^>]*required aria-describedby="repaymentIntro repaymentError"/);
+  assert.match(html, /id="repaymentIntro">[^<]*S\$300,000 or 300k/);
+  assert.match(html, /<dt>Loan amount used<\/dt><dd id="repaymentAmount"><\/dd>/);
+});
+
+test('mortgage quotes use the full loan amount and only the first rate reaches the contact link', () => {
   const js = fs.readFileSync(new URL('../assets/repayment-calculator.mjs', import.meta.url), 'utf8');
   const element = () => ({addEventListener() {}, append() {}, replaceChildren() {}, removeAttribute() {},
     setAttribute(key, value) { this[key] = value; }, focus() {}});
@@ -199,6 +258,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const fees2 = set('secondFees', '');
   for (const field of [fees1, fees2]) field.addEventListener = (name, fn) => { field[name] = fn; };
   get('repaymentForm').querySelectorAll = () => inputs;
+  get('repaymentForm').addEventListener = (name, fn) => { get('repaymentForm')[name] = fn; };
   const firstPeriod = get('changeAfterYears');
   const compareYears = get('compareYears');
   for (const select of [firstPeriod, compareYears]) {
@@ -209,7 +269,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   const budgetMode = { set checked(value) { repaymentMode.checked = !value; } };
   const jump = { hash: '#home-loan-rate-change', addEventListener(name, listener) { this[name] = listener; } };
   const win = { location: { hash: '' }, addEventListener: jump.addEventListener };
-  const context = vm.createContext({repaymentEstimate, rateChangeEstimate, priceCents, window:win, document:{
+  const context = vm.createContext({repaymentEstimate, loanFromPayment, rateChangeEstimate, dollarCents, window:win, document:{
     getElementById:get, createElement:element,
     querySelector:selector => selector.includes('value="affordability"') ? budgetMode
       : selector.includes(':checked') && !repaymentMode.checked ? { value: 'affordability' } : repaymentMode,
@@ -224,6 +284,86 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   assert.equal(get('repaymentQuick').textContent, 'S$1,361.01');
   assert.equal(get('repaymentJump').hidden, false);
   assert.equal(get('repaymentHint').hidden, true);
+
+  // Returning from a guide can restore rates and the term after module setup
+  // with no input event. The amount can stay at the page default.
+  const events = [];
+  win.jtTrackCalculator = (...args) => events.push(args);
+  set('repaymentYears', 15);
+  set('repaymentRate', 4);
+  set('comparisonRate', 3);
+  repaymentMode.checked = false;
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentPanel').hidden, true);
+  assert.equal(get('repaymentQuick').textContent, 'S$2,219.06');
+  assert.equal(get('repaymentMonthly').textContent, 'S$2,219.06');
+  assert.equal(get('repaymentInterest').textContent, 'S$99,431.74');
+  assert.equal(get('repaymentTerms').textContent, '15 years at 4%');
+  assert.equal(get('rateComparison').hidden, false);
+  const updated = vm.runInContext('lastSummaryText', context);
+  assert.equal(new URL(get('repaymentWhatsapp').href).searchParams.get('text').split('\n\n')[0], updated);
+  assert.ok(updated.includes('S$2,219.06') && updated.includes('15 years') && updated.includes('4% p.a.'));
+  assert.ok(!updated.includes('S$1,361.01') && !updated.includes('3% p.a.'));
+  get('repaymentCopyStatus').textContent = 'Already copied';
+  win.pageshow({ persisted: true });
+  assert.equal(get('repaymentCopyStatus').textContent, 'Already copied');
+  compareYears.value = '3';
+  win.pageshow({ persisted: false });
+  assert.match(get('periodInterest').textContent, /36 months/);
+  set('repaymentYears', 31, false);
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentJump').hidden, true);
+  assert.equal(get('repaymentOutput').hidden, true);
+  assert.equal(get('repaymentQuick').textContent, '');
+  assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  assert.equal(vm.runInContext('lastSummaryText', context), '');
+  set('repaymentYears', 25);
+  set('repaymentRate', 2.6);
+  set('comparisonRate', '');
+  compareYears.value = '2';
+  repaymentMode.checked = true;
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentPanel').hidden, false);
+  assert.equal(get('repaymentWhatsapp').href, originalLink);
+  assert.deepEqual(events, []);
+  delete win.jtTrackCalculator;
+
+  for (const [input, expected] of [
+    ['450k', 450000], [' S$450,000 ', 450000], ['1.2M', 1200000], ['SGD 450.00001k', 450000.01],
+    ['0', 0], ['$0.00', 0], ['.50', 0.5], ['100,000,000', 100000000],
+  ]) {
+    set('repaymentPrincipal', input);
+    assert.ok(vm.runInContext('calculate()', context), input);
+    const summary = get('repaymentWhatsapp').href;
+    const amount = 'S$' + expected.toLocaleString('en-SG', { minimumFractionDigits: 2 });
+    assert.equal(get('repaymentAmount').textContent, amount);
+    assert.ok(new URL(summary).searchParams.get('text').includes('Loan amount: ' + amount + '\n'));
+    if (expected === 450000) assert.equal(get('repaymentQuick').textContent, 'S$2,041.51');
+  }
+  for (const bad of ['-450k', '4,50,000', '450kb', '1.123', '1e6', '100000000.01', '0.000000001m']) {
+    set('repaymentPrincipal', bad);
+    assert.equal(vm.runInContext('calculate()', context), false, bad);
+    assert.ok(get('repaymentOutput').hidden && get('repaymentJump').hidden);
+    assert.match(get('repaymentError').textContent, /loan amount/);
+    assert.equal(get('repaymentPrincipal')['aria-invalid'], 'true');
+    assert.equal(vm.runInContext('lastSummaryText', context), '');
+    assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  }
+  set('repaymentPrincipal', '300k');
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('repaymentWhatsapp').href, originalLink);
+  // Pressing Enter before the live update runs must leave the submitted error in place.
+  let pending;
+  context.setTimeout = fn => { pending = fn; return 1; };
+  context.clearTimeout = id => { if (id === 1) pending = null; };
+  set('repaymentPrincipal', '4,50,000');
+  get('repaymentForm').input();
+  assert.equal(typeof pending, 'function');
+  get('repaymentForm').submit({ preventDefault() {} });
+  assert.equal(pending, null);
+  assert.equal(get('repaymentPrincipal')['aria-invalid'], 'true');
+  set('repaymentPrincipal', 300000);
+  assert.ok(vm.runInContext('calculate()', context));
   for (const [field, previous, label] of [
     ['repaymentPrincipal', 300000, /loan amount/],
     ['repaymentYears', 25, /whole years/],
@@ -246,6 +386,7 @@ test('a second mortgage quote uses the same principal and term and stays out of 
     set('comparisonRate', rate, valid);
     return vm.runInContext('calculate()', context);
   }
+  set('repaymentPrincipal', 'S$300,000');
   assert.ok(compare(0));
   assert.equal(get('rateComparison').hidden, false);
   assert.equal(get('comparisonPayment').textContent, 'S$1,000.00 per month (S$361.01 less)');
@@ -421,13 +562,69 @@ test('a second mortgage quote uses the same principal and term and stays out of 
   win.hashchange({ oldURL: 'https://joetay.com/calculator/#repaymentPanel' });
   assert.equal(panel.hidden, true);
   assert.equal(scrolls, 1);
+
+  // A payment question reopens the repayment panel. The two amounts stay separate.
+  win.location.hash = '#loan-from-payment';
+  get('loan-from-payment').getClientRects = () => [{}];
+  win.hashchange({});
+  assert.equal(panel.hidden, false);
+  let leading;
+  get('repaymentPrincipal').scrollIntoView = () => {};
+  for (const name of ['repaymentAmount', 'repaymentMonthly']) {
+    get(name).previousElementSibling = {};
+    get(name).parentElement = { prepend(label, figure) { leading = figure; } };
+  }
+  set('repaymentYears', 25);
+  set('repaymentRate', 2.6);
+  set('repaymentPrincipal', 'S$300,000');
+  set('comparisonRate', 3.5);
+  get('repaymentForm').input();
+  vm.runInContext('usePayment(true)', context);
+  assert.equal(pending, null);
+  assert.equal(leading, get('repaymentAmount'));
+  assert.equal(get('repaymentPrincipal').value, '2000');
+  assert.equal(get('repaymentQuick').textContent, 'S$440,849');
+  assert.equal(get('repaymentAmount').previousElementSibling.textContent, 'Estimated loan amount');
+  assert.equal(get('repaymentMonthly').textContent, 'S$2,000.00');
+  assert.equal(get('repaymentFinal').textContent, 'S$1,998.93');
+  assert.equal(get('paymentNotice').hidden, true);
+  const message = new URL(get('repaymentWhatsapp').href).searchParams.get('text');
+  assert.match(message, /Loan amount: S\$440,849\.00/);
+  assert.doesNotMatch(message, /3\.5%/);
+  set('repaymentRate', 4);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('paymentNotice').hidden, false);
+  assert.match(get('paymentNotice').textContent, /final payment is S\$2,002\.64/);
+  set('repaymentRate', 100);
+  set('repaymentYears', 30);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.match(get('paymentNotice').textContent, /only cover interest.*S\$25,998\.92/);
+  set('repaymentRate', 2.6);
+  set('repaymentPrincipal', '2k');
+  set('repaymentYears', 20);
+  assert.ok(vm.runInContext('calculate()', context));
+  assert.equal(get('repaymentQuick').textContent, 'S$373,979');
+  assert.equal(get('paymentNotice').hidden, true);
+  vm.runInContext('usePayment(false)', context);
+  assert.equal(leading, get('repaymentMonthly'));
+  assert.equal(get('repaymentAmount').previousElementSibling.textContent, 'Loan amount used');
+  assert.equal(get('repaymentPrincipal').value, 'S$300,000');
+  vm.runInContext('usePayment(true)', context);
+  assert.equal(get('repaymentPrincipal').value, '2k');
+  for (const invalid of ['0', '3,00k', '2000000']) {
+    set('repaymentPrincipal', invalid);
+    assert.equal(vm.runInContext('calculate()', context), false);
+    assert.ok(get('repaymentOutput').hidden);
+    assert.match(get('repaymentError').textContent, /payment/);
+    assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  }
 });
 
 test('the quote tool ignores non-price inputs and shows a usable comparison or field error', () => {
   const html = fs.readFileSync(new URL('../insights/property-agent-commission-singapore.html', import.meta.url), 'utf8');
   assert.match(html, /<form id="commissionForm" novalidate hidden>/);
   assert.match(html, /id="commissionFallback".*href="#commission-worked-examples"/);
-  const inputs = [...html.matchAll(/<input type="number" id="(commission\w+)"[^>]+value="([\d.]+)"/g)];
+  const inputs = [...html.matchAll(/<input type="(?:number|text)" id="(commission\w+)"[^>]+value="([\d.]+)"/g)];
   assert.equal(inputs.length, 5);
   const elements = {}, listeners = {};
   let focused;
@@ -443,16 +640,36 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
       scrollIntoView() {},
     };
   }
-  const numbers = inputs.map(([, id, value]) => Object.assign(get(id), { value, valueAsNumber: Number(value) }));
+  const numbers = inputs.map(([tag, id, value]) => {
+    const dataset = {};
+    if (tag.includes('type="text"')) {
+      dataset.sgdMin = tag.match(/data-sgd-min="(\d+)"/)[1];
+      dataset.sgdMax = tag.match(/data-sgd-max="(\d+)"/)[1];
+    }
+    return Object.assign(get(id), { value, dataset, valueAsNumber: dataset.sgdMin ? NaN : Number(value) });
+  });
   const extra = { id: 'website_url_0', value: '', validity: { valid: true } };
+  for (const side of ['A', 'B']) {
+    get('commissionBasis' + side).value = 'rate';
+    numbers.push(Object.assign(get('commissionFixed' + side), {
+      disabled: true, dataset: { sgdMax: '100000000' }, value: '',
+    }));
+  }
   Object.assign(get('commissionForm'), {
     hidden: true,
-    querySelectorAll: s => s === 'input[type="number"]' ? numbers : [...numbers, extra],
+    querySelectorAll: s => s === 'select'
+      ? ['BasisA', 'BasisB', 'GstA', 'GstB'].map(key => get('commission' + key))
+      : s === 'input[type="number"], input[data-sgd-min]' ? numbers : [...numbers, extra],
     addEventListener: (name, fn) => { listeners[name] = fn; },
   });
   get('commissionGstA').value = get('commissionGstB').value = 'exclusive';
   const script = fs.readFileSync(new URL('../assets/commission-comparison.mjs', import.meta.url), 'utf8');
-  vm.runInNewContext(script.replace(/^import .+;$/m, ''), { document: { getElementById: get }, commissionEstimate });
+  let reveal;
+  vm.runInNewContext(script.replace(/^import .+;$/gm, ''), {
+    document: { getElementById: get, get activeElement() { return elements[focused]; } },
+    window: { addEventListener(name, fn) { listeners[name] = fn; } },
+    pricing: { commissionEstimate, fixedCommissionEstimate }, calculatorValue, requestAnimationFrame(fn) { reveal = fn; },
+  });
   assert.equal(get('commissionForm').hidden, false);
   assert.equal(get('commissionFallback').hidden, true);
   const compare = () => listeners.submit({ preventDefault() {} });
@@ -462,6 +679,31 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   assert.equal(get('commissionTotalB').textContent, '13,080.00');
   assert.equal(get('commissionDifference').textContent, 'Quote A costs S$6,540.00 less.');
   assert.equal(focused, 'commissionDifference');
+  let scrolls = 0;
+  get('commissionOutput').scrollIntoView = () => { scrolls++; };
+  reveal();
+  assert.equal(scrolls, 1);
+  compare();
+  get('commissionPrice').focus();
+  reveal();
+  assert.equal(scrolls, 1);
+  const price = get('commissionPrice');
+  const extras = get('commissionExtrasA');
+  for (const [field, bad, valid] of [[price, '100.01m', '600k'], [extras, '1,000,000.01', 'S$1,000.50'], [price, '6,00', 'SGD 600,000']]) {
+    field.value = bad;
+    compare();
+    assert.equal(focused, field.id);
+    assert.equal(field.attrs['aria-invalid'], 'true');
+    assert.equal(get('commissionOutput').hidden, true);
+    field.value = valid;
+    listeners.input();
+  }
+  compare();
+  listeners.change({ target: { tagName: 'INPUT' } });
+  assert.equal(get('commissionOutput').hidden, false);
+  assert.equal(get('commissionTotalA').textContent, '7,540.50');
+  extras.value = '0';
+  price.value = '600k';
   const rate = get('commissionRateB');
   rate.value = '';
   listeners.input();
@@ -478,29 +720,115 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   compare();
   assert.equal(get('commissionDifference').textContent, 'Both quotes cost S$6,540.00 each.');
   get('commissionGstB').value = 'inclusive';
-  listeners.change();
+  listeners.change({ target: { tagName: 'SELECT' } });
   assert.equal(get('commissionOutput').hidden, true);
   compare();
   assert.equal(get('commissionDifference').textContent, 'Quote B costs S$540.00 less.');
+  const changeType = (side, value) => {
+    get('commissionBasis' + side).value = value;
+    listeners.change({ target: { tagName: 'SELECT' } });
+    assert.equal(get('commissionOutput').hidden, true);
+    assert.equal(get('commissionRate' + side).disabled, value === 'fixed');
+    assert.equal(get('commissionFixed' + side).disabled, value === 'rate');
+  };
+  changeType('A', 'fixed');
+  const fixed = get('commissionFixedA');
+  compare();
+  assert.equal(focused, fixed.id);
+  assert.equal(fixed.attrs['aria-invalid'], 'true');
+  fixed.value = 'S$6,000';
+  price.value = '500k';
+  get('commissionGstB').value = 'exclusive';
+  compare();
+  assert.equal(get('commissionTypeA').textContent, 'Fixed fee');
+  assert.equal(get('commissionTypeB').textContent, '1%');
+  assert.equal(get('commissionTotalA').textContent, '6,540.00');
+  assert.equal(get('commissionTotalB').textContent, '5,450.00');
+  assert.equal(get('commissionDifference').textContent, 'Quote B costs S$1,090.00 less.');
+  price.value = '700k';
+  compare();
+  assert.equal(get('commissionTotalB').textContent, '7,630.00');
+  assert.equal(get('commissionDifference').textContent, 'Quote A costs S$1,090.00 less.');
+  changeType('B', 'fixed');
+  assert.equal(price.disabled, true);
+  assert.equal(get('commissionEdit').href, '#commissionBasisA');
+  price.value = '';
+  get('commissionFixedB').value = '6.54k';
+  get('commissionGstB').value = 'inclusive';
+  compare();
+  assert.equal(get('commissionDifference').textContent, 'Both quotes cost S$6,540.00 each.');
+  fixed.value = '6,00';
+  compare();
+  assert.equal(focused, fixed.id);
+  changeType('A', 'rate');
+  assert.equal(price.disabled, false);
+  assert.equal(get('commissionEdit').href, '#commissionPrice');
+  compare();
+  assert.equal(focused, 'commissionPrice');
+  price.value = '700k';
+  compare();
+  assert.equal(get('commissionTotalA').textContent, '7,630.00');
+  assert.equal(get('commissionTypeB').textContent, 'Fixed fee');
+  changeType('B', 'rate');
+  compare();
+  assert.equal(get('commissionTypeA').textContent, '1%');
+  assert.equal(get('commissionTypeB').textContent, '1%');
+
+  // Back may restore only the fee selectors and leave the cash inputs blank.
+  listeners.pageshow({ persisted: true });
+  assert.equal(get('commissionOutput').hidden, false);
+  get('commissionBasisA').value = get('commissionBasisB').value = 'fixed';
+  fixed.value = '';
+  listeners.pageshow({ persisted: false });
+  assert.equal(get('commissionOutput').hidden, true);
+  assert.equal(get('commissionPriceBox').hidden, true);
+  assert.equal(get('commissionEdit').href, '#commissionBasisA');
+  for (const side of ['A', 'B']) {
+    assert.equal(get('commissionRateBox' + side).hidden, true);
+    assert.equal(get('commissionRate' + side).disabled, true);
+    assert.equal(get('commissionFixedBox' + side).hidden, false);
+    assert.equal(get('commissionFixed' + side).disabled, false);
+  }
+  compare();
+  assert.equal(focused, fixed.id);
+  assert.equal(fixed.attrs['aria-invalid'], 'true');
+  fixed.value = '6000';
+  listeners.pageshow({ persisted: true });
+  assert.equal(fixed.attrs['aria-invalid'], undefined);
+  assert.equal(get('commissionError').textContent, '');
+  compare();
+  assert.equal(get('commissionOutput').hidden, false);
+  get('commissionGstA').value = 'inclusive';
+  listeners.pageshow({ persisted: true });
+  assert.equal(get('commissionOutput').hidden, true);
+  get('commissionBasisB').value = 'rate';
+  listeners.pageshow({ persisted: false });
+  assert.equal(get('commissionPriceBox').hidden, false);
+  assert.equal(get('commissionEdit').href, '#commissionPrice');
+  assert.equal(get('commissionFixedB').disabled, true);
+  assert.equal(get('commissionRateB').disabled, false);
 });
 
-test('using the fee tool leaves reCAPTCHA for the actual lead form on the same guide', () => {
+test('using the fee or upgrade tool leaves reCAPTCHA for the actual lead forms', () => {
   const handlers = {}, scripts = [], injected = [];
   const form = id => ({ id, matches: () => false, querySelector: () => null, appendChild: () => injected.push(id) });
-  const quoteForm = form('commissionForm'), lead = form('checklist');
+  const quoteForm = form('commissionForm'), upgrade = form('upgrade-form');
+  const lead = form('checklist'), flatCheck = form('flatCheckForm');
   const document = {
     readyState: 'interactive',
-    querySelectorAll: () => [quoteForm, lead],
+    querySelectorAll: () => [quoteForm, upgrade, lead, flatCheck],
     addEventListener: (type, handler) => { handlers[type] = handler; },
     createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
     head: { appendChild: s => scripts.push(s.src) },
   };
   vm.runInNewContext(fs.readFileSync(new URL('../js/recaptcha-helper.js', import.meta.url), 'utf8'), { document, window: {} });
-  assert.deepEqual(injected, ['checklist']);
+  assert.deepEqual(injected, ['checklist', 'flatCheckForm']);
   const interact = f => ['focusin', 'touchstart'].forEach(k => handlers[k]({ target: { closest: () => f } }));
   interact(quoteForm);
+  interact(upgrade);
   assert.equal(scripts.length, 0);
   interact(lead);
+  interact(flatCheck);
   assert.equal(scripts.length, 1);
   assert.match(scripts[0], /recaptcha\/api\.js/);
 });

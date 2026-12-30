@@ -524,6 +524,20 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   }
   assert.ok(project.seoDescription.includes(project.unitCount.toLocaleString('en-SG') + ' planned homes'));
   const availability = html.split('id="availability-chuan-grove"')[1].split('</section>')[0];
+  const answers = [...availability.matchAll(/<article><h3>(.*?)<\/h3><p>(.*?)<\/p><p>(.*?)<\/p><\/article>/g)];
+  assert.equal(answers.length, 3);
+  assert.equal(answers[0][1], 'How many balance units are left at One Chuan Grove?');
+  assert.match(answers[0][2], /^No balance-unit count appears on Sing Holdings’ project page as of /);
+  assert.match(answers[0][2], /1,056 apartments are the total across five blocks\. The first release may be smaller\./);
+  const sourceIds = ['sing-holdings-one-chuan-grove', 'sing-holdings-chuan-grove-launch-2027', 'ura-chuan-grove-confirmed-list'];
+  assert.equal(project.availabilityStatus.sourceId, sourceIds[0]);
+  assert.equal(DATA.sources[project.availabilityStatus.sourceId].checkedAt, project.availabilityStatus.asOf);
+  for (const [i, id] of sourceIds.entries()) {
+    const source = DATA.sources[id];
+    assert.ok(answers[i][3].includes(`href="${source.url.replaceAll('&', '&amp;')}"`), id);
+  }
+  assert.match(answers[1][3], /launch plan \(PDF, page 2\)/);
+  assert.match(answers[2][3], /Appendix 1, site 5/);
   assert.match(availability, /data-cta-location="launch_unit_release" data-lead-type="project_enquiry"/);
   assert.match(decodeURIComponent(availability), /first official One Chuan Grove unit list and floor plans/);
   assert.match(availability, /href="#projectForm" data-cta-location="launch_unit_form"/);
@@ -562,15 +576,15 @@ test('Chuan Grove answers balance-unit intent without inventing pre-launch inven
   assert.match(html, /class="project-timeline-step is-pending"/);
   assert.doesNotMatch(html, /is-expected"><time datetime="20\d\d-\d\d-\d\d"/, 'an expected step must not carry an exact date');
   assert.match(html, /Chuan Grove balance units and availability/);
-  assert.match(html, /No official balance-unit count has been published/);
+  assert.match(availability, /bedroom type, stack and floor/);
   assert.match(availability, /plans to launch One Chuan Grove by Q1 2027/);
   assert.match(html, /Expected launch by Q1 2027 · balance count unconfirmed/);
   const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(([, raw]) => JSON.parse(raw)).find(item => item['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 3);
-  for (const entry of faq.mainEntity) {
-    assert.ok(availability.includes(entry.name));
-    assert.ok(availability.includes(entry.acceptedAnswer.text));
+  for (const [i, entry] of faq.mainEntity.entries()) {
+    assert.equal(entry.name, answers[i][1]);
+    assert.equal(entry.acceptedAnswer.text, answers[i][2]);
   }
   assert.match(html, /WhatsApp for launch updates/);
   assert.doesNotMatch(html, /Sing Holdings \/ MCC Singapore|Expected Q3 2026/);
@@ -708,9 +722,9 @@ test('Lucerne Grand describes conditional live availability without freezing cur
   assert.match(timeline, /Indicative prices and availability load in the unit-mix table when ERA's figures pass checks/);
   assert.match(timeline, /otherwise, ask Joe for the current unit list/);
   assert.match(unitmix, /data-project-live data-slug="lucerne-grand"/);
-  const liveCells = [...unitmix.matchAll(/data-live(?:-total)?="[^"]+">([^<]*)</g)];
-  assert.ok(liveCells.length > 0, 'live price and availability placeholders must remain');
-  assert.ok(liveCells.every(([, value]) => value === '—'), 'current prices and inventory must not be hardcoded');
+  assert.match(unitmix, /data-unit-type=/);
+  assert.match(unitmix, /data-live-summary hidden><\/div>/);
+  assert.doesNotMatch(unitmix, /data-live(?:-total)?="/, 'keep conditional figures out of the static table');
   for (const field of ['priceFrom', 'averagePsf', 'soldPercent']) assert.equal(project[field].value, null);
   assert.doesNotMatch(html, /Final pricing, layouts and launch timing must be confirmed/);
   assert.match(html, /Current unit prices, layouts and availability must be confirmed/);
@@ -803,6 +817,36 @@ test('shared project form exposes persistent validation and an announced, focuse
   assert.match(client, /class="pf-success" role="status" aria-live="polite"/);
   assert.match(client, /<h3 tabindex="-1">Enquiry received\.<\/h3>/);
   assert.match(client, /successHeading\.focus\(\)/);
+});
+
+test('the project contact bar leaves the focused field in view on a phone', () => {
+  const js = read('new-launches/new-launches.js');
+  const start = js.indexOf('var contactBar = ');
+  assert.ok(start >= 0);
+  const block = js.slice(start, js.indexOf('// Scroll reveal', start));
+  let focus, frame;
+  const bar = { offsetHeight: 80, getBoundingClientRect: () => ({ top: 488 }) };
+  const form = { addEventListener(event, fn) { assert.equal(event, 'focusin'); focus = fn; } };
+  const document = {
+    querySelector: selector => ({ '.nl-mobile-cta': bar, 'form#projectForm': form })[selector],
+  };
+  const calls = [];
+  const window = { innerHeight: 568, scrollBy({top, behavior}) { calls.push([top, behavior]); } };
+  vm.runInNewContext(block, { document, window, requestAnimationFrame: fn => { frame = fn; } });
+  function visit(top, current = true) {
+    const target = { getBoundingClientRect: () => ({ top, bottom: top + 48, height: 48 }) };
+    document.activeElement = current ? target : null;
+    focus({ target });
+    frame();
+  }
+  visit(461.5);
+  assert.deepEqual(calls, [[30, 'instant']]);
+  visit(440); // Fully visible
+  visit(542, false); // Focus moved before the frame ran
+  visit(620); // Outside the viewport
+  bar.offsetHeight = 0;
+  visit(461); // Desktop
+  assert.equal(calls.length, 1);
 });
 
 test('floating project buttons leave the gallery, alternatives and nearby resale links clear', () => {
@@ -1209,6 +1253,14 @@ test('residential tables exclude shops and withhold layout counts that disagree 
     assert.doesNotMatch(section, /data-unit-type="Shop[s]?"/i);
     assert.doesNotMatch(pageFor(project), /\bthe the\b/i);
     assert.match(section, /Current prices and remaining units are unconfirmed here/);
+    assert.ok(section.indexOf('data-live-status') < section.indexOf('<table'), project.slug);
+    assert.match(section, /data-live-summary hidden><\/div>/, project.slug);
+    assert.doesNotMatch(section, /data-live-total|\bdata-live[ =>]|units left|available units from|colspan="3"/i, project.slug);
+    const columns = section.match(/<thead>.*?<\/thead>/)[0].match(/scope="col"/g).length;
+    assert.ok([2, 3].includes(columns));
+    for (const [row] of section.matchAll(/<tr[ >].*?<\/tr>/g)) {
+      assert.equal(row.match(/<t[hd][ >]/g).length, columns, project.slug);
+    }
     assert.match(section, /data-cta-location="launch_unit_mix" data-lead-type="project_enquiry"/);
     assert.match(section, /eservice\.ura\.gov\.sg\/property-market-information\/pmiResidentialDeveloperSalesPrice/);
     const counts = [...section.matchAll(/<tr data-unit-type="[^"]+"><th[^>]*>[^<]+<\/th><td>[^<]+<\/td><td>([\d,]+)<\/td>/g)]
@@ -1256,8 +1308,8 @@ test('live-price FAQs describe the table and its fallback without claiming no pr
     assert.match(availability, /A missing availability figure means the count is unconfirmed/);
     assert.doesNotMatch(price, /No verified price is published/);
     const html = pageFor(project);
-    assert.match(html, /<small>available units from<\/small>/);
-    assert.match(html, /<small>available units psf<\/small>/);
+    assert.match(html, /data-live-status>Current prices and remaining units are unconfirmed/);
+    assert.doesNotMatch(html, /<small>available units (?:from|psf)<\/small>/);
     assert.ok(html.includes(price));
   }
   const unmapped = { ...DATA.projects.find(({ slug }) => slug === 'pinery-residences'), slug: 'no-live-listing' };
@@ -1298,7 +1350,7 @@ test('default launch titles follow the page status and stay inside the title bud
       assert.match(title, /(Unit Types|Units).* & Availability \| PropertySG$/, project.slug);
       // The title promises the unit table and the availability answer, so both must be on the page.
       const html = pageFor(project);
-      assert.match(html, /unit types, sizes and prices\./, project.slug);
+      assert.match(html, /unit types and sizes\./, project.slug);
       assert.match(html, new RegExp(`Is ${project.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} still available\\?`), project.slug);
     }
     if (project.status === 'sold-out') {

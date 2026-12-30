@@ -127,7 +127,7 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -381,35 +381,29 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </section>
 <section class="project-unitmix reveal" aria-labelledby="unitmix-newport-residences" data-project-live data-slug="newport-residences" data-home-count="246">
   <div class="project-unitmix-inner">
-    <div class="project-eyebrow">Unit mix and prices</div>
-    <h2 id="unitmix-newport-residences" class="project-section-title">Newport Residences unit types, sizes and prices.</h2>
+    <div class="project-eyebrow">Unit mix and availability</div>
+    <h2 id="unitmix-newport-residences" class="project-section-title" tabindex="-1">Newport Residences unit types and sizes.</h2>
+    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="https://propertyportal.era.com.sg/new-launches/detail/15928" target="_blank" rel="noopener">ERA’s Newport Residences listing</a> or <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20please%20send%20me%20the%20latest%20Newport%20Residences%20price%20list%20and%20available%20units." target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
+    <div class="project-live-summary" data-live-summary hidden></div>
     <p class="project-unitmix-note">Layouts as of 9 Nov 2026. The counts include homes already sold.</p>
-    <div class="project-live-summary" data-live-summary hidden>
-      <div class="project-live-stat"><span data-live-total="soldPercent">—</span><small>sold</small></div>
-      <div class="project-live-stat"><span data-live-total="available">—</span><small>units left</small></div>
-      <div class="project-live-stat"><span data-live-total="from">—</span><small>available units from</small></div>
-      <div class="project-live-stat"><span data-live-total="psf">—</span><small>available units psf</small></div>
-      <div class="project-live-bar" aria-hidden="true"><span data-live-bar></span></div>
-    </div>
     <div class="project-unitmix-table-wrap" tabindex="0" role="region" aria-label="Newport Residences unit mix table">
       <table class="project-unitmix-table">
-        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th><th scope="col">Homes</th><th scope="col" data-live>From</th><th scope="col" data-live>PSF</th><th scope="col" data-live>Available</th></tr></thead>
+        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th><th scope="col">Homes</th></tr></thead>
         <tbody>
-        <tr data-unit-type="1 Bedroom"><th scope="row">1 Bedroom</th><td>431–495</td><td>86</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="1 Bedroom + Study"><th scope="row">1 Bedroom + Study</th><td>581</td><td>22</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="2 Bedroom"><th scope="row">2 Bedroom</th><td>646–753</td><td>24</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="2 Bedroom Premium"><th scope="row">2 Bedroom Premium</th><td>689–710</td><td>30</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="2 Bedroom Premium + Ensuite Study"><th scope="row">2 Bedroom Premium + Ensuite Study</th><td>818–926</td><td>33</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="3 Bedroom"><th scope="row">3 Bedroom</th><td>980</td><td>7</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="3 Bedroom + Study"><th scope="row">3 Bedroom + Study</th><td>1,227</td><td>10</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="3 Bedroom Premium"><th scope="row">3 Bedroom Premium</th><td>1,206</td><td>15</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="4 Bedroom Premium"><th scope="row">4 Bedroom Premium</th><td>2,067</td><td>18</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
-        <tr data-unit-type="Super Penthouse"><th scope="row">Super Penthouse</th><td>12,960</td><td>1</td><td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>
+        <tr data-unit-type="1 Bedroom"><th scope="row">1 Bedroom</th><td>431–495</td><td>86</td></tr>
+        <tr data-unit-type="1 Bedroom + Study"><th scope="row">1 Bedroom + Study</th><td>581</td><td>22</td></tr>
+        <tr data-unit-type="2 Bedroom"><th scope="row">2 Bedroom</th><td>646–753</td><td>24</td></tr>
+        <tr data-unit-type="2 Bedroom Premium"><th scope="row">2 Bedroom Premium</th><td>689–710</td><td>30</td></tr>
+        <tr data-unit-type="2 Bedroom Premium + Ensuite Study"><th scope="row">2 Bedroom Premium + Ensuite Study</th><td>818–926</td><td>33</td></tr>
+        <tr data-unit-type="3 Bedroom"><th scope="row">3 Bedroom</th><td>980</td><td>7</td></tr>
+        <tr data-unit-type="3 Bedroom + Study"><th scope="row">3 Bedroom + Study</th><td>1,227</td><td>10</td></tr>
+        <tr data-unit-type="3 Bedroom Premium"><th scope="row">3 Bedroom Premium</th><td>1,206</td><td>15</td></tr>
+        <tr data-unit-type="4 Bedroom Premium"><th scope="row">4 Bedroom Premium</th><td>2,067</td><td>18</td></tr>
+        <tr data-unit-type="Super Penthouse"><th scope="row">Super Penthouse</th><td>12,960</td><td>1</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">Total homes</th><td></td><td>246</td><td colspan="3"></td></tr></tfoot>
+        <tfoot><tr><th scope="row">Total homes</th><td></td><td>246</td></tr></tfoot>
       </table>
     </div>
-    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="https://propertyportal.era.com.sg/new-launches/detail/15928" target="_blank" rel="noopener">ERA’s Newport Residences listing</a> or <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20please%20send%20me%20the%20latest%20Newport%20Residences%20price%20list%20and%20available%20units." target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
     <p class="project-unitmix-note">For past sales, search for Newport Residences in <a href="https://eservice.ura.gov.sg/property-market-information/pmiResidentialDeveloperSalesPrice" rel="noopener">URA’s monthly developer sales</a>. Check the reporting month before comparing those figures with an offer today.</p>
     <p class="project-unitmix-disclaimer">Indicative starting prices per unit type, not an offer. Prices, availability and the unit list change daily and are confirmed only by the developer's official price list and booking.</p>
   </div>

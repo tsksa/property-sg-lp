@@ -9,35 +9,62 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { buyerBudget, findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
 import { publishedStation } from './estate-mrt.mjs';
 
+// Keep "4-room" together at first paint without changing the searchable text.
+// Only plain headings need a wrapper. Leave existing inline markup alone.
+export function groupRoomLabels(html) {
+  return html.replace(/(<h([1-3])\b[^>]*>)([^<]+)(<\/h\2>)/g, (_, open, _level, text, close) =>
+    open + text.replace(/\b[2-5]-room\b/g, '<span class="room-label">$&</span>') + close);
+}
+
 export const DETAIL_PAGES = [
-  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
-  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000 },
-  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000 },
-  { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, added: '2026-12-28' },
-  { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, added: '2026-12-28' },
-  { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, added: '2026-12-28' },
-  { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-28' },
+  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
+  { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT' },
+  { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000, compareLeases: true },
+  { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, network: 'MRT', added: '2026-12-28' },
+  { town: 'TAMPINES', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, network: 'MRT', added: '2026-12-28' },
+  { town: 'TAMPINES', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, network: 'MRT', added: '2026-12-28' },
+  { town: 'YISHUN', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-28' },
   { town: 'PUNGGOL', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-28' },
-  { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
-  { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, added: '2026-12-29' },
-  { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-29' },
-  { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-30' },
-  { town: 'BEDOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-30' },
-  { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, added: '2026-12-30' },
-  { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, added: '2026-12-31' },
-  { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, added: '2026-12-31' },
-  { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, added: '2026-12-31' },
+  { town: 'YISHUN', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-29' },
+  { town: 'SENGKANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, network: 'LRT', added: '2026-12-29' },
+  { town: 'WOODLANDS', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-29' },
+  { town: 'WOODLANDS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-30' },
+  { town: 'BEDOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-30' },
+  { town: 'WOODLANDS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, network: 'MRT', added: '2026-12-30' },
+  { town: 'SENGKANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 550000, network: 'LRT', added: '2026-12-31' },
+  { town: 'ANG MO KIO', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, network: 'MRT', added: '2026-12-31' },
+  { town: 'JURONG WEST', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'MRT', added: '2026-12-31' },
   // The next link group keeps the existing guides unchanged for the February comparison.
-  { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, added: '2027-01-01' },
+  { town: 'JURONG WEST', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 600000, showBudgetLease: true, network: 'MRT', added: '2027-01-01' },
   // This link group compares two sizes in the same town at one price limit.
   { town: 'BUKIT BATOK', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 400000, compareAtBudget: true, added: '2027-01-02' },
-  { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, added: '2027-01-02' },
-  { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareAtBudget: true, network: 'MRT', added: '2027-01-02' },
+  { town: 'BUKIT BATOK', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 800000, compareAtBudget: true, network: 'MRT', added: '2027-01-02' },
   // New cross-link group so the existing guides stay fixed for the February comparison.
-  { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, lrt: true, added: '2027-01-03' },
+  { town: 'BUKIT PANJANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 550000, network: 'LRT', added: '2027-01-03' },
+  { town: 'HOUGANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
+  { town: 'YISHUN', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: 350000, compareLeases: true, added: '2027-01-04' },
+  { town: 'CENTRAL AREA', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 1200000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
+  { town: 'BEDOK', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
+  { town: 'SEMBAWANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-04' },
+  { town: 'PASIR RIS', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, added: '2027-01-04' },
+  { town: 'HOUGANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, added: '2027-01-05' },
+  { town: 'SENGKANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, network: 'LRT', added: '2027-01-05' },
+  { town: 'PASIR RIS', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 750000, compareLeases: true, added: '2027-01-05' },
+  // The added key orders links between batches. Public dates come from the build.
+  { town: 'JURONG EAST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT', added: '2027-01-06' },
+  { town: 'PUNGGOL', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'LRT', added: '2027-01-06' },
+  { town: 'YISHUN', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, network: 'MRT', added: '2027-01-06' },
+  { town: 'BUKIT PANJANG', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, network: 'LRT', added: '2027-01-07' },
+  { town: 'BUKIT PANJANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 700000, compareLeases: true, compareAtBudget: true, network: 'LRT', added: '2027-01-07' },
+  { town: 'SEMBAWANG', slug: '5-room', id: '5-room', noun: '5-room flat', type: '5-room', ft: '5 ROOM', rentFt: '5 ROOM', compare: '4 ROOM', budget: 650000, compareLeases: true, compareAtBudget: true, network: 'MRT', added: '2027-01-08' },
+  { town: 'CHOA CHU KANG', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 600000, compareLeases: true, network: 'MRT', added: '2027-01-09' },
+  { town: 'ANG MO KIO', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-09' },
+  { town: 'CLEMENTI', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, added: '2027-01-10' },
+  { town: 'CLEMENTI', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 800000, compareLeases: true, added: '2027-01-10' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -82,6 +109,29 @@ const table = (heads, rows, cls = 'mini') => `  <div class="tbl detail-table"><t
 const band = (label, tx) => ({ label, n: tx.length, med: tx.length >= MIN_BAND_SALES ? median(tx.map(priceOf)) : null });
 const bandRow = (b) => ({ cells: [b.label, b.med === null ? '–' : money(b.med), b.n] });
 
+function maisonetteStreets(page, town, streets, sales, span, esc) {
+  const blocks = new Set(sales.map(r => [r.street_name, r.block].join('|'))).size;
+  const counts = new Map();
+  for (const r of sales) counts.set(r.street_name, (counts.get(r.street_name) || 0) + 1);
+  const budget = money(page.budget);
+  const rows = streets.map(({ raw, name, rows }) => {
+    const within = counts.get(raw) || 0;
+    const label = `<span data-street-sales="${esc(raw)}">${esc(name)}</span>`;
+    const { med } = band(label, rows);
+    const share = `${within} of ${rows.length}`;
+    const matches = within
+      ? `<span data-budget-street="${esc(raw)}" data-street-limit="${page.budget}">${share}</span>` : share;
+    return { cells: [label, med === null ? '–' : money(med), matches] };
+  });
+  const where = sales.length ? ` across ${blocks} ${blocks === 1 ? 'block' : 'blocks'} on ${counts.size} ${counts.size === 1 ? 'street' : 'streets'}` : '';
+  const busy = streets.filter(s => counts.get(s.raw) >= MIN_BAND_SALES).slice(0, 2);
+  const examples = busy.map(s => `${counts.get(s.raw)} of ${s.rows.length} sales on ${esc(s.name)}`);
+  return `  <h2 id="by-street">Which ${esc(town)} streets had maisonettes at ${budget} or less?</h2>
+  <p>From ${span}, <strong>${sales.length} ${sales.length === 1 ? 'maisonette sold' : 'maisonettes sold'} for ${budget} or less</strong>${where}.${examples.length ? ` That included ${examples.join(' and ')}.` : ''}</p>
+${table(['Street', 'Median', 'Up to ' + budget], rows)}
+  <p class="src">Medians include sales at all prices. A dash means fewer than ${MIN_BAND_SALES} sales on that street. <a href="#for-sale">Find current listings</a>.</p>`;
+}
+
 /** Every figure the page prints, from the 12-month rows. */
 export function detailStats(tx) {
   const prices = tx.map(priceOf);
@@ -100,16 +150,17 @@ export function detailStats(tx) {
 
 const saleText = (r) => `${money(priceOf(r))} for Blk ${r.block} ${streetName(r.street_name)}, storeys ${storeys(r.storey_range)}, in ${monthLabel(r.month)}`;
 
-export function detailCopy({ page, t, st, latestFullMonth, lrt }) {
+export function detailCopy({ page, t, st, latestFullMonth, rail }) {
   const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
   const lower = `${t} ${page.model ? 'maisonettes' : `${page.type} flats`}`;
   const count = st.prices.filter(price => fitsBudget(price, page)).length;
   const dollars = Math.round(st.med);
   const price = dollars < 1_000_000 && dollars % 1000 === 0 ? `$${dollars / 1000}k` : money(dollars);
   const title = `${subject} Prices: ${price} Median | PropertySG`;
+  const titles = [title, `${subject} Median Price: ${price} | PropertySG`, `${subject} Median: ${price} | PropertySG`];
   return {
-    title: title.length <= 60 ? title : `${subject} Median Price: ${price} | PropertySG`,
-    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${lrt ? 'Compare LRT stations.' : 'Compare sales by block.'}`,
+    title: titles.find((v) => v.length <= 60) || titles[2],
+    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${rail ? `Compare ${rail.network} stations.` : 'Compare sales by block.'}`,
     budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
     lower,
@@ -119,7 +170,7 @@ export function detailCopy({ page, t, st, latestFullMonth, lrt }) {
 /** Two steps: the flat first, which shows matching sales; contact details second. */
 export function flatCheckHtml({ page, t, st, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I own a ${page.noun} in ${t}. Can you check my price against recent sales? My block is `);
-  const heading = page.compareAtBudget || page.lrt
+  const heading = page.compareAtBudget || page.network
     ? `Check a ${page.noun.replace('-room', '‑room')} in ${esc(t)}`
     : `Own ${article(t)} ${esc(t)} ${page.noun}? Compare it with recent sales`;
   return `  <section class="fc" id="check-price" aria-labelledby="fc-h">
@@ -169,6 +220,54 @@ const areaOf = r => {
   return Number.isFinite(sqm) && sqm > 0 ? sqm : null;
 };
 
+// A single street can account for half the sales. Compare it with the
+// remaining transactions as one group so each sale carries equal weight.
+function streetSplit(st) {
+  const [top, ...rest] = st.streets;
+  const others = rest.flatMap((s) => s.rows);
+  if (top.rows.length * 2 < st.n || top.rows.length < MIN_BAND_SALES || others.length < MIN_BAND_SALES) return null;
+  return {
+    name: top.name, groups: [top.rows, others],
+    prices: `at a median ${money(median(top.rows.map(priceOf)))}. The other ${others.length} sold for a median ${money(median(others.map(priceOf)))}.`,
+  };
+}
+
+function mainStreet(st, page, span, esc) {
+  const split = streetSplit(st);
+  if (!split) return '';
+  const { name, groups, prices } = split;
+  const rows = [{ cells: [`Up to ${money(page.budget)}`, ...groups.map(sales =>
+    `${sales.filter(r => fitsBudget(priceOf(r), page)).length} of ${sales.length}`)] }];
+  if (groups.every(sales => sales.every(r => areaOf(r) !== null))) {
+    rows.push({ cells: ['Median area', ...groups.map(sales => `${median(sales.map(areaOf))} m²`)] });
+  }
+  const leases = groups.map(sales => sales.map(remainingYears));
+  const complete = leases.every(years => years.every(y => y !== null && y >= 0));
+  if (complete) {
+    rows.push({ cells: ['Median lease left', ...leases.map(years => `${median(years)} yrs`)] });
+  }
+  const type = page.model ? 'maisonette' : page.type.replace('-room', '‑room');
+  return `  <section id="main-street" aria-labelledby="street-heading">
+  <h2 id="street-heading">How do ${type} prices on ${esc(name)} compare?</h2>
+  <p style="margin-bottom:12px">From ${span}, <strong>${esc(name)} had ${groups[0].length} of these ${st.n} sales</strong>, ${prices}</p>
+${table(['At sale', 'This street', 'Rest of town'], rows)}
+  <p class="src" style="margin-block:8px 12px">Medians include sales at all prices.${complete ? ' Lease figures use whole years left at the time of sale.' : ''}</p>
+  <nav class="sales-links" aria-label="Compare streets and flats">
+    <a href="#by-street">All street prices</a>
+    <a href="#check-price">Check a flat</a>
+  </nav>
+  </section>`;
+}
+
+/** Says so when old and new flats sell so far apart that few sales are near the median. */
+function leaseSplit(st) {
+  const old = st.lease[0];
+  const recent = st.lease[st.lease.length - 1];
+  const share = Math.max(MIN_BAND_SALES, st.n / 4);
+  if (st.p75 < st.p25 * 1.5 || old === recent || old.n < share || recent.n < share || recent.med < old.med * 1.5) return '';
+  return `  <p id="lease-split" style="margin-bottom:16px"><strong>Older and newer flats sell at very different prices here.</strong> The ${old.n} with ${old.label.toLowerCase()} left on the lease sold for a median ${money(old.med)}. The ${recent.n} with ${recent.label.toLowerCase()} left sold for a median ${money(recent.med)}. Compare your flat with <a href="#by-lease">sales with a similar lease</a>.</p>`;
+}
+
 /** Explains a smaller size group that sold for more than the largest because its flats are newer. */
 function newerSmaller(tx, bands) {
   const groups = bands.map((b) => {
@@ -184,25 +283,25 @@ function newerSmaller(tx, bands) {
 `;
 }
 
-function lrtFilter(lrt, esc) {
-  const names = lrt.rows.map(r => r.station).sort();
+function stationFilter(rail, esc) {
+  const names = rail.rows.map(r => r.station).sort();
   return `
     <div class="sale-fields">
-      <label>LRT station (within 500 m)
-        <select id="sale-station" aria-controls="sale-records">
+      <label>${rail.network} station (within 500 m)
+        <select id="sale-station" aria-controls="sale-records"${rail.network === 'MRT' ? ' data-network="MRT"' : ''}>
           <option value="">All locations</option>
-          ${names.map(name => `<option value="${esc(name)}">${esc(name)} LRT</option>`).join('')}
+          ${names.map(name => `<option value="${esc(name)}">${esc(name)} ${rail.network}</option>`).join('')}
         </select>
       </label>
     </div>`;
 }
 
-const salesFilter = (example, esc, bands, lrt) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
+const salesFilter = (example, esc, bands, rail) => `  <div id="sales-filter" role="search" aria-label="Filter registered sales" hidden>
     <div class="filter-label"><label for="sale-query">Block or street</label><a href="#by-street">Street prices</a></div>
     <div class="filter-controls">
       <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. ${esc(example.block)}">
       <button type="button" disabled>Clear</button>
-    </div>${lrt ? lrtFilter(lrt, esc) : ''}
+    </div>${rail ? stationFilter(rail, esc) : ''}
     <details id="sale-limits" hidden>
       <summary>Price, floor area and lease</summary>
       <div class="sale-fields">
@@ -290,18 +389,24 @@ ${table(['Within budget', page.type, peer.type], rows)}
  * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
  * @param {{med:number,n:number,tx?:Array}|null} other  12-month sales of page.compare in this town
  */
-const lrtSources = {
+const stationSources = ({ town, network }) => ({
   blocks: 'https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view',
   exits: 'https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view',
-  line: 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
+  ...(network === 'LRT' ? { line: {
+    'Bukit Panjang': 'https://www.lta.gov.sg/map/mrt/BPL/station_list.html',
+    Punggol: 'https://www.lta.gov.sg/map/mrt/PTL/station_list.html',
+    Sengkang: 'https://www.lta.gov.sg/map/mrt/STL/station_list.html',
+  }[town] } : {}),
   addresses: 'https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json',
-};
-const matchedSales = lrt => lrt.rows.reduce((total, r) => total + r.n, 0);
+});
+const stationExit = rail => rail.town === 'Sengkang' && rail.network === 'LRT'
+  ? 'exit on the Sengkang LRT line' : `${rail.network} exit`;
+const matchedSales = rail => rail.rows.reduce((total, r) => total + r.n, 0);
 
-function lrtBudget(lrt, budget, withinBudget, esc) {
+function lrtBudget(rail, budget, withinBudget, esc) {
   const counts = new Map();
   for (const sale of withinBudget) {
-    const stop = publishedStation(lrt, sale);
+    const stop = publishedStation(rail, sale);
     if (stop) counts.set(stop, (counts.get(stop) || 0) + 1);
   }
   const examples = [...counts].filter(([, n]) => n >= MIN_BAND_SALES)
@@ -310,36 +415,156 @@ function lrtBudget(lrt, budget, withinBudget, esc) {
   const matched = [...counts.values()].reduce((sum, n) => sum + n, 0);
   return `
   <div id="lrt-budget">
-    <h3>Where did ${lrt.id} flats sell for ${money(budget)} or less?</h3>
+    <h3>Where did ${rail.id} flats sell for ${money(budget)} or less?</h3>
     <p>Of the ${withinBudget.length} sales within this budget, ${matched} were in the station groups above. Here are two examples.</p>
     <div class="sales-links">${examples.map(([name, count]) =>
       `<span data-station-sales="${esc(name)}" data-station-limit="${budget}">${esc(name)} · ${count} sales</span>`).join('')}</div>
   </div>`;
 }
 
-function lrtPrices(lrt, span, n, mapDate, esc, budget, withinBudget) {
-  const low = lrt.rows[0], high = lrt.rows.at(-1);
-  const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} LRT (${row.n} sales)`;
-  const prices = lrt.rows.map(r => ({ cells: [
+function mrtBudget(rail, span, budget, withinBudget, esc, peer) {
+  // Keep the same row order as the median prices. Lead with the largest sample meeting both limits.
+  const best = rail.rows.filter(r => r.within)
+    .sort((a, b) => (b.within60 ?? -1) - (a.within60 ?? -1) || b.within - a.within)[0];
+  const answer = [];
+  if (best) {
+    const { station, n, within, within60 } = best;
+    const sales = within === n ? `all ${n}` : `${within} of ${n}`;
+    answer.push(`For ${rail.id} flats within 500 m of ${esc(station)} MRT, ${sales} sales were ${money(budget)} or less from ${span}.`);
+    if (within60 !== null) {
+      const quantity = within === 1 ? 'That flat' : !within60 ? 'None of those flats'
+        : within60 === within ? `All ${within}` : `Of those, ${within60}`;
+      answer.push(`${quantity} had ${within === 1 && !within60 ? 'fewer than' : 'at least'} 60 years left on the lease at sale.`);
+    }
+  }
+  const rows = rail.rows.map(({ station, n, within, within60, lowest }) => {
+    const count = `${within} of ${n}`;
+    const name = esc(station);
+    const shortcut = (filter, label) => `<span data-station-${filter}="${name}" data-station-limit="${budget}">${label}</span>`;
+    if (!within) answer.push(`None of the ${n} sales near ${name} MRT met this limit. The lowest price there was ${money(lowest)}.`);
+    return { cells: [
+      name, within ? shortcut('sales', count) : count,
+      within60 ? shortcut('lease', within60) : within60 ?? '–',
+    ] };
+  });
+  const matched = rail.rows.reduce((total, row) => total + row.within, 0);
+  const coverage = withinBudget.length
+    ? `${matched} of the ${withinBudget.length} sales within budget in ${esc(rail.town)} were in these station groups.`
+    : 'No sales in the town were within this budget.';
+  const missing = rail.rows.some(r => r.within60 === null) ? ' A dash means lease data is incomplete.' : '';
+  return `
+  <div id="mrt-budget">
+    <h3>How many ${rail.id} flats near the MRT sold for ${money(budget)} or less?</h3>
+    <p>${answer.join(' ')}</p>
+${table(['MRT station', `Up to ${money(budget)}`, 'Also 60+ yrs'], rows, 'station-counts')}
+    <p class="src">“Also 60+ yrs” counts flats within budget that had at least 60 years left on the lease at sale.${missing} ${coverage}</p>${peer ? `
+    <div class="sales-links"><a href="${detailPath(peer, rail.slug)}#mrt-budget">Compare ${peer.type} sales at the same limit</a></div>` : ''}
+  </div>`;
+}
+
+function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
+  const { network, accessed } = rail;
+  const prefix = network.toLowerCase();
+  const sources = stationSources(rail);
+  const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line`
+    : rail.rows.length > 2 ? `MRT stations in ${esc(rail.town)}`
+    : `${rail.rows.map(r => esc(r.station)).join(' and ')} MRT`;
+  const exits = sources.line ? `<a href="${sources.line}">${esc(rail.town)} LRT</a>` : 'MRT';
+  const method = rail.town === 'Sengkang' && sources.line
+    ? `We used exits along the ${exits} line. At Sengkang interchange, LTA lists <a href="https://www.sbstransit.com.sg/Service/TrainInformation?Station=SKG&amp;TrainLine=NEL">exits A to D</a> under Sengkang MRT. We included all four.`
+    : `We used only ${exits} exits.`;
+  const low = rail.rows[0], high = rail.rows.at(-1);
+  const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} ${network} (${row.n} sales)`;
+  const prices = rail.rows.map(r => ({ cells: [
     `<span data-station-sales="${esc(r.station)}">${esc(r.station)}</span>`,
     money(r.price), r.n, r.area == null ? '–' : `${r.area} m²`, r.lease == null ? '–' : `${r.lease} yrs`,
   ] }));
-  return `  <section id="lrt-prices" aria-labelledby="lrt-heading">
-  <h2 id="lrt-heading">What did ${lrt.id} flats near the Bukit Panjang LRT line sell for?</h2>
+  return `  <section id="${prefix}-prices" aria-labelledby="${prefix}-heading">
+  <h2 id="${prefix}-heading">What did ${rail.id} flats near ${where} sell for?</h2>
   <p>From ${span}, the median price was ${near(low)} and ${near(high)}. Size, floor and remaining lease can also affect prices.</p>
-  <p>${matchedSales(lrt)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest LRT exit. The walk can be longer.</p>
-  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#lrt-sources">How we matched blocks</a></p>
+  <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
+  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
-  <details id="lrt-method">
-    <summary>How we matched blocks to LRT stations</summary>
-    <p id="lrt-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only <a href="${lrtSources.line}">Bukit Panjang LRT</a> exits. We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
+  <details id="${prefix}-method">
+    <summary>How we matched blocks to ${network} stations</summary>
+    <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. ${method} We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
-    <p class="src">Location data accessed ${esc(mapDate)} from <a href="${lrtSources.blocks}">HDB Property Information</a>, <a href="${lrtSources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${lrtSources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
-  </details>${lrtBudget(lrt, budget, withinBudget, esc)}
+    <p class="src">Location data accessed ${esc(accessed)} from <a href="${sources.blocks}">HDB Property Information</a>, <a href="${sources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${sources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer) : lrtBudget(rail, budget, withinBudget, esc)}
   </section>`;
 }
 
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, lrt, mapDate }) {
+function budgetLeaseDetails(page, sales) {
+  if ((!page.showBudgetLease && !page.compareLeases) || sales.length < MIN_BAND_SALES) return null;
+  const years = sales.map(remainingYears);
+  if (years.some(y => y === null || y < 0)) return null;
+  const long = sales.filter((_, i) => years[i] >= 60);
+  const note = ` Of these, ${long.length} had at least 60 years left on the lease at sale.`;
+  if (!page.compareLeases) return { note };
+  if (!long.length || long.length === sales.length) {
+    const lo = Math.min(...years);
+    const hi = Math.max(...years);
+    const range = lo === hi ? lo : `${lo} to ${hi}`;
+    return { note: ` All ${sales.length} had ${range} ${range === 1 ? 'year' : 'years'} left on the lease at sale.` };
+  }
+  if (long.length < MIN_BAND_SALES) return { note };
+  const price = money(median(long.map(priceOf)));
+  return {
+    note: note + ` The median price for those ${long.length} was ${price}.`,
+    button: `<button type="button" hidden data-sale-budget="${page.budget}" data-sale-lease="60plus" aria-controls="sale-records">Show ${long.length} with 60+ years left</button>`,
+  };
+}
+
+// The town page uses a lower price than the 3-room guide. Keep the same
+// limit for the 12-month lease range and for the button that opens those sales.
+function townLeaseExample(t, page, tx, span) {
+  if (t !== 'Ang Mo Kio' || page.id !== '3-room') return '';
+  const limit = buyerBudget(t, page.id);
+  if (!(limit < page.budget) || tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const sales = tx.filter(r => priceOf(r) <= limit);
+  const years = sales.map(remainingYears);
+  if (sales.length < MIN_BAND_SALES || years.some(y => y === null || y < 0 || y > 99)) return '';
+  const low = Math.min(...years);
+  const high = Math.max(...years);
+  const range = low === high ? low : `${low} to ${high}`;
+  return `
+  <h3 id="lease-budget">How much lease was left on 3-room flats sold for ${money(limit)} or less?</h3>
+  <p>From ${span}, ${sales.length} of ${tx.length} Ang Mo Kio 3-room flats sold for ${money(limit)} or less. They had <strong>${range} whole ${range === 1 ? 'year' : 'years'} left on the lease</strong> at sale. The median price was ${money(median(sales.map(priceOf)))}.</p>
+  <button type="button" hidden data-sale-budget="${limit}" aria-controls="sale-records">Show ${sales.length} sales up to ${money(limit)}</button>`;
+}
+
+// Follow the town's example price here. The MRT and listing comparisons have their own limit.
+export function lowestByLease(t, page, tx, window12, esc) {
+  if (t !== 'Yishun' || page.id !== '3-room' || window12.length !== 12) return '';
+  const limit = buyerBudget(t, page.id);
+  if (tx.some(r => !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return '';
+  const sales = tx.filter(r => priceOf(r) <= limit).sort((a, b) => priceOf(a) - priceOf(b) || newest(a, b));
+  if (sales.some(r => remainingYears(r) === null || remainingYears(r) < 0)) return '';
+  const long = sales.filter(r => remainingYears(r) >= 60);
+  const short = sales.filter(r => remainingYears(r) < 60);
+  if (long.length < MIN_BAND_SALES || short.length < MIN_BAND_SALES) return '';
+
+  const first = sales[0];
+  const other = first === short[0] ? long[0] : short[0];
+  const condition = other === long[0] ? 'at least 60' : 'under 60';
+  function example(r) {
+    const price = priceOf(r).toLocaleString('en-SG', { maximumFractionDigits: 2 });
+    const area = areaOf(r) ? `${areaOf(r)} m², ` : '';
+    return `<strong>$${price}</strong> at Blk ${esc(r.block)} ${esc(streetName(r.street_name))} (${area}storeys ${esc(storeys(r.storey_range))}, ${monthLabel(r.month)})`;
+  }
+  return `  <section id="lowest-prices" aria-labelledby="lowest-heading">
+  <h2 id="lowest-heading">What was the cheapest 3-room resale flat in Yishun?</h2>
+  <p>From ${monthLabel(window12.at(-1))} to ${monthLabel(window12[0])}, the lowest of ${tx.length} registered prices was ${example(first)}. The flat had ${remainingYears(first)} years left on the lease.</p>
+  <p>For flats with ${condition} years left, the lowest price was ${example(other)}.</p>
+  <p>Of the ${sales.length} sales up to ${money(limit)}, <strong>${long.length} had at least 60 years left</strong> at sale.</p>
+  <div class="sales-links" role="group" aria-label="Yishun 3-room sales up to ${money(limit)}">
+    <button type="button" hidden data-sale-budget="${limit}" aria-controls="sale-records">See all ${sales.length} up to ${money(limit)}</button>
+    <button type="button" hidden data-sale-budget="${limit}" data-sale-lease="60plus" aria-controls="sale-records">See ${long.length} with 60+ years left</button>
+  </div>
+  </section>`;
+}
+
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -351,19 +576,23 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent,
   const budgetAction = withinBudget.length
     ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Sales up to ${money(page.budget)}</button>` : '';
   const links = `  <nav class="sales-links" aria-label="Resale prices">
-    <a href="#all-sales">Sales by block</a>${lrt ? '\n    <a href="#lrt-prices">By LRT station</a>' : ''}
+    <a href="#all-sales">Sales by block</a>${rail ? `\n    <a href="#${rail.network.toLowerCase()}-prices">By ${rail.network} station</a>` : ''}
     <a href="#by-street">Street prices</a>
     ${budgetAction}
-    <a href="#for-sale">Find flats for sale</a>${lrt ? '\n    <a href="#check-price">Check a flat</a>' : ''}
+    <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
-  const parts = [valueCard, links];
-  if (lrt) parts.push(lrtPrices(lrt, span, st.n, mapDate, esc, page.budget, withinBudget));
+  const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, lowest, mainStreet(st, page, span, esc)].filter(Boolean);
+  if (page.model) parts.push(maisonetteStreets(page, t, st.streets, withinBudget, span, esc));
+  if (nearStations && t === 'Jurong East' && page.id === '3-room') {
+    parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
+  }
+  if (rail) parts.push(stationPrices(rail, span, st.n, esc, page.budget, withinBudget, peer));
   const comparison = budgetComparison(page, withinBudget, other, townSlug, esc(t), span);
   if (comparison) parts.push(comparison);
   parts.push(flatCheckHtml({ page, t, st, esc }));
   const bands = page.model ? maisonetteSizes : sizes[page.type];
-  const filter = salesFilter([...tx].sort(newest)[0], esc, bands, lrt);
-  const station = r => lrt ? esc(publishedStation(lrt, r)) : '';
+  const filter = salesFilter([...tx].sort(newest)[0], esc, bands, rail);
+  const station = r => rail ? esc(publishedStation(rail, r)) : '';
 
   if (tx.length > LIST_ALL_UP_TO) {
     parts.push(`  <h2>Latest ${esc(t)} ${page.type} sales</h2>
@@ -388,9 +617,12 @@ ${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${row
   }
 
   const gap = known.length > 1 ? longest.med - shortest.med : 0;
+  const lo = Math.min(...years), hi = Math.max(...years);
+  const range = lo === hi ? lo : `${lo} to ${hi}`;
+  const leaseRange = years.length === tx.length && lo >= 0 ? `The flats had ${range} years left at sale. ` : '';
   const leaseText = known.length > 1
     ? `${esc(t)} ${plural} with ${longest.label.toLowerCase()} left sold for a median ${money(longest.med)}, ${k1000(Math.abs(gap))} ${gap >= 0 ? 'more' : 'less'} than those with ${shortest.label.toLowerCase()} left. Newer flats are often on different streets, so lease is not the only reason for the gap.`
-    : `Every one of these ${plural} had between ${Math.min(...years)} and ${Math.max(...years)} years left when it sold, so lease explains little of the price difference between them. Compare the floor, street and condition first.`;
+    : `${leaseRange}${known.length ? 'Only one' : 'No'} lease band had at least ${MIN_BAND_SALES} sales. Compare individual flats by remaining lease, street and floor.`;
   parts.push(`  <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${leaseText}</p>${known.length > 1 ? `\n${table(['Lease left at sale', 'Median', 'Sales'], st.lease.map(bandRow))}` : ''}`);
 
@@ -399,7 +631,7 @@ ${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${row
   <p>${page.model ? `Each range had only ${Math.min(...floorCounts)} to ${Math.max(...floorCounts)} sales, so one unusual flat can move its median. Compare flats in your own block first.` : lowFloor && highFloor && lowFloor !== highFloor ? `Floors ${highFloor.label} sold for a median ${money(highFloor.med)}, against ${money(lowFloor.med)} for floors ${lowFloor.label}. Part of that comes from taller, newer blocks, so compare floors within your own block where you can.` : 'Compare floors within your own block where you can.'}</p>
 ${table(['Floor', 'Median', 'Sales'], st.floors.map(bandRow))}`);
 
-  parts.push(`  <h2 id="by-street">Prices by street</h2>
+  if (!page.model) parts.push(`  <h2 id="by-street">Prices by street</h2>
 ${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(`<span data-street-sales="${esc(s.raw)}">${esc(s.name)}</span>`, s.rows))))}
   <p class="src">A dash means fewer than ${MIN_BAND_SALES} sales, too few for a fair median.</p>`);
 
@@ -435,9 +667,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
   const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
-  const budgetYears = page.showBudgetLease ? withinBudget.map(remainingYears) : [];
-  const leaseNote = budgetYears.length >= MIN_BAND_SALES && !budgetYears.includes(null)
-    ? ` Of these, ${budgetYears.filter(y => y >= 60).length} had at least 60 years left on the lease at sale.` : '';
+  const leases = budgetLeaseDetails(page, withinBudget);
   const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
     ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
   const typeTip = page.model
@@ -449,8 +679,8 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   <h2>Where can I find ${article(t)} ${esc(t)} ${page.noun} for sale?</h2>
   <p>${findListings(esc(t))} ${typeTip}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
-  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leaseNote}</p>
-  ${budgetButton}
+  <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leases?.note || ''}</p>
+  ${[budgetButton, leases?.button].filter(Boolean).join(' ')}${townLeaseExample(t, page, tx, span)}
   <p><a href="/buy/#compare-listings">Compare two asking prices</a> by floor area. Match the storey and lease against <a href="#all-sales">sales by block</a>.</p>
   <p><a href="/calculator/">Estimate your loan</a>, <a href="/stamp-duty-calculator/">work out stamp duty</a> and <a href="/buy/">see the steps to buy</a>.</p>
   ${REQUEST_FOR_VALUE}
@@ -470,28 +700,30 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
 }
 
 /** Dataset and FAQPage nodes; the FAQ is rendered on the page from the same node. */
-export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET, lrt }) {
+export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET, rail }) {
   const plural = page.model ? 'maisonettes' : `${page.type} HDB flats`;
   const to = monthLabel(window12[0]);
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
   const busiest = st.streets[0];
+  const split = streetSplit(st);
   const [a, b] = [st.lease.find((l) => l.med !== null), [...st.lease].reverse().find((l) => l.med !== null)];
   const questions = [
     q(page.model ? `How much does a maisonette in ${t} cost?` : `What is the median price of a ${page.type} flat in ${t}?`,
       `${money(st.med)}, from ${st.n} resale transactions in the 12 months to ${to}. Half sold between ${k1000(st.p25)} and ${k1000(st.p75)}.`),
     q(`What were the lowest and highest prices for ${t} ${plural}?`, `In the 12 months to ${to}, the lowest was ${saleText(st.lowest)}. The highest was ${saleText(st.highest)}.`),
-    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`, `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}.`),
+    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`,
+      `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}${split ? ', ' + split.prices : '.'}`),
   ];
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
   }
-  if (lrt) {
-    questions.push(q(`How many ${t} ${page.type} sales are in the LRT comparison?`,
-      `${matchedSales(lrt)} of ${st.n} sales in the 12 months to ${to}, grouped by ${lrt.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest LRT exit. Walking distances vary.`));
+  if (rail) {
+    questions.push(q(`How many ${t} ${page.type} sales are in the ${rail.network} comparison?`,
+      `${matchedSales(rail)} of ${st.n} sales in the 12 months to ${to}, grouped by ${rail.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest ${stationExit(rail)}. Walking distances vary.`));
   }
   return [{
     '@type': 'Dataset',
-    ...(lrt ? { citation: Object.values(lrtSources) } : {}),
+    ...(rail ? { citation: Object.values(stationSources(rail)) } : {}),
     name: `${t} ${page.model ? 'maisonette' : `${page.type} HDB`} resale prices, 12 months to ${to}`,
     description: `Median price, price per square foot and sales by lease, floor and street for ${t} ${plural}, calculated from registered resale transactions.`,
     url: canonical, license: 'https://data.gov.sg/open-data-licence', isAccessibleForFree: true, dateModified,

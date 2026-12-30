@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { compareInstalments } from '../assets/hdb-loan-comparison.mjs';
+import { incomeForFlat } from '../assets/hdb-income-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -20,11 +22,50 @@ test('the HDB loan and policy guides are indexable, sourced and calculator-linke
     const html = read(`insights/${slug}.html`);
     assert.match(html, /<link rel="canonical" href="https:\/\/joetay\.com\/insights\//);
     assert.match(html, /<meta name="robots" content="index,follow/);
-    assert.match(html, slug === 'hdb-loan-vs-bank-loan-singapore' ? /Loan rules reviewed 30 Oct 2026/ : /Reviewed (25|26) Aug 2026/);
+    const reviews = {
+      'hdb-loan-vs-bank-loan-singapore': /Loan rules reviewed 30 Oct 2026/,
+      'msr-vs-tdsr-singapore': /Reviewed 30 Dec 2026/,
+    };
+    assert.match(html, reviews[slug] || /Reviewed (25|26) Aug 2026/);
     assert.match(html, /href="\/calculator\/">HDB loan calculator<\/a>/);
     assert.match(html, /https:\/\/(?:www\.)?(?:hdb\.gov\.sg|cpf\.gov\.sg)\//);
     assert.doesNotMatch(html, /guaranteed approval|financial advice tailored to you/i);
   }
+});
+
+test('the MSR guide distinguishes lenders in the answer, sources and no-script example', () => {
+  const html = read('insights/msr-vs-tdsr-singapore.html');
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map(m => JSON.parse(m[1]));
+  const article = schemas.find(schema => schema['@type'] === 'Article');
+  assert.equal(article.dateModified, '2026-12-30');
+  assert.match(article.description, /loan from HDB uses the 30% MSR.*bank loan.*also uses the 55% TDSR/);
+  assert.ok(article.citation.some(url => url.endsWith('/credit-to-finance-a-flat-purchase')));
+  assert.ok(article.citation.some(url => url.endsWith('/msr-and-tdsr-rules')));
+  for (const url of article.citation) assert.ok(html.includes('href="' + url + '"'));
+  const faqs = schemas.find(schema => schema['@type'] === 'FAQPage').mainEntity;
+  const answer = question => faqs.find(item => item.name === question).acceptedAnswer.text;
+  assert.match(answer('Does TDSR apply to a housing loan from HDB?'), /^No\..*30% MSR.*55% TDSR.*bank/);
+  assert.match(answer('Do both MSR and TDSR apply to an HDB bank loan?'), /^Yes\..*30% MSR.*55% TDSR/);
+  assert.ok(read('llms.txt').includes(answer('What is the MSR limit in Singapore?')));
+  assert.match(html, /<h2 id="income-for-a-bank-loan">[\s\S]*?\$2,400 ÷ 0\.30 = \$8,000[\s\S]*?\$8,910[\s\S]*?data-income-check hidden>/);
+  assert.ok(html.includes('href="/calculator/#hdb-budget"'));
+  assert.match(html, /<script type="module" src="\/assets\/hdb-income-check\.mjs"><\/script>/);
+  assert.doesNotMatch(read('assets/hdb-income-check.mjs'), /\b(fetch|localStorage|sessionStorage|sendBeacon|gtag)\b/);
+});
+
+test('a first HDB bank loan needs enough income for both tests even at the one-cent boundary', () => {
+  assert.deepEqual(incomeForFlat('2,400', '900'), { msr: 8000, tdsr: 6000, income: 8000 });
+  assert.deepEqual(incomeForFlat('2.4k', '2,000'), { msr: 8000, tdsr: 8000, income: 8000 });
+  assert.deepEqual(incomeForFlat('S$2,400', '2500'), { msr: 8000, tdsr: 8910, income: 8910 });
+  assert.equal(incomeForFlat('2400', '2,000.01').income, 8001);
+  assert.equal(incomeForFlat('2400.01', '0').income, 8001);
+  assert.equal(incomeForFlat('2399.70', '0.00').income, 7999);
+  for (const invalid of ['', '1,00', '-50', '0.001', '1e4', '9'.repeat(18)]) {
+    assert.equal(incomeForFlat(invalid, '0').field, 'payment');
+    assert.equal(incomeForFlat('2400', invalid).field, 'debt');
+  }
+  assert.equal(incomeForFlat('0', '0').field, 'payment');
+  assert.equal(incomeForFlat('90071992547409.91', '0.01').field, 'debt');
 });
 
 test('visible FAQs exactly mirror FAQPage schema', () => {
@@ -95,7 +136,7 @@ test('the HDB-vs-bank guide answers the bank-rate and mortgage queries it ranks 
   assert.match(html, /<h2[^>]*>Bank loan for an HDB flat: what the bank will ask for<\/h2>/);
   assert.match(html, /<h3>Does the 30% MSR apply to a bank loan for an HDB flat\?<\/h3>/);
   assert.match(html, /<h3>What is the bank loan interest rate for an HDB flat\?<\/h3>/);
-  assert.match(html, /"dateModified": "2026-12-27"/);
+  assert.match(html, /"dateModified": "2026-12-29"/);
 });
 
 test('the refinancing example compares interest and fees for the same 24 months on both pages', async () => {
@@ -155,13 +196,13 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.match(title, /HDB Loan vs Bank Loan Interest Rate/);
   assert.match(html, /<h1 id="article-title">HDB loan vs bank loan in 2026: interest rates, cash and which costs less<\/h1>/);
-  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 27 Dec 2026\)<\/h2>/);
+  assert.match(html, /<h2[^>]*>HDB bank loan interest rates \(checked 29 Dec 2026\)<\/h2>/);
 
   assert.doesNotMatch(html, /bank loan interest rates today|now advertise|1.97% today|SORA is 1.27% now/i);
   // Figures from the 30 Oct 2026 check must not survive a refresh.
   assert.doesNotMatch(html, /1\.2748%|1\.9748%|\$1,901\.83|\$25,850|\$43,742|\$136,568|\$10,492|about 1\.97%|October 2026 rates/);
   assert.match(html, /These examples use December 2026 rates/);
-  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 27 Dec 2026"[\s\S]*?<\/table>/)?.[0];
+  const rates = html.match(/<table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked 29 Dec 2026"[\s\S]*?<\/table>/)?.[0];
   assert.ok(rates, 'missing the dated rates table');
   assert.match(rates, /href="https:\/\/www\.hdb\.gov\.sg\/managing-my-home\/finances\/loan-matters\/interest-rate"[^>]*>HDB housing loan<\/a><\/td><td>2\.60%/);
   assert.match(rates, /href="https:\/\/www\.dbs\.com\.sg\/[^"]+"[^>]*>DBS[^<]*<\/a><\/td><td>1\.88% in years 1 to 3/);
@@ -170,16 +211,16 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
     assert.match(link[1], /^www\.(?:hdb\.gov\.sg|dbs\.com\.sg|uob\.com\.sg)$/, `rates table cites a non-primary source: ${link[1]}`);
   }
   assert.doesNotMatch(html, /moneysmart|singsaver|roshi|propertyguru|dollarback|smartcalculator/i, 'no aggregator rates');
-  assert.match(html, /1\.5105%<\/strong> for 23 Dec 2026, published by the <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
+  assert.match(html, /1\.5525%<\/strong> for 28 Dec 2026, published by the <a href="https:\/\/eservices\.mas\.gov\.sg\/statistics\/dir\/DomesticInterestRates\.aspx"/);
 
   // Worked example: $450,000 over 25 years, standard amortisation.
-  for (const figure of ['$2,041.51', '$1,881.16', '$1,953.80', '$1,974.48', '$2,014.59', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
+  for (const figure of ['$2,041.51', '$1,881.16', '$1,963.15', '$1,983.89', '$2,024.12', '$2,133.95', '$2,375.27', 'About $7,114', 'About $7,918']) {
     assert.ok(html.includes(figure), `missing worked figure ${figure}`);
   }
   const pmt = (loan, pct, years) => { const r = pct / 1200; return loan * r / (1 - (1 + r) ** -(years * 12)); };
   assert.equal(pmt(450000, 2.6, 25).toFixed(2), '2041.51');
   assert.equal(pmt(450000, 1.88, 25).toFixed(2), '1881.16');
-  assert.equal(pmt(450000, 1.5105 + 0.7, 25).toFixed(2), '1953.80');
+  assert.equal(pmt(450000, 1.5525 + 0.7, 25).toFixed(2), '1963.15');
   assert.equal(pmt(450000, 3, 25).toFixed(2), '2133.95');
   assert.equal(pmt(450000, 4, 25).toFixed(2), '2375.27');
   // Income needed is rounded up: the smallest whole-dollar income whose 30% covers the instalment.
@@ -192,26 +233,28 @@ test('the HDB-vs-bank guide quotes dated, primary-source rates and worked number
 test('the phone-sized comparison and later instalments follow each dated rate change', () => {
   const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
   const initial = guide.match(/<table class="loan-snapshot resale-compare" role="table">[\s\S]*?<\/table>/)?.[0];
-  assert.ok(initial?.includes('First payment on a $450,000 loan over 25 years'));
+  assert.ok(initial?.includes('Monthly payments on a $450,000 loan over 25 years'));
+  assert.match(initial, /Month 1<\/th>.*Month 37<\/th>/);
   assert.ok(guide.indexOf(initial) < guide.indexOf('Compare two home loan rates'));
   assert.ok(guide.indexOf('Compare two home loan rates') < guide.indexOf('HDB loan rate and bank-published'));
   assert.match(guide, /href="\/calculator\/#resaleCashPanel"/);
   assert.match(guide, /option fee and exercise fee are paid in cash/);
-  assert.match(guide, /Monetary Authority of Singapore<\/a> on 24 Dec 2026/);
+  assert.match(guide, /Monetary Authority of Singapore<\/a> on 29 Dec 2026/);
   assert.doesNotMatch(guide, /1\.78%|1\.4982%|2\.1982%|\$1,859\.52|\$1,951\.06|\$14,088|\$5,746|\$138,106|\$151,602/);
+  assert.doesNotMatch(guide, /1\.5105%|2\.2105%|\$1,953\.80|\$1,974\.48|\$2,014\.59|\$5,484|\$152,436|0\.0895 percentage/);
   const money = (n, cents = false) => '$' + n.toLocaleString('en-SG', {
     minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
   });
   const worked = guide.match(/<table aria-label="Monthly instalments and interest[^]*?<\/table>/)?.[0];
   const rows = [...worked.matchAll(/<tr><td>(.*?)<\/tr>/g)].map(m => m[1]);
   assert.equal(rows.length, 3);
-  const sora = 1.5105;
+  const sora = 1.5525;
   const cases = [
     ['HDB', [[1, 2.60]]],
     ['DBS', [[1, 1.88], [37, 2.20], [61, 2.40]]],
     ['UOB', [[1, sora + 0.70], [25, sora + 0.80], [37, sora + 1.00]]],
   ];
-  const starts = [...initial.matchAll(/<tr role="row"><th scope="row" role="rowheader" data-label="Lender">(.*?)<\/tr>/g)].map(m => m[1]);
+  const starts = [...initial.matchAll(/<tr role="row">\s*<th scope="row" role="rowheader" data-label="Lender">([\s\S]*?)<\/tr>/g)].map(m => m[1]);
   assert.equal(starts.length, cases.length);
   let basePayment, baseInterest;
   for (const [index, [name, stages]] of cases.entries()) {
@@ -225,6 +268,15 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
         const discount = Array.from({length: 301 - month}, (_, i) => (1 + rate) ** -(i + 1));
         monthly = balance / discount.reduce((a, b) => a + b, 0);
         assert.ok(rows[index].includes(money(monthly, true)), name + ' month ' + month);
+        if (name === 'UOB' && month === 37) {
+          // A half-point increase in the benchmark starts after three full years.
+          const scenario = guide.match(/<p><strong>What if SORA rises in year four\?<\/strong>(.*?)<\/p>/)?.[1];
+          const newRate = (reset[1] + 0.5) / 1200;
+          const factor = discount.reduce((sum, _, i) => sum + (1 + newRate) ** -(i + 1), 0);
+          for (const value of [money(monthly, true), money(balance / factor, true), '2.0525%', '3.0525%', '22 years left']) {
+            assert.ok(scenario?.includes(value), value);
+          }
+        }
         if (month === 1) {
           assert.ok(starts[index].includes(reset[1].toFixed(name === 'UOB' ? 4 : 2) + '%'));
           assert.ok(starts[index].includes(money(monthly, true)));
@@ -233,6 +285,10 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
           if (index === 0) basePayment = cents;
           else assert.ok(guide.includes(money((basePayment - cents) / 100, true)));
         }
+      }
+      if (month === 37) {
+        assert.ok(starts[index].includes('<b data-later>' + money(monthly, true) + '</b>'));
+        assert.ok(starts[index].includes((rate * 1200).toFixed(name === 'UOB' ? 4 : 2) + '% p.a.'));
       }
       interest += balance * rate;
       balance += balance * rate - monthly;
@@ -245,6 +301,52 @@ test('the phone-sized comparison and later instalments follow each dated rate ch
     assert.ok(Math.abs(balance) < 0.01);
     assert.ok(guide.includes(money(interest)));
   }
+});
+
+test('the guide compares the same balance and term and respects each published minimum', () => {
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const packages = JSON.parse(guide.match(/id="loan-options" data-packages='([^']+)' hidden/)[1]);
+  const compare = (amount, years) => compareInstalments(packages, amount, years);
+  const example = compare(300000, 20);
+  assert.deepEqual(example.rows, {
+    HDB: ['$1,604.36', '$1,604.36'],
+    DBS: ['$1,500.66', '$1,539.76'],
+    UOB: ['$1,553.79', '$1,591.97'],
+  });
+  assert.match(example.interest, /\$8,319 less with DBS and \$3,011 less with UOB before fees/);
+  assert.deepEqual(compare(250000, 5).rows.UOB, ['$4,409.61', '$4,425.44']);
+  const below = compare(249999.99, 25);
+  assert.ok(below.caption.includes('$249,999.99'));
+  assert.deepEqual(Object.keys(below.rows), ['HDB', 'DBS']);
+  assert.ok(!below.interest.includes('UOB'));
+  assert.equal(below.excluded, 'UOB requires at least $250,000.');
+  assert.ok(compare(100000, 25).rows.DBS);
+  const hdb = compare(99999.99, 12);
+  assert.deepEqual(hdb.rows, { HDB: ['$809.15', '$809.15'] });
+  assert.equal(hdb.interest, '');
+  assert.equal(hdb.excluded, 'DBS requires at least $100,000. UOB requires at least $250,000.');
+  for (const amount of [NaN, null, -1, 0, 0.99, 100000000.01, Infinity]) assert.equal(compare(amount, 25), null);
+  for (const term of [NaN, 0, 4, 24.5, 26]) assert.equal(compare(300000, term), null);
+});
+
+test('resale cash answer covers a lower valuation and the full price before fees', () => {
+  const guide = read('insights/hdb-loan-vs-bank-loan-singapore.html');
+  const section = guide.split('<h2 id="bank-loan-for-hdb-resale">')[1]?.split('<h2')[0];
+  assert.equal(guide.match(/href="#bank-loan-for-hdb-resale"/g)?.length, 2, 'quick answer and contents both link to the cash example');
+  assert.ok(section);
+  const price = 600000, value = 580000;
+  const gap = price - value, loan = value * 0.75, cash = value * 0.05 + gap;
+  for (const amount of [price, value, price * 0.05, loan, gap, value * 0.05, cash, price - loan - cash]) {
+    assert.ok(section.includes('$' + amount.toLocaleString('en-SG')), String(amount));
+  }
+  assert.match(section, /before fees and duties/);
+  assert.match(section, /deposit counts towards the price/);
+  assert.match(section, /href="\/calculator\/#resaleCashPanel"/);
+  assert.match(section, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+credit-to-finance-a-flat-purchase"/);
+  const faq = [...guide.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)]
+    .map(match => JSON.parse(match[1])).find(item => item['@type'] === 'FAQPage');
+  const answer = faq.mainEntity.find(item => item.name.startsWith('How much cash is required')).acceptedAnswer.text;
+  assert.ok(answer.includes('$49,000') && answer.includes('$580,000') && guide.includes(answer));
 });
 
 test('wide loan comparisons accept arrow keys without intercepting links or browser shortcuts', () => {

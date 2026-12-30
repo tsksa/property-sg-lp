@@ -8,8 +8,7 @@ function amount(value, label, maximum) {
 
 const cents = value => Math.round((value + Number.EPSILON) * 100);
 
-export function repaymentEstimate({ principal, annualRatePercent, years }) {
-  amount(principal, 'Loan amount', 100000000);
+function checkTermAndRate(years, annualRatePercent) {
   amount(annualRatePercent, 'Annual interest rate', 100);
   // 30 years, not 25: Monthly repayment also serves bank loans on private homes,
   // where the standard tenure ceiling is 30 years. HDB flats stay at 25 in the
@@ -17,6 +16,23 @@ export function repaymentEstimate({ principal, annualRatePercent, years }) {
   if (!Number.isInteger(years) || years < 1 || years > 30) {
     throw new RangeError('Loan term must be a whole number from 1 to 30 years.');
   }
+}
+
+// Present value of equal month-end payments at one constant rate. Round the
+// loan down to whole dollars, then let the usual schedule handle the cents.
+export function loanFromPayment({ paymentCents, annualRatePercent, years }) {
+  checkTermAndRate(years, annualRatePercent);
+  if (!Number.isSafeInteger(paymentCents) || paymentCents <= 0) return null;
+  const months = years * 12;
+  const rate = annualRatePercent / 1200;
+  const factor = rate === 0 ? months : -Math.expm1(-months * Math.log1p(rate)) / rate;
+  const principal = Math.floor(paymentCents * factor / 100);
+  return principal >= 1 && principal <= 100000000 ? principal : null;
+}
+
+export function repaymentEstimate({ principal, annualRatePercent, years }) {
+  amount(principal, 'Loan amount', 100000000);
+  checkTermAndRate(years, annualRatePercent);
   const principalCents = cents(principal);
   const months = years * 12;
   const rate = annualRatePercent / 1200;
@@ -84,9 +100,14 @@ export function rateChangeEstimate({ principal, annualRatePercent, years, afterY
 export function commissionEstimate({ salePrice, ratePercent, gstTreatment, extras }) {
   amount(salePrice, 'Sale price', 100000000);
   amount(ratePercent, 'Commission rate', 100);
+  return fixedCommissionEstimate({ fee: salePrice * ratePercent / 100, gstTreatment, extras });
+}
+
+export function fixedCommissionEstimate({ fee, gstTreatment, extras }) {
+  amount(fee, 'Quoted fee', 100000000);
   amount(extras, 'All-in extras', 1000000);
   if (!['none', 'exclusive', 'inclusive'].includes(gstTreatment)) throw new RangeError('Choose a GST treatment.');
-  const quotedCents = cents(salePrice * ratePercent / 100);
+  const quotedCents = cents(fee);
   const feeCents = gstTreatment === 'inclusive' ? Math.round(quotedCents / 1.09) : quotedCents;
   const gstCents = gstTreatment === 'exclusive' ? Math.round(feeCents * 0.09)
     : gstTreatment === 'inclusive' ? quotedCents - feeCents : 0;

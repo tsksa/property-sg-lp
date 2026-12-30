@@ -113,6 +113,79 @@
 
   document.querySelectorAll(HEADER_SELECTOR).forEach(enhanceHeader);
 
+  // Font changes can move a linked heading out of view after
+  // the browser positions it. Leave history, reader input and pages with
+  // their own initial link handling alone.
+  function settleSharedLink() {
+    const fragment = window.location.hash;
+    if (!fragment || !document.fonts || window.navigator?.userActivation?.hasBeenActive) return;
+    if (window.performance?.getEntriesByType?.('navigation')[0]?.type !== 'navigate') return;
+    if (document.querySelector('script[data-jt-answer-link], script[data-jt-loan-link], script[data-home-section-link]')) return;
+    const header = document.querySelector(HEADER_SELECTOR);
+    if (!header) return;
+    const guard = new AbortController();
+    const stop = () => guard.abort();
+    for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
+      window.addEventListener(event, stop, { once: true, passive: true, signal: guard.signal });
+    }
+    window.addEventListener('load', async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        if (guard.signal.aborted) return;
+        stop();
+        if (window.location.hash !== fragment) return;
+        // Town pages handle their own [data-est] sections in estate-lead.js.
+        const target = document.querySelector(
+          'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target, ' +
+          '#hdb-financing:target, #hdb-towns:target, #condo-districts:target, #bto-assumptions:target, form#projectForm:target'
+        );
+        if (!target || !target.getClientRects().length) return;
+        const top = target.getBoundingClientRect().top;
+        if (top < header.getBoundingClientRect().bottom - 1 || top >= window.innerHeight) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
+    }, { once: true, signal: guard.signal });
+  }
+  settleSharedLink();
+
+  // A delayed cookie notice or a phone rotation can cover an already
+  // focused control. Never move focus or interpret a scroll as a choice.
+  function keepFocusClearOfNotice() {
+    if (!window.ResizeObserver) return;
+    const notice = document.querySelector('#jtConsentBanner, #cookieBanner');
+    const copy = notice?.querySelector('p');
+    if (!copy) return;
+
+    function revealFocus() {
+      const current = document.activeElement;
+      if (!current || !notice.matches('body > .show') || notice.contains(current)) return;
+      if (!current.matches(':focus-visible, input, select, textarea')) return;
+      if (document.body.classList.contains('jt-mobile-nav-open')) return;
+      const field = current.getBoundingClientRect();
+      const box = notice.getBoundingClientRect();
+      if (field.top >= box.bottom || field.bottom <= box.top || field.left >= box.right || field.right <= box.left) return;
+      if (field.height && field.height < box.top) {
+        window.scrollBy({ top: Math.ceil(field.bottom - box.top + 8), behavior: 'instant' });
+      }
+    }
+
+    const observer = new window.ResizeObserver(() => {
+      if (copy.scrollHeight > copy.clientHeight + 1) copy.tabIndex = 0;
+      else copy.removeAttribute('tabindex');
+      const height = notice.offsetHeight;
+      if (height) document.documentElement.style.setProperty('--jt-notice-height', height + 'px');
+      else document.documentElement.style.removeProperty('--jt-notice-height');
+      revealFocus();
+    });
+    observer.observe(notice);
+    observer.observe(copy);
+    document.addEventListener('focusin', () => {
+      if (notice.classList.contains('show')) requestAnimationFrame(revealFocus);
+    });
+  }
+  keepFocusClearOfNotice();
+
   // Project links can point past the first 20 rows. Leave native fragment
   // navigation alone when the browser has already revealed the disclosure.
   if (document.querySelector('details.more .ptbl')) {

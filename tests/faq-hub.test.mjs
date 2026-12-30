@@ -103,7 +103,12 @@ test('the FAQ can be searched locally without hiding or replacing its text and l
 test('next steps take each property question to a real section and distinguish a request from a result', () => {
   const steps = [...html.matchAll(/<h3 id="([^"]+)"><a class="faq-question"[^\n]+\n<p>[^\n]+<\/p>\n<a class="faq-next" href="([^"]+)">([^<]+)<\/a>/g)];
   const links = new Map(steps.map(([, id, href]) => [id, href]));
-  assert.equal(links.size, 15);
+  assert.equal(links.size, 17);
+  assert.equal(links.get('what-is-the-minimum-rental-period-in-singapore'), '/rent/#lease-duty');
+  assert.equal(links.get('does-the-option-fee-increase-my-condo-sale-proceeds'), '/insights/how-to-sell-condo-singapore.html#condo-proceeds');
+  const [, , href, title] = steps.find(([, id]) => id === 'does-the-option-fee-increase-my-condo-sale-proceeds');
+  const entry = { title, href, kind: 'Guide or tool', detail: '' };
+  assert.deepEqual(findGuides([entry], 'sell condo'), [entry]);
   assert.equal(links.size, html.match(/class="faq-next"/g).length);
   for (const [, id, href] of steps) {
     const [page, target] = href.split('#');

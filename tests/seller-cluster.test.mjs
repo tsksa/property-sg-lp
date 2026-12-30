@@ -7,21 +7,25 @@ import { fileURLToPath } from 'node:url';
 import { ARTICLES, HUB, SOURCES, hubPage } from '../scripts/generate-seller-cluster.mjs';
 import { EXAMPLE, workingDaysAfter } from '../scripts/content/hdb-sale-proceeds.mjs';
 import { DISCHARGE_FEES, hdbTransferFee } from '../scripts/content/hdb-seller-questions.mjs';
+import { INTENT_EXAMPLE, INTENT_SOURCES, daysAfter } from '../scripts/content/hdb-intent-to-sell.mjs';
 import { rentalLimit } from '../assets/hdb-rental-limit.mjs';
+import { condoProceeds } from '../assets/condo-proceeds.mjs';
+import { findGuides } from '../assets/insight-search.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const slugs = ARTICLES.map((article) => article.slug);
 const dashboard = 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard';
+const requestChecklist = 'https://ask.gov.sg/hdb/questions/clos8228d007a5u0x23xzt0bh';
 const quotaChecker = 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/';
-const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || url === quotaChecker || url === dashboard;
+const official = (url) => /^https:\/\/www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\//.test(url) || [quotaChecker, dashboard, requestChecklist, INTENT_SOURCES.listingGuide].includes(url);
 
 // AUDIT.md A4 / G3 / G4: Seller's Stamp Duty, selling a condo and renting out
 // each get a sourced guide, and /sell/guide/ puts every selling guide in order.
 test('each new guide is indexable, sourced from official pages and linked to a next step', () => {
   assert.deepEqual(slugs, ['seller-stamp-duty-singapore', 'how-to-sell-condo-singapore', 'renting-out-hdb-condo-singapore',
-    'hdb-sale-proceeds-when-you-get-the-money', 'hdb-temporary-extension-of-stay-sellers', 'hdb-legal-fees-for-sellers']);
+    'hdb-sale-proceeds-when-you-get-the-money', 'hdb-temporary-extension-of-stay-sellers', 'hdb-legal-fees-for-sellers', 'hdb-intent-to-sell']);
   for (const article of ARTICLES) {
     const html = read(`insights/${article.slug}.html`);
     assert.ok(article.title.length <= 60, `${article.slug}: title is ${article.title.length} characters`);
@@ -38,6 +42,59 @@ test('each new guide is indexable, sourced from official pages and linked to a n
     assert.match(html, /<div class="article-cta">/);
     assert.match(html, /href="https:\/\/wa\.me\/6581881488\?text=/);
     assert.match(html, /CEA R009618D/);
+  }
+});
+
+test('condo sale proceeds include money already received exactly once', () => {
+  const terms = { price: '1.6m', loan: '700,000', cpf: '300k', costs: 'S$40,000', duty: '0', received: '16000' };
+  assert.deepEqual(condoProceeds(terms), { cash: 56000000n, remaining: 54400000n });
+  assert.deepEqual(condoProceeds({ ...terms, received: '0' }), { cash: 56000000n, remaining: 56000000n });
+  assert.deepEqual(condoProceeds({ ...terms, duty: '64k', costs: '40,000.01' }), { cash: 49599999n, remaining: 47999999n });
+  assert.deepEqual(condoProceeds({ ...terms, cpf: '860,000' }), { cash: 0n, remaining: -1600000n });
+  assert.deepEqual(condoProceeds({ ...terms, costs: '544000' }), { cash: 5600000n, remaining: 4000000n });
+});
+
+test('a condo loan or CPF shortfall stops the estimate before costs and receipts', () => {
+  const terms = { price: '100000', loan: '75000', cpf: '25000', duty: '0', costs: '0', received: '10000' };
+  assert.deepEqual(condoProceeds({ ...terms, loan: '100000.01' }), { review: 'loan' });
+  assert.deepEqual(condoProceeds({ ...terms, loan: '100000' }), { review: 'cpf' });
+  assert.deepEqual(condoProceeds({ ...terms, cpf: '25000.01' }), { review: 'cpf' });
+  assert.deepEqual(condoProceeds({ ...terms, duty: '1570', costs: '0.01' }), { review: 'costs', gap: 157001n });
+  assert.deepEqual(condoProceeds(terms), { cash: 0n, remaining: -1000000n });
+  for (const key of Object.keys(terms)) {
+    for (const value of [undefined, '', '1,00', '-3', '1.456', '1k2', '9007199254740992']) {
+      assert.deepEqual(condoProceeds({ ...terms, [key]: value }), { invalid: key });
+    }
+  }
+  assert.deepEqual(condoProceeds({ ...terms, price: '0' }), { invalid: 'price' });
+  assert.deepEqual(condoProceeds({ ...terms, received: '100000.01' }), { invalid: 'received' });
+});
+
+test('the condo guide, example, source links, local search and feeds agree', () => {
+  const slug = '/insights/how-to-sell-condo-singapore.html';
+  const page = read(slug.slice(1));
+  const calculator = page.split('id="condo-proceeds"')[1].split('</section>')[0];
+  const example = Object.fromEntries([...calculator.matchAll(/<input id="proceeds-(\w+)"[^>]+data-example="([^"]+)"/g)].map(([, key, value]) => [key, value]));
+  assert.deepEqual(condoProceeds(example), { cash: 56000000n, remaining: 54400000n });
+  const visible = calculator.split('<form')[0];
+  for (const amount of ['S$560,000', 'S$16,000', 'S$544,000']) assert.ok(visible.includes(amount));
+  assert.match(calculator, /<form id="condo-proceeds-form" hidden novalidate autocomplete="off"/);
+  assert.doesNotMatch(calculator, /<input[^>]+name=|<form[^>]+action=/);
+  assert.ok(calculator.includes('1 September 2002') && calculator.includes(SOURCES.cpfOrder));
+  for (const href of ['#condo-proceeds', '/valuation.html#condo-valuation', '/insights/seller-stamp-duty-singapore.html#ssd-calculator',
+    '/insights/property-agent-commission-singapore.html#commissionToolTitle']) assert.ok(page.includes(`href="${href}"`), href);
+  const item = JSON.parse(read('insights/feed.json')).items.find(row => row.url.endsWith(slug));
+  const schema = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(row => row['@type'] === 'Article');
+  assert.ok(schema.citation.includes(SOURCES.cpfOrder) && schema.citation.includes(SOURCES.ceaFees));
+  assert.equal(item.summary, schema.description);
+  assert.equal(item.date_modified.slice(0, 10), schema.dateModified);
+  const feed = read('insights/feed.xml').split(`<id>${item.url}</id>`)[1].split('</entry>')[0];
+  assert.ok(feed.includes(item.date_modified) && feed.includes(item.summary));
+  const detail = read('assets/insight-search.mjs').split(`'${slug}': '`)[1].split("'")[0];
+  const guide = { title: item.title, kind: 'Guide', detail };
+  for (const query of ['condo sale proceeds calculator', 'condo cpf refund', 'condo net cash']) {
+    assert.deepEqual(findGuides([guide], query), [guide], query);
   }
 });
 
@@ -268,9 +325,31 @@ test('the seller guide opens with the request fee, deadline and distinct buyer a
   assert.ok(intro.includes(`<h1 id="article-title">${HUB.headline}</h1>`));
   assert.ok(html.includes(`<meta property="og:title" content="${HUB.headline}">`));
   assert.match(intro, /CPF or a loan.*buyer pays HDB.*\$120 including GST.*next working day after the Option Date/);
-  assert.ok(intro.includes('<a href="/buy/#hdb-option-calculator">OTP deadlines</a>'));
+  assert.ok(intro.includes('<a href="#valuation-deadlines">OTP deadlines</a>'));
   assert.ok(intro.includes('<a href="#step-1">Selling steps</a>'));
   assert.match(html, /<h2 id="step-1">.*Know what your home is worth/);
+});
+
+test('the request guide keeps the dates and public holiday example beside the submission steps', () => {
+  const html = read(HUB.path);
+  const panel = html.split('<section id="valuation-deadlines"')[1].split('</section>')[0];
+  assert.match(panel, /aria-labelledby="deadline-heading" tabindex="-1"/);
+  assert.match(panel, /<div id="hdb-option-tool" data-dates-only="true">/);
+  assert.match(html, /@media \(scripting:none\)\{#hdb-option-tool\{display:none\}\}/);
+  assert.match(panel, /<label for="otp-date">Option Date on your OTP<\/label>/);
+  assert.match(panel, /<input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates" disabled>/);
+  assert.match(panel, /<span id="otp-expiry">See the holiday example below\.<\/span>/);
+  assert.match(panel, /<output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true">.*id="otp-request".*id="otp-expiry"/);
+  assert.doesNotMatch(panel, /<form|<input[^>]*name=|otp-fee|otp-maximum/);
+  const text = panel.split('</div>')[1];
+  assert.match(panel.split('<div')[0], /next working day.*21 calendar days/);
+  assert.match(text, /<details>\s*<summary>Example over a holiday weekend<\/summary>\s*<p>.*Friday 5 February 2027.*Tuesday 9 February.*8 February is a public holiday.*4pm on Friday 26 February/);
+  for (const url of [dashboard, '/buy/#hdb-option-calculator',
+    'https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026',
+    'https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027']) {
+    assert.ok(text.includes(`href="${url}"`));
+  }
+  assert.equal(html.split('<script src="/assets/hdb-option.js" defer></script>').length, 2);
 });
 
 test('the seller guide routes buyer valuation requests to HDB before the selling steps', () => {
@@ -298,6 +377,31 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(details.includes('href="/buy/#hdb-steps"'));
 });
 
+test('valuation facts pair each question with its answer in reading order without a scrolling table', () => {
+  const html = read(HUB.path);
+  const details = html.split('id="valuation-request-details"')[1].split('id="valuation-checklist"')[0];
+  assert.match(details, /HDB valuation request fee and deadlines<\/h2>\s*<dl/);
+  assert.match(html, /Sellers don’t submit a Request for Value before listing/);
+  assert.doesNotMatch(details, /<table|overflow-x|tabindex="0"/);
+  const list = details.split('<dl class="sg-request-facts"')[1].split('</dl>')[0];
+  const rows = [...list.matchAll(/<div><dt>([^<]+)<\/dt><dd>([^<]+)<\/dd><\/div>/g)];
+  const expected = [
+    [/valuation fee/, /\$120 including GST/],
+    [/due/, /next working day after the Option Date/],
+    [/take/, /10 working days of submission/],
+    [/valid/, /3 months.*My Flat Dashboard/],
+    [/submits/, /buyer.*appointed salesperson/],
+    [/upload/, /page 1 of the Option to Purchase/],
+  ];
+  assert.equal(rows.length, expected.length);
+  for (const [i, [, question, answer]] of rows.entries()) {
+    assert.match(question, expected[i][0]);
+    assert.match(answer, expected[i][1]);
+  }
+  assert.ok(details.includes('href="/buy/#hdb-option-calculator"'));
+  assert.ok(details.includes('href="#hdb-valuation-request"'));
+});
+
 test('the request answer connects the HDB buyer dashboard, the two deadlines and the result', () => {
   const html = read(HUB.path);
   const answer = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
@@ -312,8 +416,31 @@ test('the request answer connects the HDB buyer dashboard, the two deadlines and
   const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
   assert.equal(hub.name, HUB.headline);
-  assert.equal(hub.dateModified, '2026-12-28');
-  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 28, 2026</time>`));
+  assert.equal(hub.dateModified, '2026-12-29');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 29, 2026</time>`));
+});
+
+test('buyers can check the HDB valuation requirements before signing in without entering any details here', () => {
+  const html = read(HUB.path);
+  const intro = html.split('id="hdb-valuation-request"')[1].split('</aside>')[0];
+  const jump = intro.indexOf('href="#valuation-checklist"');
+  assert.ok(jump >= 0 && jump < intro.indexOf(dashboard));
+  assert.equal(html.split('id="valuation-checklist"').length, 2);
+  const panel = html.split('<section id="valuation-checklist"')[1].split('</section>')[0];
+  assert.ok(panel.includes('aria-labelledby="valuation-checklist-heading"'));
+  assert.match(panel, /id="valuation-checklist-heading">What do I need for an HDB valuation request\?/);
+  assert.match(panel, /flat address.*HDB Flat Eligibility \(HFE\).*reference number/);
+  assert.match(panel, /page 1.*Option to Purchase.*serial number.*date.*resale price.*option fee/);
+  assert.match(panel, /names and NRIC numbers for the seller and every buyer/);
+  assert.match(panel, /contact details.*seller.*one buyer.*submitting/);
+  assert.match(panel, /Keep.*NRIC.*WhatsApp.*enquiry forms/);
+  assert.doesNotMatch(panel, /<(?:form|input|button|textarea|select|script)\b|wa\.me|data-jt-checklist|\d+ MB/i);
+  assert.equal(SOURCES.hdbRequestChecklist, requestChecklist);
+  for (const href of [dashboard, requestChecklist, '#hdb-valuation-request']) assert.ok(panel.includes(`href="${href}"`));
+  assert.match(HUB.description, /HDB valuation request.*next working day.*HFE.*OTP.*\$120/);
+  for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(html.includes(`<meta ${key} content="${esc(HUB.description)}">`));
+  }
 });
 
 test('seller guide distinguishes a price estimate from a proceeds conversation', () => {
@@ -389,6 +516,24 @@ test('the extension-of-stay guide keeps HDB’s conditions and labels its own ad
   assert.match(html, /are planning advice, not HDB rules/);
 });
 
+// HDB, Intent to Sell (updated 16 Nov 2026) and Important Notes for the OTP (1 Dec 2026), read 29 Dec 2026.
+test('the Intent to Sell guide keeps HDB’s dates, limits and warnings', () => {
+  const html = read('insights/hdb-intent-to-sell.html');
+  assert.match(html, /valid for <b>12 months<\/b>.*it is <b>free<\/b>.*<b>at least 7 days<\/b> before granting/);
+  assert.match(html, /still be valid when you grant the OTP and when you submit the resale application/);
+  assert.match(html, /It is not HDB’s approval of the sale/);
+  assert.match(html, /An owner must register personally, even if an agent is handling the sale/);
+  assert.match(html, /will not accept the resale application if the Intent to Sell timeline was not followed/);
+  assert.match(html, /You cannot edit an Intent to Sell\. To correct a mistake, cancel it and register a new one/);
+  assert.match(html, /is our advice, not an HDB rule/);
+  // 4 Jan + 7 days, and 1 Mar + 21 days.
+  assert.equal(daysAfter(INTENT_EXAMPLE.registered, INTENT_EXAMPLE.wait), '2027-01-11');
+  assert.equal(daysAfter('2028-02-28', 2), '2028-03-01');
+  assert.match(html, /data-label="Example date">11 Jan 2027, or a later date if HDB shows one</);
+  assert.match(html, /data-label="Example date">4pm on 22 Mar 2027</);
+  assert.match(html, /data-label="Example date">Jan 2028\. Use the exact date HDB shows you</);
+});
+
 test('the older seller guides point to the single-question guides', () => {
   for (const [page, slug] of [
     ['how-to-sell-hdb-flat-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
@@ -398,5 +543,7 @@ test('the older seller guides point to the single-question guides', () => {
     ['sell-hdb-first-or-buy-condo-first', 'hdb-temporary-extension-of-stay-sellers'],
     ['selling-hdb-after-mop-singapore', 'hdb-sale-proceeds-when-you-get-the-money'],
     ['property-agent-commission-singapore', 'hdb-legal-fees-for-sellers'],
+    ['how-to-sell-hdb-flat-singapore', 'hdb-intent-to-sell'],
+    ['selling-hdb-after-mop-singapore', 'hdb-intent-to-sell'],
   ]) assert.ok(read(`insights/${page}.html`).includes(`<a href="/insights/${slug}.html">`), `${page} → ${slug}`);
 });

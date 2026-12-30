@@ -188,15 +188,17 @@ ${visual}
 </body></html>`;
 }
 
-/** Public paths of a cover's image files. */
-export function coverPaths(slug) {
+// Images are cached for a year. Bump the cover version whenever replacing
+// published artwork. Omit it for on-disk paths and unversioned covers.
+export function coverPaths(slug, version) {
+  const suffix = version ? `?v=${encodeURIComponent(version)}` : '';
   const base = `/${COVER_DIR}/${slug}`;
-  return { jpg: `${base}.jpg`, jpgSmall: `${base}-${SMALL_W}.jpg`, webp: `${base}.webp`, webpSmall: `${base}-${SMALL_W}.webp` };
+  return { jpg: `${base}.jpg${suffix}`, jpgSmall: `${base}-${SMALL_W}.jpg${suffix}`, webp: `${base}.webp${suffix}`, webpSmall: `${base}-${SMALL_W}.webp${suffix}` };
 }
 
 /** The <figure> that opens the article. */
 export function articleFigureHtml(cover, alt) {
-  const p = coverPaths(cover.slug);
+  const p = coverPaths(cover.slug, cover.version);
   const sizes = '(max-width: 780px) 100vw, 732px';
   return `<figure class="article-cover" ${COVER_MARKER}><picture><source type="image/webp" srcset="${p.webpSmall} ${SMALL_W}w, ${p.webp} ${COVER_W}w" sizes="${sizes}"><img src="${p.jpg}" srcset="${p.jpgSmall} ${SMALL_W}w, ${p.jpg} ${COVER_W}w" sizes="${sizes}" width="${COVER_W}" height="${COVER_H}" alt="${esc(alt)}" fetchpriority="high" decoding="async"></picture></figure>`;
 }
@@ -207,7 +209,7 @@ export function articleFigureHtml(cover, alt) {
  * names the article.
  */
 export function cardImageHtml(cover, { className = 'blog-card-img' } = {}) {
-  const p = coverPaths(cover.slug);
+  const p = coverPaths(cover.slug, cover.version);
   return `<picture class="${className}" ${CARD_MARKER}><source type="image/webp" srcset="${p.webpSmall}"><img src="${p.jpgSmall}" width="${SMALL_W}" height="${Math.round((COVER_H * SMALL_W) / COVER_W)}" alt="" loading="lazy" decoding="async"></picture>`;
 }
 
@@ -231,7 +233,7 @@ export function injectCover(html, cover) {
   const errs = validateCover(cover, html);
   if (errs.length) throw new Error(`${cover.slug}: ${errs.join('; ')}`);
   const alt = altText(cover, html);
-  const url = `${SITE}${coverPaths(cover.slug).jpg}`;
+  const url = `${SITE}${coverPaths(cover.slug, cover.version).jpg}`;
   let s = html;
   s = s.replace(/\n<meta property="og:image:(?:width|height|alt)" content="[^"]*">/g, '');
   s = s.replace(/\n<meta name="twitter:image:alt" content="[^"]*">/g, '');

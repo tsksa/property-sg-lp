@@ -96,8 +96,9 @@ def main():
 
     # Cheapest towns over the six-month window.
     window = rows(CHEAPEST_WINDOW)
-    cheapest = {'months': CHEAPEST_WINDOW}
-    for ft in ['4 ROOM', '5 ROOM']:
+    budgets = {'4 ROOM': 500000, '5 ROOM': 600000}
+    cheapest = {'months': CHEAPEST_WINDOW, 'budgets': budgets}
+    for ft, budget in budgets.items():
         ranked = []
         for town in sorted({r['town'] for r in window}):
             a = [r for r in of(window, ft) if r['town'] == town]
@@ -108,7 +109,9 @@ def main():
             ranked.append({'town': town, 'n': len(a), 'med': st.median(p), 'p25': st.quantiles(p, n=4)[0], 'low': min(p),
                            'lease': st.median([lease_years(r['remaining_lease']) for r in a]),
                            'sqm': st.median([float(r['floor_area_sqm']) for r in a]),
-                           'n70': len(young), 'med70': st.median(young) if len(young) >= 5 else None})
+                           'n70': len(young), 'med70': st.median(young) if len(young) >= 5 else None,
+                           'low70': min(young, default=None),
+                           'within': sum(v <= budget for v in p), 'within70': sum(v <= budget for v in young)})
         cheapest[ft] = sorted(ranked, key=lambda x: x['med'])
         summary[f'window_deals_{ft}'] = sum(r['flat_type'] == ft for r in window)
     summary['lowest_4_room'] = sorted(({'price': price(r), 'town': r['town'], 'lease': r['remaining_lease'], 'month': r['month']}

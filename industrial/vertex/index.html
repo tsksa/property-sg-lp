@@ -44,7 +44,7 @@
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
   },
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-29",
   "citation": [
     "https://stats.jtc.gov.sg/content/static/price-sub-page.html",
     "https://stats.jtc.gov.sg/content/static/rental-sub-page.html",
@@ -289,17 +289,18 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="compare">Compare two Vertex rental quotes</h2>
 <p>Use the same floor area basis and lease length. Include recurring fees in the monthly rent. Leave out refundable deposits. Enter 0 for fit-out if the unit is ready to use.</p>
 <form class="lease-compare" data-industrial-compare hidden aria-labelledby="compare">
+<p>For rent and fit-out, S$4,000 can be entered as 4,000 or 4k.</p>
 <label>Lease length (months)<input id="lease-months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
 <div class="lease-pair"><fieldset>
 <legend>Unit A</legend>
 <label>Floor area (sq ft)<input id="a-area" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>Monthly rent and fees (S$)<input id="a-rent" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>One-time fit-out (S$)<input id="a-works" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Monthly rent and fees (S$)<input id="a-rent" type="text" inputmode="decimal" data-sgd-min="0.01" autocomplete="off" spellcheck="false" required></label>
+<label>One-time fit-out (S$)<input id="a-works" type="text" inputmode="decimal" data-sgd-min="0" autocomplete="off" spellcheck="false" required></label>
 </fieldset><fieldset>
 <legend>Unit B</legend>
 <label>Floor area (sq ft)<input id="b-area" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>Monthly rent and fees (S$)<input id="b-rent" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-<label>One-time fit-out (S$)<input id="b-works" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Monthly rent and fees (S$)<input id="b-rent" type="text" inputmode="decimal" data-sgd-min="0.01" autocomplete="off" spellcheck="false" required></label>
+<label>One-time fit-out (S$)<input id="b-works" type="text" inputmode="decimal" data-sgd-min="0" autocomplete="off" spellcheck="false" required></label>
 </fieldset></div>
 <div class="lease-controls">
 <button type="submit">Compare costs</button>
@@ -326,7 +327,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>No. Confirm the route for the specific unit. Ask whether your vehicle can reach the floor or whether goods must travel by lift.</p>
 <h3>What should I share for a Vertex sale or rental estimate?</h3>
 <p>Start with the floor, approximate size, access type and whether the unit is vacant or leased. Leave tenant names and private documents out of the first message.</p>
-<p><em>Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026. JTC links and the quote comparison checked on 27 December 2026.</em></p>
+<p><em>Building information checked on 16 December 2026. Nearby property examples checked on 19 December 2026. JTC links checked on 27 December 2026. Quote comparison checked on 29 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>Any initial price range is indicative. Verify access, use, availability and terms for the exact unit before signing.</p></div>
 <div class="article-cta">
   <h3>Planning a move at Vertex?</h3>

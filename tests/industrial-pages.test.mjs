@@ -5,6 +5,7 @@ import { servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { compareLease } from '../assets/industrial-comparison.mjs';
 import { deliveryCost } from '../assets/industrial-delivery.mjs';
 import { rentalYield } from '../assets/commercial-yield.mjs';
+import { calculatorValue, comparisonValues } from '../assets/calculator-input.mjs';
 import { industrialHub, industrialPages, researchPages } from '../scripts/generate-industrial-pages.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -19,7 +20,8 @@ for (const page of industrialPages) {
     }
     assert.ok(html.includes('id="compare"'));
     assert.ok(html.includes('src="/assets/industrial-comparison.mjs"'));
-    assert.equal(html.match(/type="number"/g)?.length, 7);
+    assert.equal(html.match(/type="number"/g)?.length, 3);
+    assert.equal(html.match(/type="text" inputmode="decimal" data-sgd-min=/g)?.length, 4);
     assert.ok(html.includes('/assets/conversion-tracking.js'));
   });
 }
@@ -30,6 +32,62 @@ test('HDB valuation answer offers a preselected form or direct contact before th
   assert.equal(html.match(/data-cta-location="hdb_valuation_answer"/g)?.length, 2);
   assert.ok(read('valuation.html').includes('name="propType" value="HDB"'));
 });
+function readComparison(body, entries) {
+  const inputs = [...body.matchAll(/<input [^>]+>/g)].map(([tag]) => {
+    const attr = name => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
+    const id = attr('id');
+    const value = entries[id] ?? attr('value');
+    const dataset = { sgdMin: attr('data-sgd-min') };
+    if (dataset.sgdMin !== undefined) {
+      assert.equal(attr('type'), 'text');
+      assert.equal(attr('inputmode'), 'decimal');
+    } else assert.equal(attr('type'), 'number');
+    return { id, value, dataset, valueAsNumber: attr('type') === 'number' ? Number(value) : NaN };
+  });
+  return comparisonValues({ querySelectorAll: () => inputs });
+}
+
+test('pasted dollar amounts keep the same cost, yield and lease winner as plain digits', () => {
+  const delivery = readComparison(industrialHub.body, { hourly: 'S$30', premium: '1k' });
+  assert.equal(deliveryCost(delivery).balance, -560);
+  const yieldValues = readComparison(researchPages[1].body, { price: '1m', rent: '4k', expenses: 'SGD 8,000' });
+  assert.equal(rentalYield(yieldValues).adjusted.toFixed(2), '3.60');
+  for (const page of industrialPages) {
+    const values = readComparison(page.body, {
+      'lease-months': '36', 'a-area': '2000', 'b-area': '2000',
+      'a-rent': 'S$4,000.00', 'a-works': '18k', 'b-rent': '4.35K', 'b-works': '0',
+    });
+    const quote = id => ({ area: values[id + '-area'], rent: values[id + '-rent'], works: values[id + '-works'] });
+    assert.equal(compareLease(values['lease-months'], quote('a'), quote('b')).difference, 5400);
+  }
+});
+
+test('zero is valid for expenses, but malformed charges and zero prices stop the comparison', () => {
+  const input = {
+    id: 'price', value: '0', dataset: { sgdMin: '0.01' },
+    setCustomValidity(message) { this.message = message; },
+    reportValidity() { this.reported = true; },
+    addEventListener(event, handler) { this[event] = handler; },
+  };
+  const form = { querySelectorAll: () => [input] };
+  for (const value of ['0', '-99', '2.009', '3k0', '4,00', ' ', '1e2']) {
+    input.value = value;
+    assert.equal(comparisonValues(form), null);
+    assert.equal(input.reported, true);
+    assert.match(input.message, /positive dollar amount/);
+    input.input();
+    assert.equal(input.message, '');
+  }
+  input.value = '0.01';
+  assert.deepEqual(comparisonValues(form), { price: 0.01 });
+  input.dataset.sgdMin = '0';
+  input.value = '0';
+  assert.equal(calculatorValue(input), 0);
+  input.value = 'oops';
+  assert.equal(comparisonValues(form), null);
+  assert.match(input.message, /Enter 0/);
+});
+
 test('quotes use the lease total for savings and the quoted monthly cost for PSF', () => {
   const a = { area: 2000, rent: 4000, works: 18000 };
   const b = { area: 2000, rent: 4350, works: 0 };
@@ -75,7 +133,7 @@ test('the area guide connects both building guides, pricing tools and tracked en
   }
   assert.match(html, /id="delivery-cost"/);
   assert.match(html, /src="\/assets\/industrial-delivery.mjs"/);
-  const inputs = [...html.matchAll(/<input type="number" id="(\w+)"[^>]*value="([^"]+)"/g)];
+  const inputs = [...html.matchAll(/<input type="(?:number|text)" id="(\w+)"[^>]*value="([^"]+)"/g)];
   const example = Object.fromEntries(inputs.map(([, key, value]) => [key, Number(value)]));
   assert.deepEqual(deliveryCost(example), { hours: 44 / 3, timeValue: 440, balance: 90 });
   assert.doesNotMatch(read('assets/industrial-delivery.mjs'), /href|fetch\(|sendBeacon|localStorage/);
@@ -133,7 +191,7 @@ test('research guides link to each other and publish their visible answers and c
 });
 
 test('yield example, fractional vacancy, full vacancy and invalid figures', () => {
-  const fields = [...researchPages[1].body.matchAll(/<input id="(\w+)" type="number"[^>]*value="([^"]+)"/g)];
+  const fields = [...researchPages[1].body.matchAll(/<input id="(\w+)" type="(?:number|text)"[^>]*value="([^"]+)"/g)];
   const example = Object.fromEntries(fields.map(([,key,value]) => [key,Number(value)]));
   const result = rentalYield(example);
   assert.equal(result.income,36000);

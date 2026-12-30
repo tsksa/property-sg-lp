@@ -7,12 +7,13 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, SOURCES, servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { listingRates, priceDifference, areaThousandths, dollars } from '../assets/listing-comparison.mjs';
+import { leaseStampDuty, leaseTermHint } from '../assets/lease-duty.mjs';
 import { SITE_ENTRIES } from '../scripts/build-publish-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|webapp\/BR12AWEnquireTenant\/BR12PEnquirer\.jsp|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
+const OFFICIAL = /^https:\/\/(?:www\.(?:iras|hdb|ura|cea|cpf)\.gov\.sg\/|www\.mom\.gov\.sg\/newsroom\/press-releases\/|homes\.hdb\.gov\.sg\/home\/finding-a-flat$|file\.go\.gov\.sg\/hdb-rfl-buyer-guide\.pdf#page=38$|services2\.hdb\.gov\.sg\/(?:webapp\/BR12AWNCQuota\/|webapp\/BR12AWEnquireTenant\/BR12PEnquirer\.jsp|web\/bp28\/TimeLine\/my-flat-dashboard)$)/;
 
 // AUDIT.md G5: resale buyers and tenants each get a short service page.
 test('both pages are current, indexable and within the title and description budgets', () => {
@@ -85,7 +86,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-28');
+  assert.equal(page.dateModified, '2026-12-29');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -93,7 +94,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   for (const url of page.citation) assert.ok(html.includes(`href="${esc(url)}"`), url);
 });
 
-function optionTool() {
+function optionTool(datesOnly = false) {
   const input = () => ({
     value: '', validity: {}, type: 'date', valueAsNumber: NaN,
     addEventListener(name, fn) { this[name] = fn; },
@@ -103,10 +104,51 @@ function optionTool() {
     'hdb-option-tool': { hidden: true }, 'otp-date': input(), 'otp-fee': input(),
     'otp-request': {}, 'otp-expiry': {}, 'otp-maximum': {},
   };
+  if (datesOnly) {
+    fields['hdb-option-tool'] = { hidden: false, dataset: { datesOnly: 'true' } };
+    fields['otp-date'].disabled = true;
+    fields['otp-expiry'].textContent = 'See the holiday example below.';
+    delete fields['otp-fee'];
+    delete fields['otp-maximum'];
+  }
   vm.runInNewContext(read('assets/hdb-option.js'), { document: { getElementById: id => fields[id] } });
   assert.equal(fields['hdb-option-tool'].hidden, false);
   return fields;
 }
+
+test('the valuation guide shows weekdays without an option fee and clears outdated deadlines', () => {
+  const fields = optionTool(true);
+  const date = fields['otp-date'];
+  assert.equal(date.disabled, false);
+  const request = fields['otp-request'];
+  const expiry = fields['otp-expiry'];
+  const choose = value => {
+    date.value = value;
+    date.valueAsNumber = Date.parse(value);
+    date.input();
+  };
+  assert.match(expiry.textContent, /Select a date/);
+  for (const [start, due, end] of [
+    ['2026-12-31', 'Monday, 4 January 2027', 'Thursday, 21 January 2027'],
+    ['2027-02-05', 'Tuesday, 9 February 2027', 'Friday, 26 February 2027'],
+    ['2027-04-01', 'Friday, 2 April 2027', 'Thursday, 22 April 2027'],
+  ]) {
+    choose(start);
+    assert.equal(request.textContent, `Using CPF or a loan? Submit the Request for Value by ${due}.`);
+    assert.equal(expiry.textContent, `Exercise by 4pm on ${end} (Singapore time).`);
+  }
+  choose('2027-12-31');
+  assert.match(request.textContent, /date unavailable/);
+  assert.match(expiry.textContent, /Friday, 21 January 2028/);
+  choose('');
+  assert.equal(request.textContent, '');
+  assert.match(expiry.textContent, /Select a date/);
+  date.validity.badInput = true;
+  choose('');
+  assert.equal(request.textContent, '');
+  assert.match(expiry.textContent, /complete Option Date/);
+  assert.equal(date['aria-invalid'], 'true');
+});
 
 test('the option deadline counts 21 calendar days across weekends, leap days and year ends', () => {
   const fields = optionTool();
@@ -224,13 +266,40 @@ test('the dated two-town example distinguishes price, lease and floor area', () 
   ]);
   assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
   assert.ok(example.includes('href="/hdb-prices/bukit-batok/2-room/">Compare 2-room and 3-room flats in Bukit Batok'));
-  assert.ok(read('hdb-prices/bukit-batok/2-room/index.html').includes('2-room or 3-room for $400,000 or less?'));
+  const heading = read('hdb-prices/bukit-batok/2-room/index.html').match(/<h2 id="budget-heading">(.+?)<\/h2>/)[1];
+  assert.equal(heading.replace(/<\/?span[^>]*>/g, ''), '2-room or 3-room for $400,000 or less?');
   for (const town of ['jurong-west', 'bukit-batok']) {
     const dir = 'hdb-prices/' + town + '/3-room/';
     assert.ok(example.includes('href="/' + dir + '#by-size"'));
     const guide = read(dir + 'index.html');
     for (const id of ['by-size', 'sale-size', 'sale-lease', 'sale-price']) assert.ok(guide.includes('id="' + id + '"'));
   }
+});
+
+test('the HDB listing guide separates browsing, booking and buying', () => {
+  const html = read('buy/index.html');
+  const body = html.split('<section class="article-body"')[1];
+  assert.match(body, /browse listings<\/a> before your HDB Flat Eligibility \(HFE\) letter arrives.*valid letter before the seller grants/);
+  const question = 'Can I browse HDB resale listings without an HFE letter?';
+  const answer = PAGES[0].faqs.find(([q]) => q === question)?.[1];
+  assert.match(answer, /^Yes\..*HDB Flat Portal without an HFE letter.*valid letter.*contact details, book a viewing or appoint an agent/);
+  assert.ok(body.includes(`<h3>${question}</h3>\n<p>${answer}</p>`));
+  assert.match(body, /valid HFE letter before you obtain an Option to Purchase.*when you submit the resale application/);
+  assert.equal(SOURCES.hdbListingGuide, 'https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=38');
+  assert.ok(PAGES[0].citations.includes(SOURCES.hdbListingGuide));
+  assert.ok(body.includes(`href="${SOURCES.hdbListingGuide}" target="_blank" rel="noopener">HDB’s buyer guide (PDF, page 38)`));
+});
+
+test('the listing fallback offers saved price comparisons and registered sales without leaving the site', () => {
+  const html = read('buy/index.html');
+  const section = html.split('<h2 id="resale-listings">')[1].split('<ol>')[0];
+  const help = section.match(/<details class="listing-method">\s*<summary id="listing-help">([\s\S]*?)<\/details>/)[1];
+  assert.match(help, /Find a Flat won’t open/);
+  assert.deepEqual([...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#compare-listings', '/hdb-prices/#resale-budgets']);
+  assert.ok(html.includes('<h2 id="compare-listings">'));
+  assert.ok(read('hdb-prices/index.html').includes('id="resale-budgets"'));
+  assert.match(help, /past sales.*availability with the seller/);
+  assert.doesNotMatch(read('rent/index.html'), /listing-help|hdb-rfl-buyer-guide/);
 });
 
 test('buyers can go from a listing to registered sales, CPF limits and a price check', () => {
@@ -263,6 +332,64 @@ test('the rent page agrees with the landlord guide and its lease duty example ad
   assert.ok(rent.includes('0.4% × $81,600 = $326'));
   assert.equal(24 * 3400, 81_600);
   assert.equal(Math.floor(0.004 * 81_600), 326);
+});
+
+test('residential lease lengths distinguish the private minimum from HDB approval limits', () => {
+  for (const s of ['', '2 years', '3.5', '-6', '1e3', '0', '9007199254740992']) {
+    assert.match(leaseTermHint(s), /Enter whole months/);
+    assert.deepEqual(leaseStampDuty({ months: s, rent: '3400' }), { invalid: 'months' });
+  }
+  assert.match(leaseTermHint('2'), /Too short/);
+  assert.deepEqual(leaseStampDuty({ months: '2', rent: '3400' }), { invalid: 'months' });
+  for (const months of ['3', '5']) assert.match(leaseTermHint(months), /private home minimum.*6 months/);
+  for (const months of ['6', '24']) assert.match(leaseTermHint(months), /HDB duration limits.*approval/);
+  for (const months of ['25', '36']) assert.match(leaseTermHint(months), /Singaporean or Malaysian.*24 months/);
+  assert.match(leaseTermHint('37'), /exceeds.*single HDB approval/);
+});
+
+test('lease duty uses the higher monthly rent and truncates only once at the end', () => {
+  const quote = (rent, months = '24', market) => leaseStampDuty({ rent, months, market });
+  const example = { basis: 8_160_000n, duty: 326n, capped: false, higherMarket: false };
+  for (const market of [undefined, ' ', '3200.99', '3.4k']) assert.deepEqual(quote('S$3,400', '24', market), example);
+  assert.deepEqual(quote('3400', '24', 'SGD 3,600'), { ...example, basis: 8_640_000n, duty: 345n, higherMarket: true });
+  assert.equal(quote('83.33', '3').duty, 0n);
+  assert.equal(quote('83.34', '3').duty, 1n);
+  assert.equal(quote('80', '6', '300').duty, 7n);
+  assert.equal(quote('999.99', '12').duty, 47n);
+  assert.equal(quote('1000', '12').duty, 48n);
+  assert.equal(quote('1000', '47').duty, 188n);
+  const four = { basis: 4_800_000n, duty: 192n, capped: false, higherMarket: false };
+  assert.deepEqual(quote('1000', '48'), four);
+  for (const months of ['49', '60']) assert.deepEqual(quote('1000', months), { ...four, capped: true });
+  for (const invalid of ['3,60', '0', '1e3', '-2', '5.005', '3.4kk', '90071992547409.92']) {
+    assert.deepEqual(quote(invalid), { invalid: 'rent' });
+    assert.deepEqual(quote('3400', '12', invalid), { invalid: 'market' });
+  }
+});
+
+test('tenant, landlord and FAQ answers lead to the same calculator with a fallback for unavailable scripts', () => {
+  const rent = read('rent/index.html');
+  const owners = read('insights/renting-out-hdb-condo-singapore.html');
+  for (const page of [rent, owners]) {
+    assert.ok(page.includes(SOURCES.irasLease) && page.includes(SOURCES.irasPayer));
+    assert.match(page, /higher of.*market rent/);
+    assert.match(page, /\$3,600.*\$86,400.*<strong>\$345<\/strong>/);
+    assert.match(page, /30 days of receiving/);
+    assert.match(page, /non-Malaysian Singapore permanent resident/);
+    assert.match(page, /four times the average annual rent/);
+    const schemas = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const source = schemas.find(s => s['@type'] === 'WebPage' || s['@type'] === 'Article');
+    assert.ok(source.citation.includes(SOURCES.irasLease) && source.citation.includes(SOURCES.irasPayer));
+  }
+  for (const html of [owners, read('faq/index.html')]) assert.ok(html.includes('href="/rent/#lease-duty"'));
+  assert.ok(rent.includes('href="#hdb-lease-term"') && rent.includes('id="hdb-lease-term"'));
+  assert.match(rent, /<h3 id="lease-duty">Lease stamp duty calculator<\/h3>/);
+  const form = rent.split('<form id="lease-form"')[1].split('</form>')[0];
+  assert.match(form, /^ hidden novalidate autocomplete="off"/);
+  assert.doesNotMatch(form, /\s(?:action|name)=/);
+  assert.equal((form.match(/<input /g) || []).length, 3);
+  assert.match(rent, /src="\/assets\/lease-duty\.mjs"/);
+  assert.doesNotMatch(read('assets/lease-duty.mjs'), /localStorage|sessionStorage|gtag\(|fetch\(|XMLHttpRequest|\.innerHTML/);
 });
 
 test('tenants can check HDB eligibility, the family exception and the correct quota month', () => {

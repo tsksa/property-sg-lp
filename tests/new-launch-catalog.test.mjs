@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import catalogSearch from '../new-launches/new-launches.js';
 
 import { buildCatalogPages, dateKey, filterProjects, sortProjects, alternativesFor } from '../scripts/generate-new-launch-index.mjs';
 
@@ -270,6 +271,78 @@ test('the directory exposes dated stages, linked sources and usable static resul
     assert.doesNotMatch(main, /Catalog reviewed|Selling now|still selling|nl-card-img[^>]+aria-hidden|class="[^"]*reveal/);
     assert.match(main, /class="nl-card-badge[^"]*">Sales opened|class="nl-card-badge[^"]*">Sold out/);
   }
+});
+
+test('searching for dates or balance units keeps the project name and district constraints', () => {
+  const found = (query, filters = {}) => filterProjects(pages.active, { query, ...filters }).map(p => p.slug).sort();
+  for (const query of ['Chuan Grove balance units', 'One Chuan Grove launch date', 'balance unit Chuan Grove', 'Chuan Grove launch price']) {
+    assert.deepEqual(found(query), ['chuan-grove']);
+  }
+  assert.deepEqual(found('Thomson Reserve balance units'), ['thomson-reserve']);
+  assert.deepEqual(found('Wynwood Grand booking date'), ['woodlands-drive-17-ec']);
+  assert.deepEqual(found('D19 balance units'), ['chuan-grove', 'hougang-central-residences']);
+  assert.deepEqual(found('D1 balance units'), ['w-residences-marina-view']);
+  assert.deepEqual(found('chuan grove booking date'), ['chuan-grove']);
+  assert.deepEqual(found('chuan grove preview date'), ['chuan-grove']);
+  assert.deepEqual(found('chuan grove availability'), ['chuan-grove']);
+  assert.deepEqual(found('d19 balance units', { status: 'selling' }), []);
+  assert.deepEqual(found('Thomson Reserve balance units', { status: 'upcoming' }), []);
+  assert.deepEqual(found('Chuan Grove launch date June 2027'), []);
+  assert.deepEqual(found('unlisted development launch date'), []);
+  assert.deepEqual(found('balance units'), pages.active
+    .filter(p => p.salesPosition || p.availabilityStatus?.state === 'pre-launch').map(p => p.slug).sort());
+});
+
+test('question searches open documented sections and plain searches restore the project link', () => {
+  const { searchTokens, searchDestination } = catalogSearch;
+  const destination = q => searchDestination(searchTokens(q), 'availability-chuan-grove', 'timeline-chuan-grove');
+  assert.deepEqual(destination('One Chuan Grove balance units'), {
+    section: 'availability-chuan-grove', label: 'Check release details',
+  });
+  assert.equal(destination('Chuan Grove launch date').section, 'timeline-chuan-grove');
+  assert.equal(destination('Chuan Grove availability').section, 'availability-chuan-grove');
+  assert.deepEqual(searchDestination(['balance'], 'balance-thomson-reserve', null), {
+    section: 'balance-thomson-reserve', label: 'See the sales breakdown',
+  });
+  const home = { section: '', label: 'View project details' };
+  assert.deepEqual(searchDestination(['date'], null, null), home);
+  assert.deepEqual(destination('Chuan Grove'), home);
+  assert.deepEqual(destination(''), home);
+});
+
+test('catalogue answers link to the right project sections and distinguish counts from plans', () => {
+  const cards = pages.index.split('<li class="nl-card-item"').slice(1).map(s => s.split('</li>')[0]);
+  for (const project of pages.active) {
+    const { slug } = project;
+    const card = cards.find(s => s.includes(`href="/new-launches/${slug}.html"`));
+    const page = fs.readFileSync(path.join(ROOT, 'new-launches', slug + '.html'), 'utf8');
+    const preLaunch = project.availabilityStatus?.state === 'pre-launch';
+    const section = preLaunch ? 'availability' : project.salesPosition ? 'balance' : null;
+    assert.equal(card.match(/data-balance="([^"]+)"/)?.[1], section ? `${section}-${slug}` : undefined);
+    assert.equal(card.match(/data-timeline="([^"]+)"/)?.[1],
+      project.launchTimeline?.steps?.length ? `timeline-${slug}` : undefined);
+    for (const [, id] of card.matchAll(/data-(?:balance|timeline)="([^"]+)"/g)) {
+      assert.ok(page.includes(`id="${id}"`), id);
+    }
+    if (preLaunch) {
+      assert.ok(pages.index.includes(`href="/new-launches/${slug}.html#availability-${slug}"`));
+      assert.match(card, /Balance units are unconfirmed/);
+    }
+    if (project.salesPosition) {
+      const { launched, sold, sourceId } = project.salesPosition;
+      const month = new Date(DATA.sources[sourceId].reportMonth + '-01T00:00:00Z')
+        .toLocaleDateString('en-SG', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const homes = launched - sold === 1 ? 'home was' : 'homes were';
+      assert.ok(card.includes(`At the end of ${month}, ${(launched - sold).toLocaleString('en-SG')} released ${homes} unsold.`), slug);
+    }
+  }
+  assert.doesNotMatch(pages.soldOut, /data-balance=|data-timeline=|id="nl-upcoming-title"/);
+});
+
+test('the long launch and availability headings adapt to enlarged text in narrow columns', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'new-launches/new-launches.css'), 'utf8');
+  assert.match(css, /\.project-availability-inner\{[^}]*container:launch-details \/ inline-size/);
+  assert.match(css, /@container launch-details \(width < 12rem\)\{\s*[^{}]*availability-[^{}]*timeline-[^{}]*\{font-size:[\d.]+rem/);
 });
 
 test('default, newest and price sorts follow the catalog rules', () => {

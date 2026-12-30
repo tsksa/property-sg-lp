@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { findGuides } from '../assets/insight-search.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -36,6 +37,23 @@ test('commission article answers the Search Console query intent with sourced vi
   // HDB's own steps and fees, without unsourced legal-fee, staging or endorsement figures.
   assert.match(html, /\$80 for a 3-room or larger flat, or \$40 for a 1- or 2-room flat/);
   assert.doesNotMatch(html, /\$1,800|\$2,000–|within 6 days|First Appointment/);
+});
+
+test('fixed fee searches lead to the commission comparison and worked examples', () => {
+  const path = '/insights/property-agent-commission-singapore.html';
+  const article = read(path.slice(1));
+  const example = article.split('<h2 id="the-discount-agent-question">')[1].split('<ul>')[0];
+  assert.ok(example.includes('S$6,000 equals 1% of S$600,000 or 2% of S$300,000'));
+  for (const fee of ['S$5,450', 'S$6,540', 'S$7,630']) assert.ok(example.includes(fee));
+  assert.match(example, /Section 4.*www\.cea\.gov\.sg.*href="#commissionToolTitle"/);
+  assert.doesNotMatch(example, /The fee is lower\./);
+  const card = read('insights/index.html').split(`href="${path}" class="blog-card"`)[1].split('</a>')[0];
+  const title = card.match(/<h2>([^<]+)<\/h2>/)[1];
+  const detail = read('assets/insight-search.mjs').split(`'${path}': '`)[1].split("'")[0];
+  const guide = { title, kind: 'Guide', detail };
+  for (const query of ['flat fee commission', 'fixed fee agent', 'agent commission calculator', '99.co agent fee']) {
+    assert.deepEqual(findGuides([guide], query), [guide], query);
+  }
 });
 
 test('commission FAQ schema mirrors the new HDB, condo, buyer-agent and payment answers', () => {

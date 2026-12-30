@@ -10,9 +10,9 @@ import {
   trimSentence, districtDescription, monthLabel, dateLabel, launchDetail, singaporeSummary, REGIONS, SIZE_BANDS,
 } from '../scripts/lib/condo-stats.mjs';
 import { DISTRICTS } from '../scripts/lib/condo-districts.mjs';
-import { findDistricts, findProjects, sizeSelection, validDirectory } from '../assets/condo-districts.mjs';
-import { compareCondo, condoDirectory } from '../assets/condo-valuation.mjs';
-import { projectRecord, projectIndex, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
+import { districtOptions, findDistricts, findProjects, sizeSelection, validDirectory } from '../assets/condo-districts.mjs';
+import { compareCondo, condoDirectory, districtComparison } from '../assets/condo-valuation.mjs';
+import { projectRecord, projectIndex, projectMedians, projectHighlights, districtSizes } from '../scripts/lib/condo-directory.mjs';
 import { projectMatcher } from '../assets/condo-projects.mjs';
 import { projectAssets, projectLinks, projectSectionHtml, districtTable, districtBreakdown, recentDistrictSales } from '../scripts/lib/condo-projects.mjs';
 import { projectFaqs, tenureFaq, buildDistrictSchema } from '../scripts/lib/condo-schema.mjs';
@@ -589,6 +589,74 @@ test('a project search handles numbered streets, optional district and punctuati
   assert.deepEqual(projects.map(p => p.id), ['p-1', 'p-2', 'p-3']);
 });
 
+test('area options use complete place names and keep district projects separate from direct matches', () => {
+  const rows = [
+    { number: 5, area: 'Clementi, Buona Vista' }, { number: 21, area: 'Clementi Park' },
+    { number: 11, area: 'Newton, Thomson' }, { number: 20, area: 'Bishan, Ang Mo Kio, Thomson' },
+    { number: 26, area: 'Upper Thomson' },
+  ];
+  const projects = [
+    { district: '05', project: 'One', street: 'VISTA', price: 1500000, sales: 5 },
+    { district: '05', project: 'Two', street: 'VISTA', price: 1500001, sales: 5 },
+    { district: '20', project: 'Three', street: 'ANG MO KIO AVE 1', price: 1200000, sales: 4 },
+    { district: '11', project: 'Four', street: 'NEWTON', price: 1499999, sales: 7 },
+  ];
+  const filter = { limit: 1500000, minimum: 5 };
+  const choices = query => districtOptions(rows, projects, query, filter);
+  assert.deepEqual(choices('  CLEMENTI  '), [{ code: 'D05', count: 1 }]);
+  assert.deepEqual(choices('Thomson'), [{ code: 'D11', count: 1 }, { code: 'D20', count: 0 }]);
+  assert.deepEqual(choices('ang   MO kio'), [{ code: 'D20', count: 0 }]);
+  for (const query of ['', 'Clement', 'D05', 'D20 Bishan', 'One', 'Clementi Road']) assert.deepEqual(choices(query), []);
+  assert.deepEqual(districtOptions(rows, projects, 'Clementi', null), []);
+  assert.deepEqual(districtOptions(rows, undefined, 'Clementi', filter), []);
+  assert.deepEqual(findProjects(projects, 'Clementi', 'price', filter), []);
+});
+
+test('project median limits include the boundary, enforce the sales sample and preserve the full search', () => {
+  const rows = [
+    { district: '05', id: 'p-a', project: 'River & Bay', street: 'FIRST ROAD', sales: 5, price: 1000000 },
+    { district: '19', id: 'p-b', project: 'River View', street: 'SECOND ROAD', sales: 15, price: 1000001 },
+    { district: '19', id: 'p-c', project: 'River Point', street: 'THIRD ROAD', sales: 4, price: 900000 },
+    { district: '19', id: 'p-d', project: 'Park View', street: 'FIRST ROAD', sales: 9, price: 990000 },
+  ];
+  const ids = (query, sort, limit = 1000000) => findProjects(rows, query, sort, { limit, minimum: 5 }).map(p => p.id);
+  assert.deepEqual(ids(''), ['p-a', 'p-d']);
+  assert.deepEqual(ids('', 'price'), ['p-d', 'p-a']);
+  assert.deepEqual(ids('first rd', 'sales'), ['p-d', 'p-a']);
+  assert.deepEqual(ids('19'), ['p-d']);
+  assert.deepEqual(ids('D19 river'), []);
+  assert.deepEqual(ids('D19 river', 'sales', 1500000), ['p-b']);
+  assert.deepEqual(findProjects(rows, 'D19 river', 'sales'), rows.slice(1, 3));
+  assert.deepEqual(findProjects(rows, '', 'price'), []);
+  const index = projectIndex('2026-10', rows.slice(0, 3));
+  const { guide, field } = projectMedians(index, 'Oct 2026', s => s.replaceAll('&', '&amp;'));
+  assert.ok(guide.includes('12 months to Oct 2026'));
+  assert.ok(guide.includes('1 project entry. <a href="/condo-prices/d05/#p-a">River &amp; Bay</a>'));
+  assert.ok(guide.includes('2 project entries. <a href="/condo-prices/d19/#p-b">River View</a>'));
+  assert.ok(!guide.includes('River Point'));
+  assert.ok(field.includes('data-sales="5"'));
+  const tied = projectIndex('2026-10', [rows[0], { ...rows[3], sales: 5 }]);
+  assert.ok(projectMedians(tied, 'Oct 2026', s => s).guide.includes('Park View</a> (D19) tied on sales, with a median of $990,000.'));
+  assert.ok(projectMedians({ projects: [] }, 'Oct 2026', s => s).guide.includes('No qualifying projects'));
+});
+
+test('district examples count qualifying entries once per district and keep ties together', () => {
+  const sample = [{ district: '20', id: 'p-x', project: 'X', sales: 4, price: 950000 },
+    { district: '07', id: 'p-y', project: 'Y', sales: 10, price: 1500001 }];
+  const render = () => projectMedians(projectIndex('2026-11', sample), 'Nov 2026', String).guide;
+  for (const code of ['19', '19', '19', '05', '20']) {
+    sample.push({ district: code, id: 'p-' + sample.length, project: 'A', sales: 5, price: 1500000 });
+  }
+  const text = render();
+  assert.ok(text.includes('5 project entries had at least 5 resales and a median price of $1.5m or less.'));
+  assert.match(text, /District 19 \(3\).*District 5 \(1\).*District 20 \(1\)/);
+  assert.ok(!text.includes('District 7 (1)'));
+  for (const district of ['10', '18']) sample.push({ district, id: 'p-a', project: 'A', sales: 7, price: 1400000 });
+  assert.ok(render().includes('The highest count in any district was 3.'));
+  sample.splice(3);
+  assert.ok(!render().includes('The largest district counts'));
+});
+
 test('project index exposes only rounded published values, rejects stale or unsafe rows and escapes the static examples', () => {
   const raw = { id: 'p-sample', project: 'A & <B>', n: 3, psf: 1000.7, med: 1200000.2, extra: 'ignore' };
   const p = projectRecord('05', raw);
@@ -617,6 +685,8 @@ test('valuation example compares total and unit prices separately and leaves a d
   assert.ok(!page.split('id="valForm"')[1].split('</form>')[0].includes('id="cv-'));
   for (const text of [
     'How do I get a free condo valuation?', 'href="#valForm"', 'href="/condo-prices/#districts"',
+    'How do I check my condo’s value without an asking price?', 'href="/condo-prices/d05/#district-sizes"',
+    'District 5 median for 701–1,000 sq ft homes', '$1,610,000', '251 resales', 'Asking price (S$, optional)',
     'https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch',
     'Some sales have no caveat', 'December 2025 to November 2026',
     'href="/condo-prices/d05/#p-parc-clematis">138 Parc Clematis resales',
@@ -640,6 +710,35 @@ test('valuation preserves cents and unit conversions and refuses malformed price
   for (const bad of [{ price: '1,00,000' }, { price: '-1' }, { price: '0' }, { area: '' },
     { area: '0' }, { area: '9.0001' }, { unit: 'ft' }]) {
     assert.equal(compareCondo(project, { ...input, ...bad }), null);
+  }
+});
+
+test('a floor area alone selects the same district size group as the published URA tables', () => {
+  const groups = SIZE_BANDS.map(({ label }, i) => ({ label, med: 1234567.5 + i, psf: 2004.4, n: 12 + i, raw: 'private' }));
+  const { sizes } = projectIndex('2026-11', [], [{ d: '05', sizes: groups }]);
+  assert.deepEqual(sizes['05']['701–1,000 sqft'], { price: 1234569, psf: 2004, sales: 13 });
+  for (const [value, i] of [['700', 0], ['700.001', 1], ['1,000', 1], ['1000.001', 2], ['1,400', 2], ['1400.001', 3]]) {
+    const result = districtComparison(sizes, '05', value, 'sqft');
+    assert.equal(result.title, 'District 5 · ' + SIZE_BANDS[i].label);
+    assert.ok(result.text.includes((12 + i) + ' resales'));
+    assert.ok(result.text.includes('S$' + (1234568 + i).toLocaleString('en-SG')));
+    assert.ok(result.text.includes('S$2,004'));
+  }
+  for (const area of ['65.032', '65.033', '92.903', '92.904', '130.064', '130.065']) {
+    assert.equal(districtComparison(sizes, '05', area, 'sqm').title, 'District 5 · ' + bandFor({ area }).label);
+  }
+  for (const area of ['', '0', '8,00', '.3', '-10', '88.0001']) assert.equal(districtComparison(sizes, '05', area, 'sqft'), null);
+  assert.equal(districtComparison(sizes, '05', '800', 'feet'), null);
+});
+
+test('unavailable district figures never borrow prices from another size, project or district', () => {
+  const row = { price: 1610000, psf: 2004, sales: 251 };
+  const label = '701–1,000 sqft';
+  for (const sizes of [undefined, null, { '15': { [label]: row } }, { '05': { 'Up to 700 sqft': row } },
+    ...[{ sales: 4 }, { sales: 5.1 }, { price: '100' }, { psf: -5 }, { price: 0 }].map(bad => ({ '05': { [label]: { ...row, ...bad } } }))]) {
+    const result = districtComparison(sizes, '05', '800', 'sqft');
+    assert.match(result.text, /No median available here/);
+    assert.ok(!result.text.includes('S$'));
   }
 });
 
@@ -675,17 +774,34 @@ test('each islandwide project links to the same district, row, price, PSF, sales
   const districts = [...hub.matchAll(/class="town-card" href="\/condo-prices\/d(\d\d)\/"/g)].map(m => m[1]);
   assert.ok(validDirectory(data, period, Number(size), new Set(districts.map(Number))));
   const published = [];
+  const breakdowns = [];
   const num = s => Number(s.replace(/[,$]/g, ''));
   const decode = s => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
   for (const district of districts) {
     const html = fs.readFileSync(path.join(dir, 'd' + district, 'index.html'), 'utf8');
     assert.ok(html.includes('latest full month ' + period), district);
+    const table = html.split('aria-labelledby="district-sizes"')[1].split('</table>')[0];
+    const sizes = [...table.matchAll(/<th scope="row" role="rowheader">([^<]+)<\/th>(.+?)<\/tr>/g)].map(([, label, cells]) => {
+      const [med, psf, n] = [...cells.matchAll(/<td [^>]*>(.*?)<\/td>/g)].map(m => num(m[1]));
+      return { label, med, psf, n };
+    });
+    breakdowns.push({ d: district, sizes });
     for (const [, id, row] of html.matchAll(/<tr id="(p-[^"]+)" role="row">(.*?)<\/tr>/g)) {
       const [project, street, , sales, psf, price] = [...row.matchAll(/<t[dh]\b[^>]*>(.*?)<\/t[dh]>/g)].map(m => decode(m[1]));
       published.push({ district, id, project, street, sales: num(sales), psf: num(psf), price: num(price) });
     }
   }
-  assert.deepEqual(data, projectIndex(period, published));
+  assert.deepEqual(data, projectIndex(period, published, breakdowns));
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const { guide, field } = projectMedians(data, monthLabel(period), escape);
+  assert.ok(hub.includes(guide) && hub.includes(field));
+  assert.ok(hub.includes('class="area-options" role="group" aria-label="Search the whole district" hidden'));
+  const limits = [...field.matchAll(/<option value="(\d+)"/g)].map(m => Number(m[1]));
+  assert.deepEqual(limits, [1000000, 1500000, 2000000]);
+  for (const limit of limits) {
+    const actual = findProjects(data.projects, '', 'price', { limit, minimum: 5 });
+    assert.deepEqual(new Set(actual), new Set(data.projects.filter(p => p.sales >= 5 && p.price <= limit)));
+  }
   assert.ok(!published.some(p => !p.project.trim() || /^residential\s+apartments$/i.test(p.project.trim())));
   assert.ok(hub.includes('href="/valuation.html#condo-valuation"'));
   assert.ok(published.length > 0);

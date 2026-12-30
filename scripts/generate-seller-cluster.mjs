@@ -8,6 +8,7 @@
 //   insights/hdb-sale-proceeds-when-you-get-the-money.html (content/hdb-sale-proceeds.mjs)
 //   insights/hdb-temporary-extension-of-stay-sellers.html (content/hdb-seller-questions.mjs)
 //   insights/hdb-legal-fees-for-sellers.html (content/hdb-seller-questions.mjs)
+//   insights/hdb-intent-to-sell.html (content/hdb-intent-to-sell.mjs)
 //   sell/guide/index.html
 //
 // Same shape as generate-hdb-grants-cluster.mjs. Every rule and rate below was
@@ -33,6 +34,7 @@ import { injectCover, loadCover } from './lib/article-covers.mjs';
 import { guideEndCtaHtml } from './lib/guide-cta.mjs';
 import { SALE_PROCEEDS_ARTICLE, SALE_SOURCES } from './content/hdb-sale-proceeds.mjs';
 import { SELLER_QUESTION_ARTICLES } from './content/hdb-seller-questions.mjs';
+import { INTENT_TO_SELL_ARTICLE } from './content/hdb-intent-to-sell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
@@ -49,6 +51,8 @@ export const SOURCES = {
   irasSsd: "https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller's-stamp-duty-(ssd)-for-residential-property",
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
   irasStampTiming: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties',
+  irasLease: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property',
+  irasPayer: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/who-should-pay-stamp-duty/',
   irasRentalIncome: 'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-from-property-rented-out',
   uraRenting: 'https://www.ura.gov.sg/guidelines/property-and-business-owners/property/renting-property/',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
@@ -57,6 +61,7 @@ export const SOURCES = {
   myHdb: 'https://www.hdb.gov.sg/myhdb-page',
   hdbRoomApply: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/application-process',
   hdbDashboard: 'https://services2.hdb.gov.sg/web/bp28/TimeLine/my-flat-dashboard',
+  hdbRequestChecklist: 'https://ask.gov.sg/hdb/questions/clos8228d007a5u0x23xzt0bh',
   hdbQuota: 'https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/',
   hdbResaleQuota: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/eip-and-spr-quota',
   hdbRoomEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms/eligibility',
@@ -64,6 +69,7 @@ export const SOURCES = {
   hdbEcConditions: 'https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec',
   hdbRentBedrooms: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-bedrooms',
   ceaPrivate: 'https://www.cea.gov.sg/consumers/transacting-on-your-own/buying-or-selling-a-private-residential-property/',
+  ceaFees: 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/what-to-take-note-of-when-engaging-a-property-agent/',
   ceaEngaging: 'https://www.cea.gov.sg/consumers/engaging-a-property-agent/buying-or-selling/',
   ...SALE_SOURCES,
 };
@@ -75,10 +81,10 @@ export const ARTICLES = [
     slug: 'seller-stamp-duty-singapore',
     title: 'Seller’s Stamp Duty Singapore: SSD Calculator | PropertySG',
     headline: 'Seller’s Stamp Duty in Singapore: rates and calculator',
-    description: 'Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.',
+    description: 'Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.',
     category: 'Selling',
     readTime: '6 min read',
-    modified: '2026-12-27',
+    modified: '2026-12-30',
     module: '/assets/ssd-calculator.mjs',
     lede: 'For a home bought from 4 July 2025, Seller’s Stamp Duty (SSD) starts at 16% and falls to 12%, 8% and 4% over four years. Use the higher of the sale price and market value.',
     shortcutClass: 'seller-jumps',
@@ -97,13 +103,16 @@ export const ARTICLES = [
 .ssd-tool .decision-field :is(label,input,button),.ssd-tool button,#ssdOutput{scroll-margin-block:100px}
 .ssd-tool .decision-field input{min-width:0;font-size:1rem}
 .ssd-tool .decision-field label{line-height:1.35}
+.ssd-tool #ssdPeriod{margin:8px 0 0;font-size:.94rem;font-weight:700;line-height:1.45;color:#065f46}
+.ssd-tool #ssdPeriod:not(:empty){padding:9px 12px;border-radius:8px;background:#ebf7f1}
+html.jt-theme-dark .ssd-tool #ssdPeriod{background:#07172f;color:#6ee7c1}
 .ssd-tool button{width:100%}
 .ssd-tool #ssd-calculator{margin:0;line-height:1.2;scroll-margin-top:114px}
 .ssd-tool .decision-summary{margin:16px 0 0;line-height:1.4}
 .ssd-tool .decision-summary dl{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 12px;font-variant-numeric:tabular-nums;align-items:baseline}
 .ssd-tool .decision-summary dd{text-align:right;margin:0}
 .ssd-tool #ssdDuty{font-size:1.25rem}
-.ssd-tool #ssdNote{margin:12px 0 0;font-size:.94rem;line-height:1.5}
+.ssd-tool .decision-summary p{margin:12px 0 0;font-size:.94rem;line-height:1.5}
 .ssd-tool .ssd-scope{margin:14px 0 0;font-size:.875rem;line-height:1.5}
 html.jt-theme-dark .ssd-tool{background:#102447;border-color:#40506b}
 html.jt-theme-dark .ssd-tool .decision-error{color:#fecaca}
@@ -112,6 +121,7 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 .article-body .ssd-rates :is(th,td){letter-spacing:normal;text-transform:none;line-height:1.45;font-size:.92rem}
 .article-body .ssd-rates tr>:not(:first-child){text-align:center}
 @media(max-width:600px){
+  .ssd-tool #ssd-calculator{scroll-margin-top:88px}
   .ssd-tool .decision-grid{gap:10px}
   .article-body .ssd-rates :is(th,td){padding:10px 5px;font-size:.875rem}
   .article-body .ssd-rates th:first-child{width:39%}
@@ -125,12 +135,13 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     body: `
 <section class="decision-tool ssd-tool" aria-labelledby="ssd-calculator">
   <h2 id="ssd-calculator">Seller’s Stamp Duty calculator</h2>
-  <p id="ssdManual">Multiply the higher of your selling price and market value by the <a href="#ssd-rates-by-purchase-date">rate for your dates</a>. Round down to whole dollars, with a $1 minimum if duty applies. <a href="#what-ssd-is-charged-on">See the worked example</a>.</p>
+  <p id="ssdManual">Count three years from your purchase date if you bought from 11 March 2017 to 3 July 2025, or four years if you bought from 4 July 2025. For an earlier sale, multiply the higher of your selling price and market value by the <a href="#ssd-rates-by-purchase-date">rate for your dates</a>. Round down to whole dollars, with a $1 minimum if duty applies. <a href="#what-ssd-is-charged-on">See the worked example</a>.</p>
   <form id="ssdForm" hidden novalidate autocomplete="off">
     <div class="decision-grid">
       <div class="decision-field">
         <label for="ssdBought">Date you bought</label>
-        <input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp">
+        <input id="ssdBought" type="date" min="1960-01-01" max="2100-12-31" required aria-describedby="ssdBoughtHelp ssdPeriod">
+        <p id="ssdPeriod" role="status" aria-atomic="true"></p>
         <p class="decision-help" id="ssdBoughtHelp">Usually when you accepted the option. For a new HDB flat, use the Agreement for Lease.</p>
       </div>
       <div class="decision-field">
@@ -141,12 +152,12 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
       <div class="decision-field">
         <label for="ssdPrice">Sale price (S$)</label>
         <input id="ssdPrice" type="text" inputmode="decimal" required aria-describedby="ssdPriceHelp">
-        <p class="decision-help" id="ssdPriceHelp">Enter your agreed or expected price.</p>
+        <p class="decision-help" id="ssdPriceHelp">Use 950k, 1.5m or the full price.</p>
       </div>
       <div class="decision-field">
         <label for="ssdMarket">Market value (S$, optional)</label>
         <input id="ssdMarket" type="text" inputmode="decimal" aria-describedby="ssdMarketHelp">
-        <p class="decision-help" id="ssdMarketHelp">Use the value at the sale date. We calculate on the higher figure.</p>
+        <p class="decision-help" id="ssdMarketHelp">We use the higher value on the sale date.</p>
       </div>
     </div>
     <button type="submit">Calculate SSD</button>
@@ -159,8 +170,9 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
       <dt>Estimated duty</dt><dd id="ssdDuty"></dd>
     </dl>
     <p id="ssdNote"></p>
+    <p>Selling a condo? Enter the estimated duty in the <a href="/insights/how-to-sell-condo-singapore.html#condo-proceeds">condo sale proceeds calculator</a> to check how much cash you could keep.</p>
   </div>
-  <p class="ssd-scope">Your figures stay in this browser. This estimate uses one purchase date. Check <a href="#sales-that-are-exempt">exemptions</a> and ask your lawyer about inherited homes, transfers or shares bought on different dates.</p>
+  <p class="ssd-scope">Your figures stay in this browser. This estimate uses one purchase date. For HDB flats, check the <a href="#does-ssd-apply-to-hdb-flats">Minimum Occupation Period</a> separately. Check <a href="#sales-that-are-exempt">exemptions</a> and ask your lawyer about inherited homes, transfers or shares bought on different dates.</p>
 </section>
 
 <h2>What Seller’s Stamp Duty is</h2>
@@ -180,7 +192,8 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
   </tbody>
 </table>
 </div>
-<p><strong>What happens on the final anniversary?</strong> IRAS gives an example of a home bought on 7 July 2025. No SSD is due on a sale from 7 July 2029. A sale one day earlier, on 6 July 2029, is still in the 4% band.</p>
+<p><strong>When can I sell without Seller’s Stamp Duty?</strong> For a home bought on 3 July 2025, no SSD applies from 3 July 2028. Buy one day later, on 4 July 2025, and the first sale date outside the holding period is 4 July 2029. These examples assume you bought the entire property on one date.</p>
+<p>In the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS example</a>, the purchase date is 7 July 2025. A sale on 6 July 2029 falls in the 4% band. From 7 July 2029, no SSD is due.</p>
 <p>The July 2025 change lengthened the holding period from three years to four and raised each rate by four percentage points. IRAS states it applies to purchases on or after 4 July 2025, with no transition period. Older bands, for homes bought before 11 March 2017, are listed on the <a href="${SOURCES.irasSsd}" rel="noopener">IRAS Seller’s Stamp Duty page</a>.</p>
 
 <h2>How the holding period is counted</h2>
@@ -224,10 +237,10 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
 </ol>
 
 <h2>Official sources and review date</h2>
-<p>Reviewed 27 Dec 2026 against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
+<p>Reviewed 30 Dec 2026 against IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty (SSD) for Residential Property</a> and the IRAS <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> page.</p>`,
     faqs: [
       ['How much is Seller’s Stamp Duty in Singapore?', 'For a home bought on or after 4 July 2025, SSD is 16% if sold within one year, 12% in the second year, 8% in the third and 4% in the fourth. For a home bought between 11 March 2017 and 3 July 2025 it is 12%, 8% and 4% over three years. It is charged on the higher of the selling price and market value.'],
-      ['How long must I hold a property to avoid SSD?', 'The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. In the IRAS example, a purchase on 7 July 2025 has no SSD on a sale from 7 July 2029. Check the option or agreement dates before you sign.'],
+      ['How long must I hold a property to avoid SSD?', 'The holding period is four years for homes bought from 4 July 2025 and three years for homes bought from 11 March 2017 to 3 July 2025. If you bought on 3 July 2025, no SSD applies from 3 July 2028. If you bought on 4 July 2025, no SSD applies from 4 July 2029. Check the option or agreement dates before you sign.'],
       ['Who pays Seller’s Stamp Duty, and when is it due?', 'The seller pays. For a sale contract executed in Singapore, pay within 14 days of execution. Confirm when your lawyer needs the funds because completion may be later.'],
       ['Does Seller’s Stamp Duty apply to HDB flats?', 'Yes. Many HDB owners sell after the SSD holding period, but meeting the Minimum Occupation Period alone does not remove SSD. For a new flat the SSD period starts on the date of the Agreement for Lease. Check any later change of ownership with your lawyer.'],
     ],
@@ -236,12 +249,108 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'how-to-sell-condo-singapore',
     title: 'How to Sell a Condo in Singapore: Steps & Costs | PropertySG',
     headline: 'How to sell a condo in Singapore: steps, costs and what you keep',
-    description: 'How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.',
+    description: 'Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.',
     category: 'Selling',
     readTime: '8 min read',
-    lede: 'A condo sale is a private contract run by two law firms, not an HDB process. The steps are fewer than for a flat, but more of the terms are yours to negotiate.',
+    modified: '2026-12-30',
+    module: '/assets/condo-proceeds.mjs',
+    lede: 'Before you accept an offer, check how much cash you will keep. Compare recent sales in your project, then allow for your bank loan, CPF refund, stamp duty and fees.',
+    citations: [SOURCES.cpfOrder, SOURCES.cpfProceeds, SOURCES.irasSsd, SOURCES.ceaPrivate, SOURCES.ceaFees],
+    shortcutClass: 'seller-jumps',
+    shortcutLabel: 'Condo sale checks',
+    shortcuts: [
+      ['#condo-proceeds', 'Cash proceeds'],
+      ['/valuation.html#condo-valuation', 'Check prices'],
+      ['/insights/seller-stamp-duty-singapore.html#ssd-calculator', 'Check SSD'],
+      ['#what-comes-out-of-the-sale-price', 'Selling costs'],
+    ],
+    stabilizeAnswerLinks: true,
+    extraCss: `
+.proceeds-tool{margin:28px 0;overflow-wrap:anywhere}
+.proceeds-tool [hidden],.proceeds-tool .decision-error:empty{display:none}
+.proceeds-tool #condo-proceeds{margin:0 0 12px;line-height:1.2}
+.proceeds-tool :is(h2,button,input,a,.decision-summary){scroll-margin-block:106px}
+.proceeds-tool .proceeds-example{border-left:3px solid #087a5b;padding-left:14px}
+.proceeds-tool .decision-grid{gap:16px 20px;margin:18px 0}
+.proceeds-tool .decision-field input{min-width:0;font-size:1rem}
+.proceeds-tool .decision-field label{line-height:1.35}
+.proceeds-tool :is(.decision-help,.decision-error,.proceeds-note){font-size:.9rem;line-height:1.5;margin:6px 0 0}
+.proceeds-tool .decision-error{color:#a21d28}
+.proceeds-tool .proceeds-note{margin-top:16px}
+.proceeds-tool .proceeds-try{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.proceeds-tool .proceeds-try p{flex:1 1 17rem;font-size:.94rem;line-height:1.5;margin:0}
+.proceeds-tool button{width:100%;white-space:normal;line-height:1.35}
+.proceeds-tool button[type=button]{background:transparent;color:#065f46;border:1px solid currentColor;padding:10px 14px;width:auto}
+.proceeds-tool .decision-summary{margin:16px 0 0}
+.proceeds-tool .proceeds-actions{display:flex;gap:10px;flex-wrap:wrap}
+.proceeds-tool #proceeds-summary{margin:0 0 12px;line-height:1.5}
+.proceeds-tool #proceeds-summary strong{display:block;font-size:1.2rem;line-height:1.35;margin-bottom:6px;font-variant-numeric:tabular-nums}
+html.jt-theme-dark .proceeds-tool{background:#102447;border-color:#40506b}
+html.jt-theme-dark .proceeds-tool button[type=button]{color:#6ee7c1}
+html.jt-theme-dark .proceeds-tool .decision-error{color:#fecaca}
+html.jt-theme-dark .proceeds-tool [aria-invalid=true]{border-color:#fca5a5}
+html.jt-theme-dark .proceeds-tool :focus-visible{outline-color:#6ee7c1}
+@media(max-width:600px){
+  .proceeds-tool .decision-grid{gap:14px}
+  .proceeds-tool .decision-summary{padding:12px}
+  .proceeds-tool button[type=button]{width:100%}
+}`,
     body: `
-<div class="callout"><strong>The short answer</strong><p>Price the unit from recent caveats in your project, check whether Seller’s Stamp Duty applies, grant an Option to Purchase, and let your conveyancing lawyer take the sale to completion. Your cash proceeds are the price less the outstanding loan, the CPF refund with accrued interest, any Seller’s Stamp Duty, legal fees and agent commission.</p></div>
+<div class="callout"><strong>How do I sell my condo?</strong><p>Check the amount needed to repay your loan and refund CPF. Price your unit using recent sales, agree the terms with your buyer and grant an Option to Purchase. Your conveyancing lawyer handles completion after the buyer exercises the option.</p></div>
+
+<section class="decision-tool proceeds-tool" aria-labelledby="condo-proceeds">
+  <h2 id="condo-proceeds">Condo sale proceeds calculator</h2>
+  <p>Use the full sale price for all owners. Deduct the loan, CPF refunds, Seller’s Stamp Duty (SSD) and other selling costs. Any option money you have received is part of that price.</p>
+  <p class="proceeds-example"><strong>How much cash do I keep if I sell my condo for S$1.6 million?</strong> With a S$700,000 bank loan, S$300,000 in CPF refunds, no SSD and S$40,000 in costs, you keep <strong>S$560,000</strong> in cash. If you already received S$16,000, that leaves <strong>S$544,000</strong> in your budget. These are example amounts.</p>
+  <form id="condo-proceeds-form" hidden novalidate autocomplete="off" aria-labelledby="condo-proceeds">
+    <div class="proceeds-try">
+      <p>Enter amounts in Singapore dollars. Use 0 where a cost does not apply. Your figures stay in this browser.</p>
+      <button id="proceeds-example" type="button">Try the example</button>
+    </div>
+    <div class="decision-grid">
+      <div class="decision-field">
+        <label for="proceeds-price">Full sale price</label>
+        <input id="proceeds-price" type="text" inputmode="decimal" data-example="1,600,000" required aria-describedby="proceeds-price-hint">
+        <p class="decision-help" id="proceeds-price-hint">Include the option money in the total price.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-loan">Bank redemption amount</label>
+        <input id="proceeds-loan" type="text" inputmode="decimal" data-example="700,000" required aria-describedby="proceeds-loan-hint">
+        <p class="decision-help" id="proceeds-loan-hint">Get the amount to repay on your expected completion date.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-cpf">CPF refund for all owners</label>
+        <input id="proceeds-cpf" type="text" inputmode="decimal" data-example="300,000" required aria-describedby="proceeds-cpf-hint">
+        <p class="decision-help" id="proceeds-cpf-hint">Add up the required refunds, including accrued interest.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-duty">Seller’s Stamp Duty</label>
+        <input id="proceeds-duty" type="text" inputmode="decimal" data-example="0" required aria-describedby="proceeds-duty-hint">
+        <p class="decision-help" id="proceeds-duty-hint">Use your <a href="/insights/seller-stamp-duty-singapore.html#ssd-calculator">SSD estimate</a> or enter 0 if no duty applies.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-costs">Other selling costs</label>
+        <input id="proceeds-costs" type="text" inputmode="decimal" data-example="40,000" required aria-describedby="proceeds-costs-hint">
+        <p class="decision-help" id="proceeds-costs-hint">Include <a href="/insights/property-agent-commission-singapore.html#commissionToolTitle">commission with any GST</a>, legal fees and other charges. Leave out SSD.</p>
+      </div>
+      <div class="decision-field">
+        <label for="proceeds-received">Cash already received</label>
+        <input id="proceeds-received" type="text" inputmode="decimal" data-example="16,000" required aria-describedby="proceeds-received-hint">
+        <p class="decision-help" id="proceeds-received-hint">Include only money paid to you. Leave out any deposit still held by a lawyer.</p>
+      </div>
+    </div>
+    <p id="proceeds-error" class="decision-error" role="alert"></p>
+    <button type="submit">Estimate cash after costs</button>
+    <div class="decision-summary" id="proceeds-result" role="region" aria-labelledby="proceeds-summary" tabindex="-1" hidden>
+      <p id="proceeds-summary"></p>
+      <div class="proceeds-actions">
+        <button type="button" id="proceeds-edit">Edit figures</button>
+        <button type="button" id="proceeds-restore" hidden>Restore my figures</button>
+      </div>
+    </div>
+  </form>
+  <p class="proceeds-note">Use this for a private home bought or refinanced on or after 1 September 2002. For older loans, check <a href="${SOURCES.cpfOrder}" rel="noopener">CPF Board’s order of payment</a>. Ask your lawyer for the final completion statement.</p>
+</section>
 
 <h2>How a condo sale differs from an HDB sale</h2>
 <div class="guide-data cols-3">
@@ -289,22 +398,24 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
   <tr role="row"><td role="cell" data-label="Item">CPF refund</td><td role="cell" data-label="What to know">CPF Board requires the principal withdrawn and its accrued interest to be refunded to your own CPF account. It is your money, but not cash in hand.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Seller’s Stamp Duty</td><td role="cell" data-label="What to know">Only if you sell within the holding period.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Legal fees</td><td role="cell" data-label="What to know">Agreed with your law firm.</td></tr>
-  <tr role="row"><td role="cell" data-label="Item">Agent commission</td><td role="cell" data-label="What to know">Agreed with your agent; GST is added if the agency is GST-registered.</td></tr>
+  <tr role="row"><td role="cell" data-label="Item">Agent commission</td><td role="cell" data-label="What to know">Check whether the agreed fee includes GST. Count any applicable GST once.</td></tr>
   <tr role="row"><td role="cell" data-label="Item">Property tax and management fees</td><td role="cell" data-label="What to know">Yours up to the completion date, then the buyer’s.</td></tr>
   </tbody>
 </table>
 </div>
-<p>CPF Board says that if the sale proceeds are not enough to cover the refund, you do not need to top up the shortfall in cash provided the property is sold at market value. It also counts option money you received in cash as part of the selling price.</p>
+<p>For a private home bought or refinanced on or after 1 September 2002, the housing loan comes first, followed by the required CPF refund, then other selling expenses. If you sell at market value and the proceeds after the loan fall short of the required refund, CPF Board generally does not require a cash top-up for the shortfall. You must still account for any option money you received in cash and refund it to CPF in this situation. Confirm the amounts with CPF Board and your lawyer before spending the deposit.</p>
 
 <h2>If you are buying your next home as well</h2>
 <p>The order matters more than the sale itself. Buying before you sell can mean paying Additional Buyer’s Stamp Duty on the next home; selling first can mean renting in between. Work through <a href="/insights/sell-hdb-first-or-buy-condo-first.html">sell first or buy first</a> and check the duty with the <a href="/stamp-duty-calculator/">stamp duty calculator</a> before you grant an option.</p>
 
 <h2>Official sources and review date</h2>
-<p>Reviewed ${reviewed} against CEA’s <a href="${SOURCES.ceaPrivate}" rel="noopener">Buying or selling a private residential property</a>, IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">Seller’s Stamp Duty for Residential Property</a> and CPF Board’s <a href="${SOURCES.cpfProceeds}" rel="noopener">Sales proceeds after selling your home</a>. Option fee, option period and completion time are market conventions, not rules, and are described as such above.</p>`,
+<p>Calculator checked 30 Dec 2026 against CPF Board’s <a href="${SOURCES.cpfOrder}" rel="noopener">order of payment</a> and <a href="${SOURCES.cpfProceeds}" rel="noopener">refund rules</a>, IRAS’s <a href="${SOURCES.irasSsd}" rel="noopener">residential SSD rules</a> and CEA’s <a href="${SOURCES.ceaFees}" rel="noopener">commission guidance</a>.</p>
+<p>Sale steps reviewed 15 Nov 2026 against CEA’s <a href="${SOURCES.ceaPrivate}" rel="noopener">Buying or selling a private residential property</a>. Option fees, option periods and completion dates depend on the agreement.</p>`,
     faqs: [
       ['How long does it take to sell a condo in Singapore?', 'Once a buyer exercises the Option to Purchase, completion is commonly set 8 to 12 weeks later, and both sides can agree a different period. Finding the buyer comes before that and depends on price, condition and demand in your project.'],
       ['Do I need to meet an MOP before selling a private condo?', 'No. Private condos have no Minimum Occupation Period. Check Seller’s Stamp Duty instead: it applies if you sell within four years of a purchase made on or after 4 July 2025, or within three years of one made between 11 March 2017 and 3 July 2025. Executive condominiums have their own occupation rules.'],
-      ['Do I have to refund CPF when I sell my condo?', 'Yes. CPF Board requires the principal you withdrew and its accrued interest to be refunded to your own CPF account. If the proceeds are not enough to cover it, you do not need to top up the shortfall in cash provided the property is sold at market value.'],
+      ['Do I have to refund CPF when I sell my condo?', 'If you used CPF, check each owner’s required refund including accrued interest. A sale at market value can limit the refund to the proceeds after your housing loan. If there is a shortfall, cash option money you received still counts towards the refund. Check the payment order with CPF Board, especially for older loans.'],
+      ['Does the option fee increase my condo sale proceeds?', 'No. The option fee is part of the agreed sale price. If your cash after costs is S$560,000 and you already received S$16,000, you have S$544,000 left in that budget. Count only money actually paid to you.'],
       ['Is the option fee for a private property fixed?', 'No. For a private sale the option fee, the option period and the exercise deposit are agreed between seller and buyer. A 1% option fee, a 14-day option and a further 4% on exercise are market conventions, not rules.'],
     ],
   },
@@ -312,8 +423,8 @@ html.jt-theme-dark .ssd-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'renting-out-hdb-condo-singapore',
     stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-29',
-    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting],
+    modified: '2026-12-30',
+    citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting, SOURCES.hdbRentRegulations, SOURCES.hdbRoomRegulations, SOURCES.irasLease, SOURCES.irasPayer],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
     category: 'Renting out',
@@ -386,7 +497,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 `,
     body: `
 <h2 id="hdb-rental-limits">HDB rental fees and limits by flat size</h2>
-<p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>.</p>
+<p>HDB charges <strong>$18 per whole-flat application</strong> or <strong>$9 per bedroom</strong>. The minimum stay is six months per tenant. You need approval before the tenancy starts, including for renewals. <a href="#hdb-rental-application">See the application steps</a>. <a href="/rent/#lease-duty">Check the lease term and stamp duty</a>.</p>
 <details class="rent-count" id="rent-count" hidden>
   <summary>Check how many people can stay</summary>
   <fieldset>
@@ -450,7 +561,8 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h3>Who can rent out a flat?</h3>
 <p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
 <h3>When do you need HDB rental approval?</h3>
-<p>You need HDB’s written approval, applied for online, before the tenants move in, and you must reapply each time you rent out the flat again or renew. The minimum rental period is 6 months for each tenant; short-term letting is not allowed. Approval runs for up to 3 years if every tenant is Singaporean or Malaysian, and up to 2 years if any tenant is a non-Malaysian non-citizen.</p>
+<p>Get written approval from HDB online before your tenants move in. Reapply for each new tenancy or renewal. The minimum stay is 6 months per tenant. These limits apply to both <a href="${SOURCES.hdbRentRegulations}" rel="noopener">whole flats</a> and <a href="${SOURCES.hdbRoomRegulations}" rel="noopener">bedrooms</a>.</p>
+<p><strong>Can I offer a three-year lease?</strong> HDB can approve up to 3 years if every tenant is Singaporean or Malaysian. If any tenant is neither, including a non-Malaysian Singapore permanent resident, the maximum is 2 years per approval. Check the dates on the approval letter before handover.</p>
 <h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
 <ol>
   <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. You can print proof that you qualify to rent out the whole flat.</li>
@@ -463,7 +575,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h3 id="hdb-tenant-list">How do I prove a tenant is registered?</h3>
 <p>Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> and go to My Flat → Purchased Flat → Renting Out. Choose the flat or bedroom option, then <strong>Enquiry on Tenants</strong> to print HDB’s letter listing the registered tenants. Tenants can also <a href="/rent/#hdb-tenant-check">check their own registration with HDB</a>.</p>
 <h3>Who may be your tenant</h3>
-<p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. HDB adds that Work Permit holders from the construction, manufacturing, marine and process sectors must be Malaysians, and that tourists may not be tenants.</p>
+<p>Tenants must be Singapore Citizens, Singapore Permanent Residents, or non-citizens legally residing in Singapore on an Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass or Long-Term Social Visit Pass with at least 6 months’ validity at the date of application. For a whole flat, Work Permit holders in construction, manufacturing, marine and process must be Malaysian. The manufacturing restriction does not apply to bedrooms. Tourists cannot rent. Check the <a href="/rent/#hdb-bedroom">separate bedroom rules</a>.</p>
 <p>Tenants generally cannot own another HDB flat or rent a public rental flat from HDB. HDB lists limited exceptions, including owners who may rent out their own flat and do so within a month. Someone who owns an EC still within its MOP cannot be your tenant.</p>
 <h3>How many tenants</h3>
 <div class="guide-data cols-2">
@@ -527,8 +639,11 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <p>Check your development’s by-laws too. The management corporation can set house rules on move-ins, renovation hours and use of facilities that your tenant must follow.</p>
 
 <h2>The tenancy agreement and stamp duty</h2>
-<p>A written tenancy agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. The agreement normally makes the tenant responsible for paying it. Stamp duty is due within 14 days of signing if the document is signed in Singapore.</p>
-<div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = <strong>$326</strong>, rounded down to the nearest dollar.</p></div>
+<p>Put the rent, term, deposit, repairs and early exit terms in writing. The <a href="${SOURCES.irasPayer}" rel="noopener">tenant pays stamp duty</a> unless the agreement says otherwise. Pay <a href="${SOURCES.irasStampTiming}" rel="noopener">within 14 days of signing</a> in Singapore, or within 30 days of receiving the agreement in Singapore if it was signed overseas.</p>
+<p><a href="${SOURCES.irasLease}" rel="noopener">IRAS uses the higher of contract rent and market rent</a>. Include charges for furniture, maintenance and services. Exclude GST. Average annual rent of $1,000 or less is exempt. Otherwise, for a lease of up to four years duty is 0.4% of the total rent. For longer or indefinite leases use 0.4% of four times the average annual rent.</p>
+<div class="callout"><strong>How much stamp duty applies to a two-year lease?</strong>
+<p>A two-year lease at $3,400 a month has a total rent of $81,600. If market rent is no higher and there are no extra charges, lease duty is 0.4% × $81,600 = <strong>$326</strong>, rounded down to the nearest dollar.</p>
+<p>With market rent of $3,600 a month, use $86,400 over 24 months. Duty rises to <strong>$345</strong>. <a href="/rent/#lease-duty">Calculate stamp duty for your lease</a>.</p></div>
 
 <h2>Tax on rental income</h2>
 <p>Net rental income is taxable and is declared in your own income tax return. IRAS taxes rent from the date it is due, not the date you receive it. You may deduct expenses incurred to produce the rent, such as mortgage interest, property tax, fire insurance, maintenance and the cost of securing a tenant.</p>
@@ -549,13 +664,14 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h2>Official sources and review date</h2>
 <p>Reviewed ${reviewed} against HDB’s <a href="${SOURCES.hdbRentEligibility}" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="${SOURCES.hdbRentRegulations}" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="${SOURCES.uraRenting}" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> and IRAS’s <a href="${SOURCES.irasRentalIncome}" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
 <p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>
+<p>On 30 December 2026 we checked the approval periods for flats and bedrooms, the Work Permit conditions and the lease duty examples against HDB and IRAS.</p>
 <p>On 27 December 2026, we checked the fees, room limits and lease end dates against HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">application process</a> and <a href="${SOURCES.hdbRoomEligibility}" rel="noopener">bedroom rules</a>, plus the separate <a href="${SOURCES.hdbEcConditions}" rel="noopener">EC conditions</a> and <a href="${SOURCES.uraRenting}" rel="noopener">URA occupancy limits</a>.</p>`,
     faqs: [
       ['Can I rent out my whole HDB flat?', 'Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP.'],
       ['How much does HDB rental approval cost?', 'HDB charges an administrative fee of $18 for each application to rent out a whole flat, and $9 for each bedroom if you rent out rooms. A renewal counts as a new application.'],
       ['Can I rent out a room in my HDB flat?', 'Yes, if you own a 3-room or bigger flat, get HDB’s approval first and keep living there. You may rent out 1 bedroom in a 3-room flat and 2 in a 4-room or bigger flat.'],
       ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. You may rent out bedrooms during the MOP if you register the rental with HDB within 7 days.'],
-      ['What is the minimum rental period in Singapore?', 'For an HDB flat, each tenant must rent for at least 6 months per application. For a private home, URA requires every occupant to stay at least three consecutive months. Short-term letting is not allowed in either.'],
+      ['What is the minimum rental period in Singapore?', 'The minimum is 6 months per tenant for an HDB flat or bedroom and three consecutive months for a private home. HDB approval can cover up to three years if all tenants are Singaporean or Malaysian, or up to two years otherwise. Owners must reapply for renewals.'],
       ['How many tenants can I have?', 'In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.'],
       ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],
       ['Is rental income taxable in Singapore?', 'Yes. Net rental income is taxable. You may deduct actual expenses such as mortgage interest, property tax, fire insurance and maintenance, or for a residential property claim deemed expenses of 15% of gross rent plus mortgage interest.'],
@@ -563,16 +679,17 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
   },
   SALE_PROCEEDS_ARTICLE,
   ...SELLER_QUESTION_ARTICLES,
+  INTENT_TO_SELL_ARTICLE,
 ];
 
 // The seller's guide hub: every selling guide, in the order an owner needs it.
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  modified: '2026-12-28',
+  modified: '2026-12-29',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'HDB valuation request and selling steps',
-  description: 'The buyer submits the HDB valuation request by the next working day after the Option Date. See what to upload, who pays $120 and when to expect the result.',
+  description: 'Submit your HDB valuation request by the next working day after the Option Date. Have your HFE reference and OTP scan ready. The buyer pays $120.',
   steps: [
     {
       title: 'Know what your home is worth',
@@ -589,6 +706,7 @@ export const HUB = {
       intro: 'An HDB flat must meet its Minimum Occupation Period. Any home sold soon after purchase may attract Seller’s Stamp Duty.',
       links: [
         ['/insights/selling-hdb-after-mop-singapore.html', 'Selling an HDB flat after MOP', 'Check when you can sell and estimate your cash with the HDB sale proceeds calculator.'],
+        ['/insights/hdb-intent-to-sell.html', 'HDB Intent to Sell', 'How to register, the 7-day wait, and what to do if it expires.'],
         ['/insights/seller-stamp-duty-singapore.html', 'Seller’s Stamp Duty: rates and rules', 'The holding period and rates for homes bought before and after 4 July 2025.'],
       ],
     },
@@ -808,6 +926,34 @@ html.jt-theme-dark .sg-actions a:focus-visible{outline-color:#fff}
 @media(min-width:720px){.article-body ul.sg-links{grid-template-columns:1fr 1fr}}
 .article-body h2[id]{scroll-margin-top:84px}
 .article-body #hdb-valuation-request{scroll-margin-top:88px;margin-top:0;font-size:1rem}
+.sg-request-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:-8px 0 14px}
+.article-body .sg-request-links a{display:flex;align-items:center;min-height:44px;padding:6px 0;border-bottom:0;text-decoration:underline;text-underline-offset:3px;line-height:1.45;font-weight:600}
+.sg-request-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.article-body #valuation-deadlines{scroll-margin-top:max(88px,4.5rem);border-top:1px solid rgba(11,30,63,.18);margin-top:28px;padding-top:16px;overflow-wrap:anywhere}
+.article-body #valuation-deadlines h3{font-size:1.125rem;line-height:1.4;margin:0 0 12px;text-wrap:balance}
+#valuation-deadlines summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+#valuation-deadlines summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#valuation-deadlines .sg-request-links{margin-top:6px}
+#hdb-option-tool label,#otp-dates span{display:block;font-weight:600}
+@media (scripting:none){#hdb-option-tool{display:none}}
+#otp-date{display:block;box-sizing:border-box;width:100%;max-width:22rem;min-width:0;min-height:48px;font:inherit;color:inherit;background:transparent;border:1px solid #65758b;border-radius:8px;padding:8px 10px;margin:6px 0}
+#otp-date:focus-visible{outline:3px solid var(--emerald-aa);outline-offset:3px}
+#otp-date:disabled{cursor:not-allowed;opacity:.55}
+#otp-dates{display:block;line-height:1.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
+#otp-request:not(:empty){margin-bottom:6px}
+html.jt-theme-dark .article-body #valuation-deadlines{border-color:rgba(255,255,255,.25)}
+html.jt-theme-dark #otp-date{color-scheme:dark;border-color:#93a0b4;outline-color:#6ee7c1}
+.article-body #valuation-request-details{scroll-margin-top:max(84px,4.25rem)}
+.sg-request-facts{container-type:inline-size;margin:0 0 12px;line-height:1.5}
+.sg-request-facts>div{display:grid;gap:3px 20px;padding:8px 0;border-top:1px solid rgba(11,30,63,.14);overflow-wrap:anywhere}
+.sg-request-facts dt{font-weight:700}
+.sg-request-facts dd{margin:0}
+@container (min-width:30rem){.sg-request-facts>div{grid-template-columns:32% 1fr;padding:12px 0}}
+html.jt-theme-dark .sg-request-facts>div{border-color:rgba(255,255,255,.18)}
+.article-body #valuation-checklist{scroll-margin-top:100px;margin-top:32px}
+.article-body #valuation-checklist-heading{margin-top:0;text-wrap:balance}
+.article-body #valuation-checklist li{margin-bottom:12px}
+.article-body #valuation-checklist .sg-actions{margin-bottom:0}
 .article-body #request-heading{font-size:1.3rem;line-height:1.35;margin:0 0 10px}
 .article-body .callout li::marker{color:var(--emerald-aa);font-weight:700}
 .article-body .callout li{margin-bottom:14px}
@@ -825,37 +971,74 @@ ${siteHeaderHtml({ pagePath: '/sell/guide/' })}
 <h1 id="article-title">${esc(HUB.headline)}</h1>
 <p class="article-lede">Buying a resale flat with CPF or a loan? The buyer pays HDB <b>$120 including GST</b> and must apply by the <b>next working day after the Option Date</b>.</p>
 <nav class="sg-actions" aria-label="Buying or selling">
-  <a href="/buy/#hdb-option-calculator">OTP deadlines</a>
+  <a href="#valuation-deadlines">OTP deadlines</a>
   <a href="#step-1">Selling steps</a>
 </nav>
 ${BYLINE}</header>
 <section class="article-body" aria-labelledby="article-title">
-<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading">
+<aside class="callout" id="hdb-valuation-request" aria-labelledby="request-heading" tabindex="-1">
 <h2 id="request-heading">How to submit an HDB valuation request</h2>
-<p>The buyer or their appointed salesperson submits the Request for Value. If you’re applying yourself, open <a href="${SOURCES.hdbDashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<p>The buyer or their appointed salesperson submits the Request for Value. Skip this step if you pay entirely in cash, without CPF or a loan.</p>
+<nav class="sg-request-links" aria-label="Prepare and submit your request">
+  <a href="#valuation-checklist">Check what to prepare</a>
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">My Flat Dashboard on HDB’s website</a>
+</nav>
 <ol>
   <li><b>Check the Option to Purchase (OTP).</b> Apply by the next working day after the Option Date. If it’s Friday and Monday is a working day, submit by Monday. HDB counts <a href="https://www.hdb.gov.sg/e-resale/resale-purchase-of-an-hdb-resale-flat" rel="noopener">weekdays except public holidays</a>.</li>
   <li><b>Choose “I am a resale flat buyer”.</b> Sign in with Singpass, confirm how you’ll pay and upload a scan of page 1 of the OTP. Pay HDB <a href="/insights/hdb-valuation-explained.html#hdb-valuation-fee">$120 including GST</a>. See <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value" rel="noopener">HDB’s submission instructions</a>.</li>
-  <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays. <a href="/buy/#hdb-option-calculator">Calculate both deadlines</a>.</li>
+  <li><b>Wait for the result.</b> HDB emails the buyer when it’s ready, usually within 10 working days of submission. Check My Flat Dashboard before exercising the OTP. The 21 calendar days to exercise include weekends and holidays.</li>
 </ol>
+<section id="valuation-deadlines" aria-labelledby="deadline-heading" tabindex="-1">
+<h3 id="deadline-heading">When is my HDB valuation request due?</h3>
+<p>If you’re using CPF or a loan, apply by the next working day after the Option Date. You have 21 calendar days to exercise the OTP.</p>
+<div id="hdb-option-tool" data-dates-only="true">
+  <label for="otp-date">Option Date on your OTP</label>
+  <input type="date" id="otp-date" autocomplete="off" aria-describedby="otp-dates" disabled>
+  <output id="otp-dates" for="otp-date" aria-live="polite" aria-atomic="true"><span id="otp-request"></span><span id="otp-expiry">See the holiday example below.</span></output>
+</div>
+<details>
+<summary>Example over a holiday weekend</summary>
+<p>For an Option Date of Friday 5 February 2027, submit by <b>Tuesday 9 February</b>. Monday 8 February is a public holiday. The option expires at 4pm on Friday 26 February, Singapore time.</p>
+<p>Check your signed OTP and Singapore’s public holidays for <a href="https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026" rel="noopener">2026</a> and <a href="https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027" rel="noopener">2027</a>.</p>
+</details>
+<nav class="sg-request-links" aria-label="After checking the deadlines">
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">Open My Flat Dashboard</a>
+  <a href="/buy/#hdb-option-calculator">Check the exercise fee</a>
+</nav>
+</section>
 <p><a href="#valuation-request-details">Fee, inspection and validity</a> · <a href="/insights/hdb-valuation-explained.html#cov-calculator">Calculate your COV</a></p>
 </aside>
+<script src="/assets/hdb-option.js" defer></script>
 ${steps}
-<h2 id="valuation-request-details">HDB valuation request: fee, deadline and waiting time</h2>
-<p>HDB calls this the Request for Value. It sets the value used for the buyer’s CPF usage and housing loan. Sellers don’t apply for one before listing.</p>
-<div role="region" aria-label="HDB valuation request facts" tabindex="0" style="overflow-x:auto">
-<table aria-label="HDB valuation request: who applies, fee, deadline and validity">
-  <tr><th>Question</th><th>HDB’s answer</th></tr>
-  <tr><td>Who submits it?</td><td>The buyer, or the buyer’s salesperson</td></tr>
-  <tr><td>When is it due?</td><td>By the next working day after the Option Date</td></tr>
-  <tr><td>What does it cost?</td><td>$120 including GST, paid to HDB</td></tr>
-  <tr><td>What do you upload?</td><td>A scan of page 1 of the Option to Purchase</td></tr>
-  <tr><td>How long does it take?</td><td>The outcome is typically ready within 10 working days, and HDB emails the buyer</td></tr>
-  <tr><td>How long is it valid?</td><td>3 months from the day it appears in My Flat Dashboard</td></tr>
-</table>
-</div>
+<h2 id="valuation-request-details">HDB valuation request fee and deadlines</h2>
+<dl class="sg-request-facts" aria-label="HDB valuation request facts">
+  <div><dt>What is the HDB valuation fee?</dt><dd>$120 including GST, paid to HDB.</dd></div>
+  <div><dt>When is the request due?</dt><dd>By the next working day after the Option Date.</dd></div>
+  <div><dt>How long does it take?</dt><dd>The outcome is typically ready within 10 working days of submission. HDB emails the buyer.</dd></div>
+  <div><dt>How long is it valid?</dt><dd>3 months from the day it appears in My Flat Dashboard.</dd></div>
+  <div><dt>Who submits the request?</dt><dd>The buyer or the buyer’s appointed salesperson.</dd></div>
+  <div><dt>What do you upload?</dt><dd>A scan of page 1 of the Option to Purchase.</dd></div>
+</dl>
+<nav class="sg-request-links" aria-label="HDB valuation request steps">
+  <a href="/buy/#hdb-option-calculator">Calculate my OTP deadlines</a>
+  <a href="#hdb-valuation-request">How to submit the request</a>
+</nav>
+<section id="valuation-checklist" aria-labelledby="valuation-checklist-heading" tabindex="-1">
+<h3 id="valuation-checklist-heading">What do I need for an HDB valuation request?</h3>
+<ul>
+  <li><b>Flat details.</b> Have the flat address and your HDB Flat Eligibility (HFE) letter reference number ready.</li>
+  <li><b>Purchase option.</b> Scan page 1 of the Option to Purchase (OTP). Check the serial number, date the seller granted the option, agreed resale price and option fee.</li>
+  <li><b>Buyer and seller details.</b> HDB needs names and NRIC numbers for the seller and every buyer. Have contact details for the seller, one buyer and the person submitting the request.</li>
+</ul>
+<p>Use <a href="${SOURCES.hdbRequestChecklist}" rel="noopener">HDB’s checklist</a> before signing in. Keep the scan and NRIC numbers out of WhatsApp and this site’s enquiry forms.</p>
+<nav class="sg-actions" aria-label="HDB valuation request">
+  <a href="${SOURCES.hdbDashboard}" rel="noopener">Open My Flat Dashboard</a>
+  <a href="#hdb-valuation-request">Back to submission steps</a>
+</nav>
+</section>
 <h3>Do all buyers need an HDB valuation?</h3>
 <p>No. A buyer paying entirely in cash, with no CPF and no housing loan, does not need to submit a Request for Value.</p>
+<p>HDB’s valuation is a reference for the buyer’s CPF usage and housing loan. Sellers don’t submit a Request for Value before listing.</p>
 <h3>When must the seller let the valuer in?</h3>
 <p>If HDB requires an inspection, the appointed valuer contacts the seller. The seller must allow access within <b>3 working days after HDB notifies them of the assigned valuer</b> (HDB resale terms, clause 4.6). The buyer must wait for the outcome before exercising the option within the 21 calendar days.</p>
 <h3>What do I do when the result is ready?</h3>

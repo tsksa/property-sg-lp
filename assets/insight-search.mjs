@@ -53,17 +53,19 @@ export function findGuides(entries, value) {
 // Alternate names for questions covered inside a guide, beyond its card summary.
 const topics = {
   '/insights/hdb-valuation-explained.html': 'request for value home valuation report cash over valuation',
-  '/insights/renting-out-hdb-condo-singapore.html': 'rental eligibility landlord whole flat unit approval room rental',
-  '/insights/property-agent-commission-singapore.html': '99.co agent fee exclusive agreement',
+  '/insights/renting-out-hdb-condo-singapore.html': 'rental eligibility landlord whole flat unit approval room lease stamp duty calculator',
+  '/rent/': 'HDB rental approval eligibility lease length term monthly rent tenancy agreement stamp duty calculator',
+  '/insights/property-agent-commission-singapore.html': '99.co agent fee exclusive agreement flat fixed percentage calculator GST',
   '/insights/selling-hdb-after-mop-singapore.html': 'minimum occupation period',
   '/insights/sell-hdb-first-or-buy-condo-first.html': 'before buying',
-  '/insights/seller-stamp-duty-singapore.html': 'SSD',
+  '/insights/seller-stamp-duty-singapore.html': 'SSD holding period end date HDB condo MOP when sell without',
+  '/insights/how-to-sell-condo-singapore.html': 'sale proceeds calculator net cash CPF refund costs deposit option money SSD',
   '/insights/use-cpf-buy-hdb-flat-singapore.html': 'use CPF',
   '/new-launches/chuan-grove.html': 'One Chuan Grove launch date balance units',
   '/new-launches/thomson-reserve.html': 'balance units dual key unit mix',
   '/calculator/': 'online HDB bank housing loan mortgage monthly payment instalment installment',
   '/sell/guide/': 'submit submission request for value',
-  '/renovation-loan-calculator/': 'HDB renovation budget',
+  '/renovation-loan-calculator/': 'HDB condo renovation budget monthly payment flat rate interest DBS fees insurance contractor',
   '/neighbour-prices/': 'HDB resale prices street',
   '/hdb-prices/bukit-panjang/4-room/': 'flat sale LRT stations',
   '/hdb-prices/yishun/maisonette/': 'flat sale executive',
@@ -82,7 +84,7 @@ function directory() {
   }));
   return [
     ...cards,
-    ...links('#hdb-financing .blog-guide-tools a, .jt-sf-col a[href="/renovation-loan-calculator/"]', 'Tools and deadlines', ''),
+    ...links('#hdb-financing .blog-guide-tools a', 'Tools and deadlines', ''),
     ...links('.jt-pl-towns a', 'HDB resale prices', 'flat sale 2 3 4 5 room'),
     ...links('.blog-districts-cols a', 'Condo resale prices', 'district condominium'),
     ...links('.jt-sf-col a[href^="/new-launches/"]', 'New launches', ''),

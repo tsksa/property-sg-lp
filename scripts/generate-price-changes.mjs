@@ -93,7 +93,7 @@ ${chart}
 <p>Larger flats held up slightly better. Similar 5-room flats rose ${size(national.byType['5 ROOM'])} and executive flats ${size(national.byType.EXECUTIVE)}. Four-room flats were flat at ${signed(national.byType['4 ROOM'])}, and 3-room flats slipped ${size(national.byType['3 ROOM'])}.</p>
 
 <h2>More million-dollar flats, but not because prices jumped</h2>
-<p>${num(national.million)} flats sold for $1 million or more in the 12 months to November 2026, up ${millionRise}% from ${num(national.millionBefore)}. That is ${share(national.million, national.sales)} of all resale flats sold, against ${share(national.millionBefore, national.salesBefore)} a year earlier. ${list(topMillion.map((t) => `${t.town} (${num(t.million)})`))} had the most.</p>
+<p>${num(national.million)} flats sold for $1 million or more in the 12 months to November 2026, up ${millionRise}% from ${num(national.millionBefore)}. That is ${share(national.million, national.sales)} of all resale flats sold, against ${share(national.millionBefore, national.salesBefore)} a year earlier. ${list(topMillion.map((t) => `${t.town} (${num(t.million)})`))} had the most. See <a href="/hdb-prices/million-dollar-flats.html">million-dollar flats by town, floor and street</a>.</p>
 <p>With similar flats barely changing in price, this suggests that more high-priced flats came up for sale, rather than ordinary flats becoming much dearer.</p>
 
 <h2>Full table: all 26 towns</h2>

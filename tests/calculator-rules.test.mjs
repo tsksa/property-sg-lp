@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { dollarCents, priceCents } from '../assets/property-amount.mjs';
 
 // The affordability calculator models an HDB purchase (MSR is applied on both the HDB
 // and bank branches). Two regulatory constants drive every number it shows, and both
@@ -32,10 +33,92 @@ function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
   };
   const source = html.slice(html.indexOf('const fmt ='), html.indexOf('// Debounce recalc'));
   vm.runInNewContext(source + `\nrecalc(${tracking.interacted === true});`, {
-    document, window: {jtTrackCalculator: (...args) => tracking.events?.push(args)},
+    dollarCents, document, window: {jtTrackCalculator: (...args) => tracking.events?.push(args)},
   });
   return (id, prop = 'textContent') => elements.get(id)[prop];
 }
+
+test('Back reconciles the HDB budget, bank fields and draft without recording a new estimate', () => {
+  const inputs = { income: 8000, cash: 50000, cpfOA: 80000, age: 35, tenure: 25, otherDebt: 0, bankRate: 4 };
+  const fields = {};
+  const get = id => fields[id] ??= { addEventListener() {}, setAttribute() {} };
+  for (const [id, amount] of Object.entries(inputs)) get(id).value = String(amount);
+  const hdb = { value: 'HDB', checked: true };
+  const bank = { value: 'Bank', checked: false };
+  const document = {
+    getElementById: get,
+    querySelector: () => hdb.checked ? hdb : bank,
+    querySelectorAll: () => [],
+  };
+  const events = [];
+  const window = {
+    addEventListener(name, fn) { this[name] = fn; },
+    jtTrackCalculator(...args) { events.push(args); },
+  };
+  const start = html.indexOf('const fmt =');
+  vm.runInNewContext(html.slice(start, html.indexOf('</script>', start)), { document, dollarCents, window });
+  const draft = () => new URL(get('calcWhatsapp').href).searchParams.get('text');
+  assert.equal(get('budgetQuick').textContent, '$520,000');
+  assert.equal(get('bankChecks').disabled, true);
+
+  // Chromium can restore the loan selection, age and term after the module runs.
+  hdb.checked = false;
+  bank.checked = true;
+  get('age').value = '55';
+  get('tenure').value = '15';
+  window.pageshow({ persisted: false });
+  assert.equal(get('bankChecks').hidden, false);
+  assert.equal(get('bankChecks').disabled, false);
+  assert.equal(get('budgetQuick').textContent, '$367,048');
+  assert.equal(get('maxLoan').textContent, '$237,048');
+  assert.equal(get('monthlyPayment').textContent, '$2,400');
+  assert.ok(draft().includes('$367,048 (Bank loan, 10-year tenure)'));
+
+  get('bankRate').value = '5.25';
+  window.pageshow({ persisted: true });
+  assert.equal(get('maxPrice').textContent, '$353,689');
+  assert.ok(draft().includes('$353,689'));
+
+  get('age').value = '65';
+  window.pageshow({ persisted: false });
+  assert.equal(get('budgetQuick').textContent, 'Check entries');
+  assert.equal(get('maxPrice').textContent, '—');
+  assert.doesNotMatch(draft(), /budget|tenure|\$/);
+  assert.deepEqual(events, []);
+});
+
+test('calculator amounts accept explicit zero without changing the positive-only property price parser', () => {
+  for (const raw of ['0', ' S$0.00 ', 'SGD 0', '.00']) {
+    assert.equal(dollarCents(raw), 0);
+    assert.equal(priceCents(raw), null);
+  }
+  assert.equal(dollarCents('S$1,700.50'), 170050);
+  assert.equal(dollarCents('.50'), 50);
+  assert.equal(dollarCents('3.8k'), 380000);
+  assert.equal(dollarCents('1.2M'), 120000000);
+  for (const raw of ['', '  ', '8k+2k', '-10', '1,00', '100.001', '0.000000001m', '1e10', 'USD 2000']) {
+    assert.equal(dollarCents(raw), null, raw);
+  }
+});
+
+test('HDB and bank budgets keep the full income, cash, CPF and debt amounts', () => {
+  const grouped = { income: '8k', cash: 'S$20,000', cpfOA: '0.05M', otherDebt: '1.7005k' };
+  for (const branch of ['HDB', 'Bank']) {
+    const plain = renderAffordability({ otherDebt: 1700.50 }, branch);
+    const result = renderAffordability(grouped, branch);
+    for (const key of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment', 'downpaymentDetail']) {
+      assert.equal(result(key), plain(key), key);
+    }
+    assert.equal(result('calcWhatsapp', 'href'), plain('calcWhatsapp', 'href'));
+  }
+  assert.equal(renderAffordability(grouped)('maxPrice'), '$280,000');
+  for (const key of Object.keys(grouped)) {
+    const result = renderAffordability({ ...grouped, [key]: '2,0,000' }, 'Bank');
+    assert.equal(result('maxPrice'), '—');
+    assert.equal(result(key, 'aria-invalid'), 'true');
+    assert.doesNotMatch(decodeURIComponent(result('calcWhatsapp', 'href')), /budget|tenure|\$/);
+  }
+});
 
 test('HDB renders the actual-rate repayment and the correct CPF/cash split', () => {
   const result = renderAffordability();
@@ -115,7 +198,7 @@ test('invalid budget fields each explain their own error when several entries ar
   const complete = renderAffordability({}, 'Bank');
   for (const [id, label] of Object.entries(labels)) {
     const error = id + 'Problem';
-    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
+    const field = html.match(new RegExp('<input type="(?:text|number)" id="' + id + '"[^>]*>'))[0];
     assert.ok(field.includes('aria-errormessage="' + error + '"'));
     assert.equal(html.split('id="' + error + '"').length, 2);
     assert.equal(incomplete(error, 'hidden'), false);
@@ -159,13 +242,41 @@ test('round a binding monthly allowance of S$1,049.50 up to S$1,050', () => {
 
 test('the budget fields allow the worked salary and fractional debt payments', () => {
   for (const id of ['income', 'cash', 'cpfOA', 'otherDebt']) {
-    const field = html.match(new RegExp('<input type="number" id="' + id + '"[^>]*>'))[0];
-    assert.match(field, /step="0\.01"/);
+    const field = html.match(new RegExp('<input type="text" id="' + id + '"[^>]*>'))[0];
+    assert.match(field, /inputmode="decimal" autocomplete="off"/);
     assert.match(field, /required/);
     assert.ok(field.includes('aria-errormessage="' + id + 'Problem"'));
   }
   assert.match(html, /id="bankChecks" hidden disabled/);
   assert.match(html, /id="bankRate" min="0" max="100" step="0\.0001"/);
+});
+
+test('bank estimates by age agree with the flat budget and an independent present value calculation', () => {
+  const example = html.match(/<h3 id="bank-loan-by-age"[^>]*>[\s\S]+?<\/table>[\s\S]+?<\/div>\s*<p>[\s\S]+?<\/div>/)?.[0];
+  assert.ok(example);
+  assert.match(html, /id="ageHelp"[^>]*>[^\n]*href="#bank-loan-by-age"/);
+  assert.match(example, /href="#hdb-budget"/);
+  assert.match(example, /S\$8,000 gross a month with no other debts/);
+  assert.match(example, /S\$50,000 cash, S\$80,000 of usable CPF/);
+  assert.match(example, /4% assessment rate/);
+  const rows = [...example.matchAll(/<tr><th scope="row">(\d+)<\/th><td>(\d+)<\/td><td>S(\$[\d,]+)<\/td><td>S(\$[\d,]+)<\/td><\/tr>/g)];
+  assert.deepEqual(rows.map(row => Number(row[1])), [35, 45, 50, 55, 60]);
+  for (const [, age, years, loan, budget] of rows) {
+    const view = renderAffordability({ age, income: 8000, cash: 50000, cpfOA: 80000, otherDebt: 0, bankRate: 4, tenure: 25 }, 'Bank');
+    assert.equal(Number(years), Math.min(25, 65 - Number(age)));
+    assert.equal(view('maxLoan'), loan);
+    assert.equal(view('maxPrice'), budget);
+    assert.ok(view('maxPriceDetail').includes(years + '-year tenure'));
+    const capacity = Array.from({ length: 12 * Number(years) }, (_, m) => 2400 / (1 + .04 / 12) ** (m + 1))
+      .reduce((a, b) => a + b, 0);
+    const maxLoan = Math.min(capacity, 130000 * 3);
+    assert.equal(loan, '$' + Math.round(maxLoan).toLocaleString('en-SG'));
+    assert.equal(budget, '$' + Math.round(maxLoan + 130000).toLocaleString('en-SG'));
+  }
+  const [, , years, loan, price] = rows.find(row => row[1] === '55');
+  const answer = example.split('<table')[0];
+  assert.ok(answer.includes('S' + loan + ' over ' + years + ' years'));
+  assert.ok(answer.includes('S' + price));
 });
 
 test('the joint borrower example uses different ages for HDB and bank tenure', () => {

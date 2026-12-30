@@ -1,5 +1,5 @@
-import { repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
-import { priceCents } from './property-amount.mjs';
+import { loanFromPayment, repaymentEstimate, rateChangeEstimate } from './decision-calculations.mjs';
+import { dollarCents } from './property-amount.mjs';
 
 const money = cents => 'S$' + (cents / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const form = document.getElementById('repaymentForm');
@@ -13,8 +13,22 @@ const fieldHints = {
   repaymentRate: 'Check the annual rate.',
   comparisonRate: 'Check or clear the second rate.',
 };
+const fieldErrors = {
+  repaymentPrincipal: 'Enter a loan amount from S$0 to S$100,000,000, such as S$300,000 or 300k.',
+  repaymentYears: 'Enter a whole-number term from 1 to 30 years.',
+  repaymentRate: 'Enter an annual rate from 0% to 100% with up to four decimal places.',
+  comparisonRate: 'Enter a second rate from 0% to 100% with up to four decimal places, or leave it blank.',
+};
 const error = document.getElementById('repaymentError');
 const fields = [...form.querySelectorAll('input')];
+const loanAmount = document.getElementById('repaymentPrincipal');
+const switchInput = document.getElementById('repaymentSwitch');
+const tryPayment = document.getElementById('tryMonthlyPayment');
+const intro = document.getElementById('repaymentIntro');
+const originalIntro = intro.textContent;
+const paymentNotice = document.getElementById('paymentNotice');
+let byPayment = false;
+let otherAmount = '2000';
 const comparisonRate = document.getElementById('comparisonRate');
 const comparison = document.getElementById('rateComparison');
 const rateChange = document.getElementById('rateChange');
@@ -25,6 +39,10 @@ const quoteFees = document.getElementById('quoteFees');
 const firstFees = document.getElementById('firstFees');
 const secondFees = document.getElementById('secondFees');
 const showQuoteFees = document.getElementById('showQuoteFees');
+const termLabel = document.getElementById('repaymentTermsLabel');
+const terms = document.getElementById('repaymentTerms');
+const resultFields = [...fields, firstPeriod, compareYears];
+let renderedValues;
 let quotes = null;
 const difference = cents => cents === 0 ? 'no change' : money(Math.abs(cents)) + (cents < 0 ? ' less' : ' more');
 
@@ -57,13 +75,16 @@ function showRateChange(principal, years, annualRatePercent, nextRatePercent) {
   rateChange.hidden = false;
 }
 
+function loanCents(raw) {
+  const cents = dollarCents(raw);
+  return cents !== null && cents <= 100000000 * 100 ? cents : null;
+}
+
 function readFee(field) {
   const raw = field.value.trim();
-  // Zero is meaningful for a fee. The shared price parser is positive-only.
-  const cents = /^(?:S?\$|SGD)?\s*0+(?:\.0{1,2})?$/i.test(raw) ? 0 : priceCents(raw);
-  const bad = raw !== '' && (cents === null || cents > 100000000 * 100);
-  field.setAttribute('aria-invalid', String(bad));
-  return bad ? null : cents;
+  const cents = loanCents(raw);
+  field.setAttribute('aria-invalid', String(raw !== '' && cents === null));
+  return cents;
 }
 
 function compareCosts(first, second, months, fee1, fee2) {
@@ -175,6 +196,7 @@ const copyStatus = document.getElementById('repaymentCopyStatus');
 let lastSummaryText = '';
 
 function resetResultActions() {
+  if (paymentNotice) paymentNotice.hidden = true;
   comparison.hidden = true;
   rateChange.hidden = true;
   feeComparison.hidden = true;
@@ -193,35 +215,68 @@ function resetResultActions() {
 // reports what is wrong and focuses the field.
 function calculate(trackResult = false, { quiet = false } = {}) {
   fields.forEach(field => field.removeAttribute('aria-invalid'));
-  const invalid = fields.find(field => !field.validity.valid ||
-    (field.required && field.value.trim() === '') ||
-    (field.value !== '' && !Number.isFinite(field.valueAsNumber)));
+  // Keep the original text until parsing. Number inputs can silently turn 450k into 450.
+  const entered = loanCents(loanAmount.value);
+  let invalid = fields.find(field => {
+    if (!field.validity.valid || (field.required && field.value.trim() === '')) return true;
+    if (field === loanAmount) return entered === null || (byPayment && entered === 0);
+    return field.value !== '' && !Number.isFinite(field.valueAsNumber);
+  });
+  const annualRatePercent = document.getElementById('repaymentRate').valueAsNumber;
+  const years = document.getElementById('repaymentYears').valueAsNumber;
+  let principalCents = entered;
+  let outsideRange = false;
+  if (byPayment && !invalid) {
+    const loan = loanFromPayment({ paymentCents: entered, annualRatePercent, years });
+    if (loan === null) {
+      outsideRange = true;
+      invalid = loanAmount;
+    } else principalCents = loan * 100;
+  }
   hint.hidden = !invalid;
   if (invalid) {
+    renderedValues = resultFields.map(field => field.value);
+    resetResultActions();
     output.hidden = true;
     jump.hidden = true;
     quick.textContent = '';
-    hint.textContent = fieldHints[invalid.id];
+    const paymentError = byPayment && invalid === loanAmount;
+    hint.textContent = paymentError ? 'Check the monthly payment.' : fieldHints[invalid.id];
     if (quiet) return false;
-    error.textContent = invalid === comparisonRate
-      ? 'Enter a second rate from 0% to 100% with up to four decimal places, or leave it blank.'
-      : 'Enter a loan amount from S$0 to S$100,000,000, a rate from 0% to 100% with up to four decimal places, and a whole-number term from 1 to 30 years.';
+    error.textContent = outsideRange ? 'Adjust the payment to give a loan between S$1 and S$100,000,000.'
+      : paymentError ? 'Enter a positive monthly payment, such as S$2,000 or 2k.' : fieldErrors[invalid.id];
     invalid.setAttribute('aria-invalid', 'true');
     invalid.focus();
     return false;
   }
-  const principal = document.getElementById('repaymentPrincipal').valueAsNumber;
-  const annualRatePercent = document.getElementById('repaymentRate').valueAsNumber;
-  const years = document.getElementById('repaymentYears').valueAsNumber;
+  const principal = principalCents / 100;
   const result = repaymentEstimate({ principal, annualRatePercent, years });
+  if (paymentNotice) {
+    paymentNotice.hidden = !byPayment || result.finalPaymentCents <= entered;
+    if (!paymentNotice.hidden) {
+      const rounding = result.schedule[0].principalCents === 0
+        ? 'At this rate and term, the regular payments only cover interest after rounding.'
+        : 'Rounding can change the last instalment.';
+      paymentNotice.textContent = rounding + ' The final payment is ' + money(result.finalPaymentCents) +
+        ', above the monthly amount you entered.';
+    }
+  }
   error.textContent = '';
   const monthly = money(result.paymentCents);
   document.getElementById('repaymentMonthly').textContent = monthly;
-  quick.textContent = monthly;
+  const amount = byPayment ? 'S$' + principal.toLocaleString('en-SG') : money(principalCents);
+  document.getElementById('repaymentAmount').textContent = amount;
+  if (termLabel && terms) {
+    terms.textContent = `${years} ${years === 1 ? 'year' : 'years'} at ${annualRatePercent}%`;
+    termLabel.hidden = terms.hidden = false;
+  }
+  quick.textContent = byPayment ? amount : monthly;
   document.getElementById('repaymentInterest').textContent = money(result.interestCents);
   document.getElementById('repaymentTotal').textContent = money(result.totalPaidCents);
   document.getElementById('repaymentFinal').textContent = money(result.finalPaymentCents);
   showComparison(principal, years, annualRatePercent, result);
+  // Comparison periods can change when a shorter term limits the options.
+  renderedValues = resultFields.map(field => field.value);
   const body = document.getElementById('repaymentSchedule');
   body.replaceChildren(...result.schedule.map(year => {
     const row = document.createElement('tr');
@@ -234,8 +289,8 @@ function calculate(trackResult = false, { quiet = false } = {}) {
     return row;
   }));
   lastSummaryText = [
-    'Joe Tay HDB loan calculator estimate',
-    `Loan amount: ${money(Math.round(principal * 100))}`,
+    'Joe Tay home loan calculator estimate',
+    `Loan amount: ${money(principalCents)}`,
     `Loan term: ${years} years`,
     `Interest rate: ${annualRatePercent}% p.a.`,
     `Estimated monthly repayment: ${money(result.paymentCents)}`,
@@ -274,7 +329,44 @@ function liveUpdate() {
   }, 400);
 }
 
-form.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
+// Keep the visitor's two entries separate. Switch the question and the
+// leading result together without changing the rate, term or second quote.
+function usePayment(enabled) {
+  if (byPayment !== enabled) {
+    clearTimeout(liveTimer);
+    resetResultActions();
+    error.textContent = '';
+    byPayment = enabled;
+    [loanAmount.value, otherAmount] = [otherAmount, loanAmount.value];
+    document.getElementById('repaymentTitle').textContent = enabled ? 'Estimated loan amount' : 'Monthly loan repayment';
+    document.getElementById('repaymentInputLabel').textContent = enabled ? 'Monthly payment (S$)' : 'Loan amount (S$)';
+    intro.textContent = enabled
+      ? 'Enter S$2,000 or 2k. The estimate uses the first rate and term, before fees. Your lender decides how much you can borrow.'
+      : originalIntro;
+    document.getElementById('repaymentSubmit').textContent = enabled ? 'Estimate loan amount' : 'Calculate repayment';
+    switchInput.textContent = enabled ? 'Start with a loan amount' : 'Start with a monthly payment';
+    const amount = document.getElementById('repaymentAmount');
+    amount.previousElementSibling.textContent = enabled ? 'Estimated loan amount' : 'Loan amount used';
+    const first = enabled ? amount : document.getElementById('repaymentMonthly');
+    first.parentElement.prepend(first.previousElementSibling, first);
+    calculate(false, { quiet: true });
+  }
+  loanAmount.focus({ preventScroll: true });
+  document.getElementById('repaymentPanel').scrollIntoView({ block: 'start', behavior: 'instant' });
+  loanAmount.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+if (switchInput && tryPayment) {
+  switchInput.hidden = tryPayment.hidden = false;
+  switchInput.addEventListener('click', () => usePayment(!byPayment));
+  tryPayment.addEventListener('click', () => usePayment(true));
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  // A pending quiet update would clear the submitted field's invalid state.
+  clearTimeout(liveTimer);
+  calculate(true);
+});
 firstPeriod.addEventListener('change', () => calculate(false, { quiet: true }));
 compareYears.addEventListener('change', () => calculate(false, { quiet: true }));
 form.addEventListener('input', () => {
@@ -340,7 +432,7 @@ modes.addEventListener('change', () => {
 
 function modeForHash(hash) {
   if (hash === '#hdb-budget') return 'affordability';
-  if (['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings'].includes(hash)) return 'repayment';
+  if (['#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings', '#loan-from-payment'].includes(hash)) return 'repayment';
 }
 
 function revealMode(hash) {
@@ -372,6 +464,14 @@ function restoreMode(event) {
   if (hidden) target.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 window.addEventListener('hashchange', restoreMode);
+// Browsers can restore controls silently after the initial calculation.
+// Keep the visible quote, schedule and share actions on the same inputs.
+window.addEventListener('pageshow', () => {
+  changeMode();
+  if (resultFields.every((field, i) => field.value === renderedValues[i])) return;
+  error.textContent = '';
+  calculate(false, { quiet: true });
+});
 restoreMode();
 modes.disabled = false;
 document.getElementById('repaymentSubmit').disabled = false;

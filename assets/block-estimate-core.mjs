@@ -10,6 +10,16 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 const singaporeMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
 export const MEDIAN_ROUNDING_LABEL = 'Median (nearest $1,000)';
 
+// HDB records the lease remaining at registration, sometimes in whole years.
+// Keep the reported months so an older sale always shows the same lease.
+export function leaseAtSale(value) {
+  if (typeof value !== 'string') return '';
+  const match = /^(\d{1,2}) years?(?: (0?\d|1[01]) months?)?$/.exec(value.trim());
+  if (!match) return '';
+  const years = Number(match[1]), months = Number(match[2] || 0);
+  return [years && years + ' yr', months && months + ' mo'].filter(Boolean).join(' ');
+}
+
 // A registered price can contain cents. Only round calculated estimates.
 export function salePriceLabel(value) {
   const price = Number(value);
@@ -200,12 +210,26 @@ export function hdbApplicationFee(flatType) {
 }
 
 // Avoid interpreting an empty input or a partial value as a zero deduction.
-export function proceedsInput(value, rate = false) {
+export function proceedsInput(value, rate = false, allowCents = false) {
   const text = String(value).trim();
   if (rate) return /^(?:\d+(?:\.\d{1,4})?|\.\d{1,4})$/.test(text) && Number(text) <= 10 ? Number(text) : NaN;
+  if (allowCents && text.includes('.')) {
+    const parts = text.match(/^(\d+|\d{1,3}(?:,\d{3})+)?\.(\d{1,2})$/);
+    if (!parts) return NaN;
+    const cents = Number((parts[1] || '0').replaceAll(',', '') + parts[2].padEnd(2, '0'));
+    return Number.isSafeInteger(cents) && Math.round(cents / 100 * 100) === cents ? cents / 100 : NaN;
+  }
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text)) return NaN;
   const n = Number(text.replaceAll(',', ''));
-  return Number.isSafeInteger(n) ? n : NaN;
+  return Number.isSafeInteger(n * 100) ? n : NaN;
+}
+
+// Compare loan and CPF balances and subtract fees in whole cents. A one-cent
+// shortfall matters, even when the displayed commission is a rounded estimate.
+function asCents(amount) {
+  const cents = Math.round(amount * 100);
+  if (!Number.isSafeInteger(cents) || cents / 100 !== amount) throw new RangeError('Check dollars and cents');
+  return cents;
 }
 
 export function netProceeds({ salePrice, outstandingLoan = 0, cpfRefund = 0, commissionRate = PROCEEDS_DEFAULTS.commissionRate, gstRate = PROCEEDS_DEFAULTS.gstRate, legalFees = PROCEEDS_DEFAULTS.legalFees, hdbFee = PROCEEDS_DEFAULTS.hdbFee }) {
@@ -217,8 +241,9 @@ export function netProceeds({ salePrice, outstandingLoan = 0, cpfRefund = 0, com
   // final division. A $350,000 sale at 0.7% plus 9% GST is exactly $2,670.50.
   const rateUnits = Math.round(commissionRate * 10_000);
   const commission = Math.round((salePrice * rateUnits * (100 + gstRate)) / 100_000_000);
-  const deductions = outstandingLoan + cpfRefund + commission + legalFees + hdbFee;
-  return { commission, deductions, cash: salePrice - deductions };
+  const total = asCents(outstandingLoan) + asCents(cpfRefund) + asCents(commission) + asCents(legalFees) + asCents(hdbFee);
+  if (!Number.isSafeInteger(total)) throw new RangeError('Check total deductions');
+  return { commission, deductions: total / 100, cash: (asCents(salePrice) - total) / 100 };
 }
 
 // The OTP deposit is part of the sale price. It only changes the cash yet to
@@ -227,14 +252,15 @@ export function saleBudget({ deposit = 0, flatType, ...terms }) {
   const { salePrice, outstandingLoan = 0, cpfRefund = 0 } = terms;
   const hdbFee = hdbApplicationFee(flatType);
   const result = netProceeds({ ...terms, hdbFee });
-  if (!Number.isSafeInteger(result.deductions) || !Number.isSafeInteger(salePrice) ||
-      salePrice <= 0 || !Number.isSafeInteger(deposit) || deposit < 0 || deposit > Math.min(5000, salePrice)) {
+  if (!Number.isSafeInteger(salePrice) || salePrice <= 0 ||
+      !Number.isSafeInteger(deposit) || deposit < 0 || deposit > Math.min(5000, salePrice)) {
     throw new RangeError('Check the price and deposit');
   }
   // No negative "cash due" estimate where CPF shortfall rules may apply.
-  const review = salePrice < outstandingLoan ? 'loan' : salePrice - outstandingLoan < cpfRefund ? 'cpf' : null;
+  const afterLoan = asCents(salePrice) - asCents(outstandingLoan);
+  const review = afterLoan < 0 ? 'loan' : afterLoan < asCents(cpfRefund) ? 'cpf' : null;
   const cash = review ? null : result.cash;
-  return { ...result, hdbFee, review, cash, balance: review ? null : cash - deposit };
+  return { ...result, hdbFee, review, cash, balance: review ? null : (asCents(cash) - asCents(deposit)) / 100 };
 }
 
 /** A label for where the range came from, written for the visitor. */

@@ -5,7 +5,7 @@
   <link href="https://joetay.com/insights/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://joetay.com/insights/" rel="alternate" type="text/html" hreflang="en-SG"/>
   <id>https://joetay.com/insights/</id>
-  <updated>2026-12-29T00:00:00+08:00</updated>
+  <updated>2026-12-30T00:00:00+08:00</updated>
   <generator uri="https://joetay.com/">PropertySG Insights</generator>
   <author>
     <name>Joe Tay</name>
@@ -13,6 +13,14 @@
     <uri>https://joetay.com/about-joe/</uri>
   </author>
   <rights>© 2026 PropertySG / Joe Tay. All rights reserved.</rights>
+  <entry>
+    <title>HDB Intent to Sell: Validity &amp; How to Register</title>
+    <link href="https://joetay.com/insights/hdb-intent-to-sell.html" rel="alternate" type="text/html"/>
+    <id>https://joetay.com/insights/hdb-intent-to-sell.html</id>
+    <published>2026-12-29T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
+    <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
+    <summary type="text">An HDB Intent to Sell is free and lasts 12 months. Register with Singpass, wait at least 7 days before granting an OTP, and see what to do if it expires.</summary>
+  </entry>
   <entry>
     <title>When Are HDB Sale Proceeds Paid? Cash and CPF</title>
     <link href="https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html" rel="alternate" type="text/html"/>
@@ -49,23 +57,23 @@
     <title>Seller’s Stamp Duty Singapore: SSD Calculator</title>
     <link href="https://joetay.com/insights/seller-stamp-duty-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/seller-stamp-duty-singapore.html</id>
-    <published>2026-11-15T00:00:00+08:00</published><updated>2026-12-27T00:00:00+08:00</updated>
+    <published>2026-11-15T00:00:00+08:00</published><updated>2026-12-30T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
-    <summary type="text">Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.</summary>
+    <summary type="text">Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.</summary>
   </entry>
   <entry>
     <title>How to Sell a Condo in Singapore: Steps &amp; Costs</title>
     <link href="https://joetay.com/insights/how-to-sell-condo-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/how-to-sell-condo-singapore.html</id>
-    <published>2026-11-15T00:00:00+08:00</published><updated>2026-11-15T00:00:00+08:00</updated>
+    <published>2026-11-15T00:00:00+08:00</published><updated>2026-12-30T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
-    <summary type="text">How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.</summary>
+    <summary type="text">Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.</summary>
   </entry>
   <entry>
     <title>Rent Out HDB or Condo: Eligibility &amp; Approval</title>
     <link href="https://joetay.com/insights/renting-out-hdb-condo-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/renting-out-hdb-condo-singapore.html</id>
-    <published>2026-11-15T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
+    <published>2026-11-15T00:00:00+08:00</published><updated>2026-12-30T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
     <summary type="text">Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.</summary>
   </entry>
@@ -105,9 +113,9 @@
     <title>Sell HDB or Buy Condo First? Costs and Dates</title>
     <link href="https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html</id>
-    <published>2026-09-20T00:00:00+08:00</published><updated>2026-12-27T00:00:00+08:00</updated>
+    <published>2026-09-20T00:00:00+08:00</published><updated>2026-12-30T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
-    <summary type="text">Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.</summary>
+    <summary type="text">Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.</summary>
   </entry>
   <entry>
     <title>HDB Resale Prices 2Q 2026 by Town</title>
@@ -129,7 +137,7 @@
     <title>Cheapest 4-Room and 5-Room HDB Resale Towns</title>
     <link href="https://joetay.com/insights/cheapest-4-room-5-room-hdb-resale-flats.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/cheapest-4-room-5-room-hdb-resale-flats.html</id>
-    <published>2026-09-17T00:00:00+08:00</published><updated>2026-12-27T00:00:00+08:00</updated>
+    <published>2026-09-17T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
     <summary type="text">Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.</summary>
   </entry>
@@ -145,7 +153,7 @@
     <title>New Condo Launches 2026–2027: Launch Calendar</title>
     <link href="https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/new-condo-launches-2026-2027-calendar.html</id>
-    <published>2026-09-17T00:00:00+08:00</published><updated>2026-12-27T00:00:00+08:00</updated>
+    <published>2026-09-17T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
     <summary type="text">Compare 9 upcoming Singapore condo and EC projects with about 4,864 homes. Check 2027 launch targets, locations and confirmed booking dates.</summary>
   </entry>
@@ -225,24 +233,24 @@
     <title>MSR vs TDSR Singapore: HDB Loan Limits</title>
     <link href="https://joetay.com/insights/msr-vs-tdsr-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/msr-vs-tdsr-singapore.html</id>
-    <published>2026-08-25T00:00:00+08:00</published><updated>2026-08-26T00:00:00+08:00</updated>
+    <published>2026-08-25T00:00:00+08:00</published><updated>2026-12-30T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
-    <summary type="text">The 30% MSR and 55% TDSR ceilings explained with worked HDB affordability examples.</summary>
+    <summary type="text">A loan from HDB uses the 30% MSR. A bank loan for the same flat also uses the 55% TDSR. Check the monthly income needed to meet both ratios.</summary>
   </entry>
   <entry>
     <title>HDB Loan vs Bank Loan Interest Rates for Resale</title>
     <link href="https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html</id>
-    <published>2026-08-25T00:00:00+08:00</published><updated>2026-12-27T00:00:00+08:00</updated>
+    <published>2026-08-25T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
-    <summary type="text">Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.</summary>
+    <summary type="text">Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.</summary>
   </entry>
   <entry>
     <title>HDB Property Valuation Fee and COV Calculator</title>
     <link href="https://joetay.com/insights/hdb-valuation-explained.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/hdb-valuation-explained.html</id>
     <published>2026-04-21T00:00:00+08:00</published>
-    <updated>2026-12-27T00:00:00+08:00</updated>
+    <updated>2026-12-30T00:00:00+08:00</updated>
     <author>
       <name>Joe Tay</name>
       <uri>https://joetay.com/about-joe/</uri>
@@ -266,7 +274,7 @@
     <link href="https://joetay.com/insights/property-agent-commission-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/property-agent-commission-singapore.html</id>
     <published>2026-04-21T00:00:00+08:00</published>
-    <updated>2026-12-28T00:00:00+08:00</updated>
+    <updated>2026-12-29T00:00:00+08:00</updated>
     <author>
       <name>Joe Tay</name>
       <uri>https://joetay.com/about-joe/</uri>
@@ -278,7 +286,7 @@
     <link href="https://joetay.com/insights/selling-hdb-after-mop-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/selling-hdb-after-mop-singapore.html</id>
     <published>2026-04-21T00:00:00+08:00</published>
-    <updated>2026-12-28T00:00:00+08:00</updated>
+    <updated>2026-12-30T00:00:00+08:00</updated>
     <author>
       <name>Joe Tay</name>
       <uri>https://joetay.com/about-joe/</uri>

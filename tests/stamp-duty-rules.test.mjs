@@ -41,11 +41,8 @@ const ABSD_RATES = {
   EN: { 1: 0.65, 2: 0.65, 3: 0.65 },
 };
 
-function pageRoundDuty() {
-  const source = html.match(/function roundDuty\(amount\) \{[\s\S]*?\n\}/);
-  assert.ok(source, 'stamp-duty calculator has no IRAS round-down function');
-  return Function(`"use strict"; ${source[0]}; return roundDuty;`)();
-}
+const source = html.slice(html.indexOf('const BSD_TIERS'), html.indexOf('const field = id'));
+const live = Function('"use strict";' + source + ';return { priceInCents, calcBSD, roundDuty, buyerDuties };')();
 
 test('the BSD tier table in the page source matches the IRAS schedule (effective 15 Feb 2023)', () => {
   assert.match(html, /\{ upTo: 180000, rate: 0\.01 \}/);
@@ -99,7 +96,7 @@ test('a foreigner pays the flat 60% ABSD rate on top of BSD regardless of proper
 });
 
 test('BSD and ABSD are rounded down separately with the IRAS $1 minimum', () => {
-  const roundDuty = pageRoundDuty();
+  const { roundDuty } = live;
   assert.equal(roundDuty(0), 0);
   assert.equal(roundDuty(0.01), 1);
   assert.equal(roundDuty(1.99), 1);
@@ -111,9 +108,10 @@ test('BSD and ABSD are rounded down separately with the IRAS $1 minimum', () => 
   assert.equal(absd, 49999);
   assert.equal(bsd + absd, 74598);
 
-  assert.match(html, /const bsd = valid \? roundDuty\(breakdown\.duty\) : 0;/);
-  assert.match(html, /const absd = valid \? roundDuty\(cents \* rate \/ 10000\) : 0;/);
-  assert.match(html, /const total = bsd \+ absd;/);
+  const actual = live.buyerDuties(price * 100, 5);
+  assert.equal(actual.bsd, bsd);
+  assert.equal(actual.absd, absd);
+  assert.equal(actual.total, bsd + absd);
 });
 
 // 26 Oct 2026 report: the page drew 302 impressions at position 58 for
@@ -181,8 +179,6 @@ test('the title and H1 name the calculator for the queries it ranks for', () => 
 });
 
 test('the page accepts SGD amounts and sums the BSD bands before rounding', () => {
-  const source = html.slice(html.indexOf('const BSD_TIERS'), html.indexOf('const field = id'));
-  const live = Function('"use strict";' + source + ';return { priceInCents, calcBSD, roundDuty };')();
   for (const [display, cents, expected] of [
     ['S$0.01', 1, 1], ['$180,000.01', 18_000_001, 1800], ['360000', 36_000_000, 5400],
     ['655,400', 65_540_000, 14262], ['999999.99', 99_999_999, 24599],
@@ -192,6 +188,25 @@ test('the page accepts SGD amounts and sums the BSD bands before rounding', () =
     assert.equal(live.priceInCents(display), cents);
     assert.equal(live.roundDuty(live.calcBSD(cents).duty), expected, display);
   }
+});
+
+test('a higher market value crosses the BSD band and raises both duties before reliefs', () => {
+  const fromPrice = live.buyerDuties(100_000_000, 20);
+  const fromValue = live.buyerDuties(105_000_000, 20);
+  assert.equal(fromPrice.total, 224600);
+  assert.equal(fromValue.bsd, 26600);
+  assert.equal(fromValue.absd, 210000);
+  assert.equal(fromValue.total, 236600);
+  assert.equal(fromValue.total - fromPrice.total, 12000);
+  assert.match(html, /<h3 id="price-or-value">.*purchase price or market value/);
+  assert.match(html, /\$26,600 BSD and \$210,000 ABSD.*\$236,600 before reliefs.*\$12,000 more than the \$224,600/);
+});
+
+test('the buyer duty comparison rounds each applicable duty before adding the two', () => {
+  assert.equal(live.buyerDuties(1, 0).total, 1);
+  assert.equal(live.buyerDuties(1, 5).total, 2);
+  assert.equal(live.buyerDuties(99_999_999, 5).total, 24599 + 49999);
+  assert.equal(live.buyerDuties(65_540_000, 35).total, 14262 + 229390);
 });
 
 test('the buyer guide states the scope of the count, treaty exception and dates', () => {

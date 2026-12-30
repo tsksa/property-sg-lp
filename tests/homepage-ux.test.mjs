@@ -96,7 +96,7 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
       documentElement: {},
       fonts: { ready: fonts.promise },
       querySelector(selector) {
-        assert.equal(selector, '#main > section:target');
+        assert.equal(selector, '#main > section:target, #next-move-transcript[open] #block-sales-example:target');
         return target ? section : null;
       },
     },
@@ -109,6 +109,11 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
   if (event) window.dispatchEvent(new Event(event));
   fonts.resolve();
   await new Promise(resolve => setImmediate(resolve));
+  if (hash === '#block-sales-example') {
+    frames.shift()?.();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.length, 0, 'give the expanded transcript time to reflow');
+  }
   for (const frame of frames) frame();
   return calls;
 }
@@ -116,6 +121,9 @@ async function sectionVisit({ hash = '#book', type = 'navigate', top = 500, even
 test('fresh homepage links correct a missed section once, after styles and fonts settle', async () => {
   assert.deepEqual(await sectionVisit(), [['start', 'instant']]);
   assert.deepEqual(await sectionVisit({ hash: '#faq', top: -240 }), [['start', 'instant']]);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', top: 830 }), [['start', 'instant']]);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', event: 'wheel' }), []);
+  assert.deepEqual(await sectionVisit({ hash: '#block-sales-example', target: false }), []);
   for (const top of [94, 100, 107]) assert.deepEqual(await sectionVisit({ top }), []);
 });
 
@@ -126,6 +134,14 @@ test('homepage links respect visitor input, history, and targets outside the mai
   for (const opts of [{ type: 'reload' }, { type: 'back_forward' }, { hash: '' }, { target: false }]) {
     assert.deepEqual(await sectionVisit(opts), []);
   }
+});
+
+test('the mobile hero keeps the photo and skips the decorative noise filter', () => {
+  const html = read('index.html');
+  const mobile = [...html.matchAll(/@media\(max-width:768px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n');
+  assert.match(mobile, /\.hero-grain\{display:none\}/);
+  assert.doesNotMatch(mobile, /\.hero-bg\{[^}]*display:none/);
+  assert.match(html, /class="hero-bg" role="img" aria-label="[^"]+"/);
 });
 
 test('the mobile portrait reserves its full height before loading so booking links stay in view', () => {
@@ -359,7 +375,8 @@ test('the homepage keeps proof near the top and drops the sections that repeated
     assert.ok(!homepage.includes(gone), `${gone} should no longer be on the homepage`);
   }
   const strip = homepage.match(/<section class="trust-strip"[\s\S]*?<\/section>/)[0];
-  for (const figure of ['500+', '$200M+', '$8M+', '5.0★']) assert.ok(strip.includes(figure), `stat row missing ${figure}`);
+  for (const figure of ['500+', '$200M+', '$8M+']) assert.ok(strip.includes(figure), `stat row missing ${figure}`);
+  assert.match(strip, /href="#testimonials"><span class="trust-num rating-score">5\.0<span class="sr-only"> out of 5<\/span><\/span> from \d+ reviews/);
   for (const id of ['heroForm', 'finalForm', 'valPopupForm', 'exitForm', 'footerNewsletter']) assert.match(homepage, new RegExp(`id="${id}"`), `lead form ${id} missing`);
 });
 

@@ -53,6 +53,83 @@ test('the menu preserves keyboard, focus, breakpoint and consent behavior', () =
   assert.match(css, /body\.jt-mobile-nav-open \.jt-cb\.show/);
 });
 
+test('a fixed notice leaves space for focused controls and both choices on short screens', () => {
+  assert.match(css, /html:has\(body > :is\(\.jt-cb,\.cookie-banner\)\.show\)\{\s*scroll-padding-bottom:calc\(var\(--jt-notice-height/);
+  assert.match(css, /body:has\(> :is\(\.jt-cb,\.cookie-banner\)\.show\)::after\{[^}]*height:calc\(var\(--jt-notice-height/);
+  assert.match(css, /body > :is\(\.jt-cb,\.cookie-banner\)\.show p\{[^}]*overflow:auto/);
+  assert.match(css, /@media\(min-width:480px\) and \(max-height:480px\)\{\s*body > :is\(\.jt-cb,\.cookie-banner\)\.show\{display:grid/);
+  assert.match(css, /\.show button\{padding:6px;min-height:44px/);
+});
+
+test('a delayed notice clears the current field without moving focus or choosing cookies', () => {
+  let resize;
+  let fixed = true;
+  let inNotice = false;
+  let open = false;
+  const changes = [];
+  const copy = {
+    scrollHeight: 195, clientHeight: 110,
+    removeAttribute(name) { if (name === 'tabindex') delete this.tabIndex; },
+  };
+  const notice = {
+    offsetHeight: 128,
+    classList: { contains: name => name === 'show' && open },
+    matches: selector => selector === 'body > .show' && fixed && open,
+    contains: () => inNotice,
+    querySelector: selector => selector === 'p' ? copy : null,
+    getBoundingClientRect: () => ({ left: 12, right: 556, top: 140, bottom: 268 }),
+  };
+  const field = {
+    matches: () => true,
+    getBoundingClientRect: () => ({ left: 20, right: 182, top: 153, bottom: 201, height: 48 }),
+  };
+  const heights = new Map();
+  const document = Object.assign(new EventTarget(), {
+    activeElement: field,
+    body: { classList: { contains: () => false } },
+    documentElement: { style: {
+      setProperty: (name, value) => heights.set(name, value),
+      removeProperty: name => heights.delete(name),
+    } },
+    querySelector: selector => selector === '#jtConsentBanner, #cookieBanner' ? notice : null,
+    querySelectorAll: () => [],
+  });
+  const observed = [];
+  const window = {
+    location: { pathname: '/calculator/', hash: '' },
+    matchMedia: () => ({ matches: true }),
+    ResizeObserver: class {
+      constructor(callback) { resize = callback; }
+      observe(item) { observed.push(item); }
+    },
+    scrollBy: opts => changes.push([opts.top, opts.behavior]),
+  };
+  vm.runInNewContext(js, { window, document, requestAnimationFrame: callback => callback() });
+  assert.deepEqual(observed, [notice, copy]);
+  open = true;
+  resize();
+  assert.equal(copy.tabIndex, 0, 'a long disclosure can be scrolled by keyboard');
+  assert.equal(heights.get('--jt-notice-height'), '128px');
+  assert.deepEqual(changes, [[69, 'instant']]);
+  document.dispatchEvent(new Event('focusin'));
+  assert.equal(changes.length, 2);
+  inNotice = true;
+  document.dispatchEvent(new Event('focusin'));
+  inNotice = false;
+  fixed = false;
+  copy.scrollHeight = copy.clientHeight;
+  resize();
+  assert.equal(copy.tabIndex, undefined, 'short copy needs no additional tab stop');
+  fixed = true;
+  open = false;
+  notice.offsetHeight = 0;
+  resize();
+  document.dispatchEvent(new Event('focusin'));
+  assert.equal(heights.size, 0);
+  assert.equal(changes.length, 2, 'leave inline, hidden and focused notices alone');
+  assert.equal(document.activeElement, field);
+});
+
 test('without scripting the inline links scroll inside the nav on small screens', () => {
   assert.match(css, /@media\(max-width:1024px\) and \(scripting:none\)\{\s*\.jt-sh \.jt-sh-nav\{overflow-x:auto/);
 });
@@ -63,6 +140,76 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.ok(fallback && Number(fallback[1]) >= 72, 'leave space above the linked answer');
   assert.match(css, /html:has\(\.jt-sh ~ main \.ptbl tr:target\)\{scroll-padding-top:max\(96px,6rem\)/);
   assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
+});
+
+async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
+  const window = new EventTarget();
+  window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
+  window.innerHeight = 780;
+  window.matchMedia = () => ({ matches: true });
+  window.navigator = { userActivation: { hasBeenActive: active } };
+  window.performance = { getEntriesByType: () => [{ type }] };
+  const fonts = Promise.withResolvers();
+  const calls = [];
+  const frames = [];
+  const document = {
+    fonts: { ready: fonts.promise },
+    querySelectorAll: () => [],
+    querySelector(selector) {
+      if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
+      if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
+      if (!selector.split(', ').includes(`${target}:target`)) return null;
+      return {
+        getClientRects: () => hidden ? [] : [{}],
+        getBoundingClientRect: () => ({ top }),
+        scrollIntoView: opts => calls.push([opts.block, opts.behavior]),
+      };
+    },
+  };
+  vm.runInNewContext(js, { window, document, AbortController, requestAnimationFrame: fn => frames.push(fn) });
+  window.dispatchEvent(new Event('load'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(frames.length, 0, 'wait for the web fonts');
+  if (cancel) window.dispatchEvent(new Event(cancel));
+  if (changed) window.location.hash = '#by-street';
+  fonts.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  for (const frame of frames) frame();
+  return calls;
+}
+
+test('a guide section can move below the screen before the search and calculator finish loading', async () => {
+  for (const target of ['#hdb-financing', '#hdb-towns', '#condo-districts', '#bto-assumptions']) {
+    assert.deepEqual(await visitHeading({ target, top: 1240 }), [['start', 'instant']], target);
+    assert.deepEqual(await visitHeading({ target, top: 96 }), [], target);
+    assert.deepEqual(await visitHeading({ target, top: 1240, cancel: 'wheel' }), [], target);
+  }
+  assert.deepEqual(await visitHeading({ target: '#unrelated', top: 1240 }), []);
+});
+
+test('a direct project enquiry link can recover after the text grows without interrupting the reader', async () => {
+  const link = { target: 'form#projectForm', top: 1800 };
+  assert.deepEqual(await visitHeading(link), [['start', 'instant']]);
+  for (const state of [{ top: 160 }, { cancel: 'pointerdown' }, { cancel: 'keydown' },
+    { cancel: 'touchstart' }, { type: 'back_forward' }, { active: true }, { hidden: true }]) {
+    assert.deepEqual(await visitHeading({ ...link, ...state }), []);
+  }
+  assert.deepEqual(await visitHeading({ ...link, target: 'form' }), []);
+});
+
+test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {
+  for (const target of ['h2', 'h3', '.ptbl tr', '.article-body .callout', '#for-sale:not([data-est])']) {
+    assert.deepEqual(await visitHeading({ target }), [['start', 'instant']], target);
+  }
+  assert.deepEqual(await visitHeading({ top: -230 }), [['start', 'instant']]);
+  assert.deepEqual(await visitHeading({ top: 1064 }), [['start', 'instant']]);
+  for (const opts of [{ top: 83 }, { top: 144 }, { hidden: true }, { managed: true }, { active: true },
+    { type: 'reload' }, { type: 'back_forward' }, { changed: true }]) {
+    assert.deepEqual(await visitHeading(opts), []);
+  }
+  for (const cancel of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+    assert.deepEqual(await visitHeading({ cancel }), [], cancel);
+  }
 });
 
 test('a linked condo row opens the extra projects if the browser left them collapsed', () => {

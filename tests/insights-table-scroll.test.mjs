@@ -21,6 +21,20 @@ test('the insights index fits a single guide card inside a narrow phone', () => 
   assert.match(css, /\.blog-grid\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(min\(320px,100%\),1fr\)\)/);
 });
 
+test('English guide headings keep relative type and allow room for long words on phones', () => {
+  const css = fs.readFileSync(new URL('insights/blog.css', root), 'utf8');
+  const tools = fs.readFileSync(new URL('assets/decision-tools.css', root), 'utf8');
+  const mobile = css.match(/@media screen and \(max-width:640px\)\{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(mobile);
+  for (const selector of ['.article:lang(en) h1', '.article-body:lang(en) h2', '.blog-card:lang(en) h2', '.article-cta:lang(en) h3']) {
+    const rule = mobile.split(selector + '{')[1]?.split('}')[0];
+    assert.match(rule, /font-size:clamp\(1\.\d+rem,[.\d]+rem \+ [.\d]+vw,/, selector);
+  }
+  assert.match(mobile, /var\(--guide-title-size,1\.9rem\)/);
+  assert.match(css, /\.article:has\(\.seller-jumps\) h1\{--guide-title-size:clamp\(/);
+  assert.match(tools, /\.commission-guide h1\{--guide-title-size:1\.75rem;/);
+});
+
 test('insights tables with four or more columns scroll inside their own region', () => {
   const unwrapped = [];
   for (const page of pages) {
@@ -95,6 +109,7 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/hdb-downpayment-cash-cpf-grants.html', 1],
     ['insights/hdb-income-ceiling-2026-ndr-changes.html', 1],
     ['insights/hdb-loan-eligibility-singapore.html', 1],
+    ['insights/hdb-intent-to-sell.html', 2],
     ['insights/hdb-legal-fees-for-sellers.html', 4],
     ['insights/hdb-loan-vs-bank-loan-singapore.html', 3],
     ['insights/hdb-resale-grants-singapore.html', 1],
@@ -103,6 +118,7 @@ test('phone layouts retain the guide table, its headings and one labelled cell p
     ['insights/hdb-valuation-explained.html', 1],
     ['insights/how-to-sell-condo-singapore.html', 2],
     ['insights/msr-vs-tdsr-singapore.html', 1],
+    ['insights/property-agent-commission-singapore.html', 2],
     ['insights/q3-2026-ura-private-home-prices.html', 1],
     ['insights/renting-out-hdb-condo-singapore.html', 2],
     ['insights/sell-hdb-first-or-buy-condo-first.html', 2],

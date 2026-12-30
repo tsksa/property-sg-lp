@@ -121,7 +121,7 @@ html.jt-theme-dark :is(.fee-jumps,.commission-tool) :focus-visible{outline-color
   #commissionOutput :is(th,td){padding:10px 3px}
 }
 @media(max-width:380px){
-  .commission-guide h1{font-size:1.75rem;line-height:1.12;margin-bottom:14px}
+  .commission-guide h1{--guide-title-size:1.75rem;font-size:var(--guide-title-size);line-height:1.12;margin-bottom:14px}
   .commission-guide .article-lede{font-size:1.02rem;line-height:1.45}
   .commission-tool{margin-inline:-10px;padding-inline:11px}
   .commission-guide .article-body :is(th,td){padding-inline:3px}

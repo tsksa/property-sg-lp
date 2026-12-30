@@ -387,13 +387,17 @@ html.jt-theme-dark .project-form-card :is([data-jt-form-recovery],[data-jt-valid
 .nl-prices-hubs{margin:18px 0 0;font-size:.92rem}
 .nl-prices-hubs a{color:var(--emerald-aa);font-weight:700;text-decoration:underline;text-underline-offset:.15em}
 .project-availability{padding:64px 24px;background:var(--cream);border-bottom:1px solid var(--line)}
-.project-availability-inner{max-width:1080px;margin:0 auto;overflow-wrap:anywhere}
+.project-availability-inner{max-width:1080px;margin:0 auto;overflow-wrap:anywhere;container:launch-details / inline-size}
 .project-availability-note+.project-availability-grid{margin-top:18px}
 .project-availability h2{font-family:'Fraunces',Georgia,serif;color:var(--navy);font-size:clamp(1.8rem,3vw,2.45rem);line-height:1.15;margin:8px 0 28px}
+@container launch-details (width < 12rem){
+  .project-availability h2:is([id^="availability-"],[id^="timeline-"]){font-size:1.32rem}
+}
 .project-availability-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .project-availability article{background:#fff;border:1px solid rgba(11,30,63,0.1);border-radius:14px;padding:24px;box-shadow:0 14px 38px -30px rgba(11,30,63,0.45)}
 .project-availability h3{color:var(--navy);font-size:1rem;line-height:1.4;margin:0 0 10px}
 .project-availability p{color:#3c4656;font-size:0.92rem;line-height:1.65;margin:0}
+.project-answer-source{display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin-top:8px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Launch timeline (project pages with launchTimeline data). Dates sit on a rail;
    confirmed steps are filled, expected/pending steps are hollow. */
 .project-timeline-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
@@ -567,6 +571,7 @@ html.jt-theme-dark .project-form-card{box-shadow:0 32px 72px -16px rgba(0,0,0,.6
 html.jt-theme-dark .project-timeline-step div::before{background:#102447}
 html.jt-theme-dark :is(.unit-table th,.project-unitmix-table thead th){background:#0b1e3f;color:#a3adba}
 html.jt-theme-dark :is(.project-unitmix-table tbody th,.project-unitmix-table td[data-live]){color:#e8ecf3}
+html.jt-theme-dark .project-unitmix-table tr.is-sold-out :is(th,td){color:#c1cad8;background:#0b1e3f}
 html.jt-theme-dark :is(.project-live-stat small,.project-unitmix-disclaimer,.project-gallery-note,.project-map figcaption){color:#a3adba}
 html.jt-theme-dark .project-map figcaption a{color:#6ee7c1}
 html.jt-theme-dark :is(.unit-table td,.project-take-body,.project-location-list li .name,.project-visual-lede,.project-connect-list li span){color:#e8ecf3}
@@ -785,19 +790,21 @@ body.nl-modal-open{overflow:hidden}
 .project-unitmix,.project-facilities,.project-connect{padding:48px 24px}
 .project-unitmix{background:var(--cream)}
 .project-unitmix-inner,.project-facilities-inner,.project-connect-inner{max-width:1180px;margin:0 auto}
+.project-unitmix-inner{container:unit-mix / inline-size}
 .project-live-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 18px}
-.project-live-stat{background:#fff;border:1px solid #e6e1d6;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.project-live-stat{background:#fff;border:1px solid #e6e1d6;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .project-live-stat span{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--navy)}
 .project-live-stat small{font-size:.76rem;color:#555;text-transform:uppercase;letter-spacing:.06em}
 .project-live-bar{grid-column:1/-1;height:8px;border-radius:999px;background:#e6e1d6;overflow:hidden}
 .project-live-bar span{display:block;height:100%;width:0;background:#047857;transition:width .8s ease}
+.project-live-hint{display:none}
 .project-unitmix-table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #e6e1d6;background:#fff;margin-top:18px}
 .project-unitmix-table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
 .project-unitmix-table th,.project-unitmix-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #f0ece3;white-space:nowrap}
 .project-unitmix-table thead th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:#555;background:#faf8f3}
 .project-unitmix-table tbody th{font-weight:600;color:#1a1a1a}
 .project-unitmix-table td[data-live]{color:#1a1a1a;font-variant-numeric:tabular-nums}
-.project-unitmix-table tr.is-sold-out th,.project-unitmix-table tr.is-sold-out td{color:#777;background:#fafafa}
+.project-unitmix-table tr.is-sold-out :is(th,td){color:#595959;background:#fafafa}
 .project-unitmix-table tfoot th,.project-unitmix-table tfoot td{font-weight:700;border-bottom:0}
 .project-unitmix-note{margin:14px 0 0;font-size:.88rem;line-height:1.6;color:#444}
 .project-unitmix-note a{color:#047857;font-weight:600;text-decoration:underline}
@@ -822,8 +829,28 @@ body.nl-modal-open{overflow:hidden}
   .project-connect-list{grid-template-columns:1fr}
 }
 @media print{.project-visual-card,.project-visual-link{display:none!important}}
-/* The summary cards and price columns only mean something once live figures load;
-   before that (unlaunched, or ERA unreachable) they would read as a row of dashes. */
+/* The available space for a price depends on the reader's text size. */
+@container unit-mix (max-width:42rem){
+  .project-live-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-live-stat{padding:12px 10px}
+  .project-live-stat span{font-size:1.16rem}
+}
+@container unit-mix (max-width:18rem){
+  .project-live-summary{grid-template-columns:1fr}
+}
+@container unit-mix (max-width:38rem){
+  .project-live-hint{display:table-caption;position:sticky;left:0;padding:10px;text-align:left;font-weight:600;font-size:.88rem;color:var(--navy);max-width:calc(100cqi - 2px)}
+  .project-unitmix.is-live .project-unitmix-table{min-width:100%;font-size:.86rem}
+  .project-unitmix.is-live .project-unitmix-table :is(th,td){padding:10px 7px}
+  .project-unitmix.is-live .project-unitmix-table td[data-live="psf"]{white-space:normal}
+}
+/* Keep the layout name in view while leaving space for the price columns. */
+@container unit-mix (min-width:18rem){
+  .project-unitmix.is-live .project-unitmix-table tr>:first-child{position:sticky;left:0;min-width:7rem;max-width:9rem;white-space:normal;overflow-wrap:anywhere}
+  .project-unitmix.is-live .project-unitmix-table :is(tbody,tfoot) tr:not(.is-sold-out) th{background:#fff}
+  html.jt-theme-dark .project-unitmix.is-live .project-unitmix-table :is(tbody,tfoot) tr:not(.is-sold-out) th{background:#102447}
+}
+/* Preserve the plain layout until validated prices are ready. */
 .project-live-summary[hidden]{display:none}
 .project-unitmix:not(.is-live) .project-unitmix-table [data-live],
 .project-unitmix:not(.is-live) .project-unitmix-table tfoot td[colspan]{display:none}

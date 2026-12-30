@@ -34,6 +34,37 @@ test('external browser findings remain visible without keeping CI permanently re
   }
 });
 
+test('reduced motion keeps jump links aligned while enlarged text reflows', () => {
+  // Even 0.01ms on every element can leave a browser measuring the old text size.
+  const pages = [
+    'index.html',
+    'valuation.html',
+    'insights/hdb-valuation-explained.html',
+    'insights/index.html',
+    'bto-calculator/index.html',
+    'renovation-loan-calculator/index.html',
+    'glossary/index.html',
+    'new-launches/dunearn-house.html',
+    'new-launches/narra-residences.html',
+    'new-launches/newport-residences.html',
+    'new-launches/river-modern.html',
+    'new-launches/vela-bay.html',
+    'insights/how-long-to-sell-hdb-singapore-2026.html',
+    'insights/how-to-sell-hdb-flat-singapore.html',
+    'insights/selling-hdb-after-mop-singapore.html',
+    'insights/property-agent-commission-singapore.html',
+    'zh/insights/hdb-valuation-explained.html',
+  ];
+  for (const file of pages) {
+    const rule = read(file).match(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\*,\s*\*::before,\s*\*::after\s*\{([^}]+)\}/,
+    )?.[1];
+    assert.ok(rule, file);
+    assert.match(rule, /transition:\s*none\s*!important/, file);
+    assert.match(rule, /scroll-behavior:\s*auto\s*!important/, file);
+  }
+});
+
 test('honeypots stay out of the accessibility tree and keyboard order', () => {
   for (const file of ['index.html', 'valuation.html']) {
     const html = read(file);

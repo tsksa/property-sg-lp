@@ -5,9 +5,9 @@
 // contractDate (MMYY), district ('01'..'28'), propertyType, typeOfSale
 // ('1' new sale, '2' sub sale, '3' resale), noOfUnits.
 
-import { hasProjectName } from '../../assets/condo-projects.mjs';
+import { hasProjectName, sizeBand, SIZE_BANDS, SQM_TO_SQFT } from '../../assets/condo-projects.mjs';
 
-export const SQM_TO_SQFT = 10.7639;
+export { SIZE_BANDS, SQM_TO_SQFT };
 
 /** URA contractDate 'MMYY' → 'YYYY-MM' (dataset spans ~5 years, all 20xx). */
 export function toYearMonth(mmyy) {
@@ -54,17 +54,8 @@ export function windowStats(rows, monthsSet) {
   };
 }
 
-/** Size bands in sqft — a proxy for bedroom count that the data actually has. */
-export const SIZE_BANDS = [
-  { label: 'Up to 700 sqft', upToSqft: 700 },
-  { label: '701–1,000 sqft', upToSqft: 1000 },
-  { label: '1,001–1,400 sqft', upToSqft: 1400 },
-  { label: 'Above 1,400 sqft', upToSqft: Infinity },
-];
-
 export function bandFor(tx) {
-  const sqft = Number(tx.area) * SQM_TO_SQFT;
-  return SIZE_BANDS.find((b) => sqft <= b.upToSqft);
+  return sizeBand(Number(tx.area), 'sqm');
 }
 
 /** URA's three market segments, in the order the hub's table prints them. */

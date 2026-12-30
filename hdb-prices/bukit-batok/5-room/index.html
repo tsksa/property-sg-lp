@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bukit Batok 5-Room HDB Prices: $815k Median | PropertySG</title>
-<meta name="description" content="Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare sales by block.">
+<meta name="description" content="Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare MRT stations.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/bukit-batok/5-room/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Bukit Batok 5-Room HDB Prices: $815k Median | PropertySG">
-<meta property="og:description" content="Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare sales by block.">
+<meta property="og:description" content="Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare MRT stations.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/bukit-batok/5-room/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,9 +29,9 @@
  "@type": "WebPage",
  "name": "Bukit Batok 5-Room HDB Prices: $815k Median | PropertySG",
  "url": "https://joetay.com/hdb-prices/bukit-batok/5-room/",
- "description": "Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare sales by block.",
+ "description": "Bukit Batok 5-room flats sold for a median $815,000 in the 12 months to Nov 2026. 147 of 331 sales were $800,000 or less. Compare MRT stations.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-28",
+ "dateModified": "2026-12-29",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -80,12 +80,17 @@
  "@graph": [
   {
    "@type": "Dataset",
+   "citation": [
+    "https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view",
+    "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+    "https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json"
+   ],
    "name": "Bukit Batok 5-room HDB resale prices, 12 months to Nov 2026",
    "description": "Median price, price per square foot and sales by lease, floor and street for Bukit Batok 5-room HDB flats, calculated from registered resale transactions.",
    "url": "https://joetay.com/hdb-prices/bukit-batok/5-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-28",
+   "dateModified": "2026-12-29",
    "temporalCoverage": "2025-12/2026-11",
    "spatialCoverage": {
     "@type": "Place",
@@ -152,6 +157,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Under 60 years: median $738,000 from 37 sales. 60 to 79 years: median $743,000 from 57 sales. 80 years or more: median $828,000 from 237 sales."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many Bukit Batok 5-room sales are in the MRT comparison?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "41 of 331 sales in the 12 months to Nov 2026, grouped by 2 stations. We measured up to 500 m in a straight line from each block to the nearest MRT exit. Walking distances vary."
      }
     }
    ]
@@ -362,6 +375,51 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
   main .tbl.detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
   .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
 }
+#mrt-prices,#mrt-method,#mrt-budget,#mrt-prices button{scroll-margin-block:max(96px,3rem)}
+#mrt-sources{scroll-margin-top:max(158px,6rem)}
+#mrt-prices h2{text-wrap:balance}
+#mrt-prices p+p{margin-top:10px}
+#mrt-budget h3{margin-bottom:6px;line-height:1.3;text-wrap:balance}
+#mrt-budget .sales-links{margin-top:12px}
+#mrt-budget .station-counts{min-width:0;table-layout:fixed;font-size:.94rem}
+#mrt-budget :is(th,td){padding:6px 8px;overflow-wrap:anywhere;line-height:1.4}
+#mrt-budget th{font-size:.85rem;letter-spacing:normal;text-transform:none;padding-block:10px}
+#mrt-budget :is(td,th):not(:first-child),#mrt-budget table button{text-align:center}
+#mrt-budget td:first-child{font-weight:600}
+#mrt-budget table button:focus-visible{outline-offset:0}
+@container detail (max-width:18rem){
+  #mrt-budget table,#mrt-budget tbody{display:block}
+  #mrt-budget thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #mrt-budget tr{display:block;padding:9px 12px}
+  #mrt-budget tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #mrt-budget tr td{display:block;padding:3px 0;border:0}
+  #mrt-budget tr td:not(:first-child){display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between;text-align:left}
+  #mrt-budget td:not(:first-child)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.85rem;color:var(--muted)}
+  #mrt-budget .detail-table td button{width:auto;text-align:right}
+}
+#mrt-prices .detail-table{margin-block:14px}
+#mrt-prices .detail-table button{width:100%;min-width:44px}
+#mrt-prices .mini th{font-size:.86rem;letter-spacing:normal;text-transform:none}
+#mrt-prices .mini td:nth-child(2){font-weight:700}
+#mrt-method{border-block:1px solid rgba(120,135,155,.38);margin-bottom:20px}
+#mrt-method summary{cursor:pointer;font-weight:600;padding:13px 0}
+#mrt-method summary:focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+@container detail (max-width:28rem){
+  #mrt-prices table.mini,#mrt-prices table.mini tbody{display:block}
+  #mrt-prices .mini thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #mrt-prices .mini tbody tr[role=row]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px;padding:6px 12px 12px}
+  #mrt-prices .mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #mrt-prices .mini tbody tr td{display:block;padding:0;grid-column:span 2;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+  #mrt-prices .mini tbody tr td:nth-child(-n+2){grid-column:span 3;align-self:center;font-size:1rem;line-height:1.4;font-weight:700;min-height:44px;display:flex;align-items:center}
+  #mrt-prices .mini tbody tr td:nth-child(2){justify-content:flex-end;text-align:right}
+  #mrt-prices .mini tbody tr td::before{content:none}
+  #mrt-prices .mini tbody tr td:nth-child(n+3)::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.8rem;color:var(--muted)}
+}
+@container detail (max-width:17rem){
+  #mrt-prices .mini tbody tr[role=row]{display:block}
+  #mrt-prices .mini tbody tr td:nth-child(n+2){display:flex;align-items:baseline;min-height:0;justify-content:space-between;gap:0 6px;flex-wrap:wrap;text-align:left;padding-block:3px}
+  #mrt-prices .mini tbody tr td:nth-child(2)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--muted)}
+}
 #budget-heading{text-wrap:balance}
 #budget-compare .tbl{margin:12px 0}
 #budget-compare .mini th{font-size:.84rem;letter-spacing:normal;text-transform:none}
@@ -563,12 +621,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/hdb-prices/">HDB Prices by Town</a> &rsaquo; <a href="/hdb-prices/bukit-batok/">Bukit Batok</a> &rsaquo; <span>5-room flats</span></nav>
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
-  <h1>Bukit Batok 5-room HDB resale prices</h1>
+  <h1>Bukit Batok <span class="room-label">5-room</span> HDB resale prices</h1>
   <p class="lede">From Dec 2025 to Nov 2026, 147 of 331 Bukit Batok 5-room flats sold for $800,000 or less.</p>
   <p class="src">Data to Nov 2026 (data.gov.sg), <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB Resale Flat Prices</a>. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
-      <h2 class="vc-k" id="vc-h">Typical 5-room price in Bukit Batok</h2>
+      <h2 class="vc-k" id="vc-h">Typical <span class="room-label">5-room</span> price in Bukit Batok</h2>
       <p class="vc-v" data-vc-median>$815,000</p>
       <p class="vc-range">Half of all sales fell between <strong>$760,000</strong> and <strong>$849,000</strong></p>
       <dl class="vc-facts">
@@ -581,12 +639,45 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>
+    <a href="#mrt-prices">By MRT station</a>
     <a href="#by-street">Street prices</a>
     <button type="button" hidden data-sale-budget="800000" aria-controls="sale-records">Sales up to $800,000</button>
     <a href="#for-sale">Find flats for sale</a>
+    <a href="#check-price">Check a flat</a>
   </nav>
+  <section id="mrt-prices" aria-labelledby="mrt-heading">
+  <h2 id="mrt-heading">What did <span class="room-label">5-room</span> flats near Bukit Gombak and Bukit Batok MRT sell for?</h2>
+  <p>From Dec 2025 to Nov 2026, the median price was <strong>$670,000</strong> near Bukit Gombak MRT (11 sales) and <strong>$773,500</strong> near Bukit Batok MRT (30 sales). Size, floor and remaining lease can also affect prices.</p>
+  <p>41 of 331 sales are in the table. We measured up to 500 m in a straight line to the nearest MRT exit. The walk can be longer.</p>
+  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#mrt-sources">How we matched blocks</a></p>
+  <div class="tbl detail-table"><table class="mini" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Station</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Area</th><th scope="col" role="columnheader">Lease</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Station"><span data-station-sales="Bukit Gombak">Bukit Gombak</span></td><td role="cell" data-label="Price">$670,000</td><td role="cell" data-label="Sales">11</td><td role="cell" data-label="Area">118 m²</td><td role="cell" data-label="Lease">77 yrs</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Station"><span data-station-sales="Bukit Batok">Bukit Batok</span></td><td role="cell" data-label="Price">$773,500</td><td role="cell" data-label="Sales">30</td><td role="cell" data-label="Area">132 m²</td><td role="cell" data-label="Lease">58 yrs</td></tr>
+    </tbody>
+  </table></div>
+  <details id="mrt-method">
+    <summary>How we matched blocks to MRT stations</summary>
+    <p id="mrt-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. We used only MRT exits. We show a station if it had at least 10 sales across at least three blocks.</p>
+    <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all 331 sales</a>. Check the walking route before a viewing.</p>
+    <p class="src">Location data accessed 2026-12-27 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
+  </details>
+  <div id="mrt-budget">
+    <h3>How many <span class="room-label">5-room</span> flats near the MRT sold for $800,000 or less?</h3>
+    <p>For 5-room flats within 500 m of Bukit Gombak MRT, all 11 sales were $800,000 or less from Dec 2025 to Nov 2026. Of those, 8 had at least 60 years left on the lease at sale.</p>
+  <div class="tbl detail-table"><table class="station-counts" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">MRT station</th><th scope="col" role="columnheader">Up to $800,000</th><th scope="col" role="columnheader">Also 60+ yrs</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Bukit Gombak</td><td role="cell" data-label="Up to $800,000"><span data-station-sales="Bukit Gombak" data-station-limit="800000">11 of 11</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Bukit Gombak" data-station-limit="800000">8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="MRT station">Bukit Batok</td><td role="cell" data-label="Up to $800,000"><span data-station-sales="Bukit Batok" data-station-limit="800000">22 of 30</span></td><td role="cell" data-label="Also 60+ yrs"><span data-station-lease="Bukit Batok" data-station-limit="800000">5</span></td></tr>
+    </tbody>
+  </table></div>
+    <p class="src">“Also 60+ yrs” counts flats within budget that had at least 60 years left on the lease at sale. 33 of the 147 sales within budget in Bukit Batok were in these station groups.</p>
+  </div>
+  </section>
   <section id="budget-compare" aria-labelledby="budget-heading">
-  <h2 id="budget-heading">5-room or 4-room for $800,000 or less?</h2>
+  <h2 id="budget-heading"><span class="room-label">5-room</span> or <span class="room-label">4-room</span> for $800,000 or less?</h2>
   <p>Bukit Batok sales from Dec 2025 to Nov 2026. The lease figures count flats with at least 60 years left at sale.</p>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Within budget</th><th scope="col" role="columnheader">5-room</th><th scope="col" role="columnheader">4-room</th></tr></thead>
@@ -629,7 +720,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p class="fc-note">Prefer to talk? <a href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20own%20a%205-room%20flat%20in%20Bukit%20Batok.%20Can%20you%20check%20my%20price%20against%20recent%20sales%3F%20My%20block%20is%20" target="_blank" rel="noopener" data-cta="whatsapp-flat-check" data-cta-location="flat_check" data-lead-type="valuation">WhatsApp Joe</a> or <a href="tel:+6581881488">call +65 8188 1488</a>.</p>
     </form>
   </section>
-  <h2>Latest Bukit Batok 5-room sales</h2>
+  <h2>Latest Bukit Batok <span class="room-label">5-room</span> sales</h2>
   <div class="tbl detail-table"><table class="sales" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Flat</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
@@ -648,7 +739,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p><a href="#all-sales">See all 331 sales by street</a></p>
-  <h2 id="by-size">How big were the 5-room flats sold in Bukit Batok?</h2>
+  <h2 id="by-size">How big were the <span class="room-label">5-room</span> flats sold in Bukit Batok?</h2>
   <p>In Bukit Batok, the median floor area for 5-room flats was <strong>113 m²</strong> across 331 sales from Dec 2025 to Nov 2026. Sizes ranged from 110 to 150 m².</p>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Area (m²)</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th></tr></thead>
@@ -718,7 +809,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>
-  <h2 id="other-towns">5-room prices in nearby towns</h2>
+  <h2 id="other-towns"><span class="room-label">5-room</span> prices in nearby towns</h2>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Town</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
     <tbody role="rowgroup">
@@ -738,7 +829,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </ul>
   <p><a href="#check-price">Compare your own flat with these sales</a></p>
   <section id="for-sale">
-  <h2>Where can I find a Bukit Batok 5-room flat for sale?</h2>
+  <h2>Where can I find a Bukit Batok <span class="room-label">5-room</span> flat for sale?</h2>
   <p><a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to Bukit Batok. Choose 5-room for the flat type.</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
   <p>From Dec 2025 to Nov 2026, <strong>147 of 331 Bukit Batok 5-room flats</strong> sold for $800,000 or less. Their median floor area was 118 m².</p>
@@ -753,6 +844,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="filter-controls">
       <input id="sale-query" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="sale-records" placeholder="e.g. 622">
       <button type="button" disabled>Clear</button>
+    </div>
+    <div class="sale-fields">
+      <label>MRT station (within 500 m)
+        <select id="sale-station" aria-controls="sale-records" data-network="MRT">
+          <option value="">All locations</option>
+          <option value="Bukit Batok">Bukit Batok MRT</option><option value="Bukit Gombak">Bukit Gombak MRT</option>
+        </select>
+      </label>
     </div>
     <details id="sale-limits" hidden>
       <summary>Price, floor area and lease</summary>
@@ -769,16 +868,16 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="tbl detail-table"><table class="sales" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
-      <tr data-b="622" data-s="BT BATOK CTRL" data-f="7" data-size="small" role="row"><td class="l" role="cell" data-label="Block">622</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$885,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="623" data-s="BT BATOK CTRL" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">69 yrs</td><td role="cell" data-label="Price">$789,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="621" data-s="BT BATOK CTRL" data-f="1" data-size="small" role="row"><td class="l" role="cell" data-label="Block">621</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$782,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">110 m²</td></tr>
-      <tr data-b="103" data-s="BT BATOK CTRL" data-f="4" data-size="large" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$690,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">133 m²</td></tr>
-      <tr data-b="623" data-s="BT BATOK CTRL" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$848,888</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="103" data-s="BT BATOK CTRL" data-f="4" data-size="large" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">150 m²</td></tr>
-      <tr data-b="623" data-s="BT BATOK CTRL" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$770,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">119 m²</td></tr>
-      <tr data-b="622" data-s="BT BATOK CTRL" data-f="28" data-size="small" role="row"><td class="l" role="cell" data-label="Block">622</td><td role="cell" data-label="Floor">28 to 30</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$918,888</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="621" data-s="BT BATOK CTRL" data-f="1" data-size="small" role="row"><td class="l" role="cell" data-label="Block">621</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$775,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">110 m²</td></tr>
-      <tr data-b="103" data-s="BT BATOK CTRL" data-f="7" data-size="large" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$759,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="622" data-s="BT BATOK CTRL" data-f="7" data-size="small" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">622</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$885,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">113 m²</td></tr>
+      <tr data-b="623" data-s="BT BATOK CTRL" data-f="1" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">69 yrs</td><td role="cell" data-label="Price">$789,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="621" data-s="BT BATOK CTRL" data-f="1" data-size="small" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">621</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$782,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">110 m²</td></tr>
+      <tr data-b="103" data-s="BT BATOK CTRL" data-f="4" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$690,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="623" data-s="BT BATOK CTRL" data-f="13" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$848,888</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="103" data-s="BT BATOK CTRL" data-f="4" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">150 m²</td></tr>
+      <tr data-b="623" data-s="BT BATOK CTRL" data-f="1" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">623</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$770,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">119 m²</td></tr>
+      <tr data-b="622" data-s="BT BATOK CTRL" data-f="28" data-size="small" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">622</td><td role="cell" data-label="Floor">28 to 30</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$918,888</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">113 m²</td></tr>
+      <tr data-b="621" data-s="BT BATOK CTRL" data-f="1" data-size="small" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">621</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$775,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">110 m²</td></tr>
+      <tr data-b="103" data-s="BT BATOK CTRL" data-f="7" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">103</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$759,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">133 m²</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -829,17 +928,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="16" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$933,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="202" data-s="BT BATOK ST 21" data-f="4" data-size="large" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$660,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="202" data-s="BT BATOK ST 21" data-f="4" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$660,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">133 m²</td></tr>
       <tr data-b="293C" data-s="BT BATOK ST 21" data-f="25" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293C</td><td role="cell" data-label="Floor">25 to 27</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$1,005,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293B" data-s="BT BATOK ST 21" data-f="7" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$925,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="203" data-s="BT BATOK ST 21" data-f="13" data-size="large" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$810,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">133 m²</td></tr>
-      <tr data-b="203" data-s="BT BATOK ST 21" data-f="1" data-size="large" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$693,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">149 m²</td></tr>
+      <tr data-b="203" data-s="BT BATOK ST 21" data-f="13" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$810,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="203" data-s="BT BATOK ST 21" data-f="1" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$693,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">149 m²</td></tr>
       <tr data-b="293C" data-s="BT BATOK ST 21" data-f="31" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293C</td><td role="cell" data-label="Floor">31 to 33</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$1,025,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="201" data-s="BT BATOK ST 21" data-f="7" data-size="large" role="row"><td class="l" role="cell" data-label="Block">201</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="201" data-s="BT BATOK ST 21" data-f="7" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">201</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">133 m²</td></tr>
       <tr data-b="293B" data-s="BT BATOK ST 21" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$910,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$880,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="202" data-s="BT BATOK ST 21" data-f="22" data-size="large" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$822,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">133 m²</td></tr>
-      <tr data-b="216" data-s="BT BATOK ST 21" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">216</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$615,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">121 m²</td></tr>
+      <tr data-b="202" data-s="BT BATOK ST 21" data-f="22" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$822,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="216" data-s="BT BATOK ST 21" data-f="1" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">216</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$615,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">121 m²</td></tr>
       <tr data-b="293B" data-s="BT BATOK ST 21" data-f="31" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293B</td><td role="cell" data-label="Floor">31 to 33</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$980,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293B" data-s="BT BATOK ST 21" data-f="19" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293B</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$950,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293C" data-s="BT BATOK ST 21" data-f="16" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293C</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$940,888</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">113 m²</td></tr>
@@ -848,12 +947,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="22" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$963,888</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="25" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">25 to 27</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$940,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$862,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="203" data-s="BT BATOK ST 21" data-f="13" data-size="large" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$800,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="203" data-s="BT BATOK ST 21" data-f="13" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">203</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$800,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">133 m²</td></tr>
       <tr data-b="293C" data-s="BT BATOK ST 21" data-f="34" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293C</td><td role="cell" data-label="Floor">34 to 36</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$1,000,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="19" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$920,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="22" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$939,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="293A" data-s="BT BATOK ST 21" data-f="7" data-size="small" role="row"><td class="l" role="cell" data-label="Block">293A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$851,800</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="202" data-s="BT BATOK ST 21" data-f="10" data-size="large" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">133 m²</td></tr>
+      <tr data-b="202" data-s="BT BATOK ST 21" data-f="10" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">202</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">133 m²</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -871,7 +970,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr data-b="296C" data-s="BT BATOK ST 22" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">296C</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$938,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="296C" data-s="BT BATOK ST 22" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">296C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$920,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="296A" data-s="BT BATOK ST 22" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">296A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$892,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="298" data-s="BT BATOK ST 22" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">298</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$868,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">119 m²</td></tr>
+      <tr data-b="298" data-s="BT BATOK ST 22" data-f="16" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">298</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$868,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">119 m²</td></tr>
       <tr data-b="296C" data-s="BT BATOK ST 22" data-f="37" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">296C</td><td role="cell" data-label="Floor">37 to 39</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$1,058,888</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="296B" data-s="BT BATOK ST 22" data-f="28" data-size="small" role="row"><td class="l" role="cell" data-label="Block">296B</td><td role="cell" data-label="Floor">28 to 30</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$1,025,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="296A" data-s="BT BATOK ST 22" data-f="28" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">296A</td><td role="cell" data-label="Floor">28 to 30</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$970,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">115 m²</td></tr>
@@ -917,8 +1016,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="tbl detail-table"><table class="sales" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
-      <tr data-b="374" data-s="BT BATOK ST 31" data-f="4" data-size="large" role="row"><td class="l" role="cell" data-label="Block">374</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$608,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">128 m²</td></tr>
-      <tr data-b="303" data-s="BT BATOK ST 31" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">303</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$618,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">122 m²</td></tr>
+      <tr data-b="374" data-s="BT BATOK ST 31" data-f="4" data-size="large" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">374</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$608,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">128 m²</td></tr>
+      <tr data-b="303" data-s="BT BATOK ST 31" data-f="1" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">303</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$618,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">122 m²</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -938,8 +1037,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="tbl detail-table"><table class="sales" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
-      <tr data-b="348" data-s="BT BATOK ST 34" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">348</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$650,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">122 m²</td></tr>
-      <tr data-b="348" data-s="BT BATOK ST 34" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">348</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$670,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">122 m²</td></tr>
+      <tr data-b="348" data-s="BT BATOK ST 34" data-f="10" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">348</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$650,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">122 m²</td></tr>
+      <tr data-b="348" data-s="BT BATOK ST 34" data-f="7" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">348</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">60 yrs</td><td role="cell" data-label="Price">$670,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">122 m²</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -971,7 +1070,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <div class="tbl detail-table"><table class="sales" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Block</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Lease</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Area</th></tr></thead>
     <tbody role="rowgroup">
-      <tr data-b="531" data-s="BT BATOK ST 51" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">531</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$585,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">122 m²</td></tr>
+      <tr data-b="531" data-s="BT BATOK ST 51" data-f="7" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">531</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">59 yrs</td><td role="cell" data-label="Price">$585,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">122 m²</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -981,7 +1080,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <tbody role="rowgroup">
       <tr data-b="386" data-s="BT BATOK WEST AVE 5" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">386</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$718,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="388" data-s="BT BATOK WEST AVE 5" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">388</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$685,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$680,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="1" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$680,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="394" data-s="BT BATOK WEST AVE 5" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">394</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">76 yrs</td><td role="cell" data-label="Price">$675,000</td><td role="cell" data-label="Month">2026-11</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="437A" data-s="BT BATOK WEST AVE 5" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">437A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$820,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="435C" data-s="BT BATOK WEST AVE 5" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">435C</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$808,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">113 m²</td></tr>
@@ -989,24 +1088,24 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr data-b="387" data-s="BT BATOK WEST AVE 5" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">387</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$660,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="388" data-s="BT BATOK WEST AVE 5" data-f="19" data-size="small" role="row"><td class="l" role="cell" data-label="Block">388</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$718,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">110 m²</td></tr>
       <tr data-b="435C" data-s="BT BATOK WEST AVE 5" data-f="7" data-size="small" role="row"><td class="l" role="cell" data-label="Block">435C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="383" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">383</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$748,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
+      <tr data-b="383" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">383</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$748,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="387" data-s="BT BATOK WEST AVE 5" data-f="19" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">387</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$680,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="388" data-s="BT BATOK WEST AVE 5" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">388</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$668,888</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">110 m²</td></tr>
-      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$638,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="4" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$638,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="390" data-s="BT BATOK WEST AVE 5" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">390</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$698,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="387" data-s="BT BATOK WEST AVE 5" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">387</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$696,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="389" data-s="BT BATOK WEST AVE 5" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">389</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$575,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="437A" data-s="BT BATOK WEST AVE 5" data-f="7" data-size="small" role="row"><td class="l" role="cell" data-label="Block">437A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$798,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="386" data-s="BT BATOK WEST AVE 5" data-f="22" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">386</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$776,888</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="19" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="19" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$738,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="387" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">387</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$728,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="386" data-s="BT BATOK WEST AVE 5" data-f="22" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">386</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="393" data-s="BT BATOK WEST AVE 5" data-f="25" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">393</td><td role="cell" data-label="Floor">25 to 27</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$755,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="392" data-s="BT BATOK WEST AVE 5" data-f="19" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">392</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$755,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="435C" data-s="BT BATOK WEST AVE 5" data-f="1" data-size="small" role="row"><td class="l" role="cell" data-label="Block">435C</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$725,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="437A" data-s="BT BATOK WEST AVE 5" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">437A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$802,888</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="22" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">78 yrs</td><td role="cell" data-label="Price">$750,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="385" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">385</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$690,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">115 m²</td></tr>
+      <tr data-b="384" data-s="BT BATOK WEST AVE 5" data-f="22" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">384</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">78 yrs</td><td role="cell" data-label="Price">$750,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">118 m²</td></tr>
+      <tr data-b="385" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" data-station="Bukit Gombak" role="row"><td class="l" role="cell" data-label="Block">385</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$690,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="386" data-s="BT BATOK WEST AVE 5" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">386</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">77 yrs</td><td role="cell" data-label="Price">$768,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">118 m²</td></tr>
       <tr data-b="435C" data-s="BT BATOK WEST AVE 5" data-f="1" data-size="small" role="row"><td class="l" role="cell" data-label="Block">435C</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">93 yrs</td><td role="cell" data-label="Price">$735,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="390" data-s="BT BATOK WEST AVE 5" data-f="22" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">390</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">78 yrs</td><td role="cell" data-label="Price">$715,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">118 m²</td></tr>
@@ -1029,39 +1128,39 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$848,500</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$835,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$820,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="large" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$750,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$750,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="453A" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$725,000</td><td role="cell" data-label="Month">2026-10</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="450B" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">450B</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$850,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$825,000</td><td role="cell" data-label="Month">2026-09</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$860,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="450B" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">450B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$825,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$820,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="115" data-s="BT BATOK WEST AVE 6" data-f="19" data-size="large" role="row"><td class="l" role="cell" data-label="Block">115</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$805,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="115" data-s="BT BATOK WEST AVE 6" data-f="19" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">115</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$805,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="453A" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$800,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$730,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$718,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$718,000</td><td role="cell" data-label="Month">2026-08</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="19" data-size="small" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$850,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$838,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$825,888</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$818,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="1" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">1 to 3</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$720,000</td><td role="cell" data-label="Month">2026-07</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$835,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">113 m²</td></tr>
-      <tr data-b="115" data-s="BT BATOK WEST AVE 6" data-f="19" data-size="large" role="row"><td class="l" role="cell" data-label="Block">115</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$805,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">132 m²</td></tr>
-      <tr data-b="101" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="large" role="row"><td class="l" role="cell" data-label="Block">101</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$795,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">150 m²</td></tr>
-      <tr data-b="190" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">190</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$772,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">120 m²</td></tr>
-      <tr data-b="110" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" role="row"><td class="l" role="cell" data-label="Block">110</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$753,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="115" data-s="BT BATOK WEST AVE 6" data-f="19" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">115</td><td role="cell" data-label="Floor">19 to 21</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$805,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="101" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">101</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$795,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">150 m²</td></tr>
+      <tr data-b="190" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="mid" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">190</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$772,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">120 m²</td></tr>
+      <tr data-b="110" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">110</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$753,000</td><td role="cell" data-label="Month">2026-06</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="194A" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="small" role="row"><td class="l" role="cell" data-label="Block">194A</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$950,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">112 m²</td></tr>
       <tr data-b="194A" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">194A</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$860,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="4" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">4 to 6</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$747,000</td><td role="cell" data-label="Month">2026-05</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="450C" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">450C</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">91 yrs</td><td role="cell" data-label="Price">$830,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="192" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">192</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">70 yrs</td><td role="cell" data-label="Price">$760,000</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">118 m²</td></tr>
-      <tr data-b="110" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" role="row"><td class="l" role="cell" data-label="Block">110</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$752,888</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="110" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">110</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$752,888</td><td role="cell" data-label="Month">2026-04</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="small" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$920,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="194B" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">194B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$908,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">112 m²</td></tr>
       <tr data-b="453A" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$830,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="117" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="large" role="row"><td class="l" role="cell" data-label="Block">117</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="117" data-s="BT BATOK WEST AVE 6" data-f="7" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">117</td><td role="cell" data-label="Floor">7 to 9</td><td role="cell" data-label="Lease">57 yrs</td><td role="cell" data-label="Price">$780,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="187" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">187</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">62 yrs</td><td role="cell" data-label="Price">$735,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">121 m²</td></tr>
-      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="large" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$735,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$735,000</td><td role="cell" data-label="Month">2026-03</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="13" data-size="small" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">13 to 15</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$850,000</td><td role="cell" data-label="Month">2026-02</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="194A" data-s="BT BATOK WEST AVE 6" data-f="34" data-size="small" role="row"><td class="l" role="cell" data-label="Block">194A</td><td role="cell" data-label="Floor">34 to 36</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$980,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">112 m²</td></tr>
       <tr data-b="194A" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">194A</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">90 yrs</td><td role="cell" data-label="Price">$920,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">115 m²</td></tr>
@@ -1069,7 +1168,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr data-b="452A" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">452A</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$865,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="450B" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="small" role="row"><td class="l" role="cell" data-label="Block">450B</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$860,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">113 m²</td></tr>
       <tr data-b="453B" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">453B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$832,500</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">115 m²</td></tr>
-      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="large" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$760,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">132 m²</td></tr>
+      <tr data-b="111" data-s="BT BATOK WEST AVE 6" data-f="22" data-size="large" data-station="Bukit Batok" role="row"><td class="l" role="cell" data-label="Block">111</td><td role="cell" data-label="Floor">22 to 24</td><td role="cell" data-label="Lease">58 yrs</td><td role="cell" data-label="Price">$760,000</td><td role="cell" data-label="Month">2026-01</td><td role="cell" data-label="Area">132 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="16" data-size="mid" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">16 to 18</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$835,000</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">115 m²</td></tr>
       <tr data-b="451B" data-s="BT BATOK WEST AVE 6" data-f="10" data-size="small" role="row"><td class="l" role="cell" data-label="Block">451B</td><td role="cell" data-label="Floor">10 to 12</td><td role="cell" data-label="Lease">92 yrs</td><td role="cell" data-label="Price">$826,888</td><td role="cell" data-label="Month">2025-12</td><td role="cell" data-label="Area">113 m²</td></tr>
     </tbody>
@@ -1230,9 +1329,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <details class="faq-item"><summary>What were the lowest and highest prices for Bukit Batok 5-room HDB flats?</summary><p>In the 12 months to Nov 2026, the lowest was $550,000 for Blk 331 Bukit Batok Street 33, storeys 13 to 15, in Jun 2026. The highest was $1,058,888 for Blk 296C Bukit Batok Street 22, storeys 37 to 39, in Mar 2026.</p></details>
       <details class="faq-item"><summary>Which street in Bukit Batok had the most 5-room sales?</summary><p>Bukit Batok West Avenue 8, with 113 of the 331 sales in the 12 months to Nov 2026.</p></details>
       <details class="faq-item"><summary>How do Bukit Batok 5-room prices change with remaining lease?</summary><p>Under 60 years: median $738,000 from 37 sales. 60 to 79 years: median $743,000 from 57 sales. 80 years or more: median $828,000 from 237 sales.</p></details>
+      <details class="faq-item"><summary>How many Bukit Batok 5-room sales are in the MRT comparison?</summary><p>41 of 331 sales in the 12 months to Nov 2026, grouped by 2 stations. We measured up to 500 m in a straight line from each block to the nearest MRT exit. Walking distances vary.</p></details>
   </div>
   <div class="cta">
-    <h2>What would your 5-room flat fetch?</h2>
+    <h2>What would your <span class="room-label">5-room</span> flat fetch?</h2>
     <p>These figures cover all of Bukit Batok. Tell Joe your block and floor, and he will compare your flat with the closest sales.</p>
     <div class="btns"><a class="primary" href="#check-price">Check my price</a></div>
   </div>

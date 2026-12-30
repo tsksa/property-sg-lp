@@ -255,16 +255,19 @@ function availabilityFaqEntries(project) {
     const homes = nf.format(project.unitCount);
     return [
       [
-        `When is the ${project.name} launch date?`,
-        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+        `How many balance units are left at ${project.name}?`,
+        `No balance-unit count appears on Sing Holdings’ project page as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} apartments are the total across five blocks. The first release may be smaller.`,
+        { id: project.availabilityStatus.sourceId, label: 'Sing Holdings project details' },
       ],
       [
-        `How many balance units are left at ${project.name}?`,
-        `No official balance-unit count has been published as of ${formatDate(project.availabilityStatus.asOf)}. The ${homes} homes include all planned apartments. Ask for the first release list by bedroom type, stack and floor to see what you can book.`,
+        `When is the ${project.name} launch date?`,
+        `Sing Holdings plans to launch ${project.name} by ${launch}. EdgeProp reported February 2027 as an estimate. The developer has yet to confirm a showflat preview date or a booking day.`,
+        { id: 'sing-holdings-chuan-grove-launch-2027', label: 'Sing Holdings launch plan (PDF, page 2)' },
       ],
       [
         'What does URA’s March 2027 date mean for One Chuan Grove?',
         `March 2027 is URA’s estimate for a separate land sale to developers. That site could yield about 930 homes. One Chuan Grove’s booking date remains unconfirmed. Its ${homes} apartments are spread across ${project.massing}.`,
+        { id: 'ura-chuan-grove-confirmed-list', label: 'URA land sale list (Appendix 1, site 5)' },
       ],
     ];
   }
@@ -860,30 +863,24 @@ function unitMixSection(project) {
     const size = row.minArea && row.maxArea && row.minArea !== row.maxArea
       ? `${nf.format(row.minArea)}–${nf.format(row.maxArea)}`
       : row.minArea ? nf.format(row.minArea) : '—';
-    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td>${countsMatch ? `<td>${nf.format(row.units)}</td>` : ''}<td data-live="price">—</td><td data-live="psf">—</td><td data-live="available">—</td></tr>`;
+    return `        <tr data-unit-type="${esc(row.type)}"><th scope="row">${esc(row.type)}</th><td>${esc(size)}</td>${countsMatch ? `<td>${nf.format(row.units)}</td>` : ''}</tr>`;
   }).join('\n');
   return `<section class="project-unitmix reveal" aria-labelledby="unitmix-${esc(project.slug)}" data-project-live data-slug="${esc(project.slug)}" data-home-count="${project.unitCount}">
   <div class="project-unitmix-inner">
-    <div class="project-eyebrow">Unit mix and prices</div>
-    <h2 id="unitmix-${esc(project.slug)}" class="project-section-title">${esc(project.name)} unit types, sizes and prices.</h2>
+    <div class="project-eyebrow">Unit mix and availability</div>
+    <h2 id="unitmix-${esc(project.slug)}" class="project-section-title" tabindex="-1">${esc(project.name)} unit types and sizes.</h2>
+    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA’s ${esc(project.name)} listing</a> or <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
+    <div class="project-live-summary" data-live-summary hidden></div>
     <p class="project-unitmix-note">Layouts as of ${esc(formatDate(eraSnapshot.fetchedAt))}.${countsMatch ? ' The counts include homes already sold.' : ''}${note}</p>${layoutComparisonHtml(project)}
-    <div class="project-live-summary" data-live-summary hidden>
-      <div class="project-live-stat"><span data-live-total="soldPercent">—</span><small>sold</small></div>
-      <div class="project-live-stat"><span data-live-total="available">—</span><small>units left</small></div>
-      <div class="project-live-stat"><span data-live-total="from">—</span><small>available units from</small></div>
-      <div class="project-live-stat"><span data-live-total="psf">—</span><small>available units psf</small></div>
-      <div class="project-live-bar" aria-hidden="true"><span data-live-bar></span></div>
-    </div>
     <div class="project-unitmix-table-wrap" tabindex="0" role="region" aria-label="${esc(project.name)} unit mix table">
       <table class="project-unitmix-table">
-        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th>${countsMatch ? '<th scope="col">Homes</th>' : ''}<th scope="col" data-live>From</th><th scope="col" data-live>PSF</th><th scope="col" data-live>Available</th></tr></thead>
+        <thead><tr><th scope="col">Unit type</th><th scope="col">Size (sq ft)</th>${countsMatch ? '<th scope="col">Homes</th>' : ''}</tr></thead>
         <tbody>
 ${rows}
         </tbody>
-${countsMatch ? `        <tfoot><tr><th scope="row">Total homes</th><td></td><td>${nf.format(total)}</td><td colspan="3"></td></tr></tfoot>` : ''}
+${countsMatch ? `        <tfoot><tr><th scope="row">Total homes</th><td></td><td>${nf.format(total)}</td></tr></tfoot>` : ''}
       </table>
     </div>
-    <p class="project-unitmix-note" data-live-status>Current prices and remaining units are unconfirmed here. Check <a href="${esc(era.detailUrl)}" target="_blank" rel="noopener">ERA’s ${esc(project.name)} listing</a> or <a href="https://wa.me/6581881488?text=${encodeURIComponent(`Hi Joe, please send me the latest ${project.name} price list and available units.`)}" target="_blank" rel="noopener" data-cta-location="launch_unit_mix" data-lead-type="project_enquiry">ask Joe for today’s price list</a>.</p>
     ${pastSalesHtml(project)}
     <p class="project-unitmix-disclaimer">Indicative starting prices per unit type, not an offer. Prices, availability and the unit list change daily and are confirmed only by the developer's official price list and booking.</p>
   </div>
@@ -1121,10 +1118,15 @@ function availabilitySection(project) {
     <div class="project-eyebrow">Launch and unit status · checked ${esc(formatDate(project.availabilityStatus.asOf))}</div>
     <h2 tabindex="-1" id="availability-${esc(project.slug)}">${esc(project.name)} balance units and availability.</h2>
     <div class="project-availability-grid">
-${availabilityFaqEntries(project).map(([question, answer]) => `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p></article>`).join('\n')}
+${availabilityFaqEntries(project).map(([question, answer, source]) => {
+    const link = source
+      ? `<p><a class="project-answer-source" href="${esc(sourcesById.get(source.id).url)}" rel="noopener">${esc(source.label)}</a></p>`
+      : '';
+    return `      <article><h3>${esc(question)}</h3><p>${esc(answer)}</p>${link}</article>`;
+  }).join('\n')}
     </div>
     <p class="project-availability-note">${project.slug === 'chuan-grove'
-      ? `The ${project.unitCount.toLocaleString('en-SG')} homes are the project total. The first release may be smaller. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
+      ? `Check which units the developer releases by bedroom type, stack and floor. <a style="color:inherit;text-decoration:underline" href="https://wa.me/6581881488?text=${encodeURIComponent('Hi Joe, could you let me know when the first official One Chuan Grove unit list and floor plans are available?')}" target="_blank" rel="noopener" data-cta-location="launch_unit_release" data-lead-type="project_enquiry">Ask Joe on WhatsApp for the first official unit list</a> or <a style="color:inherit;text-decoration:underline" href="#projectForm" data-cta-location="launch_unit_form" data-lead-type="project_enquiry">leave your bedroom preference</a>.`
       : 'A balance-unit count becomes meaningful only after booking begins. Ask Joe to verify the first official unit release, price list and floor plans when the developer publishes them.'}</p>
   </div>
 </section>`;

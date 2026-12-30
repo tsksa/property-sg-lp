@@ -6,10 +6,68 @@ export function projectRecord(district, row) {
   };
 }
 
-export function projectIndex(period, records) {
+export function projectIndex(period, records, districts = []) {
   const sorted = [...records].sort((a, b) => b.sales - a.sales || Number(a.district) - Number(b.district)
     || a.id.localeCompare(b.id));
-  return { period, projects: sorted };
+  // Keep district-wide size groups separate from the all-size project rows.
+  const sizes = Object.fromEntries(districts.map(({ d, sizes }) => [d, Object.fromEntries(
+    sizes.map(({ label, med, psf, n }) => [label, { price: Math.round(med), psf: Math.round(psf), sales: n }])
+  )]));
+  return { period, projects: sorted, sizes };
+}
+
+// Rank project entries, not individual sales. Never split a tie at the cutoff.
+function districtLeaders({ rows, label }, month, minimum) {
+  const counts = new Map();
+  for (const p of rows) counts.set(p.district, (counts.get(p.district) || 0) + 1);
+  const sorted = [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+  if (sorted.length < 2) return '';
+  const leaders = sorted.filter(([, count]) => count >= sorted[1][1]);
+  const names = leaders.map(([code, count]) => `District ${Number(code)} (${count})`);
+  const list = new Intl.ListFormat('en-SG').format(names);
+  const result = leaders.length > 4
+    ? `The highest count in any district was ${sorted[0][1]}.`
+    : `The largest district counts were ${list}.`;
+  return `
+    <p>In the 12 months to ${month}, ${rows.length} project entries had at least ${minimum} resales and a median price of ${label}. ${result}</p>`;
+}
+
+// Use the published (rounded) medians, including projects on the boundary.
+// One development can have separate entries in two districts.
+export function projectMedians(index, month, esc) {
+  const minimum = 5;
+  const groups = [1, 1.5, 2].map(millions => {
+    const limit = millions * 1_000_000;
+    const rows = index.projects.filter(p => p.sales >= minimum && p.price <= limit);
+    return { limit, label: `$${millions}m or less`, rows };
+  });
+  const items = groups.map(({ label, rows }) => {
+    const p = rows[0]; // projectIndex puts the most sales first.
+    if (!p) return `      <li><strong>${label}</strong> · No qualifying projects.</li>`;
+    const count = rows.length.toLocaleString('en-SG');
+    const link = row => `<a href="/condo-prices/d${row.district}/#${row.id}">${esc(row.project)}</a> (D${row.district})`;
+    const ties = rows.filter(row => row.sales === p.sales);
+    const tie = ties.length === 2
+      ? ` ${link(ties[1])} tied on sales, with a median of $${ties[1].price.toLocaleString('en-SG')}.`
+      : ties.length > 2 ? ` ${ties.length} entries shared the highest sales count.` : '';
+    return `      <li><strong>${label}</strong> · ${count} project ${rows.length === 1 ? 'entry' : 'entries'}. ${link(p)} had ${p.sales.toLocaleString('en-SG')} sales at a median of $${p.price.toLocaleString('en-SG')}.${tie}</li>`;
+  });
+  return {
+    guide: `<details class="median-guide">
+    <summary>Which condo projects had medians up to $1m, $1.5m or $2m?</summary>
+    <p>We counted projects with at least ${minimum} resales in one district in the 12 months to ${esc(month)}. Each limit includes lower medians. Examples show the projects with the most sales.</p>
+    <ul>
+${items.join('\n')}
+    </ul>
+    <p>These are past sale prices. Individual units can sell above or below the project median.</p>${districtLeaders(groups[1], esc(month), minimum)}
+  </details>`,
+    field: `<label class="project-limit" hidden>Project median
+      <select aria-controls="district-list project-list" data-sales="${minimum}" autocomplete="off">
+        <option value="">Any price</option>
+${groups.map(g => `        <option value="${g.limit}">${g.label}</option>`).join('\n')}
+      </select>
+    </label>`,
+  };
 }
 
 export function projectHighlights(index, month, esc) {

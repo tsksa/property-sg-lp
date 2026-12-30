@@ -16,6 +16,16 @@
   "favicon": "https://joetay.com/apple-touch-icon.png",
   "items": [
     {
+      "id": "https://joetay.com/insights/hdb-intent-to-sell.html",
+      "url": "https://joetay.com/insights/hdb-intent-to-sell.html",
+      "title": "HDB Intent to Sell: Validity & How to Register",
+      "summary": "An HDB Intent to Sell is free and lasts 12 months. Register with Singpass, wait at least 7 days before granting an OTP, and see what to do if it expires.",
+      "content_text": "An HDB Intent to Sell is free and lasts 12 months. Register with Singpass, wait at least 7 days before granting an OTP, and see what to do if it expires.",
+      "date_published": "2026-12-29T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
+      "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
+    },
+    {
       "id": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
       "url": "https://joetay.com/insights/hdb-sale-proceeds-when-you-get-the-money.html",
       "title": "When Are HDB Sale Proceeds Paid? Cash and CPF",
@@ -59,10 +69,10 @@
       "id": "https://joetay.com/insights/seller-stamp-duty-singapore.html",
       "url": "https://joetay.com/insights/seller-stamp-duty-singapore.html",
       "title": "Seller’s Stamp Duty Singapore: SSD Calculator",
-      "summary": "Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.",
-      "content_text": "Calculate Seller’s Stamp Duty in Singapore from your dates, sale price and market value. Compare 3- and 4-year rates and check when SSD applies to HDB flats.",
+      "summary": "Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.",
+      "content_text": "Enter your purchase date to see when Seller’s Stamp Duty ends in Singapore. Check the 3- or 4-year holding period and estimate SSD on an HDB flat or condo.",
       "date_published": "2026-11-15T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
       "tags": ["Selling"]
     },
@@ -70,10 +80,10 @@
       "id": "https://joetay.com/insights/how-to-sell-condo-singapore.html",
       "url": "https://joetay.com/insights/how-to-sell-condo-singapore.html",
       "title": "How to Sell a Condo in Singapore: Steps & Costs",
-      "summary": "How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.",
-      "content_text": "How a private condo sale works in Singapore: pricing from URA caveats, the Option to Purchase, lawyers, Seller’s Stamp Duty, the CPF refund and completion.",
+      "summary": "Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.",
+      "content_text": "Selling a condo in Singapore? Estimate cash after your loan, CPF refund, Seller’s Stamp Duty and fees. Check how the option fee affects what remains.",
       "date_published": "2026-11-15T00:00:00+08:00",
-      "date_modified": "2026-11-15T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
       "tags": ["Selling"]
     },
@@ -84,7 +94,7 @@
       "summary": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
       "content_text": "Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.",
       "date_published": "2026-11-15T00:00:00+08:00",
-      "date_modified": "2026-12-29T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}],
       "tags": ["Renting out"]
     },
@@ -136,10 +146,10 @@
       "id": "https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html",
       "url": "https://joetay.com/insights/sell-hdb-first-or-buy-condo-first.html",
       "title": "Sell HDB or Buy Condo First? Costs and Dates",
-      "summary": "Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.",
-      "content_text": "Can you keep a fully paid HDB and buy a condo? Check MOP, ABSD and CPF timing, then compare the deposit and cash left on a $1.5 million purchase.",
+      "summary": "Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.",
+      "content_text": "Sell your HDB first or buy a condo first? Check if you can keep a fully paid flat. Compare the deposit, CPF timing, ABSD and cash left after selling.",
       "date_published": "2026-09-20T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -187,7 +197,7 @@
       "summary": "Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.",
       "content_text": "Two 4-room HDB flats sold for $390,000. Compare the lowest sales and median prices for 4-room and 5-room flats in 26 towns from June to November 2026.",
       "date_published": "2026-09-17T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -217,7 +227,7 @@
       "summary": "Compare 9 upcoming Singapore condo and EC projects with about 4,864 homes. Check 2027 launch targets, locations and confirmed booking dates.",
       "content_text": "Compare 9 upcoming Singapore condo and EC projects with about 4,864 homes. Check 2027 launch targets, locations and confirmed booking dates.",
       "date_published": "2026-09-17T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -319,20 +329,20 @@
       "id": "https://joetay.com/insights/msr-vs-tdsr-singapore.html",
       "url": "https://joetay.com/insights/msr-vs-tdsr-singapore.html",
       "title": "MSR vs TDSR Singapore: HDB Loan Limits",
-      "summary": "The 30% MSR and 55% TDSR ceilings explained with worked HDB affordability examples.",
-      "content_text": "The 30% MSR and 55% TDSR ceilings explained with worked HDB affordability examples.",
+      "summary": "A loan from HDB uses the 30% MSR. A bank loan for the same flat also uses the 55% TDSR. Check the monthly income needed to meet both ratios.",
+      "content_text": "A loan from HDB uses the 30% MSR. A bank loan for the same flat also uses the 55% TDSR. Check the monthly income needed to meet both ratios.",
       "date_published": "2026-08-25T00:00:00+08:00",
-      "date_modified": "2026-08-26T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
     },
     {
       "id": "https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html",
       "url": "https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html",
       "title": "HDB Loan vs Bank Loan Interest Rates for Resale",
-      "summary": "Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.",
-      "content_text": "Buying an HDB resale flat? Compare monthly payments on a $450,000 loan using December 2026 rates. Check upfront cash, lock-ins and later rate changes.",
+      "summary": "Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.",
+      "content_text": "Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.",
       "date_published": "2026-08-25T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
       "authors": [{"name": "Joe Tay", "url": "https://joetay.com/about-joe/"}]
     },
     {
@@ -342,7 +352,7 @@
       "summary": "The buyer pays the $120 HDB valuation fee, GST included. See sales by block and street. Use the COV calculator for a $600,000 purchase with a $12,000 gap.",
       "content_text": "The buyer pays the $120 HDB valuation fee, GST included. See sales by block and street. Use the COV calculator for a $600,000 purchase with a $12,000 gap.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-12-27T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -372,7 +382,7 @@
       "summary": "HDB agent commission is negotiable. See what 2% plus GST costs at $400,000 to $800,000, when you pay, who pays and how to compare two agent quotes.",
       "content_text": "HDB agent commission is negotiable. See what 2% plus GST costs at $400,000 to $800,000, when you pay, who pays and how to compare two agent quotes.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-12-28T00:00:00+08:00",
+      "date_modified": "2026-12-29T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",
@@ -387,7 +397,7 @@
       "summary": "Can you sell your HDB flat before 5 years? Check your MOP date, estimate your cash after the loan, CPF refund and fees, then follow the five steps.",
       "content_text": "Can you sell your HDB flat before 5 years? Check your MOP date, estimate your cash after the loan, CPF refund and fees, then follow the five steps.",
       "date_published": "2026-04-21T00:00:00+08:00",
-      "date_modified": "2026-12-28T00:00:00+08:00",
+      "date_modified": "2026-12-30T00:00:00+08:00",
       "authors": [
         {
           "name": "Joe Tay",

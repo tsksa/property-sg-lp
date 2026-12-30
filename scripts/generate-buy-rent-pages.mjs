@@ -39,12 +39,15 @@ export const SOURCES = {
   hdbApplication: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/application-process',
   hdbApproval: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-application/approval-of-application',
   hdbFindFlat: 'https://homes.hdb.gov.sg/home/finding-a-flat',
+  hdbListingGuide: 'https://file.go.gov.sg/hdb-rfl-buyer-guide.pdf#page=38',
   hdbListings: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/finding-a-resale-flat?anchor=resale-flat',
   cpfLease: 'https://www.cpf.gov.sg/service/article/how-much-cpf-savings-can-i-use-to-buy-a-property-if-its-lease-does-not-cover-the-youngest-buyer-to-age-95',
   cpfUsage: 'https://www.cpf.gov.sg/member/tools-and-services/calculators/cpf-housing-usage',
   hdbCompletion: 'https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-completion',
   irasWhenToPay: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/paying-stamp-duty/when-to-pay-stamp-duty',
   irasStampRates: 'https://www.iras.gov.sg/quick-links/tax-rates/stamp-duty',
+  irasLease: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property',
+  irasPayer: 'https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/who-should-pay-stamp-duty/',
   hdbRentEligibility: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/eligibility',
   hdbRentRegulations: 'https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/regulations',
   hdbTenantEligibility: 'https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/eligibility',
@@ -90,8 +93,8 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-28',
-    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.cpfLease, SOURCES.cpfUsage],
+    modified: '2026-12-29',
+    citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.hdbListingGuide, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
   <a href="#compare-listings">Compare prices</a>
@@ -199,7 +202,7 @@ html.jt-theme-dark .otp-fields input{color-scheme:dark;border-color:#93a0b4}
 html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     whatsappText: 'Hi Joe, I am looking to buy a home and would like you to act for me.',
     body: `
-<div class="callout"><strong>Buying an HDB resale flat?</strong><p>Get your HFE letter first. If you already have an Option to Purchase (OTP), <a href="#hdb-steps">check how to request the valuation</a>. Buying a <a href="#private">resale condo</a> follows different steps.</p></div>
+<div class="callout"><strong>Buying an HDB resale flat?</strong><p>You can <a href="#resale-listings">browse listings</a> before your HDB Flat Eligibility (HFE) letter arrives. You need a valid letter before the seller grants you an Option to Purchase (OTP). Already have an OTP? <a href="#hdb-steps">Check how to request the valuation</a>. Buying a <a href="#private">resale condo</a> follows different steps.</p></div>
 
 <h2 id="representation">Who works for you when you buy</h2>
 <p>The salesperson advertising a home represents the seller. CEA says an agent cannot collect commission from more than one party in the same transaction, and that doing so is an offence. So the seller’s agent cannot also act for you. Source: ${src('ceaBuying', 'CEA, buying or selling with a property agent')}.</p>
@@ -254,7 +257,12 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 
 <h2 id="resale-listings">Where can I find HDB flats for sale and check the asking price?</h2>
 <p>Open ${src('hdbFindFlat', 'Find a Flat on the HDB Flat Portal')}. Under <strong>Mode of sale</strong>, choose <strong>Resale</strong>. Set your location, flat type and price range. Use <strong>More filters</strong> to narrow the remaining lease and floor range.</p>
-<p>The listing shows the seller’s asking price. Check what buyers paid for similar flats before making an offer. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing.</p>
+<p>You can see the asking price without an HFE letter. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing. See ${src('hdbListingGuide', 'HDB’s buyer guide (PDF, page 38)')}.</p>
+<details class="listing-method">
+  <summary id="listing-help">What if Find a Flat won’t open?</summary>
+  <p>If you saved two listings, <a href="#compare-listings">compare their asking prices</a> using the price and floor area of each flat.</p>
+  <p>Still looking? <a href="/hdb-prices/#resale-budgets">See which towns had sales within your budget</a>. These are past sales. Check current availability with the seller or their agent.</p>
+</details>
 <ol>
   <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Compare <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
@@ -327,6 +335,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <li><a href="/condo-prices/">Condo prices by district</a><span>Resale prices per square foot from URA caveats.</span></li>
   <li><a href="/calculator/#hdb-budget">HDB flat budget calculator</a><span>Estimate a flat price from your income, CPF and cash.</span></li>
   <li><a href="/stamp-duty-calculator/">Stamp duty calculator</a><span>Buyer’s Stamp Duty and ABSD on your purchase.</span></li>
+  <li><a href="/renovation-loan-calculator/">Renovation loan calculator</a><span>Check the monthly payment and how much of a contractor’s quote you still need to cover.</span></li>
 </ul>
 <p>Selling a home to fund this one? <a href="/insights/sell-hdb-first-or-buy-condo-first.html">Sell first or buy first</a> sets out the stamp duty, loan and timing consequences of each order.</p>`,
     faqs: [
@@ -334,19 +343,20 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
       ['Why can a more expensive flat have a lower price per square foot?', 'A larger floor area can offset the higher price. For example, S$630,000 for 100 sq m works out to S$585.29 per sq ft, while S$600,000 for 90 sq m works out to S$619.35 per sq ft. Compare recent sales with a similar lease, floor level and condition before making an offer.'],
       ['Do I need my own agent to buy a resale flat?', 'No. You may buy without one. The agent advertising a flat represents the seller, so appoint your own agent only if you want someone negotiating for you, and agree the fee in writing first.'],
       ['Who pays a buyer’s agent?', 'The buyer who appoints them. CEA says an agent cannot collect commission from more than one party in the same transaction, and there are no fixed commission rates.'],
-      ['When do I need an HFE letter?', 'Before you obtain an Option to Purchase from an HDB flat seller, and again when you submit the resale application. It is valid for 9 months from the date of issue.'],
+      ['Can I browse HDB resale listings without an HFE letter?', 'Yes. You can browse resale flats on the HDB Flat Portal without an HFE letter. You need a valid letter to use the portal to see a seller’s contact details, book a viewing or appoint an agent.'],
+      ['When do I need an HFE letter?', 'You need a valid HFE letter before you obtain an Option to Purchase from an HDB flat seller and when you submit the resale application. It is valid for 9 months from the date of issue.'],
       ['Can I exercise my HDB option while waiting for the valuation?', 'If you’re using CPF or a housing loan, wait for the Request for Value outcome before exercising the OTP. The 21 calendar days run from the Option Date. If you’re borrowing from a bank, you also need its valid Letter of Offer before you exercise.'],
       ['How much is the HDB Option Exercise Fee?', 'The buyer and seller agree the fee in the OTP. Subtract the Option Fee already paid from S$5,000 to find the maximum exercise fee. For example, paying S$800 for the option leaves a maximum of S$4,200. Both fees count towards the purchase price.'],
       ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
     ],
-    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked the listing service and CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026.`,
+    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026. Checked when buyers need an HFE letter against HDB’s listing guide and eligibility rules on 29 Dec 2026.`,
   },
   {
     path: 'rent/index.html',
     pagePath: '/rent/',
     url: 'https://joetay.com/rent/',
-    modified: '2026-12-29',
-    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting],
+    modified: '2026-12-30',
+    citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting, SOURCES.irasLease, SOURCES.irasPayer, SOURCES.irasWhenToPay],
     crumb: 'Renting a home',
     jumps: `<nav class="seller-jumps" aria-label="Tenant checks">
   <a href="#hdb">HDB eligibility</a>
@@ -371,9 +381,28 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 .article-body .tenant-options p{margin:0 0 10px;font-size:.96rem;line-height:1.55}
 .article-body .tenant-options p:last-child{margin:0}
 html.jt-theme-dark .tenant-options>div{border-color:#506783}
+.article-body :is(#lease-duty,#hdb-lease-term){scroll-margin-top:96px}
+.lease-tool{--lease-line:#b8cdc6;--lease-bg:#f4f9f6;--lease-accent:#075f4b;--lease-result:#fff;--lease-error:#a21d28;margin:20px 0;border:1px solid var(--lease-line);border-radius:14px;background:var(--lease-bg);padding:20px;overflow-wrap:anywhere}
+html.jt-theme-dark .lease-tool{--lease-line:#527775;--lease-bg:#0a3040;--lease-accent:#80f1ce;--lease-result:#102447;--lease-error:#fecaca}
+.article-body .lease-tool h3{font-size:1.3rem;line-height:1.24;margin:0}
+.article-body .lease-tool p{font-size:.94rem;line-height:1.45;margin:6px 0 0}
+.lease-tool label{display:block;font-size:.98rem;font-weight:700;line-height:1.4;margin:14px 0 5px}
+.lease-tool input,.lease-tool button{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border-radius:9px;font:inherit;font-size:1rem;line-height:1.4}
+.lease-tool input{color:inherit;background:var(--lease-result);border:1px solid var(--lease-line)}
+.lease-tool button{background:#07654f;color:#fff;cursor:pointer;font-weight:700;border:0;margin-top:16px}
+.lease-tool button:hover{background:#05523f}
+.lease-tool :is(input,button,[tabindex]){scroll-margin-block:100px}
+.lease-tool :focus-visible{outline:3px solid var(--lease-accent);outline-offset:3px}
+.lease-tool [aria-invalid="true"]{border-color:var(--lease-error)}
+.lease-tool #lease-error{color:var(--lease-error);font-weight:700}
+.lease-tool #lease-error:empty{display:none}
+.lease-tool #lease-months-hint,.lease-tool #lease-summary{color:var(--lease-accent);font-weight:700}
+.lease-tool #lease-result{margin-top:16px;background:var(--lease-result);border:1px solid var(--lease-line);border-radius:10px;padding:14px}
+.lease-tool #lease-summary{display:block;font-size:1.15rem;line-height:1.35;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.lease-tool{padding:14px}.lease-tool label{margin-top:10px}}
 `,
     body: `
-<div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat and 3 consecutive months for a private home. For an HDB rental, <a href="#hdb-tenant-check">check approval and your registration</a> before moving in.</p><p>For a lease of up to four years, IRAS charges stamp duty of 0.4% of the total rent. The agreement usually makes the tenant responsible for payment.</p></div>
+<div class="callout"><strong>The short answer</strong><p>The minimum stay is 6 months for an HDB flat or bedroom and 3 consecutive months for a private home. Check <a href="#hdb-lease-term">how long HDB approval lasts</a> and <a href="#hdb-tenant-check">your registration</a> before moving in.</p><p>For a new lease, the higher of agreed and market rent determines stamp duty. <a href="#lease-duty">Check your lease term and stamp duty</a>.</p></div>
 
 <h2 id="representation">Who works for you when you rent</h2>
 <p>The agent advertising a rental normally represents the landlord. An agent can collect commission from only one party in the same transaction, so if you want someone negotiating for you, appoint your own tenant’s agent. The party who appoints the agent pays them. There is no fixed rate; Joe quotes rental work case by case and agrees it in writing before viewings start.</p>
@@ -390,6 +419,9 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 <p>Singapore citizens, permanent residents and eligible pass holders living legally in Singapore can apply to rent a <a href="#hdb-whole-flat">whole flat</a> or <a href="#hdb-bedroom">bedroom</a> from an HDB owner. Tourists cannot. Each tenant must rent for at least 6 months. <a href="#hdb-tenant-check">Check HDB approval</a> before you move in.</p>
 <p>Already an HDB tenant or homeowner? <a href="#hdb-ownership">Check how that affects your eligibility</a> before you sign.</p>
 <p><strong>Check your pass expiry.</strong> Your pass must have at least 6 months left on the owner’s application date. HDB lists the Employment Pass, S Pass, Work Permit, Student Pass, Dependant Pass and Long-Term Social Visit Pass.</p>
+<h3 id="hdb-lease-term">Can I rent an HDB flat or bedroom for three years?</h3>
+<p>Yes, if all tenants are Singaporean or Malaysian and HDB approves the full term. If any tenant is neither, including a non-Malaysian Singapore permanent resident, the maximum is two years per approval. In both cases each tenant must rent for at least six months.</p>
+<p>The approval letter gives the actual dates. The owner must reapply for a renewal. Compare ${src('hdbTenantRules', 'HDB’s rental periods')} or <a href="#lease-duty">check your lease length and duty</a>.</p>
 <div class="tenant-options">
   <div>
     <h3 id="hdb-whole-flat">Renting a whole flat</h3>
@@ -430,8 +462,35 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 
 <h2 id="agreement">The tenancy agreement and stamp duty</h2>
 <p>For an HDB rental, see the ${src('ceaTenant', 'CEA tenant checklist and sample tenancy agreement')} in steps 2 and 3. The template is optional. HDB recommends making the agreement conditional on the owner getting approval to rent out the flat or bedroom.</p>
-<p>The agreement should state the rent, the term, the deposit, who pays for repairs and how either side may end the lease early. It is then stamped. IRAS charges lease duty at 0.4% of the total rent for a lease of four years or less, and leases with an average annual rent of $1,000 or less are exempt. Duty is due within 14 days of signing if the agreement is signed in Singapore. Sources: ${src('irasStampRates', 'IRAS, stamp duty rates')} and ${src('irasWhenToPay', 'when to pay stamp duty')}.</p>
-<div class="callout"><strong>Worked example</strong><p>A two-year lease at $3,400 a month has a total rent of $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p></div>
+<p>The agreement should state the rent, term, deposit, repairs and any early exit terms. The tenant pays stamp duty unless the agreement says otherwise. If signed in Singapore, pay within 14 days of signing. If signed overseas, pay within 30 days of receiving the agreement in Singapore. Check ${src('irasPayer', 'who pays')} and ${src('irasWhenToPay', 'when to pay')} with IRAS.</p>
+<section class="lease-tool" aria-labelledby="lease-duty">
+  <h3 id="lease-duty">Lease stamp duty calculator</h3>
+  <p>For a new residential lease with fixed monthly rent. Your figures stay in this browser.</p>
+  <form id="lease-form" hidden novalidate autocomplete="off" aria-labelledby="lease-duty">
+    <label for="lease-months">Lease length in months</label>
+    <input id="lease-months" type="text" inputmode="numeric" required aria-describedby="lease-months-hint">
+    <p id="lease-months-hint" role="status" aria-atomic="true"></p>
+    <label for="lease-rent">Agreed monthly rent (S$)</label>
+    <input id="lease-rent" type="text" inputmode="decimal" required aria-describedby="lease-rent-hint">
+    <p id="lease-rent-hint">Include monthly charges such as furniture, maintenance and service fees. Exclude GST.</p>
+    <label for="lease-market">Monthly market rent (S$, optional)</label>
+    <input id="lease-market" type="text" inputmode="decimal" aria-describedby="lease-market-hint">
+    <p id="lease-market-hint">Use the same basis. If blank, we assume market rent is no higher.</p>
+    <button type="submit">Calculate lease duty</button>
+    <p id="lease-error" role="alert"></p>
+    <div id="lease-result" tabindex="-1" aria-labelledby="lease-summary" aria-describedby="lease-explanation" role="group" hidden>
+      <strong id="lease-summary"></strong>
+      <p id="lease-explanation"></p>
+      <p>Renting an HDB flat or room? <a href="#hdb-tenant-check">Check approval before moving in</a>.</p>
+    </div>
+  </form>
+  <p>For changing rent, a premium or a lease variation, check ${src('irasLease', 'IRAS’s lease duty examples')}.</p>
+</section>
+<script type="module" src="/assets/lease-duty.mjs"></script>
+<p><strong>How does IRAS calculate lease duty?</strong> Use the higher of the agreed rent and market rent, including charges such as furniture and service fees but excluding GST. If average annual rent is $1,000 or less, the lease is exempt. Otherwise, for a lease of up to four years, duty is 0.4% of the total rent. For longer or indefinite leases use 0.4% of four times the average annual rent. Round down to the nearest dollar, with a $1 minimum when duty applies. See ${src('irasStampRates', 'IRAS stamp duty rates')}.</p>
+<div class="callout"><strong>How much is stamp duty on a two-year lease at $3,400 a month?</strong>
+<p>If market rent is no higher and there are no extra charges, the rent comes to $81,600. Lease duty is 0.4% × $81,600 = $326, rounded down to the nearest dollar.</p>
+<p>If market rent is $3,600 a month, use $3,600 × 24 = $86,400 instead. The duty is <strong>$345</strong> after rounding.</p></div>
 
 <h2 id="guides">Useful for tenants</h2>
 <p>Renting a workspace? Compare the monthly cost of two quotes, including fit-out, at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex in Ubi</a>.</p>
@@ -444,12 +503,12 @@ html.jt-theme-dark .tenant-options>div{border-color:#506783}
 <p>Own the home and want to let it? See <a href="/rent-out/">renting out with Joe</a>.</p>`,
     faqs: [
       ['Do tenants pay agent commission in Singapore?', 'Only if they appoint their own agent. The agent advertising a rental normally represents the landlord, and an agent can collect commission from only one party in the same transaction. There is no fixed rate.'],
-      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat or bedroom, and at least three consecutive months for a private home. Short-term letting is not allowed in either.'],
+      ['What is the minimum rental period?', 'At least 6 months per tenant for a whole HDB flat or bedroom, and at least three consecutive months for a private home. For HDB rentals, one approval can cover up to three years if all tenants are Singaporean or Malaysian, or up to two years otherwise.'],
       ['Can I rent an HDB bedroom if the owner lives elsewhere?', 'No. The owner and authorised occupiers must keep living in the flat during the bedroom rental. The flat must be a 3-room or larger flat, and the owner needs HDB approval before you move in.'],
-      ['Who pays the stamp duty on a tenancy agreement?', 'The tenancy agreement normally makes the tenant responsible. IRAS charges 0.4% of the total rent for a lease of four years or less, due within 14 days of signing in Singapore.'],
+      ['Who pays the stamp duty on a tenancy agreement?', 'The tenant pays unless the agreement says otherwise. IRAS uses the higher of agreed rent and market rent. If the agreement is signed in Singapore, pay within 14 days of signing. If signed overseas, pay within 30 days of receiving it in Singapore.'],
       ['Can a foreigner rent a whole HDB flat?', 'Yes, if the tenant meets HDB’s eligibility rules and the owner obtains approval. A foreign tenant who is not a permanent resident needs an eligible pass valid for at least 6 months when the owner applies. Work Permit sector rules and the non-citizen quota may also apply. Tourists cannot rent an HDB flat.'],
     ],
-    reviewLine: `Reviewed ${reviewed}. On 29 Dec 2026 we checked tenant eligibility and bedroom rules against HDB and CEA guidance. We checked rental approval and tenant registration on 28 Dec and household exceptions in HDB’s rental quota checker on 24 Dec 2026. The other rental rules and stamping deadlines were checked against the HDB, URA and IRAS sources linked above in November 2026.`,
+    reviewLine: `Reviewed ${reviewed}. On 30 Dec 2026 we checked lease duty, payment deadlines and rental periods against IRAS, HDB and URA. On 29 Dec 2026 we checked tenant eligibility and bedroom rules against HDB and CEA guidance. We checked rental approval and tenant registration on 28 Dec and household exceptions in HDB’s rental quota checker on 24 Dec 2026. The other rental rules were checked in November 2026.`,
   },
 ];
 
