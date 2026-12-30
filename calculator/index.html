@@ -10,7 +10,7 @@
 (function () {
   const hash = window.location.hash;
   const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings', '#loan-from-payment',
-    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#loan-rules'];
+    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#bank-loan-by-age', '#loan-rules'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
   const stop = () => guard.abort();
@@ -278,7 +278,7 @@ a:hover{text-decoration:underline}
 /* Prose links need a persistent cue, not colour alone (WCAG 1.4.1). */
 .calc-hero p a,.calc-guide p a,#repaymentPanel p a,#resaleCashPanel p a{text-decoration:underline;text-underline-offset:.15em}
 .decision-help a{text-decoration:underline;text-underline-offset:.15em}
-#main,#home-loan-rate-change,#refinancing-savings,#loan-from-payment,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit,#bank-cash-example{scroll-margin-top:96px}
+#main,#home-loan-rate-change,#refinancing-savings,#loan-from-payment,#joint-loan-age,#loan-rules,#worked-example-title,#bank-loan-example,#bank-loan-by-age,#affordabilityResults,#hdb-budget,#calculatorModes,#resaleCashPanel,#resaleCashTitle,#cash-after-deposit,#bank-cash-example{scroll-margin-top:96px}
 #cash-after-deposit{margin:24px 0 8px}
 #cash-after-deposit~p{margin-top:10px}
 #rateChange,#feeComparison{border-left:3px solid var(--emerald-aa);padding:0 0 0 14px;margin-bottom:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -577,7 +577,8 @@ html.jt-theme-dark #repaymentForm input[aria-invalid="true"]{border-color:#fca5a
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Even a short transition on every element can shift a link target as text resizes. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -869,7 +870,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
     <p class="budget-problem" id="ageProblem" hidden></p>
     <p class="budget-problem" id="tenureProblem" hidden></p>
-    <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See an example</a>. This estimate uses whole years up to age 65.</p>
+    <p class="sub" id="ageHelp">Buying alone? Enter your age. For joint buyers, use the applicants’ average age for HDB or the borrowers’ income-weighted age for a bank. <a href="#joint-loan-age">See a joint example</a>. This estimate uses whole years up to age 65. <a href="#bank-loan-by-age">Compare bank loans by age</a>.</p>
     <fieldset id="bankChecks" hidden disabled>
       <legend>Bank assessment</legend>
       <div class="calc-field">
@@ -1080,6 +1081,26 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>With S$3,000 in other monthly debt payments, a first bank loan could be about <strong>S$265,233</strong> over 25 years at the 4% assessment floor. This assumes gross household income of S$8,000, age 35 and a flat that qualifies for 75% financing.</p>
       <p>The <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" rel="noopener">30% mortgage limit</a> allows S$2,400 a month. The 55% total debt limit allows S$4,400 for all repayments. After the other S$3,000, only S$1,400 remains for this mortgage.</p>
       <p>With S$30,000 in cash and S$120,000 of usable CPF, that gives a flat budget of about S$415,233. At a hypothetical <a href="https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr" rel="noopener">thereafter rate</a> of 4.5%, the loan falls to S$251,874 and the budget to S$401,874. Both assume the price equals the valuation and exclude fees and stamp duty.</p>
+    </div>
+    <div class="calc-guide-block">
+      <h3 id="bank-loan-by-age" tabindex="-1">How much can I borrow for an HDB flat at 55?</h3>
+      <p>At 55, a buyer earning S$8,000 gross a month with no other debts could borrow about <strong>S$237,048 over 10 years</strong> from a bank. With S$130,000 available towards the purchase, that gives an estimated flat budget of <strong>S$367,048</strong>.</p>
+      <p>Assume a single borrower, a first bank loan at a 4% assessment rate and a flat valued at its purchase price. The 30% <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" rel="noopener">mortgage servicing limit</a> allows S$2,400 a month. To keep the <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" rel="noopener">75% financing limit</a>, the calculator stops at 25 years or age 65, whichever comes first.</p>
+      <div class="calc-table-wrap" role="region" aria-label="Compare first bank loans by age" tabindex="0">
+        <table class="calc-table">
+          <caption>Bank loan estimates at the same income and savings</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col">Years</th><th scope="col">Bank loan</th><th scope="col">Flat budget</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">35</th><td>25</td><td>S$390,000</td><td>S$520,000</td></tr>
+            <tr><th scope="row">45</th><td>20</td><td>S$390,000</td><td>S$520,000</td></tr>
+            <tr><th scope="row">50</th><td>15</td><td>S$324,461</td><td>S$454,461</td></tr>
+            <tr><th scope="row">55</th><td>10</td><td>S$237,048</td><td>S$367,048</td></tr>
+            <tr><th scope="row">60</th><td>5</td><td>S$130,318</td><td>S$260,318</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At ages 35 and 45, the S$130,000 downpayment sets the limit. At 50, 55 and 60, the shorter term limits the loan. Borrowing past 65 reduces the financing limit to 55% in this example.</p>
+      <p>To try these figures, select <strong>Bank loan</strong> in <a href="#hdb-budget">HDB flat budget</a>. Use S$50,000 cash, S$80,000 of usable CPF, 25 requested years and zero other debt. Allow separately for stamp duty and fees. Check your usable CPF balance and confirm the loan with your bank.</p>
     </div>
     <div class="calc-guide-block">
       <h3 id="how-it-works-title">How the affordability check works</h3>

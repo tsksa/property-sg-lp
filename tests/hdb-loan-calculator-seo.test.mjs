@@ -199,7 +199,7 @@ test('worked example figures come from the calculator\'s own maths (JOE-470)', a
 test('direct links to loan and resale answers clear the sticky header and receive focus', () => {
   const html = read('calculator/index.html');
   const targets = html.match(/([#\w,-]+)\{scroll-margin-top:96px\}/)[1].split(',');
-  for (const id of ['main', 'resaleCashPanel', 'resaleCashTitle', 'worked-example-title', 'cash-after-deposit', 'bank-loan-example', 'affordabilityResults', 'calculatorModes']) {
+  for (const id of ['main', 'resaleCashPanel', 'resaleCashTitle', 'worked-example-title', 'cash-after-deposit', 'bank-loan-example', 'bank-loan-by-age', 'affordabilityResults', 'calculatorModes']) {
     assert.ok(targets.includes(`#${id}`), id);
     assert.match(html, new RegExp(`id="${id}"[^>]*tabindex="-1"`));
   }
