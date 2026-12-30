@@ -657,7 +657,9 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   }
   Object.assign(get('commissionForm'), {
     hidden: true,
-    querySelectorAll: s => s === 'input[type="number"], input[data-sgd-min]' ? numbers : [...numbers, extra],
+    querySelectorAll: s => s === 'select'
+      ? ['BasisA', 'BasisB', 'GstA', 'GstB'].map(key => get('commission' + key))
+      : s === 'input[type="number"], input[data-sgd-min]' ? numbers : [...numbers, extra],
     addEventListener: (name, fn) => { listeners[name] = fn; },
   });
   get('commissionGstA').value = get('commissionGstB').value = 'exclusive';
@@ -665,6 +667,7 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   let reveal;
   vm.runInNewContext(script.replace(/^import .+;$/gm, ''), {
     document: { getElementById: get, get activeElement() { return elements[focused]; } },
+    window: { addEventListener(name, fn) { listeners[name] = fn; } },
     pricing: { commissionEstimate, fixedCommissionEstimate }, calculatorValue, requestAnimationFrame(fn) { reveal = fn; },
   });
   assert.equal(get('commissionForm').hidden, false);
@@ -770,6 +773,40 @@ test('the quote tool ignores non-price inputs and shows a usable comparison or f
   compare();
   assert.equal(get('commissionTypeA').textContent, '1%');
   assert.equal(get('commissionTypeB').textContent, '1%');
+
+  // Back may restore only the fee selectors and leave the cash inputs blank.
+  listeners.pageshow({ persisted: true });
+  assert.equal(get('commissionOutput').hidden, false);
+  get('commissionBasisA').value = get('commissionBasisB').value = 'fixed';
+  fixed.value = '';
+  listeners.pageshow({ persisted: false });
+  assert.equal(get('commissionOutput').hidden, true);
+  assert.equal(get('commissionPriceBox').hidden, true);
+  assert.equal(get('commissionEdit').href, '#commissionBasisA');
+  for (const side of ['A', 'B']) {
+    assert.equal(get('commissionRateBox' + side).hidden, true);
+    assert.equal(get('commissionRate' + side).disabled, true);
+    assert.equal(get('commissionFixedBox' + side).hidden, false);
+    assert.equal(get('commissionFixed' + side).disabled, false);
+  }
+  compare();
+  assert.equal(focused, fixed.id);
+  assert.equal(fixed.attrs['aria-invalid'], 'true');
+  fixed.value = '6000';
+  listeners.pageshow({ persisted: true });
+  assert.equal(fixed.attrs['aria-invalid'], undefined);
+  assert.equal(get('commissionError').textContent, '');
+  compare();
+  assert.equal(get('commissionOutput').hidden, false);
+  get('commissionGstA').value = 'inclusive';
+  listeners.pageshow({ persisted: true });
+  assert.equal(get('commissionOutput').hidden, true);
+  get('commissionBasisB').value = 'rate';
+  listeners.pageshow({ persisted: false });
+  assert.equal(get('commissionPriceBox').hidden, false);
+  assert.equal(get('commissionEdit').href, '#commissionPrice');
+  assert.equal(get('commissionFixedB').disabled, true);
+  assert.equal(get('commissionRateB').disabled, false);
 });
 
 test('using the fee or upgrade tool leaves reCAPTCHA for the actual lead forms', () => {

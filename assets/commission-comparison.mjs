@@ -37,9 +37,12 @@ function syncQuotes() {
 syncQuotes();
 // Extra text fields (including a previously cached honeypot) are not amounts.
 const fields = [...form.querySelectorAll('input[type="number"], input[data-sgd-min]')];
+const controls = [...fields, ...form.querySelectorAll('select')];
 const differenceLabel = document.getElementById('commissionDifference');
+let comparedValues;
 
 function clearResult() {
+  comparedValues = null;
   output.hidden = true;
   error.textContent = '';
   for (const field of fields) {
@@ -49,6 +52,12 @@ function clearResult() {
   }
 }
 form.addEventListener('input', clearResult);
+// Browsers can restore the fee type after setup without a change event.
+// Keep an existing comparison or error only if the same inputs still apply.
+window.addEventListener('pageshow', () => {
+  syncQuotes();
+  if (comparedValues && controls.some((field, i) => field.value !== comparedValues[i])) clearResult();
+});
 // Focusing the answer after Enter can fire a late change on a text input.
 form.addEventListener('change', event => {
   if (event.target.tagName === 'SELECT') {
@@ -60,6 +69,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   clearResult();
   syncQuotes();
+  comparedValues = controls.map(field => field.value);
   const invalid = fields.find(field => !field.disabled &&
     (!field.validity.valid || field.value.trim() === '' || !Number.isFinite(calculatorValue(field))));
   if (invalid) {
