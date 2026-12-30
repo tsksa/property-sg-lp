@@ -1049,6 +1049,27 @@ test('street filters accept expanded and abbreviated HDB addresses and keep numb
   assert.ok(!isMatch('YISHUN RING RD', 'road ring'));
 });
 
+test('a full street name takes priority over a longer street, even with a block or another filter', () => {
+  const rows = [
+    ['SERANGOON AVE 3', 'Serangoon Avenue 3'],
+    ['SERANGOON NTH AVE 3', 'Serangoon North Avenue 3'],
+    ['PUNGGOL WALK', 'Punggol Walk'],
+    ['PUNGGOL FIELD WALK', 'Punggol Field Walk'],
+  ].map(([raw, street], i) => ({ raw, street, block: '123A', cents: (i ? 390000 : 420000) * 100 }));
+  const streets = new Map(rows.map(r => [r.raw, r.street]));
+  const found = (address, budget = '') => searchTownSales(rows, { address, budget }).map(r => r.raw);
+  for (const address of ['Serangoon Avenue 3', '123A Serangoon Ave 3', 'Blk 123 Serangoon Ave3']) {
+    assert.deepEqual(found(address), ['SERANGOON AVE 3']);
+    assert.deepEqual(found(address, '400k'), []);
+    assert.ok(!saleFilter(address, streets)('123A', rows[1].raw, rows[1].street));
+  }
+  assert.deepEqual(found('Serangoon'), ['SERANGOON AVE 3', 'SERANGOON NTH AVE 3']);
+  assert.deepEqual(found('123B Serangoon Ave 3'), []);
+  assert.deepEqual(found('Punggol Walk'), ['PUNGGOL WALK']);
+  assert.deepEqual(found('Punggol F'), ['PUNGGOL FIELD WALK']);
+  assert.deepEqual(searchTownSales(rows.slice(1), { address: 'Serangoon Ave 3', streets }), []);
+});
+
 test('price and area cutoffs include exact matches and never treat an unknown lease as a short lease', () => {
   const row = { cents: 40000001, size: 'large', years: 60 };
   const fits = saleLimits({ price: 'S$400,000.01', size: 'large', lease: '60plus' });
@@ -1077,6 +1098,61 @@ test('size groups include fractional areas, retain cents and hide medians below 
     assert.ok(group.includes('data-label="Median price">' + price + '</td>'));
     assert.ok(group.includes('data-label="Sales">' + count + '</td>'));
   }
+});
+
+test('the flat-type comparison removes only the budget and follows address and lease changes', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const input = (value = '') => ({
+    value, dataset: {}, setAttribute() {}, removeAttribute() {}, remove() {}, replaceWith() {},
+    addEventListener(event, handler) { this[event] = handler; },
+  });
+  const budget = input('450k');
+  const status = {
+    set textContent(text) { this.lines = [text]; },
+    append(...items) { this.lines.push(...items.map(el => el.textContent || el)); },
+  };
+  const query = input('Central');
+  const lease = input('60plus');
+  const controls = {
+    '#sale-query': query, '#sale-limits': { querySelector: () => null }, '#sale-price': budget,
+    '#sale-size': input('mid'), '#sale-lease': lease, '#sale-station': input('Central'),
+    'button': input(), '[role="status"]': status,
+  };
+  const saleRow = (price, years = 65, values = {}) => ({
+    dataset: { b: '101', s: 'CENTRAL', station: 'Central', size: 'mid', ...values },
+    cells: [null, null, { textContent: years + ' yrs' }, { textContent: price }],
+  });
+  const rows = ['390000', '405000', '420000', '435000', '450000', '450000.01', '460000', '490000']
+    .map(price => saleRow(price));
+  rows.push(saleRow('500000', 59), saleRow('500000', 62, { s: 'WEST' }),
+    saleRow('500000', 65, { station: 'West' }), saleRow('500000', 65, { size: 'large' }));
+  const streets = ['CENTRAL', 'WEST'].map(streetSales => ({
+    ...input(), dataset: { streetSales }, textContent: streetSales,
+  }));
+  const context = { priceCents, document: {
+    getElementById: () => null, createElement: () => input(),
+    querySelectorAll: key => key === '[data-street-sales]' ? streets : [],
+  } };
+  vm.runInNewContext(source, context);
+  context.setup({ querySelector: key => controls[key] }, { querySelectorAll: key => key === 'tr[data-b]' ? rows : [] });
+  const medians = () => status.lines.filter(s => typeof s === 'string' && s.startsWith('Median'));
+  assert.deepEqual(medians(), ['Median within budget · $420,000', 'Median at all prices · $442,500']);
+  assert.equal(rows.filter(row => !row.hidden).length, 5);
+  assert.match(status.lines[0], /^5 of 8 sales/);
+  lease.value = '';
+  lease.change();
+  assert.equal(medians()[1], 'Median at all prices · $450,000');
+  assert.match(status.lines[0], /^5 of 9 sales/);
+  query.value = '';
+  query.input();
+  assert.equal(medians()[1], 'Median at all prices · $450,000');
+  assert.match(status.lines[0], /^5 of 10 sales/);
+  budget.value = '435k';
+  budget.input();
+  assert.deepEqual(medians(), []);
+  budget.value = '';
+  budget.input();
+  assert.deepEqual(medians(), ['Median of matching sales · $450,000']);
 });
 
 test('the full list stays separate from the price request and every street can select its sales', () => {
@@ -1157,7 +1233,7 @@ test('minimum size and storey use exact areas and the lower edge of each reporte
   assert.equal(blocks({}).length, 4);
 });
 
-function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice, periods = [] } = {}) {
+function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice, periods = [], otherTypes = [] } = {}) {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const elements = [];
   function createElement(tag) {
@@ -1180,12 +1256,26 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
     Option: class { constructor(text, value) { this.text = text; this.value = value; } },
   };
   vm.runInNewContext(source, context);
-  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }, ...otherTypes], 'source');
   const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: tx.length });
   const apply = context.mount(createElement('div'), rows, data, '3-room', samples(rows), periods, null, heading);
   if (choice) apply(choice);
   return elements;
 }
+
+test('a street with no sales of the selected flat type does not fall back to the north street', () => {
+  const tx = [sale({ street_name: 'SERANGOON NTH AVE 1' })];
+  const otherTypes = [{ id: '4-room', tx: [sale({ street_name: 'SERANGOON AVE 1' })] }];
+  const controls = mountTownSales(tx, { otherTypes });
+  const address = controls.find(el => el.type === 'search');
+  const status = controls.find(el => el.className === 'ts-count');
+  address.value = 'Serangoon Avenue 1';
+  address.input();
+  assert.match(status.textContent, /^No matching sales/);
+  address.value = 'Serangoon North Avenue 1';
+  address.input();
+  assert.match(status.textContent, /^1 sale/);
+});
 
 test('a station shortcut keeps short leases, names the station and can open all sales cheapest first', () => {
   const tx = Array.from({ length: 10 }, (_, i) => sale({ resale_price: String(409000 - i * 1000) }));
@@ -1312,7 +1402,7 @@ test('the annual comparison matches both published sales lists and medians', () 
   });
 });
 
-test('the budget count keeps the other filters and uses only affordable sales for the displayed median', () => {
+test('a price ceiling shows medians with and without it, keeping the other filters', () => {
   const tx = ['390000', '405000', '420000', '435000', '450000', '450000.01', '460000', '490000']
     .map(resale_price => sale({ resale_price, floor_area_sqm: '70' }));
   const controls = mountTownSales([...tx, sale({ floor_area_sqm: '60' })]);
@@ -1329,14 +1419,24 @@ test('the budget count keeps the other filters and uses only affordable sales fo
   assert.equal(line('ts-dates'), '3-room · Dec 2025 to Nov 2026');
   assert.equal(line('ts-limits'), '70 m² or larger');
   assert.equal(line('ts-median'), 'Median within budget · $420,000');
+  assert.equal(line('ts-median ts-all-prices'), 'Median at all prices · $442,500');
   assert.equal(line('ts-lease-hint'), '58 years left on the lease at sale.');
   assert.equal(list.children.length, 5);
   budget.value = '380000';
   budget.input();
   assert.equal(status.textContent, '0 of 8 sales at $380,000 or less');
   assert.equal(line('ts-median'), undefined);
+  assert.equal(line('ts-median ts-all-prices'), undefined);
   assert.equal(line('ts-lease-hint'), undefined);
   assert.equal(list.children.length, 0);
+  budget.value = '435000';
+  budget.input();
+  assert.equal(line('ts-median'), undefined);
+  assert.equal(line('ts-median ts-all-prices'), undefined);
+  budget.value = '490000';
+  budget.input();
+  assert.equal(line('ts-median'), 'Median within budget · $442,500');
+  assert.equal(line('ts-median ts-all-prices'), undefined);
   budget.value = '450k?';
   budget.input();
   assert.match(status.textContent, /Enter a positive price/);
@@ -1345,6 +1445,7 @@ test('the budget count keeps the other filters and uses only affordable sales fo
   controls.find(e => e.textContent === 'Clear').click();
   assert.equal(status.textContent, '1–6 of 9 sales');
   assert.equal(line('ts-median'), 'Median of 9 matching sales · $435,000');
+  assert.equal(line('ts-median ts-all-prices'), undefined);
   assert.equal(line('ts-lease-hint'), undefined);
 });
 

@@ -12,6 +12,9 @@ const money = cents => '$' + (cents / 100).toLocaleString('en-SG', {
   minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2,
 });
 
+const validStreet = street => Array.isArray(street) && street.length === 2 &&
+  street.every(name => typeof name === 'string' && name.trim());
+
 export function parseTownSales(data, { town, to, type, count }) {
   // A cached file from a different month must not contradict the page.
   if (!data || data.town !== town || data.to !== to || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return null;
@@ -26,7 +29,7 @@ export function parseTownSales(data, { town, to, type, count }) {
     const cents = typeof price === 'number' && priceCents(String(price));
     if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < data.from || month > to ||
         typeof block !== 'string' || !/^\d+[a-z]?$/i.test(block) || !Number.isInteger(index) ||
-        !Array.isArray(street) || street.length !== 2 || street.some(name => typeof name !== 'string' || !name.trim()) ||
+        !validStreet(street) ||
         typeof floor !== 'string' || !/^\d+ to \d+$/.test(floor) || !Number.isFinite(area) || area <= 0 ||
         (years !== null && (!Number.isInteger(years) || years < 0)) || !cents) return null;
     const [from, through] = floor.split(' to ').map(Number);
@@ -47,6 +50,7 @@ const leases = [
 // HDB gives a storey range, not an exact floor. Count only ranges that
 // lie entirely at or above the selected minimum.
 const firstStorey = row => parseInt(row.floor, 10);
+const streetNames = rows => new Map(rows.map(sale => [sale.raw, sale.street]));
 
 export function searchTownSales(rows, filters) {
   return townSelection(rows, filters)?.sales ?? null;
@@ -55,7 +59,7 @@ export function searchTownSales(rows, filters) {
 // Compare against the same homes before applying the price ceiling.
 // The caller has already restricted the sample to the chosen period and MRT.
 function townSelection(rows, {
-  address = '', budget = '', order = 'newest', lease = 'any', minArea = 0, minStorey = 0,
+  address = '', streets, budget = '', order = 'newest', lease = 'any', minArea = 0, minStorey = 0,
 } = {}) {
   const limit = budget.trim() ? priceCents(budget) : Infinity;
   if (limit === null) return null;
@@ -64,7 +68,8 @@ function townSelection(rows, {
     return { sales: [], total: 0, limit };
   }
   const withinLease = band[2];
-  const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'));
+  const names = address.trim() ? streets ?? streetNames(rows) : undefined;
+  const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'), names);
   const comparable = rows.filter(sale =>
     (!minArea || sale.area >= minArea) && (!minStorey || firstStorey(sale) >= minStorey) &&
     (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
@@ -76,7 +81,7 @@ function townSelection(rows, {
   // The source is sorted by month. Keep that order for ties.
   if (order === 'low') selected.sort((a, b) => a.cents - b.cents);
   if (order === 'high') selected.sort((a, b) => b.cents - a.cents);
-  return { sales: selected, total: comparable.length, limit, lowest };
+  return { sales: selected, comparable, total: comparable.length, limit, lowest };
 }
 
 // A missing or inconsistent optional comparison must not hide town-wide results.
@@ -270,6 +275,9 @@ function stationButtons(section, show) {
 }
 
 function mount(panel, rows, data, type, samples, periods, space, heading) {
+  // A street can have sales in another flat type only. Keep its name so
+  // the search can return zero instead of picking a similarly named road.
+  const streets = data.streets.filter(validStreet);
   const filters = node('div', '', 'ts-filters');
   filters.setAttribute('role', 'search');
   filters.setAttribute('aria-label', `${type} sales`);
@@ -383,7 +391,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const local = selected ? samples.get(selected) : rows;
     const sample = full ? local : local.filter(r => r.month >= from);
     const criteria = {
-      address: address.value, budget: budget.value, order: order.value, lease: lease.value,
+      address: address.value, streets, budget: budget.value, order: order.value, lease: lease.value,
       minArea: Number(area.value), minStorey: Number(storey.value),
     };
     const selection = townSelection(sample, criteria);
@@ -446,6 +454,14 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
         status.append(node('span', `${label} · $${median.toLocaleString('en-SG')}`, 'ts-median'));
         const term = capped && matchedLease(matches);
         if (term) status.append(node('span', term, 'ts-lease-hint'));
+        if (capped && count < selection.total) {
+          const allPrices = matchedMedian(selection.comparable);
+          if (allPrices !== null) {
+            status.append(node('span',
+              `Median at all prices · $${allPrices.toLocaleString('en-SG')}`,
+              'ts-median ts-all-prices'));
+          }
+        }
       }
       if (selection.lowest) {
         const price = money(selection.lowest);
