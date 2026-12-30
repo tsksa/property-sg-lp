@@ -819,6 +819,36 @@ test('shared project form exposes persistent validation and an announced, focuse
   assert.match(client, /successHeading\.focus\(\)/);
 });
 
+test('the project contact bar leaves the focused field in view on a phone', () => {
+  const js = read('new-launches/new-launches.js');
+  const start = js.indexOf('var contactBar = ');
+  assert.ok(start >= 0);
+  const block = js.slice(start, js.indexOf('// Scroll reveal', start));
+  let focus, frame;
+  const bar = { offsetHeight: 80, getBoundingClientRect: () => ({ top: 488 }) };
+  const form = { addEventListener(event, fn) { assert.equal(event, 'focusin'); focus = fn; } };
+  const document = {
+    querySelector: selector => ({ '.nl-mobile-cta': bar, 'form#projectForm': form })[selector],
+  };
+  const calls = [];
+  const window = { innerHeight: 568, scrollBy({top, behavior}) { calls.push([top, behavior]); } };
+  vm.runInNewContext(block, { document, window, requestAnimationFrame: fn => { frame = fn; } });
+  function visit(top, current = true) {
+    const target = { getBoundingClientRect: () => ({ top, bottom: top + 48, height: 48 }) };
+    document.activeElement = current ? target : null;
+    focus({ target });
+    frame();
+  }
+  visit(461.5);
+  assert.deepEqual(calls, [[30, 'instant']]);
+  visit(440); // Fully visible
+  visit(542, false); // Focus moved before the frame ran
+  visit(620); // Outside the viewport
+  bar.offsetHeight = 0;
+  visit(461); // Desktop
+  assert.equal(calls.length, 1);
+});
+
 test('floating project buttons leave the gallery, alternatives and nearby resale links clear', () => {
   const js = read('new-launches/new-launches.js');
   const block = js.slice(js.indexOf('function keepLinksClear('), js.indexOf('var enquiryCard = '));
