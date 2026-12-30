@@ -136,8 +136,10 @@ function setup(panel, list) {
   const groups = [...list.querySelectorAll('details.blk')].map(group => ({
     group, title: group.querySelector('summary'), rows: [...group.querySelectorAll('tr[data-b]')],
   }));
-  let previous;
+  const fields = [query, price, size, lease, station].filter(Boolean);
+  let previous, applied;
   function update() {
+    applied = fields.map(field => field.value);
     const text = query.value.trim();
     const active = [price, size, lease].filter(input => input?.value.trim()).length;
     const near = station?.value;
@@ -353,7 +355,55 @@ function setup(panel, list) {
     });
     span.replaceWith(button);
   }
-  update();
+
+  // Keep only a recognised sales search in this entry, never in the URL.
+  // The separate enquiry form is deliberately outside this list of controls.
+  function saveSearch() {
+    const address = query.value.trim();
+    const priceText = price?.value.trim() || '';
+    const match = saleFilter(address, names);
+    const known = !address || (/^[a-z0-9 .#'-]+$/i.test(address) &&
+      rows.some(({ dataset: { b, s } }) => match(b, s, names.get(s))));
+    try {
+      const { history } = window;
+      const state = { ...history.state };
+      if (known && (!priceText || priceCents(priceText)) && fields.some(field => field.value.trim())) {
+        state.estateSales = { address, price: priceText, size: size?.value, lease: lease?.value, station: station?.value };
+      } else if (state.estateSales) {
+        delete state.estateSales;
+      } else return;
+      history.replaceState(state, '');
+    } catch { /* Native form restoration can still work without history access. */ }
+  }
+
+  function restoreSearch() {
+    let saved;
+    try { saved = window.history.state?.estateSales; } catch { return; }
+    if (!saved || typeof saved.address !== 'string' || typeof saved.price !== 'string') return;
+    query.value = saved.address;
+    if (limits) {
+      price.value = saved.price;
+      size.value = saved.size || '';
+      lease.value = saved.lease || '';
+    }
+    if (station) station.value = saved.station || '';
+  }
+
+  function syncSearch() {
+    // Native controls may change after setup without any input/change event.
+    // An intact page can keep its expanded streets and Back to block button.
+    if (applied && fields.every((field, i) => field.value === applied[i])) return;
+    if (limits && (price.value || size.value || lease.value)) limits.open = true;
+    update();
+  }
+
+  if (typeof window !== 'undefined') {
+    // Restore before revealing the controls. A late pageshow must not undo edits.
+    restoreSearch();
+    window.addEventListener('pagehide', saveSearch);
+    window.addEventListener('pageshow', syncSearch);
+  }
+  syncSearch();
   panel.hidden = false;
 }
 
