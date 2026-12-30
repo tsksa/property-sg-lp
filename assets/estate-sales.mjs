@@ -5,13 +5,26 @@ import { priceCents } from './property-amount.mjs';
 const words = text => text.toLowerCase().match(/[a-z]+|\d+[a-z]?/g) || [];
 const formatPrice = dollars => Number(dollars).toLocaleString('en-SG');
 
-export function saleFilter(text) {
+export function saleFilter(text, streets = []) {
   const terms = words(text.trim()
     .replace(/^(?:block|blk)[.\s#]*(?=\d)/i, '')
     .replace(/^(\d{1,4})[\s-]+([a-z])\b/i, '$1$2'));
   const block = /^\d/.test(terms[0]) ? terms.shift() : '';
+  // A complete name such as Serangoon Avenue 3 excludes Serangoon North
+  // Avenue 3. For incomplete input, keep matching words in order.
+  const address = terms.join(' ');
+  let exact;
+  if (address) {
+    for (const [raw, name] of streets) {
+      if (address === words(raw).join(' ') || address === words(name).join(' ')) {
+        exact = raw;
+        break;
+      }
+    }
+  }
   return (number, raw, name) => {
     if (block && block !== number.toLowerCase() && block !== number.replace(/[a-z]$/i, '')) return false;
+    if (exact) return raw === exact;
     if (!terms.length) return Boolean(block) || !text.trim();
     const short = words(raw);
     const full = words(name);
@@ -121,19 +134,24 @@ function setup(panel, list) {
     clear.disabled = !query.value && !active && !near;
     if (filtered && !previous) previous = groups.map(({ group }) => group.open);
     const other = { price: price?.value, size: size?.value, station: near };
-    const fits = saleLimits({ ...other, lease: lease?.value });
+    const capped = price?.value.trim();
+    const fits = saleLimits({ price: price?.value });
+    const fitsOtherFilters = saleLimits({ size: size?.value, station: near, lease: lease?.value });
     if (summary) summary.textContent = summaryText + (active ? ` (${active} set)` : '');
     if (fits) price?.removeAttribute('aria-invalid');
     else price.setAttribute('aria-invalid', 'true');
-    const matches = saleFilter(text);
+    const matches = saleFilter(text, names);
     function atAddress({ row }) {
       const { b, s } = row.dataset;
       return matches(b, s, names.get(s));
     }
+    const comparable = [];
     const matching = [];
     for (const sale of records) {
       const { row } = sale;
-      row.hidden = !fits || !fits(sale) || !atAddress(sale);
+      const included = fits && fitsOtherFilters(sale) && atAddress(sale);
+      if (capped && included) comparable.push(sale);
+      row.hidden = !included || !fits(sale);
       if (!row.hidden) matching.push(sale);
     }
     const total = matching.length;
@@ -162,17 +180,23 @@ function setup(panel, list) {
     else if (!total) status.textContent = 'No matching sales. Try just the block number or a shorter street name.';
     else {
       const collapsed = groups.some(({ group }) => !group.hidden && !group.open);
-      const count = near ? records.filter(s => s.station === near).length : rows.length;
+      const count = capped ? comparable.length : near ? records.filter(s => s.station === near).length : rows.length;
       const place = near ? ' near ' + near + ' ' + network : '';
       const quantity = near && total === count ? 'All ' + total : total + ' of ' + count;
       status.textContent = quantity + ' sales' + place + '.' + (collapsed ? ' Open a street for details.' : '');
       const median = matchedMedian(matching);
       if (median !== null) {
         const label = document.createElement('strong');
-        label.textContent = 'Median of matching sales · $' + formatPrice(median);
+        label.textContent = (capped ? 'Median within budget' : 'Median of matching sales') + ' · $' + formatPrice(median);
         status.append(document.createElement('br'), label);
-        const term = price?.value.trim() && matchedLease(matching);
+        const term = capped && matchedLease(matching);
         if (term) status.append(document.createElement('br'), term);
+        if (comparable.length > total) {
+          const allPrices = matchedMedian(comparable);
+          if (allPrices !== null) {
+            status.append(document.createElement('br'), 'Median at all prices · $' + formatPrice(allPrices));
+          }
+        }
       }
     }
   }
