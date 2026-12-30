@@ -274,7 +274,7 @@ function stationButtons(section, show) {
   note.append(actions);
 }
 
-function mount(panel, rows, data, type, samples, periods, space, heading) {
+function mount(panel, rows, data, type, samples, periods, space, heading, saved) {
   // A street can have sales in another flat type only. Keep its name so
   // the search can return zero instead of picking a similarly named road.
   const streets = data.streets.filter(validStreet);
@@ -364,6 +364,12 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   pages.append(prev, next);
   const source = node('a', 'HDB resale records');
   source.href = 'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view';
+  const compare = node('a', 'Compare two asking prices', 'ts-compare');
+  compare.href = '/buy/#compare-listings';
+  let comparing = false;
+  compare.addEventListener('click', event => {
+    comparing = !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  });
   const note = node('p', '', 'ts-note');
   const tools = node('div', '', 'ts-tools');
   const back = node('button', 'Back to comparison', 'ts-back');
@@ -381,7 +387,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
   tools.append(toggle, back);
   panel.replaceChildren(tools, filters, status, useLowest, clearLease, list, pages, note);
 
-  let page = 0;
+  let page = 0, current = false;
   function render(index = 0) {
     const selected = station?.value;
     const from = period?.value || data.from;
@@ -395,10 +401,11 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       minArea: Number(area.value), minStorey: Number(storey.value),
     };
     const selection = townSelection(sample, criteria);
-    note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold.`);
-    page = index;
+    note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold. `, compare);
+    current = true;
     const matches = selection?.sales;
     const count = matches?.length || 0;
+    page = Number.isInteger(index) && index > 0 && index < count && index % pageSize === 0 ? index : 0;
     const end = Math.min(page + pageSize, count);
     clear.disabled = full && !selected && !address.value && !budget.value && !area.value && !storey.value &&
       order.value === 'newest' && lease.value === 'any';
@@ -503,6 +510,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       (sample.total !== size.total || matchedMedian(sample.sales) !== size.median)));
     if ((comparison && !verified.has(comparison)) || (near && !matchesStationBudget(samples, near)) ||
         (annual && !matchesAnnualBudget(rows, annual)) || stale) {
+      current = false;
       heading('');
       expand(true);
       budget.removeAttribute('aria-invalid');
@@ -518,15 +526,39 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     if (period && comparison) period.value = firstMonth(data.to, comparison.months);
     render();
   }
-  for (const select of [lease, area, storey, order, station, period]) select?.addEventListener('change', () => render());
+  const selects = { lease, area, storey, order, station, period };
+  for (const select of Object.values(selects)) select?.addEventListener('change', () => render());
   clear.addEventListener('click', () => {
     setFilters();
     budget.focus();
   });
   prev.addEventListener('click', () => { render(page - pageSize); showResults(); });
   next.addEventListener('click', () => { render(page + pageSize); showResults(); });
-  render();
-  return choice => {
+
+  // Save only controls from this sales list. A street or block must match
+  // published records, even if the other filters rule out every sale.
+  function validInputs(text, price) {
+    return typeof price === 'string' && price.length <= 24 && (!price || priceCents(price)) &&
+      typeof text === 'string' && text.length <= 80 && (!text || (/^[a-z0-9 .#'’-]+$/i.test(text) &&
+        searchTownSales(rows, { address: text, streets }).length > 0));
+  }
+  function snapshot() {
+    const text = address.value.trim(), price = budget.value.trim();
+    if (!current || !validInputs(text, price)) return null;
+    const filters = { address: text, budget: price, page };
+    if (comparing) filters.comparing = true;
+    comparing = false;
+    for (const [name, select] of Object.entries(selects)) if (select) filters[name] = select.value;
+    return filters;
+  }
+  if (saved && validInputs(saved.address, saved.budget) && Object.entries(selects).every(([name, select]) =>
+    select ? [...select.options].some(option => option.value === saved[name]) : saved[name] === undefined)) {
+    address.value = saved.address;
+    budget.value = saved.budget;
+    for (const [name, select] of Object.entries(selects)) if (select) select.value = saved[name];
+    render(saved.page);
+  } else render();
+  function apply(choice) {
     const button = choice.comparison?.button || choice.button;
     tools.hidden = !button;
     expand(!button);
@@ -535,7 +567,8 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
       button.scrollIntoView({ block: 'center' });
     } : null;
     setFilters(choice);
-  };
+  }
+  return { apply, snapshot };
 }
 
 // The directory and town data can be cached independently. Only display a
@@ -603,9 +636,58 @@ export function isTownPage(town, pathname) {
   return [path, path + '/', path + '/index.html'].includes(pathname);
 }
 
+// On a cold Back the browser may restore the old scroll position before the
+// sales arrive. Only return to this list if the visitor has not moved on.
+function comparisonReturn() {
+  if (window.performance?.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') return;
+  const stop = new AbortController();
+  for (const type of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'pagehide', 'hashchange']) {
+    window.addEventListener(type, () => stop.abort(), { once: true, signal: stop.signal, passive: true });
+  }
+  return (details, status) => {
+    function reveal() {
+      if (stop.signal.aborted) return;
+      stop.abort();
+      if (!details.open || !status?.isConnected || document.activeElement !== document.body) return;
+      status.focus({ preventScroll: true });
+      status.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+    // Let the browser finish restoring layout and text size before scrolling.
+    const ready = async () => {
+      if (document.fonts) await document.fonts.ready;
+      requestAnimationFrame(() => requestAnimationFrame(reveal));
+    };
+    if (document.readyState === 'complete') ready();
+    else window.addEventListener('pageshow', ready, { once: true, signal: stop.signal });
+  };
+}
+
 function setup({ town, to, counts }) {
   if (!isTownPage(town, location.pathname)) return;
   document.querySelectorAll('main .tbl > table').forEach(labelTownTable);
+  // Remember open searches only in this history entry. A new visit still
+  // waits for the visitor to open a list before requesting the sales file.
+  const readers = new Map();
+  let previous;
+  try {
+    const saved = window.history.state?.townSales;
+    if (saved?.town === town && saved.to === to) previous = saved.searches;
+  } catch { /* History access can be restricted. */ }
+  window.addEventListener('pagehide', () => {
+    const searches = {};
+    for (const [type, read] of readers) {
+      const filters = read();
+      if (filters) searches[type] = filters;
+    }
+    try {
+      const { history } = window;
+      const state = { ...history.state };
+      if (Object.keys(searches).length) state.townSales = { town, to, searches };
+      else if (state.townSales) delete state.townSales;
+      else return;
+      history.replaceState(state, '');
+    } catch { /* Normal navigation still works. */ }
+  });
   let request;
   for (const pair of counts.split(',')) {
     const [type, size] = pair.split(':');
@@ -619,12 +701,13 @@ function setup({ town, to, counts }) {
     const title = hasMrt => `Search ${count} ${name} sales by price, size, storey, street${hasMrt ? ', lease or MRT' : ' or lease'}`;
     const summary = node('summary', title(nearMrt));
     const panel = node('div', '', 'ts-body');
+    const resume = previous?.[type]?.comparing && comparisonReturn();
     details.append(summary, panel);
     intro.after(details);
     let loading = false;
-    let applyChoice, pending;
+    let view, pending;
     function reveal(choice) {
-      if (applyChoice) applyChoice(choice);
+      if (view) view.apply(choice);
       else pending = choice;
       details.open = true;
       summary.focus({ preventScroll: true });
@@ -669,7 +752,7 @@ function setup({ town, to, counts }) {
       sample.parentElement.append(group);
     }
     async function open() {
-      if (!details.open || loading || applyChoice) return;
+      if (!details.open || loading || view) return;
       loading = true;
       const progress = node('p', 'Loading registered sales…');
       progress.setAttribute('role', 'status');
@@ -681,11 +764,13 @@ function setup({ town, to, counts }) {
         if (!rows) throw new Error('Sales do not match this page');
         const samples = stationSamples(data.mrt, type, rows);
         summary.textContent = title(samples.size);
-        applyChoice = mount(panel, rows, data, type, samples, periods, space, text => {
+        view = mount(panel, rows, data, type, samples, periods, space, text => {
           const next = text || title(samples.size);
           if (summary.textContent !== next) summary.textContent = next;
-        });
-        if (pending) applyChoice(pending);
+        }, previous?.[type]);
+        if (pending) view.apply(pending);
+        else if (resume) resume(details, panel.querySelector('.ts-count'));
+        readers.set(type, () => details.open && view.snapshot());
         details.removeEventListener('toggle', open);
       } catch {
         summary.textContent = title(false);
@@ -700,6 +785,7 @@ function setup({ town, to, counts }) {
       }
     }
     details.addEventListener('toggle', open);
+    if (previous?.[type]) details.open = true;
   }
 }
 
