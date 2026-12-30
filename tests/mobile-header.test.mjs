@@ -53,6 +53,83 @@ test('the menu preserves keyboard, focus, breakpoint and consent behavior', () =
   assert.match(css, /body\.jt-mobile-nav-open \.jt-cb\.show/);
 });
 
+test('a fixed notice leaves space for focused controls and both choices on short screens', () => {
+  assert.match(css, /html:has\(body > :is\(\.jt-cb,\.cookie-banner\)\.show\)\{\s*scroll-padding-bottom:calc\(var\(--jt-notice-height/);
+  assert.match(css, /body:has\(> :is\(\.jt-cb,\.cookie-banner\)\.show\)::after\{[^}]*height:calc\(var\(--jt-notice-height/);
+  assert.match(css, /body > :is\(\.jt-cb,\.cookie-banner\)\.show p\{[^}]*overflow:auto/);
+  assert.match(css, /@media\(min-width:480px\) and \(max-height:480px\)\{\s*body > :is\(\.jt-cb,\.cookie-banner\)\.show\{display:grid/);
+  assert.match(css, /\.show button\{padding:6px;min-height:44px/);
+});
+
+test('a delayed notice clears the current field without moving focus or choosing cookies', () => {
+  let resize;
+  let fixed = true;
+  let inNotice = false;
+  let open = false;
+  const changes = [];
+  const copy = {
+    scrollHeight: 195, clientHeight: 110,
+    removeAttribute(name) { if (name === 'tabindex') delete this.tabIndex; },
+  };
+  const notice = {
+    offsetHeight: 128,
+    classList: { contains: name => name === 'show' && open },
+    matches: selector => selector === 'body > .show' && fixed && open,
+    contains: () => inNotice,
+    querySelector: selector => selector === 'p' ? copy : null,
+    getBoundingClientRect: () => ({ left: 12, right: 556, top: 140, bottom: 268 }),
+  };
+  const field = {
+    matches: () => true,
+    getBoundingClientRect: () => ({ left: 20, right: 182, top: 153, bottom: 201, height: 48 }),
+  };
+  const heights = new Map();
+  const document = Object.assign(new EventTarget(), {
+    activeElement: field,
+    body: { classList: { contains: () => false } },
+    documentElement: { style: {
+      setProperty: (name, value) => heights.set(name, value),
+      removeProperty: name => heights.delete(name),
+    } },
+    querySelector: selector => selector === '#jtConsentBanner, #cookieBanner' ? notice : null,
+    querySelectorAll: () => [],
+  });
+  const observed = [];
+  const window = {
+    location: { pathname: '/calculator/', hash: '' },
+    matchMedia: () => ({ matches: true }),
+    ResizeObserver: class {
+      constructor(callback) { resize = callback; }
+      observe(item) { observed.push(item); }
+    },
+    scrollBy: opts => changes.push([opts.top, opts.behavior]),
+  };
+  vm.runInNewContext(js, { window, document, requestAnimationFrame: callback => callback() });
+  assert.deepEqual(observed, [notice, copy]);
+  open = true;
+  resize();
+  assert.equal(copy.tabIndex, 0, 'a long disclosure can be scrolled by keyboard');
+  assert.equal(heights.get('--jt-notice-height'), '128px');
+  assert.deepEqual(changes, [[69, 'instant']]);
+  document.dispatchEvent(new Event('focusin'));
+  assert.equal(changes.length, 2);
+  inNotice = true;
+  document.dispatchEvent(new Event('focusin'));
+  inNotice = false;
+  fixed = false;
+  copy.scrollHeight = copy.clientHeight;
+  resize();
+  assert.equal(copy.tabIndex, undefined, 'short copy needs no additional tab stop');
+  fixed = true;
+  open = false;
+  notice.offsetHeight = 0;
+  resize();
+  document.dispatchEvent(new Event('focusin'));
+  assert.equal(heights.size, 0);
+  assert.equal(changes.length, 2, 'leave inline, hidden and focused notices alone');
+  assert.equal(document.activeElement, field);
+});
+
 test('without scripting the inline links scroll inside the nav on small screens', () => {
   assert.match(css, /@media\(max-width:1024px\) and \(scripting:none\)\{\s*\.jt-sh \.jt-sh-nav\{overflow-x:auto/);
 });
