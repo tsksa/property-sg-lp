@@ -187,6 +187,16 @@ test('a guide section can move below the screen before the search and calculator
   assert.deepEqual(await visitHeading({ target: '#unrelated', top: 1240 }), []);
 });
 
+test('a direct project enquiry link can recover after the text grows without interrupting the reader', async () => {
+  const link = { target: 'form#projectForm', top: 1800 };
+  assert.deepEqual(await visitHeading(link), [['start', 'instant']]);
+  for (const state of [{ top: 160 }, { cancel: 'pointerdown' }, { cancel: 'keydown' },
+    { cancel: 'touchstart' }, { type: 'back_forward' }, { active: true }, { hidden: true }]) {
+    assert.deepEqual(await visitHeading({ ...link, ...state }), []);
+  }
+  assert.deepEqual(await visitHeading({ ...link, target: 'form' }), []);
+});
+
 test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {
   for (const target of ['h2', 'h3', '.ptbl tr', '.article-body .callout', '#for-sale:not([data-est])']) {
     assert.deepEqual(await visitHeading({ target }), [['start', 'instant']], target);

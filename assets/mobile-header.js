@@ -137,7 +137,7 @@
         // Town pages handle their own [data-est] sections in estate-lead.js.
         const target = document.querySelector(
           'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target, ' +
-          '#hdb-financing:target, #hdb-towns:target, #condo-districts:target, #bto-assumptions:target'
+          '#hdb-financing:target, #hdb-towns:target, #condo-districts:target, #bto-assumptions:target, form#projectForm:target'
         );
         if (!target || !target.getClientRects().length) return;
         const top = target.getBoundingClientRect().top;
