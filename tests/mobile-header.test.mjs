@@ -142,7 +142,7 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
 });
 
-async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed } = {}) {
+async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
   const window = new EventTarget();
   window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
   window.innerHeight = 780;
@@ -158,7 +158,7 @@ async function visitHeading({ top = 42, type = 'navigate', active, managed, hidd
     querySelector(selector) {
       if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
       if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
-      if (selector !== 'h2:target, h3:target, .ptbl tr:target, .article-body .callout:target, #for-sale:not([data-est]):target') return null;
+      if (!selector.split(', ').includes(`${target}:target`)) return null;
       return {
         getClientRects: () => hidden ? [] : [{}],
         getBoundingClientRect: () => ({ top }),
@@ -178,8 +178,19 @@ async function visitHeading({ top = 42, type = 'navigate', active, managed, hidd
   return calls;
 }
 
+test('a guide section can move below the screen before the search and calculator finish loading', async () => {
+  for (const target of ['#hdb-financing', '#hdb-towns', '#condo-districts', '#bto-assumptions']) {
+    assert.deepEqual(await visitHeading({ target, top: 1240 }), [['start', 'instant']], target);
+    assert.deepEqual(await visitHeading({ target, top: 96 }), [], target);
+    assert.deepEqual(await visitHeading({ target, top: 1240, cancel: 'wheel' }), [], target);
+  }
+  assert.deepEqual(await visitHeading({ target: '#unrelated', top: 1240 }), []);
+});
+
 test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {
-  assert.deepEqual(await visitHeading(), [['start', 'instant']]);
+  for (const target of ['h2', 'h3', '.ptbl tr', '.article-body .callout', '#for-sale:not([data-est])']) {
+    assert.deepEqual(await visitHeading({ target }), [['start', 'instant']], target);
+  }
   assert.deepEqual(await visitHeading({ top: -230 }), [['start', 'instant']]);
   assert.deepEqual(await visitHeading({ top: 1064 }), [['start', 'instant']]);
   for (const opts of [{ top: 83 }, { top: 144 }, { hidden: true }, { managed: true }, { active: true },
