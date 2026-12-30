@@ -287,6 +287,18 @@ const cases = [
     background: ['.calc-cta', 'background'],
   },
   {
+    name: 'calculator budget text and stamp duty link, dark',
+    file: 'calculator/index.html',
+    foreground: ['html.jt-theme-dark #affordabilityResults .calc-cta :is(p,p a)', 'color'],
+    background: ['.calc-cta', 'background'],
+  },
+  {
+    name: 'calculator budget booking link, dark',
+    file: 'calculator/index.html',
+    foreground: ['html.jt-theme-dark #affordabilityResults .calc-cta>a:not(.calc-cta-whatsapp)', 'color'],
+    background: ['.calc-cta>a', 'background'],
+  },
+  {
     // JOE-470: must out-rank site-theme.css's (1,1,2) dark :is(...) p grey.
     name: 'calculator guide-end CTA text, dark',
     file: 'calculator/index.html',

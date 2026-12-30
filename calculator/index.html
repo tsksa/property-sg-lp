@@ -422,6 +422,8 @@ html.jt-theme-dark #affordabilityForm .calc-loan-type input:checked+label{backgr
 html.jt-theme-dark #affordabilityForm .calc-field input{border-color:#93a0b4}
 html.jt-theme-dark #affordabilityForm .calc-field input[aria-invalid="true"]{border-color:#fca5a5}
 html.jt-theme-dark #affordabilityForm .budget-problem{color:#fecaca}
+html.jt-theme-dark #affordabilityResults .calc-cta :is(p,p a){color:#fff}
+html.jt-theme-dark #affordabilityResults .calc-cta>a:not(.calc-cta-whatsapp){color:var(--navy)}
 html.jt-theme-dark #affordabilityForm :focus-visible,html.jt-theme-dark #affordabilityForm .calc-loan-type input:focus-visible+label{outline-color:#6ee7c1}
 @media(max-width:860px){
   .calc-budget-quick{display:block;min-height:44px;margin:0 0 10px}
@@ -1399,8 +1401,12 @@ function calcMonthlyPayment(principal, annualRate, years){
 }
 
 const budgetContact = 'https://wa.me/6581881488?text=Hi%20Joe%2C%20I%20used%20the%20affordability%20calculator';
+const budgetFields = new Map();
+let selectedLoan;
 function recalc(trackResult = false){
-  const loanType = document.querySelector('[name="loanType"]:checked').value;
+  selectedLoan = document.querySelector('[name="loanType"]:checked');
+  const loanType = selectedLoan.value;
+  budgetFields.clear();
   const bank = loanType === 'Bank';
   const bankChecks = document.getElementById('bankChecks');
   bankChecks.hidden = bankChecks.disabled = !bank;
@@ -1413,6 +1419,7 @@ function recalc(trackResult = false){
   let problem = '';
   function read(id, message, parse, valid = () => true) {
     const field = input(id);
+    budgetFields.set(field, field.value);
     const value = parse(field.value);
     const ok = field.value.trim() !== '' && Number.isFinite(value) && field.validity?.valid !== false && valid(value);
     if (!ok && !problem) problem = message;
@@ -1610,6 +1617,14 @@ document.getElementById('budgetJump').addEventListener('click', () => {
 document.querySelectorAll('#affordabilityForm input, #affordabilityForm select').forEach(el => {
   el.addEventListener('input', () => window.jtTrackCalculator?.('affordability', 'start'));
   el.addEventListener('change', () => window.jtTrackCalculator?.('affordability', 'start'));
+});
+
+// Back can restore the selected loan and inputs without firing change or input.
+// Leave an unchanged live region alone and never track a restored estimate.
+window.addEventListener('pageshow', () => {
+  if (!selectedLoan.checked || [...budgetFields].some(([field, value]) => field.value !== value)) {
+    recalc();
+  }
 });
 
 // Initial render
