@@ -284,6 +284,50 @@ test('mortgage quotes use the full loan amount and only the first rate reaches t
   assert.equal(get('repaymentQuick').textContent, 'S$1,361.01');
   assert.equal(get('repaymentJump').hidden, false);
   assert.equal(get('repaymentHint').hidden, true);
+
+  // Returning from a guide can restore rates and the term after module setup
+  // with no input event. The amount can stay at the page default.
+  const events = [];
+  win.jtTrackCalculator = (...args) => events.push(args);
+  set('repaymentYears', 15);
+  set('repaymentRate', 4);
+  set('comparisonRate', 3);
+  repaymentMode.checked = false;
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentPanel').hidden, true);
+  assert.equal(get('repaymentQuick').textContent, 'S$2,219.06');
+  assert.equal(get('repaymentMonthly').textContent, 'S$2,219.06');
+  assert.equal(get('repaymentInterest').textContent, 'S$99,431.74');
+  assert.equal(get('repaymentTerms').textContent, '15 years at 4%');
+  assert.equal(get('rateComparison').hidden, false);
+  const updated = vm.runInContext('lastSummaryText', context);
+  assert.equal(new URL(get('repaymentWhatsapp').href).searchParams.get('text').split('\n\n')[0], updated);
+  assert.ok(updated.includes('S$2,219.06') && updated.includes('15 years') && updated.includes('4% p.a.'));
+  assert.ok(!updated.includes('S$1,361.01') && !updated.includes('3% p.a.'));
+  get('repaymentCopyStatus').textContent = 'Already copied';
+  win.pageshow({ persisted: true });
+  assert.equal(get('repaymentCopyStatus').textContent, 'Already copied');
+  compareYears.value = '3';
+  win.pageshow({ persisted: false });
+  assert.match(get('periodInterest').textContent, /36 months/);
+  set('repaymentYears', 31, false);
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentJump').hidden, true);
+  assert.equal(get('repaymentOutput').hidden, true);
+  assert.equal(get('repaymentQuick').textContent, '');
+  assert.equal(get('repaymentWhatsapp').href, 'https://wa.me/6581881488');
+  assert.equal(vm.runInContext('lastSummaryText', context), '');
+  set('repaymentYears', 25);
+  set('repaymentRate', 2.6);
+  set('comparisonRate', '');
+  compareYears.value = '2';
+  repaymentMode.checked = true;
+  win.pageshow({ persisted: false });
+  assert.equal(get('repaymentPanel').hidden, false);
+  assert.equal(get('repaymentWhatsapp').href, originalLink);
+  assert.deepEqual(events, []);
+  delete win.jtTrackCalculator;
+
   for (const [input, expected] of [
     ['450k', 450000], [' S$450,000 ', 450000], ['1.2M', 1200000], ['SGD 450.00001k', 450000.01],
     ['0', 0], ['$0.00', 0], ['.50', 0.5], ['100,000,000', 100000000],

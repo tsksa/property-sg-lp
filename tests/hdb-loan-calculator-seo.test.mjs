@@ -157,8 +157,8 @@ test('title, social tags and JSON-LD names agree on one brand (JOE-470)', () => 
     .map((match) => JSON.parse(match[1]));
   const page = schemas.find((schema) => schema['@type'] === 'WebPage');
   assert.equal(page.name, decoded);
-  assert.equal(page.dateModified, '2026-12-29');
-  assert.ok(html.includes(`<time datetime="${page.dateModified}">29 Dec 2026</time>`));
+  assert.equal(page.dateModified, '2026-12-30');
+  assert.ok(html.includes(`<time datetime="${page.dateModified}">30 Dec 2026</time>`));
   assert.ok(html.includes('Calculator by <a href="/about-joe/">Joe Tay</a>'));
   assert.equal(page.author['@id'], schemas.find(s => s['@type'] === 'SoftwareApplication').author['@id']);
   assert.equal(page.breadcrumb.itemListElement[1].name, 'Home Loan Calculator');
