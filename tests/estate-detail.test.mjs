@@ -1407,7 +1407,7 @@ test('minimum size and storey use exact areas and the lower edge of each reporte
   assert.equal(blocks({}).length, 4);
 });
 
-function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice, periods = [], otherTypes = [] } = {}) {
+function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, choice, periods = [], otherTypes = [], saved, view = {} } = {}) {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const elements = [];
   function createElement(tag) {
@@ -1432,10 +1432,91 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
   vm.runInNewContext(source, context);
   const data = townSalesData('test', window12, [{ id: '3-room', tx }, ...otherTypes], 'source');
   const rows = parseTownSales(data, { town: 'test', type: '3-room', to: '2026-11', count: tx.length });
-  const apply = context.mount(createElement('div'), rows, data, '3-room', samples(rows), periods, null, heading);
-  if (choice) apply(choice);
+  Object.assign(view, context.mount(createElement('div'), rows, data, '3-room', samples(rows), periods, null, heading, saved));
+  if (choice) view.apply(choice);
   return elements;
 }
+
+test('the comparison return respects new input while the sales file loads', () => {
+  const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const window = new EventTarget();
+  const document = { readyState: 'complete', body: {}, querySelector: () => null };
+  document.activeElement = document.body;
+  let frame, type = 'navigate';
+  window.performance = { getEntriesByType: () => [{ type }] };
+  const context = { window, document, matchedMedian, AbortController, requestAnimationFrame(cb) { frame = cb; } };
+  vm.runInNewContext(source, context);
+  assert.equal(context.comparisonReturn(), undefined, 'a fresh visit never jumps');
+  type = 'back_forward';
+  const events = [];
+  const status = { isConnected: true, focus() { events.push('focus'); }, scrollIntoView() { events.push('scroll'); } };
+  const show = open => context.comparisonReturn()({ open }, status);
+  const paint = () => { frame(); frame(); };
+  show(true);
+  window.dispatchEvent(new Event('wheel'));
+  paint();
+  show(false);
+  paint();
+  show(true);
+  document.activeElement = {};
+  paint();
+  assert.deepEqual(events, []);
+  document.activeElement = document.body;
+  show(true);
+  paint();
+  assert.deepEqual(events, ['focus', 'scroll']);
+});
+
+test('town sales keep the result page, address, budget and sort order for a return from the buyer tool', () => {
+  const tx = Array.from({ length: 16 }, (_, i) => sale({
+    block: String(101 + i), resale_price: String(380000 + 1000 * i),
+  }));
+  const initial = {};
+  const controls = mountTownSales(tx, { view: initial });
+  const link = controls.find(el => el.className === 'ts-compare');
+  assert.equal(link.href, '/buy/#compare-listings');
+  assert.equal(link.textContent, 'Compare two asking prices');
+  const address = controls.find(el => el.type === 'search');
+  const budget = controls.find(el => el.inputMode === 'decimal');
+  const order = controls.find(el => el.options.some(option => option.value === 'low'));
+  address.value = 'Bukit Batok Street 11';
+  budget.value = '390,000.01';
+  order.value = 'high';
+  order.change();
+  controls.find(el => el.textContent === 'Next').click();
+  link.click({ ctrlKey: true });
+  assert.equal(initial.snapshot().comparing, undefined);
+  link.click({});
+  const saved = initial.snapshot();
+  assert.equal(saved.comparing, true);
+  assert.equal(initial.snapshot().comparing, undefined);
+  assert.equal(saved.page, 6);
+  const resumed = {};
+  const next = mountTownSales(tx, { saved, view: resumed });
+  assert.equal(next.find(el => el.type === 'search').value, address.value);
+  assert.equal(next.find(el => el.inputMode === 'decimal').value, budget.value);
+  assert.equal(next.find(el => el.className === 'ts-count').textContent, '11 of 16 sales at $390,000.01 or less');
+  assert.equal(next.find(el => el.textContent === 'Previous').disabled, false);
+  assert.equal(next.find(el => el.textContent === 'Next').disabled, true);
+  assert.equal(resumed.snapshot().order, 'high');
+  next.find(el => el.textContent === 'Clear').click();
+  assert.equal(resumed.snapshot().page, 0);
+  assert.equal(resumed.snapshot().address, '');
+  const old = {};
+  mountTownSales(tx.slice(0, 5), { saved, view: old });
+  assert.equal(old.snapshot().page, 0);
+  const missing = {};
+  mountTownSales(tx, { saved: { ...saved, lease: 'missing' }, view: missing });
+  assert.equal(missing.snapshot().lease, 'any');
+  assert.equal(missing.snapshot().budget, '');
+  budget.value = 'invalid';
+  assert.equal(initial.snapshot(), null);
+  budget.value = '390k';
+  address.value = 'example@example.invalid';
+  assert.equal(initial.snapshot(), null);
+  address.value = '101';
+  assert.equal(initial.snapshot().address, '101');
+});
 
 test('a street with no sales of the selected flat type does not fall back to the north street', () => {
   const tx = [sale({ street_name: 'SERANGOON NTH AVE 1' })];

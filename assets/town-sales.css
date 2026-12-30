@@ -117,6 +117,7 @@ button.ts-example:focus-visible { outline: 3px solid currentColor; outline-offse
 .town-sales .ts-line strong:last-child { color: var(--emerald-text); font-variant-numeric: tabular-nums; }
 .town-sales .ts-body :is(li p,.ts-note) { margin: 4px 0 0; color: var(--ts-muted); font-size: .92rem; }
 .town-sales .ts-body .ts-note { border-top: 1px solid var(--ts-line); padding-top: 12px; margin-top: 14px; }
+.town-sales .ts-compare { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 36rem) {
   .town-sales .ts-line { flex-direction: column; gap: 1px; }
 }
