@@ -931,6 +931,99 @@ test('block checks compare the entire selected street, including hidden sales an
   assert.ok(rows.every(r => r.row.hidden), 'no filters change just because the visitor checks a block');
 });
 
+test('returning to recorded sales reconciles restored controls and keeps only a valid search in this history entry', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const input = (value = '') => ({
+    value, setAttribute() {}, removeAttribute() {}, remove() {}, replaceWith() {}, focus() {},
+    addEventListener(event, handler) { this[event] = handler; },
+  });
+  const on = {};
+  const history = {
+    state: { other: 42 }, writes: 0,
+    replaceState(state, title, url) {
+      this.writes++;
+      this.state = state;
+      this.url = url;
+    },
+  };
+  const status = { textContent: 'Search' };
+  const query = input(), budget = input(), size = input(), lease = input(), station = input();
+  const limits = { open: false, querySelector: () => null };
+  const clear = input();
+  const controls = {
+    '#sale-query': query, '#sale-limits': limits, '#sale-price': budget, '#sale-size': size,
+    '#sale-lease': lease, '#sale-station': station, 'button': clear, '[role="status"]': status,
+  };
+  const rows = ['101', '102', '103'].map((b, i) => ({
+    dataset: { b, s: 'EAST RD', size: i ? 'large' : 'mid', station: 'Central' },
+    cells: [null, null, { textContent: '62 yrs' }, { textContent: String(390000 + i * 10000) }],
+  }));
+  const street = { ...input(), dataset: { streetSales: 'EAST RD' }, textContent: 'East Road' };
+  const context = { priceCents, window: { history, addEventListener(event, handler) { on[event] = handler; } }, document: {
+    getElementById: () => null, createElement: () => input(),
+    querySelectorAll: key => key === '[data-street-sales]' ? [street] : [],
+  } };
+  vm.runInNewContext(source, context);
+  const setup = () => context.setup({ querySelector: key => controls[key] }, { querySelectorAll: key => key === 'tr[data-b]' ? rows : [] });
+  setup();
+  const visible = () => rows.filter(row => !row.hidden).map(row => row.dataset.b);
+  on.pagehide();
+  assert.equal(history.writes, 0);
+
+  // Chromium can restore selects after the module ran without firing change.
+  size.value = 'large';
+  on.pageshow({ persisted: false });
+  assert.equal(limits.open, true);
+  assert.equal(clear.disabled, false);
+  assert.deepEqual(visible(), ['102', '103']);
+  query.value = 'East Road';
+  budget.value = '400,000.01';
+  lease.value = '60plus';
+  station.value = 'Central';
+  budget.input();
+  assert.deepEqual(visible(), ['102']);
+  on.pagehide();
+  assert.equal(history.state.other, 42);
+  assert.equal(history.url, undefined);
+  clear.click();
+  assert.deepEqual(visible(), ['101', '102', '103']);
+  limits.open = false;
+  setup();
+  assert.deepEqual(visible(), ['102']);
+  assert.equal(query.value, 'East Road');
+  assert.equal(budget.value, '400,000.01');
+  assert.equal(station.value, 'Central');
+  assert.equal(lease.value, '60plus');
+  assert.equal(limits.open, true);
+  // A visitor can edit the restored budget while other assets are loading.
+  budget.value = '415k';
+  budget.input();
+  on.pageshow({ persisted: false });
+  assert.deepEqual(visible(), ['102', '103']);
+  assert.equal(budget.value, '415k');
+  on.pagehide();
+  clear.click();
+  on.pageshow({ persisted: true });
+  assert.deepEqual(visible(), ['101', '102', '103']);
+  on.pagehide();
+  assert.deepEqual(Object.keys(history.state), ['other']);
+
+  query.value = 'example@example.test';
+  budget.value = 'phone number';
+  on.pagehide();
+  assert.deepEqual(Object.keys(history.state), ['other']);
+  budget.value = '400k';
+  on.pagehide();
+  assert.deepEqual(Object.keys(history.state), ['other']);
+
+  Object.defineProperty(history, 'state', { get() { throw Error('history disabled'); } });
+  budget.value = query.value = '';
+  size.value = 'mid';
+  on.pageshow({ persisted: false });
+  assert.deepEqual(visible(), ['101']);
+  on.pagehide();
+});
+
 test('the street shortcut clears limits on demand and returns to the same block check', () => {
   const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const node = (value = '') => ({
@@ -958,7 +1051,7 @@ test('the street shortcut clears limits on demand and returns to the same block 
     elements: { block: node('101'), street: node('SERANGOON AVE 3') },
     querySelector: key => key === '[data-matches]' ? results : null,
   };
-  const context = { priceCents, window: { innerHeight: 844 }, document: {
+  const context = { priceCents, window: { innerHeight: 844, addEventListener() {} }, document: {
     getElementById: key => key === 'flatCheckForm' ? form : null, createElement: () => node(),
     querySelectorAll: key => key === '[data-street-sales]' ? streets : [],
   } };
