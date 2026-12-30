@@ -10,7 +10,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
 import { HUB_CSV } from './estate-csv.mjs';
-import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel } from './estate-sections.mjs';
+import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
 import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
 
 export const FLAT_TYPE_PAGES = [
@@ -218,6 +218,32 @@ function jumboLink(st, others) {
 const medianOrDash = (x) => (x.n >= MIN_TYPE_SALES ? money(x.med) : '–');
 const thinNote = (bands) => (bands.some((x) => x.n && x.n < MIN_TYPE_SALES) ? `\n  <p>A dash means fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.</p>` : '');
 
+function twoRoomComparison(st, esc) {
+  if (st.page.id !== '2-room') return '';
+  const sample = twoRoomSpace(st.rows);
+  if (!sample) return '<p id="space-and-lease">Some records are incomplete. Check size and lease details on the individual town pages.</p>';
+  if (!sample.median) return '';
+  const { area, lower, upper } = TWO_ROOM_SPACE;
+  const groups = st.towns.map(t => ({
+    ...t, ...twoRoomSpace(st.rows.filter(r => titleCase(r.town) === t.town)),
+  })).filter(t => t.matches.length >= MIN_TYPE_SALES)
+    .sort((a, b) => b.matches.length - a.matches.length || a.town.localeCompare(b.town));
+  const first = sample.lowerTotal >= MIN_TYPE_SALES
+    ? `At ${money(lower)} or less, ${num(sample.lowerMatches)} of ${num(sample.lowerTotal)} met both conditions.`
+    : '';
+  const omitted = sample.matches.length - groups.reduce((sum, t) => sum + t.matches.length, 0);
+  const note = omitted ? ` The national total includes ${num(omitted)} more ${omitted === 1 ? 'sale' : 'sales'} in towns with fewer than ${MIN_TYPE_SALES} matches.` : '';
+  const tableHtml = groups.length ? `
+  <p>Choose a town to see the sales. Each row shows how many flats meeting both conditions sold within budget and the median price of those sales.${note}</p>
+${table('2-room sales with at least ' + area + ' m² and 60 years left for up to ' + money(upper),
+    ['Town', 'Up to ' + money(upper), 'Median price'],
+    groups.map(t => [`<a href="/hdb-prices/${t.slug}/#2-room">${esc(t.town).replace('/', '/<wbr>')}</a>`,
+      `${num(t.matches.length)} of ${num(t.comparable.length)}`, money(t.median)]))}` : '';
+  return `
+  <h2 id="space-and-lease">Which towns had 2-room flats of ${area} m² or more for ${money(upper)} or less?</h2>
+  <p>Of the ${num(sample.within)} 2-room HDB flats sold for ${money(upper)} or less in Singapore from ${period(st)}, <strong>${num(sample.matches.length)} had at least ${area} m² and 60 years left on the lease</strong> at sale.${first ? ' ' + first : ''} Floor areas are approximate.</p>${tableHtml}`;
+}
+
 export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
   const { type } = st.page;
   const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
@@ -231,12 +257,13 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
   };
   const townLink = (t) => `<a href="${townHref(t)}">${esc(t.town).replace('/', '/<wbr>')}</a>`;
   const first = st.budgets[0];
+  const space = twoRoomComparison(st, esc);
   const wa = encodeURIComponent(`Hi Joe, can you check what my ${type} HDB flat could sell for? It is at Block [number], [street].`);
   const terrace = st.highest !== st.highestFlat;
   return `${valueCard}
   <nav class="town-nav" aria-label="On this page">
     <a href="#by-town">By town</a>
-    <a href="#budget">Budget</a>${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
+    <a href="#budget">Budget</a>${space ? '\n    <a href="#space-and-lease">Size and lease</a>' : ''}${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
@@ -250,7 +277,7 @@ ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease lef
   <p>${num(first.n)} of the ${num(st.n)} flats (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${first.top ? ` ${esc(first.top.town)} had the most, with ${num(first.top.n)}.` : ''}</p>
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
     st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
-  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
+  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],

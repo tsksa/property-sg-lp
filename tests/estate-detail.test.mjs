@@ -1321,6 +1321,23 @@ test('changing either minimum updates the visible sales immediately, and Clear r
   assert.equal(list.children.length, 3);
 });
 
+test('the space and lease shortcut keeps every storey and rejects a stale count, total or median', () => {
+  const tx = Array.from({ length: 12 }, (_, i) => sale({
+    floor_area_sqm: '45', remaining_lease: '60 years', resale_price: i < 10 ? '400000' : '400000.01',
+  }));
+  const size = { minArea: 45, minStorey: 0, count: 10, total: 12, median: 400000 };
+  const choose = patch => mountTownSales(tx, { choice: { cap: '400,000', size: { ...size, ...patch } } });
+  const elements = choose({});
+  assert.equal(elements.find(el => el.className === 'ts-count').textContent, '10 of 12 sales at $400,000 or less');
+  assert.equal(elements.find(el => el.className === 'ts-storey').value, '');
+  assert.equal(elements.find(el => el.className === 'ts-area').value, '45');
+  for (const patch of [{ count: 11 }, { total: 11 }, { median: 399999 }]) {
+    const controls = choose(patch);
+    assert.match(controls.find(el => el.className === 'ts-count').textContent, /does not match/);
+    assert.equal(controls.find(el => el.tag === 'ul').children.length, 0);
+  }
+});
+
 test('annual price shortcuts preserve all lease lengths and reject stale totals, counts, prices, areas or leases', () => {
   const tx = Array.from({ length: 11 }, (_, i) => sale({ resale_price: i < 10 ? '700000' : '700000.01' }));
   const annual = { limit: 700000, within: 10, total: 11, median: 700000, area: 67, lease: 58 };

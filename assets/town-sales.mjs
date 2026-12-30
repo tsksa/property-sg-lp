@@ -491,14 +491,16 @@ function mount(panel, rows, data, type, samples, periods, space, heading) {
     const limit = comparison?.limit || annual?.limit || (near?.within ? near.limit : null);
     budget.value = limit ? limit.toLocaleString('en-SG') : cap || '';
     area.value = size ? String(size.minArea) : '';
-    storey.value = size ? String(size.minStorey) : '';
+    storey.value = size?.minStorey ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : annual?.band || 'any';
     if (station) station.value = near?.name || '';
     order.value = near && !near.within ? 'low' : 'newest';
     if (period) period.value = data.from;
-    const stale = size && searchTownSales(rows, {
+    const sample = size && townSelection(rows, {
       budget: cap, lease: '60plus', minArea: size.minArea, minStorey: size.minStorey,
-    })?.length !== size.count;
+    });
+    const stale = size && (sample?.sales.length !== size.count || (size.total !== undefined &&
+      (sample.total !== size.total || matchedMedian(sample.sales) !== size.median)));
     if ((comparison && !verified.has(comparison)) || (near && !matchesStationBudget(samples, near)) ||
         (annual && !matchesAnnualBudget(rows, annual)) || stale) {
       heading('');
@@ -648,17 +650,23 @@ function setup({ town, to, counts }) {
       const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
       button.addEventListener('click', () => reveal({ cap, button }));
       actions.append(button);
-      const sample = section.querySelector('[data-ts-area][data-ts-storey][data-ts-matches]');
-      if (sample) {
-        const { tsArea, tsStorey, tsMatches } = sample.dataset;
-        const openSample = node('button', `See ${tsMatches} matching ${type} sales`, 'ts-example');
-        openSample.type = 'button';
-        space = { minArea: Number(tsArea), minStorey: Number(tsStorey), count: Number(tsMatches) };
-        openSample.addEventListener('click', () => reveal({ cap, size: space, button: openSample }));
-        const group = node('span', '', 'ts-examples');
-        group.append(openSample);
-        sample.parentElement.append(group);
+    }
+    const sample = section.querySelector('[data-ts-area][data-ts-matches]');
+    const limit = sample?.dataset.tsLimit || example?.dataset.tsBudget;
+    if (sample && limit) {
+      const { tsArea, tsStorey, tsMatches, tsTotal, tsMedian } = sample.dataset;
+      const cap = Number(limit).toLocaleString('en-SG');
+      const openSample = node('button', `See ${tsMatches} matching ${type} sales`, 'ts-example');
+      openSample.type = 'button';
+      space = { minArea: Number(tsArea), minStorey: Number(tsStorey || 0), count: Number(tsMatches) };
+      if (sample.dataset.tsLimit) {
+        space.total = Number(tsTotal);
+        space.median = Number(tsMedian);
       }
+      openSample.addEventListener('click', () => reveal({ cap, size: space, button: openSample }));
+      const group = node('span', '', 'ts-examples');
+      group.append(openSample);
+      sample.parentElement.append(group);
     }
     async function open() {
       if (!details.open || loading || applyChoice) return;
