@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
-import { leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits } from '../assets/estate-sales.mjs';
+import { leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits, streetComparison } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, lowestByLease, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -914,13 +914,92 @@ test('the guide form sends the flat, plan and contact details, and never before 
   assert.ok(body.time_on_form_ms >= serverFloor);
 });
 
+test('block checks compare the entire selected street, including hidden sales and other floors', () => {
+  const street = 'JURONG WEST ST 65';
+  const sale = (b, cents, s = street) => ({ row: { hidden: true, dataset: { b, s } }, cents });
+  const rows = [
+    sale('673C', 57800000), sale('673C', 59200000), sale('673C', 61000000),
+    sale('673A', 63000000), sale('671', 64400000), sale('672', 70700000),
+    sale('673C', 99000000, 'JURONG WEST ST 64'), sale('673B', 39000000, 'JURONG WEST ST 651'),
+  ];
+  assert.deepEqual(streetComparison(rows, street, ' 673c '), { count: 6, median: 620000, own: 3 });
+  assert.deepEqual(streetComparison(rows, street, '673'), { count: 6, median: 620000, own: 0 });
+  assert.equal(streetComparison(rows.slice(0, 4), street, '673C'), null);
+  assert.equal(streetComparison(rows, 'other', '673C'), null);
+  assert.equal(streetComparison(rows.concat(sale('671', null)), street, '673C'), null);
+  assert.equal(streetComparison(rows.map(r => sale('673C', r.cents)), street, '673C'), null);
+  assert.ok(rows.every(r => r.row.hidden), 'no filters change just because the visitor checks a block');
+});
+
+test('the street shortcut clears limits on demand and returns to the same block check', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const node = (value = '') => ({
+    value, dataset: {}, children: [], isConnected: true,
+    setAttribute() {}, removeAttribute() {}, remove() {}, replaceWith() {},
+    append(...items) { this.children.push(...items); },
+    addEventListener(event, handler) { this[event] = handler; },
+    focus() { this.focused = true; }, scrollIntoView() {},
+  });
+  const query = node('999'), price = node('340k'), status = node();
+  const controls = {
+    '#sale-query': query, '#sale-limits': { querySelector: () => null }, '#sale-price': price,
+    '#sale-size': node('small'), '#sale-lease': node('60plus'), '#sale-station': node('Central'),
+    'button': node(), '[role="status"]': status,
+  };
+  const rows = [400000, 410000, 420000, 430000, 440000, 500000].map((amount, i) => ({
+    dataset: { s: i < 5 ? 'SERANGOON AVE 3' : 'SERANGOON NTH AVE 3', b: String(101 + i) },
+    cells: [null, null, { textContent: '50 yrs' }, { textContent: '$' + amount }],
+  }));
+  const streets = ['SERANGOON AVE 3', 'SERANGOON NTH AVE 3'].map(streetSales => ({
+    ...node(), dataset: { streetSales }, textContent: streetName(streetSales),
+  }));
+  const results = node();
+  const form = {
+    elements: { block: node('101'), street: node('SERANGOON AVE 3') },
+    querySelector: key => key === '[data-matches]' ? results : null,
+  };
+  const context = { priceCents, window: { innerHeight: 844 }, document: {
+    getElementById: key => key === 'flatCheckForm' ? form : null, createElement: () => node(),
+    querySelectorAll: key => key === '[data-street-sales]' ? streets : [],
+  } };
+  vm.runInNewContext(source, context);
+  context.setup({ ...node(), querySelector: key => controls[key], offsetHeight: 200 },
+    { id: 'sale-records', querySelectorAll: key => key === 'tr[data-b]' ? rows : [] });
+  results['jte:flat-matches']();
+  const [heading, detail, view] = results.children[0].children;
+  assert.match(heading.textContent, /\$420,000/);
+  assert.match(detail.textContent, /5 sales on Serangoon Avenue 3, including 1 in this block/);
+  assert.equal(view.type, 'button');
+  assert.equal(price.value, '340k');
+  assert.equal(query.value, '999');
+  view.click();
+  assert.equal(query.value, 'Serangoon Avenue 3');
+  for (const key of ['price', 'lease', 'size', 'station']) assert.equal(controls['#sale-' + key].value, '');
+  assert.equal(status.focused, true);
+  assert.deepEqual(rows.map(r => r.hidden), [false, false, false, false, false, true]);
+  const back = status.children.at(-1);
+  assert.equal(back.type, 'button');
+  back.click();
+  assert.equal(view.focused, true);
+  assert.equal(form.elements.block.value, '101');
+});
+
 test('Enter in step 1 updates the matching sales, high floors first for 13 and above, and a buyer never sends an enquiry', () => {
   const listed = [];
-  const sale = (floor, month, ...area) => ({ getAttribute: (name) => ({ 'data-b': '228', 'data-s': 'other', 'data-f': String(floor) })[name], cells: ['', `floor ${floor}`, '', '', month, ...area].map((textContent) => ({ textContent })) });
-  const on = {}; let prevented = 0; let sent = 0; let searches = 0;
-  const node = () => ({ appendChild(el) { if (/floor \d/.test(el.textContent)) listed.push(el.textContent); }, focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {}, textContent: '' });
+  const sale = (floor, month, ...area) => ({ getAttribute: (name) => ({ 'data-b': '228', 'data-s': 'BT BATOK ST 21', 'data-f': String(floor) })[name], cells: ['', `floor ${floor}`, '', '', month, ...area].map((textContent) => ({ textContent })) });
+  const on = {}; let prevented = 0; let sent = 0; let searches = 0; let compared = 0;
+  const node = (tag) => ({
+    tag, children: [], textContent: '',
+    append(text) { this.textContent += text; },
+    appendChild(el) {
+      this.children.push(el);
+      if (el.tag === 'li') listed.push(el);
+    },
+    dispatchEvent(event) { if (event.type === 'jte:flat-matches') compared += 1; },
+    focus() { searches += 1; }, scrollIntoView() {}, setAttribute() {},
+  });
   const field = (value) => ({ value, tagName: 'INPUT', reportValidity: () => true, options: [{ text: value }], selectedIndex: 0 });
-  const elements = { block: field('228'), street: field('other'), storey: field('13'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
+  const elements = { block: field('228'), street: field('BT BATOK ST 21'), storey: field('13'), intent: field('Selling'), name: field('Test'), phone: field('91234567'), selling_timeline: field('Now') };
   const first = { disabled: true, hidden: true, querySelectorAll: () => [elements.block], addEventListener: (event, fn) => { on[event] = fn; } };
   const second = { disabled: true, hidden: true };
   const show = { type: 'submit', textContent: '', addEventListener() {} };
@@ -932,7 +1011,7 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   };
   let now = 0;
   vm.runInNewContext(read('js/flat-check.js'), {
-    window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
+    Event, window: { location: { pathname: '/hdb-prices/bukit-batok/3-room/' } },
     document: { getElementById: () => form, addEventListener() {}, querySelectorAll: () => [sale(19, '2026-10', '67 m²'), sale(13, '2026-03', '–'), sale(10, '2026-11')], createElement: node },
     Date: class extends Date { static now() { return now; } },
     fetch: () => { sent += 1; return new Promise(() => {}); },
@@ -941,16 +1020,18 @@ test('Enter in step 1 updates the matching sales, high floors first for 13 and a
   const enter = { key: 'Enter', target: elements.block, preventDefault() { prevented += 1; } };
   on.keydown(enter);
   assert.ok(!second.disabled);
-  assert.deepEqual(listed.map(line => line.match(/floor (\d+)/)[1]), ['19', '13', '10']);
-  assert.match(listed[0], /floor 19, 67 m², .*Oct\u00a02026$/);
-  assert.match(listed[1], /Mar\u00a02026$/);
-  assert.match(listed[2], /Nov\u00a02026$/);
-  assert.doesNotMatch(listed.join(' '), /undefined|–/);
+  const lines = listed.map(item => item.children.at(-1).textContent);
+  assert.deepEqual(lines.map(line => line.match(/floor (\d+)/)[1]), ['19', '13', '10']);
+  assert.match(lines[0], /floor 19, 67 m²,/);
+  assert.doesNotMatch(lines.join(' '), /undefined|–/);
+  assert.deepEqual(listed[0].children.map(child => child.tag), ['strong', 'time', 'span']);
+  assert.deepEqual(listed.map(item => item.children[1].dateTime), ['2026-10', '2026-03', '2026-11']);
+  assert.deepEqual(listed.map(item => item.children[1].textContent), ['Oct\u00a02026', 'Mar\u00a02026', 'Nov\u00a02026']);
   listed.length = 0;
   elements.storey.value = '10';
   on.keydown(enter);
-  assert.deepEqual(listed.map(line => line.match(/floor (\d+)/)[1]), ['10', '13', '19']);
-  assert.deepEqual([prevented, searches, sent], [2, 2, 0]);
+  assert.deepEqual(listed.map(item => item.children.at(-1).textContent.match(/floor (\d+)/)[1]), ['10', '13', '19']);
+  assert.deepEqual([prevented, searches, compared, sent], [2, 2, 2, 0]);
   elements.intent.value = 'Buying';
   on.submit({ preventDefault() {} });
   assert.ok(second.disabled);

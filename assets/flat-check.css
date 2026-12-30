@@ -22,6 +22,18 @@
 .fc a{color:#047857;text-decoration:underline}
 .fc [data-matches]{margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#f1f5f2}
 .fc [data-matches] ul{margin:0 0 8px;padding-left:20px}
+.fc [data-matches] .fc-records{padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.fc .fc-records li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0;padding:9px 0;line-height:1.4}
+.fc .fc-records li+li{border-top:1px solid rgba(104,129,140,.32)}
+.fc .fc-records time{margin-left:auto;font-size:.88rem}
+.fc .fc-records li>span:last-child{flex-basis:100%;font-size:.92rem}
+.fc .fc-street{margin:14px 0 8px;padding-top:12px;border-top:1px solid rgba(11,30,63,.22)}
+.fc .fc-street p{margin:4px 0 8px}
+.fc .fc-street button{padding:9px 14px;border:1px solid currentColor;background:transparent;color:#065f46;text-wrap:balance}
+.fc .fc-street button:hover{text-decoration:underline;text-underline-offset:3px}
+#sale-status button{margin-top:10px}
+html.jt-theme-dark .fc .fc-street{border-color:#455b74}
+html.jt-theme-dark .fc .fc-street button{color:#6ee7c1}
 .fc .fc-err{margin-top:12px;font-weight:600;color:#b42318}
 .fc .fc-done{scroll-margin:110px;padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
 @media(max-width:600px){.fc{padding:20px 16px}.fc-row{grid-template-columns:1fr}.fc button{width:100%}}
