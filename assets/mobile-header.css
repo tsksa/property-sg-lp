@@ -89,6 +89,33 @@ html.jt-theme-dark .jt-sh ~ main .ptbl tr:target{outline-color:#6ee7c1}
   body.jt-mobile-nav-open .jt-bb:not([hidden]){display:none}
 }
 
+/* Leave room to scroll the last link above the fixed notice. On phones
+   with an inline choice the form already makes room for it. */
+html:has(body > :is(.jt-cb,.cookie-banner).show){
+  scroll-padding-bottom:calc(var(--jt-notice-height,0px) + 26px + env(safe-area-inset-bottom))
+}
+body:has(> :is(.jt-cb,.cookie-banner).show)::after{content:"";display:block;height:calc(var(--jt-notice-height,0px) + 24px)}
+
+/* Long disclosures can scroll without taking either choice off screen. */
+body > :is(.jt-cb,.cookie-banner).show{box-sizing:border-box;max-height:min(48svh,48vh);overflow:auto}
+body > :is(.jt-cb,.cookie-banner).show p{min-width:0;min-height:0;max-height:calc(min(48svh,48vh) - 32px);overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+body > :is(.jt-cb,.cookie-banner).show p:focus-visible{outline:2px solid #6ee7c1;outline-offset:2px}
+body :is(.jt-cb,.cookie-banner).show button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:768px){
+  html:has(body.jt-bb-on > .jt-cb.show),html:has(.nl-mobile-cta,.lp-wa-float):has(body > .jt-cb.show){
+    scroll-padding-bottom:calc(var(--jt-notice-height,0px) + 96px + env(safe-area-inset-bottom))
+  }
+  body > .jt-cb.show p{flex:0 1 auto}
+  body :is(.jt-cb,.cookie-banner).show :is(.jt-cb-actions,.cookie-actions){grid-template-columns:repeat(2,minmax(0,1fr))}
+  body :is(.jt-cb,.cookie-banner).show button{padding-inline:6px}
+}
+@media(min-width:480px) and (max-height:480px){
+  body > :is(.jt-cb,.cookie-banner).show{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,10rem + 12px,46%);grid-template-rows:minmax(0,auto);gap:10px;align-items:center;padding:8px 12px;max-height:min(40svh,40vh)}
+  body > :is(.jt-cb,.cookie-banner).show p{max-height:calc(min(40svh,40vh) - 18px)}
+  body > :is(.jt-cb,.cookie-banner).show :is(.jt-cb-actions,.cookie-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  body > :is(.jt-cb,.cookie-banner).show button{padding:6px;min-height:44px}
+}
+
 @media(max-width:380px){
   .jt-mh-logo-brand{display:none}
   .jt-mh-context-cta{padding-inline:10px!important;font-size:.74rem!important}
