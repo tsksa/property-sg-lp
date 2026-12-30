@@ -20,6 +20,12 @@ test('large HDB and BTO amounts scale with the available result width', () => {
   assert.match(bto, /#btoBreakdown \.calc-result-value\{[^}]*font-size:min\(1\.48rem,16cqi\)[^}]*flex-shrink:0;max-width:100%/);
 });
 
+test('reduced motion leaves enlarged text at its final size for fragment navigation', () => {
+  const rule = html.match(/@media \(prefers-reduced-motion: reduce\)\s*\{([^}]+)\}/)?.[1];
+  assert.match(rule, /transition:\s*none\s*!important/);
+  assert.match(rule, /scroll-behavior:\s*auto\s*!important/);
+});
+
 test('a guide link stays on the cash or repayment section after the initial result opens', async () => {
   const script = html.match(/<script data-jt-loan-link>([\s\S]*?)<\/script>/)[1];
   async function visit({hash = '#resaleCashPanel', y = 835, type = 'navigate', cancel, hidden} = {}) {
@@ -46,7 +52,7 @@ test('a guide link stays on the cash or repayment section after the initial resu
     await new Promise(resolve => setImmediate(resolve));
     return calls;
   }
-  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title', '#hdb-budget']) {
+  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title', '#bank-loan-by-age', '#hdb-budget']) {
     assert.deepEqual(await visit({hash}), [['start', 'instant']]);
   }
   for (const cancel of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'pagehide', 'hashchange']) {

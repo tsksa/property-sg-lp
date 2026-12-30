@@ -251,6 +251,34 @@ test('the budget fields allow the worked salary and fractional debt payments', (
   assert.match(html, /id="bankRate" min="0" max="100" step="0\.0001"/);
 });
 
+test('bank estimates by age agree with the flat budget and an independent present value calculation', () => {
+  const example = html.match(/<h3 id="bank-loan-by-age"[^>]*>[\s\S]+?<\/table>[\s\S]+?<\/div>\s*<p>[\s\S]+?<\/div>/)?.[0];
+  assert.ok(example);
+  assert.match(html, /id="ageHelp"[^>]*>[^\n]*href="#bank-loan-by-age"/);
+  assert.match(example, /href="#hdb-budget"/);
+  assert.match(example, /S\$8,000 gross a month with no other debts/);
+  assert.match(example, /S\$50,000 cash, S\$80,000 of usable CPF/);
+  assert.match(example, /4% assessment rate/);
+  const rows = [...example.matchAll(/<tr><th scope="row">(\d+)<\/th><td>(\d+)<\/td><td>S(\$[\d,]+)<\/td><td>S(\$[\d,]+)<\/td><\/tr>/g)];
+  assert.deepEqual(rows.map(row => Number(row[1])), [35, 45, 50, 55, 60]);
+  for (const [, age, years, loan, budget] of rows) {
+    const view = renderAffordability({ age, income: 8000, cash: 50000, cpfOA: 80000, otherDebt: 0, bankRate: 4, tenure: 25 }, 'Bank');
+    assert.equal(Number(years), Math.min(25, 65 - Number(age)));
+    assert.equal(view('maxLoan'), loan);
+    assert.equal(view('maxPrice'), budget);
+    assert.ok(view('maxPriceDetail').includes(years + '-year tenure'));
+    const capacity = Array.from({ length: 12 * Number(years) }, (_, m) => 2400 / (1 + .04 / 12) ** (m + 1))
+      .reduce((a, b) => a + b, 0);
+    const maxLoan = Math.min(capacity, 130000 * 3);
+    assert.equal(loan, '$' + Math.round(maxLoan).toLocaleString('en-SG'));
+    assert.equal(budget, '$' + Math.round(maxLoan + 130000).toLocaleString('en-SG'));
+  }
+  const [, , years, loan, price] = rows.find(row => row[1] === '55');
+  const answer = example.split('<table')[0];
+  assert.ok(answer.includes('S' + loan + ' over ' + years + ' years'));
+  assert.ok(answer.includes('S' + price));
+});
+
 test('the joint borrower example uses different ages for HDB and bank tenure', () => {
   assert.doesNotMatch(html, /youngest borrower/i);
   assert.match(html, /id="joint-loan-age"/);
