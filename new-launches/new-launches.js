@@ -89,6 +89,23 @@
     });
   }
 
+  // WebKit can place the next field under the fixed contact bar on Tab.
+  var contactBar = document.querySelector('.nl-mobile-cta');
+  var projectForm = document.querySelector('form#projectForm');
+  if(contactBar && projectForm){
+    projectForm.addEventListener('focusin', function(event){
+      var field = event.target;
+      requestAnimationFrame(function(){
+        if(document.activeElement !== field || !contactBar.offsetHeight) return;
+        var box = field.getBoundingClientRect();
+        var top = contactBar.getBoundingClientRect().top;
+        if(box.height && box.height < top && box.bottom > top && box.top < window.innerHeight){
+          window.scrollBy({top:Math.ceil(box.bottom - top + 8), behavior:'instant'});
+        }
+      });
+    });
+  }
+
   // Scroll reveal
   if('IntersectionObserver' in window){
     // Keep the rightmost sales figures readable, including on a direct link.
