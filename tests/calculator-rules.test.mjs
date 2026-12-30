@@ -38,6 +38,55 @@ function renderAffordability(overrides = {}, loanType = 'HDB', tracking = {}) {
   return (id, prop = 'textContent') => elements.get(id)[prop];
 }
 
+test('Back reconciles the HDB budget, bank fields and draft without recording a new estimate', () => {
+  const inputs = { income: 8000, cash: 50000, cpfOA: 80000, age: 35, tenure: 25, otherDebt: 0, bankRate: 4 };
+  const fields = {};
+  const get = id => fields[id] ??= { addEventListener() {}, setAttribute() {} };
+  for (const [id, amount] of Object.entries(inputs)) get(id).value = String(amount);
+  const hdb = { value: 'HDB', checked: true };
+  const bank = { value: 'Bank', checked: false };
+  const document = {
+    getElementById: get,
+    querySelector: () => hdb.checked ? hdb : bank,
+    querySelectorAll: () => [],
+  };
+  const events = [];
+  const window = {
+    addEventListener(name, fn) { this[name] = fn; },
+    jtTrackCalculator(...args) { events.push(args); },
+  };
+  const start = html.indexOf('const fmt =');
+  vm.runInNewContext(html.slice(start, html.indexOf('</script>', start)), { document, dollarCents, window });
+  const draft = () => new URL(get('calcWhatsapp').href).searchParams.get('text');
+  assert.equal(get('budgetQuick').textContent, '$520,000');
+  assert.equal(get('bankChecks').disabled, true);
+
+  // Chromium can restore the loan selection, age and term after the module runs.
+  hdb.checked = false;
+  bank.checked = true;
+  get('age').value = '55';
+  get('tenure').value = '15';
+  window.pageshow({ persisted: false });
+  assert.equal(get('bankChecks').hidden, false);
+  assert.equal(get('bankChecks').disabled, false);
+  assert.equal(get('budgetQuick').textContent, '$367,048');
+  assert.equal(get('maxLoan').textContent, '$237,048');
+  assert.equal(get('monthlyPayment').textContent, '$2,400');
+  assert.ok(draft().includes('$367,048 (Bank loan, 10-year tenure)'));
+
+  get('bankRate').value = '5.25';
+  window.pageshow({ persisted: true });
+  assert.equal(get('maxPrice').textContent, '$353,689');
+  assert.ok(draft().includes('$353,689'));
+
+  get('age').value = '65';
+  window.pageshow({ persisted: false });
+  assert.equal(get('budgetQuick').textContent, 'Check entries');
+  assert.equal(get('maxPrice').textContent, '—');
+  assert.doesNotMatch(draft(), /budget|tenure|\$/);
+  assert.deepEqual(events, []);
+});
+
 test('calculator amounts accept explicit zero without changing the positive-only property price parser', () => {
   for (const raw of ['0', ' S$0.00 ', 'SGD 0', '.00']) {
     assert.equal(dollarCents(raw), 0);
