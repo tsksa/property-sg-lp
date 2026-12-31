@@ -93,7 +93,7 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-29',
+    modified: '2026-12-31',
     citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.hdbListingGuide, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
@@ -145,6 +145,7 @@ html.jt-theme-dark #main .article{background:transparent}
 #listing-answer span+span{margin-top:8px}
 #listing-answer b{font-size:1.0625rem;display:block}
 .listing-method{margin-bottom:18px;container-type:inline-size}
+#listing-help{scroll-margin-block-start:max(160px,9rem)}
 #three-room-budget{margin-bottom:10px}
 .article-body .budget-example{margin:14px 0 18px;table-layout:fixed;font-variant-numeric:tabular-nums}
 .budget-example caption{text-align:left;font-size:.9rem;font-weight:600;margin-bottom:8px}
@@ -259,7 +260,8 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
 <p>Open ${src('hdbFindFlat', 'Find a Flat on the HDB Flat Portal')}. Under <strong>Mode of sale</strong>, choose <strong>Resale</strong>. Set your location, flat type and price range. Use <strong>More filters</strong> to narrow the remaining lease and floor range.</p>
 <p>You can see the asking price without an HFE letter. With a valid HFE letter, you can ${src('hdbListings', 'contact the seller or their agent through HDB')} to arrange a viewing. See ${src('hdbListingGuide', 'HDB’s buyer guide (PDF, page 38)')}.</p>
 <details class="listing-method">
-  <summary id="listing-help">What if Find a Flat won’t open?</summary>
+  <summary>What if Find a Flat won’t open?</summary>
+  <p id="listing-help">Have one listing? <a href="/neighbour-prices/#block-search">Check sales in the same block</a> using the block number and street. Leave out the unit number.</p>
   <p>If you saved two listings, <a href="#compare-listings">compare their asking prices</a> using the price and floor area of each flat.</p>
   <p>Still looking? <a href="/hdb-prices/#resale-budgets">See which towns had sales within your budget</a>. These are past sales. Check current availability with the seller or their agent.</p>
 </details>

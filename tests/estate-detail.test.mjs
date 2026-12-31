@@ -541,6 +541,8 @@ test('the listing shortcut separates available homes from sales within the examp
     const limit = LIMITS[`${page.town} ${page.id}`];
     const town = page.town.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     assert.ok(buyer.includes('href="https://homes.hdb.gov.sg/home/finding-a-flat"'), dir);
+    assert.match(buyer.split('</p>')[0], /<a href="\/buy\/#listing-help">HDB not loading\?<\/a>$/, dir);
+    assert.equal(buyer.split('href="/buy/#listing-help"').length, 2, dir);
     assert.ok(buyer.includes(`Mode of sale to Resale and Location to ${town === 'Central Area' ? 'Central' : town}.`));
     assert.ok(buyer.includes('href="/buy/#compare-listings"'));
     assert.match(buyer, /registered sales.*current availability/);

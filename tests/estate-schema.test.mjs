@@ -955,6 +955,13 @@ test('the buyer section uses "an" before a town that starts with a vowel', () =>
   assert.match(buyerSection({ t: 'Yishun', esc }), /found a Yishun flat for sale/);
 });
 
+test('the original buyer note used for the block budget excludes only the listing help link', () => {
+  const params = { t: 'Bedok', esc };
+  const original = buyerSection({ ...params, showHelp: false });
+  assert.ok(!original.includes('#listing-help'));
+  assert.equal(buyerSection(params).replace(' <a href="/buy/#listing-help">HDB not loading?</a>', ''), original);
+});
+
 test('the hub call-outs and the block panels have dark-theme rules', () => {
   for (const html of [readHub(), readTown(townDirs()[0])]) {
     assert.match(html, /html\.jt-theme-dark :is\(\.callouts p,details\.blk\)\{background:#102447;border-color:rgba\(255,255,255,\.12\)/);
@@ -1652,6 +1659,9 @@ test('each town directs buyers to HDB’s live listings separately from its regi
     assert.ok(readTown(town).includes('main p a:not([class])'), town);
     const location = town === 'central-area' ? 'Central' : name;
     assert.ok(section.includes('Set Mode of sale to Resale and Location to ' + location + '.'), town);
+    const help = '<a href="/buy/#listing-help">HDB not loading?</a>';
+    assert.ok(section.split('</p>')[0].endsWith(help), town);
+    assert.equal(section.split(help).length, 2, town);
     assert.match(section, /registered sales, not live listings/);
     assert.ok(section.includes('https://wa.me/'), town);
   }

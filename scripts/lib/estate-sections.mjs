@@ -1047,15 +1047,19 @@ ${streets.join('\n')}
 const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun',
   'Bukit Batok', 'Hougang', 'Jurong East', 'Sembawang', 'Sengkang', ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
 
-export function findListings(town) {
+export function findListings(town, { typeTip, showHelp = true } = {}) {
   // The Flat Portal calls the resale dataset’s Central Area “Central”.
   const location = town === 'Central Area' ? 'Central' : town;
-  return `<a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.`;
+  const tip = typeTip ? ` ${typeTip}` : '';
+  const help = showHelp ? ' <a href="/buy/#listing-help">HDB not loading?</a>' : '';
+  return `<a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.${tip}${help}`;
 }
 
 const COMPARE_LISTINGS = '<a href="/buy/#compare-listings">Compare two asking prices</a>';
 
 // Keep the shortcuts tied to sections that qualified in this month's data.
+// Trim the guide's indentation so the help link leaves room
+// for street groups in the same page budget.
 export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, compareThreeSizes, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
   const showTwo = compareSmallFlats(t) || OPTIONAL_TWO_ROOM_TOWNS.has(t);
@@ -1082,16 +1086,16 @@ export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourS
     <a class="est-sell-alt" href="/calculator/" data-cta-location="estate_buyer_loan" data-calculator="repayment" data-entry-point="estate_buyer" data-lead-type="hdb_buyer">Estimate monthly loan payments →</a>
     <a class="est-sell-alt" href="/buy/" data-cta-location="estate_buyer_steps" data-lead-type="hdb_buyer">How to buy a resale flat →</a>
   </div>
-  </section>`;
+  </section>`.replace(/(?:^|\n) +(?=<)/g, '');
 }
 
 /** "Looking at HDB flats for sale in <town>?": sold prices, not listings. */
-export function buyerSection({ t, esc }) {
+export function buyerSection({ t, esc, showHelp = true }) {
   const wa = encodeURIComponent(`Hi Joe, I'm looking at an HDB flat for sale in ${t}. Can you help me compare the asking price with recent sales?`);
   const town = esc(t);
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${town}?</h2>
-  <p>${findListings(town)}</p>
+  <p>${findListings(town, { showHelp })}</p>
   <p>We show registered sales, not live listings. Already found ${article(t)} ${town} flat for sale? Match street, type and lease. ${COMPARE_LISTINGS}.</p>
   <p><a class="est-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-buyer',town:'${town}'});">Ask me to check an asking price on WhatsApp →</a></p>
   </section>`;

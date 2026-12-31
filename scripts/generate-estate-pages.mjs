@@ -599,7 +599,8 @@ for (const town of towns) {
   // A shorter guide leaves room for the price comparison. Keep the same
   // block threshold as the original buyer note unless the guide costs more.
   const buyerBytes = guide ? Buffer.byteLength(guide + pairedBudget) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
-  const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc }))) : buyerBytes;
+  // Keep that original floor fixed. The rendered layout already includes listing help.
+  const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc, showHelp: false }))) : buyerBytes;
   const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
