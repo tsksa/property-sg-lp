@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HDB BTO Calculator — Budget & Downpayment 2026 | PropertySG</title>
+<title>HDB BTO Calculator — Budget &amp; Downpayment | PropertySG</title>
 <meta name="description" content="Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
@@ -38,7 +38,7 @@
   "@type": "WebPage",
   "name": "HDB BTO Calculator — Budget & Downpayment | Joe Tay",
   "url": "https://joetay.com/bto-calculator/",
-  "dateModified": "2026-12-30",
+  "dateModified": "2027-01-01",
   "description": "Use the HDB BTO calculator to estimate your budget and monthly instalment. Check cash for booking and bank financing separately from CPF savings.",
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
@@ -109,6 +109,11 @@
    "@type": "Question",
    "name": "How much downpayment do I need for a BTO flat?",
    "acceptedAnswer": {"@type": "Answer", "text": "If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself."}
+  },
+  {
+   "@type": "Question",
+   "name": "How much is the downpayment for a 4-room BTO flat?",
+   "acceptedAnswer": {"@type": "Answer", "text": "With a 75% loan, the downpayment is 25% of the price. For a 4-room flat at Sembawang Anchor’s November 2026 starting price of $312,000 before grants, that comes to $78,000. On the standard schedule, you pay $31,200 by signing with an HDB loan or $62,400 with a bank loan. The bank amount includes at least $15,600 in cash. The $2,000 booking fee counts towards the downpayment."}
   },
   {
    "@type": "Question",
@@ -284,6 +289,20 @@ html.jt-theme-dark .calc-disclaimer h2{color:#f8fafc}
 .calc-table thead th{background:#faf6ec;color:var(--navy);font-weight:700}
 .calc-table tbody th{font-weight:600;color:var(--navy)}
 .calc-table tr:last-child>*{border-bottom:0}
+#bto-towns-title{scroll-margin-top:max(88px,5rem)}
+.bto-towns{font-variant-numeric:tabular-nums}
+.bto-towns :is(th,td){padding:10px 8px}
+.bto-towns tbody th span{display:block;font-weight:400;margin-top:3px}
+.bto-towns tr>:not(:first-child){text-align:right}
+@container (max-width:42rem){
+  .bto-towns,.bto-towns :is(tbody,tr,tbody th){display:block}
+  .bto-towns caption{display:block;padding:12px}
+  .bto-towns thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bto-towns tbody th{background:#faf6ec;padding:12px}
+  html.jt-theme-dark .bto-towns tbody th{background:#0b1e3f}
+  .bto-towns td[data-label]{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:6px 12px;font-weight:600}
+  .bto-towns td::before{content:attr(data-label);font-weight:400;text-align:left}
+}
 @container (max-width:10.5rem){
   .calc-faq h2{font-size:1.2rem;line-height:1.3;text-wrap:balance}
 }
@@ -405,7 +424,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div class="eyebrow">HDB BTO Calculator</div>
     <h1 id="page-hero-title">What can you afford at the next BTO launch?</h1>
     <p>On a $240,000 BTO flat, a 75% loan leaves a <strong>$60,000 downpayment</strong>. Estimate your budget or check <a href="#bto-staggered-title">when to pay</a>.</p>
-    <p class="bto-links"><a href="#bto-examples-title">Examples by income</a> · <a href="/calculator/">Resale HDB loan calculator</a></p>
+    <p class="bto-links"><a href="#bto-examples-title">Examples by income</a> · <a href="#bto-towns-title">4-room prices by town</a> · <a href="/calculator/">Resale HDB loan calculator</a></p>
   </div>
 </section>
 <main id="main" tabindex="-1" class="calc-main">
@@ -531,13 +550,18 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p><strong>Cash and CPF.</strong> You need <a href="https://www.mynicehome.gov.sg/get-started/hdb-bto-sbf-buying-guide/">cash for the option fee</a> at booking. It counts towards the downpayment. To check the cash minimum, include cash and usable CPF Ordinary Account (OA) savings in your total, then enter the cash portion separately. The calculator uses the displayed flat price for the 5% bank minimum. Other figures are rounded to whole dollars.</p>
   <p><strong>Family grant.</strong> Only tick the box for a first-timer family. HDB uses average gross household income over the months worked in the 12-month period ending two months before the HFE application. Use that average for the estimate. The ceiling is $9,000. The full grant assumes the lease covers the youngest core member to age 95. Check <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/couples-and-families/enhanced-cpf-housing-grant">HDB’s EHG conditions</a> and <a href="/insights/enhanced-cpf-housing-grant-singapore.html">grant amounts by income</a>.</p>
   <p><strong>Loan and monthly instalment.</strong> We assume a 99-year lease, no other debts or housing loans, a 75% loan limit and a 30% Mortgage Servicing Ratio. The term is capped at 25 years or the whole years remaining to age 65, whichever is shorter. We assess an <a href="https://www.hdb.gov.sg/buying-a-flat/financial-planning-for-a-flat-purchase/credit-to-finance-a-flat-purchase">HDB loan at 3%</a> and show repayment at the <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate">2.6% concessionary rate</a>. For a bank loan, we use the <a href="https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/ppd/notice-645/21082025-notice-645_tdsr---notice-2025-clean.pdf#page=15">4% assessment floor</a>. A higher rate after a promotion can reduce the loan. Use your bank’s quote for actual repayments.</p>
-  <p>Calculator updated <time datetime="2026-12-30">30 December 2026</time>.</p>
+  <p>Calculator updated <time datetime="2027-01-01">1 January 2027</time>.</p>
 </section>
 <section class="calc-faq" aria-labelledby="calc-questions">
   <h2 id="calc-questions">Common questions</h2>
   <details>
     <summary>How much downpayment do I need for a BTO flat?</summary>
     <p>If you can borrow 75% of the flat price, you need at least 25% upfront. With an HDB loan, you can use CPF Ordinary Account savings, cash or both. With a bank loan at the 75% limit, at least 5% of the flat price must come from cash. If you borrow less, you need to cover more of the price yourself.</p>
+  </details>
+  <details>
+    <summary>How much is the downpayment for a 4-room BTO flat?</summary>
+    <p>With a 75% loan, the downpayment is 25% of the price. For a 4-room flat at Sembawang Anchor’s November 2026 starting price of $312,000 before grants, that comes to $78,000. On the standard schedule, you pay $31,200 by signing with an HDB loan or $62,400 with a bank loan. The bank amount includes at least $15,600 in cash. The $2,000 booking fee counts towards the downpayment.</p>
+    <p><a href="#bto-towns-title">Compare payment amounts across six towns</a>.</p>
   </details>
   <details>
     <summary>Is $10,000 cash plus $90,000 in CPF savings enough for a $400,000 BTO flat with a 75% bank loan?</summary>
@@ -581,7 +605,72 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </div>
   <p>For a 75% loan limit, the calculator follows HDB’s <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/sign-agreement-for-lease" target="_blank" rel="noopener">standard signing schedule</a>. It counts the option fee once. With a bank loan, at least 5% of the price must come from cash. With an HDB loan, you can use CPF Ordinary Account savings, cash or both for the downpayment. If you borrow less than 75%, the amount you need to cover at <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/overview/plan-finances" target="_blank" rel="noopener">key collection</a> increases.</p>
   <p><strong>How much cash do you need for a $400,000 BTO flat?</strong> On the standard schedule with a 75% bank loan, you pay $80,000 by signing. At least $20,000 of that must be cash. A $2,000 <a href="https://www.hdb.gov.sg/buying-a-flat/bto-sbf-and-open-booking-of-flats/process-for-buying-a-new-flat/booking-of-flat">4-room booking fee</a> counts towards the downpayment. Enter your total savings and <a href="#bookingCash">check the cash portion</a> before setting a budget.</p>
-  <p class="calc-source">Source: HDB, <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/hdb-launches-9012-flats-in-february-2026-bto-and-sbf-exercises/Annex-B.pdf" target="_blank" rel="noopener">administrative details for the February 2026 BTO exercise</a> (option fees, signing within nine months, 10% and 20% at signing, 2.5% for deferred income assessment) and <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/increase-in-income-ceilings-and-greater-support-for-families-with-children/Annex-A.pdf" target="_blank" rel="noopener">revised income ceilings, August 2026</a>. Checked 30 October 2026.</p>
+  <p class="calc-source">HDB’s <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/hdb-launches-7964-flats-across-seven-projects-in-nov-2026-bto-sales-exercise/Annex-B---Nov-2026-BTO---Final.pdf" target="_blank" rel="noopener">administrative details for the November 2026 BTO exercise</a> (option fees, signing within nine months, 10% and 20% at signing, 2.5% for deferred income assessment) and <a href="https://www.hdb.gov.sg/-/media/hdb-pulse/news/2026/increase-in-income-ceilings-and-greater-support-for-families-with-children/Annex-A.pdf" target="_blank" rel="noopener">revised income ceilings, August 2026</a>. Checked 1 January 2027.</p>
+</section>
+<section class="calc-faq calc-explain" aria-labelledby="bto-towns-title" data-jt-result-actions>
+  <h2 id="bto-towns-title">4-room BTO downpayments by town</h2>
+  <p>With a 75% loan, the downpayment at November 2026 starting prices ranged from <strong>$78,000 in Sembawang to $139,750 in Bedok</strong>. These examples use prices from a past launch.</p>
+  <p>Amounts due by signing include the $2,000 booking fee. For bank loans, the 5% cash minimum is part of the 20% due by signing. The remaining downpayment is due at key collection.</p>
+  <div class="calc-table-wrap">
+    <table class="calc-table bto-towns" role="table">
+      <caption>November 2026 · 4-room starting prices before grants and payments on the standard schedule</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader" scope="col">Town and project</th><th role="columnheader" scope="col">Starting price</th><th role="columnheader" scope="col">Total (25%)</th><th role="columnheader" scope="col">HDB by signing (10%)</th><th role="columnheader" scope="col">Bank by signing (20%)</th><th role="columnheader" scope="col">Bank cash minimum (5%)</th></tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th scope="row" role="rowheader">Sembawang<span>Sembawang Anchor · Standard</span></th>
+          <td role="cell" data-label="Starting price">$312,000</td>
+          <td role="cell" data-label="Total (25%)">$78,000</td>
+          <td role="cell" data-label="HDB by signing (10%)">$31,200</td>
+          <td role="cell" data-label="Bank by signing (20%)">$62,400</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$15,600</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Tengah<span>Plantation Dew · Standard</span></th>
+          <td role="cell" data-label="Starting price">$339,000</td>
+          <td role="cell" data-label="Total (25%)">$84,750</td>
+          <td role="cell" data-label="HDB by signing (10%)">$33,900</td>
+          <td role="cell" data-label="Bank by signing (20%)">$67,800</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$16,950</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Yishun<span>Chencharu Acres · Standard</span></th>
+          <td role="cell" data-label="Starting price">$353,000</td>
+          <td role="cell" data-label="Total (25%)">$88,250</td>
+          <td role="cell" data-label="HDB by signing (10%)">$35,300</td>
+          <td role="cell" data-label="Bank by signing (20%)">$70,600</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$17,650</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Geylang<span>Merpati Meadow · Plus</span></th>
+          <td role="cell" data-label="Starting price">$545,000</td>
+          <td role="cell" data-label="Total (25%)">$136,250</td>
+          <td role="cell" data-label="HDB by signing (10%)">$54,500</td>
+          <td role="cell" data-label="Bank by signing (20%)">$109,000</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$27,250</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Toa Payoh<span>Toa Payoh Hillside · Prime</span></th>
+          <td role="cell" data-label="Starting price">$558,000</td>
+          <td role="cell" data-label="Total (25%)">$139,500</td>
+          <td role="cell" data-label="HDB by signing (10%)">$55,800</td>
+          <td role="cell" data-label="Bank by signing (20%)">$111,600</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$27,900</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Bedok<span>Bayshore Sails and Bayshore Oasis · Plus</span></th>
+          <td role="cell" data-label="Starting price">$559,000</td>
+          <td role="cell" data-label="Total (25%)">$139,750</td>
+          <td role="cell" data-label="HDB by signing (10%)">$55,900</td>
+          <td role="cell" data-label="Bank by signing (20%)">$111,800</td>
+          <td role="cell" data-label="Bank cash minimum (5%)">$27,950</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="calc-source">HDB’s <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/hdb-launches-7964-flats-across-seven-projects-in-nov-2026-bto-sales-exercise">November 2026 BTO prices (Table 3)</a> are rounded up to the nearest $1,000. HDB groups the two Bedok projects together. Sembawang prices include floor finishes, internal doors and sanitary fittings. Allow separately for stamp duty and legal fees.</p>
+  <p><a href="#bto-examples-title">Check BTO budgets by income</a> or <a href="/hdb-prices/4-room-flat-prices.html">compare 4-room HDB resale prices by town</a>.</p>
 </section>
 <section class="calc-faq calc-explain" aria-labelledby="bto-examples-title">
   <h2 id="bto-examples-title">BTO budget examples by household income</h2>
