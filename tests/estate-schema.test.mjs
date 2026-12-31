@@ -2217,6 +2217,56 @@ test('budget headings order by sale count, keep zeroes and break ties by town in
   assert.deepEqual(order('matched', true), ['Bedok', 'Yishun', 'Clementi', 'Toa Payoh']);
 });
 
+test('budget positions share first place and skip to third even when the fewest sales appear first', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const { rankTowns, budgetRank } = runInNewContext(script.slice(script.indexOf('const number =')) + '\n({ rankTowns, budgetRank })');
+  const rows = [
+    { town: 'Toa Payoh', matched: 20, total: 25, long: 0 },
+    { town: 'Geylang', matched: 12, total: 15, long: 0 },
+    { town: 'Bukit Merah', matched: 20, total: 32, long: 0 },
+    { town: 'Queenstown', matched: 11, total: 24, long: 0 },
+  ];
+  const labels = key => rows.map(row => budgetRank(rows, row, key));
+  rankTowns(rows);
+  assert.deepEqual(labels('matched'), ['Joint rank 1', 'Joint rank 1', 'Rank 3', 'Rank 4']);
+  rankTowns(rows, 'matched', true);
+  assert.deepEqual(labels('matched'), ['Rank 4', 'Rank 3', 'Joint rank 1', 'Joint rank 1']);
+  assert.deepEqual(labels('long'), rows.map(() => 'Unranked'));
+});
+
+test('budget positions use the selected lease count, skip shared middle places and leave zeros unranked', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const rank = runInNewContext(script.slice(script.indexOf('const number =')) + '\nbudgetRank');
+  const rows = [
+    { matched: 80, long: 0 }, { matched: 50, long: 12 }, { matched: 40, long: 10 },
+    { matched: 30, long: 20 }, { matched: 20, long: 12 }, { matched: 10, long: 0 },
+  ];
+  assert.deepEqual(rows.map(row => rank(rows, row, 'long')),
+    ['Unranked', 'Joint rank 2', 'Rank 4', 'Rank 1', 'Joint rank 2', 'Unranked']);
+  assert.equal(rank(rows, rows[0], 'matched'), 'Rank 1');
+});
+
+test('tapping a budget sale count sets the return focus before opening sale details', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const events = [];
+  const document = { createElement: () => Object.assign(new EventTarget(), {
+    setAttribute() {}, focus(options) { events.push(['focus', this.textContent, options.preventScroll]); },
+  }) };
+  const view = (row, option, limit, long, href) => events.push(['open', long, href]);
+  const offer = runInNewContext(script.slice(script.indexOf('function offerSales('), script.indexOf('\n  if (view) {')) +
+    '\nofferSales', { document, view });
+  const cells = ['Bedok', '21 of 50', '6'].map(textContent => ({
+    textContent, replaceChildren(button) { this.button = button; },
+  }));
+  const href = '/hdb-prices/bedok/#4-room';
+  offer({ cells, querySelector: () => ({ href }) }, { town: 'Bedok', long: 6 }, { text: '4-room' }, 550000);
+  for (const cell of cells.slice(1)) cell.button.dispatchEvent(new Event('click'));
+  assert.deepEqual(events, [
+    ['focus', '21 of 50', true], ['open', false, href],
+    ['focus', '6', true], ['open', true, href],
+  ]);
+});
+
 test('the budget follows section navigation while loading, clears old sales and ignores unsubmitted prices', async () => {
   const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
   const type = new EventTarget();
