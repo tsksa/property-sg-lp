@@ -76,7 +76,7 @@ test('Chinese valuation guidance and FAQ preserve the corrected financing rules'
   const pairs = [...section.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(([, question, answer]) => ({ question, answer: text(answer) }));
   assert.equal(pairs.length, 6);
   assert.deepEqual(zhSchemas.find(schema => schema['@type'] === 'FAQPage').mainEntity.map(item => ({ question: item.name, answer: item.acceptedAnswer.text })), pairs);
-  assert.match(zh, /除非贷款金融机构另有指示，使用公积金或房屋贷款的买家最迟须在购买选择权（OTP）日期后的下一个工作日提交估价申请/);
+  assert.match(zh, /使用公积金或房屋贷款的买家最迟须在购买选择权（OTP）日期后的下一个工作日提交估价申请/);
   assert.match(zh, /建屋局会决定是否需要进行估价/);
   assert.match(zh, /并非每宗申请都会有估价师到访/);
   assert.match(zh, /议定成交价与估价两者中的较低者/);
@@ -111,8 +111,8 @@ test('Chinese article keeps publication history, locale links and current metada
   const description = zh.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.description, description);
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-23');
-  assert.match(zh, /2026 年 12 月 23 日更新/);
+  assert.equal(article.dateModified, '2027-01-01');
+  assert.match(zh, /2027 年 1 月 1 日更新/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(zh.includes(`="${key}" content="${description}"`));
   const languageLinks = [...zh.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
   assert.deepEqual(languageLinks.map(match => match[1]).sort(), ['en-SG', 'x-default', 'zh-Hans']);
@@ -191,24 +191,24 @@ test('review date and descriptions stay aligned across the article, card and fee
   const article = schemas.find(schema => schema['@type'] === 'Article');
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.equal(article.datePublished, '2026-04-21');
-  assert.equal(article.dateModified, '2026-12-30');
+  assert.equal(article.dateModified, '2027-01-01');
   assert.equal(article.description, description);
-  assert.ok(visible.includes('<time datetime="2026-12-30">Updated Dec 30, 2026</time>'));
-  assert.match(visible, /Reviewed 26 Dec 2026/);
+  assert.ok(visible.includes('<time datetime="2027-01-01">Updated Jan 1, 2027</time>'));
+  assert.match(visible, /Reviewed 1 Jan 2027/);
   for (const key of ['og:description', 'twitter:description']) assert.ok(html.includes(`="${key}" content="${description}"`));
-  assert.ok(html.includes('property="article:modified_time" content="2026-12-30"'));
+  assert.ok(html.includes('property="article:modified_time" content="2027-01-01"'));
   const card = read('insights/index.html').split('<a href="/insights/hdb-valuation-explained.html" class="blog-card">')[1].split('</a>')[0];
   assert.ok(card.includes(description));
   const item = JSON.parse(read('insights/feed.json')).items.find(item => item.url === ARTICLE_URL);
   assert.equal(item.summary, description);
   assert.equal(item.content_text, description);
   assert.equal(item.date_published, '2026-04-21T00:00:00+08:00');
-  assert.equal(item.date_modified, '2026-12-30T00:00:00+08:00');
+  assert.equal(item.date_modified, '2027-01-01T00:00:00+08:00');
   const xml = read('insights/feed.xml');
   const entry = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].find(match => match[1].includes(ARTICLE_URL))[1];
   assert.ok(entry.includes(`<summary type="text">${description}</summary>`));
   assert.ok(entry.includes('<published>2026-04-21T00:00:00+08:00</published>'));
-  assert.ok(entry.includes('<updated>2026-12-30T00:00:00+08:00</updated>'));
+  assert.ok(entry.includes('<updated>2027-01-01T00:00:00+08:00</updated>'));
   // The feed can be updated by another article without redating this one.
   const feedUpdated = Date.parse(xml.split('<entry>')[0].match(/<updated>([^<]+)<\/updated>/)[1]);
   const entryUpdates = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
@@ -343,6 +343,22 @@ test('valuation result links on both guides use the shared heading correction af
     assert.ok(page.split('</head>')[0].includes(ANSWER_LINK_SCRIPT));
     assert.equal(page.split('data-jt-answer-link').length, 2);
   }
+});
+
+test('the bank loan reference is separate from the HDB filing deadline in both languages and the FAQ hub', () => {
+  const zh = read('zh/insights/hdb-valuation-explained.html');
+  const faq = read('faq/index.html');
+  const answer = schemas.find(s => s['@type'] === 'FAQPage').mainEntity.find(q => q.name === 'When does HDB valuation happen?');
+  assert.match(answer.acceptedAnswer.text, /CPF or a housing loan.*next working day after the Option Date/);
+  assert.ok(faq.includes(answer.acceptedAnswer.text));
+  for (const page of [html, zh, faq]) assert.doesNotMatch(page, /unless their financial institution advises otherwise|除非贷款金融机构另有指示/);
+  const section = visible.split('id="hdb-valuation-fee"')[1].split('<h2 ')[0];
+  assert.match(section, /page 1 of the OTP.*next working day after the Option Date/);
+  assert.match(section, /loan reference in clause 4\.1.*submission deadline in clause 4\.3/);
+  assert.match(zh, /下一个工作日.*OTP 第一页的扫描件/);
+  assert.match(zh, /第 4\.1 条说明贷款的参考价值.*第 4\.3 条规定提交估价申请的期限/);
+  for (const page of [section, zh]) assert.ok(page.includes('href="/sell/guide/#valuation-deadlines"'));
+  assert.match(read('sell/guide/index.html'), /id="valuation-deadlines"[\s\S]*?id="otp-date"/);
 });
 
 test('buyers can locate their result and distinguish the three deadlines in both languages', () => {

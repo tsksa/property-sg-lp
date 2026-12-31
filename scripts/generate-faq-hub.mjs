@@ -35,7 +35,7 @@ export const FAQ_HEADLINE = 'Singapore property FAQ';
 export const FAQ_DESCRIPTION = 'Who pays the HDB valuation fee? When can you sell after MOP? Check Singapore rules on CPF refunds, agent commission, stamp duty and renting out your home.';
 
 // Record an actual link review, never the build date.
-const linksChecked = '2026-12-30';
+const linksChecked = '2027-01-01';
 
 // Topic order follows a sale: can I sell, how, how long, at what price, what it
 // costs. `skip` drops a question that another topic already answers.
