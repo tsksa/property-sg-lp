@@ -331,6 +331,60 @@ test('typeStats keeps only flat types with enough sales and reports their range'
   assert.equal(types[0].highest.resale_price, '590000');
 });
 
+test('town record answers include all sales at the high, including two sales in one block', () => {
+  const tx = [
+    sale({ block: '2', street_name: 'YISHUN ST 11', flat_type: 'EXECUTIVE', resale_price: '900000' }),
+    sale({ block: '1', month: '2026-04', resale_price: '900000' }),
+    sale({ block: '1', month: '2026-03', resale_price: '900000' }),
+    sale({ block: '3', resale_price: '899999.99' }),
+  ];
+  const build = entries => buildTownSchema({ t: 'Yishun', canonical: 'https://joetay.com/hdb-prices/yishun/',
+    generatedAt: '2026-07', window12, cur: { med: 900000, psf: 500, n: entries.length }, yoy: 1,
+    DATASET, API, facts: townFacts(entries) })[1];
+  const faq = build(tx);
+  const answer = faq.mainEntity[3].acceptedAnswer.text;
+  assert.ok(answer.includes('3 of 4 sales in Yishun shared the top price of $900,000'));
+  assert.ok(answer.includes('Blk 1 Yishun Ring Rd (4-room, storeys 4–6 in Mar 2026 and 4–6 in Apr 2026)'));
+  assert.ok(answer.includes('Blk 2 Yishun St 11 (Executive, storeys 4–6 in Jul 2026)'));
+  assert.ok(!answer.includes('Blk 3'));
+  assert.ok(faqHtml(faq, esc).includes(answer));
+  assert.equal(build([...tx].reverse()).mainEntity[3].acceptedAnswer.text, answer);
+});
+
+test('flat-type records count registrations even when their published details coincide', () => {
+  const render = tx => flatTypeSections({ t: 'Yishun', types: typeStats(tx), window12, esc });
+  const low = sale({ block: '512', resale_price: '380000' });
+  const tx = [low, { ...low }, ...Array.from({ length: 6 }, () => sale({ resale_price: '400000' })),
+    sale({ block: '100', resale_price: '500000' }), sale({ block: '101', resale_price: '500000' })];
+  const text = render(tx).split('Lowest: ')[1].split('</p>')[0];
+  assert.ok(text.startsWith('$380,000 (2 sales) at Blk 512 Yishun Ring Rd'));
+  assert.equal(text.split('Blk 512').length, 2);
+  assert.match(text, /Highest: \$500,000 \(2 sales\) at Blk 100 .* and Blk 101 /);
+  assert.ok(render(tx.map(() => low)).includes('All 10 sales were at $380,000.'));
+});
+
+test('published street tables retain every street reaching the tenth count in the town sales file', () => {
+  for (const town of townDirs()) {
+    const table = readTown(town).split('HDB resale prices by street</h2>')[1].split('</table>')[0];
+    const rows = [...table.matchAll(/<tr><td style="text-align:left">(.+?)<\/td><td>(\d+)<\/td>/g)]
+      .map(([, name, count]) => [decode(name.replace(/<[^>]+>/g, '')), Number(count)]);
+    if (rows.length < 10) continue;
+    const cutoff = rows[9][1];
+    for (const [, count] of rows.slice(10)) assert.equal(count, cutoff, town);
+    // The file excludes thin flat types, so its counts are a lower bound.
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices', town, 'sales.json'), 'utf8'));
+    const counts = new Map();
+    for (const [, , index] of Object.values(data.sales).flat()) {
+      const street = titleCase(data.streets[index][0]);
+      counts.set(street, (counts.get(street) || 0) + 1);
+    }
+    const published = new Map(rows);
+    for (const [street, count] of counts) {
+      if (count >= cutoff) assert.ok(published.get(street) >= count, town + ' ' + street);
+    }
+  }
+});
+
 test('buyer comparisons pool the last three full months across New Year and omit thin samples', () => {
   const months = ['2027-01', '2026-12', '2026-11', '2026-10', '2026-09', '2026-08', ...window12.slice(0, 6)];
   const rows = [3, 4, 5].flatMap(size => {

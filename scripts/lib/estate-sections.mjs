@@ -11,7 +11,7 @@
 // added weight to its budget (see tests/estate-schema.test.mjs).
 
 import { quantile, monthLabel } from './value-card.mjs';
-import { titleCase } from './estate-schema.mjs';
+import { sharedSaleLocations, titleCase } from './estate-schema.mjs';
 import { monthsBack } from './estate-windows.mjs';
 
 const SQM_TO_SQFT = 10.7639;
@@ -96,7 +96,12 @@ export function typeStats(inWin) {
   }).filter(Boolean);
 }
 
-const saleText = (r) => `${money(priceOf(r))} at Blk ${r.block} ${titleCase(r.street_name)}, storeys ${storeys(r.storey_range)}, ${monthLabel(r.month)}`;
+function saleText(r, tx) {
+  const price = priceOf(r);
+  const sales = tx.filter(row => priceOf(row) === price);
+  if (sales.length > 1) return `${money(price)} (${sales.length} sales) at ${sharedSaleLocations(sales)}`;
+  return `${money(price)} at Blk ${r.block} ${titleCase(r.street_name)}, storeys ${storeys(r.storey_range)}, ${monthLabel(r.month)}`;
+}
 
 function leaseTable(tx) {
   const rows = LEASE_BANDS.map((band) => {
@@ -907,6 +912,9 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
   </div>
   </section>\n` : '';
   return types.map((s) => {
+    const range = priceOf(s.lowest) === priceOf(s.highest)
+      ? `All ${s.n} sales were at ${money(priceOf(s.lowest))}.`
+      : `Lowest: ${saleText(s.lowest, s.tx)}. Highest: ${saleText(s.highest, s.tx)}.`;
     const latest = [...s.tx]
       .sort((a, b) => b.month.localeCompare(a.month))
       .slice(0, recent)
@@ -915,7 +923,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
   <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${priceCheck(t, s.id, listingPaths[s.id])}${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}${twoRoomExample(t, s, esc)}${fourRoomExample(t, s)}
-  <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
+  <p class="src">${esc(range)}</p>${detailLinks[s.id] ? `
   ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
