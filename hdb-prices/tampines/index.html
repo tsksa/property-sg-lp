@@ -320,7 +320,6 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-#medians{scroll-margin-top:72px}
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
@@ -328,13 +327,6 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
-#medians{margin-bottom:12px}
-#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
-#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
-#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
-#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
-#medians+.lede{color:inherit;text-wrap:balance}
-#medians+.lede strong{white-space:nowrap}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
 html.jt-theme-dark :is(.callouts strong,details.blk summary){color:#f8fafc}
 .town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -476,14 +468,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
   </section>
   <h2>Median price by flat type (last 12 months)</h2>
-  <div class="tbl"><table>
+  <p>Choose a price to compare towns with at least 10 sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
-      <tr><td><a href="#2-room">2 Room</a></td><td>$426,444</td><td>47 sqm</td><td>10</td></tr>
-      <tr><td><a href="#3-room">3 Room</a></td><td>$490,000</td><td>73 sqm</td><td>388</td></tr>
-      <tr><td><a href="#4-room">4 Room</a></td><td>$665,000</td><td>94 sqm</td><td>947</td></tr>
-      <tr><td><a href="#5-room">5 Room</a></td><td>$815,888</td><td>121 sqm</td><td>631</td></tr>
-      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td>$980,000</td><td>146 sqm</td><td>185</td></tr>
+      <tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-tampines">$426,444 <small>Rank 19 of 19</small></a></td><td>47 sqm</td><td>10</td></tr>
+      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-tampines">$490,000 <small>Rank 20 of 26</small></a></td><td>73 sqm</td><td>388</td></tr>
+      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-tampines">$665,000 <small>Rank 16 of 26</small></a></td><td>94 sqm</td><td>947</td></tr>
+      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-tampines">$815,888 <small>Rank 14 of 26</small></a></td><td>121 sqm</td><td>631</td></tr>
+      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-tampines">$980,000 <small>Rank 13 of 21</small></a></td><td>146 sqm</td><td>185</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>

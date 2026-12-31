@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats } from '../scripts/lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,6 +15,20 @@ const rowsOf = (html, label) => {
 };
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
+
+test('town ranks use whole-dollar medians, skip thin samples and share positions for ties', () => {
+  const ranks = townPriceRanks([
+    { slug: 'last', n: 100, med: 390000.5 },
+    { slug: 'thin', n: 9, med: 320000 },
+    { slug: 'second', n: 10, med: 390000.49 },
+    { slug: 'first', n: 21, med: 390000 },
+  ]);
+  assert.equal(ranks.has('thin'), false);
+  assert.deepEqual(ranks.get('first'), { rank: 1, total: 3, tied: true });
+  assert.deepEqual(ranks.get('second'), ranks.get('first'));
+  assert.deepEqual(ranks.get('last'), { rank: 3, total: 3, tied: false });
+  assert.equal(townPriceRanks([]).size, 0);
+});
 
 for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
   const html = read(pagePath.slice(1));
@@ -37,6 +51,40 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     assert.deepEqual(towns.map((r) => num(r[3])), towns.map((r) => Number(listed.find((x) => x[0] === r[0])[price + 1])));
     for (const [town, med] of towns) assert.ok(Math.abs(byTown.get(town) - num(med)) <= 1, town);
     assert.equal(rowsOf(html, 'HDB resale prices in Singapore by flat type').find((r) => r[0] === type)[1], median);
+  });
+
+  test(`${type}: each town price links to its own annual rank and matches the sales CSV`, () => {
+    const column = hubCsv[0].indexOf(id.replace('-', '_') + '_median_sgd');
+    assert.ok(column > 0);
+    const towns = hubCsv.slice(1).filter(row => row[1] === 'town');
+    const prices = towns.filter(row => row[column]).map(row => Number(row[column]));
+    assert.ok(prices.length);
+    assert.equal((html.match(/class="price-rank"/g) || []).length, prices.length);
+    assert.ok(html.includes('.md-table:has(.price-rank){overflow:visible}'));
+    assert.ok(html.includes('Rank 1 is the lowest median. Ties share a rank.'));
+    for (const row of towns) {
+      const town = row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const source = read(`hdb-prices/${town}/index.html`).split('id="town-prices"')[1].split('</table>')[0];
+      const target = `town-${town}`;
+      const href = `href="${pagePath}#${target}"`;
+      if (!row[column]) {
+        assert.ok(!source.includes(href) && !html.includes(`id="${target}"`), town);
+        continue;
+      }
+      const price = Number(row[column]);
+      const rank = prices.filter(n => n < price).length + 1;
+      const tied = prices.filter(n => n === price).length > 1;
+      const label = `${rank} of ${prices.length}`;
+      const money = '$' + price.toLocaleString('en-SG');
+      assert.equal(source.split(href).length, 2, town);
+      const link = source.split(href)[1].split('</a>')[0];
+      assert.ok(link.includes(money) && link.includes(`Rank ${label}`), town);
+      assert.equal(html.split(`id="${target}"`).length, 2, town);
+      const destination = html.split(`id="${target}"`)[1].split('</tr>')[0];
+      assert.ok(destination.includes(`data-flat="${type}"`), town);
+      assert.ok(destination.includes(money) && destination.includes(`${tied ? 'Joint rank' : 'Rank'} ${label}`), town);
+      assert.ok(destination.includes(`href="/hdb-prices/${town}/`), town);
+    }
   });
 
   test(`${type}: budgets rise in order and each share is right`, () => {

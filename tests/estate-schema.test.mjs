@@ -12,8 +12,8 @@ import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, matchesAnnualBudget, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, BUYER_PRICE_CSS, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets,
-  DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, BUYER_GUIDE_CSS, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
+  buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets,
+  DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
 // The Dataset/FAQPage JSON-LD must only ever restate numbers already rendered
@@ -268,6 +268,7 @@ test('every town page breaks prices down by its own streets', () => {
 // ── JOE-469: flat types, flat models, blocks, rents and freshness ──
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const townCss = fs.readFileSync(path.join(ROOT, 'assets/town-sales.css'), 'utf8');
 const townDirs = () => fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 const readTown = (town) => fs.readFileSync(path.join(ROOT, 'hdb-prices', town, 'index.html'), 'utf8');
@@ -286,7 +287,8 @@ test('every flat type with enough sales gets its own section, headed the way peo
   for (const town of townDirs()) {
     const html = readTown(town);
     const table = html.split('<h2>Median price by flat type (last 12 months)</h2>')[1].split('</table>')[0];
-    const rows = [...table.matchAll(/<tr><td>(?:<a href="#([^"]+)">)?([^<]+)(?:<\/a>)?<\/td><td>[^<]+<\/td><td>[^<]+<\/td><td>(\d+)<\/td><\/tr>/g)];
+    const rows = [...table.matchAll(/<tr><td>(?:<a href="#([^"]+)">)?([^<]+)(?:<\/a>)?<\/td><td>.*?<\/td><td>[^<]+<\/td><td>(\d+)<\/td><\/tr>/g)];
+    assert.equal(rows.length, (table.match(/<tr><td>/g) || []).length, town);
     assert.ok(rows.length >= 2, `${town}: flat-type table not found`);
     for (const [, id, , n] of rows) {
       if (Number(n) < MIN_TYPE_SALES) continue;
@@ -777,7 +779,7 @@ test('the first price comparison links to each flat type and repeats its publish
     const html = readTown(town);
     const summary = html.match(/<div class="tbl" id="medians">[\s\S]*?<\/table>/)?.[0];
     if (!summary) {
-      assert.ok(!html.includes(BUYER_PRICE_CSS) && html.includes('<p class="lede">'), town);
+      assert.ok(html.includes('<p class="lede">'), town);
       continue;
     }
     const quiet = ['bukit-timah', 'central-area', 'marine-parade'];
@@ -788,8 +790,9 @@ test('the first price comparison links to each flat type and repeats its publish
       'kallang-whampoa', 'sembawang', 'sengkang', 'serangoon', 'tampines', 'toa-payoh', ...areaTowns];
     assert.ok([...byPrice, 'bukit-batok', 'hougang', 'jurong-west', 'queenstown', 'woodlands', 'yishun'].includes(town));
     compared++;
-    assert.ok(html.includes('#medians{scroll-margin-top:72px}'), `${town}: direct links must clear the fixed header`);
-    assert.ok(html.includes(BUYER_PRICE_CSS) && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
+    assert.ok(html.includes('href="/assets/town-sales.css"'), town);
+    assert.match(townCss, /#medians\{[^}]*scroll-margin-top:72px/, town);
+    assert.ok(townCss.includes('#medians tbody th') && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
@@ -1649,7 +1652,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
     const nearStations = /id="(?:jurong-east|sembawang)-mrt"/.test(html);
     const guide = buyerGuide({t, types, hasMaisonette, compareFourSizes, compareThreeSizes, nearStations, esc});
     assert.ok(guide && html.includes(guide), t);
-    assert.ok(html.includes(BUYER_GUIDE_CSS));
+    assert.ok(html.includes('href="/assets/town-sales.css"') && townCss.includes('#for-sale .est-sell-alt'));
     assert.equal(html.split('id="for-sale"').length, 2);
     assert.ok(html.indexOf(guide) < html.indexOf('class="est-sell"'));
     assert.match(guide, /registered sales, not live listings/);
@@ -1660,7 +1663,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
     if (compareFourSizes || compareThreeSizes) {
       assert.ok(guide.includes(`href="#medians">Compare ${compareFourSizes ? 2 : 3}- to 5-room prices`));
       assert.doesNotMatch(guide, /12-month resale medians/);
-      assert.match(html, /#medians\{scroll-margin-top:72px\}/);
+      assert.match(townCss, /#medians\{[^}]*scroll-margin-top:72px/);
       assert.match(html, /href="#for-sale">Check an asking price/);
     } else {
       assert.match(guide, /href="#5-room"/);

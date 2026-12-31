@@ -37,8 +37,8 @@ import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBo
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
-  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice,
+  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
 
@@ -280,7 +280,7 @@ details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
-details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}${priceTable ? BUYER_PRICE_CSS : `
+details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}${priceTable ? '' : `
 .budget-finder{container-type:inline-size;padding:16px;margin:18px 0;background:#fff;border:1px solid #ccd7df;border-radius:14px}
 .budget-finder form{display:flex;align-items:end;flex-wrap:wrap;gap:14px}
 .budget-finder label{display:block;min-width:0;flex:1 1 13rem;font-weight:600}
@@ -462,6 +462,8 @@ for (const town of towns) {
 const projectsJson = JSON.parse(fs.readFileSync('new-launches/projects.json', 'utf8'));
 const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
+// The town summaries and national tables share one set of annual ranks.
+const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
 const comparisons = [];
@@ -494,7 +496,12 @@ for (const town of towns) {
     const area = median(tx.map((r) => Number(r.floor_area_sqm)));
     const label = ft === 'EXECUTIVE' ? 'Executive (incl. maisonette)' : title(ft);
     const cell = tx.length >= MIN_TYPE_SALES ? `<a href="#${typeLabel(ft).toLowerCase()}">${label}</a>` : label;
-    return `<tr><td>${cell}</td><td>${money(p)}</td><td>${Math.round(area)} sqm</td><td>${tx.length}</td></tr>`;
+    const comparison = flatTypes.find(st => st.page.ft === ft);
+    const place = comparison?.ranks.get(s);
+    const price = place
+      ? `<a href="${comparison.page.path}#town-${s}">${money(p)} <small>Rank ${place.rank} of ${place.total}</small></a>`
+      : money(p);
+    return `<tr><td>${cell}</td><td>${price}</td><td>${Math.round(area)} sqm</td><td>${tx.length}</td></tr>`;
   }).filter(Boolean).join('\n      ');
   // JOE-469: per-flat-type sections, FAQ and description (types with ≥10 sales).
   const types = typeStats(cur.inWin);
@@ -613,7 +620,8 @@ for (const town of towns) {
   })}
 ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2>Median price by flat type (last 12 months)</h2>
-  <div class="tbl"><table>
+  <p>Choose a price to compare towns with at least ${MIN_TYPE_SALES} sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
       ${typeRows}
@@ -665,11 +673,9 @@ ${faqHtml(extraSchema[1], esc)}`;
 <link rel="stylesheet" href="/assets/town-sales.css">
 <script type="module" src="/assets/town-sales.mjs" data-town="${s}" data-to="${generatedAt}" data-counts="${counts}"></script>` : '',
     leadCapture: leadCaptureHtml(t, esc),
-    buyerGuideCss: (guide ? BUYER_GUIDE_CSS : '')
-      + (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
+    buyerGuideCss: (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
       + (annualBudget ? `\n#${s}-budget{margin:20px 0;scroll-margin-top:94px}#${s}-budget h3{margin:0 0 8px}#${s}-budget :is(td,th){padding:9px 6px}#${s}-budget strong{white-space:nowrap}` : '')
       + (pairedBudget ? `\n#${s}-budget{text-wrap:pretty}#${s}-budget p{margin-top:16px}` : '')
-      + (priceTable ? '\n#medians{scroll-margin-top:72px}' : '')
       + (compareLeases ? `
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}
 .lease-split caption{padding:8px;text-wrap:balance}
@@ -863,7 +869,6 @@ html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#
 #budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}`;
 
 // ── 2-room to Executive flats, all towns ──
-const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
 for (const st of flatTypes) {
   const { path: pagePath, ft, type } = st.page;
   const finder = budgetFinder({

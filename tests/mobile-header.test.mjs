@@ -198,7 +198,7 @@ test('a direct project enquiry link can recover after the text grows without int
 });
 
 test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {
-  for (const target of ['h2', 'h3', '.ptbl tr', '.article-body .callout', '#for-sale:not([data-est])']) {
+  for (const target of ['h2', 'h3', '.ptbl tr', '.price-rank', '.article-body .callout', '#for-sale:not([data-est])']) {
     assert.deepEqual(await visitHeading({ target }), [['start', 'instant']], target);
   }
   assert.deepEqual(await visitHeading({ top: -230 }), [['start', 'instant']]);
