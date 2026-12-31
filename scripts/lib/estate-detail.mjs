@@ -159,9 +159,11 @@ export function detailCopy({ page, t, st, latestFullMonth, rail }) {
   const price = dollars < 1_000_000 && dollars % 1000 === 0 ? `$${dollars / 1000}k` : money(dollars);
   const title = `${subject} Prices: ${price} Median | PropertySG`;
   const titles = [title, `${subject} Median Price: ${price} | PropertySG`, `${subject} Median: ${price} | PropertySG`];
+  const next = rail?.rows.length === 1 ? `See sales near ${rail.rows[0].station} MRT.`
+    : rail ? `Compare ${rail.network} stations.` : 'Compare sales by block.';
   return {
     title: titles.find((v) => v.length <= 60) || titles[2],
-    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${rail ? `Compare ${rail.network} stations.` : 'Compare sales by block.'}`,
+    desc: `${lower} sold for a median ${money(st.med)} in the 12 months to ${monthLabel(latestFullMonth)}. ${count} of ${st.n} sales were ${money(page.budget)} or less. ${next}`,
     budgetSummary: `${count} of ${st.n} ${lower} sold for ${money(page.budget)} or less.`,
     h1: page.model ? `${t} maisonette resale prices` : `${t} ${page.type} HDB resale prices`,
     lower,
@@ -449,8 +451,9 @@ function mrtBudget(rail, span, budget, withinBudget, esc, peer) {
     ] };
   });
   const matched = rail.rows.reduce((total, row) => total + row.within, 0);
+  const location = rail.rows.length === 1 ? `within 500 m of ${esc(rail.rows[0].station)} MRT` : 'in these station groups';
   const coverage = withinBudget.length
-    ? `${matched} of the ${withinBudget.length} sales within budget in ${esc(rail.town)} were in these station groups.`
+    ? `${matched} of the ${withinBudget.length} sales within budget in ${esc(rail.town)} were ${location}.`
     : 'No sales in the town were within this budget.';
   const missing = rail.rows.some(r => r.within60 === null) ? ' A dash means lease data is incomplete.' : '';
   return `
@@ -482,7 +485,7 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   ] }));
   return `  <section id="${prefix}-prices" aria-labelledby="${prefix}-heading">
   <h2 id="${prefix}-heading">What did ${rail.id} flats near ${where} sell for?</h2>
-  <p>From ${span}, the median price was ${near(low)} and ${near(high)}. Size, floor and remaining lease can also affect prices.</p>
+  <p>From ${span}, the median price was ${near(low)}${low === high ? '' : ` and ${near(high)}`}. Size, floor and remaining lease can also affect prices.</p>
   <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
@@ -776,7 +779,11 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
   }
-  if (rail) {
+  if (rail?.rows.length === 1) {
+    const station = rail.rows[0];
+    questions.push(q(`How much did ${t} ${page.type} flats near ${station.station} MRT sell for?`,
+      `The median was ${money(station.price)}. Blocks within 500 m of ${station.station} MRT accounted for ${station.n} of ${st.n} sales in the 12 months to ${to}. Only ${station.station} met the minimum of 10 sales across at least 3 blocks. We measured in a straight line to the nearest MRT exit. Walking distances vary.`));
+  } else if (rail) {
     questions.push(q(`How many ${t} ${page.type} sales are in the ${rail.network} comparison?`,
       `${matchedSales(rail)} of ${st.n} sales in the 12 months to ${to}, grouped by ${rail.rows.length} stations. We measured up to 500 m in a straight line from each block to the nearest ${stationExit(rail)}. Walking distances vary.`));
   }

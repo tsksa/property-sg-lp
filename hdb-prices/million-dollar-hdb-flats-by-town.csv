@@ -1,27 +1,27 @@
 town,from_month,through_month,sales_at_or_above_1m,registered_sales,share_pct,highest_price_sgd,hdb_source,licence
-Toa Payoh,2025-12,2026-11,335,1051,31.9,1588000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Queenstown,2025-12,2026-11,283,832,34,1818000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bukit Merah,2025-12,2026-11,231,961,24,1728000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Kallang/Whampoa,2025-12,2026-11,156,795,19.6,1640000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Ang Mo Kio,2025-12,2026-11,138,903,15.3,1380000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bedok,2025-12,2026-11,124,1403,8.8,1588000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Tampines,2025-12,2026-11,116,2165,5.4,1388000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bishan,2025-12,2026-11,110,452,24.3,1711000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Clementi,2025-12,2026-11,108,529,20.4,1590000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Geylang,2025-12,2026-11,72,661,10.9,1375000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Central Area,2025-12,2026-11,67,190,35.3,1720000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Hougang,2025-12,2026-11,63,1284,4.9,1450000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Serangoon,2025-12,2026-11,52,406,12.8,1270000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Woodlands,2025-12,2026-11,40,1896,2.1,1280000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Pasir Ris,2025-12,2026-11,32,776,4.1,1260000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Punggol,2025-12,2026-11,31,1746,1.8,1470000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bukit Timah,2025-12,2026-11,29,63,46,1508888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Sengkang,2025-12,2026-11,24,1808,1.3,1180000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Yishun,2025-12,2026-11,19,1605,1.2,1328888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Marine Parade,2025-12,2026-11,19,138,13.8,1238888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Jurong East,2025-12,2026-11,14,495,2.8,1148000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bukit Batok,2025-12,2026-11,10,1415,0.7,1180000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Bukit Panjang,2025-12,2026-11,9,820,1.1,1180000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Jurong West,2025-12,2026-11,0,1562,0,958888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Choa Chu Kang,2025-12,2026-11,0,1066,0,950000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
-Sembawang,2025-12,2026-11,0,900,0,945000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Toa Payoh,2026-01,2026-12,341,1052,32.4,1620000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Queenstown,2026-01,2026-12,292,831,35.1,1818000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bukit Merah,2026-01,2026-12,240,959,25,1728000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Kallang/Whampoa,2026-01,2026-12,151,774,19.5,1640000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bedok,2026-01,2026-12,139,1398,9.9,1588000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Ang Mo Kio,2026-01,2026-12,139,907,15.3,1380000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Tampines,2026-01,2026-12,124,2186,5.7,1388000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bishan,2026-01,2026-12,108,464,23.3,1711000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Clementi,2026-01,2026-12,102,522,19.5,1590000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Geylang,2026-01,2026-12,73,652,11.2,1368888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Hougang,2026-01,2026-12,68,1295,5.3,1292000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Central Area,2026-01,2026-12,66,191,34.6,1720000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Serangoon,2026-01,2026-12,53,397,13.4,1330000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Woodlands,2026-01,2026-12,38,1871,2,1280000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Pasir Ris,2026-01,2026-12,37,767,4.8,1275000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Punggol,2026-01,2026-12,34,1784,1.9,1470000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bukit Timah,2026-01,2026-12,33,65,50.8,1508888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Sengkang,2026-01,2026-12,24,1775,1.4,1180000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Marine Parade,2026-01,2026-12,20,143,14,1200000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Yishun,2026-01,2026-12,18,1628,1.1,1328888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Jurong East,2026-01,2026-12,18,508,3.5,1200000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bukit Batok,2026-01,2026-12,11,1425,0.8,1180000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Bukit Panjang,2026-01,2026-12,9,829,1.1,1211000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Jurong West,2026-01,2026-12,0,1560,0,958888,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Choa Chu Kang,2026-01,2026-12,0,1082,0,950000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence
+Sembawang,2026-01,2026-12,0,890,0,945000,https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view,https://data.gov.sg/open-data-licence

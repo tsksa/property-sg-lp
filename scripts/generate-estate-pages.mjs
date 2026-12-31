@@ -562,7 +562,7 @@ for (const town of towns) {
       const { network, id } = page;
       const map = network === 'LRT' ? lrtMap : mrtMap;
       const limit = network === 'MRT' ? page.budget : undefined;
-      const stations = network && stationComparison(t, { id, tx, limit }, map.groups, network);
+      const stations = network && stationComparison(t, { id, tx, limit, allowSingle: network === 'MRT' }, map.groups, network);
       return { page, tx, lowest: lowestByLease(t, page, tx, window12, esc), rail: stations && { ...stations, network, accessed: map.accessed } };
     });
   const detailLinks = Object.fromEntries(detailPages.map(({ page, tx, lowest }) => [page.id,
@@ -571,8 +571,11 @@ for (const town of towns) {
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
   // A sparse month can remove a guide. Link only to pages generated for this window.
   const listingPaths = Object.fromEntries(detailPages.map(({ page }) => [page.id, detailPath(page, s)]));
-  const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.rail).map(({ page, rail }) => [page.id,
-    ` <a href="${detailPath(page, s)}#${rail.network.toLowerCase()}-prices">Compare prices near ${rail.rows.length} ${rail.network} stations</a>`]));
+  const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.rail).map(({ page, rail }) => {
+    const label = rail.rows.length === 1 ? `See prices near ${esc(rail.rows[0].station)} MRT`
+      : `Compare prices near ${rail.rows.length} ${rail.network} stations`;
+    return [page.id, ` <a href="${detailPath(page, s)}#${rail.network.toLowerCase()}-prices">${label}</a>`];
+  }));
   const mrt = mrtComparison(t, types, mrtMap.groups);
   if (mrt) comparisons.push(mrt);
   const nearStations = Boolean(stationBudgetRows(mrt));

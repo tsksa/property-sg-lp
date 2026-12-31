@@ -284,6 +284,37 @@ test('LRT groups use the correct network, station, town and minimum number of di
   assert.throws(() => stationComparison(town, { id: '4-room', tx: a }, [...groups, groups[0]], 'LRT'), /Two LRT assignments/);
 });
 
+test('one eligible MRT station keeps its own median and filters without claiming a comparison', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'JURONG WEST' && p.id === '3-room');
+  const t = 'Jurong West';
+  const groups = ['Lakeside', 'Boon Lay'].map((station, i) => ({
+    town: t, station, street: `RD ${i}`, blocks: ['10', '11', '12'],
+  }));
+  const sample = (i, count, blocks = 3) => Array.from({ length: count }, (_, j) => sale({
+    town: page.town, street_name: groups[i].street, block: groups[i].blocks[j % blocks],
+    resale_price: i ? '500000' : '400000',
+  }));
+  const tx = [...sample(0, 10), ...sample(1, 9)];
+  const select = (rows, allowSingle) => stationComparison(t, { id: page.id, tx: rows, limit: page.budget, allowSingle }, groups);
+  assert.equal(select(tx, false), null);
+  assert.equal(select(sample(0, 9), true), null);
+  assert.equal(select(sample(0, 12, 2), true), null);
+  const rail = { ...select(tx, true), network: 'MRT' };
+  assert.deepEqual(rail.rows.map(r => [r.station, r.n, r.within]), [['Lakeside', 10, 10]]);
+  assert.equal(publishedStation(rail, tx[9]), 'Lakeside');
+  assert.equal(publishedStation(rail, tx[10]), '');
+  const params = { page, t, tx, st: detailStats(tx), rail, window12 };
+  const html = detailBody({ ...params, townSlug: 'jurong-west', compare: [], rent: null, other: null, valueCard: '', esc: String });
+  assert.ok(html.includes('data-station-sales="Lakeside" data-station-limit="400000"'));
+  assert.ok(html.includes('near Lakeside MRT (10 sales).'));
+  assert.doesNotMatch(html, /Boon Lay|these station groups|1 stations/);
+  assert.ok(detailCopy({ ...params, latestFullMonth: window12[0] }).desc.includes('near Lakeside MRT'));
+  const faq = detailSchema({ ...params, canonical: 'https://joetay.com/hdb-prices/jurong-west/3-room/' })[1];
+  const answer = faq.mainEntity.find(item => item.name.includes('near Lakeside MRT'));
+  assert.ok(answer.acceptedAnswer.text.includes('The median was $400,000.'));
+  assert.ok(answer.acceptedAnswer.text.includes('Lakeside MRT accounted for 10 of 19 sales'));
+});
+
 test('MRT counts include both boundaries and distinguish missing lease data from zero matches', () => {
   const page = DETAIL_PAGES.find(p => p.town === 'BUKIT BATOK' && p.id === '3-room');
   const town = 'Bukit Batok';
@@ -407,7 +438,7 @@ function checkLine(townName, line, id) {
   const enough = rows => rows.length >= 10 && new Set(rows.map(r => r.key)).size >= 3;
   const eligible = [...samples].filter(([, rows]) => enough(rows));
   const section = html.split(`<section id="${idPrefix}-prices"`)[1]?.split('</section>')[0];
-  assert.equal(Boolean(section), eligible.length >= 2);
+  assert.equal(Boolean(section), eligible.length >= (line ? 2 : 1));
   assert.equal(html.includes('id="sale-station"'), Boolean(section));
   assert.equal(read(`hdb-prices/${slug(townName)}/index.html`).includes(`href="/${dir}/#${idPrefix}-prices"`), Boolean(section));
   for (const [name, rows] of samples) {

@@ -31,7 +31,7 @@ export function mrtComparison(town, types, groups) {
 }
 
 // The station list and block assignments come from a separate map for each network.
-export function stationComparison(town, { id, tx, limit }, groups, network = 'MRT') {
+export function stationComparison(town, { id, tx, limit, allowSingle = false }, groups, network = 'MRT') {
   const index = new Map();
   for (const group of groups) {
     if (group.town !== town) continue;
@@ -74,7 +74,8 @@ export function stationComparison(town, { id, tx, limit }, groups, network = 'MR
       area: areas.every(a => Number.isFinite(a) && a > 0) ? median(areas) : null,
     });
   }
-  if (rows.length < 2) return null;
+  // A flat guide can show one station's sales. Town comparisons need two.
+  if (rows.length < (allowSingle ? 1 : 2)) return null;
   rows.sort((a, b) => a.price - b.price || a.station.localeCompare(b.station));
   const slug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   return { town, id, slug, anchor: network.toLowerCase() + '-' + slug, rows, stationByBlock: index };
