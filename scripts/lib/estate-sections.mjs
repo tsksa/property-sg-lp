@@ -242,22 +242,37 @@ function annualSample(sales, limit) {
 // Apply one price ceiling to the same lease band in both towns. The shorter
 // examples at the top of each page have different budgets and time periods.
 const BISHAN_SERANGOON_LIMIT = 750000;
+const BISHAN_SERANGOON_AREA = 100;
+
+function fourRoomSample(rows, minArea = 0) {
+  const sales = rows.filter(r => r.flat_type === '4 ROOM');
+  if (sales.some(r => {
+    const years = remainingYears(r);
+    const area = Number(r.floor_area_sqm);
+    return years === null || years < 0 || years > 99 ||
+      (minArea && (!Number.isFinite(area) || area <= 0));
+  })) return null;
+  const eligible = sales.filter(r => remainingYears(r) >= 60 && (!minArea || Number(r.floor_area_sqm) >= minArea));
+  return annualSample(eligible, BISHAN_SERANGOON_LIMIT);
+}
+
 export function bishanSerangoonBudgets(bishan, serangoon, latestFullMonth) {
-  function sample(rows) {
-    const sales = rows.filter(r => r.flat_type === '4 ROOM');
-    if (sales.some(r => remainingYears(r) === null || remainingYears(r) < 0)) return null;
-    return annualSample(sales.filter(r => remainingYears(r) >= 60), BISHAN_SERANGOON_LIMIT);
-  }
-  const b = sample(bishan), s = sample(serangoon);
+  const b = fourRoomSample(bishan), s = fourRoomSample(serangoon);
   if (!b || !s) return {};
+  const large = {
+    Bishan: fourRoomSample(bishan, BISHAN_SERANGOON_AREA),
+    Serangoon: fourRoomSample(serangoon, BISHAN_SERANGOON_AREA),
+  };
   function note(town, here, other, there) {
     const years = `<b data-ts-flat="4-room" data-ts-band="60plus" data-ts-total="${here.total}" data-ts-within="${here.n}" data-ts-median="${here.price}" data-ts-area="${here.area}" data-ts-lease="${here.lease}">60 or more</b>`;
     const slug = other.toLowerCase();
+    const space = large.Bishan && large.Serangoon ? `
+  <p>Of the flats within budget, <a href="#4-room">${large[town].n} in ${town}</a> and <a href="/hdb-prices/${slug}/#4-room">${large[other].n} in ${other}</a> measured at least ${BISHAN_SERANGOON_AREA} m².</p>` : '';
     return `
   <section data-est="budget" id="${town.toLowerCase()}-budget">
   <h2>4-room flats up to ${money(BISHAN_SERANGOON_LIMIT)}</h2>
   <div data-ts-ceiling="${BISHAN_SERANGOON_LIMIT}">In the year to ${monthLabel(latestFullMonth)}, ${here.n} of ${here.total} ${town} flats with ${years} years left met this budget. Their medians were ${money(here.price)} and ${here.area} m².</div>
-  <p>In <a href="/hdb-prices/${slug}/#${slug}-budget">${other}</a>, ${there.n} of ${there.total} met both limits. Medians were ${money(there.price)} and ${there.area} m².</p>
+  <p>In <a href="/hdb-prices/${slug}/#${slug}-budget">${other}</a>, ${there.n} of ${there.total} met both limits. Medians were ${money(there.price)} and ${there.area} m².</p>${space}
   </section>`;
   }
   return {
@@ -726,6 +741,15 @@ export function twoRoomSpace(tx) {
   };
 }
 
+function fourRoomExample(t, { id, tx }) {
+  if (id !== '4-room' || (t !== 'Bishan' && t !== 'Serangoon')) return '';
+  const area = BISHAN_SERANGOON_AREA, limit = BISHAN_SERANGOON_LIMIT;
+  const sample = fourRoomSample(tx, area);
+  if (!sample) return '';
+  return `
+  <p><span data-ts-area="${area}" data-ts-limit="${limit}" data-ts-matches="${sample.n}" data-ts-total="${sample.total}" data-ts-median="${sample.price}">Of ${sample.total} 4-room flats in ${t} with at least ${area} m² and 60 or more years left on the lease at sale, <strong>${sample.n} sold for ${money(limit)} or less</strong>. Their median price was ${money(sample.price)}.</span></p>`;
+}
+
 function twoRoomExample(t, { id, tx }, esc) {
   if (id !== '2-room') return '';
   const sample = twoRoomSpace(tx);
@@ -890,7 +914,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .join('\n      ');
     const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${priceCheck(t, s.id, listingPaths[s.id])}${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}${twoRoomExample(t, s, esc)}
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${priceCheck(t, s.id, listingPaths[s.id])}${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}${twoRoomExample(t, s, esc)}${fourRoomExample(t, s)}
   <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
   ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">

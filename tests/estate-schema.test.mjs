@@ -10,7 +10,7 @@ import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
-import { matchedMedian, matchesAnnualBudget, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { matchedMedian, matchesAnnualBudget, parseTownSales, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
   buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, yishunMaisonettes,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
@@ -649,6 +649,28 @@ test('Bishan and Serangoon compare four-room sales with the same lease and price
   assert.deepEqual(render(), {});
 });
 
+test('the 100 m² comparison keeps the price and lease boundaries and omits thin or incomplete samples', () => {
+  const make = extra => sale({ floor_area_sqm: '100', remaining_lease: '60 years', resale_price: '750000', ...extra });
+  const rows = [
+    ...Array.from({ length: 10 }, () => make()),
+    make({ floor_area_sqm: '99' }), make({ remaining_lease: '59 years 11 months' }),
+    make({ resale_price: '750000.01' }), make({ flat_type: '5 ROOM' }),
+  ];
+  const render = (tx, t = 'Bishan') => flatTypeSections({ t, types: typeStats(tx), window12, esc });
+  const pair = tx => bishanSerangoonBudgets(rows, tx, window12[0]);
+  assert.match(render(rows), /data-ts-area="100" data-ts-limit="750000" data-ts-matches="10" data-ts-total="11" data-ts-median="750000"/);
+  assert.match(pair(rows).Bishan, /href="#4-room">10 in Bishan.*href="\/hdb-prices\/serangoon\/#4-room">10 in Serangoon/);
+  assert.doesNotMatch(render(rows, 'Bedok'), /data-ts-area="100"/);
+  const thin = rows.slice(1);
+  assert.match(pair(thin).Bishan, /10 of 11 met both limits/);
+  assert.doesNotMatch(pair(thin).Bishan + pair(thin).Serangoon, /measured at least/);
+  assert.doesNotMatch(render(thin), /data-ts-matches/);
+  for (const change of [{ floor_area_sqm: '' }, { floor_area_sqm: 'NaN' }, { remaining_lease: '' },
+    { remaining_lease: '100 years' }, { resale_price: '0' }]) {
+    assert.doesNotMatch(render([...rows, make(change)]), /data-ts-matches/);
+  }
+});
+
 test('both town comparisons agree with the sales shown when the reader opens each list', () => {
   const towns = ['bishan', 'serangoon'];
   const type = '4-room';
@@ -663,6 +685,13 @@ test('both town comparisons agree with the sales shown when the reader opens eac
   const notes = bishanSerangoonBudgets(b.tx, s.tx, b.to);
   for (const { town, rows } of samples) {
     const html = readTown(town);
+    const filters = { lease: '60plus', minArea: 100 };
+    const all = searchTownSales(rows, filters);
+    const matches = searchTownSales(rows, { ...filters, budget: '750,000' });
+    const section = html.split('id="4-room">')[1]?.split('</section>')[0] || '';
+    const example = section.match(/data-ts-area="100" data-ts-limit="750000" data-ts-matches="(\d+)" data-ts-total="(\d+)" data-ts-median="(\d+)"/);
+    assert.equal(Boolean(example), matches.length >= MIN_TYPE_SALES, town);
+    if (example) assert.deepEqual(example.slice(1).map(Number), [matches.length, all.length, matchedMedian(matches)], town);
     const note = notes[titleCase(town)];
     assert.equal(html.includes(`href="#${town}-budget"`), Boolean(note));
     assert.equal(html.includes(`id="${town}-budget"`), Boolean(note));
