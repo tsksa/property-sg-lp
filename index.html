@@ -1088,13 +1088,20 @@ body.dark-mode .faq-item[open]{background:linear-gradient(90deg,rgba(16,185,129,
   .advisor{padding:60px 20px}
   .advisor .container{gap:32px}
   .book-section{padding:48px 16px}
-  .testi-list{margin-top:28px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;margin-left:-4px;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .testi-list{margin-top:28px}
+  .testi-list[tabindex]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;margin-left:-4px;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .testi-list:focus-visible{outline-color:var(--emerald-dark)}
+  body.dark-mode .testi-list:focus-visible{outline-color:#6ee7c1}
   .testi-card{flex:0 0 86%;min-width:0;scroll-snap-align:start;padding:26px 22px}
   .testi-card:hover{transform:none}
   .testi-card blockquote{margin-bottom:18px}
-  .testimonials .lead::after{content:" Swipe sideways to read all reviews."}
+  .testimonials:has(.testi-list[tabindex]) .lead::after{content:" Swipe or use the left and right arrow keys to read all reviews."}
   .testi-note{margin-top:16px}
   .faq-item{scroll-margin-top:80px}
+}
+@media screen and (max-width:720px) and (scripting:enabled){
+  /* Keep every quote in layout. Defer later bylines until the first review appears. */
+  .testi-featured:not(.visible) ~ .testi-card .testi-meta{content-visibility:auto}
 }
   .hero-paths{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
   .hero-paths a{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid rgba(255,255,255,.65);border-radius:8px;color:#fff;background:#0b1e3f;font-size:.86rem;font-weight:600;text-decoration:none}
@@ -2622,25 +2629,34 @@ if(_backToTop){
 }
 
 // Enable sideways scrolling only with keyboard support. Otherwise show the full grid.
-const processTimeline = document.querySelector('.process-timeline');
-if (processTimeline) {
-  const swipe = window.matchMedia('(max-width:640px)');
+function enableSwipeList(selector, query) {
+  const list = document.querySelector(selector);
+  if (!list || list.children.length < 2) return;
+  const swipe = window.matchMedia(query);
+  // Align on Tab even if an earlier focus scroll is still moving. Centring
+  // a tall card can hide its opening lines behind the header.
+  list.addEventListener('focus', () => {
+    if (!swipe.matches || !list.matches(':focus-visible')) return;
+    list.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
   // WebKit can skip straight to the last card with native arrow-key scrolling.
-  processTimeline.addEventListener('keydown', event => {
-    if (!swipe.matches || event.target !== processTimeline || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  list.addEventListener('keydown', event => {
+    if (!swipe.matches || event.target !== list || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
-    const [first, second] = processTimeline.children;
+    const [first, second] = list.children;
     const step = second.offsetLeft - first.offsetLeft;
-    processTimeline.scrollBy({ left: event.key === 'ArrowRight' ? step : -step, behavior: 'instant' });
+    list.scrollBy({ left: event.key === 'ArrowRight' ? step : -step, behavior: 'instant' });
   });
-  const syncSteps = () => {
-    if (swipe.matches) processTimeline.tabIndex = 0;
-    else processTimeline.removeAttribute('tabindex');
+  const sync = () => {
+    if (swipe.matches) list.tabIndex = 0;
+    else list.removeAttribute('tabindex');
   };
-  syncSteps();
-  swipe.addEventListener?.('change', syncSteps);
+  sync();
+  swipe.addEventListener?.('change', sync);
 }
+enableSwipeList('.process-timeline', '(max-width:640px)');
+enableSwipeList('.testi-list', '(max-width:720px)');
 
 // Scroll reveal
 if('IntersectionObserver' in window){

@@ -314,20 +314,24 @@ test('hero form uses concise, privacy-forward reassurance', () => {
 const schemasOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]));
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, ' ');
 
-test('the four steps take keyboard focus on phones and leave the tab order in grid view', () => {
+function checkSwipeList(selector, width) {
   const html = read('index.html');
-  assert.match(html, /\.process-timeline\[tabindex\]\{display:flex;overflow-x:auto;/, 'scroll only with keyboard support');
-  const script = html.match(/const processTimeline = [\s\S]*?\n\}/)?.[0];
+  assert.ok(html.includes(selector + '[tabindex]{display:flex;overflow-x:auto;'), 'scroll only with keyboard support');
+  const script = html.match(/function enableSwipeList\([\s\S]*?\n\}(?:\nenableSwipeList\(.*?\);)+/)?.[0];
   assert.ok(script);
-  let keydown;
+  let keydown, focus, keyboard = true;
+  const alignments = [];
   const moves = [];
   const list = {
     children: [{ offsetLeft: 4 }, { offsetLeft: 298 }],
+    matches: value => value === ':focus-visible' && keyboard,
+    scrollIntoView: ({ block, behavior }) => alignments.push([block, behavior]),
     removeAttribute(name) {
       assert.equal(name, 'tabindex');
       delete this.tabIndex;
     },
     addEventListener(name, listener) {
+      if (name === 'focus') { focus = listener; return; }
       assert.equal(name, 'keydown');
       keydown = listener;
     },
@@ -339,16 +343,22 @@ test('the four steps take keyboard focus on phones and leave the tab order in gr
     resize = listener;
   } };
   runInNewContext(script, {
-    document: { querySelector: selector => selector === '.process-timeline' ? list : null },
+    document: { querySelector: value => value === selector ? list : null },
     window: { matchMedia: query => {
-      assert.equal(query, '(max-width:640px)');
+      assert.equal(query, '(max-width:' + width + 'px)');
       return media;
     } },
   });
   assert.equal(list.tabIndex, undefined);
+  focus();
   media.matches = true;
   resize();
   assert.equal(list.tabIndex, 0);
+  keyboard = false;
+  focus();
+  keyboard = true;
+  focus();
+  assert.deepEqual(alignments, [['start', 'instant']]);
   const press = (key, options = {}) => {
     let prevented = false;
     keydown({ key, target: list, preventDefault() { prevented = true; }, ...options });
@@ -357,12 +367,27 @@ test('the four steps take keyboard focus on phones and leave the tab order in gr
   assert.ok(press('ArrowRight'));
   assert.ok(press('ArrowLeft'));
   assert.ok(!press('ArrowLeft', { altKey: true }));
+  assert.ok(!press('ArrowRight', { target: {} }));
+  assert.ok(!press('ArrowLeft', { shiftKey: true }));
   assert.ok(!press('Tab'));
   media.matches = false;
   resize();
   assert.equal(list.tabIndex, undefined);
   assert.ok(!press('ArrowRight'));
   assert.deepEqual(moves, [294, -294]);
+}
+
+test('the four steps take keyboard focus on phones and leave the tab order in grid view', () => {
+  checkSwipeList('.process-timeline', 640);
+});
+
+test('narrow reviews support arrow keys and keep the first review and all quotes in layout', () => {
+  checkSwipeList('.testi-list', 720);
+  const html = read('index.html');
+  assert.ok(html.includes('.testimonials:has(.testi-list[tabindex]) .lead::after'));
+  const mobile = html.split('@media screen and (max-width:720px) and (scripting:enabled){')[1]?.split('}')[0];
+  assert.ok(mobile?.includes('.testi-featured:not(.visible) ~ .testi-card .testi-meta{content-visibility:auto'));
+  assert.match(html, /class="testi-list" role="list" aria-label="Customer reviews"/);
 });
 
 test('the homepage keeps proof near the top and drops the sections that repeated it', () => {
