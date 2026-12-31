@@ -721,6 +721,12 @@
       "category": "government",
       "url": "https://www.hdb.gov.sg/buying-a-flat/executive-condominiums/conditions-after-buying-an-ec",
       "checkedAt": "2026-12-27"
+    },
+    "era-dorset-gardens": {
+      "name": "ERA, Dorset Gardens preliminary project details",
+      "category": "portal-corroboration",
+      "url": "https://www.era.com.sg/new-launches/150091020-dorset-gardens",
+      "checkedAt": "2026-12-31"
     }
   },
   "projects": [
@@ -1923,6 +1929,7 @@
       "tenure": "99-year",
       "developer": "UOL Group / Singapore Land Group / Kheng Leong",
       "unitCount": 428,
+      "unitCountIsEstimate": true,
       "inventoryYear": 2026,
       "previewDate": null,
       "bookingDate": null,
@@ -1971,13 +1978,14 @@
       "legacyInventoryEvidence": null,
       "seoTitle": "Dorset Gardens Launch Date & Units | PropertySG",
       "launchTimeline": {
-        "asOf": "2026-12-27",
+        "asOf": "2026-12-31",
         "sourceIds": [
           "uol-1h2026-results-presentation",
           "ura-dorset-road-award-2025",
           "singland-dorset-2025",
           "edgeprop-dorset-road-tender",
-          "edgeprop-uol-1h2026-pipeline"
+          "edgeprop-uol-1h2026-pipeline",
+          "era-dorset-gardens"
         ],
         "steps": [
           {
@@ -2008,29 +2016,30 @@
             "date": null,
             "status": "pending",
             "label": "Preview, booking and completion dates",
-            "detail": "Joe can check the developer’s announcement for preview dates, booking arrangements and the first release of homes."
+            "detail": "ERA lists March 2027 as a target for the showflat preview. Wait for the developer to confirm when visits start, when buyers can book and which units will be released."
           }
         ]
       },
-      "seoDescription": "UOL targets the first half of 2027 for Dorset Gardens in District 8. About 428 homes are planned. Preview and booking dates remain unconfirmed.",
+      "seoDescription": "UOL targets a launch in the first half of 2027 for Dorset Gardens. ERA lists a possible March preview and 425 homes. SingLand estimated about 428.",
       "searchIntent": {
         "state": "pre-launch",
-        "asOf": "2026-12-27",
-        "heading": "Dorset Gardens launch date and planned homes",
-        "intro": "Dorset Gardens is the proposed 99-year condominium on the Dorset Road site in District 8.",
+        "asOf": "2026-12-31",
+        "heading": "Dorset Gardens preview, booking and unit count",
+        "intro": "Dorset Gardens is the proposed 99-year condo on Dorset Road near Farrer Park MRT. A showflat visit and a booking appointment are separate steps.",
         "sourceIds": [
           "uol-1h2026-results-presentation",
           "singland-dorset-2025",
-          "ura-dorset-road-award-2025"
+          "ura-dorset-road-award-2025",
+          "era-dorset-gardens"
         ],
         "faqs": [
           {
-            "question": "When will Dorset Gardens launch?",
-            "answer": "UOL targets the first half of 2027. Buyers still need the developer’s notice to confirm the showflat preview and the first day of sales."
+            "question": "Is Dorset Gardens launching in March 2027?",
+            "answer": "ERA lists March 2027 as a target for the showflat preview. UOL and Singapore Land Group target the first half of 2027 for launch. The first booking day is still unconfirmed."
           },
           {
-            "question": "How many homes are planned?",
-            "answer": "Singapore Land Group describes about 428 homes. The first release could be smaller, so check the unit list for your preferred layout and floor."
+            "question": "Does Dorset Gardens have 425 or 428 units?",
+            "answer": "Singapore Land Group estimated about 428 homes in its 2025 annual report. ERA’s preliminary listing gives 425. Both figures refer to the whole development. Ask for the developer’s first release list to see which units you can book."
           },
           {
             "question": "Does the land sale tell me the price of a unit?",

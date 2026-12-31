@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import { formatDate, launchWindowLabel, launchMilestones } from './lib/launch-timing.mjs';
-import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
+import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref, unitCountLabel } from './lib/launch-sales.mjs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
 import { mobileHeaderAssetsHtml } from './lib/mobile-header.mjs';
@@ -195,7 +195,7 @@ function projectJson(project) {
       addressRegion: project.district,
       addressCountry: 'SG',
     },
-    numberOfAccommodationUnits: project.unitCount,
+    ...(project.unitCountIsEstimate ? {} : { numberOfAccommodationUnits: project.unitCount }),
     ...(projectGeo[project.slug] ? { geo: { '@type': 'GeoCoordinates', latitude: projectGeo[project.slug].lat, longitude: projectGeo[project.slug].lng } } : {}),
     ...((galleryFor(project) || hasMap(project))
       ? { image: [
@@ -951,7 +951,7 @@ function statsHtml(project) {
   <div class="project-stat" role="listitem"><div class="project-stat-label">Status</div><div class="project-stat-value">${esc(statusLabel(project))}</div></div>
   <div class="project-stat" role="listitem"><div class="project-stat-label">District</div><div class="project-stat-value">${esc(project.district)} · ${esc(project.region)}</div></div>
   <div class="project-stat" role="listitem"><div class="project-stat-label">Tenure</div><div class="project-stat-value">${esc(TENURES[project.tenure])}</div></div>
-  <div class="project-stat" role="listitem"><div class="project-stat-label">Units</div><div class="project-stat-value">${new Intl.NumberFormat('en-SG').format(project.unitCount)}</div></div>
+  <div class="project-stat" role="listitem"><div class="project-stat-label">Units</div><div class="project-stat-value">${unitCountLabel(project)}</div></div>
 ${top ? `  <div class="project-stat" role="listitem"><div class="project-stat-label">${esc(top.label)}</div><div class="project-stat-value">${esc(top.shortValue)}</div></div>
 ` : ''}</div>`;
 }
@@ -1076,7 +1076,7 @@ ${project.factsReview ? `          <div class="project-factsheet-row"><div class
         <div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">District</div><div class="project-factsheet-val">${esc(project.district)} · ${esc(project.region)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Tenure</div><div class="project-factsheet-val">${esc(TENURES[project.tenure])}</div></div>
-          <div class="project-factsheet-row"><div class="project-factsheet-key">Total units</div><div class="project-factsheet-val">${new Intl.NumberFormat('en-SG').format(project.unitCount)}</div></div>
+          <div class="project-factsheet-row"><div class="project-factsheet-key">Total units</div><div class="project-factsheet-val">${unitCountLabel(project)}</div></div>
           <div class="project-factsheet-row"><div class="project-factsheet-key">Launch</div><div class="project-factsheet-val">${esc(launchCopy(project))}</div></div>
         </div>
       </div>
@@ -1227,7 +1227,7 @@ export function takeSection(project) {
     <div class="project-eyebrow">${copy.takeUpdated ? 'Updated project facts' : 'Joe’s approved take'}</div>
     <h2 id="joe-take-${esc(project.slug)}">Joe’s Take: ${esc(project.name)}</h2>
     <div class="project-take-body">
-      <p>This project is best suited to ${esc(copy.fit)}. The verified record places ${esc(project.name)} at ${esc(project.location)} in ${esc(project.district)}, with ${new Intl.NumberFormat('en-SG').format(project.unitCount)} homes on a ${esc(TENURES[project.tenure].toLowerCase())} tenure by ${developer}. That makes buyer fit more important than a generic “best launch” label.</p>
+      <p>This project is best suited to ${esc(copy.fit)}. The verified record places ${esc(project.name)} at ${esc(project.location)} in ${esc(project.district)}, with ${unitCountLabel(project)} homes on a ${esc(TENURES[project.tenure].toLowerCase())} tenure by ${developer}. That makes buyer fit more important than a generic “best launch” label.</p>
       <p>${esc(copy.advantage)} ${esc(marketContext)}</p>
       <p>${esc(copy.risk)} ${esc(finalChecks)}</p>
     </div>

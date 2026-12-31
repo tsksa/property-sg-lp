@@ -14,3 +14,9 @@ export function salesBreakdown(project) {
 export function salesPositionHref(project) {
   return `${new URL(project.canonicalUrl).pathname}#balance-${project.slug}`;
 }
+
+// A planning estimate describes the development, never the first release.
+export function unitCountLabel(project) {
+  const count = project.unitCount.toLocaleString('en-SG');
+  return project.unitCountIsEstimate ? 'about ' + count : count;
+}

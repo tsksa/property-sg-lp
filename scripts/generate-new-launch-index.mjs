@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import { formatDate, launchWindowLabel, launchMilestones } from './lib/launch-timing.mjs';
-import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref } from './lib/launch-sales.mjs';
+import { URA_SALES, DATA_LICENCE, salesBreakdown, salesPositionHref, unitCountLabel } from './lib/launch-sales.mjs';
 import catalogSearch from '../new-launches/new-launches.js';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { consentBannerHtml } from './lib/consent-banner.mjs';
@@ -281,7 +281,7 @@ function cardHtml(project, index, alternative = false, sources = {}) {
           <p class="nl-card-location">${project.reportedName ? `Reported as ${esc(project.reportedName)}<br>` : ''}${esc(project.location)} · ${esc(project.developer)}</p>
           <dl class="nl-card-facts">
             <div><dt>Tenure</dt><dd>${esc(TENURE_LABELS[project.tenure] || project.tenure)}</dd></div>
-            <div><dt>Units</dt><dd>${new Intl.NumberFormat('en-SG').format(project.unitCount)}</dd></div>
+            <div><dt>Units</dt><dd>${unitCountLabel(project)}</dd></div>
             <div class="wide"><dt>Launch</dt><dd>${launchTimingHtml(project)}</dd></div>
             <div class="wide"><dt>${project.salesPosition ? 'Sales status checked' : 'Verified'}</dt><dd><time datetime="${esc(project.verifiedAt)}">${esc(formatDate(project.verifiedAt))}</time></dd></div>
           </dl>
