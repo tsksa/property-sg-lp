@@ -270,6 +270,8 @@ test('district schema: FAQs appended, dateModified on the Dataset, free-to-acces
   const bare = buildDistrictSchema({ d: '15', areaName: 'East Coast', canonical: 'x', generatedAt: '2026-09', window12, cur, yoy: null });
   assert.equal(bare[1].mainEntity.length, 3, 'no project or tenure data, no extra questions');
   assert.equal(bare[0].dateModified, undefined);
+  const flat = buildDistrictSchema({ d: '15', areaName: 'East Coast', canonical: 'x', generatedAt: '2026-09', window12, cur, yoy: -0.02 });
+  assert.match(flat[1].mainEntity[2].acceptedAnswer.text, /like-for-like change in condo resale prices in District 15 rounded to 0\.0%/);
 });
 
 test('district → HDB town map: every town is evidenced inside the district and has a page', () => {

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  changeNumber, signedChange,
   quantile, shiftMonth, monthLabel, rollingPsfSeries, trendSvg, seriesChange, valueCardHtml, leaseBand, likeForLikeChange, MIN_SPAN, VALUE_CARD_CSS,
 } from '../scripts/lib/value-card.mjs';
 
@@ -164,6 +165,23 @@ test('card rounds the range, signs the change and handles a missing prior year',
   assert.doesNotMatch(noPrior, /<svg/, 'no chart without enough data');
 });
 
+test('annual and rolling changes that round to zero carry no sign, colour or direction', () => {
+  for (const yoy of [-0.0499, -0, 0, 0.0499]) {
+    const html = valueCardHtml({
+      heading: 'Test', prices: [100, 200], med: 150, psf: 500, n: 2, yoy, latestFullMonth: '2026-08',
+      scope: 'all flats', series: flatSeries([...Array(11).fill(500), 500 * (1 + yoy / 100)]), mixNote: 'Same mix.',
+    });
+    assert.match(html, /Year on year, like for like<\/dt><dd>0\.0%<\/dd>/);
+    assert.match(html, /<strong>0\.0% change<\/strong> like for like between Sep 2025 and Aug 2026/);
+    assert.equal(changeNumber(yoy), '0.0');
+    assert.equal(signedChange(yoy), '0.0%');
+  }
+  assert.equal(changeNumber(null), '');
+  assert.equal(signedChange(null), '–');
+  assert.equal(signedChange(-0.05), '−0.1%');
+  assert.equal(signedChange(0.05), '+0.1%');
+});
+
 function ldNodes(html) {
   return [...html.matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/g)]
     .map((m) => JSON.parse(m[1]))
@@ -208,7 +226,10 @@ test('every town and district page leads with one value card that matches its FA
     const yoyAnswer = faq.mainEntity[2].acceptedAnswer.text;
     if (cardYoy === '—') {
       assert.match(yoyAnswer, /isn't enough data/, `${file}: card has no change but the FAQ gives one`);
+    } else if (cardYoy === '0.0%') {
+      assert.match(yoyAnswer, /like-for-like change .* rounded to 0\.0%/, file);
     } else {
+      assert.doesNotMatch(cardYoy, /^[+−]0\.0%$/, file);
       const [, sign, num] = cardYoy.match(/^([+−])([\d.]+)%$/);
       assert.ok(yoyAnswer.includes(`${sign === '+' ? 'risen' : 'fallen'} ${num}%`), `${file}: card says ${cardYoy} but the FAQ says "${yoyAnswer}"`);
       assert.match(yoyAnswer, /^Like for like/, `${file}: FAQ year-on-year answer must say it is like for like`);

@@ -1,6 +1,7 @@
 // One row per town plus an explicitly labelled Singapore summary. Raw prices
 // and counts stay numeric so readers can sort them in spreadsheet software.
 import { MIN_TYPE_SALES } from './estate-sections.mjs';
+import { changeNumber } from './value-card.mjs';
 
 export const HUB_CSV = 'hdb-resale-prices-by-town.csv';
 
@@ -12,7 +13,7 @@ export function townPricesCsv({ indexRows, singapore, window12, flatTypes, sourc
   columns.push('hdb_source', 'licence');
 
   function record(row, national) {
-    const change = row.yoy === null ? '' : Math.abs(row.yoy) < 0.05 ? '0.0' : row.yoy.toFixed(1);
+    const change = changeNumber(row.yoy);
     const values = [national ? 'Singapore' : row.town, national ? 'country' : 'town',
       window12[11], window12[0], row.n, Math.round(row.med), Math.round(row.psf), change];
     for (const type of flatTypes) {
