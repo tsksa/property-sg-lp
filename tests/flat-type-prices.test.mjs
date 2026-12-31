@@ -106,6 +106,33 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     }
   });
 
+  test(`${type}: the town download matches every ranked row and the dataset link`, () => {
+    const file = `/hdb-prices/${id}-town-rankings.csv`;
+    const [header, ...records] = read(file.slice(1)).trim().split('\n');
+    const [, , from, to] = hubCsv[1];
+    assert.equal(header, 'town,flat_type,rank_lowest_median,towns_ranked,tied,median_price_sgd,p25_price_sgd,p75_price_sgd,median_lease_left_years,registered_sales,from_month,through_month,table_row,hdb_source,licence');
+    assert.ok(html.includes(`href="${file}" download="hdb-${id}-town-rankings-${from}-to-${to}.csv"`));
+    assert.ok(html.includes('href="/hdb-prices/hdb-resale-prices-by-town.csv" download'));
+    const dataset = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] || []).find(n => n['@type'] === 'Dataset');
+    assert.equal(dataset.distribution[0].contentUrl, 'https://joetay.com' + file);
+    assert.equal(dataset.distribution[0].encodingFormat, 'text/csv');
+    const towns = rowsOf(html, `${type} HDB resale prices by town`);
+    const prices = towns.map(([, price]) => num(price));
+    assert.equal(records.length, towns.length);
+    towns.forEach(([town, price, years, sales], i) => {
+      const slug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const row = html.split(`id="town-${slug}"`)[1].split('</tr>')[0];
+      const [, low, high] = row.match(/<span class="md-note">(\$[\d,]+) to (\$[\d,]+)<\/span>/);
+      const rank = 1 + prices.filter(p => p < num(price)).length;
+      const tied = prices.filter(p => p === num(price)).length > 1;
+      assert.ok(num(sales) >= 10);
+      assert.deepEqual(records[i].split(','), [town, type, rank, towns.length, tied ? 'yes' : 'no',
+        num(price), num(low), num(high), parseInt(years, 10), num(sales), from, to,
+        `https://joetay.com${pagePath}#town-${slug}`, dataset.isBasedOn, dataset.license].map(String));
+    });
+  });
+
   test(`${type}: budgets rise in order and each share is right`, () => {
     const rows = rowsOf(html, `${type} flats sold within each budget`);
     assert.equal(rows.length, 5);

@@ -9,7 +9,7 @@
 
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
-import { HUB_CSV } from './estate-csv.mjs';
+import { HUB_CSV, csvField } from './estate-csv.mjs';
 import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
 import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
 
@@ -19,7 +19,10 @@ export const FLAT_TYPE_PAGES = [
   { ft: '4 ROOM', type: '4-room', budgets: [500_000, 600_000, 700_000, 800_000, 1_000_000] },
   { ft: '5 ROOM', type: '5-room', budgets: [600_000, 700_000, 800_000, 900_000, 1_000_000] },
   { ft: 'EXECUTIVE', type: 'Executive', budgets: [750_000, 800_000, 900_000, 1_000_000, 1_200_000], kinds: true },
-].map((page) => ({ ...page, id: page.type.toLowerCase(), path: `/hdb-prices/${page.type.toLowerCase()}-flat-prices.html` }));
+].map((page) => {
+  const id = page.type.toLowerCase();
+  return { ...page, id, path: `/hdb-prices/${id}-flat-prices.html`, csv: `/hdb-prices/${id}-town-rankings.csv` };
+});
 
 // Executive flats are recorded by model: apartments (one level), maisonettes (two).
 const KINDS = [
@@ -43,7 +46,8 @@ const area = (r) => Number(r.floor_area_sqm);
 const med = (values) => quantile(values, 0.5);
 const medPrice = (rows) => med(rows.map(priceOf));
 const medLease = (rows) => Math.round(med(rows.map(remainingYears).filter((y) => y !== null)));
-const thousand = (n) => money(Math.round(n / 1000) * 1000);
+const nearestThousand = (n) => Math.round(n / 1000) * 1000;
+const thousand = (n) => money(nearestThousand(n));
 const sqm = (n) => `${Number(n.toFixed(1))} m²`;
 const sqft = (n) => `${num(Math.round(n * SQM_TO_SQFT))} sq ft`;
 const isTerrace = (r) => /terrace/i.test(r.flat_model);
@@ -81,6 +85,20 @@ export function townPriceRanks(towns) {
     const rank = prices.indexOf(price) + 1;
     return [t.slug, { rank, total: prices.length, tied: prices[rank] === price }];
   }));
+}
+
+/** Match the displayed rows, including ties, price bands and the minimum sales count. */
+export function townRankingsCsv(st, { url, isBasedOn, license }) {
+  const columns = ['town', 'flat_type', 'rank_lowest_median', 'towns_ranked', 'tied', 'median_price_sgd',
+    'p25_price_sgd', 'p75_price_sgd', 'median_lease_left_years', 'registered_sales',
+    'from_month', 'through_month', 'table_row', 'hdb_source', 'licence'];
+  const rows = st.towns.filter(t => st.ranks.has(t.slug)).map(t => {
+    const { rank, total, tied } = st.ranks.get(t.slug);
+    return [t.town, st.page.type, rank, total, tied ? 'yes' : 'no', Math.round(t.med),
+      nearestThousand(t.p25), nearestThousand(t.p75), t.years, t.n, st.from, st.to,
+      `${url}#town-${t.slug}`, isBasedOn, license].map(csvField).join(',');
+  });
+  return [columns.join(','), ...rows, ''].join('\n');
 }
 
 export function flatTypeStats({ all, window12, page }) {
@@ -294,12 +312,13 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
+    <a href="${st.page.csv}" download="hdb-${st.page.id}-town-rankings-${st.from}-to-${st.to}.csv" aria-label="Save ranks (CSV) for ${type} HDB resale prices by town"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save ranks (CSV)</a>
   </nav>
   <h2 id="by-town">${type} resale prices by town</h2>
-  <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Rank 1 is the lowest median. Ties share a rank. Choose a town for its ${type} sales.</p>
+  <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Only towns with at least ${MIN_TYPE_SALES} sales qualify. Rank 1 is the lowest median. Ties share a rank. Choose a town for its ${type} sales.</p>
 ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
     enough.map((t) => [rankedTown(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
-  <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download medians for every town and flat type (CSV)</a>.</p>
+  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download the summary for all towns and flat types (CSV)</a>.</p>
   <h2 id="budget">How many ${type} flats sold for ${money(first.budget)} or less?</h2>
   <p>From ${period(st)}, ${num(first.n)} of ${num(st.n)} <span class="room-label">${type}</span> resale flats in Singapore (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${leadingTowns ? ` ${leaders.length === 1 ? 'The town with the most sales was' : 'The towns with the most sales were'} ${leadingTowns}.` : ''}</p>
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
@@ -355,7 +374,8 @@ export function flatTypeSchema({ st, yoy, canonical, dateModified, DATASET }) {
     spatialCoverage: { '@type': 'Place', name: 'Singapore' },
     creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
     isBasedOn: `https://data.gov.sg/datasets/${DATASET}/view`,
-    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://joetay.com${TOWNS_CSV}` }],
+    distribution: [{ '@type': 'DataDownload', name: `${type} HDB resale price rankings by town, ${period(st)}`,
+      encodingFormat: 'text/csv', contentUrl: `https://joetay.com${st.page.csv}` }],
     variableMeasured: [
       { '@type': 'PropertyValue', name: `Median ${type} resale price`, value: Math.round(st.med), unitText: 'SGD' },
       { '@type': 'PropertyValue', name: `${type} resale transactions`, value: st.n, unitText: 'count' },
