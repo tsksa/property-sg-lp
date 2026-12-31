@@ -244,7 +244,7 @@ ${table('2-room sales with at least ' + area + ' m² and 60 years left for up to
   <p>Of the ${num(sample.within)} 2-room HDB flats sold for ${money(upper)} or less in Singapore from ${period(st)}, <strong>${num(sample.matches.length)} had at least ${area} m² and 60 years left on the lease</strong> at sale.${first ? ' ' + first : ''} Floor areas are approximate.</p>${tableHtml}`;
 }
 
-export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
+export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder = '' }) {
   const { type } = st.page;
   const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
   const few = st.towns.filter((t) => t.n < MIN_TYPE_SALES);
@@ -257,6 +257,12 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
   };
   const townLink = (t) => `<a href="${townHref(t)}">${esc(t.town).replace('/', '/<wbr>')}</a>`;
   const first = st.budgets[0];
+  // Use the same minimum as the interactive comparison and keep ties for third.
+  const ranked = enough.map(t => ({ ...t, count: t.prices.filter(p => p <= first.budget).length }))
+    .filter(t => t.count >= MIN_TYPE_SALES)
+    .sort((a, b) => b.count - a.count || a.town.localeCompare(b.town));
+  const leaders = ranked.filter((t, i) => i < 3 || t.count === ranked[2].count);
+  const leadingTowns = list(leaders.map(t => `${townLink(t)} (${num(t.count)})`));
   const space = twoRoomComparison(st, esc);
   const wa = encodeURIComponent(`Hi Joe, can you check what my ${type} HDB flat could sell for? It is at Block [number], [street].`);
   const terrace = st.highest !== st.highestFlat;
@@ -273,11 +279,14 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc }) {
 ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
     enough.map((t) => [townLink(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
   <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download medians for every town and flat type (CSV)</a>.</p>
-  <h2 id="budget">What can you buy on your budget?</h2>
-  <p>${num(first.n)} of the ${num(st.n)} flats (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${first.top ? ` ${esc(first.top.town)} had the most, with ${num(first.top.n)}.` : ''}</p>
+  <h2 id="budget">How many ${type} flats sold for ${money(first.budget)} or less?</h2>
+  <p>From ${period(st)}, ${num(first.n)} of ${num(st.n)} <span class="room-label">${type}</span> resale flats in Singapore (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${leadingTowns ? ` ${leaders.length === 1 ? 'The town with the most sales was' : 'The towns with the most sales were'} ${leadingTowns}.` : ''}</p>
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
     st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
-  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
+  <p>A town counts in the last column if at least half its sales were within budget.</p>${finder ? `
+  <div id="resale-budgets">${finder}
+  </div>` : ''}
+  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],

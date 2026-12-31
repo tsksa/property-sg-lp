@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/4-room-flat-prices.html",
  "description": "The median 4-room HDB resale price in Singapore is $630,000, from 11,239 sales to Nov 2026. Compare towns, lease, floor and budget.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-29",
+ "dateModified": "2026-12-31",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -79,7 +79,7 @@
    "url": "https://joetay.com/hdb-prices/4-room-flat-prices.html",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-29",
+   "dateModified": "2026-12-31",
    "temporalCoverage": "2025-12/2026-11",
    "spatialCoverage": {
     "@type": "Place",
@@ -296,6 +296,26 @@ main p+.tbl{margin-top:14px}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}
+#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+#resale-budgets .budget-view:hover{background:#eaf6ef}
+#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
+#resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
+#budget-sales::backdrop{background:rgba(8,22,47,.62)}
+html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}
+#budget-sales .budget-dismiss{position:sticky;top:0;display:flex;justify-content:flex-end;background:inherit;padding:8px 0}
+#budget-sales button{font:inherit;font-weight:700;color:var(--emerald-text);background:transparent;border:1px solid currentColor;cursor:pointer;min-height:44px;border-radius:8px;max-width:100%;padding:6px 14px}
+#budget-sales button:disabled{opacity:.55;cursor:default}
+#budget-sales :focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+#budget-sales h3{margin:0;line-height:1.35}
+#budget-sales [role=status]{font-weight:700;scroll-margin-top:calc(2rem + 44px)}
+#budget-sales ul{list-style:none;padding:0;margin:0}
+#budget-sales li{border-top:1px solid #9eacbb;padding:12px 0}
+#budget-sales .ts-line,#budget-sales .budget-pages:not([hidden]){display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+#budget-sales .ts-line strong:last-child{color:var(--emerald-text);font-variant-numeric:tabular-nums}
+#budget-sales li p,#budget-sales-period{font-size:.93rem;color:var(--muted);margin:4px 0}
+#budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -574,8 +594,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download medians for every town and flat type (CSV)</a>.</p>
-  <h2 id="budget">What can you buy on your budget?</h2>
-  <p>978 of the 11,239 flats (8.7%) sold for $500,000 or less. Yishun had the most, with 197.</p>
+  <h2 id="budget">How many <span class="room-label">4-room</span> flats sold for $500,000 or less?</h2>
+  <p>From Dec 2025 to Nov 2026, 978 of 11,239 <span class="room-label">4-room</span> resale flats in Singapore (8.7%) sold for $500,000 or less. The towns with the most sales were <a href="/hdb-prices/yishun/4-room/">Yishun</a> (197), <a href="/hdb-prices/jurong-west/4-room/">Jurong West</a> (169) and <a href="/hdb-prices/woodlands/4-room/">Woodlands</a> (158).</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="4-room flats sold within each budget">
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Budget</th><th scope="col" role="columnheader">Sold within it</th><th scope="col" role="columnheader">Share</th><th scope="col" role="columnheader">Towns</th></tr></thead>
     <tbody role="rowgroup">
@@ -586,7 +606,54 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Budget">$1,000,000</td><td role="cell" data-label="Sold within it">10,386</td><td role="cell" data-label="Share">92.4%</td><td role="cell" data-label="Towns">23 of 26</td></tr>
     </tbody>
   </table></div>
-  <p>“Towns” counts the towns where at least half of the sales were within that budget. To see one budget by town, use the <a href="/hdb-prices/#resale-budgets">budget finder</a>.</p>
+  <p>A town counts in the last column if at least half its sales were within budget.</p>
+  <div id="resale-budgets">
+    <div class="budget-finder" hidden data-month="2026-11" data-period="Nov 2026" data-min="10">
+      <form aria-label="Compare recorded sales by budget" autocomplete="off" novalidate>
+        <label for="budget-type">Flat type
+          <select id="budget-type">
+            <option value="2-room" data-count="753">2-room</option>
+            <option value="3-room" data-count="5892">3-room</option>
+            <option value="4-room" data-count="11239" selected>4-room</option>
+            <option value="5-room" data-count="6305">5-room</option>
+            <option value="executive" data-count="1714">Executive</option>
+          </select>
+        </label>
+        <label for="budget-price">Maximum price (S$)
+          <input id="budget-price" type="text" inputmode="decimal" placeholder="e.g. 500,000" required aria-describedby="budget-error">
+        </label>
+        <button type="submit" aria-controls="budget-result">Compare towns</button>
+      </form>
+      <p id="budget-error" role="alert"></p>
+      <div id="budget-result">
+        <p role="status" aria-atomic="true"></p>
+        <div class="budget-matches" hidden>
+          <p>Choose a town for recent sales. The last column counts sales within budget with at least 60 years left on the lease.</p>
+          <div class="tbl">
+            <table role="table" aria-label="Sales at or below your price">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Town</th><th role="columnheader" scope="col">In budget</th><th role="columnheader" scope="col" aria-label="In budget with at least 60 years left on the lease">60+ yrs left</th></tr></thead>
+              <tbody role="rowgroup"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="budget-next" hidden><button type="button">Change price</button> <a href="/buy/#resale-listings">Check current listings</a></p>
+      </div>
+    </div>
+    <dialog id="budget-sales" aria-labelledby="budget-sales-heading" aria-describedby="budget-sales-period">
+      <div class="budget-dismiss"><button type="button" data-dismiss>Close</button></div>
+      <h3 id="budget-sales-heading"></h3>
+      <p id="budget-sales-period"></p>
+      <p role="status" aria-atomic="true" tabindex="-1"></p>
+      <ul></ul>
+      <div class="budget-pages" hidden>
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next</button>
+      </div>
+      <p><a data-town-sales>See all sales in this town</a></p>
+    </dialog>
+    <script type="module" src="/assets/hdb-budget.mjs"></script>
+  </div>
+  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>4-room flats with 80 years or more left sold for a median $710,888. Those with under 60 years left sold for $548,944. Newer flats are often in different towns and taller blocks, so lease is not the only reason for the gap.</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="4-room HDB resale prices by remaining lease">

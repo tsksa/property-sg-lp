@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats } from '../scripts/lib/flat-type-prices.mjs';
-import { twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
+import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -47,6 +47,31 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
       assert.match(towns, new RegExp(`^\\d+ of ${rowsOf(html, `${type} HDB resale prices by town`).length}$`));
       if (i) assert.ok(num(n) >= num(rows[i - 1][1]) && parseInt(towns, 10) >= parseInt(rows[i - 1][3], 10));
     });
+  });
+
+  test(`${type}: the budget tool starts with this type and agrees with the printed prices`, () => {
+    const section = html.split('<h2 id="budget">')[1].split('<h2')[0];
+    const data = JSON.parse(read('hdb-prices/budget-sales.json'));
+    const budgets = rowsOf(html, `${type} flats sold within each budget`);
+    assert.ok(section.includes(`class="budget-finder" hidden data-month="${data.to}"`));
+    const options = section.split('<select id="budget-type">')[1].split('</select>')[0];
+    assert.deepEqual(options.match(/<option [^>]+ selected>/g),
+      [`<option value="${id}" data-count="${num(total)}" selected>`]);
+    assert.ok(section.includes(`placeholder="e.g. ${budgets[0][0].slice(1)}"`));
+    assert.ok(section.includes('href="/hdb-prices/#resale-budgets"'));
+    assert.equal(html.split('src="/assets/hdb-budget.mjs"').length, 2);
+    assert.equal(html.split('id="budget-sales"').length, 2);
+    for (const [limit, sold] of budgets) {
+      const counts = data.sales[id].map(({ town, prices }) => ({
+        town, n: prices.reduce((sum, [price, count]) => sum + (price <= num(limit) ? count : 0), 0),
+      }));
+      assert.equal(counts.reduce((sum, r) => sum + r.n, 0), num(sold), limit);
+      if (limit !== budgets[0][0]) continue;
+      const eligible = counts.filter(r => r.town && r.n >= 10).sort((a, b) => b.n - a.n || a.town.localeCompare(b.town));
+      const links = [...section.split('</p>')[0].matchAll(/<a [^>]+>(.*?)<\/a> \(([\d,]+)\)/g)];
+      assert.deepEqual(links.map(([, town, n]) => ({ town: town.replace('<wbr>', ''), n: num(n) })),
+        eligible.filter((r, i) => i < 3 || r.n === eligible[2].n));
+    }
   });
 
   test(`${type}: links, contact routes and markup`, () => {
@@ -130,6 +155,12 @@ test('the national 2-room table and town shortcuts agree with the individual sal
     expected.map(r => [`${r.n} of ${r.total}`, r.middle]));
 });
 
+test('missing flat data never switches a guide to another flat type', () => {
+  const data = { sales: { '4-room': [{}] }, totals: { '4 ROOM': { n: 120 } }, latestFullMonth: '2026-11' };
+  assert.equal(budgetFinder({ ...data, selected: '5 ROOM' }), '');
+  assert.match(budgetFinder(data), /value="4-room" data-count="120" selected/);
+});
+
 test('the wording follows the data', () => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
   const page = FLAT_TYPE_PAGES.find((p) => p.type === '3-room');
@@ -144,6 +175,12 @@ test('the wording follows the data', () => {
   assert.match(flatTypeCopy(st).title, /^3-Room HDB Resale Prices 2026: \$500k Median \| PropertySG$/);
   const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: ['/hdb-prices/yishun/3-room/'], esc: String });
   assert.match(body, /Bishan had fewer than 10 sales/);
+  const tied = ['BEDOK', 'YISHUN', 'WOODLANDS', 'HOUGANG', 'BISHAN'].flatMap((town, i) =>
+    sale({ town, resale_price: String(350000 - i * 1000) }, [30, 25, 20, 20, 9][i]));
+  const tieStats = flatTypeStats({ all: tied, window12, page });
+  const answer = flatTypeBody({ st: tieStats, others: [tieStats], valueCard: '', detailPaths: [], esc: String })
+    .split('<h2 id="budget">')[1].split('</p>')[0];
+  assert.deepEqual([...answer.matchAll(/<a [^>]+>(.*?)<\/a>/g)].map(m => m[1]), ['Bedok', 'Yishun', 'Hougang', 'Woodlands']);
   assert.match(body, /href="\/hdb-prices\/yishun\/3-room\/">Yishun/);
   assert.match(body, /href="\/hdb-prices\/bedok\/#3-room">Bedok/);
   assert.match(body, /\$1,100,000 for an HDB terrace house at .*?highest for a flat in a block was \$700,000/);
