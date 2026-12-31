@@ -1678,6 +1678,49 @@ test('keyboard focus in the HDB price table clears fixed bars and the pinned tow
   assert.equal(move(225), 200);
 });
 
+test('the hub carries an explicit ranking to section links and restores each entry on Back', () => {
+  const hub = readHub();
+  const script = hub.slice(hub.indexOf('    function remember()'), hub.indexOf('    function fitTable()'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'scripts/generate-estate-pages.mjs'), 'utf8').includes(script));
+  const first = { view: '7', sort: 7, asc: false };
+  const history = { state: { townPrices: first }, replaceState(next) { this.state = next; } };
+  const view = { options: ['0', '1', '5', '7'].map(value => ({ value })), parentElement: {}, addEventListener() {} };
+  const events = {};
+  let sort, asc, moves = 0;
+  const heads = Array.from({ length: 10 }, (_, cellIndex) => ({
+    cellIndex, getAttribute: () => sort !== cellIndex ? null : asc ? 'ascending' : 'descending',
+  }));
+  const ctx = {
+    history, view, heads, container: { clientWidth: 320 }, applied: undefined,
+    table: { scrollWidth: 800, querySelector: () => heads[sort] },
+    document: { querySelector: () => ({}) }, window: { addEventListener: (name, fn) => { events[name] = fn; } },
+    setTimeout: fn => fn(),
+    sortBy(col, up) { sort = col; asc = up; moves++; },
+    showView() {
+      ctx.applied = view.value;
+      heads.forEach(h => { h.hidden = ![0, Number(view.value), 9].includes(h.cellIndex); });
+      ctx.sortBy(0, true);
+    },
+  };
+  runInNewContext(script, ctx);
+  assert.deepEqual([view.value, sort, asc], ['7', 7, false]);
+  const before = moves;
+  history.state = { extra: 'keep' };
+  events.popstate();
+  assert.equal(history.state.extra, 'keep');
+  assert.deepEqual({ ...history.state.townPrices }, first);
+  assert.equal(moves, before, 'no reordering while following a section link');
+  history.state = { townPrices: { view: '5', sort: 5, asc: true } };
+  events.popstate();
+  assert.deepEqual([view.value, sort, asc], ['5', 5, true]);
+  history.state = { townPrices: first };
+  events.popstate();
+  assert.deepEqual([view.value, sort, asc], ['7', 7, false]);
+  history.state = { townPrices: { view: '5', sort: 7, asc: true } };
+  events.popstate();
+  assert.equal(sort, 0, 'a hidden column cannot be the new sort key');
+});
+
 test('the price selector links only published samples and pairs each median with its own sales count', () => {
   const hub = readHub();
   assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
@@ -1772,6 +1815,58 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
     Object.assign(corrupted.sales['4-room'][0], bad);
     assert.equal(compareBudget(corrupted, opts), null);
   }
+});
+
+test('the budget follows section navigation while loading, clears old sales and ignores unsubmitted prices', async () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const type = new EventTarget();
+  type.options = ['3-room', '5-room'].map(value => ({ value, text: value, dataset: { count: '1' } }));
+  Object.defineProperty(type, 'selectedOptions', { get: () => type.options.filter(o => o.value === type.value) });
+  const price = Object.assign(new EventTarget(), { removeAttribute() {} });
+  const status = {};
+  const fields = {
+    form: new EventTarget(), '#budget-type': type, '#budget-price': price, '#budget-error': {}, '[role=status]': status,
+    '.budget-matches': { querySelector: () => ({ replaceChildren() {} }) },
+    '.budget-next': { querySelector: () => new EventTarget() },
+  };
+  const month = '2026-11';
+  const finder = { dataset: { month, min: '10' }, querySelector: key => fields[key] };
+  const sale = [{ town: null, slug: null, prices: [[500000, 1, 1]] }];
+  const data = { to: month, sales: { '3-room': sale, '5-room': sale } };
+  const first = { month, type: '5-room', limit: 650000 };
+  const history = { state: { townBudget: first }, replaceState(next) { this.state = next; } };
+  const dialog = { open: false, close() { this.open = false; } };
+  const window = new EventTarget();
+  let finish;
+  runInNewContext(script.slice(script.indexOf('const number =')), {
+    AbortController, history, window, parseBudget, compareBudget,
+    document: { getElementById: () => dialog, querySelector: () => finder },
+    fetch: () => new Promise(resolve => { finish = resolve; }),
+    setTimeout(fn, delay) { if (!delay) fn(); }, clearTimeout() {},
+  });
+  const visit = state => { history.state = state; window.dispatchEvent(new Event('popstate')); };
+  assert.match(status.textContent, /Loading/);
+  visit({ other: 1 });
+  assert.deepEqual({ ...history.state.townBudget }, first);
+  assert.equal(history.state.other, 1);
+  finish({ ok: true, json: async () => data });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(status.textContent, /1 of 1 5-room/);
+  dialog.open = true;
+  visit({ townBudget: { month, type: '3-room', limit: 400000.95 } });
+  assert.equal(dialog.open, false);
+  assert.equal(price.value, '400,000.95');
+  assert.match(status.textContent, /0 of 1 3-room/);
+  price.value = '555000';
+  price.dispatchEvent(new Event('input'));
+  visit(null);
+  assert.equal(history.state, null);
+  assert.equal(status.textContent, '');
+  visit({ townBudget: first });
+  assert.match(status.textContent, /1 of 1 5-room/);
+  visit({ townBudget: null });
+  assert.equal(status.textContent, '');
+  assert.equal(price.value, '');
 });
 
 test('the on-demand budget file matches the sale period, samples and links in the static directory', () => {
