@@ -32,7 +32,7 @@ import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
-import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
+import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
@@ -465,6 +465,7 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 // The town summaries and national tables share one set of annual ranks.
 const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
+const million = millionStats({ all, window12, prior12 });
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
 const comparisons = [];
@@ -609,7 +610,8 @@ for (const town of towns) {
   const buyerBytes = guide ? Buffer.byteLength(guide + pairedBudget) - BUYER_GUIDE_ALLOWANCE : Buffer.byteLength(buyer);
   // Keep that original floor fixed. The rendered layout already includes listing help.
   const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc, showHelp: false }))) : buyerBytes;
-  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - reserved;
+  const millionNote = millionTownNote(million, s, esc);
+  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + millionNote) - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });
@@ -639,7 +641,7 @@ ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
       ${renderTypeRows(listingPaths)}
     </tbody>
   </table></div>
-  ${REQUEST_FOR_VALUE}
+  ${REQUEST_FOR_VALUE}${millionNote}
 ${detail}${streetTable}
 ${blocks.html}
   <h2>Most recent transactions</h2>
@@ -820,7 +822,6 @@ ${faqHtml(schema[1], esc)}`;
 }
 
 // ── Flats sold for $1 million or more, all towns ──
-const million = millionStats({ all, window12, prior12 });
 {
   const copy = millionCopy(million);
   const schema = millionSchema({ st: million, canonical: SITE + MILLION_PATH, dateModified: today, DATASET });
