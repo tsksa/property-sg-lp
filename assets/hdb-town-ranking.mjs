@@ -47,10 +47,17 @@ function setup(container) {
     allLow: Number(row.cells[2].querySelector('[data-low]')?.dataset.low),
     longLow: Number(row.cells[3].querySelector('[data-low]')?.dataset.low),
   }));
-  // Older articles may have the prices but no static "Lowest sale" option.
-  if (metric && !metric.querySelector('option[value="low"]') && entries.length && entries.every(item =>
+  // Keep the choice hidden with older scripts. Older HTML may have the prices
+  // but no option, so keep the fallback for those copies too.
+  if (metric && entries.length && entries.every(item =>
     item.allLow > 0 && (!Number.isFinite(item.long) || item.longLow > 0))) {
-    metric.add(new Option('Lowest sale', 'low'));
+    const low = metric.querySelector('option[value="low"]');
+    if (low) {
+      low.hidden = false;
+      low.disabled = false;
+    } else {
+      metric.add(new Option('Lowest sale', 'low'));
+    }
   }
 
   function update(basis, sort) {

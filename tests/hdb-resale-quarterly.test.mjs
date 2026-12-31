@@ -44,7 +44,8 @@ test('both town rankings include every sort choice before the browser restores t
   const html = read(CHEAPEST);
   for (const rooms of [4, 5]) {
     const menu = html.split(`id="rank-by-${rooms}"`)[1].split('</select>')[0];
-    assert.deepEqual([...menu.matchAll(/<option value="(\w+)">/g)].map(m => m[1]), ['price', 'count', 'low']);
+    assert.deepEqual([...menu.matchAll(/<option value="(\w+)"/g)].map(m => m[1]), ['price', 'count', 'low']);
+    assert.match(menu, /<option value="low" hidden disabled>Lowest sale<\/option>/);
   }
 });
 

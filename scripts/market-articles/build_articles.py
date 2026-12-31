@@ -379,7 +379,7 @@ def a3():
       <select id="rank-by-{size}" aria-label="Rank towns by price or sales for {size}-room flats" data-budget="{money(budget)}">
         <option value="price">Lowest median</option>
         <option value="count">Most in budget</option>
-        <option value="low">Lowest sale</option>
+        <option value="low" hidden disabled>Lowest sale</option>
       </select>
     </label>
     <span role="status"></span>
