@@ -9,6 +9,25 @@ const SQM_TO_SQFT = 10.7639;
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const MEDIAN_ROUNDING_LABEL = 'Median (nearest $1,000)';
 
+// HDB reports the model separately from the flat type. A single Executive
+// median can include both apartments and maisonettes.
+export function flatModelLabel(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// Only describe a mix when every sale behind the median has a known model.
+export function modelBreakdown(sampleSales) {
+  const counts = new Map();
+  for (const sale of sampleSales) {
+    const model = flatModelLabel(sale.flat_model);
+    if (!model) return '';
+    counts.set(model, (counts.get(model) || 0) + 1);
+  }
+  if (counts.size < 2) return '';
+  const models = [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+  return 'Flat models · ' + models.map(([name, count]) => name + ' (' + count + ')').join(' · ');
+}
+
 // HDB records the lease remaining at registration, sometimes in whole years.
 // Keep the reported months so an older sale always shows the same lease.
 export function leaseAtSale(value) {

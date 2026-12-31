@@ -1,6 +1,6 @@
 // Optional, loaded when a search has enough sales for a median. Only use
 // the records already selected by summarise(). Never look the address up again.
-import { flatTypeLabel, leaseAtSale, monthLabel, salePriceLabel } from './block-estimate-core.mjs';
+import { flatModelLabel, flatTypeLabel, leaseAtSale, monthLabel, salePriceLabel } from './block-estimate-core.mjs';
 import { priceCents } from './property-amount.mjs';
 
 let stylesheet;
@@ -42,6 +42,8 @@ function saleRow(sale, rank, middle) {
   const price = node('strong', salePriceLabel(sale.resale_price));
   const details = [monthLabel(sale.month)];
   if (sale.block) details.push('Blk ' + sale.block);
+  const model = flatModelLabel(sale.flat_model);
+  if (model) details.push(model);
   const area = Number(sale.floor_area_sqm);
   if (Number.isFinite(area) && area > 0) details.push(area + ' m²');
   if (sale.storey_range) details.push('Storeys ' + String(sale.storey_range).replace(/\s+TO\s+/i, '–'));
