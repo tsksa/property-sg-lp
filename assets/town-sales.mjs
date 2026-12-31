@@ -174,7 +174,7 @@ export function townSaleItem(sale) {
 // published month (not today's date), and check the count and price before
 // presenting any rows as the evidence for a particular cell.
 export function comparisonSales(rows, to, { months, count, median, limit, within, area }) {
-  if (![3, 6, 12].includes(months) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to) || count < 10) return null;
+  if (![1, 3, 6, 12].includes(months) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to) || count < 10) return null;
   const from = firstMonth(to, months);
   const sales = rows.filter(r => r.month >= from && r.month <= to);
   if (sales.length !== count || matchedMedian(sales) !== median) return null;
@@ -576,6 +576,12 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     setFilters(choice);
   }
   return { apply, snapshot };
+}
+
+// The monthly hub must agree with both the annual total and the selected month's figures.
+export function salesInMonth(data, { row, month, type }) {
+  const rows = parseTownSales(data, { town: row.slug, to: month, type, count: row.total });
+  return rows && comparisonSales(rows, month, { months: 1, count: row.matched, median: row.median });
 }
 
 // The directory and town data can be cached independently. Only display a

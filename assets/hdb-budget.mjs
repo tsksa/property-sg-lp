@@ -93,19 +93,27 @@ function saleViewer(dialog, month, period) {
     reset();
     const current = {};
     request = current;
-    title.textContent = `${row.town} · ${option.text} sales up to S$${number(limit)}`;
-    dates.textContent = `HDB sales · 12 months to ${period}${longOnly ? ' · 60+ years left at sale' : ''}. Newest first.`;
+    title.textContent = row.monthly
+      ? `${row.town} · ${option.text} sales in ${period}`
+      : `${row.town} · ${option.text} sales up to S$${number(limit)}`;
+    dates.textContent = row.monthly
+      ? `Registered HDB sales in ${period}. The rank compares town medians for this month only.`
+      : `HDB sales · 12 months to ${period}${longOnly ? ' · 60+ years left at sale' : ''}. Newest first.`;
     status.textContent = 'Loading registered sales…';
     townLink.href = href;
-    townLink.textContent = `See all ${option.text} sales in ${row.town}`;
+    townLink.textContent = row.monthly
+      ? `Compare 12 months of ${option.text} prices in ${row.town}`
+      : `See all ${option.text} sales in ${row.town}`;
     dialog.showModal();
     dialog.scrollTop = 0;
     try {
-      const { loadTown, salesWithinBudget, matchedMedian, townSaleItem } = await import('./town-sales.mjs');
+      const { loadTown, salesWithinBudget, salesInMonth, matchedMedian, townSaleItem } = await import('./town-sales.mjs');
       if (request !== current || !dialog.open) return;
       const data = cached?.town === row.slug ? cached : await loadTown(row.slug);
       if (request !== current || !dialog.open) return;
-      const sales = salesWithinBudget(data, { row, type: option.value, month, limit, longOnly });
+      const sales = row.monthly
+        ? salesInMonth(data, { row, type: option.value, month })
+        : salesWithinBudget(data, { row, type: option.value, month, limit, longOnly });
       if (!sales?.length) throw new Error('Sales do not match the comparison');
       cached = data;
       const median = matchedMedian(sales);
@@ -165,7 +173,8 @@ function setup(finder) {
       button.textContent = cell.textContent;
       button.setAttribute('aria-haspopup', 'dialog');
       const years = longOnly ? ' with at least 60 years left' : '';
-      button.setAttribute('aria-label', `${cell.textContent} · View ${row.town} ${option.text} sales within budget${years}`);
+      const scope = row.monthly ? `in ${period}` : `within budget${years}`;
+      button.setAttribute('aria-label', `${cell.textContent} · View ${row.town} ${option.text} sales ${scope}`);
       button.addEventListener('click', () => {
         // A tap may leave focus on the page. Let the dialog return it to this count.
         button.focus({ preventScroll: true });
@@ -176,6 +185,25 @@ function setup(finder) {
   }
 
   if (view) {
+    const hint = document.querySelector('#latest-sales [data-month-sales]');
+    if (hint && hint.dataset.monthSales === month) {
+      // The same flat type has the same town URL in both comparisons, even after sorting.
+      const totals = new Map([...document.querySelectorAll('#town-table tbody td[data-n] a')]
+        .map(link => [link.href, Number(link.closest('td').dataset.n)]));
+      for (const tr of document.querySelectorAll('#latest-sales tbody tr')) {
+        const link = tr.querySelector('a');
+        const total = totals.get(link?.href);
+        if (!total) continue;
+        const option = [...type.options].find(o => '#' + o.value === link.hash);
+        const matched = Number(tr.cells[1].textContent.replaceAll(',', ''));
+        const median = Number(tr.cells[2].textContent.replace(/[$,]/g, ''));
+        const slug = link.pathname.match(/^\/hdb-prices\/([a-z0-9-]+)\/$/)?.[1];
+        if (!option || !slug || !Number.isSafeInteger(matched) || matched < 10 || matched > total ||
+            !Number.isSafeInteger(median) || median <= 0) continue;
+        offerSales(tr, { town: link.textContent, slug, total, matched, median, monthly: true }, option);
+        hint.hidden = false;
+      }
+    }
     for (const table of document.querySelectorAll('#resale-budgets table[data-budget-example]')) {
       const option = [...type.options].find(o => o.value === table.dataset.budgetExample);
       if (!option) continue;

@@ -310,6 +310,12 @@ section[data-est] p{margin-bottom:10px}#latest-sales,#latest-sales :is(a,details
 #latest-sales a{text-decoration:underline;text-underline-offset:3px}
 #latest-sales :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 #latest-sales .tbl{margin-bottom:12px}
+#latest-sales .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+#latest-sales .budget-view:hover{background:#eaf6ef}
+#latest-sales .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark #latest-sales .budget-view:hover{background:#193d51}
+#latest-sales td:has(.budget-view){padding-block:0}
+#latest-sales .budget-view{min-width:44px;text-align:center}
 #latest-sales table{min-width:0;font-size:.9375rem}
 #latest-sales :is(th,td){padding:5px 12px}
 #latest-sales th[scope=row]{padding-block:0;font-size:inherit;text-transform:none;letter-spacing:normal;font-weight:600}
@@ -988,7 +994,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <h2 id="latest-heading">HDB resale transactions in Dec 2026</h2>
     <p>HDB registered 2,058 resale transactions across Singapore in Dec 2026. The median price was <strong>$638,444</strong>. Tampines had the most registrations (181).</p>
     <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below 10 sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
-    <p>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
+    <p><span data-month-sales="2026-12" hidden>Select an underlined sales count to see the individual flats. </span>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
     <details id="month-all">
       <summary>All flat types · 26 towns <span>Singapore · 2,058 sales · $638,444 median</span></summary>
       <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, All flat types">
