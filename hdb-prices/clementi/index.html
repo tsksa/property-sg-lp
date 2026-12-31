@@ -148,6 +148,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+[data-est=lease] :is(.room-label,a){white-space:nowrap}[data-est=lease] h3{text-wrap:balance}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -312,6 +313,12 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>
+  <section data-est="lease" id="compare-5-room-executive">
+  <h3 style="margin:20px 0 8px">Were Executive flats cheaper than <span class="room-label">5-room</span> flats in Clementi?</h3>
+  <p>From Jan 2026 to Dec 2026, the <a href="#executive">Executive median</a> was <strong>$20,000 lower</strong> than the <a href="#5-room">5-room median</a> overall.</p>
+  <p>With under 60 years left, the Executive median was $1,055,000 (14 sales), $257,500 above the 5-room median of $797,500 (30 sales).</p>
+  <p class="src">We compare remaining leases at sale only where each flat type had at least 5 sales in the group.</p>
+  </section>
   <section data-est="type" id="3-room">
   <h2>How much is a 3-room HDB resale flat in Clementi?</h2>
   <p>A 3-room resale flat in Clementi sold for a median <strong>$432,000</strong> (67 sqm, 221 sales, Jan 2026–Dec 2026). Half sold between $390,000 and $480,000; the median was $580 psf.</p>

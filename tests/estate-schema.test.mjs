@@ -12,7 +12,7 @@ import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, sembawangMrtSizes, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, matchesAnnualBudget, parseTownSales, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, yishunMaisonettes,
+  buyerPriceTable, compareFourRoomLeases, compareTypeLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, yishunMaisonettes,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -345,6 +345,39 @@ test('typeStats keeps only flat types with enough sales and reports their range'
   assert.equal(types[0].med, 545000);
   assert.equal(types[0].lowest.resale_price, '500000');
   assert.equal(types[0].highest.resale_price, '590000');
+});
+
+test('a lower overall median can reverse in both remaining lease groups', () => {
+  const group = (type, n, price, years) => Array.from({ length: n }, () =>
+    sale({ flat_type: type, resale_price: price, floor_area_sqm: type === '2 ROOM' ? 47 : 63, remaining_lease: years }));
+  const small = [...group('2 ROOM', 5, 300000, '59 years 11 months'), ...group('2 ROOM', 10, 500000, '80 years')];
+  const large = [...group('3 ROOM', 10, 400000, '50 years'), ...group('3 ROOM', 5, 800000, '85 years')];
+  const render = rows => compareTypeLeases({ t: 'A & B', types: typeStats(rows), window12, esc });
+  const html = render([...large, ...small]);
+  assert.ok(html.includes('Were 3-room flats cheaper than 2-room flats in A &amp; B?'));
+  assert.ok(html.includes('From Aug 2025 to Jul 2026, the <a href="#3-room">3-room median</a> was <strong>$100,000 lower</strong>'));
+  assert.ok(html.includes('With under 60 years left, the 3-room median was $400,000 (10 sales), $100,000 above the 2-room median of $300,000 (5 sales).'));
+  assert.ok(html.includes('With 80 years or more left, the 3-room median was $800,000 (5 sales), $300,000 above the 2-room median of $500,000 (10 sales).'));
+  const thin = render([...small.slice(1), ...large]);
+  assert.ok(!thin.includes('under 60 years') && thin.includes('80 years or more'));
+  assert.equal(render([...small.slice(1), ...large.slice(0, -1)]), '');
+  assert.equal(render([...small.slice(6), ...large]), '');
+  assert.equal(render([...small, ...large.map(r => ({ ...r, flat_type: '4 ROOM' }))]), '');
+});
+
+test('lease comparisons respect displayed prices, missing leases and Executive flat types', () => {
+  const group = (ft, price, area) => Array.from({ length: 10 }, (_, i) =>
+    sale({ flat_type: ft, resale_price: price, floor_area_sqm: area, remaining_lease: i < 5 ? '60 years' : '79 years 11 months' }));
+  const smaller = group('5 ROOM', 900000.4, 110);
+  const render = executive => compareTypeLeases({ t: 'T', types: typeStats([...smaller, ...executive]), window12, esc });
+  const larger = group('EXECUTIVE', 870000, 147);
+  const result = render(larger);
+  assert.ok(result.includes('href="#executive">Executive median</a>'));
+  assert.ok(result.includes('With 60 to 79 years left, the Executive median was $870,000 (10 sales), $30,000 below'));
+  assert.equal(render(group('EXECUTIVE', 900000, 147)), '');
+  assert.equal(render(group('EXECUTIVE', 930000, 147)), '');
+  assert.equal(render(group('EXECUTIVE', 870000, 100)), '');
+  assert.equal(render(larger.map(r => ({ ...r, remaining_lease: null }))), '');
 });
 
 test('town record answers include all sales at the high, including two sales in one block', () => {
