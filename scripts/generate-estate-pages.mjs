@@ -794,7 +794,7 @@ ${faqHtml(schema[1], esc)}`;
     });
     fs.writeFileSync(path.join(OUT, s, page.slug, 'index.html'), groupRoomLabels(guide));
     detailPaths.push(pagePath);
-    detailHubLinks.push(`<a href="${pagePath}">${esc(copy.lower)}</a>`);
+    detailHubLinks.push({ ft: page.ft, link: `<a href="${pagePath}">${esc(copy.lower)}</a>` });
   }
   indexRows.push({
     town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
@@ -934,15 +934,52 @@ const hubCells = (r) => [
 const hubRows = indexRows
   .map((r) => `      <tr><td data-v="${esc(r.town)}"><a href="/hdb-prices/${r.s}/">${esc(r.town)}</a></td>${hubCells(r)}</tr>`)
   .join('\n');
-const fourRoom = indexRows.filter((r) => r.types['4 ROOM']).sort((a, b) => a.types['4 ROOM'].med - b.types['4 ROOM'].med);
-const callout = (label, r) => `    <p><strong>${label}</strong><br><a href="/hdb-prices/${r.s}/#4-room">${esc(r.town)}</a>: median ${money(r.types['4 ROOM'].med)} across ${r.types['4 ROOM'].n} sales.</p>`;
-const callouts = fourRoom.length >= 2 ? `  <div class="callouts">
-${callout('Cheapest town for a 4-room resale flat', fourRoom[0])}
-${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.length - 1])}
-  </div>` : '';
+const rangeStyles = `
+#town-ranges,.town-range,.town-range :is(summary,a),#range-link{scroll-margin-block:max(94px,4rem)}
+/* Keep the previous flat type's numbers above the sticky header on a jump. */
+.town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
+#town-ranges>p,#town-ranges,#town-ranges+p,#town-ranges+p+p{margin-bottom:14px}
+#range-link,.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
+#range-link:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.town-range{border-bottom:1px solid #bdc9cf;overflow-wrap:anywhere}
+.town-range summary{min-height:48px;cursor:pointer;padding:14px 0;font-weight:700;color:var(--emerald-text)}
+.town-range summary span{display:block;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.town-range[open] summary span{display:none}
+.town-range>p{font-size:.9rem;color:var(--muted)}
+.town-range>a{font-weight:600;margin-bottom:6px}
+.town-range .town-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px;margin:4px 0 12px}
+.town-range .town-guides a{padding:6px 0}
+.town-range .callouts{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px;margin:10px 0}
+.town-range .callouts p{padding:12px 16px}
+.callouts strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.callouts span{display:block}`;
+// Use the same qualifying towns, displayed dollars and ties as the national tables.
+const ranges = flatTypes.map(({ page, towns, ranks }) => {
+  const eligible = towns.filter(t => ranks.has(t.slug));
+  if (eligible.length < 2) return '';
+  const low = Math.round(eligible[0].med);
+  const high = Math.round(eligible.at(-1).med);
+  const card = (label, price) => {
+    const links = eligible.filter(t => Math.round(t.med) === price).map(t =>
+      `<span><a href="/hdb-prices/${t.slug}/#${page.id}">${esc(t.town)}</a> · ${t.n.toLocaleString('en-SG')} sales</span>`);
+    return `      <p>${label} ${page.type} median <strong>${money(price)}</strong> ${links.join(' ')}</p>`;
+  };
+  const local = detailHubLinks.filter(g => g.ft === page.ft).map(g => g.link);
+  return `  <details class="town-range" id="range-${page.id}">
+    <summary>${page.type} medians · ${eligible.length} towns <span>${money(low)} to ${money(high)}</span></summary>
+    <p>${monthLabel(window12[11])} to ${monthLabel(generatedAt)} · ${MIN_TYPE_SALES}+ sales per town</p>
+    <div class="callouts">
+${low === high ? card('Shared', low) : card('Lowest', low) + '\n' + card('Highest', high)}
+    </div>
+    <a href="${page.path}">${page.type} prices by town, lease and floor</a>${local.length ? `
+    <p>Sales by street and floor</p>
+    <div class="town-guides">${local.join('\n      ')}</div>` : ''}
+  </details>`;
+}).join('\n');
+const modelLinks = detailHubLinks.filter(g => !g.ft).map(g => g.link);
 // The hub FAQ leaves the cheapest 4-room and 5-room towns to this article
 // (HUB_CHEAPEST_SKIP in estate-schema.mjs); link it beside the call-outs.
-const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
+const cheapestLink = `  <p>For a six-month comparison with remaining lease, see <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">the cheapest towns for 4-room and 5-room resale flats</a>.</p>`;
 fs.writeFileSync(path.join(OUT, 'budget-sales.json'), JSON.stringify(budgetData) + '\n');
 const budgets = budgetTables({
   inWin: allInWin, indexRows, latestFullMonth, DATASET, esc,
@@ -958,14 +995,14 @@ const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
   <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
   <div class="town-tools" hidden>
     <label for="town-view">Flat type</label>
-    <select id="town-view" aria-controls="town-table">
+    <select id="town-view" aria-controls="town-table town-ranges">
       <option value="1">All flats</option>
 ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</option>`).join('\n')}
       <option value="0">All columns</option>
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span><br><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -984,10 +1021,13 @@ ${hubRows}
     <p>Totals include every HDB flat type. The five price columns cover 2-room to 5-room and Executive flats. A blank price and count mean fewer than ${MIN_TYPE_SALES} sales for that type. The Singapore figures include those sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
   </details>
-${callouts}
-${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and street: ${detailHubLinks.join(', ')}.</p>` : ''}
+  <section id="town-ranges" aria-labelledby="range-heading" tabindex="-1">
+  <h2 id="range-heading">Lowest and highest town medians by flat type</h2>
+  <p>Compare town medians for the 12 months to ${monthLabel(generatedAt)}. Each town needs at least ${MIN_TYPE_SALES} sales of that flat type.</p>
+${ranges}
+  </section>
+${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks.join(', ')}</p>` : ''}
   <p>${million.million.toLocaleString('en-SG')} flats sold for $1 million or more in these 12 months. See <a href="${MILLION_PATH}">million-dollar HDB flats by town and flat type</a>.</p>
-  <p>For one flat type across Singapore, see ${flatTypes.map(({ page }) => `<a href="${page.path}">${page.type} flat prices</a>`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -1051,6 +1091,20 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
       });
     });
 
+    var rangeLink = document.getElementById('range-link');
+    var ranges = Array.from(document.querySelectorAll('.town-range'));
+    function showRange(selected) {
+      var active = ranges.find(function (item) { return item.id === 'range-' + selected.toLowerCase(); });
+      ranges.forEach(function (item) { item.open = item === active; });
+      rangeLink.setAttribute('href', active ? '#' + active.id : '#town-ranges');
+      rangeLink.textContent = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+    }
+    function openTarget() {
+      // During the first render the URL is available before :target in some browsers.
+      var target = ranges.find(function (item) { return '#' + item.id === location.hash; });
+      if (target) target.open = true;
+      return target;
+    }
     var applied;
     function showView() {
       applied = view.value;
@@ -1074,6 +1128,7 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
         (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than ${MIN_TYPE_SALES} sales' :
           median + ' median · ' + sg[sales].textContent + ' sales');
       document.getElementById('town-method').hidden = !!col;
+      showRange(selected);
       sortBy(0, true);
     }
 
@@ -1112,6 +1167,19 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
     view.addEventListener('change', function () { showView(); remember(); });
     showView();
     restoreView();
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+    rangeLink.addEventListener('click', function (event) {
+      // Repeating the same fragment can clear history.state in Firefox without
+      // a popstate event. Keep both comparisons on this history entry.
+      if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          rangeLink.hash !== location.hash) return;
+      event.preventDefault();
+      var target = openTarget();
+      var destination = target ? target.querySelector('summary') : document.getElementById('town-ranges');
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: 'start' });
+    });
     // Let the browser finish restoring form controls on same-page Back/Forward.
     window.addEventListener('popstate', function () { setTimeout(restoreView, 0); });
     window.addEventListener('pageshow', function () { view.value = applied; });
@@ -1119,6 +1187,7 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
       if (!chosen && view.value === '0' && table.scrollWidth > container.clientWidth) {
         view.value = '1';
         showView();
+        openTarget();
       }
     }
     window.addEventListener('resize', fitTable);
@@ -1148,7 +1217,7 @@ ${nearMrt}
   <div class="cta">\n    <h2>Can your budget reach your target town?</h2>\n    <p>Use your household income, cash and CPF to estimate your HDB loan, maximum property budget and monthly repayment.</p>\n    <div class="btns"><a class="primary" href="/calculator/">Use the HDB loan calculator →</a></div>\n  </div>\n${faqHtml(hubSchema[1], esc)}`,
   breadcrumbName: null,
   extraSchema: hubSchema,
-  buyerGuideCss: (nearMrt ? `
+  buyerGuideCss: rangeStyles + (nearMrt ? `
 #near-mrt,#near-mrt h3{scroll-margin-top:88px}
 #near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
 #near-mrt p{margin:10px 0 14px}
