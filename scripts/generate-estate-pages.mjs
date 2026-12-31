@@ -33,7 +33,7 @@ import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -1004,7 +1004,41 @@ const hubCells = (r) => [
 const hubRows = indexRows
   .map((r) => `      <tr><td data-v="${esc(r.town)}"><a href="/hdb-prices/${r.s}/">${esc(r.town)}</a></td>${hubCells(r)}</tr>`)
   .join('\n');
-const rangeStyles = `
+const rangeStyles = `#latest-sales,#latest-sales :is(a,details,summary){scroll-margin-block:100px}
+#latest-sales,#latest-sales :is(details,summary){scroll-margin-top:max(70px,3rem)}
+/* Leave room for focus outlines and resize the container when text grows. */
+#latest-sales{container-type:inline-size;padding-inline:.25rem;font-variant-numeric:tabular-nums}
+#latest-sales>p{margin-bottom:12px}
+#latest-sales :is(details,.month-small){border-top:1px solid #bdc9cf}
+#latest-sales .month-small{padding-top:12px}
+#latest-sales summary{cursor:pointer;font-weight:700;min-height:48px;padding:12px 0;color:var(--emerald-text)}
+#latest-sales summary span{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
+#latest-sales a{text-decoration:underline;text-underline-offset:3px}
+#latest-sales :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+#latest-sales .tbl{margin-bottom:12px}
+#latest-sales table{min-width:0;font-size:.9375rem}
+#latest-sales :is(th,td){padding:5px 12px}
+#latest-sales th[scope=row]{padding-block:0;font-size:inherit;text-transform:none;letter-spacing:normal;font-weight:600}
+#latest-sales th a{display:flex;align-items:center;min-height:44px;width:fit-content;overflow-wrap:anywhere}
+#latest-sales thead th{padding-block:12px}
+@container(max-width:28rem){
+  #latest-sales table{font-size:.875rem}
+  #latest-sales :is(th,td){padding-inline:5px;letter-spacing:normal}
+}
+@container(max-width:20rem){
+  #latest-sales :is(th,td){padding-inline:3px}
+  #latest-sales thead th{text-transform:none;font-size:.75rem}
+}
+@container(max-width:17rem){
+  #latest-sales :is(table,thead,tbody){display:block}
+  #latest-sales tr{display:grid;grid-template-columns:2.4rem 1fr 2rem;align-items:center;border-bottom:1px solid #bdc9cf}
+  #latest-sales #month-all tr{grid-template-columns:2.4rem 1fr}
+  #latest-sales tr :is(th,td){border:0}
+  #latest-sales tr>:first-child{grid-column:1/-1}
+  #latest-sales tr>:nth-child(2){text-align:left}
+  #latest-sales thead th{padding-block:4px}
+}
+
 .hub-tbl a:has(small){flex-direction:column;align-items:flex-end;justify-content:center;text-decoration:none;padding-block:5px}
 .hub-tbl a span{text-decoration:underline}
 .hub-tbl a small{font-size:.8125rem;line-height:1.3;font-weight:400;color:var(--muted);text-wrap:balance}
@@ -1065,8 +1099,11 @@ const budgets = budgetTables({
 const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.accessed, DATASET, esc });
 const csvPath = `/hdb-prices/${HUB_CSV}`;
 const csvName = `hdb-resale-prices-${window12[11]}-to-${generatedAt}.csv`;
+const monthly = monthlyTownTables({ inWin: allInWin, latestFullMonth, indexRows, esc });
 const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
     <a href="#compare-towns">Flat type</a>${budgets ? '\n    <a href="#resale-budgets">Budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
+    ${monthly ? '<a href="#latest-sales">Latest month</a>' : ''}
+    <a href="/neighbour-prices/#block-search">By block</a>
     <a href="${csvPath}" download="${csvName}" aria-label="Save CSV of HDB resale prices for all ${indexRows.length} towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save CSV</a>
   </nav>
   <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
@@ -1311,6 +1348,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), pageShell({
   lede: national + (sgFour ? ` For ${sgFour.n.toLocaleString('en-SG')} 4-room flats, the median was ${money(sgFour.med)}.` : ''),
   srcLine: `${freshness}. <a href="${hubSchema[0].isBasedOn}">HDB resale registrations</a> from ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}.`,
   body: `${hubTable}
+${monthly}
 ${budgets}
 ${nearMrt}
   <h2>Selling? Check what flats like yours transacted for</h2>

@@ -87,6 +87,65 @@ export function townPriceRanks(towns) {
   }));
 }
 
+// Keep monthly registrations separate from the rolling 12-month rankings and CSV.
+export function monthlyTownTables({ inWin, latestFullMonth, indexRows = [], esc }) {
+  const rows = inWin.filter(r => r.month === latestFullMonth && priceOf(r) > 0 && Number.isFinite(priceOf(r)));
+  if (rows.length < MIN_TYPE_SALES) return '';
+  const month = monthLabel(latestFullMonth);
+  function towns(sales) {
+    const groups = new Map();
+    for (const r of sales) {
+      if (!groups.has(r.town)) groups.set(r.town, []);
+      groups.get(r.town).push(r);
+    }
+    return [...groups].map(([town, tx]) => ({
+      town: titleCase(town), slug: slug(town), n: tx.length, med: medPrice(tx),
+    }));
+  }
+  // Mixed flat types are useful for volume, but would make a misleading price ranking.
+  const all = towns(rows);
+  for (const { s, town } of indexRows) {
+    if (!all.some(t => t.slug === s)) all.push({ town, slug: s, n: 0, med: null });
+  }
+  all.sort((a, b) => b.n - a.n || a.town.localeCompare(b.town));
+  const leaders = all.filter(t => t.n === all[0].n).map(t => esc(t.town));
+  const most = `${list(leaders)} had the most registrations (${num(all[0].n)}${leaders.length > 1 ? ' each' : ''}).`;
+  const tableFor = (page) => {
+    const sales = page ? rows.filter(r => r.flat_type === page.ft) : rows;
+    if (sales.length < MIN_TYPE_SALES) return '';
+    const label = page ? page.type : 'All flat types';
+    const id = page ? page.id : 'all';
+    const byTown = page ? towns(sales).filter(t => t.n >= MIN_TYPE_SALES)
+      .sort((a, b) => Math.round(a.med) - Math.round(b.med) || a.town.localeCompare(b.town)) : all;
+    const ranks = page && townPriceRanks(byTown);
+    const total = `${num(sales.length)} sales · ${money(medPrice(sales))} median`;
+    if (!byTown.length) {
+      return `    <p class="month-small"><strong>${label}</strong> · Singapore · ${total}. No town reached ${MIN_TYPE_SALES} sales. <a href="${page.path}#by-town">Compare 12 months</a></p>`;
+    }
+    const body = byTown.map(t => {
+      const url = `/hdb-prices/${t.slug}/#${page ? page.id : 'town-ranks'}`;
+      const rank = page ? `<td>${ranks.get(t.slug).rank}</td>` : '';
+      return `<tr role="row"><th scope="row"><a href="${url}">${esc(t.town)}</a></th><td>${num(t.n)}</td><td>${t.n >= MIN_TYPE_SALES ? money(t.med) : '–'}</td>${rank}</tr>`;
+    });
+    return `    <details id="month-${id}">
+      <summary>${label} · ${byTown.length} ${byTown.length === 1 ? 'town' : 'towns'} <span>Singapore · ${total}</span></summary>
+      <div class="tbl"><table role="table" aria-label="${month} HDB resale prices by town, ${label}">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th>${page ? '<th scope="col">Rank</th>' : ''}</tr></thead>
+        <tbody role="rowgroup">
+${body.join('\n')}
+        </tbody>
+      </table></div>
+    </details>`;
+  };
+  return `  <section id="latest-sales" tabindex="-1" aria-labelledby="latest-heading">
+    <h2 id="latest-heading">HDB resale transactions in ${month}</h2>
+    <p>HDB registered ${num(rows.length)} resale transactions across Singapore in ${month}. The median price was <strong>${money(medPrice(rows))}</strong>. ${most}</p>
+    <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below ${MIN_TYPE_SALES} sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
+    <p>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
+${[null, ...FLAT_TYPE_PAGES].map(tableFor).filter(Boolean).join('\n')}
+  </section>`;
+}
+
 /** Match the displayed rows, including ties, price bands and the minimum sales count. */
 export function townRankingsCsv(st, { url, isBasedOn, license }) {
   const columns = ['town', 'flat_type', 'rank_lowest_median', 'towns_ranked', 'tied', 'median_price_sgd',
