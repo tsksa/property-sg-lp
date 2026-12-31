@@ -53,15 +53,15 @@ const LOAN_SOURCES = {
   mas2022: 'https://www.mas.gov.sg/news/media-releases/2022/measures-to-promote-sustainable-conditions-in-the-property-market-by-ensuring-prudent-borrowing-and-moderating-demand',
   sora: 'https://eservices.mas.gov.sg/statistics/dir/DomesticInterestRates.aspx',
   dbs: 'https://www.dbs.com.sg/personal/loans/home-loans/hdb-loan',
-  uob: 'https://www.uob.com.sg/personal/borrow/property-loans/hdb-home-loan.page',
+  uob: 'https://www.uob.com.sg/personal/borrow/property-loans/hdb-home-loan.html',
   ocbc: 'https://www.ocbc.com/personal-banking/loans/new-purchase-of-hdb-private-property',
 };
 
 // Refresh the lender terms and FAQs against the pages above. Copy the 3M
 // compounded SORA value and both dates from MAS, then regenerate. The tables
 // use the remaining balance at each change of spread and round for display only.
-const BANK_RATES_CHECKED = { iso: '2026-12-29', label: '29 Dec 2026' };
-const SORA_LATEST = { percent: 1.5525, valueDate: '28 Dec 2026', published: '29 Dec 2026' };
+const BANK_RATES_CHECKED = { iso: '2027-01-01', label: '1 Jan 2027' };
+const SORA_LATEST = { percent: 1.5656, valueDate: '30 Dec 2026', published: '31 Dec 2026' };
 const RATE_STALE_DAYS = 45;
 
 const sora = SORA_LATEST.percent;
@@ -322,13 +322,14 @@ const ARTICLES = [
     slug: 'hdb-loan-vs-bank-loan-singapore',
     title: 'HDB Loan vs Bank Loan Interest Rates for Resale | PropertySG',
     modified: BANK_RATES_CHECKED.iso,
-    headline: 'HDB loan vs bank loan in 2026: interest rates, cash and which costs less',
+    headline: 'HDB loan vs bank loan for a resale flat',
     description: 'Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.',
     category: 'Loan comparison',
     readTime: '15 min read',
-    lede: `For a $450,000 loan over 25 years, the first instalment is ${hdb.payments[0]} with HDB, ${dbs.payments[0]} in the DBS example and ${uob.payments[0]} in the UOB example. These examples use December 2026 rates.`,
+    lede: `For a $450,000 loan over 25 years, the first instalment is ${hdb.payments[0]} with HDB, ${dbs.payments[0]} in the DBS example and ${uob.payments[0]} in the UOB example. The bank examples use terms checked on ${BANK_RATES_CHECKED.label}.`,
     body: `
-<div class="callout"><strong>Quick answer</strong><p>HDB charges 2.6% a year. On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for years one to three. UOB’s rate for years one and two works out to ${soraRate(0.70)} using 3-month compounded SORA plus 0.70 percentage point. Both bank rates can change. <a href="#bank-loan-rates-today">Compare payments in months 1 and 37</a> or <a href="#bank-loan-for-hdb-resale">check the cash needed for a lower valuation</a>.</p></div>
+<div class="callout"><strong>How do the interest rates compare?</strong><p>HDB charges 2.6% a year from 1 January to 31 March 2027. DBS lists 1.88% for the first three years. UOB’s first two years work out to ${soraRate(0.70)} using 3-month compounded SORA of ${soraRate(0)} on ${SORA_LATEST.valueDate} plus 0.70 percentage point. Both bank rates can change.</p>
+<p><a href="#bank-loan-rates-today">Compare payments in months 1 and 37</a> or <a href="#bank-loan-for-hdb-resale">check the cash needed for a lower valuation</a>.</p></div>
 
 <h2 id="bank-loan-rates-today">HDB bank loan interest rates (checked ${BANK_RATES_CHECKED.label})</h2>
 <details id="loan-options" data-packages='${JSON.stringify(packages)}' hidden>
@@ -384,7 +385,7 @@ ${Object.entries(snapshot.rows).map(([name, [first, later]]) => {
 <div class="loan-terms" role="region" aria-label="Scrollable table of dated HDB and bank loan rates" tabindex="0" style="overflow-x:auto">
 <table aria-label="HDB loan rate and bank-published HDB flat loan rates, checked ${BANK_RATES_CHECKED.label}" style="min-width:640px">
   <tr><th scope="col">Lender and package</th><th scope="col">Early years</th><th scope="col">After that</th><th scope="col">How the rate moves</th><th scope="col">Lock-in and conditions</th></tr>
-  <tr><td><a href="${LOAN_SOURCES.hdbRate}" rel="noopener">HDB housing loan</a></td><td>2.60%</td><td>2.60% for now</td><td>CPF OA rate (2.5%) plus 0.10 point. HDB can revise it in January, April, July and October.</td><td>No lock-in and no early repayment penalty</td></tr>
+  <tr><td><a href="${LOAN_SOURCES.hdbRate}" rel="noopener">HDB housing loan</a></td><td>2.60% through 31 March 2027</td><td>Reviewed quarterly</td><td>CPF OA rate (2.5%) plus 0.10 point. HDB can revise it in January, April, July and October.</td><td>No lock-in and no early repayment penalty</td></tr>
   <tr><td><a href="${LOAN_SOURCES.dbs}" rel="noopener">DBS 3-Year CPF-OA HDB Loan</a></td><td>1.88% in years 1 to 3</td><td>2.20% in years 4 and 5, then 2.40%</td><td>CPF OA rate minus 0.62 percentage point, then 0.30, then 0.10</td><td>3-year commitment. Minimum loan $100,000.</td></tr>
   <tr><td><a href="${LOAN_SOURCES.uob}" rel="noopener">UOB HDB Home Loan, SORA package</a></td><td>SORA + 0.70% in years 1 and 2 (${soraRate(0.70)} here), SORA + 0.80% in year 3 (${soraRate(0.80)})</td><td>SORA + 1.00% (${soraRate(1.00)} here)</td><td>3-month compounded SORA plus a fixed spread, so it rises and falls with SORA</td><td>2-year lock-in. Minimum loan $250,000. Limited offer for new direct customers buying or refinancing completed flats.</td></tr>
 </table>
@@ -411,7 +412,14 @@ ${Object.entries(snapshot.rows).map(([name, [first, later]]) => {
 <p>The rate after the promotional years is called the thereafter rate. It is 2.40% on the DBS package and SORA + 1.00% on the UOB package. That is the rate you pay for most of a 25-year loan, so compare it with HDB's 2.6% before the year-one rate.</p>
 <p>Under the <a href="${LOAN_SOURCES.masTdsr}" rel="noopener">MAS debt servicing rules</a>, the bank uses the higher of 4% or the package's thereafter rate to test affordability. The Mortgage Servicing Ratio is capped at 30% and the Total Debt Servicing Ratio at 55%. <a href="msr-vs-tdsr-singapore.html">MSR vs TDSR</a> explains both ratios.</p>
 
-<h2>3-month SORA since 2024, and when a SORA loan costs more than 2.6%</h2>
+<h2 id="3-month-sora-since-2024-and-when-a-sora-loan-costs-more-than">When does a SORA rate exceed the HDB loan rate?</h2>
+<p>At a spread of 1.00 percentage point, the bank rate exceeds 2.60% once SORA is above 1.60%. The UOB example reaches this spread in year four. Compare the rate for each period.</p>
+<ul>
+  <li><strong>Years 1 and 2.</strong> A spread of 0.70 point matches 2.60% when SORA is 1.90%.</li>
+  <li><strong>Year 3.</strong> A spread of 0.80 point matches 2.60% when SORA is 1.80%.</li>
+  <li><strong>Year 4 onwards.</strong> A spread of 1.00 point matches 2.60% when SORA is 1.60%.</li>
+</ul>
+<p>These thresholds assume the HDB rate stays at 2.60%. The total cost also depends on earlier payments, fees and how long you keep the loan.</p>
 <p>To compare with HDB, add the bank’s spread to the SORA benchmark. The table uses MAS figures for the first business day of each month shown, plus the dated observation used in the loan comparison.</p>
 <div class="guide-data cols-2">
 <table aria-label="3-month compounded SORA, January 2024 to December 2026" role="table">
@@ -429,12 +437,11 @@ ${Object.entries(snapshot.rows).map(([name, [first, later]]) => {
   <tr role="row"><td role="cell" data-label="Date">September 2026</td><td role="cell" data-label="3M compounded SORA">1.1905%</td></tr>
   <tr role="row"><td role="cell" data-label="Date">October 2026</td><td role="cell" data-label="3M compounded SORA">1.2337%</td></tr>
   <tr role="row"><td role="cell" data-label="Date">November 2026</td><td role="cell" data-label="3M compounded SORA">1.3034%</td></tr>
-  <tr role="row"><td role="cell" data-label="Date">December 2026</td><td role="cell" data-label="3M compounded SORA">1.3928%</td></tr>
+  <tr role="row"><td role="cell" data-label="Date">1 Dec 2026</td><td role="cell" data-label="3M compounded SORA">1.3928%</td></tr>
   <tr role="row"><td role="cell" data-label="Date">${SORA_LATEST.valueDate} (example date)</td><td role="cell" data-label="3M compounded SORA">${soraRate(0)}</td></tr>
   </tbody>
 </table>
 </div>
-<p><strong>When does a SORA loan cost more?</strong> A package at SORA + 1.00% costs more than an HDB loan once SORA is above 1.60%, assuming HDB stays at 2.60%. At SORA + 0.70%, the break-even level is 1.90%. Use the spread that applies in the year you are comparing.</p>
 <p>A CPF-OA-pegged package such as DBS's carries no SORA risk, because every stage of the published package is pegged below the CPF OA rate. Its risks are the commitment period and giving up the HDB loan for good.</p>
 
 <h2>HDB loan vs bank loan: side-by-side</h2>
@@ -594,7 +601,7 @@ for (const region of document.querySelectorAll('.loan-terms')) {
 </script>
 <p>We calculated the instalments and interest using the rates shown in each example. The refinancing rates and fees are hypothetical. Bank packages change often. Only a Letter of Offer confirms your rate.</p>`,
     faqs: [
-      ['What is the current HDB housing loan interest rate?', 'HDB charges 2.6% a year in December 2026. The concessionary rate remains 2.6% for 1 January to 31 March 2027. HDB reviews it quarterly and sets it 0.1 percentage point above the CPF Ordinary Account rate.'],
+      ['What is the current HDB housing loan interest rate?', 'HDB’s concessionary housing loan rate is 2.6% a year from 1 January to 31 March 2027. HDB reviews it quarterly and sets it 0.1 percentage point above the CPF Ordinary Account rate.'],
       ['Is a bank loan cheaper than an HDB loan now?', `On a $450,000 loan over 25 years, the examples checked on ${BANK_RATES_CHECKED.label} start at ${dbs.payments[0]} a month with DBS and ${uob.payments[0]} with UOB, compared with ${hdb.payments[0]} for HDB. Check the later rate, lock-in, fees and minimum cash payment before deciding. You cannot switch the same flat from a bank loan back to HDB.`],
       ['What is the bank loan interest rate for an HDB flat?', `On ${BANK_RATES_CHECKED.label}, DBS listed 1.88% for the first three years of its CPF OA package. UOB listed 3-month compounded SORA plus 0.70 percentage point for the first two years. That gives ${soraRate(0.70)} using the ${SORA_LATEST.valueDate} SORA of ${soraRate(0)}. Your Letter of Offer sets your rate.`],
       ['What is the stress test rate for an HDB bank loan?', 'Banks must work out your instalment at the higher of 4% or the thereafter rate of your package, under MAS rules in place since 30 September 2022. HDB uses the higher of 3% or its own loan rate. On a $450,000 loan over 25 years, that means about $7,918 of monthly income for a bank loan against about $7,114 for an HDB loan under the 30% MSR.'],

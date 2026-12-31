@@ -5,7 +5,7 @@
   <link href="https://joetay.com/insights/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://joetay.com/insights/" rel="alternate" type="text/html" hreflang="en-SG"/>
   <id>https://joetay.com/insights/</id>
-  <updated>2026-12-31T00:00:00+08:00</updated>
+  <updated>2027-01-01T00:00:00+08:00</updated>
   <generator uri="https://joetay.com/">PropertySG Insights</generator>
   <author>
     <name>Joe Tay</name>
@@ -241,7 +241,7 @@
     <title>HDB Loan vs Bank Loan Interest Rates for Resale</title>
     <link href="https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/hdb-loan-vs-bank-loan-singapore.html</id>
-    <published>2026-08-25T00:00:00+08:00</published><updated>2026-12-29T00:00:00+08:00</updated>
+    <published>2026-08-25T00:00:00+08:00</published><updated>2027-01-01T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
     <summary type="text">Compare HDB, DBS and UOB loan rates for a resale flat. Enter your loan amount and term to see payments in months 1 and 37 and compare five years of interest.</summary>
   </entry>
