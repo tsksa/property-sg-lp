@@ -63,6 +63,33 @@ test('the block is inserted once and then replaced in place', () => {
   assert.throws(() => applyPriceLinks('<div></div>', target), /no "<\/main>" anchor/);
 });
 
+test('the calculator links the age example to registered sales and the matching median rankings without scripts', () => {
+  const html = read('calculator/index.html');
+  const source = JSON.parse(read('hdb-prices/budget-sales.json'));
+  const example = html.match(/<div id="town-sales-example"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  assert.ok(html.includes('href="#town-sales-example"'));
+  assert.ok(example.includes(`data-month="${source.to}"`));
+  const min = Number(example.match(/data-min="(\d+)"/)[1]);
+  assert.ok(min > 0);
+  const number = n => n.toLocaleString('en-SG');
+  for (const [type, rows] of Object.entries(source.sales)) {
+    const total = rows.flatMap(row => row.prices).reduce((n, [, count]) => n + count, 0);
+    const path = `hdb-prices/${type}-flat-prices.html`;
+    assert.ok(example.includes(`href="/${path}#by-town" data-type="${type}" data-count="${total}"`));
+    assert.ok(read(path).includes('id="by-town"'));
+    if (type !== '4-room') continue;
+    const amounts = rows.map(({ town, slug, prices }) => ({
+      town, slug, n: prices.reduce((sum, [price, count]) => sum + (price <= 520000 ? count : 0), 0),
+    }));
+    const matched = amounts.reduce((sum, row) => sum + row.n, 0);
+    assert.ok(example.includes(`${number(matched)} of ${number(total)}</strong> 4-room HDB resale flats sold for S$520,000 or less`));
+    const ranked = amounts.filter(row => row.slug && row.n >= min).sort((a, b) => b.n - a.n || a.town.localeCompare(b.town, 'en'));
+    const leaders = ranked.filter(row => row.n >= (ranked[2]?.n || min));
+    assert.deepEqual([...example.matchAll(/href="\/hdb-prices\/([a-z-]+)\/#4-room">([^<]+)</g)].map(m => m.slice(1)),
+      leaders.map(row => [row.slug, `${row.town} (${number(row.n)})`]));
+  }
+});
+
 test('Insights lists the current flat guides once, even without scripts', () => {
   const details = read('insights/index.html').match(/<details class="jt-pl-flats">[\s\S]*?<\/details>/)?.[0];
   assert.ok(details?.includes('<summary>Browse sales by flat type</summary>'));

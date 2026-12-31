@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICTS } from './condo-districts.mjs';
+import { compareBudget } from '../../assets/hdb-budget.mjs';
 
 export const PRICE_LINKS_MARKER = 'data-jt-price-links';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -113,6 +114,38 @@ function flatTypeGuides(root) {
   return [...links].sort(([a], [b]) => a.localeCompare(b, 'en'));
 }
 
+// The age example uses a S$520,000 price limit. Refresh the answer with the
+// same published window, totals and minimum sample as the town comparison.
+function calculatorBudget(root) {
+  const read = file => fs.readFileSync(path.join(root, 'hdb-prices', file), 'utf8');
+  const hub = read('index.html');
+  const source = JSON.parse(read('budget-sales.json'));
+  const [, month, period, min] = hub.match(/class="budget-finder"[^>]* data-month="([\d-]+)" data-period="([^"]+)" data-min="(\d+)"/) || [];
+  const options = hub.match(/<select id="budget-type">([\s\S]*?)<\/select>/)?.[1] || '';
+  const types = [...options.matchAll(/<option value="([\w-]+)" data-count="(\d+)"[^>]*>([^<]+)<\/option>/g)];
+  const limit = 520000;
+  const links = [];
+  let example;
+  for (const [, type, count, label] of types) {
+    const sales = compareBudget(source, { month, type, count: Number(count), minimum: Number(min), limit });
+    if (!sales) throw new Error(`Calculator sales do not match the HDB hub for ${type} (${month})`);
+    if (type === '4-room') example = sales;
+    links.push(`<a href="/hdb-prices/${type}-flat-prices.html#by-town" data-type="${type}" data-count="${count}">${esc(label)}</a>`);
+  }
+  if (!example) throw new Error('Missing 4-room data for the calculator example');
+  const number = value => value.toLocaleString('en-SG');
+  const top = example.towns.filter((row, i, rows) => i < 3 || row.matched === rows[2].matched);
+  const towns = top.map(row => `<a href="/hdb-prices/${row.slug}/#4-room">${esc(row.town)} (${number(row.matched)})</a>`);
+  const lead = towns.length ? ` The most sales in this range were in ${new Intl.ListFormat('en-SG').format(towns)}.` : '';
+  return `    <div id="town-sales-example" tabindex="-1" data-month="${month}" data-period="${esc(period)}" data-min="${min}">
+      <h4>Where did 4-room HDB flats sell for S$${number(limit)} or less?</h4>
+      <p>In the 12 months to ${esc(period)}, <strong>${number(example.matched)} of ${number(example.total)}</strong> 4-room HDB resale flats sold for S$${number(limit)} or less across Singapore.${lead}</p>
+      <p>These are <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered sales</a>. Current listings and asking prices may differ.</p>
+      <h4>Rank towns by median resale price</h4>
+      <div class="town-price-links">${links.join(' ')}</div>
+    </div>`;
+}
+
 // Give the flat type its own line on phones. Keep a space for the link's
 // accessible name and for the search, which reads its textContent.
 const flatItem = ([href, label]) => {
@@ -181,12 +214,13 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
  * @param {string} [o.id]        section id (also prefixes the heading id)
  * @param {string} [o.className] extra classes on the <section>
  */
-export function priceLinksHtml({ towns = [], districts = [], flatTypes = [], hubs = [], level = 2, id = 'price-links', className = '' }) {
+export function priceLinksHtml({ towns = [], districts = [], flatTypes = [], budget = '', hubs = [], level = 2, id = 'price-links', className = '' }) {
   const both = towns.length && districts.length;
   const sub = level + 1;
   const title = both ? 'Resale prices by town and district' : towns.length ? 'HDB resale prices by town' : 'Condo resale prices by district';
-  const lede = both ? LEDES.both(towns.length, districts.length) : towns.length ? LEDES.towns : '';
+  const lede = both ? LEDES.both(towns.length, districts.length) : towns.length && !budget ? LEDES.towns : '';
   const groups = [];
+  if (budget) groups.push(budget);
   if (flatTypes.length) groups.push(`    <details class="jt-pl-flats">
       <summary>Browse sales by flat type</summary>
       <p>Compare sales by block and floor. For other flat types, choose a town below.</p>
@@ -227,7 +261,7 @@ export const PRICE_LINK_TARGETS = [
   // Inside the guide, after its reading paragraphs: the "other tools"
   // paragraph sits in a collapsed disclosure above the calculator, where a
   // 26-link list would hide or push down the tool itself.
-  { file: 'calculator/index.html', before: '    <p class="calc-sources">', lists: ['towns'], hubs: ['hdb'], level: 3 },
+  { file: 'calculator/index.html', before: '    <p class="calc-sources">', lists: ['towns', 'budget'], hubs: ['hdb'], level: 3 },
   { file: 'insights/index.html', before: '  <section class="blog-guide blog-districts" id="condo-districts"', lists: ['towns', 'flatTypes'], hubs: ['hdb'], id: 'hdb-towns' },
   { file: 'insights/hdb-valuation-explained.html', before: '</main>', lists: ['towns'], hubs: ['hdb'], level: 3 },
   { file: 'insights/how-long-to-sell-hdb-singapore-2026.html', before: '</main>', lists: ['towns'], hubs: ['hdb'], level: 3 },
@@ -237,6 +271,7 @@ export const PRICE_LINK_TARGETS = [
 export function priceLinksFor(target, root = ROOT) {
   return priceLinksHtml({
     towns: target.lists.includes('towns') ? priceTowns(root) : [],
+    budget: target.lists.includes('budget') ? calculatorBudget(root) : '',
     flatTypes: target.lists.includes('flatTypes') ? flatTypeGuides(root) : [],
     districts: target.lists.includes('districts') ? priceDistricts(root) : [],
     hubs: target.hubs || [],
