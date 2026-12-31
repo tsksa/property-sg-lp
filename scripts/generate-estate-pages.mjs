@@ -33,7 +33,7 @@ import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -884,6 +884,7 @@ for (const st of flatTypes) {
   const yoy = likeForLikeChange(window12, prior12, recs, likeForLike);
   const copy = flatTypeCopy(st);
   const schema = flatTypeSchema({ st, yoy, canonical: SITE + pagePath, dateModified: today, DATASET });
+  fs.writeFileSync(st.page.csv.slice(1), townRankingsCsv(st, schema[0]));
   const valueCard = valueCardHtml({
     heading: `Typical ${type} resale price in Singapore`,
     prices: st.prices, med: st.med, psf: st.psf, n: st.n, yoy, latestFullMonth, scope: `${type} flats only`,
