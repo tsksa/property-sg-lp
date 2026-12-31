@@ -12,7 +12,7 @@ import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
 import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, matchesAnnualBudget, parseTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
-  buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets,
+  buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, yishunMaisonettes,
   DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, MIN_TYPE_SALES, buyerSearchCopy, budgetExample, budgetSales, budgetTables, priceCheck, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, flatModelBlock, rentalSection, townDescription, typeStats,
 } from '../scripts/lib/estate-sections.mjs';
 
@@ -831,6 +831,39 @@ test('the first price comparison links to each flat type and repeats its publish
     }
   }
   assert.ok(compared > 0, 'no town has a price comparison');
+});
+
+test('the Yishun shortcut compares maisonettes and 5-room flats over the same year', () => {
+  const homes = Array.from({ length: 10 }, (_, i) => sale({ flat_type: 'EXECUTIVE', flat_model: 'Maisonette',
+    remaining_lease: '60 years 11 months', resale_price: i < 5 ? '800000' : '900000' }));
+  const five = Array.from({ length: 12 }, () => sale({ flat_type: '5 ROOM', remaining_lease: '73 years 01 month', resale_price: '690000' }));
+  const input = { t: 'Yishun', tx: homes, types: typeStats(five), window12 };
+  const render = (extra = {}) => yishunMaisonettes({ ...input, ...extra });
+  const { link, answer } = render();
+  assert.match(link, /href="#maisonettes"/);
+  assert.ok(link.includes('$850,000 median') && link.includes('10 sales') && link.includes('Aug 2025 to Jul 2026'));
+  assert.ok(answer.includes('10 Yishun maisonettes') && answer.includes('$850,000'));
+  assert.ok(answer.includes('$160,000 more') && answer.includes('12 5-room flats') && answer.includes('$690,000'));
+  assert.ok(answer.includes('60 years for maisonettes and 73 for 5-room flats'));
+  assert.equal(render({ t: 'Hougang' }), null);
+  assert.equal(render({ tx: homes.slice(1) }), null);
+  assert.equal(render({ types: typeStats(five.slice(0, 9)) }), null);
+  assert.equal(render({ tx: [...homes, sale({ flat_type: '5 ROOM', flat_model: 'Model A-Maisonette' })] }), null);
+  assert.equal(render({ tx: [...homes, { ...homes[0], flat_model: 'Premium Maisonette' }] }), null);
+  assert.equal(render({ tx: [...homes, { ...homes[0], month: '2024-12' }] }), null);
+  assert.equal(render({ tx: [...homes, { ...homes[0], town: 'HOUGANG' }] }), null);
+  const block = flatModelBlock({ t: 'Yishun', inWin: homes, esc, comparison: render() });
+  assert.ok(block.includes(answer) && block.includes('HDB recorded these maisonettes as Executive flats'));
+  assert.match(block, /id="maisonettes"/);
+  assert.equal(render({ window12: window12.slice(1) }), null);
+  homes[0].remaining_lease = '';
+  assert.doesNotMatch(render().answer, /lease/i);
+  for (const row of homes) row.resale_price = '690000';
+  assert.doesNotMatch(render().answer, /more|less/);
+  for (const row of homes) row.resale_price = '680000';
+  assert.match(render().answer, /\$10,000 less/);
+  homes[0].resale_price = '';
+  assert.equal(render(), null);
 });
 
 test('the maisonette block appears only when a model has enough sales', () => {
