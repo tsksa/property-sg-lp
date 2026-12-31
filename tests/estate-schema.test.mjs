@@ -102,13 +102,32 @@ test('hub schema identifies the actual highest median and the cheapest town per 
   const highestQ = faq.mainEntity.find((q) => /highest/.test(q.name));
   assert.match(highestQ.acceptedAnswer.text, /Bukit Timah/);
   // JOE-469: no all-flat-types "lowest median" answer; one per flat type.
-  assert.ok(!faq.mainEntity.some((q) => /lowest/.test(q.name)));
-  const cheapest = (label) => faq.mainEntity.find((q) => q.name === `Which town has the cheapest ${label} HDB resale flats?`);
+  assert.ok(!faq.mainEntity.some((q) => /lowest/.test(q.name) && !/3-room/.test(q.name)));
+  const cheapest = (label) => faq.mainEntity.find((q) => q.name === `Which towns had the lowest median prices for ${label} HDB flats?`);
   // Bukit Timah's 3-room median is lower but rests on 4 sales, so it is not compared.
-  assert.match(cheapest('3-room').acceptedAnswer.text, /^Ang Mo Kio, with a median 3-room resale price of \$420,000/);
+  assert.match(cheapest('3-room').acceptedAnswer.text, /^Ang Mo Kio \(400 sales\) had the lowest median resale price for 3-room flats at \$420,000/);
+  assert.match(cheapest('3-room').acceptedAnswer.text, /Jurong West followed at \$430,000/);
   // 4-room and 5-room are left to the insights article, which the hub links.
   assert.equal(cheapest('4-room'), undefined, '4-room cheapest town belongs to the insights article');
   assert.equal(cheapest('5-room'), undefined, '5-room cheapest town belongs to the insights article');
+});
+
+test('hub answers group tied prices at the displayed dollar and skip small samples', () => {
+  const row = (town, med, n) => ({
+    town, n: 123, med: 501000, types: { '2 ROOM': { med, n } },
+  });
+  const answers = (indexRows) => buildHubSchema({
+    canonical: 'https://joetay.com/hdb-prices/', generatedAt: '2026-12', indexRows, DATASET, API,
+  })[1].mainEntity.map(q => q.acceptedAnswer.text);
+  const tied = [row('Geylang', 280000.4, 10), row('Toa Payoh', 280000, 21)];
+  const result = answers([...tied, row('Bedok', 300000, 11), row('Bishan', 300000, 15), row('City', 250000, 9)]);
+  const price = result.find(a => a.includes('2-room'));
+  assert.match(price, /^Geylang \(10 sales\) and Toa Payoh \(21 sales\) shared the lowest median resale price for 2-room flats at \$280,000 in the 12 months to Dec 2026\./);
+  assert.match(price, /Bedok and Bishan followed at \$300,000\. We compared 4 towns, each with at least 10 sales of this flat type\./);
+  assert.doesNotMatch(price, /City|250,000/);
+  assert.ok(answers(tied).some(a => a.includes('Geylang (123 sales) and Toa Payoh (123 sales) shared the highest median')));
+  assert.ok(answers(tied).some(a => a.includes('shared the lowest median resale price for 2-room') && !a.includes('followed')));
+  assert.ok(!answers(tied.slice(0, 1)).some(a => a.includes('lowest median resale price for 2-room')));
 });
 
 test('hub FAQ gives the Singapore median and a like-for-like answer, never a forecast', () => {
@@ -117,7 +136,7 @@ test('hub FAQ gives the Singapore median and a like-for-like answer, never a for
   const singapore = { med: 600000, n: 25000, yoy: -1.2, types: { '4 ROOM': { med: 610000, n: 11000 } } };
   const [, faq] = buildHubSchema({ ...base, singapore });
   const sg = faq.mainEntity.find((q) => q.name === 'What is the median HDB resale price in Singapore?');
-  assert.equal(sg.acceptedAnswer.text, '$600,000, across 25,000 registered HDB resale transactions in the 12 months to 2026-07. By flat type: 4-room $610,000.');
+  assert.equal(sg.acceptedAnswer.text, 'Singapore’s median HDB resale price was $600,000 across 25,000 sales in the 12 months to Jul 2026. The median was $610,000 for 4-room flats.');
   const going = (yoy) => buildHubSchema({ ...base, singapore: { ...singapore, yoy } })[1].mainEntity.find((q) => q.name === 'Are HDB resale prices going down in 2026?').acceptedAnswer.text;
   const down = faq.mainEntity.find((q) => q.name === 'Are HDB resale prices going down in 2026?');
   // Under 2% either way is "Broadly flat.", not a Yes or No.
@@ -1211,20 +1230,28 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
 
   const heads = [...table.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]);
   const faq = ldNodes(html).find((n) => n['@type'] === 'FAQPage');
-  for (const label of ['3-room', 'Executive']) {
+  const national = faq.mainEntity.find(item => item.name === 'What is the median HDB resale price in Singapore?');
+  assert.match(national.acceptedAnswer.text, /\$[\d,]+ for 2-room flats/);
+  const ranks = faq.mainEntity.find(item => item.name === 'How are HDB towns ranked by resale price?');
+  assert.match(ranks.acceptedAnswer.text, /at least 10 sales.*nearest dollar share a rank.*ranks third/);
+  for (const label of ['2-room', '3-room', 'Executive']) {
     const col = heads.indexOf(label);
     const ranked = rows
       .map(([, , town, cells]) => ({ town: decode(town), v: [...cells.matchAll(/data-v="([^"]*)"/g)][col - 1][1] }))
       .filter((r) => r.v !== '')
       .sort((a, b) => Number(a.v) - Number(b.v));
-    const q = faq.mainEntity.find((item) => item.name === `Which town has the cheapest ${label} HDB resale flats?`);
-    assert.ok(q, `hub FAQ has no cheapest-${label} question`);
-    assert.ok(q.acceptedAnswer.text.startsWith(`${ranked[0].town}, `), `cheapest ${label}: FAQ says "${q.acceptedAnswer.text.slice(0, 30)}", table says ${ranked[0].town}`);
+    const q = faq.mainEntity.find(item => item.name === `Which towns had the lowest median prices for ${label} HDB flats?`);
+    assert.ok(q, `missing ${label} comparison`);
+    const [leaders, following] = q.acceptedAnswer.text.split(' the lowest ');
+    for (const row of ranked) {
+      assert.equal(leaders.includes(`${row.town} (`), row.v === ranked[0].v, `${label}: ${row.town}`);
+    }
+    assert.ok(following.includes(`median resale price for ${label} flats at $${Number(ranked[0].v).toLocaleString('en-SG')}`));
+    assert.ok(following.includes(`We compared ${ranked.length} towns`));
   }
-  assert.ok(!faq.mainEntity.some((q) => /lowest median/.test(q.name)));
   // 4-room and 5-room: one link to the insights article, not a competing FAQ answer.
   for (const label of ['4-room', '5-room']) {
-    assert.ok(!faq.mainEntity.some((q) => q.name === `Which town has the cheapest ${label} HDB resale flats?`), `hub FAQ repeats the cheapest-${label} article`);
+    assert.ok(!faq.mainEntity.some(q => q.name.includes(label) && /lowest|cheapest/.test(q.name)), `hub FAQ repeats the cheapest-${label} article`);
   }
   assert.match(html, /<div class="callouts">[\s\S]*?<\/section>\s*<p>For a six-month comparison with remaining lease, see <a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">the cheapest towns for 4-room and 5-room resale flats<\/a>/);
   assert.ok(html.includes(faqHtml(faq, esc)), 'visible hub FAQ differs from the FAQPage JSON-LD');

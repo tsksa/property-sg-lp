@@ -8,6 +8,8 @@
 // same number the page shell already prints, or (townFacts) is counted from
 // the same 12-month rows and printed in the page's visible FAQ.
 
+import { monthLabel } from './value-card.mjs';
+
 const LICENCE = 'https://data.gov.sg/open-data-licence';
 
 // window12 is newest-first (see scripts/lib/estate-windows.mjs); the oldest
@@ -20,7 +22,7 @@ const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 
 // Hub FAQ: the flat types compared town by town, and the minimum sales a
 // town needs before its median for that type is compared.
-export const HUB_FAQ_TYPES = [['3 ROOM', '3-room'], ['4 ROOM', '4-room'], ['5 ROOM', '5-room'], ['EXECUTIVE', 'Executive']];
+export const HUB_FAQ_TYPES = [['2 ROOM', '2-room'], ['3 ROOM', '3-room'], ['4 ROOM', '4-room'], ['5 ROOM', '5-room'], ['EXECUTIVE', 'Executive']];
 // Flat types whose "cheapest town" question the hub leaves to
 // /insights/cheapest-4-room-5-room-hdb-resale-flats.html, so two pages on the
 // site do not answer the same question over different windows.
@@ -172,7 +174,10 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
   window12, csvUrl }) {
   const sourceUrl = `https://data.gov.sg/datasets/${DATASET}/view`;
   const totalTx = indexRows.reduce((sum, r) => sum + r.n, 0);
-  const highest = indexRows.reduce((a, b) => (b.med > a.med ? b : a));
+  const period = `the 12 months to ${monthLabel(generatedAt)}`;
+  const high = Math.max(...indexRows.map(r => Math.round(r.med)));
+  const highest = indexRows.filter(r => Math.round(r.med) === high);
+  const withSales = (rows) => listJoin(rows.map(r => `${r.town} (${r.n.toLocaleString('en-SG')} sales)`));
 
   const dataset = {
     '@type': 'Dataset',
@@ -214,8 +219,8 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
       },
       {
         '@type': 'Question',
-        name: 'Which HDB town has the highest median resale price?',
-        acceptedAnswer: { '@type': 'Answer', text: `${highest.town}, with a 12-month median of ${money(highest.med)}.` },
+        name: 'Where was the highest median HDB resale price?',
+        acceptedAnswer: { '@type': 'Answer', text: `${withSales(highest)} ${highest.length > 1 ? 'shared' : 'had'} the highest median at ${money(high)} in ${period}. This covers all flat types. The mix of flats varies by town.` },
       },
     ],
   };
@@ -228,33 +233,43 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
   const question = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
   for (const [ft, label] of HUB_FAQ_TYPES) {
     if (HUB_CHEAPEST_SKIP.includes(ft)) continue;
+    // Equal displayed dollars share a rank, including at the next distinct price.
     const ranked = indexRows
-      .filter((r) => r.types?.[ft] && r.types[ft].n >= HUB_MIN_TYPE_SALES)
-      .sort((a, b) => a.types[ft].med - b.types[ft].med);
+      .filter(r => r.types?.[ft]?.n >= HUB_MIN_TYPE_SALES)
+      .map(r => ({ town: r.town, med: Math.round(r.types[ft].med), n: r.types[ft].n }))
+      .sort((a, b) => a.med - b.med || a.town.localeCompare(b.town));
     if (ranked.length < 2) continue;
-    const [cheapest, next] = ranked;
+    const low = ranked[0].med;
+    const first = ranked.filter(r => r.med === low);
+    const nextPrice = ranked[first.length]?.med;
+    const next = ranked.filter(r => r.med === nextPrice);
+    const following = next.length ? ` ${listJoin(next.map(r => r.town))} followed at ${money(nextPrice)}.` : '';
     faq.mainEntity.push(question(
-      `Which town has the cheapest ${label} HDB resale flats?`,
-      `${cheapest.town}, with a median ${label} resale price of ${money(cheapest.types[ft].med)} across ${cheapest.types[ft].n} sales in the 12 months to ${generatedAt}. Next was ${next.town} at ${money(next.types[ft].med)}. Only towns with at least ${HUB_MIN_TYPE_SALES} ${label} sales are compared.`,
+      `Which towns had the lowest median prices for ${label} HDB flats?`,
+      `${withSales(first)} ${first.length > 1 ? 'shared' : 'had'} the lowest median resale price for ${label} flats at ${money(low)} in ${period}.${following} We compared ${ranked.length} towns, each with at least ${HUB_MIN_TYPE_SALES} sales of this flat type.`,
     ));
   }
 
   if (singapore) {
     const year = generatedAt.slice(0, 4);
-    const byType = HUB_FAQ_TYPES.filter(([ft]) => singapore.types?.[ft]).map(([ft, label]) => `${label} ${money(singapore.types[ft].med)}`);
+    const byType = HUB_FAQ_TYPES.filter(([ft]) => singapore.types?.[ft]).map(([ft, label]) => `${money(singapore.types[ft].med)} for ${label} flats`);
     faq.mainEntity.splice(2, 0, question(
       'What is the median HDB resale price in Singapore?',
-      `${money(singapore.med)}, across ${singapore.n.toLocaleString('en-SG')} registered HDB resale transactions in the 12 months to ${generatedAt}.${byType.length ? ` By flat type: ${listJoin(byType)}.` : ''}`,
+      `Singapore’s median HDB resale price was ${money(singapore.med)} across ${singapore.n.toLocaleString('en-SG')} sales in ${period}.${byType.length ? ` The median was ${listJoin(byType)}.` : ''}`,
     ));
     faq.mainEntity.splice(3, 0, question(
       `Are HDB resale prices going down in ${year}?`,
       singapore.yoy === null
         ? `There isn't enough data to compare like with like across the two years, so no year-on-year change is given.`
-        : `${Math.abs(singapore.yoy) < HUB_FLAT_YOY ? 'Broadly flat' : singapore.yoy < 0 ? 'Yes' : 'No'}. Like for like, HDB resale prices across Singapore have ${singapore.yoy >= 0 ? 'risen' : 'fallen'} ${Math.abs(singapore.yoy).toFixed(1)}% in the 12 months to ${generatedAt} compared with the 12 months before. This compares the median price per square foot of the same flat types and lease ages in each town, and describes past sales, not a forecast.`,
+        : `${Math.abs(singapore.yoy) < HUB_FLAT_YOY ? 'Broadly flat' : singapore.yoy < 0 ? 'Yes' : 'No'}. Like for like, HDB resale prices across Singapore have ${singapore.yoy >= 0 ? 'risen' : 'fallen'} ${Math.abs(singapore.yoy).toFixed(1)}% in ${period} compared with the 12 months before. This compares the median price per square foot of the same flat types and lease ages in each town, and describes past sales, not a forecast.`,
     ));
   }
 
   if (csvUrl) {
+    faq.mainEntity.push(question(
+      'How are HDB towns ranked by resale price?',
+      `Rank 1 goes to the town with the lowest median price for that flat type in ${period}. A town needs at least ${HUB_MIN_TYPE_SALES} sales of that type. Medians that match to the nearest dollar share a rank. If two towns tie for first, the next town ranks third.`,
+    ));
     faq.mainEntity.push(question(
       'Can I download HDB resale prices by town and flat type?',
       `Yes. Choose Save CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Exclude the Singapore row when adding town totals.`,
