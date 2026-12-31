@@ -8,7 +8,7 @@
 // same number the page shell already prints, or (townFacts) is counted from
 // the same 12-month rows and printed in the page's visible FAQ.
 
-import { monthLabel } from './value-card.mjs';
+import { monthLabel, priceMovement } from './value-card.mjs';
 
 const LICENCE = 'https://data.gov.sg/open-data-licence';
 
@@ -132,7 +132,7 @@ export function buildTownSchema({ t, canonical, generatedAt, window12, cur, yoy,
 
   const yoyText = yoy === null
     ? `There isn't enough data to compare like with like across the two years in ${t}, so no year-on-year change is given.`
-    : `Like for like, HDB resale prices in ${t} have ${yoy >= 0 ? 'risen' : 'fallen'} ${Math.abs(yoy).toFixed(1)}% over the past year. This compares the median price per square foot of the same flat types and lease ages in the 12 months to ${generatedAt} against the prior 12 months, so a year when more newer flats sold does not count as a price rise.`;
+    : `${priceMovement(`HDB resale prices in ${t}`, yoy)} over the past year. This compares the median price per square foot of the same flat types and lease ages in the 12 months to ${generatedAt} against the prior 12 months, so a year when more newer flats sold does not count as a price rise.`;
 
   const question = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
   const medianQ = question(
@@ -282,7 +282,7 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
       `Are HDB resale prices going down in ${year}?`,
       singapore.yoy === null
         ? `There isn't enough data to compare like with like across the two years, so no year-on-year change is given.`
-        : `${Math.abs(singapore.yoy) < HUB_FLAT_YOY ? 'Broadly flat' : singapore.yoy < 0 ? 'Yes' : 'No'}. Like for like, HDB resale prices across Singapore have ${singapore.yoy >= 0 ? 'risen' : 'fallen'} ${Math.abs(singapore.yoy).toFixed(1)}% in ${period} compared with the 12 months before. This compares the median price per square foot of the same flat types and lease ages in each town, and describes past sales, not a forecast.`,
+        : `${Math.abs(singapore.yoy) < HUB_FLAT_YOY ? 'Broadly flat' : singapore.yoy < 0 ? 'Yes' : 'No'}. ${priceMovement('HDB resale prices across Singapore', singapore.yoy)} in ${period} compared with the 12 months before. This compares the median price per square foot of the same flat types and lease ages in each town, and describes past sales, not a forecast.`,
     ));
   }
 

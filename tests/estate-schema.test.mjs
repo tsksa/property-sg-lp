@@ -80,6 +80,19 @@ test('a null YoY (insufficient prior-window data) never fabricates a percentage'
   assert.match(yoyAnswer, /not enough data|isn't enough data/);
 });
 
+test('town price answers distinguish a rounded zero from a rise, fall or missing year', () => {
+  const answer = yoy => buildTownSchema({
+    t: 'Bedok', canonical: 'https://joetay.com/hdb-prices/bedok/', generatedAt: '2026-07',
+    window12, cur: { med: 545400, n: 1224, psf: 589 }, yoy, DATASET, API,
+  })[1].mainEntity[2].acceptedAnswer.text;
+  for (const yoy of [-0.049, 0, 0.049]) {
+    assert.match(answer(yoy), /^The like-for-like change in HDB resale prices in Bedok rounded to 0\.0% over the past year/);
+  }
+  assert.match(answer(-0.05), /have fallen 0\.1%/);
+  assert.match(answer(0.05), /have risen 0\.1%/);
+  assert.doesNotMatch(answer(null), /%/);
+});
+
 test('hub schema identifies the actual highest median and the cheapest town per flat type', () => {
   const indexRows = [
     { town: 'Ang Mo Kio', s: 'ang-mo-kio', med: 517500, n: 892, types: { '3 ROOM': { med: 420000, n: 400 }, '4 ROOM': { med: 615000, n: 300 } } },
@@ -146,6 +159,9 @@ test('hub FAQ gives the Singapore median and a like-for-like answer, never a for
   assert.match(going(-2.4), /^Yes\. Like for like, [^.]* have fallen 2\.4%/);
   assert.match(going(2), /^No\. Like for like, [^.]* have risen 2\.0%/);
   assert.match(going(3.1), /not a forecast/);
+  for (const yoy of [-0.039, 0, 0.039]) {
+    assert.match(going(yoy), /^Broadly flat\. The like-for-like change in HDB resale prices across Singapore rounded to 0\.0% in the 12 months to Jul 2026/);
+  }
   const [, flat] = buildHubSchema({ ...base, singapore: { ...singapore, yoy: null } });
   assert.doesNotMatch(flat.mainEntity.find((q) => /going down/.test(q.name)).acceptedAnswer.text, /%/);
 });

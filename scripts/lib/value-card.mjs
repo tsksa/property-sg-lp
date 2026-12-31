@@ -263,7 +263,24 @@ export function seriesChange(series) {
   return { from: a, to: b, pct: ((b.psf - a.psf) / a.psf) * 100 };
 }
 
-const pctText = (p) => `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}%`;
+// Round before assigning a direction. Keep missing data distinct from a
+// measured change of 0.0% in the card, FAQ, sort key and CSV.
+export const changeNumber = p => p === null ? '' : Math.abs(p) < 0.05 ? '0.0' : p.toFixed(1);
+
+export function signedChange(p) {
+  const value = changeNumber(p);
+  if (!value) return '–';
+  if (value === '0.0') return '0.0%';
+  return `${p < 0 ? value.replace('-', '−') : '+' + value}%`;
+}
+
+export function priceMovement(subject, p) {
+  if (changeNumber(p) === '0.0') return `The like-for-like change in ${subject} rounded to 0.0%`;
+  return `Like for like, ${subject} have ${p > 0 ? 'risen' : 'fallen'} ${Math.abs(p).toFixed(1)}%`;
+}
+
+const trendText = p => changeNumber(p) === '0.0' ? '0.0% change'
+  : `${p > 0 ? 'Up' : 'Down'} ${Math.abs(p).toFixed(1)}%`;
 
 /**
  * The card itself.
@@ -294,9 +311,10 @@ export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMon
   const change = seriesChange(series);
   const yoyHtml = yoy === null
     ? '<dd>—</dd>'
-    : `<dd class="${yoy < 0 ? 'down' : 'up'}">${pctText(yoy)}</dd>`;
+    : changeNumber(yoy) === '0.0' ? '<dd>0.0%</dd>'
+    : `<dd class="${yoy < 0 ? 'down' : 'up'}">${signedChange(yoy)}</dd>`;
   const trendLine = change
-    ? `<p class="vc-trend"><strong>${change.pct >= 0 ? 'Up' : 'Down'} ${Math.abs(change.pct).toFixed(1)}%</strong> like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}. ${escHtml(mixNote)}</p>`
+    ? `<p class="vc-trend"><strong>${trendText(change.pct)}</strong> like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}. ${escHtml(mixNote)}</p>`
     : '';
 
   return `  <section class="vc" data-jt-value-card aria-labelledby="vc-h">

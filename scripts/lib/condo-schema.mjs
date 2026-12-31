@@ -4,6 +4,8 @@
 // rendered visibly via faqHtml() from the same object, so markup and visible
 // content cannot drift.
 
+import { priceMovement } from './value-card.mjs';
+
 const monthRange = (window12) => `${window12[window12.length - 1]}/${window12[0]}`;
 const money = (n) => '$' + Math.round(n).toLocaleString('en-SG');
 
@@ -74,7 +76,7 @@ export function buildDistrictSchema({ d, areaName, canonical, generatedAt, windo
 
   const yoyText = yoy === null
     ? `There isn't enough data to compare like with like across the two years in District ${Number(d)}, so no year-on-year change is given.`
-    : `Like for like, condo resale prices in District ${Number(d)} have ${yoy >= 0 ? 'risen' : 'fallen'} ${Math.abs(yoy).toFixed(1)}% over the past year. This compares the median price per square foot of the same unit sizes and tenures in the 12 months to ${generatedAt} against the prior 12 months, so a year when bigger or newer units sold does not count as a price rise.`;
+    : `${priceMovement(`condo resale prices in District ${Number(d)}`, yoy)} over the past year. This compares the median price per square foot of the same unit sizes and tenures in the 12 months to ${generatedAt} against the prior 12 months, so a year when bigger or newer units sold does not count as a price rise.`;
 
   const faq = {
     '@type': 'FAQPage',

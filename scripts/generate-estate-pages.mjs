@@ -36,7 +36,7 @@ import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownN
 import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
-import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
+import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
@@ -974,10 +974,9 @@ ${leadCaptureHtml(page.area, esc)}
 // a Singapore row from the same 12-month rows; cells under MIN_TYPE_SALES
 // sales show '–'. The sort script only adds buttons; without it the table is
 // a plain table.
-const pct = (v) => (v === null ? '–' : Math.abs(v) < 0.05 ? '0.0%' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%`);
 const hubCells = (r) => [
   `<td data-v="${Math.round(r.med)}">${money(r.med)}</td>`,
-  `<td data-v="${r.yoy === null ? '' : r.yoy.toFixed(1)}">${pct(r.yoy)}</td>`,
+  `<td data-v="${changeNumber(r.yoy)}">${signedChange(r.yoy)}</td>`,
   `<td data-v="${Math.round(r.psf)}">$${Math.round(r.psf)}</td>`,
   ...HUB_TYPES.map((ft) => {
     const sample = r.types[ft];
