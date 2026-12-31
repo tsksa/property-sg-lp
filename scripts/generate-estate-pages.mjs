@@ -710,7 +710,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length, months: rentMonths } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     const guide = pageShell({

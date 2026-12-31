@@ -9,7 +9,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { buyerBudget, findListings, remainingYears, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { buyerBudget, findListings, remainingYears, rentalPeriod, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
 import { publishedStation } from './estate-mrt.mjs';
 
 // Keep "4-room" together at first paint without changing the searchable text.
@@ -386,7 +386,7 @@ ${table(['Within budget', page.type, peer.type], rows)}
 
 /**
  * @param {Array<{name:string,href:string,med:number,n:number}>} compare  the same flat in other towns
- * @param {{med:number,n:number}|null} rent   median monthly rent for page.rentFt
+ * @param {{med:number,n:number,months:string[]}|null} rent   median monthly rent and approval window for page.rentFt
  * @param {{med:number,n:number,tx?:Array}|null} other  12-month sales of page.compare in this town
  */
 const stationSources = ({ town, network }) => ({
@@ -680,8 +680,9 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
   }
 
   const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>${page.added ? ' and <a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">when you get the money</a>' : ''}.</li>`];
-  if (rent) {
-    choices.push(`<li><strong>Rent it out:</strong> ${page.model ? `Executive flats in ${esc(t)}, the group that includes most maisonettes, rented` : `${page.type} flats in ${esc(t)} rented`} for a median ${money(rent.med)} a month (${rent.n} rentals approved by HDB, ${span}). That is before tax, upkeep and empty months. You need to have met your Minimum Occupation Period and to get HDB's approval first. <a href="/rent-out/">See how renting out works</a>.</li>`);
+  if (rent?.months?.length) {
+    const { first, last } = rentalPeriod(rent.months);
+    choices.push(`<li><strong>Rent it out:</strong> ${page.model ? `Executive flats in ${esc(t)}, the group that includes most maisonettes, rented` : `${page.type} flats in ${esc(t)} rented`} for a median ${money(rent.med)} a month (${rent.n} rentals approved by HDB, ${first} to ${last}). That is before tax, upkeep and empty months. You need to have met your Minimum Occupation Period and to get HDB's approval first. <a href="/rent-out/">See how renting out works</a>.</li>`);
   }
   if (other) {
     const diff = other.med - st.med;
