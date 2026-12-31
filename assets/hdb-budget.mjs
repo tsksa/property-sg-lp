@@ -42,11 +42,17 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
     long += row.long;
   }
   if (total !== count) return null;
-  towns.sort((a, b) => b.matched - a.matched || a.town.localeCompare(b.town));
+  rankTowns(towns);
   return { total, matched, long, towns };
 }
 
 const number = n => n.toLocaleString('en-SG', { maximumFractionDigits: 2 });
+
+// Rank by the count itself. The total after “of” is never the sort key.
+function rankTowns(towns, key = 'matched', ascending = false) {
+  const sign = ascending ? 1 : -1;
+  towns.sort((a, b) => sign * (a[key] - b[key]) || a.town.localeCompare(b.town));
+}
 
 function saleViewer(dialog, month, period) {
   if (!dialog?.showModal) return null;
@@ -126,11 +132,13 @@ function setup(finder) {
   const status = finder.querySelector('[role=status]');
   const matches = finder.querySelector('.budget-matches');
   const rows = matches.querySelector('tbody');
+  const headings = [...matches.querySelectorAll('th[data-rank]')];
   const next = finder.querySelector('.budget-next');
   const { month, period, min } = finder.dataset;
   const dialog = document.getElementById('budget-sales');
   const view = saleViewer(dialog, month, period);
   let data, pending, comparison;
+  const entries = [];
 
   function offerSales(tr, row, option, limit) {
     if (!view) return;
@@ -152,8 +160,6 @@ function setup(finder) {
   }
 
   if (view) {
-    matches.querySelector('p').textContent =
-      'Choose a count to see the sales behind it. The last column includes only flats with at least 60 years left on the lease at sale.';
     for (const table of document.querySelectorAll('#resale-budgets table[data-budget-example]')) {
       const option = [...type.options].find(o => o.value === table.dataset.budgetExample);
       if (!option) continue;
@@ -165,6 +171,46 @@ function setup(finder) {
     }
   }
 
+  function rank(order) {
+    const key = order === 'long' || order === 'long-asc' ? 'long' : 'matched';
+    const ascending = order === 'long-asc' || order === 'matched-asc';
+    rankTowns(entries, key, ascending);
+    rows.replaceChildren(...entries.map(entry => entry.tr));
+    for (const th of headings) {
+      const active = key === th.dataset.rank;
+      if (active) th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      const label = th.textContent;
+      th.querySelector('button').setAttribute('aria-label', label + (active && !ascending ? ', sort fewest first' : ', sort most first'));
+    }
+  }
+
+  function prepareRanking(order) {
+    const sortable = entries.length > 1 && headings.length === 2;
+    const hint = sortable ? 'Rank towns by sales in budget or by those with 60+ years left. ' : '';
+    matches.querySelector('p').textContent = hint + (view ? 'Select a count to see individual sales.' : 'Select a town for recent sales.');
+    for (const th of headings) {
+      th.removeAttribute('aria-sort');
+      const label = th.textContent;
+      if (!sortable) {
+        th.textContent = label;
+        continue;
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        const by = th.dataset.rank;
+        const nextOrder = th.getAttribute('aria-sort') === 'descending' ? by + '-asc' : by;
+        rank(nextOrder);
+        comparison = { ...comparison, order: nextOrder };
+        remember(comparison);
+      });
+      th.replaceChildren(button);
+    }
+    if (sortable) rank(order);
+  }
+
   function clear() {
     if (dialog?.open) dialog.close();
     pending?.abort();
@@ -173,11 +219,12 @@ function setup(finder) {
     price.removeAttribute('aria-invalid');
     status.textContent = '';
     error.textContent = '';
+    entries.length = 0;
     rows.replaceChildren();
     matches.hidden = next.hidden = true;
   }
 
-  function show(result, option, limit) {
+  function show(result, option, limit, order) {
     const { matched, total, long, towns } = result;
     const facts = number(matched) + ' of ' + number(total) + ' ' + option.text + ' flats sold for $' +
       number(limit) + ' or less in the 12 months to ' + period + '.';
@@ -197,7 +244,9 @@ function setup(finder) {
       // Keep row and column semantics when large text puts the town on its own line.
       tr.setAttribute('role', 'row');
       [...tr.cells].forEach((cell, i) => cell.setAttribute('role', i ? 'cell' : 'rowheader'));
+      entries.push({ tr, town: row.town, matched: row.matched, long: row.long });
     }
+    if (towns.length) prepareRanking(order);
     matches.hidden = !towns.length;
     next.hidden = false;
     status.textContent = facts + detail;
@@ -211,7 +260,7 @@ function setup(finder) {
     } catch { /* A restricted history still allows a fresh comparison. */ }
   }
 
-  async function compare(restore = false) {
+  async function compare(restore = false, order) {
     clear();
     const limit = parseBudget(price.value);
     if (!limit) {
@@ -222,6 +271,7 @@ function setup(finder) {
     }
     const option = type.selectedOptions[0];
     const selection = { month, type: option.value, limit };
+    if (['matched', 'matched-asc', 'long', 'long-asc'].includes(order)) selection.order = order;
     // A previously completed comparison can follow a section link even
     // while its sales are loading. Never save an unsubmitted edit.
     if (restore) comparison = selection;
@@ -243,7 +293,7 @@ function setup(finder) {
       if (!result) throw new Error('Sale data is incomplete or out of date');
       data = source;
       price.value = number(limit);
-      show(result, option, limit);
+      show(result, option, limit, selection.order);
       comparison = selection;
       if (!restore) {
         remember(selection);
@@ -287,7 +337,9 @@ function setup(finder) {
       Number.isFinite(saved.limit) && saved.limit > 0) {
       type.value = saved.type;
       price.value = number(saved.limit);
-      if (comparison?.type !== saved.type || comparison.limit !== saved.limit) compare(true);
+      if (comparison?.type !== saved.type || comparison.limit !== saved.limit || comparison.order !== saved.order) {
+        compare(true, saved.order);
+      }
     } else if (comparison || pending) {
       // A cleared entry must not retain another section's results.
       clear();

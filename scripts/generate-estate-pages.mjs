@@ -840,6 +840,12 @@ const budgetSalesCss = `#resale-budgets .budget-view{display:block;text-align:in
 #resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
 #resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-result th button{font:inherit;line-height:1.3;padding:6px 2px;min-height:44px;color:var(--emerald-text);background:none;text-align:inherit;text-decoration:underline;text-underline-offset:.2em;text-wrap:balance}
+#budget-result th button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#budget-result th[aria-sort] button{background:#eaf6ef;text-decoration:none}
+html.jt-theme-dark #budget-result th[aria-sort] button{background:#193d51}
+#budget-result [aria-sort="descending"] button::after{content:"\\a0↓";content:"\\a0↓" / ""}
+#budget-result [aria-sort="ascending"] button::after{content:"\\a0↑";content:"\\a0↑" / ""}
 #budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
 #budget-sales::backdrop{background:rgba(8,22,47,.62)}
 html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}

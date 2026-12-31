@@ -1531,12 +1531,30 @@ test('hub budgets count all sales nationally but link only to sufficiently sampl
   assert.match(result, /Nov 2026, <strong>35 of 36<\/strong> 3-room flats in Singapore sold for \$400,000 or less/);
   assert.match(result, /<strong>23<\/strong> had at least 60 years/);
   assert.match(result, /a-b\/#3-room">A &amp; B<\/a><\/td><td>12 of 12<\/td><td>0/);
-  assert.match(result, /In Bedok, 10 of 10 in that price range/);
+  assert.match(result, /Bedok had the most 3-room sales at \$400,000 or less with at least 60 years left on the lease \(10 of 23 nationwide\)/);
+  assert.match(result, /All 12 sales within budget in A &amp; B had under 60 years left/);
   assert.doesNotMatch(result, /Clementi|Other|4-room|A & B/);
   assert.equal(example(sales, indexRows.slice(0, 1)), '');
   for (const bad of [{ resale_price: '' }, { remaining_lease: '' }, { town: null }]) {
     assert.equal(example([{ ...sales[0], ...bad }, ...sales.slice(1)]), '');
   }
+});
+
+test('the lease leader can be outside the six displayed towns and must lead all towns outright', () => {
+  const towns = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const indexRows = towns.map(town => ({ town, s: town.toLowerCase(), types: { '3 ROOM': { n: 16 } } }));
+  const sold = (town, n, remaining_lease) => Array.from({ length: n }, () =>
+    sale({ town, flat_type: '3 ROOM', resale_price: '400000', remaining_lease }));
+  const short = towns.slice(0, 6).flatMap((town, i) => sold(town, 16 - i, '59 years 11 months'));
+  const render = extras => budgetTables({ inWin: [...short, ...extras], indexRows, latestFullMonth: '2026-11', DATASET, esc });
+  const leader = sold('G', 10, '60 years');
+  const html = render(leader);
+  assert.match(html, /G had the most 3-room sales .* \(10 of 10 nationwide\)/);
+  assert.doesNotMatch(html, /data-slug="g"/);
+  for (const other of [sold('F', 10, '61 years'), sold('H', 10, '61 years'), sold('H', 11, '61 years')]) {
+    assert.doesNotMatch(render([...leader, ...other]), /had the most 3-room sales/);
+  }
+  assert.doesNotMatch(render(leader.slice(1)), /had the most 3-room sales/);
 });
 
 test('hub budget rankings keep ties at the cutoff, even with shuffled input', () => {
@@ -1853,6 +1871,25 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
   }
 });
 
+test('budget headings order by sale count, keep zeroes and break ties by town in either direction', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const rank = runInNewContext(script.slice(script.indexOf('const number =')) + '\nrankTowns');
+  const rows = [
+    { town: 'Yishun', matched: 12, total: 30, long: 7 },
+    { town: 'Toa Payoh', matched: 110, total: 140, long: 0 },
+    { town: 'Bedok', matched: 12, total: 15, long: 7 },
+    { town: 'Clementi', matched: 13, total: 155, long: 10 },
+  ];
+  const order = (...args) => {
+    rank(rows, ...args);
+    return rows.map(row => row.town);
+  };
+  assert.deepEqual(order(), ['Toa Payoh', 'Clementi', 'Bedok', 'Yishun']);
+  assert.deepEqual(order('long'), ['Clementi', 'Bedok', 'Yishun', 'Toa Payoh']);
+  assert.deepEqual(order('long', true), ['Toa Payoh', 'Bedok', 'Yishun', 'Clementi']);
+  assert.deepEqual(order('matched', true), ['Bedok', 'Yishun', 'Clementi', 'Toa Payoh']);
+});
+
 test('the budget follows section navigation while loading, clears old sales and ignores unsubmitted prices', async () => {
   const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
   const type = new EventTarget();
@@ -1862,7 +1899,7 @@ test('the budget follows section navigation while loading, clears old sales and 
   const status = {};
   const fields = {
     form: new EventTarget(), '#budget-type': type, '#budget-price': price, '#budget-error': {}, '[role=status]': status,
-    '.budget-matches': { querySelector: () => ({ replaceChildren() {} }) },
+    '.budget-matches': { querySelector: () => ({ replaceChildren() {} }), querySelectorAll: () => [] },
     '.budget-next': { querySelector: () => new EventTarget() },
   };
   const month = '2026-11';
@@ -1900,6 +1937,12 @@ test('the budget follows section navigation while loading, clears old sales and 
   assert.equal(status.textContent, '');
   visit({ townBudget: first });
   assert.match(status.textContent, /1 of 1 5-room/);
+  visit({ townBudget: { ...first, order: 'long-asc' } });
+  visit(null);
+  assert.deepEqual({ ...history.state.townBudget }, { ...first, order: 'long-asc' });
+  visit({ townBudget: first });
+  visit(null);
+  assert.deepEqual({ ...history.state.townBudget }, first);
   visit({ townBudget: null });
   assert.equal(status.textContent, '');
   assert.equal(price.value, '');
@@ -1910,6 +1953,13 @@ test('the on-demand budget file matches the sale period, samples and links in th
   const dataset = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices', 'budget-sales.json'), 'utf8'));
   assert.ok(hub.includes('class="budget-finder" hidden data-month="' + dataset.to + '"'));
   assert.ok(hub.includes('type="module" src="/assets/hdb-budget.mjs"'));
+  for (const html of [hub, ...fs.readdirSync(path.join(ROOT, 'hdb-prices'))
+    .filter(file => file.endsWith('-flat-prices.html'))
+    .map(file => fs.readFileSync(path.join(ROOT, 'hdb-prices', file), 'utf8'))]) {
+    const result = html.split('id="budget-result"')[1].split('</table>')[0];
+    assert.match(result, /data-rank="matched">In budget<\/th>/);
+    assert.match(result, /data-rank="long"[^>]*>60\+ yrs left<\/th>/);
+  }
   assert.match(hub, /#town-view,#budget-type\{\s*appearance:none/);
   const selector = hub.split('<select id="budget-type">')[1].split('</select>')[0];
   const options = [...selector.matchAll(/value="([^"]+)" data-count="(\d+)"/g)];
