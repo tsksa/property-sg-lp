@@ -150,6 +150,8 @@ html.jt-theme-dark .guide-index :is(.guide-input:focus-within,a:focus-visible,bu
 .article-meta-top .cat{color:var(--emerald-aa)}
 .article-meta-top .dot{color:#ccc}
 .article h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:600;color:var(--navy);letter-spacing:-0.8px;line-height:1.15;margin-bottom:20px}
+.article .room-label{white-space:nowrap}
+.article h1:has(.room-label){text-wrap:balance}
 .article-lede{font-size:1.16rem;color:#333;line-height:1.55;margin-bottom:28px;font-family:'Fraunces',Georgia,serif;font-weight:400}
 .article-lede a{text-decoration:underline;text-underline-offset:.15em}
 .seller-jumps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}

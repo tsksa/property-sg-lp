@@ -12,7 +12,7 @@ QUARTER = ['2026-07', '2026-08', '2026-09']          # the quarter being reporte
 PREV_QUARTER = ['2026-04', '2026-05', '2026-06']
 YEAR_AGO_QUARTER = ['2025-07', '2025-08', '2025-09']
 SINCE_QUARTER = ['2026-10']                          # months after the quarter, for the early read
-CHEAPEST_WINDOW = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']  # six complete months
+CHEAPEST_WINDOW = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']  # six complete months
 
 RENT_QUARTER, RENT_PREV_QUARTER, RENT_YEAR_AGO = '2026-Q3', '2026-Q2', '2025-Q3'
 
