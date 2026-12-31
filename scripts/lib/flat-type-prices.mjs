@@ -279,10 +279,32 @@ ${table('2-room sales with at least ' + area + ' m² and 60 years left for up to
   <p>Of the ${num(sample.within)} 2-room HDB flats sold for ${money(upper)} or less in Singapore from ${period(st)}, <strong>${num(sample.matches.length)} had at least ${area} m² and 60 years left on the lease</strong> at sale.${first ? ' ' + first : ''} Floor areas are approximate.</p>${tableHtml}`;
 }
 
+// Saved table links and CSVs can outlive a town’s place in the ranking.
+// Keep its fragment on the current status until it qualifies again.
+function unrankedTowns(st, esc) {
+  const towns = [
+    ...st.towns.filter(t => !st.ranks.has(t.slug)).map(t => ({ town: t.town, label: `1 to ${MIN_TYPE_SALES - 1} sales` })),
+    ...st.noSales.map(town => ({ town, label: 'No sales' })),
+  ].sort((a, b) => a.town.localeCompare(b.town));
+  if (!towns.length) return '';
+  const { type } = st.page;
+  const links = towns.map(({ town, label }) => {
+    const id = slug(town);
+    return `<a aria-description="No ${type} rank · ${period(st)}" id="town-${id}" href="/hdb-prices/${id}/">${esc(town)}<small>${label}</small></a>`;
+  });
+  return `
+  <nav class="unranked" aria-labelledby="no-town-rank">
+    <h3 id="no-town-rank">Towns without ${an(type)} ${type} rank</h3>
+    <p>Each had fewer than ${MIN_TYPE_SALES} ${type} sales from ${period(st)}. Choose a town to see prices for other flat types.</p>
+    <div class="town-nav">
+      ${links.join('\n      ')}
+    </div>
+  </nav>`;
+}
+
 export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder = '' }) {
   const { type } = st.page;
   const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
-  const few = st.towns.filter((t) => t.n < MIN_TYPE_SALES);
   const [cheapest] = enough;
   const next = enough.find((t) => Math.round(t.med) > Math.round(cheapest.med));
   const dearest = enough.at(-1);
@@ -318,7 +340,7 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
   <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Only towns with at least ${MIN_TYPE_SALES} sales qualify. Rank 1 is the lowest median. Ties share a rank. Choose a town for its ${type} sales.</p>
 ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
     enough.map((t) => [rankedTown(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
-  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download the summary for all towns and flat types (CSV)</a>.</p>
+  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale. <a href="${TOWNS_CSV}" download>Download the summary for all towns and flat types (CSV)</a>.</p>${unrankedTowns(st, esc)}
   <h2 id="budget">How many ${type} flats sold for ${money(first.budget)} or less?</h2>
   <p>From ${period(st)}, ${num(first.n)} of ${num(st.n)} <span class="room-label">${type}</span> resale flats in Singapore (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${leadingTowns ? ` ${leaders.length === 1 ? 'The town with the most sales was' : 'The towns with the most sales were'} ${leadingTowns}.` : ''}</p>
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
@@ -413,3 +435,14 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}`;
+
+export function flatTypeCss(st) {
+  if (!st.noSales.length && st.ranks.size === st.towns.length) return FLAT_TYPE_CSS;
+  return FLAT_TYPE_CSS + `
+.unranked h3{margin:22px 0 6px;font-size:1.05rem;line-height:1.35}
+.unranked .town-nav{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.unranked .town-nav a{flex-direction:column;justify-content:center;line-height:1.4;text-align:center;scroll-margin-block:clamp(100px,30vh,230px);overflow-wrap:anywhere}
+.unranked small{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.unranked a:target{grid-column:1/-1;outline:3px solid var(--emerald-text);outline-offset:-2px}
+.unranked a:target::after{content:attr(aria-description);font-size:.875rem}`;
+}

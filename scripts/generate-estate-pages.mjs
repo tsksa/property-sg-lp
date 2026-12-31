@@ -33,7 +33,7 @@ import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -907,7 +907,7 @@ for (const st of flatTypes) {
     body: `${flatTypeBody({ st, others: flatTypes, valueCard, detailPaths, esc, finder })}\n${faqHtml(schema[1], esc)}`,
     breadcrumbName: `${type} flat prices`,
     extraSchema: schema,
-    buyerGuideCss: FLAT_TYPE_CSS + (finder ? '\n' + budgetSalesCss : ''),
+    buyerGuideCss: flatTypeCss(st) + (finder ? '\n' + budgetSalesCss : ''),
     footCta: `  <div class="cta">
     <h2>What would your ${type} flat fetch?</h2>
     <p>These figures cover all of Singapore. Send Joe your block and floor, and he will compare your flat with the closest sales.</p>
