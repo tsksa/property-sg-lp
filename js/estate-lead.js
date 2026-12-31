@@ -56,9 +56,12 @@
     lookup.addEventListener('focusin', loadLookup);
     lookup.addEventListener('pointerdown', loadLookup);
     if ('IntersectionObserver' in window) {
+      // The block and street fields expand the lookup. On a jump straight
+      // to the table, loading them above it can push the rankings back down.
+      var margin = document.getElementById('town-ranks') ? '0px 0px 400px' : '400px 0px';
       var lookupSeen = new IntersectionObserver(function (entries) {
         if (entries.some(function (e) { return e.isIntersecting; })) { lookupSeen.disconnect(); loadLookup(); }
-      }, { rootMargin: '400px 0px' });
+      }, { rootMargin: margin });
       lookupSeen.observe(lookup);
     } else {
       loadLookup();
@@ -96,7 +99,12 @@
         if (guard.signal.aborted) return;
         guard.abort();
         if (window.location.hash !== fragment) return;
-        var target = document.querySelector('section[data-est]:target, #estateLeadForm:target');
+        // The rankings heading and the MRT and budget comparisons sit below
+        // the checklist too. A shared link can point directly into a section.
+        var target = document.querySelector(
+          'section[data-est]:target, #estateLeadForm:target, #town-ranks:target, ' +
+          'section[data-est] > h3[id$="-mrt"]:target, section[data-est] > [data-ts-ceiling]:target'
+        );
         if (!target) return;
         var top = target.getBoundingClientRect().top;
         var offset = parseFloat(getComputedStyle(target).scrollMarginTop);

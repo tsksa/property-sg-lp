@@ -190,6 +190,23 @@ test('the postal lookup brings the name field into view on the tap, without a de
   }
 });
 
+test('town lookups warm up below the screen without expanding above the ranking link', () => {
+  for (const town of [true, false]) {
+    let observed;
+    const root = { querySelector: () => ({ addEventListener() {} }), addEventListener() {} };
+    const document = {
+      querySelector: selector => selector.includes('data-jt-estimate') ? root : null,
+      getElementById: id => town && id === 'town-ranks' ? {} : null,
+    };
+    class IntersectionObserver {
+      constructor(callback, options) { this.margin = options.rootMargin; }
+      observe(element) { observed = [element, this.margin]; }
+    }
+    vm.runInNewContext(read('js/estate-lead.js'), { document, window: { IntersectionObserver }, IntersectionObserver });
+    assert.deepEqual(observed, [root, town ? '0px 0px 400px' : '400px 0px']);
+  }
+});
+
 test('a fast first search waits once for the lazy module and falls back on failure or timeout', async () => {
   for (const outcome of ['loaded', 'failed', 'timeout', 'edited-invalid']) {
     const load = Promise.withResolvers();
@@ -289,7 +306,14 @@ async function linkedTown({ top = -114, hash = '#rent', type = 'navigate', early
     fonts: { ready: fonts.promise },
     addEventListener() {},
     getElementById: id => id === 'estateLeadForm' ? form : null,
-    querySelector: selector => target && selector === 'section[data-est]:target, #estateLeadForm:target' ? section : null,
+    querySelector: selector => {
+      const anchor = {
+        '#rent': 'section[data-est]', '#3-room': 'section[data-est]', '#estateLeadForm': '#estateLeadForm',
+        '#town-ranks': '#town-ranks', '#queenstown-mrt': 'section[data-est] > h3[id$="-mrt"]',
+        '#pasir-ris-budget': 'section[data-est] > [data-ts-ceiling]', '#medians': '#medians',
+      }[hash];
+      return target && anchor && selector.split(', ').includes(anchor + ':target') ? section : null;
+    },
   };
   vm.runInNewContext(read('js/estate-lead.js'), {
     window, document, AbortController,
@@ -313,6 +337,16 @@ test('a displaced price or valuation link settles once after the checklist and f
     assert.deepEqual(await linkedTown(options), [['start', 'instant']]);
   }
   for (const top of [79, 88, 111]) assert.deepEqual(await linkedTown({ top }), []);
+});
+
+test('shared ranking, MRT and budget links settle after the seller checklist without overriding input', async () => {
+  for (const hash of ['#town-ranks', '#queenstown-mrt', '#pasir-ris-budget']) {
+    assert.deepEqual(await linkedTown({ hash, top: 590 }), [['start', 'instant']], hash);
+    assert.deepEqual(await linkedTown({ hash, top: 96 }), [], hash);
+    assert.deepEqual(await linkedTown({ hash, top: 590, late: 'wheel' }), [], hash);
+    assert.deepEqual(await linkedTown({ hash, top: 590, type: 'back_forward' }), [], hash);
+  }
+  assert.deepEqual(await linkedTown({ hash: '#medians', top: 590 }), []);
 });
 
 test('town links respect navigation, user input and other targets', async () => {
