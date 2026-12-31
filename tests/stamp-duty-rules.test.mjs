@@ -168,14 +168,38 @@ test('visible FAQs exactly mirror the FAQPage structured data', () => {
   const visible = [...questions.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)]
     .map(([, q, a]) => [stripTags(q).replaceAll('&amp;', '&'), stripTags(a).replaceAll('&amp;', '&')]);
   assert.deepEqual(visible, schema.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]));
-  assert.equal(schema.mainEntity.length, 7);
+  assert.equal(schema.mainEntity.length, 8);
 });
 
 test('the title and H1 name the calculator for the queries it ranks for', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
-  assert.equal(title, 'Stamp Duty Calculator Singapore 2026: BSD, ABSD | PropertySG');
+  assert.equal(title, 'Stamp Duty Calculator Singapore – BSD and ABSD | PropertySG');
   assert.ok(title.length <= 60);
   assert.match(html, /<h1 id="page-hero-title">Stamp duty calculator: BSD and ABSD<\/h1>/);
+});
+
+test('the first-home examples agree with both the IRAS bands and the on-page calculator', () => {
+  const guide = html.split('<h3 id="first-home-duty"')[1].split('<h3>')[0];
+  assert.ok(html.includes('href="#first-home-duty"'));
+  assert.ok(guide.includes('href="/hdb-prices/#resale-budgets"'));
+  assert.match(guide, /higher of the purchase price and market value/);
+  assert.match(guide, /same profile/);
+  assert.match(guide, /before reliefs/);
+  const rows = [...guide.matchAll(/<tr role="row"><th scope="row" role="rowheader">([^<]+)<\/th><td role="cell" data-label="Citizen">([^<]+)<\/td><td role="cell" data-label="PR">([^<]+)<\/td><\/tr>/g)]
+    .map(row => row.slice(1).map(value => Number(value.replace(/[$,]/g, ''))));
+  assert.deepEqual(rows.map(([price]) => price), [400000, 500000, 600000, 750000, 1000000]);
+  for (const [value, citizen, pr] of rows) {
+    const duty = Math.floor(calcBSD(value));
+    assert.equal(citizen, duty);
+    assert.equal(pr, duty + Math.floor(value * ABSD_RATES.PR[1]));
+    assert.equal(citizen, live.buyerDuties(value * 100, 0).total);
+    assert.equal(pr, live.buyerDuties(value * 100, 5).total);
+  }
+  const atValue = live.buyerDuties(50000000, 0).bsd;
+  const above = live.buyerDuties(52000000, 0).bsd;
+  assert.equal(atValue, 1800 + 3600 + 4200);
+  assert.equal(above - atValue, 600);
+  assert.match(html, /uses the higher \$520,000\. Buyer’s Stamp Duty is \$10,200, or \$600 more than at \$500,000/);
 });
 
 test('the page accepts SGD amounts and sums the BSD bands before rounding', () => {
