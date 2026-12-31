@@ -339,6 +339,7 @@ function setup(panel, list) {
         query.value = '';
         clearLimits();
         price.value = formatPrice(budget.dataset.saleBudget);
+        if (budget.dataset.saleSize) size.value = budget.dataset.saleSize;
         if (budget.dataset.saleLease) lease.value = budget.dataset.saleLease;
         limits.open = true;
         update();

@@ -9,7 +9,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase } from './estate-schema.mjs';
 import { REQUEST_FOR_VALUE } from './estate-linking.mjs';
-import { buyerBudget, findListings, remainingYears, rentalPeriod, LEASE_BANDS, MIN_TYPE_SALES } from './estate-sections.mjs';
+import { buyerBudget, findListings, remainingYears, rentalPeriod, LEASE_BANDS, MIN_TYPE_SALES, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
 import { publishedStation } from './estate-mrt.mjs';
 
 // Keep "4-room" together at first paint without changing the searchable text.
@@ -65,6 +65,7 @@ export const DETAIL_PAGES = [
   { town: 'ANG MO KIO', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 650000, compareLeases: true, network: 'MRT', added: '2027-01-09' },
   { town: 'CLEMENTI', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 450000, compareLeases: true, added: '2027-01-10' },
   { town: 'CLEMENTI', slug: '4-room', id: '4-room', noun: '4-room flat', type: '4-room', ft: '4 ROOM', rentFt: '4 ROOM', compare: '5 ROOM', budget: 800000, compareLeases: true, added: '2027-01-10' },
+  { town: 'SENGKANG', slug: '2-room', id: '2-room', noun: '2-room flat', type: '2-room', ft: '2 ROOM', rentFt: '2 ROOM', compare: '3 ROOM', budget: TWO_ROOM_SPACE.upper, compareSpace: true, added: '2027-01-11' },
 ];
 export const MIN_BAND_SALES = 5;
 const LIST_ALL_UP_TO = 40; // above this, the full list is grouped by street
@@ -213,7 +214,7 @@ const twoSizeBands = cutoff => [
   { id: 'small', label: `Under ${cutoff}`, includes: m => m < cutoff },
   { id: 'large', label: `${cutoff} or more`, includes: m => m >= cutoff },
 ];
-const sizes = { '2-room': twoSizeBands(45), '3-room': sizeBands(65, 70), '4-room': sizeBands(90, 100), '5-room': sizeBands(115, 125) };
+const sizes = { '2-room': twoSizeBands(TWO_ROOM_SPACE.area), '3-room': sizeBands(65, 70), '4-room': sizeBands(90, 100), '5-room': sizeBands(115, 125) };
 const maisonetteSizes = twoSizeBands(150);
 const areaOf = r => {
   const sqm = Number(r.floor_area_sqm);
@@ -494,7 +495,18 @@ ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   </section>`;
 }
 
-function budgetLeaseDetails(page, sales) {
+function budgetLeaseDetails(page, sales, tx) {
+  if (page.compareSpace) {
+    // Use the town page's price, size and remaining lease cutoffs.
+    const sample = twoRoomSpace(tx);
+    if (!sample?.median || sample.matches.length === sales.length) return null;
+    const count = sample.matches.length;
+    const { area, upper } = TWO_ROOM_SPACE;
+    return {
+      note: ` Of ${sample.comparable.length} flats with at least ${area} m² and 60 years left on the lease at sale, ${count} sold for ${money(upper)} or less. Their median price was ${money(sample.median)}.`,
+      button: `<button type="button" hidden data-sale-budget="${upper}" data-sale-size="large" data-sale-lease="60plus" aria-controls="sale-records">Show ${count} sales with ${area}+ m² and 60+ years left</button>`,
+    };
+  }
   if ((!page.showBudgetLease && !page.compareLeases) || sales.length < MIN_BAND_SALES) return null;
   const years = sales.map(remainingYears);
   if (years.some(y => y === null || y < 0)) return null;
@@ -714,7 +726,7 @@ ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
   <p><a href="#check-price">Compare your own flat with these sales</a></p>`);
 
   const budgetAreas = withinBudget.map(areaOf).filter(m => m !== null);
-  const leases = budgetLeaseDetails(page, withinBudget);
+  const leases = budgetLeaseDetails(page, withinBudget, tx);
   const sizeNote = budgetAreas.length === withinBudget.length && budgetAreas.length >= MIN_BAND_SALES
     ? ` Their median floor area was ${median(budgetAreas).toLocaleString('en-SG')} m².` : '';
   const typeTip = page.model
