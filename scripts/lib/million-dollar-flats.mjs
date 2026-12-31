@@ -86,6 +86,37 @@ export function millionStats({ all, window12, prior12 }) {
 const period = (st) => `${monthLabel(st.from)} to ${monthLabel(st.to)}`;
 const saleText = (r) => `${money(priceOf(r))} for ${article(typeName(r.flat_type))} ${typeName(r.flat_type)} flat at ${address(r)}, ${titleCase(r.town)}, on floors ${floors(r)}, in ${monthLabel(r.month)}`;
 const byCount = (t) => t.million;
+const places = ['first', 'second', 'third', 'fourth', 'fifth'];
+
+function townRank(towns, t) {
+  const place = towns.findIndex((other) => other.million === t.million) + 1;
+  return { place, joint: towns[place]?.million === t.million };
+}
+
+function highestShares(towns) {
+  // Compare exact fractions before rounding percentages for display.
+  const best = towns.reduce((a, b) => a.million * b.n >= b.million * a.n ? a : b);
+  return towns.filter((t) => t.million * best.n === best.million * t.n);
+}
+
+// Link distinctive local results to the matching row or below-threshold entry.
+export function millionTownNote(st, dir, esc) {
+  const t = st.towns.find((town) => town.slug === dir);
+  if (!t) return '';
+  const town = esc(t.town);
+  const link = (label) => `<a href="${MILLION_PATH}#town-${t.slug}">${label}</a>`;
+  const note = (text) => `\n  <p style="margin-top:12px">${text}</p>`;
+  if (!t.million) {
+    return note(`None of the ${num(t.n)} ${town} HDB resales from ${period(st)} reached $1 million. The highest was ${money(priceOf(t.highest))}. ${link('Compare million-dollar sales by town')}.`);
+  }
+  const { place, joint } = townRank(st.towns, t);
+  const highest = highestShares(st.towns);
+  if (place > places.length && !highest.includes(t)) return '';
+  const result = place <= places.length
+    ? `${joint ? 'tied for' : 'ranked'} ${places[place - 1]} by number of million-dollar HDB sales`
+    : `${highest.length > 1 ? 'tied for' : 'had'} the highest share of local HDB resales at $1 million or more`;
+  return note(`From ${period(st)}, ${town} ${link(result)}. Of ${num(t.n)} resales, ${num(t.million)} (${share(t.million, t.n)}) reached $1 million.`);
+}
 
 function countLeader(st) {
   const first = throughRank(st.towns, 1, byCount);
@@ -95,19 +126,17 @@ function countLeader(st) {
 }
 
 function townSummary(st, towns) {
-  const leaders = throughRank(towns, 5, byCount);
+  const leaders = throughRank(towns, places.length, byCount);
   const n = leaders.reduce((sum, t) => sum + t.million, 0);
   const last = leaders.at(-1);
   const joint = leaders.filter((t) => t.million === last.million);
-  const place = leaders.length - joint.length + 1;
-  const names = ['first', 'second', 'third', 'fourth', 'fifth'];
-  const tie = leaders.length > 5 && place > 1
-    ? ` ${list(joint.map((t) => t.town))} tied for ${names[place - 1]} with ${num(last.million)} ${last.million === 1 ? 'sale' : 'sales'} each.` : '';
-  const top = leaders.length >= 5
+  const { place } = townRank(towns, last);
+  const tie = leaders.length > places.length && place > 1
+    ? ` ${list(joint.map((t) => t.town))} tied for ${places[place - 1]} with ${num(last.million)} ${last.million === 1 ? 'sale' : 'sales'} each.` : '';
+  const top = leaders.length >= places.length
     ? ` Towns ranked fifth or higher accounted for ${num(n)} of ${num(st.million)} million-dollar sales (${share(n, st.million)}).` : '';
-  // Compare exact fractions before rounding percentages for display.
-  const best = towns.reduce((a, b) => a.million * b.n >= b.million * a.n ? a : b);
-  const highest = towns.filter((t) => t.million * best.n === best.million * t.n);
+  const highest = highestShares(towns);
+  const [best] = highest;
   const rates = highest.map((t) => `${t.town} (${num(t.million)} of ${num(t.n)})`);
   return [
     countLeader(st) + tie + top,
@@ -141,8 +170,8 @@ export function millionBody(st, esc) {
   const before = st.months.at(-2);
   const [sales, rate] = townSummary(st, withSales);
   function rank(t) {
-    const place = withSales.findIndex((other) => other.million === t.million) + 1;
-    return withSales[place]?.million === t.million ? `Joint ${place}` : num(place);
+    const { place, joint } = townRank(withSales, t);
+    return joint ? `Joint ${place}` : num(place);
   }
   const [high, low] = [st.floors.at(-1), st.floors[0]];
   const [oldest, newest] = [st.lease[0], st.lease.at(-1)];

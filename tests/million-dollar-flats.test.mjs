@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MILLION_CSV, MILLION_PATH, buyerStampDuty, millionBody, millionCopy, millionCsv, millionSchema, millionStats } from '../scripts/lib/million-dollar-flats.mjs';
+import { MILLION_CSV, MILLION_PATH, buyerStampDuty, millionBody, millionCopy, millionCsv, millionSchema, millionStats, millionTownNote } from '../scripts/lib/million-dollar-flats.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -78,6 +78,45 @@ test('the town download holds all 26 towns and matches each town page’s sales'
       assert.equal(rank, (joint ? 'Joint ' : '') + position, town);
     } else assert.ok(!shown.has(town) && Number(highest) < 1e6, town);
   }
+});
+
+test('town pages link standout sales counts, local shares and zero sales to the matching evidence', () => {
+  const fmt = (n) => Number(n).toLocaleString('en-SG');
+  for (const [town, , , million, sales, share, highest] of csv) {
+    const dir = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const source = read(`hdb-prices/${dir}/index.html`);
+    const position = 1 + csv.filter(r => Number(r[3]) > Number(million)).length;
+    const bestShare = csv.every(r => Number(r[3]) * sales <= million * Number(r[4]));
+    const notes = source.split('\n').filter(line => line.includes(`href="${MILLION_PATH}#town-`));
+    assert.equal(notes.length, Number(!Number(million) || position <= 5 || bestShare), town);
+    if (!notes.length) continue;
+    const [note] = notes;
+    assert.ok(note.includes(`href="${MILLION_PATH}#town-${dir}"`), town);
+    assert.ok(note.includes(town) && note.includes(fmt(sales)), town);
+    if (!Number(million)) {
+      assert.ok(note.includes('None of') && note.includes(`The highest was $${fmt(highest)}`), town);
+      assert.doesNotMatch(note, /ranked|tied for/);
+      continue;
+    }
+    assert.ok(note.includes(`${fmt(million)} (${Number(share).toFixed(1)}%) reached $1 million`), town);
+    if (position > 5) assert.match(note, /highest share of local HDB resales/);
+    else {
+      const tied = csv.some(r => r[0] !== town && r[3] === million);
+      const place = ['first', 'second', 'third', 'fourth', 'fifth'][position - 1];
+      assert.ok(note.includes(`${tied ? 'tied for' : 'ranked'} ${place} by number of million-dollar HDB sales`), town);
+    }
+  }
+});
+
+test('town notes keep all ties and compare exact shares even when rounded percentages match', () => {
+  const towns = [11, 10, 9, 8, 7, 7, 6, 5, 4].map((million, i) => ({
+    slug: `t${i}`, town: `Town ${i}`, million, n: [3000, 3000, 3000, 3000, 3000, 3000, 600, 500, 401][i],
+  }));
+  const note = (dir) => millionTownNote({ towns, from: '2025-03', to: '2026-02' }, dir, String);
+  for (const dir of ['t4', 't5']) assert.match(note(dir), /Mar 2025 to Feb 2026.*tied for fifth/);
+  for (const dir of ['t6', 't7']) assert.match(note(dir), /tied for the highest share.*1\.0%/);
+  assert.equal(note('t8'), '');
+  assert.equal(note('unknown'), '');
 });
 
 test('the top five include all towns tied at the cutoff and separate volume from local share', () => {
