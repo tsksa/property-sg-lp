@@ -713,13 +713,26 @@ html.jt-theme-dark .model-price{background:#193d51;color:#fff}` : '')
     const rentRows = (rentByTown.get(town) || []).filter((r) => rentFlatType(r.flat_type) === page.rentFt).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);
     const other = types.find((row) => row.ft === page.compare);
     const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET, rail });
+    // Keep the first three guides in their original comparison group. A model
+    // such as a maisonette cannot use the rank of the broader Executive type.
+    const national = page.added && !page.model && compare.length
+      ? flatTypes.find(item => item.page.ft === page.ft) : null;
+    const place = national?.ranks.get(s);
+    const ranking = place && {
+      ...place, median: national.med, href: `${national.page.path}#town-${s}`,
+    };
     const valueCard = valueCardHtml({
-      heading: page.model ? `Typical ${t} maisonette price` : `Typical ${page.type} price in ${t}`,
+      heading: page.model ? `Typical ${t} maisonette price` : `${ranking ? 'Median' : 'Typical'} ${page.type} price in ${t}`,
+      comparison: ranking && {
+        id: 'other-towns',
+        label: `${ranking.tied ? 'Joint rank' : 'Rank'} ${ranking.rank} of ${ranking.total} towns`,
+        note: `Lowest median first · ${monthLabel(national.from)}–${monthLabel(national.to)}`,
+      },
       prices: st.prices, med: st.med, psf: st.psf, n: st.n,
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length, months: rentMonths } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, ranking, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length, months: rentMonths } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     const guide = pageShell({

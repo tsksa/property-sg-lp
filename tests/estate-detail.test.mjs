@@ -93,6 +93,52 @@ test('each flat-type search title, preview and AI link give the same median as t
   }
 });
 
+test('flat guides compare the same period and price with the matching national row, including tied ranks', () => {
+  const money = n => '$' + n.toLocaleString('en-SG');
+  for (const { page, dir, html } of pages) {
+    if (!page.added || page.model) {
+      assert.doesNotMatch(html, /class="(vc-comparison|town-comparison)"/, dir);
+      continue;
+    }
+    const path = `/hdb-prices/${page.id}-flat-prices.html`;
+    const national = read(path);
+    const coverage = html.match(/"temporalCoverage": "([^"]+)"/)[1];
+    assert.ok(national.includes(`"temporalCoverage": "${coverage}"`), dir);
+    const [from, to] = coverage.split('/').map(monthLabel);
+    const rows = national.split('\n').filter(line => line.includes('class="price-rank"'));
+    const target = `town-${slug(page.town)}`;
+    const row = rows.find(line => line.includes(`id="${target}"`));
+    assert.ok(row, dir);
+    const med = priceCents(html.match(/data-vc-median>([^<]+)/)[1]) / 100;
+    const sg = priceCents(national.match(/data-vc-median>([^<]+)/)[1]) / 100;
+    assert.ok(row.includes(`data-label="Median price">${money(med)}<`), dir);
+    const prices = rows.map(line => priceCents(line.match(/data-label="Median price">([^<]+)/)[1]) / 100);
+    const rank = 1 + prices.filter(price => price < med).length;
+    const prefix = prices.filter(price => price === med).length > 1 ? 'Joint rank' : 'Rank';
+    const label = `${prefix} ${rank} of ${prices.length}`;
+    assert.ok(row.includes(`>${label}<`), dir);
+    assert.ok(html.includes(`href="#other-towns"><strong>${label} towns</strong> <span>Lowest median first · ${from}–${to}</span>`), dir);
+    const answer = html.split('id="other-towns"')[1].split('</p>')[0];
+    assert.ok(answer.includes(`From ${from} to ${to}, the median ${page.type} resale price`), dir);
+    assert.ok(answer.includes(`was ${money(med)}.`), dir);
+    assert.ok(answer.includes(med === sg ? 'matched the Singapore median.'
+      : `${money(Math.abs(med - sg))} ${med < sg ? 'below' : 'above'} the Singapore median of ${money(sg)}.`), dir);
+    assert.ok(answer.includes(`href="${path}#${target}">Compare ${page.type} medians in ${prices.length} towns`), dir);
+    assert.ok(answer.includes('at least 10 sales'), dir);
+  }
+});
+
+test('a rounded match has no one-dollar gap and an unavailable rank leaves nearby prices intact', () => {
+  const page = DETAIL_PAGES[0];
+  const tx = Array(12).fill(sale({ resale_price: '400000.45' }));
+  const render = ranking => detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
+    st: detailStats(tx), window12, compare: [{ name: 'Jurong East', n: 15, med: 410000 }],
+    ranking, valueCard: '', esc: String });
+  assert.match(render({ median: 399999.55, total: 2, href: '/example' }), /\$400,000\. That matched the Singapore median\./);
+  assert.match(render(), /3-room prices in nearby towns[\s\S]*?Jurong East/);
+  assert.doesNotMatch(render(), /class="town-comparison"/);
+});
+
 test('median titles round once to the same dollar as the description and keep exact thousands short', () => {
   const page = DETAIL_PAGES.find((p) => p.town === 'BUKIT BATOK');
   for (const [med, price] of [[410000, '$410k'], [410443.5, '$410,444'], [499999.5, '$500k'], [999999.5, '$1,000,000'], [1015888, '$1,015,888']]) {
@@ -206,8 +252,9 @@ test('older and newer flats that sell far apart are priced separately beside the
 });
 
 test('the printed sale count matches the rows a visitor can look up, once each', () => {
-  for (const { dir, html } of pages) {
-    const stated = Number(html.match(/Median of ([\d,]+) sales/)[1].replace(',', ''));
+  for (const { page, dir, html } of pages) {
+    const stated = Number(html.match(/<dt>Sales<\/dt><dd>([\d,]+)<\/dd>/)[1].replaceAll(',', ''));
+    if (!page.added) assert.ok(html.includes(`Median of ${stated.toLocaleString('en-SG')} sales`), dir);
     assert.equal((html.match(/<tr data-b="/g) || []).length, stated, dir);
     const streets = new Set([...html.matchAll(/<option value="([^"]+)">/g)].map((m) => m[1]));
     for (const [, street] of html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)"/g)) assert.ok(streets.has(street), `${dir}: ${street} cannot be chosen`);

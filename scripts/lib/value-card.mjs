@@ -277,10 +277,14 @@ const pctText = (p) => `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}%`;
  * @param {number|null} o.yoy   like-for-like % change vs the prior 12 months
  * @param {string} o.latestFullMonth  'YYYY-MM'
  * @param {string} o.scope      e.g. "all flat types"
+ * @param {{id: string, label: string, note: string}} [o.comparison] Link to a comparison on this page, including its period.
  * @param {Array} o.series      from rollingPsfSeries()
  * @param {string} o.mixNote    one sentence on how the line is adjusted
  */
-export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMonth, scope, series, mixNote }) {
+export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMonth, scope, series, mixNote, comparison }) {
+  const note = comparison
+    ? `<a class="vc-comparison" href="#${escHtml(comparison.id)}"><strong>${escHtml(comparison.label)}</strong> <span>${escHtml(comparison.note)}</span></a>`
+    : `Median of ${n.toLocaleString('en-SG')} sales in the 12 months to ${monthLabel(latestFullMonth)}, ${escHtml(scope)}.`;
   const p25 = quantile(prices, 0.25);
   const p75 = quantile(prices, 0.75);
   // Round the range to the nearest $1,000: the quartiles are interpolated, and
@@ -305,7 +309,7 @@ export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMon
         <div><dt>Median $psf</dt><dd>${money(psf)}</dd></div>
         <div><dt>Sales</dt><dd>${n.toLocaleString('en-SG')}</dd></div>
       </dl>
-      <p class="vc-note">Median of ${n.toLocaleString('en-SG')} sales in the 12 months to ${monthLabel(latestFullMonth)}, ${escHtml(scope)}.</p>
+      <p class="vc-note">${note}</p>
     </div>${svg ? `
     <figure class="vc-chart">
       <figcaption><span class="vc-ck">Price per sq ft, like for like</span><span class="vc-cs">3-month rolling</span></figcaption>
