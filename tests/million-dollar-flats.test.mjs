@@ -57,16 +57,73 @@ test('every breakdown on the page adds up to the total in the first sentence', (
 
 test('the town download holds all 26 towns and matches each town page’s sales', () => {
   assert.equal(csv.length, 26);
+  const nav = html.split('aria-label="Million-dollar sales by town">')[1].split('</nav>')[0];
+  const names = [...nav.matchAll(/<a href="#town-[^"]+">(.+?)<\/a>/g)].map(m => m[1].replace('<wbr>', ''));
+  assert.deepEqual(names, csv.map(row => row[0]).sort((a, b) => a.localeCompare(b)));
   assert.equal(csv.reduce((n, r) => n + Number(r[3]), 0), num(total));
   assert.equal(csv.reduce((n, r) => n + Number(r[4]), 0), num(all));
   const shown = new Map(rowsOf('Resale flats sold for \\$1 million or more, by town').map((r) => [r[0], r]));
   for (const [town, , , million, sales, share, highest] of csv) {
     const dir = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    assert.ok(html.includes(`<a href="/hdb-prices/${dir}/">${town.replace('/', '/<wbr>')}</a>`), town);
+    const label = town.replace('/', '/<wbr>');
+    assert.equal(html.split(`href="#town-${dir}"`).length, 2, town);
+    assert.equal(html.split(`id="town-${dir}"`).length, 2, town);
+    assert.ok(html.includes(`<a id="town-${dir}" href="/hdb-prices/${dir}/">${label}</a>`), town);
     assert.match(read(`hdb-prices/${dir}/index.html`), new RegExp(`\\(${Number(sales).toLocaleString('en-SG')} sales`), town);
-    if (Number(million)) assert.deepEqual(shown.get(town).slice(1).map(num), [Number(million), Number(share), Number(highest)], town);
-    else assert.ok(!shown.has(town) && Number(highest) < 1e6, town);
+    if (Number(million)) {
+      const [, count, rank, percentage, price] = shown.get(town);
+      assert.deepEqual([count, percentage, price].map(num), [Number(million), Number(share), Number(highest)], town);
+      const position = 1 + csv.filter(r => Number(r[3]) > Number(million)).length;
+      const joint = csv.some(r => r[0] !== town && r[3] === million);
+      assert.equal(rank, (joint ? 'Joint ' : '') + position, town);
+    } else assert.ok(!shown.has(town) && Number(highest) < 1e6, town);
   }
+});
+
+test('the top five include all towns tied at the cutoff and separate volume from local share', () => {
+  const window12 = ['2026-12', '2026-11'];
+  const all = [];
+  function add(town, sold, total) {
+    for (let i = 0; i < total; i++) all.push({
+      town, month: '2026-12', street_name: town + ' ST 1', block: '1', flat_type: '4 ROOM',
+      floor_area_sqm: '100', storey_range: '07 TO 09', remaining_lease: '65 years',
+      resale_price: i < sold ? '1000000' : '900000',
+    });
+  }
+  add('BEDOK', 8, 20);
+  add('BISHAN', 7, 10);
+  add('GEYLANG', 6, 12);
+  add('HOUGANG', 5, 12);
+  add('YISHUN', 4, 8);
+  add('PUNGGOL', 4, 9);
+  add('SENGKANG', 3, 10);
+  const compute = () => millionStats({ all, window12, prior12: [] });
+  const body = millionBody(compute(), String);
+  assert.match(body, /Bedok led with 8 sales/);
+  assert.match(body, /Yishun and Punggol tied for fifth with 4 sales each/);
+  assert.match(body, /34 of 37 million-dollar sales \(91\.9%\)/);
+  assert.match(body, /Bishan \(7 of 10\).*70\.0%/);
+  assert.equal(body.split('data-label="Rank">Joint 5<').length - 1, 2);
+  assert.match(body, /data-label="Rank">7</);
+  add('TAMPINES', 8, 16);
+  const st = compute();
+  const answer = millionSchema({ st, canonical: 'x', dateModified: '2027-01-01', DATASET: 'd' })[1].mainEntity[1].acceptedAnswer.text;
+  assert.match(answer, /Bedok and Tampines tied for first with 8 sales each/);
+  assert.ok(millionBody(st, String).includes(answer));
+  assert.doesNotMatch(millionBody(st, String), /tied for fifth/);
+});
+
+test('streets and individual sales retain every match at rank ten', () => {
+  const all = Array.from({ length: 12 }, (_, i) => Array.from({ length: i < 9 ? 3 : i < 11 ? 2 : 1 }, (_, j) => ({
+    town: 'BEDOK', month: '2026-12', street_name: 'BEDOK ST ' + (i + 1), block: String(i + 1),
+    flat_type: '4 ROOM', floor_area_sqm: '100', storey_range: '04 TO 06', remaining_lease: '70 years',
+    resale_price: j === 0 && i < 11 ? String(i < 9 ? 1200000 + i : 1100000) : '1000000',
+  }))).flat();
+  const st = millionStats({ all, window12: ['2026-12', '2026-11'], prior12: [] });
+  assert.equal(st.streets.length, 11);
+  assert.deepEqual(st.streets.slice(-2).map(s => s.n), [2, 2]);
+  assert.equal(st.top.length, 11);
+  assert.deepEqual(st.top.slice(-2).map(r => r.resale_price), ['1100000', '1100000']);
 });
 
 test('the page keeps its limits, contact routes and links', () => {
@@ -106,7 +163,7 @@ test('$1,000,000 counts, $999,999 does not, and the wording follows the data', (
   assert.match(millionCopy(st).lede, /^2 HDB resale flats .* That is 33\.3% of the 6 /);
   const body = millionBody(st, String);
   assert.match(body, /The 3-room sale was an HDB terrace house/);
-  assert.match(body, /No flat reached \$1 million in <a href="\/hdb-prices\/punggol\/">Punggol<\/a> \(highest \$999,999\)\./);
+  assert.match(body, /Towns with no sales at \$1 million or more[\s\S]*?<a id="town-punggol" href="\/hdb-prices\/punggol\/">Punggol<\/a> <span>Highest sale \$999,999<\/span>/);
   assert.match(body, /median 95 years of lease left against 70/);
   assert.match(millionSchema({ st, canonical: 'x', dateModified: '2026-12-29', DATASET: 'd' })[1].mainEntity[3].acceptedAnswer.text, /^Yes\. 1 did from .* or 20\.0% of the 5 4-room/);
   assert.equal(millionCsv(st, { sourceUrl: 'https://x', licence: 'y' }).trim().split('\n').length, 4);
