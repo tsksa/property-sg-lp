@@ -1084,6 +1084,12 @@ export const MIN_RENT_APPROVALS = 10;
 export const MIN_RENT_ANSWER = 20;
 const RENT_ANSWER_TYPES = ['3 ROOM', '4 ROOM', '5 ROOM'];
 
+// Rental approvals may be published later than sales for the same month.
+export function rentalPeriod(months) {
+  const sorted = [...months].sort();
+  return { first: monthLabel(sorted[0]), last: monthLabel(sorted.at(-1)) };
+}
+
 /** "How much does a 4-room HDB flat in <town> rent for?" with a dated answer. */
 function rentAnswer({ ft, tx, town, span }) {
   const label = typeLabel(ft);
@@ -1104,8 +1110,7 @@ function rentAnswer({ ft, tx, town, span }) {
 export function rentalSection({ t, rents, rentMonths, types, esc }) {
   if (!rents?.length || !rentMonths?.length) return '';
   const town = esc(t);
-  const sorted = [...rentMonths].sort();
-  const [first, last] = [monthLabel(sorted[0]), monthLabel(sorted[sorted.length - 1])];
+  const { first, last } = rentalPeriod(rentMonths);
   const answers = [];
   const rows = FLAT_TYPES.map((ft) => {
     const tx = rents.filter((r) => rentFlatType(r.flat_type) === ft).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);

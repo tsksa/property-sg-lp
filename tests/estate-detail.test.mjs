@@ -111,6 +111,21 @@ test('a long town name with a million-dollar median keeps the full price and the
   }
 });
 
+test('rental answers follow available approval dates even when the resale window is newer', () => {
+  const page = DETAIL_PAGES[0];
+  const tx = Array(12).fill(sale());
+  const render = (rent) => detailBody({ page, t: 'Bukit Batok', townSlug: 'bukit-batok', tx,
+    st: detailStats(tx), window12, compare: [], rent, other: null, valueCard: '', esc: String });
+  const months = ['2026-06', '2026-10', '2026-04', '2026-05', '2026-09', '2026-07', '2026-08'];
+  const rent = { med: 3150, n: 20, months: Object.freeze(months) };
+  const html = render(rent);
+  assert.match(html, /\$3,150 a month \(20 rentals approved by HDB, Apr 2026 to Oct 2026\)/);
+  assert.match(html, /From Dec 2025 to Nov 2026, <strong>12 of 12 Bukit Batok 3-room flats/);
+  assert.match(render({ ...rent, months: window12 }), /20 rentals approved by HDB, Dec 2025 to Nov 2026/);
+  assert.doesNotMatch(render({ ...rent, months: [] }), /Rent it out/);
+  assert.doesNotMatch(render(null), /Rent it out/);
+});
+
 test('a street with at least half the sales is named beside the median, with the rest shown separately', () => {
   const page = DETAIL_PAGES[0];
   const render = (main, rest) => {
