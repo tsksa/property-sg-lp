@@ -34,6 +34,7 @@ import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, T
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
+import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
@@ -525,10 +526,10 @@ for (const town of towns) {
     .map(([street, tx]) => {
       const psf = median(tx.map((r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT)).filter(Number.isFinite));
       const four = tx.filter((r) => r.flat_type === '4 ROOM').map((r) => Number(r.resale_price));
-      return { street: title(street), n: tx.length, psf, four: four.length >= 5 ? median(four) : null };
+      return { street: title(street), href: streetPath(town, street), n: tx.length, psf, four: four.length >= 5 ? median(four) : null };
     });
-  const streetRows = streets.map(({ street, n, psf, four }) =>
-    `<tr><td style="text-align:left">${esc(street)}</td><td>${n}</td><td>${'$' + Math.round(psf)}</td><td>${four == null ? '—' : money(four)}</td></tr>`)
+  const streetRows = streets.map(({ street, href, n, psf, four }) =>
+    `<tr><td style="text-align:left">${href ? `<a href="${href}">${esc(street)}</a>` : esc(street)}</td><td>${n}</td><td>${'$' + Math.round(psf)}</td><td>${four == null ? '—' : money(four)}</td></tr>`)
     .join('\n      ');
   const streetTable = streetRows ? `
   <h2>${t} HDB resale prices by street</h2>${streetComparison(t, monthLabel(generatedAt), streets)}
@@ -932,6 +933,32 @@ for (const st of flatTypes) {
   })));
 }
 
+// ── Single streets ──
+for (const page of STREET_PAGES) {
+  const st = streetStats({ all, window12, prior12, page });
+  const copy = streetCopy(st);
+  const schema = streetSchema({ st, canonical: SITE + page.path, dateModified: today, DATASET });
+  fs.writeFileSync(page.path.slice(1), groupRoomLabels(pageShell({
+    path: page.path,
+    titleTag: copy.title,
+    desc: esc(copy.desc),
+    h1: copy.h1,
+    lede: copy.lede,
+    srcLine: `${freshness}, <a href="${schema[0].isBasedOn}">HDB Resale Flat Prices</a>, counted by month of registration.`,
+    body: `${streetBody({ st, sellerBlock: sellerBlockHtml(page.area, esc), detailPaths, esc })}\n${faqHtml(schema[1], esc)}`,
+    breadcrumbName: page.name,
+    parent: { name: st.town, path: `/hdb-prices/${st.townSlug}/` },
+    extraSchema: schema,
+    leadScripts: true,
+    buyerGuideCss: STREET_CSS,
+    footCta: `  <div class="cta">
+    <h2>What would your ${esc(page.area)} flat fetch?</h2>
+    <p>These medians cover many blocks, floors and lease ages. Leave your number, and Joe will compare your flat with the closest recent sales.</p>
+${leadCaptureHtml(page.area, esc)}
+  </div>`,
+  })));
+}
+
 // ── Index page ──
 // JOE-469: the hub had no table, and its "lowest median" FAQ named a town of
 // mostly smaller flats. Now one row per town with medians by flat type, plus
@@ -1051,6 +1078,7 @@ ${ranges}
   </section>
 ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks.join(', ')}</p>` : ''}
   <p>${million.million.toLocaleString('en-SG')} flats sold for $1 million or more in these 12 months. See <a href="${MILLION_PATH}">million-dollar HDB flats by town and flat type</a>.</p>
+  <p>Prices by street and block: ${STREET_PAGES.map((page) => `<a href="${page.path}">${page.name}</a>`).join(', ')}.</p>
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -1286,7 +1314,7 @@ sm = sm.replace(/  <!-- hdb-prices:start -->[\s\S]*?<!-- hdb-prices:end -->\n/g,
 // hint about the PAGE, and these pages change (schema, links, copy) far more
 // often than the dataset month rolls over. refresh-sitemap-lastmod.mjs later
 // reconciles this against git history.
-const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths, MILLION_PATH, ...FLAT_TYPE_PAGES.map((page) => page.path)]
+const entries = ['/hdb-prices/', ...indexRows.map((r) => `/hdb-prices/${r.s}/`), ...detailPaths, MILLION_PATH, ...FLAT_TYPE_PAGES.map((page) => page.path), ...STREET_PAGES.map((page) => page.path)]
   .map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`)
   .join('\n');
 sm = sm.replace('</urlset>', `  <!-- hdb-prices:start -->\n${entries}\n  <!-- hdb-prices:end -->\n</urlset>`);
