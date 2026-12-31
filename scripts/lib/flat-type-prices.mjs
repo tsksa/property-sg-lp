@@ -126,12 +126,17 @@ export function flatTypeStats({ all, window12, page }) {
 }
 
 const period = (st) => `${monthLabel(st.from)} to ${monthLabel(st.to)}`;
-const k = (n) => (n < 1_000_000 && Math.round(n) % 1000 === 0 ? `$${Math.round(n) / 1000}k` : money(n));
 
 export function flatTypeCopy(st) {
   const { type } = st.page;
+  const dollars = Math.round(st.med);
+  const price = dollars < 1_000_000 && dollars % 1000 === 0 ? `$${dollars / 1000}k` : money(dollars);
+  const subject = `${type.replace('room', 'Room')} HDB Resale Prices`;
+  const suffix = `: ${price} Median | PropertySG`;
+  // Keep the full median if the year won't fit. The description always names the month and year.
+  const dated = `${subject} ${st.to.slice(0, 4)}${suffix}`;
   return {
-    title: `${type.replace('room', 'Room')} HDB Resale Prices ${st.to.slice(0, 4)}: ${k(st.med)} Median | PropertySG`,
+    title: dated.length <= 60 ? dated : subject + suffix,
     desc: `The median ${type} HDB resale price in Singapore is ${money(st.med)}, from ${num(st.n)} sales to ${monthLabel(st.to)}. Compare towns, ${st.kinds ? 'maisonettes, ' : ''}lease, floor and budget.`,
     h1: `${type} HDB resale flat prices in Singapore`,
     lede: `${num(st.n)} ${type} resale flats sold from ${period(st)}, at a median price of ${money(st.med)}.`,
