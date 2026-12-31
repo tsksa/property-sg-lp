@@ -429,6 +429,17 @@ export const FLAT_TYPE_CSS = `${MILLION_CSS}
 .md-table td .price-rank .md-note{display:block;white-space:normal;line-height:1.35;padding-bottom:7px}
 .md-table tr:has(.price-rank:target){background:#eaf6ef;box-shadow:inset 4px 0 var(--emerald-text)}
 html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
+/* Keep the linked town and rank between the header and the cookie
+   notice when rows stack. Allow long names and tied ranks to wrap. */
+@container prices (max-width:20rem){
+  .price-rank{scroll-margin-block-start:calc(var(--jt-header-height,84px) + 2px)}
+  .md-table table.mini td:has(.price-rank:target)::before{display:none}
+  .price-rank:target{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.45rem}
+  .price-rank:target a{flex-basis:100%;order:-1}
+  .price-rank:target br{display:none}
+  .price-rank:target::before{font-size:.85em;padding-top:0}
+  .md-table td .price-rank:target .md-note{padding-bottom:0}
+}
 @container prices (width > 20rem){
   .md-table tr:has(.price-rank:target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
 }
