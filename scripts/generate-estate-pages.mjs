@@ -1049,17 +1049,34 @@ ${cheapestLink}${detailHubLinks.length ? `\n  <p>See every sale by floor and str
         history.replaceState(Object.assign({}, history.state, { townPrices: state }), '');
       } catch (_) { /* The selector still works with restricted history. */ }
     }
-    var saved = history.state && history.state.townPrices;
-    var chosen = !!saved && Array.from(view.options).some(function (o) { return o.value === saved.view; });
-    view.value = chosen ? saved.view : (table.scrollWidth > container.clientWidth ? '1' : '0');
+    var chosen = false;
+    function restoreView() {
+      var saved = history.state && history.state.townPrices;
+      if (!saved || !Array.from(view.options).some(function (o) { return o.value === saved.view; })) {
+        // A section link creates a fresh entry. Keep the explicit comparison
+        // there too, so opening a town and coming back retains the ranking.
+        view.value = applied;
+        if (chosen && !saved) remember();
+        return;
+      }
+      chosen = true;
+      view.value = saved.view;
+      if (applied !== saved.view) showView();
+      var head = heads[saved.sort];
+      if (Number.isInteger(saved.sort) && head && !head.hidden && typeof saved.asc === 'boolean' &&
+          head.getAttribute('aria-sort') !== (saved.asc ? 'ascending' : 'descending')) {
+        sortBy(saved.sort, saved.asc);
+      }
+    }
+    view.value = table.scrollWidth > container.clientWidth ? '1' : '0';
     view.parentElement.hidden = false;
     document.querySelector('.town-help span').hidden = false;
     // Keep an explicit selection, including a request to scroll the full table.
     view.addEventListener('change', function () { showView(); remember(); });
     showView();
-    if (chosen && Number.isInteger(saved.sort) && heads[saved.sort] && !heads[saved.sort].hidden) {
-      sortBy(saved.sort, saved.asc);
-    }
+    restoreView();
+    // Let the browser finish restoring form controls on same-page Back/Forward.
+    window.addEventListener('popstate', function () { setTimeout(restoreView, 0); });
     window.addEventListener('pageshow', function () { view.value = applied; });
     function fitTable() {
       if (!chosen && view.value === '0' && table.scrollWidth > container.clientWidth) {
