@@ -16,6 +16,25 @@ const rowsOf = (html, label) => {
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
 
+test('national search titles keep the median when the full dollar price needs more space', () => {
+  for (const page of FLAT_TYPE_PAGES) {
+    for (const [med, price] of [
+      [915000, '$915k'], [910943.5, '$910,944'], [499999.5, '$500k'],
+      [999999.5, '$1,000,000'], [1015888, '$1,015,888'],
+    ]) {
+      const st = { page, med, n: 1200, from: '2025-12', to: '2026-11', kinds: page.kinds };
+      const { title, desc, lede } = flatTypeCopy(st);
+      const subject = page.type.replace('room', 'Room') + ' HDB Resale Prices';
+      const dated = subject + ' 2026: ' + price + ' Median | PropertySG';
+      assert.ok(title.length <= 60, title);
+      assert.equal(title, dated.length <= 60 ? dated : subject + ': ' + price + ' Median | PropertySG');
+      const dollars = '$' + Math.round(med).toLocaleString('en-SG');
+      assert.ok(desc.includes(dollars) && desc.includes('Nov 2026'));
+      assert.ok(lede.includes(dollars) && lede.includes('Dec 2025 to Nov 2026'));
+    }
+  }
+});
+
 test('town ranks use whole-dollar medians, skip thin samples and share positions for ties', () => {
   const ranks = townPriceRanks([
     { slug: 'last', n: 100, med: 390000.5 },
