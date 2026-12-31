@@ -426,22 +426,42 @@ const stationExit = rail => rail.town === 'Sengkang' && rail.network === 'LRT'
   ? 'exit on the Sengkang LRT line' : `${rail.network} exit`;
 const matchedSales = rail => rail.rows.reduce((total, r) => total + r.n, 0);
 
-function lrtBudget(rail, budget, withinBudget, esc) {
+function lrtBudget(rail, span, budget, withinBudget, esc) {
   const counts = new Map();
   for (const sale of withinBudget) {
     const stop = publishedStation(rail, sale);
     if (stop) counts.set(stop, (counts.get(stop) || 0) + 1);
   }
-  const examples = [...counts].filter(([, n]) => n >= MIN_BAND_SALES)
-    .sort(([a, n], [b, m]) => m - n || a.localeCompare(b)).slice(0, 2);
-  if (examples.length < 2) return '';
+  const ranked = rail.rows.map(({ station, n }) => ({ station, n, count: counts.get(station) || 0 }))
+    .filter(r => r.count >= MIN_BAND_SALES)
+    .sort((a, b) => b.count - a.count || a.station.localeCompare(b.station));
+  if (ranked.length < 2) return '';
   const matched = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  const shortcut = (station, label) =>
+    `<span data-station-sales="${esc(station)}" data-station-limit="${budget}">${label}</span>`;
+  // Keep every station tied for the second shortcut. Rank by count, not share.
+  const examples = ranked.filter(r => r.count >= ranked[1].count);
+  const leaders = ranked.filter(r => r.count === ranked[0].count);
+  const lead = leaders.length === 1 ? 'had the most' : 'tied for the most';
+  const rows = ranked.map(({ station, count, n }) => {
+    const rank = ranked.findIndex(r => r.count === count) + 1;
+    const joint = ranked[rank]?.count === count;
+    return { cells: [
+      `${esc(station)}<br><small>${joint ? 'Joint rank' : 'Rank'} ${rank}</small>`,
+      shortcut(station, `${count} of ${n}`),
+      `${(100 * count / n).toFixed(1)}%`,
+    ] };
+  });
   return `
   <div id="lrt-budget">
-    <h3>Where did ${rail.id} flats sell for ${money(budget)} or less?</h3>
-    <p>Of the ${withinBudget.length} sales within this budget, ${matched} were in the station groups above. Here are two examples.</p>
-    <div class="sales-links">${examples.map(([name, count]) =>
-      `<span data-station-sales="${esc(name)}" data-station-limit="${budget}">${esc(name)} · ${count} sales</span>`).join('')}</div>
+    <h3 id="lrt-budget-heading">Where did ${rail.id} flats sell for ${money(budget)} or less?</h3>
+    <p>Of the ${withinBudget.length} sales within this budget, ${matched} were in the station groups above. From ${span}, ${list.format(leaders.map(r => esc(r.station) + ' LRT'))} ${lead} with ${leaders[0].count} sales${leaders.length > 1 ? ' each' : ''}.</p>
+    <div class="sales-links">${examples.map(r => shortcut(r.station, `${esc(r.station)} · ${r.count} sales`)).join('')}</div>
+    <details>
+      <summary>Compare ${ranked.length} LRT stations by sales within budget</summary>
+      <p>Rank 1 has the most sales at ${money(budget)} or less. Ties share a rank. We include stations with at least ${MIN_BAND_SALES} sales within budget. The share shows what percentage of each station’s ${rail.id} sales met the limit.</p>
+${table(['LRT station', `Up to ${money(budget)}`, 'Share'], rows, 'station-counts')}
+    </details>
   </div>`;
 }
 
@@ -489,6 +509,7 @@ ${table(['MRT station', `Up to ${money(budget)}`, 'Also 60+ yrs'], rows, 'statio
 function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   const { network, accessed } = rail;
   const prefix = network.toLowerCase();
+  const lrt = network === 'LRT' ? lrtBudget(rail, span, budget, withinBudget, esc) : '';
   const sources = stationSources(rail);
   const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line`
     : rail.rows.length > 2 ? `MRT stations in ${esc(rail.town)}`
@@ -512,14 +533,15 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   <h2 id="${prefix}-heading">What did ${rail.id} flats near ${where} sell for?</h2>
   <p>From ${span}, the median price was ${Array.from(bounds, near).join(' and ')}. Size, floor and remaining lease can also affect prices.</p>
   <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
-  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>
+  <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>${lrt ? `
+  <p><a href="#lrt-budget-heading">Compare sales up to ${money(budget)} by LRT station</a></p>` : ''}
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   <details id="${prefix}-method">
     <summary>How we matched blocks to ${network} stations</summary>
     <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. ${method} We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
     <p class="src">Location data accessed ${esc(accessed)} from <a href="${sources.blocks}">HDB Property Information</a>, <a href="${sources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${sources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
-  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer) : lrtBudget(rail, budget, withinBudget, esc)}
+  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer) : lrt}
   </section>`;
 }
 

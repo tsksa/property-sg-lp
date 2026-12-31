@@ -406,6 +406,26 @@ html.jt-theme-dark .price-guides summary{color:#f8fafc}
 #lrt-prices p+p{margin-top:10px}
 #lrt-budget h3{margin-bottom:6px;line-height:1.3;text-wrap:balance}
 #lrt-budget .sales-links{margin-top:12px}
+#lrt-budget .station-counts{min-width:0;table-layout:fixed;font-size:.94rem}
+#lrt-budget :is(th,td){padding:6px 8px;overflow-wrap:anywhere;line-height:1.4}
+#lrt-budget th{font-size:.85rem;letter-spacing:normal;text-transform:none;padding-block:10px}
+#lrt-budget :is(td,th):not(:first-child),#lrt-budget table button{text-align:center}
+#lrt-budget td:first-child{font-weight:600}
+#lrt-budget table button:focus-visible{outline-offset:0}
+@container detail (max-width:18rem){
+  #lrt-budget table,#lrt-budget tbody{display:block}
+  #lrt-budget thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #lrt-budget tr{display:block;padding:9px 12px}
+  #lrt-budget tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  #lrt-budget tr td{display:block;padding:3px 0;border:0}
+  #lrt-budget tr td:not(:first-child){display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between;text-align:left}
+  #lrt-budget td:not(:first-child)::before{content:attr(data-label);content:attr(data-label) / "";font-size:.85rem;color:var(--muted)}
+  #lrt-budget .detail-table td button{width:auto;text-align:right}
+}
+#lrt-budget details{margin-top:14px;border-block:1px solid rgba(120,135,155,.38)}
+#lrt-budget summary{cursor:pointer;font-weight:600;padding:13px 0;scroll-margin-block:max(96px,3rem)}
+#lrt-budget summary:focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+#lrt-budget small{font-weight:400;color:var(--muted)}
 #lrt-budget .sales-links span{font-weight:600;flex:1 1 9rem}
 #lrt-budget .sales-links button{background:none;border:1px solid currentColor;text-align:center;text-decoration:none}
 #lrt-budget .sales-links button:hover{text-decoration:underline}
@@ -669,6 +689,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p>From Jan 2026 to Dec 2026, the median price was <strong>$562,500</strong> near Compassvale LRT (44 sales) and <strong>$775,000</strong> near Renjong LRT (35 sales). Size, floor and remaining lease can also affect prices.</p>
   <p>807 of 849 sales are in the table. We measured up to 500 m in a straight line to the nearest exit on the Sengkang LRT line. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#lrt-sources">How we matched blocks</a></p>
+  <p><a href="#lrt-budget-heading">Compare sales up to $650,000 by LRT station</a></p>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Station</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Area</th><th scope="col" role="columnheader">Lease</th></tr></thead>
     <tbody role="rowgroup">
@@ -695,9 +716,32 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p class="src">Location data accessed 2026-12-27 from <a href="https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view">HDB Property Information</a>, <a href="https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="https://github.com/openaddresses/openaddresses/blob/master/sources/sg/countrywide.json">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
   </details>
   <div id="lrt-budget">
-    <h3>Where did <span class="room-label">4-room</span> flats sell for $650,000 or less?</h3>
-    <p>Of the 470 sales within this budget, 450 were in the station groups above. Here are two examples.</p>
+    <h3 id="lrt-budget-heading">Where did <span class="room-label">4-room</span> flats sell for $650,000 or less?</h3>
+    <p>Of the 470 sales within this budget, 450 were in the station groups above. From Jan 2026 to Dec 2026, Fernvale LRT had the most with 79 sales.</p>
     <div class="sales-links"><span data-station-sales="Fernvale" data-station-limit="650000">Fernvale · 79 sales</span><span data-station-sales="Rumbia" data-station-limit="650000">Rumbia · 65 sales</span></div>
+    <details>
+      <summary>Compare 14 LRT stations by sales within budget</summary>
+      <p>Rank 1 has the most sales at $650,000 or less. Ties share a rank. We include stations with at least 5 sales within budget. The share shows what percentage of each station’s 4-room sales met the limit.</p>
+  <div class="tbl detail-table"><table class="station-counts" role="table">
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">LRT station</th><th scope="col" role="columnheader">Up to $650,000</th><th scope="col" role="columnheader">Share</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Fernvale<br><small>Rank 1</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Fernvale" data-station-limit="650000">79 of 141</span></td><td role="cell" data-label="Share">56.0%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Rumbia<br><small>Rank 2</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Rumbia" data-station-limit="650000">65 of 69</span></td><td role="cell" data-label="Share">94.2%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Compassvale<br><small>Rank 3</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Compassvale" data-station-limit="650000">44 of 44</span></td><td role="cell" data-label="Share">100.0%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Bakau<br><small>Rank 4</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Bakau" data-station-limit="650000">39 of 40</span></td><td role="cell" data-label="Share">97.5%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Sengkang<br><small>Rank 5</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Sengkang" data-station-limit="650000">38 of 54</span></td><td role="cell" data-label="Share">70.4%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Tongkang<br><small>Rank 6</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Tongkang" data-station-limit="650000">37 of 49</span></td><td role="cell" data-label="Share">75.5%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Kangkar<br><small>Rank 7</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Kangkar" data-station-limit="650000">32 of 39</span></td><td role="cell" data-label="Share">82.1%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Layar<br><small>Rank 8</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Layar" data-station-limit="650000">27 of 54</span></td><td role="cell" data-label="Share">50.0%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Ranggung<br><small>Rank 9</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Ranggung" data-station-limit="650000">22 of 117</span></td><td role="cell" data-label="Share">18.8%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Thanggam<br><small>Rank 10</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Thanggam" data-station-limit="650000">16 of 21</span></td><td role="cell" data-label="Share">76.2%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Farmway<br><small>Joint rank 11</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Farmway" data-station-limit="650000">13 of 69</span></td><td role="cell" data-label="Share">18.8%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Kupang<br><small>Joint rank 11</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Kupang" data-station-limit="650000">13 of 27</span></td><td role="cell" data-label="Share">48.1%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Renjong<br><small>Joint rank 11</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Renjong" data-station-limit="650000">13 of 35</span></td><td role="cell" data-label="Share">37.1%</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="LRT station">Cheng Lim<br><small>Rank 14</small></td><td role="cell" data-label="Up to $650,000"><span data-station-sales="Cheng Lim" data-station-limit="650000">12 of 48</span></td><td role="cell" data-label="Share">25.0%</td></tr>
+    </tbody>
+  </table></div>
+    </details>
   </div>
   </section>
   <section class="fc" id="check-price" aria-labelledby="fc-h">
