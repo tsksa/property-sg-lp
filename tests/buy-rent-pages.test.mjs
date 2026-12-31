@@ -86,7 +86,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-29');
+  assert.equal(page.dateModified, '2026-12-31');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -293,9 +293,17 @@ test('the HDB listing guide separates browsing, booking and buying', () => {
 test('the listing fallback offers saved price comparisons and registered sales without leaving the site', () => {
   const html = read('buy/index.html');
   const section = html.split('<h2 id="resale-listings">')[1].split('<ol>')[0];
-  const help = section.match(/<details class="listing-method">\s*<summary id="listing-help">([\s\S]*?)<\/details>/)[1];
+  // Target the answer inside the closed disclosure. Targeting its summary
+  // scrolls to the question but does not expand it in a browser.
+  const help = section.match(/<details class="listing-method">\s*<summary>([^<]*<\/summary>\s*<p id="listing-help">[\s\S]*?)<\/details>/)[1];
+  assert.equal(html.split('id="listing-help"').length, 2);
+  assert.ok(html.includes('#listing-help{scroll-margin-block-start:max(160px,9rem)}'));
   assert.match(help, /Find a Flat won’t open/);
-  assert.deepEqual([...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#compare-listings', '/hdb-prices/#resale-budgets']);
+  assert.match(help, /block number and street.*Leave out the unit number/);
+  assert.deepEqual([...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [
+    '/neighbour-prices/#block-search', '#compare-listings', '/hdb-prices/#resale-budgets',
+  ]);
+  assert.ok(read('neighbour-prices/index.html').includes('id="block-search"'));
   assert.ok(html.includes('<h2 id="compare-listings">'));
   assert.ok(read('hdb-prices/index.html').includes('id="resale-budgets"'));
   assert.match(help, /past sales.*availability with the seller/);

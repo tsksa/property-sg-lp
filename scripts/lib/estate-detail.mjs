@@ -711,7 +711,7 @@ ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...comp
     ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Show ${withinBudget.length} ${withinBudget.length === 1 ? 'sale' : 'sales'} up to ${money(page.budget)}</button>` : '';
   parts.push(`  <section id="for-sale">
   <h2>Where can I find ${article(t)} ${esc(t)} ${page.noun} for sale?</h2>
-  <p>${findListings(esc(t))} ${typeTip}</p>
+  <p>${findListings(esc(t), { typeTip })}</p>
   <p>These figures cover registered sales. Check HDB for current availability.</p>
   <p>From ${span}, <strong>${withinBudget.length} of ${tx.length} ${esc(t)} ${plural}</strong> sold for ${money(page.budget)} or less.${sizeNote}${leases?.note || ''}</p>
   ${[budgetButton, leases?.button].filter(Boolean).join(' ')}${townLeaseExample(t, page, tx, span)}
