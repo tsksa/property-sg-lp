@@ -36,6 +36,7 @@ const LIMITS = {
   'SEMBAWANG 5-room': 650000,
   'CHOA CHU KANG 4-room': 600000, 'ANG MO KIO 4-room': 650000,
   'CLEMENTI 3-room': 450000, 'CLEMENTI 4-room': 800000,
+  'SENGKANG 2-room': 400000,
 };
 const window12 = ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12'];
 const sale = (extra) => ({
@@ -756,6 +757,45 @@ test('Ang Mo Kio keeps its main price and reports the lease range only for sales
     assert.ok(block.includes(expected.split(' left on')[0].replace(' year', ' whole year')));
     assert.ok(block.includes('Show ' + sales.length + ' sales up to $400,000'));
     assert.ok(block.includes('median price was $' + detailMedian(sales).toLocaleString('en-SG')));
+  }
+});
+
+test('the Sengkang 2-room shortcut requires ten comparable sales and includes each cutoff', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'SENGKANG' && p.id === '2-room');
+  const row = overrides => sale({ town: page.town, flat_type: page.ft, floor_area_sqm: '45', remaining_lease: '60 years', ...overrides });
+  const render = tx => detailBody({ page, t: 'Sengkang', townSlug: 'sengkang', tx, st: detailStats(tx),
+    window12, compare: [], rent: null, other: null, valueCard: '', esc: String })
+    .split('<section id="for-sale">')[1].split('</section>')[0];
+  const matches = Array.from({ length: 10 }, (_, i) => row({ resale_price: String(391000 + i * 1000) }));
+  const others = [row({ floor_area_sqm: '44.9' }), row({ remaining_lease: '59 years 11 months' }), row({ resale_price: '400000.01' })];
+  const mixed = render([...matches, ...others]);
+  assert.match(mixed, /12 of 13 Sengkang 2-room flats/);
+  assert.match(mixed, /Of 11 flats with at least 45 m² and 60 years left on the lease at sale, 10 sold for \$400,000 or less\. Their median price was \$395,500/);
+  assert.match(mixed, /hidden data-sale-budget="400000" data-sale-size="large" data-sale-lease="60plus"[^>]+>Show 10 sales with 45\+ m² and 60\+ years left/);
+  assert.doesNotMatch(render(matches), /data-sale-size|flats with at least/);
+  assert.doesNotMatch(render([...matches.slice(1), ...others]), /data-sale-size|flats with at least/);
+  for (const missing of [{ floor_area_sqm: '' }, { remaining_lease: '' }]) {
+    assert.doesNotMatch(render([...matches, ...others, row(missing)]), /data-sale-size|flats with at least/);
+  }
+});
+
+test('the size and lease shortcut selects the advertised 2-room sales and median after each refresh', () => {
+  const { html } = pages.find(({ dir }) => dir === 'hdb-prices/sengkang/2-room');
+  const buyer = html.split('<section id="for-sale">')[1].split('</section>')[0];
+  const rows = [...html.matchAll(/<tr data-b=.*?data-size="([^"]+)".*?data-label="Lease">([^<]+)<.*?data-label="Price">([^<]+)<.*?data-label="Area">([^<]+)</g)]
+    .map(m => ({ size: m[1], years: parseInt(m[2], 10), cents: priceCents(m[3]), area: parseFloat(m[4]) }));
+  assert.equal(rows.length, salePrices(html).length);
+  const within = rows.filter(s => s.cents <= 40000000);
+  const comparable = rows.filter(s => s.years >= 60 && s.area >= 45);
+  const expected = comparable.filter(s => s.cents <= 40000000);
+  const filtered = rows.filter(saleLimits({ price: '400000', size: 'large', lease: '60plus' }));
+  assert.deepEqual(filtered, expected);
+  const show = expected.length >= 10 && expected.length < within.length;
+  assert.equal(buyer.includes('data-sale-size='), show);
+  if (show) {
+    assert.ok(buyer.includes(`Of ${comparable.length} flats with at least 45 m²`));
+    assert.ok(buyer.includes(`Show ${expected.length} sales with 45+ m² and 60+ years left`));
+    assert.ok(buyer.includes(`Their median price was $${detailMedian(expected).toLocaleString('en-SG')}.`));
   }
 });
 
