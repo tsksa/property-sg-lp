@@ -382,6 +382,50 @@ test('Executive wording: no new flats, thin groups and ties', () => {
   assert.doesNotMatch(body, /#jumbo-flats|id="jumbo-flats"/);
 });
 
+test('Executive town ranks use the displayed median and sales minimum for each model separately', () => {
+  const html = read('hdb-prices/executive-flat-prices.html');
+  const section = html.split('id="executive-model-ranks"')[1].split('</table>')[0];
+  const cells = [...section.matchAll(/<td [^>]*data-label="(Apartment|Maisonette)">(.*?)<\/td>/g)];
+  for (const model of ['Apartment', 'Maisonette']) {
+    const values = cells.filter(m => m[1] === model && m[2] !== '–').map(m => m[2]);
+    assert.ok(values.length > 1);
+    const prices = values.map(value => num(value.split('<br>')[0])).sort((a, b) => a - b);
+    for (const value of values) {
+      const price = num(value.split('<br>')[0]);
+      const index = prices.indexOf(price);
+      const label = index === prices.lastIndexOf(price) ? 'Rank' : 'Joint rank';
+      assert.ok(value.includes(label + ' ' + (index + 1) + ' of ' + prices.length + '<br>'), value);
+      assert.ok(num(value.match(/([\d,]+) sales/)[1]) >= 10);
+    }
+  }
+});
+
+test('shared Executive model prices skip ranks and nine sales cannot lead a column', () => {
+  const page = FLAT_TYPE_PAGES.find(p => p.kinds);
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const sales = (town, model, price, n) => Array.from({ length: n }, (_, i) => ({
+    month: window12[i % 12], town, flat_type: 'EXECUTIVE', block: '1', street_name: 'TEST RD',
+    storey_range: '01 TO 03', floor_area_sqm: '145', flat_model: model,
+    remaining_lease: '65 years', resale_price: String(price),
+  }));
+  const all = [
+    ...sales('YISHUN', 'Apartment', 620000, 9), ...sales('YISHUN', 'Maisonette', 810000.1, 21),
+    ...sales('BEDOK', 'Premium Apartment', 810000, 31), ...sales('BEDOK', 'Premium Maisonette', 810000, 10),
+    ...sales('TAMPINES', 'Apartment', 770000, 20), ...sales('TAMPINES', 'Maisonette', 910000, 13),
+    ...sales('HOUGANG', 'Maisonette', 600000, 9), ...sales('HOUGANG', 'Apartment', 850000, 15),
+  ];
+  const st = flatTypeStats({ all, window12, page });
+  const html = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String });
+  const section = html.split('id="executive-model-ranks"')[1].split('</table>')[0];
+  assert.ok(section.includes('Bedok and Yishun shared the lowest median for Executive maisonettes ($810,000).'));
+  assert.ok(section.includes('Tampines had the lowest median for Executive apartments ($770,000).'));
+  assert.equal(section.match(/Joint rank 1 of 3/g).length, 2);
+  assert.ok(section.includes('Rank 3 of 3<br>13 sales'));
+  assert.ok(section.includes('Rank 2 of 3<br>31 sales'));
+  assert.equal(section.match(/>–<\/td>/g).length, 2);
+  assert.doesNotMatch(section, /\$620,000|\$600,000/);
+});
+
 test('jumbo sales span types without changing Executive totals or grouping by area alone', () => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
   const page = FLAT_TYPE_PAGES.find((p) => p.kinds);

@@ -196,19 +196,38 @@ function floorText(st) {
 }
 
 /** Executive apartments and maisonettes, for all towns and by town. */
-function kindsHtml({ st, townLink, detailPaths }) {
+function kindsHtml({ st, townLink, detailPaths, esc }) {
   const [flat, maisonette] = st.kinds;
-  const cell = (x) => (x.n >= MIN_TYPE_SALES ? `${money(x.med)}<br><span class="md-note">${num(x.n)} sales</span>` : '–');
-  const top = busiest(maisonette.rows, 2);
+  // The two models have different samples. A town may qualify in just one column.
+  const models = [flat, maisonette].map(({ label }, i) => {
+    const prices = st.kindTowns.map(t => ({ slug: t.slug, ...t.kinds[i] }));
+    const ranks = townPriceRanks(prices);
+    const first = st.kindTowns.filter(t => ranks.get(t.slug)?.rank === 1);
+    const lowest = ranks.size < 2 ? '' :
+      `${list(first.map(t => esc(t.town)))} ${first.length > 1 ? 'shared' : 'had'} the lowest median for Executive ${label.toLowerCase()}s (${money(first[0].kinds[i].med)}).`;
+    return { ranks, lowest };
+  });
+  const cell = (stats, position) => {
+    if (!position) return '–';
+    const { rank, total, tied } = position;
+    return `${money(stats.med)}<br><span class="md-note">${tied ? 'Joint rank' : 'Rank'} ${rank} of ${total}<br>${num(stats.n)} sales</span>`;
+  };
+  const top = busiest(maisonette.rows, 3);
+  const volume = top.length > 1 && top[0].n > top[1].n
+    ? ` ${esc(top[0].town)} had the most maisonette sales (${num(top[0].n)})` +
+      (top[1].n === top[2]?.n ? '.' : `, then ${esc(top[1].town)} (${num(top[1].n)}).`)
+    : '';
   const yishun = '/hdb-prices/yishun/maisonette/';
   return `
   <h2 id="maisonettes">Executive apartments and maisonettes</h2>
-  <p>An Executive apartment is on one level and a maisonette has two. Maisonettes sold for a median ${money(maisonette.med)}, against ${money(flat.med)} for apartments. ${top[0].town} had the most maisonette sales (${num(top[0].n)}), then ${top[1].town} (${num(top[1].n)}).</p>
+  <p>An Executive apartment is on one level and a maisonette has two. Maisonettes sold for a median ${money(maisonette.med)}, against ${money(flat.med)} for apartments.${volume}</p>
 ${table('Executive HDB resale prices by kind of flat', ['Kind', 'Median price', 'Lease left', 'Sales'],
     st.kinds.filter((x) => x.n).map((x) => [x.label, x.n >= MIN_TYPE_SALES ? money(x.med) : '–', `${x.years} yrs`, num(x.n)]))}
+  <h3 id="executive-model-ranks">Which towns had the lowest median prices for Executive maisonettes and apartments?</h3>
+  <p>${[models[1].lowest, models[0].lowest, `Each column ranks towns with at least ${MIN_TYPE_SALES} sales of that model from ${period(st)}. Rank 1 is the lowest median.`].filter(Boolean).join(' ')}</p>
 ${table('Executive apartment and maisonette prices by town', ['Town', 'Apartment', 'Maisonette'],
-    st.kindTowns.map((t) => [townLink(t), ...t.kinds.map(cell)]))}
-  <p>These are median prices. A dash means fewer than ${MIN_TYPE_SALES} sales.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a>.` : ''}</p>`;
+    st.kindTowns.map((t) => [townLink(t), ...t.kinds.map((stats, i) => cell(stats, models[i].ranks.get(t.slug)))]))}
+  <p>A dash means fewer than ${MIN_TYPE_SALES} sales. Both columns include Premium models.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a>.` : ''}</p>`;
 }
 
 /** Compare only sales with HDB's adjoined model, regardless of the flat type or size. */
@@ -348,7 +367,7 @@ ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'S
   <p>A town counts in the last column if at least half its sales were within budget.</p>${finder ? `
   <div id="resale-budgets">${finder}
   </div>` : ''}
-  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths }) : ''}
+  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths, esc }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],
