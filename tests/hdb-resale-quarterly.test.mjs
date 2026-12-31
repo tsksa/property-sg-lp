@@ -52,7 +52,7 @@ test('both town rankings include every sort choice before the browser restores t
 test('the town ranking follows restored controls and leaves an unchanged table alone', () => {
   const view = new EventTarget();
   const lease = Object.assign(new EventTarget(), { value: 'all' });
-  const metric = Object.assign(new EventTarget(), { value: 'price' });
+  const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
   const updates = [];
   bindRankingControls(lease, metric, (basis, sort) => updates.push([basis, sort]), view);
   view.dispatchEvent(new Event('pageshow'));
@@ -70,6 +70,19 @@ test('the town ranking follows restored controls and leaves an unchanged table a
   lease.value = 'all';
   lease.dispatchEvent(new Event('change'));
   assert.deepEqual(updates.slice(2), [['long', 'low'], ['all', 'low']]);
+});
+
+test('Back cannot restore Lowest sale if the current table has incomplete prices', () => {
+  const view = new EventTarget();
+  const lease = Object.assign(new EventTarget(), { value: 'long' });
+  const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+  const updates = [];
+  bindRankingControls(lease, metric, (basis, sort) => updates.push([basis, sort]), view);
+  metric.value = 'low';
+  metric.selectedOptions = [{ disabled: true }];
+  view.dispatchEvent(new Event('pageshow'));
+  assert.equal(metric.value, 'price');
+  assert.deepEqual(updates, [['long', 'price']]);
 });
 
 test('older copies with just a lease selector still respond to Back', () => {

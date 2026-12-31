@@ -21,6 +21,8 @@ export function rankTowns(entries, basis, byCount = false) {
 export function bindRankingControls(lease, metric, render, view = window) {
   let basis, sort;
   function sync() {
+    // A previous selection can survive even when the current prices are incomplete.
+    if (metric?.selectedOptions[0]?.disabled) metric.value = 'price';
     if (basis === lease.value && sort === metric?.value) return;
     basis = lease.value;
     sort = metric?.value;
