@@ -13,13 +13,13 @@
 // ever parsed as HTML.
 
 import {
-  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, salePriceLabel, leaseAtSale, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, groupedAmount, salePriceLabel, leaseAtSale, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const money = (n) => (Number.isFinite(n) ? `$${Math.round(n).toLocaleString('en-SG')}` : '—');
+const money = (n) => (Number.isFinite(n) ? salePriceLabel(Math.round(n)) : '—');
 const fmtMonth = (m) => { const [y, mo] = String(m).split('-'); return MONTHS[Number(mo) - 1] ? `${MONTHS[Number(mo) - 1]} ${y}` : String(m); };
 const titleCase = (s) => String(s).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bAve\b/g, 'Ave');
 const flatLabel = (t) => titleCase(String(t).replace(' ROOM', '-room'));
@@ -411,7 +411,7 @@ async function renderPulse(root) {
   try {
     const p = await fetchJSON('/assets/market-pulse.json', 6000, 0);
     if (!p || !Number.isFinite(p.deals) || !Number.isFinite(p.median)) return;
-    slot.textContent = `${fmtMonth(p.month)}: ${p.deals.toLocaleString('en-SG')} HDB flats resold, median ${money(p.median)}. Source: HDB via data.gov.sg.`;
+    slot.textContent = `${fmtMonth(p.month)}: ${groupedAmount(p.deals)} HDB flats resold, median ${money(p.median)}. Source: HDB via data.gov.sg.`;
     slot.hidden = false;
   } catch { /* the line is a nicety; the widget works without it */ }
 }

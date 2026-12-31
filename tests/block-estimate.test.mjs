@@ -178,6 +178,47 @@ test('year-on-year change needs five sales in each window', () => {
   assert.equal(summarise({ blockRecords: [], streetRecords: [...recent, ...prior.slice(1)], flatType: '4 ROOM', now: NOW }).change, null);
 });
 
+test('the market count and sale labels keep Singapore grouping, cents and zero', () => {
+  for (const amount of [0, -0, 9, 999, 1000, 2105, 641000, 1234567, 1950000.5, 555555.55, Number.MAX_SAFE_INTEGER]) {
+    assert.equal(core.groupedAmount(amount), amount.toLocaleString('en-SG'));
+    const expected = amount.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 });
+    assert.equal(core.salePriceLabel(amount), '$' + expected);
+  }
+  assert.equal(core.salePriceLabel('399999.01'), '$399,999.01');
+  assert.equal(core.salePriceLabel('invalid'), '—');
+});
+
+test('the current resale month changes at midnight in Singapore, including New Year', () => {
+  const calendar = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
+  for (const year of [1980, 1981, 1982, 2024, 2026, 2027, 2028]) {
+    for (let month = 1; month <= 12; month++) {
+      for (const delta of [-1, 0, 1800000]) {
+        const now = new Date(Date.UTC(year, month, 1, -8) + delta);
+        const parts = Object.fromEntries(calendar.formatToParts(now).map(({ type, value }) => [type, value]));
+        const expected = parts.year + '-' + parts.month;
+        assert.equal(core.registrationWindow(12, now).endMonth, expected, now.toISOString());
+        assert.equal(monthsBetween(expected, now), 0);
+      }
+    }
+  }
+});
+
+test('the latest five sales keep same-month ties in source order across New Year', () => {
+  const rows = [
+    sale('2026-12', 510000), sale('2027-01', 520000), sale('2026-09', 490000),
+    sale('2026-12', 500000), sale('2026-10', 530000), sale('2026-11', 540000),
+  ];
+  const original = rows.slice();
+  const lookup = time => summarise({ blockRecords: rows, streetRecords: [], flatType: '4 ROOM', now: new Date(time) });
+  const before = lookup('2026-12-31T15:59:59.999Z');
+  const after = lookup('2026-12-31T16:00:00Z');
+  assert.deepEqual(before.recent, [rows[0], rows[3], rows[5], rows[4], rows[2]]);
+  assert.deepEqual(after.recent, [rows[1], rows[0], rows[3], rows[5], rows[4]]);
+  assert.equal(before.latest, rows[0]);
+  assert.equal(after.latest, rows[1]);
+  assert.deepEqual(rows, original);
+});
+
 test('registration windows include exactly 12 or 24 Singapore calendar months', () => {
   const now = new Date('2026-10-22T04:00:00Z');
   assert.deepEqual(core.registrationWindow(12, now), { startMonth: '2025-11', endMonth: '2026-10' });
