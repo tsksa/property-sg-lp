@@ -31,7 +31,7 @@ import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mj
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { FLAT_TYPE_PAGES, FLAT_TYPE_CSS, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema } from './lib/flat-type-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
@@ -723,7 +723,7 @@ ${faqHtml(schema[1], esc)}`;
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
 <script type="module" src="/assets/estate-sales.mjs"></script>`,
-      buyerGuideCss: DETAIL_CSS + (lowest ? `
+      buyerGuideCss: DETAIL_CSS + (page.added ? PRICE_GUIDE_CSS : '') + (lowest ? `
 #lowest-prices h2{text-wrap:balance}
 #lowest-prices p+p,#lowest-prices .sales-links{margin-top:12px}
 #lowest-prices button{scroll-margin-block:max(96px,3rem)}

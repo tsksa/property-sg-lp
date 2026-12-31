@@ -564,6 +564,38 @@ export function lowestByLease(t, page, tx, window12, esc) {
   </section>`;
 }
 
+// Keep the original publication groups. A guide must not link to later pages.
+function priceGuides(page, t, townSlug, esc) {
+  const peers = DETAIL_PAGES.filter(p => p !== page && addedBy(page)(p));
+  const href = p => detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'));
+  const label = p => esc(`${titleCase(p.town)} ${p.noun}s`);
+  if (!page.added) {
+    return `  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${peers.map(p => `<a href="${href(p)}">${label(p)}</a>`).join(', ')}.</p>`;
+  }
+  const link = (p, text) => `<a href="${href(p)}" aria-label="${label(p)}">${esc(text)}</a>`;
+  const here = peers.filter(p => p.town === page.town).sort((a, b) => a.id.localeCompare(b.id));
+  const elsewhere = peers.filter(p => p.town !== page.town).sort((a, b) => a.town.localeCompare(b.town));
+  const types = [...new Set(elsewhere.map(p => p.id))].sort();
+  // Lead with the current flat size, then list the other sizes in order.
+  const order = [page.id, ...types.filter(id => id !== page.id)];
+  const groups = order.map(id => {
+    const towns = elsewhere.filter(p => p.id === id);
+    if (!towns.length) return '';
+    if (towns.length === 1) return `    <a class="single-guide" href="${href(towns[0])}">${label(towns[0])}</a>`;
+    return `    <details>
+      <summary>${esc(towns[0].noun)}s <span>(${towns.length} towns)</span></summary>
+      <div>${towns.map(p => link(p, titleCase(p.town))).join('')}</div>
+    </details>`;
+  });
+  return `  <nav class="price-guides" aria-labelledby="more-prices">
+    <h2 id="more-prices">Compare more resale prices</h2>
+    <h3>In ${esc(t)}</h3>
+    <div><a href="/hdb-prices/${townSlug}/" aria-label="All flat types in ${esc(t)}">All flat types</a>${here.map(p => link(p, p.noun + 's')).join('')}</div>
+    <h3>In other towns</h3>
+${groups.filter(Boolean).join('\n')}
+  </nav>`;
+}
+
 export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
@@ -644,6 +676,7 @@ ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
 ${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
     cells: [c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`, money(c.med), c.n],
   })))}`);
+    if (page.added) parts.push('  <p><a href="#more-prices">Browse prices by town and flat size</a></p>');
   }
 
   const choices = [`<li><strong>Sell:</strong> half of recent sales were between ${k1000(st.p25)} and ${k1000(st.p75)}. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a>${page.added ? ' and <a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">when you get the money</a>' : ''}.</li>`];
@@ -695,7 +728,7 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
   </details>`).join('\n')}
   </div>`);
   }
-  parts.push(`  <p><a href="/hdb-prices/${townSlug}/">All ${esc(t)} HDB prices by flat type</a>. More sold prices: ${DETAIL_PAGES.filter((p) => p !== page && addedBy(page)(p)).map((p) => `<a href="${detailPath(p, p.town.toLowerCase().replaceAll(' ', '-'))}">${titleCase(p.town)} ${p.noun}s</a>`).join(', ')}.</p>`);
+  parts.push(priceGuides(page, t, townSlug, esc));
   return parts.join('\n');
 }
 
@@ -738,6 +771,21 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
     ],
   }, { '@type': 'FAQPage', mainEntity: questions }];
 }
+
+export const PRICE_GUIDE_CSS = `
+#more-prices,.price-guides :is(a,summary){scroll-margin-block:max(96px,4rem)}
+.price-guides h3{margin:18px 0 8px;font-size:1rem;color:var(--navy)}
+.price-guides div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+.price-guides a,.price-guides details{border:1px solid #bdc9cf;border-radius:10px;background:#fff}
+.price-guides a{display:flex;align-items:center;min-height:46px;padding:8px 12px;line-height:1.4;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.price-guides details,.price-guides .single-guide{margin-top:8px}
+.price-guides summary{cursor:pointer;color:var(--navy);padding:11px 12px;min-height:48px;font-weight:600}
+.price-guides summary span{color:var(--muted);font-weight:400}
+.price-guides details div{padding:0 10px 10px}
+.price-guides :is(a,summary):focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+.price-guides :is(a,summary):hover{text-decoration-thickness:2px;text-decoration-line:underline}
+html.jt-theme-dark .price-guides :is(a,details){background:#102447;border-color:#7692ab}
+html.jt-theme-dark .price-guides summary{color:#f8fafc}`;
 
 export const DETAIL_CSS = `
 :is(#check-price,#all-sales,#by-street,#by-lease){scroll-margin-top:max(88px,3rem)}

@@ -2335,6 +2335,42 @@ test('a smaller size group that sold for more is explained by its longer lease',
   assert.doesNotMatch(body([...rows('93', '93 years', '600000'), ...rows('104', '61 years', '635000')]), /also newer/);
 });
 
+test('price guides keep each eligible destination once, with local sizes first', () => {
+  const paths = (s) => [...s.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  for (const { page, html, dir } of pages) {
+    const nav = html.match(/<nav class="price-guides" aria-labelledby="more-prices">([\s\S]*?)<\/nav>/)?.[1];
+    if (!page.added) {
+      assert.equal(nav, undefined, dir);
+      assert.doesNotMatch(html, /#more-prices/);
+      continue;
+    }
+    assert.ok(nav, dir);
+    assert.equal(html.match(/id="more-prices"/g)?.length, 1, dir);
+    assert.match(html, /id="other-towns"[\s\S]*?<\/table>[^\n]*\n\s*<p><a href="#more-prices">/);
+    const [local, other] = nav.split('<h3>In other towns</h3>');
+    const peers = pages.filter(p => p.page !== page && addedBy(page)(p.page));
+    const here = peers.filter(p => p.page.town === page.town);
+    const away = peers.filter(p => p.page.town !== page.town);
+    const url = p => `/${p.dir}/`;
+    assert.deepEqual(paths(local), [`/hdb-prices/${slug(page.town)}/`, ...here.map(url).sort()], dir);
+    assert.deepEqual(paths(other).sort(), away.map(url).sort(), dir);
+    const sameSize = away.filter(p => p.page.id === page.id);
+    if (sameSize.length) assert.equal(paths(other)[0], sameSize.map(url).sort()[0], dir);
+    for (const id of new Set(away.map(p => p.page.id))) {
+      const group = away.filter(item => item.page.id === id);
+      if (group.length === 1) {
+        assert.ok(other.includes(`class="single-guide" href="${url(group[0])}"`), dir);
+        continue;
+      }
+      const summary = `<summary>${group[0].page.noun}s <span>(${group.length} towns)</span></summary>`;
+      const links = other.split(summary)[1]?.split('</details>')[0];
+      assert.ok(links, `${dir} ${id}`);
+      assert.deepEqual(paths(links), group.map(url).sort(), dir);
+      assert.equal(links.match(/aria-label="/g)?.length, group.length, dir);
+    }
+  }
+});
+
 test('pages measured from 27 Dec 2026 do not link to later price pages', () => {
   const later = DETAIL_PAGES.filter((p) => p.added).map((p) => `/hdb-prices/${slug(p.town)}/${p.slug}/`);
   for (const { html, dir } of pages.filter(({ page }) => !page.added)) {

@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/woodlands/4-room/",
  "description": "Woodlands 4-room flats sold for a median $545,888 in the 12 months to Nov 2026. 484 of 889 sales were $550,000 or less. Compare MRT stations.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-29",
+ "dateModified": "2026-12-31",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -90,7 +90,7 @@
    "url": "https://joetay.com/hdb-prices/woodlands/4-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-29",
+   "dateModified": "2026-12-31",
    "temporalCoverage": "2025-12/2026-11",
    "spatialCoverage": {
     "@type": "Place",
@@ -375,6 +375,19 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
   main .tbl.detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
   .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
 }
+#more-prices,.price-guides :is(a,summary){scroll-margin-block:max(96px,4rem)}
+.price-guides h3{margin:18px 0 8px;font-size:1rem;color:var(--navy)}
+.price-guides div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+.price-guides a,.price-guides details{border:1px solid #bdc9cf;border-radius:10px;background:#fff}
+.price-guides a{display:flex;align-items:center;min-height:46px;padding:8px 12px;line-height:1.4;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.price-guides details,.price-guides .single-guide{margin-top:8px}
+.price-guides summary{cursor:pointer;color:var(--navy);padding:11px 12px;min-height:48px;font-weight:600}
+.price-guides summary span{color:var(--muted);font-weight:400}
+.price-guides details div{padding:0 10px 10px}
+.price-guides :is(a,summary):focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+.price-guides :is(a,summary):hover{text-decoration-thickness:2px;text-decoration-line:underline}
+html.jt-theme-dark .price-guides :is(a,details){background:#102447;border-color:#7692ab}
+html.jt-theme-dark .price-guides summary{color:#f8fafc}
 #mrt-prices,#mrt-method,#mrt-budget,#mrt-prices button{scroll-margin-block:max(96px,3rem)}
 #mrt-sources{scroll-margin-top:max(158px,6rem)}
 #mrt-prices h2{text-wrap:balance}
@@ -821,6 +834,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sembawang/#4-room">Sembawang</a></td><td role="cell" data-label="Median">$600,000</td><td role="cell" data-label="Sales">401</td></tr>
     </tbody>
   </table></div>
+  <p><a href="#more-prices">Browse prices by town and flat size</a></p>
   <h2 id="options">Sell, rent out or move?</h2>
   <ul class="link-list">
     <li><strong>Sell:</strong> half of recent sales were between $518,000 and $590,000. What you keep is the price less your loan, the CPF refund with accrued interest and your selling costs. <a href="/insights/how-to-sell-hdb-flat-singapore.html">See the selling steps</a> and <a href="/insights/hdb-sale-proceeds-when-you-get-the-money.html">when you get the money</a>.</li>
@@ -2007,7 +2021,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   </details>
   </div>
-  <p><a href="/hdb-prices/woodlands/">All Woodlands HDB prices by flat type</a>. More sold prices: <a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok 3-room flats</a>, <a href="/hdb-prices/jurong-west/3-room/">Jurong West 3-room flats</a>, <a href="/hdb-prices/yishun/maisonette/">Yishun maisonettes</a>, <a href="/hdb-prices/tampines/3-room/">Tampines 3-room flats</a>, <a href="/hdb-prices/tampines/4-room/">Tampines 4-room flats</a>, <a href="/hdb-prices/tampines/5-room/">Tampines 5-room flats</a>, <a href="/hdb-prices/yishun/4-room/">Yishun 4-room flats</a>, <a href="/hdb-prices/punggol/3-room/">Punggol 3-room flats</a>, <a href="/hdb-prices/yishun/3-room/">Yishun 3-room flats</a>, <a href="/hdb-prices/sengkang/4-room/">Sengkang 4-room flats</a>, <a href="/hdb-prices/woodlands/3-room/">Woodlands 3-room flats</a>, <a href="/hdb-prices/bedok/3-room/">Bedok 3-room flats</a>, <a href="/hdb-prices/woodlands/5-room/">Woodlands 5-room flats</a>.</p>
+  <nav class="price-guides" aria-labelledby="more-prices">
+    <h2 id="more-prices">Compare more resale prices</h2>
+    <h3>In Woodlands</h3>
+    <div><a href="/hdb-prices/woodlands/" aria-label="All flat types in Woodlands">All flat types</a><a href="/hdb-prices/woodlands/3-room/" aria-label="Woodlands 3-room flats">3-room flats</a><a href="/hdb-prices/woodlands/5-room/" aria-label="Woodlands 5-room flats">5-room flats</a></div>
+    <h3>In other towns</h3>
+    <details>
+      <summary>4-room flats <span>(3 towns)</span></summary>
+      <div><a href="/hdb-prices/sengkang/4-room/" aria-label="Sengkang 4-room flats">Sengkang</a><a href="/hdb-prices/tampines/4-room/" aria-label="Tampines 4-room flats">Tampines</a><a href="/hdb-prices/yishun/4-room/" aria-label="Yishun 4-room flats">Yishun</a></div>
+    </details>
+    <details>
+      <summary>3-room flats <span>(6 towns)</span></summary>
+      <div><a href="/hdb-prices/bedok/3-room/" aria-label="Bedok 3-room flats">Bedok</a><a href="/hdb-prices/bukit-batok/3-room/" aria-label="Bukit Batok 3-room flats">Bukit Batok</a><a href="/hdb-prices/jurong-west/3-room/" aria-label="Jurong West 3-room flats">Jurong West</a><a href="/hdb-prices/punggol/3-room/" aria-label="Punggol 3-room flats">Punggol</a><a href="/hdb-prices/tampines/3-room/" aria-label="Tampines 3-room flats">Tampines</a><a href="/hdb-prices/yishun/3-room/" aria-label="Yishun 3-room flats">Yishun</a></div>
+    </details>
+    <a class="single-guide" href="/hdb-prices/tampines/5-room/">Tampines 5-room flats</a>
+    <a class="single-guide" href="/hdb-prices/yishun/maisonette/">Yishun maisonettes</a>
+  </nav>
   <h2>Common questions</h2>
   <div class="faq">
       <details class="faq-item"><summary>What is the median price of a 4-room flat in Woodlands?</summary><p>$545,888, from 889 resale transactions in the 12 months to Nov 2026. Half sold between $518,000 and $590,000.</p></details>
