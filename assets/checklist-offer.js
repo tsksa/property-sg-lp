@@ -1,4 +1,4 @@
-// Inline "2026 Seller's Checklist" offer (audit C1).
+// Inline HDB seller's checklist offer (audit C1).
 //
 // The checklist was offered only in the homepage exit popup, which phones
 // rarely trigger. This fills every `[data-jt-checklist]` slot — on the seller
@@ -17,7 +17,7 @@
 
   var CHECKLIST_URL = '/downloads/seller-checklist-2026.html';
   var WHATSAPP_URL = 'https://wa.me/6581881488?text=' +
-    encodeURIComponent("Hi Joe, please send me the 2026 Seller's Checklist.");
+    encodeURIComponent("Hi Joe, please send me the HDB seller's checklist.");
   var loadedAt = Date.now();
 
   // Contrast: #243653 on #fff = 11.9:1; #fff on #047857 = 5.5:1;
@@ -95,8 +95,11 @@
       document.createTextNode('.'),
     ]);
     var box = el('aside', { className: 'jt-cl', 'aria-labelledby': titleId }, [
-      el('h3', { id: titleId, text: 'Get the 2026 Seller’s Checklist' }),
-      el('p', { text: 'One page covering every HDB document, fee and deadline: MOP check, CPF refund, OTP fees, online endorsement and resale completion. Current for the April 2026 HDB process.' }),
+      el('h3', { id: titleId, text: 'Get the HDB seller’s checklist' }),
+      el('p', {}, [
+        document.createTextNode('Tick off 18 steps from your Intent to Sell to key handover, or print a one-page copy. Already have an Option Date? '),
+        el('a', { href: '/sell/guide/#valuation-deadlines', text: 'Check the valuation and exercise deadlines.' }),
+      ]),
       form,
       alt,
     ]);
@@ -125,6 +128,8 @@
         return;
       }
       email.removeAttribute('aria-invalid');
+      var stale = box.querySelector('.jt-cl-err');
+      if (stale) stale.remove();
       submit.disabled = true;
       submit.textContent = 'Sending…';
 
@@ -155,10 +160,8 @@
         .then(function () {
           var done = el('p', { className: 'jt-cl-done', role: 'status', tabindex: '-1' }, [
             document.createTextNode('Your checklist is ready. '),
-            checklistLink('Open the 2026 Seller’s Checklist →'),
+            checklistLink('Open the HDB seller’s checklist →'),
           ]);
-          var stale = box.querySelector('.jt-cl-err');
-          if (stale) stale.remove();
           form.replaceWith(done);
           done.focus();
           if (window.gtag) window.gtag('event', 'generate_lead', { lead_type: 'newsletter_signup', lead_magnet: 'seller_checklist_2026' });
