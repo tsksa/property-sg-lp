@@ -118,15 +118,6 @@ function leaseTable(tx) {
 
 const shortPrice = (v) => (v >= 995000 ? `$${(v / 1e6).toFixed(2)}m` : `$${Math.round(v / 1000)}k`);
 
-export const BUYER_PRICE_CSS = `
-#medians{margin-bottom:12px}
-#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
-#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
-#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
-#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
-#medians+.lede{color:inherit;text-wrap:balance}
-#medians+.lede strong{white-space:nowrap}`;
-
 // Compare a round budget with all recent 4-room sales in the same town.
 const FOUR_ROOM_BUDGETS = new Map([
   ['Bedok', 550000], ['Bishan', 800000], ['Serangoon', 650000],
@@ -1031,13 +1022,6 @@ ${streets.join('\n')}
 // "<town> hdb for sale" and "N-room resale flat <town>" at positions 20–30.
 const BUYER_TOWNS = new Set(['Jurong West', 'Queenstown', 'Woodlands', 'Yishun',
   'Bukit Batok', 'Hougang', 'Jurong East', 'Sembawang', 'Sengkang', ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
-
-export const BUYER_GUIDE_CSS = `
-section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
-#for-sale [role="group"] .est-sell-actions{margin-top:0}
-#for-sale>.est-sell-actions{margin:12px 0 28px}
-#for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}`;
 
 export function findListings(town) {
   // The Flat Portal calls the resale dataset’s Central Area “Central”.

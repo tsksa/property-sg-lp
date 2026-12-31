@@ -320,13 +320,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
-#for-sale [role="group"] .est-sell-actions{margin-top:0}
-#for-sale>.est-sell-actions{margin:12px 0 28px}
-#for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
 #sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}
-#medians{scroll-margin-top:72px}
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
@@ -334,13 +328,6 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
-#medians{margin-bottom:12px}
-#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
-#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
-#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
-#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
-#medians+.lede{color:inherit;text-wrap:balance}
-#medians+.lede strong{white-space:nowrap}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
 html.jt-theme-dark :is(.callouts strong,details.blk summary){color:#f8fafc}
 .town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -492,14 +479,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
   </section>
   <h2>Median price by flat type (last 12 months)</h2>
-  <div class="tbl"><table>
+  <p>Choose a price to compare towns with at least 10 sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
-      <tr><td><a href="#2-room">2 Room</a></td><td>$380,000</td><td>47 sqm</td><td>84</td></tr>
-      <tr><td><a href="#3-room">3 Room</a></td><td>$520,000</td><td>68 sqm</td><td>101</td></tr>
-      <tr><td><a href="#4-room">4 Room</a></td><td>$600,000</td><td>93 sqm</td><td>401</td></tr>
-      <tr><td><a href="#5-room">5 Room</a></td><td>$640,000</td><td>112 sqm</td><td>246</td></tr>
-      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td>$762,500</td><td>132 sqm</td><td>68</td></tr>
+      <tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-sembawang">$380,000 <small>Rank 14 of 19</small></a></td><td>47 sqm</td><td>84</td></tr>
+      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-sembawang">$520,000 <small>Rank 21 of 26</small></a></td><td>68 sqm</td><td>101</td></tr>
+      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-sembawang">$600,000 <small>Rank 7 of 26</small></a></td><td>93 sqm</td><td>401</td></tr>
+      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-sembawang">$640,000 <small>Rank 2 of 26</small></a></td><td>112 sqm</td><td>246</td></tr>
+      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-sembawang">$762,500 <small>Rank 1 of 21</small></a></td><td>132 sqm</td><td>68</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>

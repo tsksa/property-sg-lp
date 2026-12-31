@@ -122,6 +122,34 @@ button.ts-example:focus-visible { outline: 3px solid currentColor; outline-offse
   .town-sales .ts-line { flex-direction: column; gap: 1px; }
 }
 
+/* Keep the price comparison rules in this shared file so a rank link
+   can fit on every town page without reducing the block list. */
+#medians{margin-bottom:12px;scroll-margin-top:72px}
+#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
+#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
+#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
+#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
+#medians+.lede{color:inherit;text-wrap:balance}
+#medians+.lede strong{white-space:nowrap}
+section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
+#for-sale [role="group"] .est-sell-actions{margin-top:0}
+#for-sale>.est-sell-actions{margin:12px 0 28px}
+#for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
+#town-prices { margin-top: 12px; }
+#town-prices a {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  scroll-margin-block: max(94px, 4rem);
+}
+#town-prices td:nth-child(2) a { font-weight: 600; line-height: 1.45; }
+#town-prices small { font-size: .88em; font-weight: 400; white-space: nowrap; }
+#town-prices a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
 /* Keep price comparisons in columns when the table itself has room.
    The block lists inside disclosures are narrower than the page. */
 main .tbl { container: town-table / inline-size; overflow-wrap: normal; }

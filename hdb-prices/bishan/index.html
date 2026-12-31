@@ -148,13 +148,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
-#for-sale [role="group"] .est-sell-actions{margin-top:0}
-#for-sale>.est-sell-actions{margin:12px 0 28px}
-#for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
 #bishan-budget{text-wrap:pretty}#bishan-budget p{margin-top:16px}
-#medians{scroll-margin-top:72px}
 .lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}
 .lease-split caption{padding:8px;text-wrap:balance}
 .lease-split tbody th{font:inherit;text-transform:none;letter-spacing:0}
@@ -166,13 +160,6 @@ details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
 details.blk .tbl{margin-top:10px;border:0}
 details.blk td:nth-child(4),details.blk th:nth-child(4){text-align:left}
-#medians{margin-bottom:12px}
-#medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
-#medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
-#medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
-#medians a{display:inline-block;padding:11px 0;text-decoration:underline}
-#medians+.lede{color:inherit;text-wrap:balance}
-#medians+.lede strong{white-space:nowrap}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
 html.jt-theme-dark :is(.callouts strong,details.blk summary){color:#f8fafc}
 .town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -335,13 +322,14 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </div>
   </section>
   <h2>Median price by flat type (last 12 months)</h2>
-  <div class="tbl"><table>
+  <p>Choose a price to compare towns with at least 10 sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
-      <tr><td><a href="#3-room">3 Room</a></td><td>$525,000</td><td>65 sqm</td><td>60</td></tr>
-      <tr><td><a href="#4-room">4 Room</a></td><td>$788,000</td><td>103 sqm</td><td>211</td></tr>
-      <tr><td><a href="#5-room">5 Room</a></td><td>$970,000</td><td>121 sqm</td><td>129</td></tr>
-      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td>$1,300,000</td><td>148 sqm</td><td>51</td></tr>
+      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-bishan">$525,000 <small>Rank 22 of 26</small></a></td><td>65 sqm</td><td>60</td></tr>
+      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-bishan">$788,000 <small>Rank 19 of 26</small></a></td><td>103 sqm</td><td>211</td></tr>
+      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-bishan">$970,000 <small>Rank 18 of 26</small></a></td><td>121 sqm</td><td>129</td></tr>
+      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-bishan">$1,300,000 <small>Rank 20 of 21</small></a></td><td>148 sqm</td><td>51</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>

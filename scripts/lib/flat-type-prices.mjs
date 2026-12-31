@@ -71,6 +71,18 @@ function olderCheaper(rows) {
   return { compared, cheaper };
 }
 
+// Use the dollar amounts readers see in both tables. Equal prices share a
+// position, so two towns at the lowest price are followed by rank three.
+export function townPriceRanks(towns) {
+  const eligible = towns.filter(t => t.n >= MIN_TYPE_SALES);
+  const prices = eligible.map(t => Math.round(t.med)).sort((a, b) => a - b);
+  return new Map(eligible.map(t => {
+    const price = Math.round(t.med);
+    const rank = prices.indexOf(price) + 1;
+    return [t.slug, { rank, total: prices.length, tied: prices[rank] === price }];
+  }));
+}
+
 export function flatTypeStats({ all, window12, page }) {
   const rows = all.filter((r) => r.flat_type === page.ft && window12.includes(r.month) && Number.isFinite(priceOf(r)));
   if (rows.length < 100) throw new Error(`too few ${page.type} sales for a Singapore page (${rows.length})`);
@@ -88,7 +100,7 @@ export function flatTypeStats({ all, window12, page }) {
     psf: med(rows.map((r) => priceOf(r) / (area(r) * SQM_TO_SQFT))),
     from: months[0], to: months.at(-1),
     size: { med: med(rows.map(area)), low: quantile(rows.map(area), 0.1), high: quantile(rows.map(area), 0.9) },
-    towns: byTown,
+    towns: byTown, ranks: townPriceRanks(byTown),
     lease: LEASE_BANDS.map(({ label, test }) => band(label, rows.filter((r) => remainingYears(r) !== null && test(remainingYears(r))))),
     floors: FLOORS.map(([label, lo, hi]) => band(label, rows.filter((r) => lowFloor(r) >= lo && lowFloor(r) <= hi))),
     quarters: [0, 3, 6, 9].map((i) => band(`${monthLabel(months[i])} to ${monthLabel(months[i + 2])}`, rows.filter((r) => months.slice(i, i + 3).includes(r.month)))),
@@ -256,6 +268,10 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
     return detailPaths.includes(detail) ? detail : `/hdb-prices/${t.slug}/#${st.page.id}`;
   };
   const townLink = (t) => `<a href="${townHref(t)}">${esc(t.town).replace('/', '/<wbr>')}</a>`;
+  const rankedTown = (t) => {
+    const { rank, total, tied } = st.ranks.get(t.slug);
+    return `<span class="price-rank" id="town-${t.slug}" data-flat="${type}">${townLink(t)}<br><span class="md-note">${tied ? 'Joint rank' : 'Rank'} ${rank} of ${total}</span></span>`;
+  };
   const first = st.budgets[0];
   // Use the same minimum as the interactive comparison and keep ties for third.
   const ranked = enough.map(t => ({ ...t, count: t.prices.filter(p => p <= first.budget).length }))
@@ -275,9 +291,9 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
     <a href="#your-flat">Your flat</a>
   </nav>
   <h2 id="by-town">${type} resale prices by town</h2>
-  <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Choose a town for its ${type} sales.</p>
+  <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Rank 1 is the lowest median. Ties share a rank. Choose a town for its ${type} sales.</p>
 ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
-    enough.map((t) => [townLink(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
+    enough.map((t) => [rankedTown(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
   <p>The smaller figures show the range for the middle half of sales. Lease left is the median at the time of sale.${few.length ? ` ${list(few.map((t) => esc(t.town)))} had fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.` : ''}${st.noSales.length ? ` No ${type} flat sold in ${list(st.noSales.map(esc)).replace(/ and (?=[^,]*$)/, ' or ')}.` : ''} <a href="${TOWNS_CSV}" download>Download medians for every town and flat type (CSV)</a>.</p>
   <h2 id="budget">How many ${type} flats sold for ${money(first.budget)} or less?</h2>
   <p>From ${period(st)}, ${num(first.n)} of ${num(st.n)} <span class="room-label">${type}</span> resale flats in Singapore (${share(first.n, st.n)}) sold for ${money(first.budget)} or less.${leadingTowns ? ` ${leaders.length === 1 ? 'The town with the most sales was' : 'The towns with the most sales were'} ${leadingTowns}.` : ''}</p>
@@ -357,6 +373,18 @@ export function flatTypeSchema({ st, yoy, canonical, dateModified, DATASET }) {
 // The price range under each town's median may wrap on the narrowest phones.
 export const FLAT_TYPE_CSS = `${MILLION_CSS}
 .tbl.md-table table.mini th{overflow-wrap:normal;word-break:normal}
+/* Rows stack when space is tight. A nested scroll area would clip the
+   first row's margin under the fixed header on a direct link. */
+.md-table:has(.price-rank){overflow:visible}
+.price-rank{display:block;scroll-margin-block:max(150px,6rem);padding-block:3px}
+.price-rank:target::before{content:attr(data-flat);display:block;font-weight:700;padding-top:6px}
+.md-table td .price-rank a{display:inline-flex;min-height:44px}
+.md-table td .price-rank .md-note{display:block;white-space:normal;line-height:1.35;padding-bottom:7px}
+.md-table tr:has(.price-rank:target){background:#eaf6ef;box-shadow:inset 4px 0 var(--emerald-text)}
+html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
+@container prices (width > 20rem){
+  .md-table tr:has(.price-rank:target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
+}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}`;
