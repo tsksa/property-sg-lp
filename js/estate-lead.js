@@ -112,9 +112,11 @@
   // jte:valuation from its "Get Joe's valuation" button; on town pages that
   // means this form.
   document.addEventListener('jte:valuation', function () {
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // The form can be many screens away. Keep focus with the tap and
+    // avoid a delayed focus stealing the next keystroke or field choice.
     var name = form.querySelector('input[name="name"]');
-    if (name) setTimeout(function () { name.focus({ preventScroll: true }); }, 450);
+    if (name) name.focus({ preventScroll: true });
+    (name || form).scrollIntoView({ behavior: 'instant', block: 'center' });
   });
 
   // Label existing WhatsApp links for the shared contact_click listener.

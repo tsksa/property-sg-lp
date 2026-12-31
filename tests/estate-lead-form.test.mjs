@@ -162,6 +162,34 @@ test('every town page has the seller block under the price card, with a lazily l
   assert.match(client, /addEventListener\('jte:valuation'/);
 });
 
+test('the postal lookup brings the name field into view on the tap, without a delayed focus', () => {
+  for (const hasName of [true, false]) {
+    const events = {};
+    const calls = [];
+    const name = {
+      focus({ preventScroll }) { calls.push(['focus', preventScroll]); },
+      scrollIntoView({ block, behavior }) { calls.push(['name', block, behavior]); },
+    };
+    const form = {
+      getAttribute() { return 'Bedok'; },
+      addEventListener() {},
+      querySelector(s) { return hasName && s === 'input[name="name"]' ? name : null; },
+      scrollIntoView({ block, behavior }) { calls.push(['form', block, behavior]); },
+    };
+    const document = {
+      getElementById(id) { return id === 'estateLeadForm' ? form : null; },
+      querySelector() { return null; },
+      addEventListener(key, fn) { events[key] = fn; },
+    };
+    vm.runInNewContext(read('js/estate-lead.js'), { document, window: {} });
+    assert.deepEqual(calls, []);
+    events['jte:valuation']();
+    assert.deepEqual(calls, hasName
+      ? [['focus', true], ['name', 'center', 'instant']]
+      : [['form', 'center', 'instant']]);
+  }
+});
+
 test('a fast first search waits once for the lazy module and falls back on failure or timeout', async () => {
   for (const outcome of ['loaded', 'failed', 'timeout', 'edited-invalid']) {
     const load = Promise.withResolvers();
