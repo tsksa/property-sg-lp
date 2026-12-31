@@ -128,8 +128,9 @@ function setup(finder) {
   const rows = matches.querySelector('tbody');
   const next = finder.querySelector('.budget-next');
   const { month, period, min } = finder.dataset;
-  const view = saleViewer(document.getElementById('budget-sales'), month, period);
-  let data, pending;
+  const dialog = document.getElementById('budget-sales');
+  const view = saleViewer(dialog, month, period);
+  let data, pending, comparison;
 
   function offerSales(tr, row, option, limit) {
     if (!view) return;
@@ -165,8 +166,10 @@ function setup(finder) {
   }
 
   function clear() {
+    if (dialog?.open) dialog.close();
     pending?.abort();
     pending = null;
+    comparison = null;
     price.removeAttribute('aria-invalid');
     status.textContent = '';
     error.textContent = '';
@@ -218,6 +221,10 @@ function setup(finder) {
       return;
     }
     const option = type.selectedOptions[0];
+    const selection = { month, type: option.value, limit };
+    // A previously completed comparison can follow a section link even
+    // while its sales are loading. Never save an unsubmitted edit.
+    if (restore) comparison = selection;
     const request = new AbortController();
     pending = request;
     const timeout = setTimeout(() => request.abort(), 10000);
@@ -237,14 +244,16 @@ function setup(finder) {
       data = source;
       price.value = number(limit);
       show(result, option, limit);
+      comparison = selection;
       if (!restore) {
-        remember({ month, type: option.value, limit });
+        remember(selection);
         if (status.getBoundingClientRect().bottom > window.innerHeight - 85) {
           status.scrollIntoView({ block: 'center' });
         }
       }
     } catch {
       if (pending !== request) return;
+      comparison = null;
       data = null;
       status.textContent = '';
       error.textContent = 'The sales data could not be loaded. Try again or use the examples below.';
@@ -269,13 +278,24 @@ function setup(finder) {
   price.addEventListener('input', edit);
   type.addEventListener('change', edit);
   finder.hidden = false;
-  const saved = history.state?.townBudget;
-  if (saved?.month === month && [...type.options].some(option => option.value === saved.type) &&
-    Number.isFinite(saved.limit) && saved.limit > 0) {
-    type.value = saved.type;
-    price.value = number(saved.limit);
-    compare(true);
+  function restoreBudget() {
+    const saved = history.state?.townBudget;
+    if (saved === undefined) {
+      // Section links do not copy history state. Carry only a completed search.
+      if (comparison) remember(comparison);
+    } else if (saved?.month === month && [...type.options].some(option => option.value === saved.type) &&
+      Number.isFinite(saved.limit) && saved.limit > 0) {
+      type.value = saved.type;
+      price.value = number(saved.limit);
+      if (comparison?.type !== saved.type || comparison.limit !== saved.limit) compare(true);
+    } else if (comparison || pending) {
+      // A cleared entry must not retain another section's results.
+      clear();
+      price.value = '';
+    }
   }
+  restoreBudget();
+  window.addEventListener('popstate', () => setTimeout(restoreBudget, 0));
 }
 
 if (typeof document !== 'undefined') {
