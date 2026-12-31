@@ -68,7 +68,7 @@
   "name": "Home Loan Calculator Singapore – Repayments | PropertySG",
   "url": "https://joetay.com/calculator/",
   "description": "Free online home loan calculator for HDB and bank loans. Compare monthly repayments and fees. S$300,000 at 2.6% for 25 years is about S$1,361 a month.",
-  "dateModified": "2026-12-30",
+  "dateModified": "2026-12-31",
   "author": {"@id": "https://joetay.com/about-joe/#joe-tay"},
   "inLanguage": "en-SG",
   "isPartOf": {"@type": "WebSite", "name": "PropertySG", "url": "https://joetay.com/"},
@@ -103,6 +103,7 @@
  },
  "featureList": [
   "Maximum property purchase price",
+  "Compare the estimated flat budget with registered HDB resale prices by town and flat type",
   "Maximum loan amount (HDB or bank)",
   "Monthly repayment with MSR check",
   "Loan repayment, total interest and annual balance schedule",
@@ -308,6 +309,35 @@ a:hover{text-decoration:underline}
 .calc-hero p{font-size:1rem;color:#555;line-height:1.55;max-width:560px;margin:0 auto}
 .calc-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin-top:12px!important;font-size:.85rem}
 .calc-tools-label{color:#555;font-weight:600}
+#compareTownSales,#townSales button,#townSales select{min-height:44px;padding:8px 12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:inherit;background:transparent;border:1px solid currentColor}
+#compareTownSales{margin-top:14px;color:#87f4ce;font-size:.92rem;line-height:1.35}
+#compareTownSales:hover,#compareTownSales:focus-visible{background:#87f4ce;color:var(--navy)}
+#townSales{--paper:#fff;--accent:var(--emerald-aa);width:min(34rem,94vw);max-height:88vh;max-height:88dvh;margin:auto;border:0;border-radius:16px;overscroll-behavior:contain;background:var(--paper);color:var(--navy);line-height:1.5;overflow-wrap:anywhere}
+html.jt-theme-dark #townSales{--paper:#122341;--accent:#87f4ce;color-scheme:dark;color:#eef3ff}
+#townSales::backdrop{background:rgba(6,20,48,.62)}
+body:has(#townSales[open]){overflow:hidden}
+.town-sales-head,.town-sales-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.town-sales-head{position:sticky;top:0;background:var(--paper);border-bottom:1px solid rgba(127,127,127,.35);padding:10px 5%}
+.town-sales-head h2{font:700 1.25rem/1.25 'Fraunces',Georgia,serif;flex:1}
+.town-sales-body{padding:16px 5%}
+.town-sales-choice{font-weight:600}
+#townSales select{min-width:48%;max-width:100%;background:var(--paper)}
+#townSales p{margin:12px 0;font-size:.94rem}
+#townSalesStatus{font-weight:700}
+#townSales a,#town-sales-example a{color:var(--accent,var(--emerald-aa));text-decoration:underline;text-underline-offset:.17em}
+#townSales a,#townSales button,#townSales select{scroll-margin-block:8rem 1rem}
+#townSales a{display:inline-flex;align-items:center;min-height:44px}
+#townSales table{width:100%;border-collapse:collapse;font-size:.95rem;text-align:left}
+#townSales th,#townSales td{padding:4px;border-bottom:1px solid rgba(127,127,127,.32)}
+#townSales tr>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#townSales thead{font-size:.85rem}
+#townSales caption{text-align:left;font-size:.88rem;margin-bottom:12px}
+#town-sales-example{scroll-margin-top:96px;margin:16px 0;font-size:.95rem}
+#town-sales-example p{margin:6px 0 14px}
+html.jt-theme-dark #town-sales-example a{color:#6ee7c1}
+.town-price-links{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 0 14px}
+.town-price-links a{display:inline-flex;align-items:center;min-height:44px;border:1px solid rgba(127,127,127,.5);padding:4px 10px;border-radius:10px;font-weight:600}
+@media(max-height:400px){.town-sales-head{position:static}}
 .calc-tools a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid #cfe9dd;border-radius:999px;background:#f3faf6;color:#047857;font-weight:600;line-height:1.2}
 html.jt-theme-dark .calc-tools-label{color:#c1cad8}
 html.jt-theme-dark .calc-tools a{color:#6ee7c1;background:transparent;border-color:rgba(110,231,193,.4)}
@@ -895,6 +925,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <div class="calc-result-value big" id="maxPrice">$—</div>
       <div class="calc-result-detail" id="maxPriceDetail">Fill in your numbers on the left</div>
       <div class="calc-result-detail" id="maxPriceBinding" style="margin-top:4px;font-weight:600"></div>
+      <button type="button" id="compareTownSales" aria-haspopup="dialog" aria-controls="townSales" hidden>Compare past sales by town</button>
     </div>
     <div class="calc-result">
       <div class="calc-result-label">Max loan amount</div>
@@ -1046,7 +1077,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="calc-guide" aria-labelledby="hdb-loan-guide-title">
   <div class="calc-guide-inner">
     <h2 id="hdb-loan-guide-title">HDB loan calculator guide</h2>
-    <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-30">30 Dec 2026</time></p>
+    <p class="calc-byline">Calculator by <a href="/about-joe/">Joe Tay</a> · Updated <time datetime="2026-12-31">31 Dec 2026</time></p>
     <p class="guide-intro">Use the estimate to set a realistic viewing budget, then confirm your eligibility and loan amount through an HDB Flat Eligibility (HFE) application before committing to a flat.</p>
     <h3>Choose the right HDB calculator estimate</h3>
     <p><strong>Already know your loan amount?</strong> Start with <a href="#repaymentPanel">Monthly repayment</a> to see the instalment, interest and balance schedule. <strong>Still choosing a flat budget?</strong> Select <a href="#hdb-budget">HDB flat budget</a> and enter income, cash, CPF and existing debts. A repayment you can calculate is not automatically a loan you qualify for.</p>
@@ -1100,6 +1131,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         </table>
       </div>
       <p>At ages 35 and 45, the S$130,000 downpayment sets the limit. At 50, 55 and 60, the shorter term limits the loan. Borrowing past 65 reduces the financing limit to 55% in this example.</p>
+      <p><a href="#town-sales-example">Which towns recorded the most 4-room sales at S$520,000 or less?</a></p>
       <p>To try these figures, select <strong>Bank loan</strong> in <a href="#hdb-budget">HDB flat budget</a>. Use S$50,000 cash, S$80,000 of usable CPF, 25 requested years and zero other debt. Allow separately for stamp duty and fees. Check your usable CPF balance and confirm the loan with your bank.</p>
     </div>
     <div class="calc-guide-block">
@@ -1209,7 +1241,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <section class="jt-pl" id="price-links" data-jt-price-links aria-labelledby="price-links-title">
   <div class="jt-pl-inner">
     <h3 class="jt-pl-title" id="price-links-title">HDB resale prices by town</h3>
-    <p class="jt-pl-lede">Medians by flat type and the latest registered transactions for each town, from official HDB data.</p>
+    <div id="town-sales-example" tabindex="-1" data-month="2026-11" data-period="Nov 2026" data-min="10">
+      <h4>Where did 4-room HDB flats sell for S$520,000 or less?</h4>
+      <p>In the 12 months to Nov 2026, <strong>1,591 of 11,239</strong> 4-room HDB resale flats sold for S$520,000 or less across Singapore. The most sales in this range were in <a href="/hdb-prices/yishun/#4-room">Yishun (285)</a>, <a href="/hdb-prices/jurong-west/#4-room">Jurong West (268)</a> and <a href="/hdb-prices/woodlands/#4-room">Woodlands (254)</a>.</p>
+      <p>These are <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered sales</a>. Current listings and asking prices may differ.</p>
+      <h4>Rank towns by median resale price</h4>
+      <div class="town-price-links"><a href="/hdb-prices/2-room-flat-prices.html#by-town" data-type="2-room" data-count="753">2-room</a> <a href="/hdb-prices/3-room-flat-prices.html#by-town" data-type="3-room" data-count="5892">3-room</a> <a href="/hdb-prices/4-room-flat-prices.html#by-town" data-type="4-room" data-count="11239">4-room</a> <a href="/hdb-prices/5-room-flat-prices.html#by-town" data-type="5-room" data-count="6305">5-room</a> <a href="/hdb-prices/executive-flat-prices.html#by-town" data-type="executive" data-count="1714">Executive</a></div>
+    </div>
     <p class="jt-pl-note">Figures are 4-room medians over the 12 months to Nov 2026.</p>
     <ul class="jt-pl-list jt-pl-towns">
       <li><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a> <span class="jt-pl-med">$615k</span></li>
@@ -1289,6 +1327,27 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     <p class="calc-sources"><strong>Sources checked 23 December 2026:</strong> <a href="https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-interest-rates-from-1-january-to-31-march-2027-and-basic-healthcare-sum-for-2027" target="_blank" rel="noopener">CPF Board: HDB and OA rates for Jan–Mar 2027</a> · <a href="https://www.mynicehome.gov.sg/get-started/hdb-loans-guide/" target="_blank" rel="noopener">MyNiceHome (HDB): HDB loans guide</a> · <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/3-differences-between-hdb-loan-and-bank-loan" target="_blank" rel="noopener">CPF Board: HDB loan vs bank loan</a> · <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules" target="_blank" rel="noopener">MAS: MSR and TDSR rules</a> · <a href="https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr" target="_blank" rel="noopener">MAS: calculating TDSR</a> · <a href="https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits" target="_blank" rel="noopener">MAS: loan tenure and LTV limits</a> · <a href="https://www.mas.gov.sg/news/media-releases/2022/measures-to-promote-sustainable-conditions-in-the-property-market-by-ensuring-prudent-borrowing-and-moderating-demand" target="_blank" rel="noopener">MAS: 29 September 2022 measures</a>. See also <a href="https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate" target="_blank" rel="noopener">HDB concessionary interest rate</a> · <a href="https://www.hdb.gov.sg/buying-a-flat/flat-grant-and-loan-eligibility/housing-loan/housing-loan-from-hdb" target="_blank" rel="noopener">HDB housing loan and HFE guidance</a> · <a href="https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/resale-flat-planning/mode-of-financing" target="_blank" rel="noopener">HDB resale financing and balance payment</a> · <a href="https://isomer-user-content.by.gov.sg/103/89fb7353-9b58-41f1-a52d-1d8805774c0c/MND-NDR-one-pager_final.pdf" target="_blank" rel="noopener">MND’s 75% HDB loan-to-value update (PDF)</a></p>
   </div>
 </section>
+<dialog id="townSales" aria-labelledby="townSalesTitle">
+  <div class="town-sales-head">
+    <h2 id="townSalesTitle">HDB sales by town</h2>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <div class="town-sales-body">
+    <label class="town-sales-choice" for="townSalesType">Flat type
+      <select id="townSalesType" autofocus></select>
+    </label>
+    <p id="townSalesStatus" role="status"></p>
+    <button id="townSalesRetry" type="button" hidden>Try again</button>
+    <div><a id="townSalesMedians" href="/hdb-prices/4-room-flat-prices.html#by-town">4-room median price rankings</a></div>
+    <table id="townSalesTable" hidden>
+      <caption id="townSalesCaption"></caption>
+      <thead><tr><th scope="col">Town</th><th scope="col">Sales in budget</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p>These are registered sales. Availability, valuation and loan eligibility can differ.</p>
+    <div><a href="/hdb-prices/#resale-budgets">Compare a different budget</a></div>
+  </div>
+</dialog>
 <div class="calc-disclaimer" id="affordabilityDisclaimer" hidden>
   <p><strong>Estimates only.</strong> Based on the 30% Mortgage Servicing Ratio, the 55% Total Debt Servicing Ratio for bank loans and the 75% loan-to-value limit. HDB loans are sized at HDB's 3% assessment floor and bank loans at the higher of the <strong>4% MAS floor</strong> or the bank’s thereafter rate. Your actual rate can differ. The HDB loan rate is 2.6% for 1 January to 31 March 2027. For a bank loan, enter the rate your bank quotes under Monthly repayment to see your actual instalment. Final approval depends on your HFE letter or the bank's credit assessment, the property valuation and the rules in force when you buy.</p>
 </div>
@@ -1467,6 +1526,9 @@ function recalc(trackResult = false){
   const waLink = input('calcWhatsapp');
   const quick = input('budgetQuick');
   input('budgetAction').textContent = problem ? 'Find field ↓' : 'See breakdown ↓';
+  const compare = input('compareTownSales');
+  compare.hidden = true;
+  if (input('townSales').open) input('townSales').close();
   if (problem) {
     for (const id of ['maxPrice', 'maxLoan', 'monthlyPayment', 'downpayment']) input(id).textContent = '—';
     for (const id of ['maxPriceBinding', 'maxLoanDetail', 'monthlyDetail', 'downpaymentDetail']) input(id).textContent = '';
@@ -1568,6 +1630,7 @@ function recalc(trackResult = false){
     else bindingNote = 'You need cash or usable CPF for the downpayment.';
   }
   document.getElementById('maxPriceBinding').textContent = bindingNote;
+  compare.hidden = !(income > 0 && Number.isFinite(maxPrice) && Math.round(maxPrice) > 0 && input('townSales').showModal);
   document.getElementById('maxLoanDetail').textContent = income > 0
     ? `75% LTV cap · MSR ${fmt(msrMax)}/mo max${loanType==='Bank' ? ` · TDSR ${fmt(Math.max(0,(income*0.55)-otherDebt))}/mo` : ''}`
     : '';
@@ -1622,16 +1685,75 @@ document.querySelectorAll('[name="loanType"]').forEach(el=>{
   el.addEventListener('change', () => recalc(true));
 });
 
-document.getElementById('budgetJump').addEventListener('click', () => {
+function flushBudget(){
   if (recalcTimer) {
     clearTimeout(recalcTimer);
     recalcTimer = null;
     recalc(true);
   }
+}
+
+document.getElementById('budgetJump').addEventListener('click', () => {
+  flushBudget();
   const target = document.querySelector('#affordabilityForm input:enabled[aria-invalid="true"]') ||
     document.getElementById('affordabilityResults');
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'start', behavior: 'instant' });
+});
+
+// Load the public sales file only on request. The displayed price stays here.
+const townSales = document.getElementById('townSales');
+const townTrigger = document.getElementById('compareTownSales');
+const townRetry = document.getElementById('townSalesRetry');
+const townType = document.getElementById('townSalesType');
+let comparison;
+async function showTownSales(){
+  flushBudget();
+  if (townTrigger.hidden) return;
+  comparison?.abort();
+  const request = comparison = new AbortController();
+  const example = document.getElementById('town-sales-example');
+  if (!townType.options.length) {
+    for (const link of example.querySelectorAll('a[data-type]')) {
+      const option = new Option(link.textContent, link.dataset.type);
+      option.dataset.count = link.dataset.count;
+      option.dataset.ranking = link.href;
+      option.selected = option.value === '4-room';
+      townType.add(option);
+    }
+  }
+  const status = document.getElementById('townSalesStatus');
+  const option = townType.selectedOptions[0];
+  const ranking = document.getElementById('townSalesMedians');
+  ranking.href = option.dataset.ranking;
+  ranking.textContent = `${option.textContent} median price rankings`;
+  townRetry.hidden = true;
+  document.getElementById('townSalesTable').hidden = true;
+  status.textContent = 'Loading registered HDB sales…';
+  if (!townSales.open) townSales.showModal();
+  else townType.focus();
+  townSales.scrollTop = 0;
+  function unavailable(){
+    if (comparison !== request || !townSales.open) return;
+    status.textContent = 'Couldn’t load matching sales. Try again or open the HDB price guide below.';
+    townRetry.hidden = false;
+  }
+  const timer = setTimeout(() => { request.abort(); unavailable(); }, 12000);
+  try {
+    const { compareTownSales } = await import('/assets/calculator-town-sales.mjs');
+    if (request.signal.aborted) return;
+    await compareTownSales(townSales, example, document.getElementById('maxPrice').textContent, request.signal);
+  } catch {
+    unavailable();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+townTrigger.addEventListener('click', showTownSales);
+townRetry.addEventListener('click', showTownSales);
+townType.addEventListener('change', showTownSales);
+townSales.addEventListener('close', () => {
+  if (!townSales.open) comparison?.abort();
 });
 
 // GA4 event when user engages meaningfully (after first tweak)
