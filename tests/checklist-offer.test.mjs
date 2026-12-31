@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +37,76 @@ test('town pages get the offer from the lead script, with no change to their HTM
   assert.match(lead, /setAttribute\('data-jt-checklist', ''\)/);
   assert.match(lead, /checklistScript\.src = '\/assets\/checklist-offer\.js'/);
   assert.ok(!read('hdb-prices/yishun/index.html').includes('data-jt-checklist'));
+});
+
+test('the checklist links to deadline tools and keeps one non-indexed download for both offers', () => {
+  const homepage = read('index.html');
+  const page = read('downloads/seller-checklist-2026.html');
+  assert.ok(homepage.includes('href="/downloads/seller-checklist-2026.html"'));
+  assert.ok(page.includes('<meta name="robots" content="noindex,nofollow">'));
+  assert.ok(!read('sitemap.xml').includes('/downloads/seller-checklist'));
+  assert.ok(client.includes("href: '/sell/guide/#valuation-deadlines'"));
+  for (const source of [homepage, client]) {
+    assert.ok(source.includes('Get the HDB seller’s checklist'));
+    assert.ok(source.includes('18 steps'));
+    assert.ok(!source.includes('April 2026 HDB process'));
+  }
+  for (const key of ['7 days before granting', 'next working day', '4pm, 21 calendar days',
+    'Clause 12', '7 calendar days', 'after HDB accepts', 'Seller’s Stamp Duty']) {
+    assert.ok(page.includes(key), key);
+  }
+  for (const domain of ['hdb', 'cpf', 'iras', 'cea']) {
+    assert.ok(page.includes('href="https://www.' + domain + '.gov.sg/'), domain);
+  }
+  for (const [path, anchor] of [
+    ['insights/how-to-sell-hdb-flat-singapore.html', 'intent-dates'],
+    ['insights/selling-hdb-after-mop-singapore.html', 'hdb-sale-proceeds-calculator'],
+    ['sell/guide/', 'valuation-deadlines'],
+  ]) {
+    assert.ok(page.includes('href="/' + path + '#' + anchor + '"'));
+    assert.ok(read(path.endsWith('/') ? path + 'index.html' : path).includes('id="' + anchor + '"'));
+  }
+});
+
+test('the printable checklist counts marked and cleared steps locally, including restored controls', () => {
+  const page = read('downloads/seller-checklist-2026.html');
+  const items = page.match(/<li><label><input type="checkbox" autocomplete="off">/g);
+  assert.equal(items.length, 18);
+  const js = page.split('</main>')[1].match(/<script>([\s\S]*?)<\/script>/)[1];
+  const tools = { hidden: true }, progress = {}, count = {}, events = {};
+  const register = (event, callback) => { events[event] = callback; };
+  const selectors = { '.tools': tools, '.tools progress': progress, '.steps': { addEventListener: register } };
+  const ids = {
+    'step-count': count, 'print-list': { addEventListener: register },
+    'save-steps': { hidden: true }, 'save-copy': { addEventListener: (type, fn) => register('bottom-' + type, fn) },
+  };
+  const marked = [];
+  let prints = 0;
+  vm.runInNewContext(js, {
+    window: { addEventListener: register, print: () => { prints++; } },
+    document: {
+      querySelector: key => selectors[key], getElementById: key => ids[key],
+      querySelectorAll: key => ({ '.checklist input[type=checkbox]': items, '.checklist input:checked': marked })[key],
+    },
+  });
+  assert.equal(tools.hidden, false);
+  assert.equal(ids['save-steps'].hidden, false);
+  assert.equal(progress.max, 18);
+  assert.equal(count.textContent, '0 of 18 complete');
+  marked.push(1, 3);
+  events.change();
+  assert.equal(progress.value, 2);
+  marked.pop();
+  events.change();
+  assert.equal(progress.value, 1);
+  events.click();
+  assert.equal(prints, 1);
+  events['bottom-click']();
+  assert.equal(prints, 2);
+  marked.pop();
+  events.pageshow();
+  assert.equal(progress.value, 0);
+  assert.equal(count.textContent, '0 of 18 complete');
 });
 
 test('the email route sends what the homepage exit popup sends', () => {

@@ -2080,12 +2080,12 @@ footer:has(> .jt-sf) > span{display:block}
     </form>
   </div>
 </div>
-<!-- Exit Intent Popup: lead magnet — 2026 Seller's Checklist PDF -->
+<!-- Exit Intent Popup: printable HDB seller's checklist -->
 <div class="exit-popup" id="exitPopup" role="dialog" aria-modal="true" aria-labelledby="exitFormTitle">
   <div class="exit-popup-inner">
     <button class="exit-popup-close" id="exitClose" type="button" aria-label="Close"><span aria-hidden="true">✕</span></button>
-    <h3 id="exitFormTitle">Before you go — grab the 2026 Seller's Checklist</h3>
-    <p>One-page PDF covering every HDB document, fee, and deadline — MOP check, CPF refund, OTP fees, online endorsement, Resale Completion. Current for the April 2026 HDB process. Plus one market update email per month (unsubscribe anytime).</p>
+    <h3 id="exitFormTitle">Get the HDB seller’s checklist</h3>
+    <p>Track your option dates, fees and resale application. Tick off 18 steps on your phone or print a one-page copy. Includes one market update email per month (unsubscribe anytime).</p>
     <form class="exit-popup-form" id="exitForm" method="post" aria-labelledby="exitFormTitle">
       <label for="exit-name" class="home-label">Your name</label>
       <input id="exit-name" type="text" name="name" pattern=".*\S.*" autocomplete="name" required autocapitalize="words">
@@ -2541,7 +2541,7 @@ document.getElementById('exitForm').addEventListener('submit',e=>{
     newsletter_opt_in:1
   },
   "Your checklist is ready.",
-  `<a href="/downloads/seller-checklist-2026.html" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:underline;font-weight:700">Open the 2026 Seller's Checklist →</a><br><span style="font-size:0.85rem;color:#888;margin-top:10px;display:inline-block;line-height:1.5">I'll also email you the link for reference. First market update arrives next month.</span>`);
+  `<a href="/downloads/seller-checklist-2026.html" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:underline;font-weight:700">Open the HDB seller’s checklist →</a><br><span style="font-size:0.85rem;color:inherit;margin-top:10px;display:inline-block;line-height:1.5">Save a PDF before closing the checklist to keep your progress.</span>`);
 });
 
 function validHomeFields(form,fields){
