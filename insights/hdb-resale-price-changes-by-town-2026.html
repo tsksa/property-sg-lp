@@ -28,7 +28,7 @@
 <meta name="twitter:image:alt" content="Which HDB towns really rose?: +27.5% Central Area median price; −0.6% similar flats in Central Area.">
 <meta property="article:author" content="Joe Tay">
 <meta property="article:published_time" content="2026-12-22">
-<meta property="article:modified_time" content="2026-12-22">
+<meta property="article:modified_time" content="2026-12-31">
 <meta property="article:section" content="Market data">
 <script type="application/ld+json">
 {
@@ -38,7 +38,7 @@
   "description": "Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s 27.5% jump misleads.",
   "image": "https://joetay.com/img/insights/hdb-resale-price-changes-by-town-2026.jpg",
   "datePublished": "2026-12-22",
-  "dateModified": "2026-12-22",
+  "dateModified": "2026-12-31",
   "inLanguage": "en-SG",
   "author": {
     "@type": "Person",
@@ -161,13 +161,16 @@
 <style data-jt-fonts="swap">@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="blog.css">
 <style>.skip-link{position:absolute;left:-9999px;top:0;z-index:10050;background:#0b1e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none}.skip-link:focus{left:0;outline:2px solid #10b981;outline-offset:2px}
-.pc{margin:28px 0;padding:20px 22px;border:1px solid rgba(127,127,127,.28);border-radius:12px}
+.pc{container-type:inline-size;margin:28px 0;padding:20px 22px;border:1px solid rgba(127,127,127,.28);border-radius:12px}
 .pc figcaption{margin-bottom:14px;line-height:1.45}
 .pc figcaption span{display:block;font-size:.86rem;opacity:.85}
 .article-body .pc-rows{list-style:none;margin:0;padding:0}
-.article-body .pc-rows li{display:grid;grid-template-columns:138px 1fr 58px;gap:10px;align-items:center;margin:0;padding:3px 0;font-size:.88rem;line-height:1.3}
+.article-body .pc-rows li{margin:0;padding:0;font-size:.9rem;line-height:1.3}
 .article-body .pc-rows li::before{content:none}
-.article-body .pc-rows li:hover{background:rgba(127,127,127,.12)}
+.article-body .pc-rows a{display:grid;grid-template-columns:8.75rem 1fr 3.75rem;gap:4px 10px;align-items:center;min-height:32px;padding:3px 0;border:0;color:inherit;scroll-margin-block:6rem}
+.pc-t{text-decoration:underline;text-underline-offset:.16em;overflow-wrap:anywhere}
+.pc-rows a:hover{background:rgba(127,127,127,.12)}
+.pc-rows a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .pc-b{position:relative;height:14px}
 .pc-b::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:currentColor;opacity:.35}
 .pc-b i{position:absolute;top:0;height:100%;min-width:2px}
@@ -176,8 +179,22 @@
 .pc-v{text-align:right;font-variant-numeric:tabular-nums}
 html.jt-theme-dark .pc-b .up{background:#3f8ae0}
 html.jt-theme-dark .pc-b .dn{background:#e0606f}
-.pc-table td:not(:first-child),.pc-table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:480px){.pc{padding:16px 14px}.article-body .pc-rows li{grid-template-columns:104px 1fr 52px;gap:8px;font-size:.82rem}}</style>
+@container (width > 42rem){
+  .article-body .pc-table tr>:not(:first-child){text-align:right}
+  /* A jump from the chart can leave the column headings off screen. */
+  .pc-table tr:has(a:target) td{background:var(--cream)}
+  html.jt-theme-dark .pc-table tr:has(a:target) td{background:var(--navy)}
+  .pc-table tr:has(a:target) td::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--figures-muted);font-weight:600;margin-bottom:2px}
+}
+@media(max-width:480px){.pc{padding:16px 14px}}
+@media(pointer:coarse){.article-body .pc-rows a{min-height:44px}}
+@container (max-width:24rem){
+  .article-body .pc-rows a{grid-template-columns:6.5rem 1fr 3.5rem;column-gap:8px}
+}
+@container (max-width:15rem){
+  .article-body .pc-rows a{grid-template-columns:1fr 3.5rem;padding-block:8px}
+  .pc-t{grid-column:1/-1}
+}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
@@ -242,7 +259,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 </header>
 <main id="main" tabindex="-1" class="blog-main"><article class="article">
 <div class="article-breadcrumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/insights/">Insights</a><span class="sep">›</span><span aria-current="page">HDB resale prices by town in 2026: which really rose or fell?</span></div>
-<header class="article-header"><div class="article-meta-top"><span class="cat">Market data</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-22">Dec 22, 2026</time></div>
+<header class="article-header"><div class="article-meta-top"><span class="cat">Market data</span><span class="dot" aria-hidden="true">·</span><span>6 min read</span><span class="dot" aria-hidden="true">·</span><time datetime="2026-12-31">Updated Dec 31, 2026</time></div>
 <h1 id="article-title">HDB resale prices by town in 2026: which really rose or fell?</h1><p class="article-lede">Median prices suggest big swings between towns. Compare similar flats and most of those swings disappear. We checked 25,922 resale flats to see what really changed.</p>
 <div class="article-byline"><picture><source type="image/webp" srcset="/joe-tay-propertysg-advisor-400.webp"><img src="/joe-tay-propertysg-advisor-400.jpg" alt="Joe Tay" width="40" height="40" loading="lazy" decoding="async"></picture><div>By <strong><a href="/about-joe/">Joe Tay</a></strong> · Division Director, ERA Realty Network · CEA R009618D</div></div></header>
 <figure class="article-cover" data-jt-article-cover><picture><source type="image/webp" srcset="/img/insights/hdb-resale-price-changes-by-town-2026-640.webp 640w, /img/insights/hdb-resale-price-changes-by-town-2026.webp 1200w" sizes="(max-width: 780px) 100vw, 732px"><img src="/img/insights/hdb-resale-price-changes-by-town-2026.jpg" srcset="/img/insights/hdb-resale-price-changes-by-town-2026-640.jpg 640w, /img/insights/hdb-resale-price-changes-by-town-2026.jpg 1200w" sizes="(max-width: 780px) 100vw, 732px" width="1200" height="630" alt="Which HDB towns really rose?: +27.5% Central Area median price; −0.6% similar flats in Central Area." fetchpriority="high" decoding="async"></picture></figure>
@@ -270,34 +287,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <h2 id="how-much-did-hdb-prices-change-in-each-town">How much did HDB prices change in each town?</h2>
 <p>This chart compares like with like. It sets each flat type and lease age against the same flat type and lease age a year earlier, so a run of newer flats selling does not look like a price rise.</p>
 <figure class="pc" aria-labelledby="pc-title">
-<figcaption id="pc-title"><strong>Price change for similar flats, by town</strong><span>12 months to November 2026 against the 12 months before</span></figcaption>
+<figcaption id="pc-title"><strong>Price change for similar flats, by town</strong><span>12 months to November 2026 against the 12 months before</span><span>Choose a town to see its median price and sales count.</span></figcaption>
 <ul class="pc-rows">
-<li title="Queenstown: +4.7% for similar flats, 832 sales"><span class="pc-t">Queenstown</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:47.0%"></i></span><span class="pc-v">+4.7%</span></li>
-<li title="Clementi: +3.7% for similar flats, 529 sales"><span class="pc-t">Clementi</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:37.0%"></i></span><span class="pc-v">+3.7%</span></li>
-<li title="Marine Parade: +2.0% for similar flats, 138 sales"><span class="pc-t">Marine Parade</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:20.0%"></i></span><span class="pc-v">+2.0%</span></li>
-<li title="Punggol: +1.2% for similar flats, 1,746 sales"><span class="pc-t">Punggol</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:12.0%"></i></span><span class="pc-v">+1.2%</span></li>
-<li title="Serangoon: +1.1% for similar flats, 406 sales"><span class="pc-t">Serangoon</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:11.0%"></i></span><span class="pc-v">+1.1%</span></li>
-<li title="Tampines: +1.1% for similar flats, 2,165 sales"><span class="pc-t">Tampines</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:11.0%"></i></span><span class="pc-v">+1.1%</span></li>
-<li title="Kallang/Whampoa: +0.9% for similar flats, 795 sales"><span class="pc-t">Kallang/Whampoa</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:9.0%"></i></span><span class="pc-v">+0.9%</span></li>
-<li title="Pasir Ris: +0.8% for similar flats, 776 sales"><span class="pc-t">Pasir Ris</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:8.0%"></i></span><span class="pc-v">+0.8%</span></li>
-<li title="Geylang: +0.6% for similar flats, 661 sales"><span class="pc-t">Geylang</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:6.0%"></i></span><span class="pc-v">+0.6%</span></li>
-<li title="Bukit Merah: +0.5% for similar flats, 961 sales"><span class="pc-t">Bukit Merah</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:5.0%"></i></span><span class="pc-v">+0.5%</span></li>
-<li title="Hougang: +0.5% for similar flats, 1,284 sales"><span class="pc-t">Hougang</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:5.0%"></i></span><span class="pc-v">+0.5%</span></li>
-<li title="Bedok: +0.3% for similar flats, 1,403 sales"><span class="pc-t">Bedok</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:3.0%"></i></span><span class="pc-v">+0.3%</span></li>
-<li title="Sembawang: −0.1% for similar flats, 900 sales"><span class="pc-t">Sembawang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:1.0%"></i></span><span class="pc-v">−0.1%</span></li>
-<li title="Ang Mo Kio: −0.3% for similar flats, 903 sales"><span class="pc-t">Ang Mo Kio</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:3.0%"></i></span><span class="pc-v">−0.3%</span></li>
-<li title="Bukit Batok: −0.4% for similar flats, 1,415 sales"><span class="pc-t">Bukit Batok</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:4.0%"></i></span><span class="pc-v">−0.4%</span></li>
-<li title="Sengkang: −0.5% for similar flats, 1,808 sales"><span class="pc-t">Sengkang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:5.0%"></i></span><span class="pc-v">−0.5%</span></li>
-<li title="Central Area: −0.6% for similar flats, 190 sales"><span class="pc-t">Central Area</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:6.0%"></i></span><span class="pc-v">−0.6%</span></li>
-<li title="Toa Payoh: −0.6% for similar flats, 1,051 sales"><span class="pc-t">Toa Payoh</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:6.0%"></i></span><span class="pc-v">−0.6%</span></li>
-<li title="Choa Chu Kang: −0.8% for similar flats, 1,066 sales"><span class="pc-t">Choa Chu Kang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:8.0%"></i></span><span class="pc-v">−0.8%</span></li>
-<li title="Bishan: −0.9% for similar flats, 452 sales"><span class="pc-t">Bishan</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:9.0%"></i></span><span class="pc-v">−0.9%</span></li>
-<li title="Bukit Timah: −1.0% for similar flats, 63 sales"><span class="pc-t">Bukit Timah</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:10.0%"></i></span><span class="pc-v">−1.0%</span></li>
-<li title="Woodlands: −1.0% for similar flats, 1,896 sales"><span class="pc-t">Woodlands</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:10.0%"></i></span><span class="pc-v">−1.0%</span></li>
-<li title="Bukit Panjang: −1.1% for similar flats, 820 sales"><span class="pc-t">Bukit Panjang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:11.0%"></i></span><span class="pc-v">−1.1%</span></li>
-<li title="Jurong East: −1.3% for similar flats, 495 sales"><span class="pc-t">Jurong East</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:13.0%"></i></span><span class="pc-v">−1.3%</span></li>
-<li title="Jurong West: −1.6% for similar flats, 1,562 sales"><span class="pc-t">Jurong West</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:16.0%"></i></span><span class="pc-v">−1.6%</span></li>
-<li title="Yishun: −2.1% for similar flats, 1,605 sales"><span class="pc-t">Yishun</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:21.0%"></i></span><span class="pc-v">−2.1%</span></li>
+<li><a href="#prices-queenstown" title="832 sales"><span class="pc-t">Queenstown</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:47.0%"></i></span><span class="pc-v">+4.7%</span></a></li>
+<li><a href="#prices-clementi" title="529 sales"><span class="pc-t">Clementi</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:37.0%"></i></span><span class="pc-v">+3.7%</span></a></li>
+<li><a href="#prices-marine-parade" title="138 sales"><span class="pc-t">Marine Parade</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:20.0%"></i></span><span class="pc-v">+2.0%</span></a></li>
+<li><a href="#prices-punggol" title="1,746 sales"><span class="pc-t">Punggol</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:12.0%"></i></span><span class="pc-v">+1.2%</span></a></li>
+<li><a href="#prices-serangoon" title="406 sales"><span class="pc-t">Serangoon</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:11.0%"></i></span><span class="pc-v">+1.1%</span></a></li>
+<li><a href="#prices-tampines" title="2,165 sales"><span class="pc-t">Tampines</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:11.0%"></i></span><span class="pc-v">+1.1%</span></a></li>
+<li><a href="#prices-kallang-whampoa" title="795 sales"><span class="pc-t">Kallang/<wbr>Whampoa</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:9.0%"></i></span><span class="pc-v">+0.9%</span></a></li>
+<li><a href="#prices-pasir-ris" title="776 sales"><span class="pc-t">Pasir Ris</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:8.0%"></i></span><span class="pc-v">+0.8%</span></a></li>
+<li><a href="#prices-geylang" title="661 sales"><span class="pc-t">Geylang</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:6.0%"></i></span><span class="pc-v">+0.6%</span></a></li>
+<li><a href="#prices-bukit-merah" title="961 sales"><span class="pc-t">Bukit Merah</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:5.0%"></i></span><span class="pc-v">+0.5%</span></a></li>
+<li><a href="#prices-hougang" title="1,284 sales"><span class="pc-t">Hougang</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:5.0%"></i></span><span class="pc-v">+0.5%</span></a></li>
+<li><a href="#prices-bedok" title="1,403 sales"><span class="pc-t">Bedok</span><span class="pc-b" aria-hidden="true"><i class="up" style="width:3.0%"></i></span><span class="pc-v">+0.3%</span></a></li>
+<li><a href="#prices-sembawang" title="900 sales"><span class="pc-t">Sembawang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:1.0%"></i></span><span class="pc-v">−0.1%</span></a></li>
+<li><a href="#prices-ang-mo-kio" title="903 sales"><span class="pc-t">Ang Mo Kio</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:3.0%"></i></span><span class="pc-v">−0.3%</span></a></li>
+<li><a href="#prices-bukit-batok" title="1,415 sales"><span class="pc-t">Bukit Batok</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:4.0%"></i></span><span class="pc-v">−0.4%</span></a></li>
+<li><a href="#prices-sengkang" title="1,808 sales"><span class="pc-t">Sengkang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:5.0%"></i></span><span class="pc-v">−0.5%</span></a></li>
+<li><a href="#prices-central-area" title="190 sales"><span class="pc-t">Central Area</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:6.0%"></i></span><span class="pc-v">−0.6%</span></a></li>
+<li><a href="#prices-toa-payoh" title="1,051 sales"><span class="pc-t">Toa Payoh</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:6.0%"></i></span><span class="pc-v">−0.6%</span></a></li>
+<li><a href="#prices-choa-chu-kang" title="1,066 sales"><span class="pc-t">Choa Chu Kang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:8.0%"></i></span><span class="pc-v">−0.8%</span></a></li>
+<li><a href="#prices-bishan" title="452 sales"><span class="pc-t">Bishan</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:9.0%"></i></span><span class="pc-v">−0.9%</span></a></li>
+<li><a href="#prices-bukit-timah" title="63 sales"><span class="pc-t">Bukit Timah</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:10.0%"></i></span><span class="pc-v">−1.0%</span></a></li>
+<li><a href="#prices-woodlands" title="1,896 sales"><span class="pc-t">Woodlands</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:10.0%"></i></span><span class="pc-v">−1.0%</span></a></li>
+<li><a href="#prices-bukit-panjang" title="820 sales"><span class="pc-t">Bukit Panjang</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:11.0%"></i></span><span class="pc-v">−1.1%</span></a></li>
+<li><a href="#prices-jurong-east" title="495 sales"><span class="pc-t">Jurong East</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:13.0%"></i></span><span class="pc-v">−1.3%</span></a></li>
+<li><a href="#prices-jurong-west" title="1,562 sales"><span class="pc-t">Jurong West</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:16.0%"></i></span><span class="pc-v">−1.6%</span></a></li>
+<li><a href="#prices-yishun" title="1,605 sales"><span class="pc-t">Yishun</span><span class="pc-b" aria-hidden="true"><i class="dn" style="width:21.0%"></i></span><span class="pc-v">−2.1%</span></a></li>
 </ul>
 </figure>
 <p>Small moves are not a trend. Most towns sit within 1% or so of zero, and Bukit Timah (63 sales), Marine Parade (138) and Central Area (190) have too few sales for a firm reading.</p>
@@ -317,42 +334,45 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 
 <h2 id="did-smaller-or-larger-flats-do-better">Did smaller or larger flats do better?</h2>
 <p>Larger flats held up slightly better. Similar 5-room flats rose 0.9% and executive flats 0.5%. Four-room flats were flat at +0.1%, and 3-room flats slipped 0.8%.</p>
+<p>The town medians below combine all flat types. To compare prices and remaining leases by town, choose <a href="/hdb-prices/3-room-flat-prices.html#by-town">3-room flats</a>, <a href="/hdb-prices/4-room-flat-prices.html#by-town">4-room flats</a>, <a href="/hdb-prices/5-room-flat-prices.html#by-town">5-room flats</a> or <a href="/hdb-prices/executive-flat-prices.html#by-town">executive flats</a>.</p>
 
 <h2 id="more-million-dollar-flats-but-not-because-prices-jumped">More million-dollar flats, but not because prices jumped</h2>
 <p>2,082 flats sold for $1 million or more in the 12 months to November 2026, up 35% from 1,544. That is 8.0% of all resale flats sold, against 6.1% a year earlier. Toa Payoh (335), Queenstown (283), Bukit Merah (231), Kallang/Whampoa (156) and Ang Mo Kio (138) had the most. See <a href="/hdb-prices/million-dollar-flats.html">million-dollar flats by town, floor and street</a>.</p>
 <p>With similar flats barely changing in price, this suggests that more high-priced flats came up for sale, rather than ordinary flats becoming much dearer.</p>
 
 <h2 id="full-table-all-26-towns">Full table: all 26 towns</h2>
-<p>On a small screen, scroll the table sideways. A dash means too few matching sales.</p>
-<div role="region" aria-label="Scrollable table of HDB price changes by town" tabindex="0" style="overflow-x:auto">
-<table class="pc-table" aria-label="HDB resale price changes by town, 12 months to November 2026" style="min-width:620px">
-  <tr><th>Town</th><th>Sales</th><th>Median price</th><th>Median change</th><th>Similar flats</th><th>Same street</th></tr>
-  <tr><td><a href="/hdb-prices/queenstown/">Queenstown</a></td><td>832</td><td>$855,000</td><td>+6.9%</td><td>+4.7%</td><td>+1.2%</td></tr>
-  <tr><td><a href="/hdb-prices/clementi/">Clementi</a></td><td>529</td><td>$620,000</td><td>+7.7%</td><td>+3.7%</td><td>+1.1%</td></tr>
-  <tr><td><a href="/hdb-prices/marine-parade/">Marine Parade</a></td><td>138</td><td>$550,000</td><td>+1.5%</td><td>+2.0%</td><td>−0.7%</td></tr>
-  <tr><td><a href="/hdb-prices/punggol/">Punggol</a></td><td>1,746</td><td>$672,888</td><td>+0.4%</td><td>+1.2%</td><td>+0.2%</td></tr>
-  <tr><td><a href="/hdb-prices/serangoon/">Serangoon</a></td><td>406</td><td>$660,944</td><td>−3.2%</td><td>+1.1%</td><td>+0.2%</td></tr>
-  <tr><td><a href="/hdb-prices/tampines/">Tampines</a></td><td>2,165</td><td>$720,000</td><td>+1.2%</td><td>+1.1%</td><td>+0.4%</td></tr>
-  <tr><td><a href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></td><td>795</td><td>$730,000</td><td>+3.3%</td><td>+0.9%</td><td>+0.4%</td></tr>
-  <tr><td><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td>776</td><td>$730,000</td><td>+2.1%</td><td>+0.8%</td><td>+0.3%</td></tr>
-  <tr><td><a href="/hdb-prices/geylang/">Geylang</a></td><td>661</td><td>$603,000</td><td>+4.0%</td><td>+0.6%</td><td>+0.2%</td></tr>
-  <tr><td><a href="/hdb-prices/bukit-merah/">Bukit Merah</a></td><td>961</td><td>$791,000</td><td>+0.1%</td><td>+0.5%</td><td>+0.1%</td></tr>
-  <tr><td><a href="/hdb-prices/hougang/">Hougang</a></td><td>1,284</td><td>$635,000</td><td>+3.3%</td><td>+0.5%</td><td>−0.4%</td></tr>
-  <tr><td><a href="/hdb-prices/bedok/">Bedok</a></td><td>1,403</td><td>$560,000</td><td>+2.8%</td><td>+0.3%</td><td>−1.3%</td></tr>
-  <tr><td><a href="/hdb-prices/sembawang/">Sembawang</a></td><td>900</td><td>$600,000</td><td>−3.2%</td><td>−0.1%</td><td>−0.2%</td></tr>
-  <tr><td><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></td><td>903</td><td>$520,000</td><td>+6.1%</td><td>−0.3%</td><td>−1.1%</td></tr>
-  <tr><td><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td>1,415</td><td>$615,000</td><td>+2.5%</td><td>−0.4%</td><td>−0.1%</td></tr>
-  <tr><td><a href="/hdb-prices/sengkang/">Sengkang</a></td><td>1,808</td><td>$660,000</td><td>0.0%</td><td>−0.5%</td><td>−0.3%</td></tr>
-  <tr><td><a href="/hdb-prices/central-area/">Central Area</a></td><td>190</td><td>$780,000</td><td>+27.5%</td><td>−0.6%</td><td>+0.4%</td></tr>
-  <tr><td><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td>1,051</td><td>$825,000</td><td>+5.2%</td><td>−0.6%</td><td>−1.0%</td></tr>
-  <tr><td><a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></td><td>1,066</td><td>$593,444</td><td>+0.6%</td><td>−0.8%</td><td>−0.8%</td></tr>
-  <tr><td><a href="/hdb-prices/bishan/">Bishan</a></td><td>452</td><td>$850,000</td><td>0.0%</td><td>−0.9%</td><td>−0.3%</td></tr>
-  <tr><td><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td>63</td><td>$978,000</td><td>+1.8%</td><td>−1.0%</td><td>−0.6%</td></tr>
-  <tr><td><a href="/hdb-prices/woodlands/">Woodlands</a></td><td>1,896</td><td>$585,000</td><td>−1.7%</td><td>−1.0%</td><td>−1.1%</td></tr>
-  <tr><td><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td>820</td><td>$615,500</td><td>+1.1%</td><td>−1.1%</td><td>−0.7%</td></tr>
-  <tr><td><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td>495</td><td>$525,000</td><td>+1.0%</td><td>−1.3%</td><td>−1.0%</td></tr>
-  <tr><td><a href="/hdb-prices/jurong-west/">Jurong West</a></td><td>1,562</td><td>$560,000</td><td>−1.2%</td><td>−1.6%</td><td>−1.4%</td></tr>
-  <tr><td><a href="/hdb-prices/yishun/">Yishun</a></td><td>1,605</td><td>$537,000</td><td>−1.9%</td><td>−2.1%</td><td>−2.3%</td></tr>
+<p>Towns are ranked by the price change for similar flats. A dash means too few matching sales. Choose a town for its resale prices by flat type.</p>
+<div class="table-scroll quarterly-figures" role="region" aria-label="HDB price changes by town" tabindex="0" style="overflow-x:auto">
+<table class="pc-table" role="table" aria-label="HDB resale price changes by town, 12 months to November 2026">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Town</th><th scope="col" role="columnheader">Sales</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median change</th><th scope="col" role="columnheader">Similar flats</th><th scope="col" role="columnheader">Same street</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-queenstown" href="/hdb-prices/queenstown/">Queenstown</a></th><td role="cell" data-label="Sales">832</td><td role="cell" data-label="Median price">$855,000</td><td role="cell" data-label="Median change">+6.9%</td><td role="cell" data-label="Similar flats">+4.7%</td><td role="cell" data-label="Same street">+1.2%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-clementi" href="/hdb-prices/clementi/">Clementi</a></th><td role="cell" data-label="Sales">529</td><td role="cell" data-label="Median price">$620,000</td><td role="cell" data-label="Median change">+7.7%</td><td role="cell" data-label="Similar flats">+3.7%</td><td role="cell" data-label="Same street">+1.1%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-marine-parade" href="/hdb-prices/marine-parade/">Marine Parade</a></th><td role="cell" data-label="Sales">138</td><td role="cell" data-label="Median price">$550,000</td><td role="cell" data-label="Median change">+1.5%</td><td role="cell" data-label="Similar flats">+2.0%</td><td role="cell" data-label="Same street">−0.7%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-punggol" href="/hdb-prices/punggol/">Punggol</a></th><td role="cell" data-label="Sales">1,746</td><td role="cell" data-label="Median price">$672,888</td><td role="cell" data-label="Median change">+0.4%</td><td role="cell" data-label="Similar flats">+1.2%</td><td role="cell" data-label="Same street">+0.2%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-serangoon" href="/hdb-prices/serangoon/">Serangoon</a></th><td role="cell" data-label="Sales">406</td><td role="cell" data-label="Median price">$660,944</td><td role="cell" data-label="Median change">−3.2%</td><td role="cell" data-label="Similar flats">+1.1%</td><td role="cell" data-label="Same street">+0.2%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-tampines" href="/hdb-prices/tampines/">Tampines</a></th><td role="cell" data-label="Sales">2,165</td><td role="cell" data-label="Median price">$720,000</td><td role="cell" data-label="Median change">+1.2%</td><td role="cell" data-label="Similar flats">+1.1%</td><td role="cell" data-label="Same street">+0.4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-kallang-whampoa" href="/hdb-prices/kallang-whampoa/">Kallang/Whampoa</a></th><td role="cell" data-label="Sales">795</td><td role="cell" data-label="Median price">$730,000</td><td role="cell" data-label="Median change">+3.3%</td><td role="cell" data-label="Similar flats">+0.9%</td><td role="cell" data-label="Same street">+0.4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-pasir-ris" href="/hdb-prices/pasir-ris/">Pasir Ris</a></th><td role="cell" data-label="Sales">776</td><td role="cell" data-label="Median price">$730,000</td><td role="cell" data-label="Median change">+2.1%</td><td role="cell" data-label="Similar flats">+0.8%</td><td role="cell" data-label="Same street">+0.3%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-geylang" href="/hdb-prices/geylang/">Geylang</a></th><td role="cell" data-label="Sales">661</td><td role="cell" data-label="Median price">$603,000</td><td role="cell" data-label="Median change">+4.0%</td><td role="cell" data-label="Similar flats">+0.6%</td><td role="cell" data-label="Same street">+0.2%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bukit-merah" href="/hdb-prices/bukit-merah/">Bukit Merah</a></th><td role="cell" data-label="Sales">961</td><td role="cell" data-label="Median price">$791,000</td><td role="cell" data-label="Median change">+0.1%</td><td role="cell" data-label="Similar flats">+0.5%</td><td role="cell" data-label="Same street">+0.1%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-hougang" href="/hdb-prices/hougang/">Hougang</a></th><td role="cell" data-label="Sales">1,284</td><td role="cell" data-label="Median price">$635,000</td><td role="cell" data-label="Median change">+3.3%</td><td role="cell" data-label="Similar flats">+0.5%</td><td role="cell" data-label="Same street">−0.4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bedok" href="/hdb-prices/bedok/">Bedok</a></th><td role="cell" data-label="Sales">1,403</td><td role="cell" data-label="Median price">$560,000</td><td role="cell" data-label="Median change">+2.8%</td><td role="cell" data-label="Similar flats">+0.3%</td><td role="cell" data-label="Same street">−1.3%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-sembawang" href="/hdb-prices/sembawang/">Sembawang</a></th><td role="cell" data-label="Sales">900</td><td role="cell" data-label="Median price">$600,000</td><td role="cell" data-label="Median change">−3.2%</td><td role="cell" data-label="Similar flats">−0.1%</td><td role="cell" data-label="Same street">−0.2%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-ang-mo-kio" href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></th><td role="cell" data-label="Sales">903</td><td role="cell" data-label="Median price">$520,000</td><td role="cell" data-label="Median change">+6.1%</td><td role="cell" data-label="Similar flats">−0.3%</td><td role="cell" data-label="Same street">−1.1%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bukit-batok" href="/hdb-prices/bukit-batok/">Bukit Batok</a></th><td role="cell" data-label="Sales">1,415</td><td role="cell" data-label="Median price">$615,000</td><td role="cell" data-label="Median change">+2.5%</td><td role="cell" data-label="Similar flats">−0.4%</td><td role="cell" data-label="Same street">−0.1%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-sengkang" href="/hdb-prices/sengkang/">Sengkang</a></th><td role="cell" data-label="Sales">1,808</td><td role="cell" data-label="Median price">$660,000</td><td role="cell" data-label="Median change">0.0%</td><td role="cell" data-label="Similar flats">−0.5%</td><td role="cell" data-label="Same street">−0.3%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-central-area" href="/hdb-prices/central-area/">Central Area</a></th><td role="cell" data-label="Sales">190</td><td role="cell" data-label="Median price">$780,000</td><td role="cell" data-label="Median change">+27.5%</td><td role="cell" data-label="Similar flats">−0.6%</td><td role="cell" data-label="Same street">+0.4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-toa-payoh" href="/hdb-prices/toa-payoh/">Toa Payoh</a></th><td role="cell" data-label="Sales">1,051</td><td role="cell" data-label="Median price">$825,000</td><td role="cell" data-label="Median change">+5.2%</td><td role="cell" data-label="Similar flats">−0.6%</td><td role="cell" data-label="Same street">−1.0%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-choa-chu-kang" href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a></th><td role="cell" data-label="Sales">1,066</td><td role="cell" data-label="Median price">$593,444</td><td role="cell" data-label="Median change">+0.6%</td><td role="cell" data-label="Similar flats">−0.8%</td><td role="cell" data-label="Same street">−0.8%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bishan" href="/hdb-prices/bishan/">Bishan</a></th><td role="cell" data-label="Sales">452</td><td role="cell" data-label="Median price">$850,000</td><td role="cell" data-label="Median change">0.0%</td><td role="cell" data-label="Similar flats">−0.9%</td><td role="cell" data-label="Same street">−0.3%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bukit-timah" href="/hdb-prices/bukit-timah/">Bukit Timah</a></th><td role="cell" data-label="Sales">63</td><td role="cell" data-label="Median price">$978,000</td><td role="cell" data-label="Median change">+1.8%</td><td role="cell" data-label="Similar flats">−1.0%</td><td role="cell" data-label="Same street">−0.6%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-woodlands" href="/hdb-prices/woodlands/">Woodlands</a></th><td role="cell" data-label="Sales">1,896</td><td role="cell" data-label="Median price">$585,000</td><td role="cell" data-label="Median change">−1.7%</td><td role="cell" data-label="Similar flats">−1.0%</td><td role="cell" data-label="Same street">−1.1%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-bukit-panjang" href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></th><td role="cell" data-label="Sales">820</td><td role="cell" data-label="Median price">$615,500</td><td role="cell" data-label="Median change">+1.1%</td><td role="cell" data-label="Similar flats">−1.1%</td><td role="cell" data-label="Same street">−0.7%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-jurong-east" href="/hdb-prices/jurong-east/">Jurong East</a></th><td role="cell" data-label="Sales">495</td><td role="cell" data-label="Median price">$525,000</td><td role="cell" data-label="Median change">+1.0%</td><td role="cell" data-label="Similar flats">−1.3%</td><td role="cell" data-label="Same street">−1.0%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-jurong-west" href="/hdb-prices/jurong-west/">Jurong West</a></th><td role="cell" data-label="Sales">1,562</td><td role="cell" data-label="Median price">$560,000</td><td role="cell" data-label="Median change">−1.2%</td><td role="cell" data-label="Similar flats">−1.6%</td><td role="cell" data-label="Same street">−1.4%</td></tr>
+    <tr role="row"><th scope="row" role="rowheader"><a id="prices-yishun" href="/hdb-prices/yishun/">Yishun</a></th><td role="cell" data-label="Sales">1,605</td><td role="cell" data-label="Median price">$537,000</td><td role="cell" data-label="Median change">−1.9%</td><td role="cell" data-label="Similar flats">−2.1%</td><td role="cell" data-label="Same street">−2.3%</td></tr>
+  </tbody>
 </table>
 </div>
 

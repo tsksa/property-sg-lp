@@ -5,7 +5,7 @@
   <link href="https://joetay.com/insights/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://joetay.com/insights/" rel="alternate" type="text/html" hreflang="en-SG"/>
   <id>https://joetay.com/insights/</id>
-  <updated>2026-12-30T00:00:00+08:00</updated>
+  <updated>2026-12-31T00:00:00+08:00</updated>
   <generator uri="https://joetay.com/">PropertySG Insights</generator>
   <author>
     <name>Joe Tay</name>
@@ -49,7 +49,7 @@
     <title>HDB Resale Price Changes by Town in 2026</title>
     <link href="https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html" rel="alternate" type="text/html"/>
     <id>https://joetay.com/insights/hdb-resale-price-changes-by-town-2026.html</id>
-    <published>2026-12-22T00:00:00+08:00</published><updated>2026-12-22T00:00:00+08:00</updated>
+    <published>2026-12-22T00:00:00+08:00</published><updated>2026-12-31T00:00:00+08:00</updated>
     <author><name>Joe Tay</name><uri>https://joetay.com/about-joe/</uri></author>
     <summary type="text">Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s 27.5% jump misleads.</summary>
   </entry>
