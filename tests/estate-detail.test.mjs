@@ -305,6 +305,38 @@ test('shared price records keep every sale, grouping repeated block and storey l
   assert.ok(answers(tx.map(r => ({ ...r, resale_price: '400000' })))[1].startsWith('All 12 sales'));
 });
 
+test('LRT shortcuts keep joint leaders and rank eligible stations by count, independently of share', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'SENGKANG' && p.id === '4-room');
+  const t = 'Sengkang';
+  const groups = ['Rumbia', 'Fernvale', 'Bakau', 'Compassvale', 'Renjong'].map((station, i) => ({
+    town: t, station, street: 'SENGKANG ST ' + (i + 1), blocks: ['10', '11', '12'],
+  }));
+  const render = counts => {
+    const tx = groups.flatMap(({ street, blocks }, i) => Array.from({ length: 10 + i }, (_, j) =>
+      sale({ town: page.town, flat_type: page.ft, street_name: street, block: blocks[j % 3],
+        resale_price: String(j < counts[i] ? page.budget : page.budget + 0.01) })));
+    const rail = { ...stationComparison(t, { id: page.id, tx }, groups, 'LRT'), network: 'LRT' };
+    return detailBody({ page, t, townSlug: 'sengkang', tx, st: detailStats(tx), rail, window12,
+      compare: [], rent: null, other: null, valueCard: '', esc: String }).split('<section id="lrt-prices"')[1].split('</section>')[0];
+  };
+  const section = render([8, 8, 4, 9, 5]);
+  assert.match(section, /href="#lrt-budget-heading"/);
+  const [intro, ranks] = section.split('<div id="lrt-budget">')[1].split('<details>');
+  assert.match(intro, /Of the 34 sales within this budget, 34 were in the station groups/);
+  assert.match(intro, /Compassvale · 9 sales.*Fernvale · 8 sales.*Rumbia · 8 sales/);
+  assert.doesNotMatch(intro, /Renjong|Bakau/);
+  assert.match(ranks, /Compare 4 LRT stations/);
+  assert.doesNotMatch(ranks, /Bakau/);
+  assert.match(ranks, /Compassvale<br><small>Rank 1<.*9 of 13.*69\.2%/);
+  assert.match(ranks, /Fernvale<br><small>Joint rank 2<.*8 of 11.*72\.7%/);
+  assert.match(ranks, /Rumbia<br><small>Joint rank 2<.*8 of 10.*80\.0%/);
+  assert.match(ranks, /Renjong<br><small>Rank 4<.*5 of 14.*35\.7%/);
+  const tied = render([6, 6, 6, 5, 4]);
+  assert.ok(tied.includes('Bakau LRT, Fernvale LRT and Rumbia LRT tied for the most with 6 sales each'));
+  assert.equal(tied.match(/Joint rank 1</g).length, 3);
+  assert.doesNotMatch(render([0, 5, 4, 0, 1]), /lrt-budget/);
+});
+
 test('station answers include ties at either end of the displayed median range only once', () => {
   const page = DETAIL_PAGES.find(p => p.town === 'JURONG WEST' && p.id === '5-room');
   const t = 'Jurong West';
@@ -573,10 +605,22 @@ function checkLine(townName, line, id) {
     }
     return;
   }
-  const examples = counts.filter(([, count]) => count >= 5)
-    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).slice(0, 2);
-  assert.equal(section.includes('id="lrt-budget"'), examples.length === 2);
-  if (examples.length === 2) {
+  const ranked = counts.filter(([, count]) => count >= 5)
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+  assert.equal(section.includes('id="lrt-budget"'), ranked.length >= 2);
+  assert.equal(section.includes('href="#lrt-budget-heading"'), ranked.length >= 2);
+  if (ranked.length >= 2) {
+    const examples = ranked.filter(([, n]) => n >= ranked[1][1]);
+    const rows = section.split('<table class="station-counts"')[1].split('</tbody>')[0].split('<tr role="row">').slice(2);
+    assert.equal(rows.length, ranked.length);
+    for (const [i, [name, count]] of ranked.entries()) {
+      const total = samples.get(name).length;
+      const rank = 1 + ranked.filter(([, n]) => n > count).length;
+      const label = ranked.filter(([, n]) => n === count).length > 1 ? 'Joint rank' : 'Rank';
+      assert.ok(rows[i].includes(`${name}<br><small>${label} ${rank}</small>`), name);
+      assert.ok(rows[i].includes(`data-station-sales="${name}" data-station-limit="${cap}">${count} of ${total}</span>`));
+      assert.ok(rows[i].includes(`data-label="Share">${(100 * count / total).toFixed(1)}%</td>`));
+    }
     const near = counts.reduce((sum, [, count]) => sum + count, 0);
     assert.ok(section.includes(`Of the ${upTo(salePrices(html))} sales within this budget, ${near} were in the station groups`));
     for (const [name, count] of examples) {
