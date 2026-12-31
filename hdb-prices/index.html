@@ -283,6 +283,24 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+#town-ranges,.town-range,.town-range :is(summary,a),#range-link{scroll-margin-block:max(94px,4rem)}
+/* Keep the previous flat type's numbers above the sticky header on a jump. */
+.town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
+#town-ranges>p,#town-ranges,#town-ranges+p,#town-ranges+p+p{margin-bottom:14px}
+#range-link,.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
+#range-link:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.town-range{border-bottom:1px solid #bdc9cf;overflow-wrap:anywhere}
+.town-range summary{min-height:48px;cursor:pointer;padding:14px 0;font-weight:700;color:var(--emerald-text)}
+.town-range summary span{display:block;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.town-range[open] summary span{display:none}
+.town-range>p{font-size:.9rem;color:var(--muted)}
+.town-range>a{font-weight:600;margin-bottom:6px}
+.town-range .town-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px;margin:4px 0 12px}
+.town-range .town-guides a{padding:6px 0}
+.town-range .callouts{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px;margin:10px 0}
+.town-range .callouts p{padding:12px 16px}
+.callouts strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.callouts span{display:block}
 #near-mrt,#near-mrt h3{scroll-margin-top:88px}
 #near-mrt h3{margin:22px 0 10px;font-size:1.05rem}
 #near-mrt p{margin:10px 0 14px}
@@ -564,7 +582,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <h2 id="compare-towns">Compare 26 towns by flat type</h2>
   <div class="town-tools" hidden>
     <label for="town-view">Flat type</label>
-    <select id="town-view" aria-controls="town-table">
+    <select id="town-view" aria-controls="town-table town-ranges">
       <option value="1">All flats</option>
       <option value="4">2-room</option>
       <option value="5">3-room</option>
@@ -575,7 +593,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than 10 sales.<span hidden> Select a heading to sort.</span></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than 10 sales.<span hidden> Select a heading to sort.</span><br><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -619,14 +637,102 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <p>Totals include every HDB flat type. The five price columns cover 2-room to 5-room and Executive flats. A blank price and count mean fewer than 10 sales for that type. The Singapore figures include those sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
   </details>
-  <div class="callouts">
-    <p><strong>Cheapest town for a 4-room resale flat</strong><br><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a>: median $530,000 across 611 sales.</p>
-    <p><strong>Most expensive town for a 4-room resale flat</strong><br><a href="/hdb-prices/central-area/#4-room">Central Area</a>: median $1,160,000 across 90 sales.</p>
-  </div>
-  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>
-  <p>See every sale by floor and street: <a href="/hdb-prices/ang-mo-kio/3-room/">Ang Mo Kio 3-room flats</a>, <a href="/hdb-prices/ang-mo-kio/4-room/">Ang Mo Kio 4-room flats</a>, <a href="/hdb-prices/bedok/3-room/">Bedok 3-room flats</a>, <a href="/hdb-prices/bedok/4-room/">Bedok 4-room flats</a>, <a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok 3-room flats</a>, <a href="/hdb-prices/bukit-batok/2-room/">Bukit Batok 2-room flats</a>, <a href="/hdb-prices/bukit-batok/4-room/">Bukit Batok 4-room flats</a>, <a href="/hdb-prices/bukit-batok/5-room/">Bukit Batok 5-room flats</a>, <a href="/hdb-prices/bukit-panjang/4-room/">Bukit Panjang 4-room flats</a>, <a href="/hdb-prices/bukit-panjang/3-room/">Bukit Panjang 3-room flats</a>, <a href="/hdb-prices/bukit-panjang/5-room/">Bukit Panjang 5-room flats</a>, <a href="/hdb-prices/central-area/4-room/">Central Area 4-room flats</a>, <a href="/hdb-prices/choa-chu-kang/4-room/">Choa Chu Kang 4-room flats</a>, <a href="/hdb-prices/clementi/3-room/">Clementi 3-room flats</a>, <a href="/hdb-prices/clementi/4-room/">Clementi 4-room flats</a>, <a href="/hdb-prices/hougang/4-room/">Hougang 4-room flats</a>, <a href="/hdb-prices/hougang/3-room/">Hougang 3-room flats</a>, <a href="/hdb-prices/jurong-east/3-room/">Jurong East 3-room flats</a>, <a href="/hdb-prices/jurong-west/3-room/">Jurong West 3-room flats</a>, <a href="/hdb-prices/jurong-west/4-room/">Jurong West 4-room flats</a>, <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room flats</a>, <a href="/hdb-prices/pasir-ris/4-room/">Pasir Ris 4-room flats</a>, <a href="/hdb-prices/pasir-ris/5-room/">Pasir Ris 5-room flats</a>, <a href="/hdb-prices/punggol/3-room/">Punggol 3-room flats</a>, <a href="/hdb-prices/punggol/4-room/">Punggol 4-room flats</a>, <a href="/hdb-prices/sembawang/4-room/">Sembawang 4-room flats</a>, <a href="/hdb-prices/sembawang/5-room/">Sembawang 5-room flats</a>, <a href="/hdb-prices/sengkang/4-room/">Sengkang 4-room flats</a>, <a href="/hdb-prices/sengkang/3-room/">Sengkang 3-room flats</a>, <a href="/hdb-prices/sengkang/5-room/">Sengkang 5-room flats</a>, <a href="/hdb-prices/tampines/3-room/">Tampines 3-room flats</a>, <a href="/hdb-prices/tampines/4-room/">Tampines 4-room flats</a>, <a href="/hdb-prices/tampines/5-room/">Tampines 5-room flats</a>, <a href="/hdb-prices/woodlands/3-room/">Woodlands 3-room flats</a>, <a href="/hdb-prices/woodlands/4-room/">Woodlands 4-room flats</a>, <a href="/hdb-prices/woodlands/5-room/">Woodlands 5-room flats</a>, <a href="/hdb-prices/yishun/maisonette/">Yishun maisonettes</a>, <a href="/hdb-prices/yishun/4-room/">Yishun 4-room flats</a>, <a href="/hdb-prices/yishun/3-room/">Yishun 3-room flats</a>, <a href="/hdb-prices/yishun/2-room/">Yishun 2-room flats</a>, <a href="/hdb-prices/yishun/5-room/">Yishun 5-room flats</a>.</p>
+  <section id="town-ranges" aria-labelledby="range-heading" tabindex="-1">
+  <h2 id="range-heading">Lowest and highest town medians by flat type</h2>
+  <p>Compare town medians for the 12 months to Nov 2026. Each town needs at least 10 sales of that flat type.</p>
+  <details class="town-range" id="range-2-room">
+    <summary>2-room medians · 19 towns <span>$280,000 to $426,444</span></summary>
+    <p>Dec 2025 to Nov 2026 · 10+ sales per town</p>
+    <div class="callouts">
+      <p>Lowest 2-room median <strong>$280,000</strong> <span><a href="/hdb-prices/geylang/#2-room">Geylang</a> · 17 sales</span> <span><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a> · 21 sales</span></p>
+      <p>Highest 2-room median <strong>$426,444</strong> <span><a href="/hdb-prices/tampines/#2-room">Tampines</a> · 10 sales</span></p>
+    </div>
+    <a href="/hdb-prices/2-room-flat-prices.html">2-room prices by town, lease and floor</a>
+    <p>Sales by street and floor</p>
+    <div class="town-guides"><a href="/hdb-prices/bukit-batok/2-room/">Bukit Batok 2-room flats</a>
+      <a href="/hdb-prices/yishun/2-room/">Yishun 2-room flats</a></div>
+  </details>
+  <details class="town-range" id="range-3-room">
+    <summary>3-room medians · 26 towns <span>$375,000 to $609,000</span></summary>
+    <p>Dec 2025 to Nov 2026 · 10+ sales per town</p>
+    <div class="callouts">
+      <p>Lowest 3-room median <strong>$375,000</strong> <span><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a> · 424 sales</span></p>
+      <p>Highest 3-room median <strong>$609,000</strong> <span><a href="/hdb-prices/pasir-ris/#3-room">Pasir Ris</a> · 20 sales</span></p>
+    </div>
+    <a href="/hdb-prices/3-room-flat-prices.html">3-room prices by town, lease and floor</a>
+    <p>Sales by street and floor</p>
+    <div class="town-guides"><a href="/hdb-prices/ang-mo-kio/3-room/">Ang Mo Kio 3-room flats</a>
+      <a href="/hdb-prices/bedok/3-room/">Bedok 3-room flats</a>
+      <a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok 3-room flats</a>
+      <a href="/hdb-prices/bukit-panjang/3-room/">Bukit Panjang 3-room flats</a>
+      <a href="/hdb-prices/clementi/3-room/">Clementi 3-room flats</a>
+      <a href="/hdb-prices/hougang/3-room/">Hougang 3-room flats</a>
+      <a href="/hdb-prices/jurong-east/3-room/">Jurong East 3-room flats</a>
+      <a href="/hdb-prices/jurong-west/3-room/">Jurong West 3-room flats</a>
+      <a href="/hdb-prices/punggol/3-room/">Punggol 3-room flats</a>
+      <a href="/hdb-prices/sengkang/3-room/">Sengkang 3-room flats</a>
+      <a href="/hdb-prices/tampines/3-room/">Tampines 3-room flats</a>
+      <a href="/hdb-prices/woodlands/3-room/">Woodlands 3-room flats</a>
+      <a href="/hdb-prices/yishun/3-room/">Yishun 3-room flats</a></div>
+  </details>
+  <details class="town-range" id="range-4-room">
+    <summary>4-room medians · 26 towns <span>$530,000 to $1,160,000</span></summary>
+    <p>Dec 2025 to Nov 2026 · 10+ sales per town</p>
+    <div class="callouts">
+      <p>Lowest 4-room median <strong>$530,000</strong> <span><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a> · 611 sales</span></p>
+      <p>Highest 4-room median <strong>$1,160,000</strong> <span><a href="/hdb-prices/central-area/#4-room">Central Area</a> · 90 sales</span></p>
+    </div>
+    <a href="/hdb-prices/4-room-flat-prices.html">4-room prices by town, lease and floor</a>
+    <p>Sales by street and floor</p>
+    <div class="town-guides"><a href="/hdb-prices/ang-mo-kio/4-room/">Ang Mo Kio 4-room flats</a>
+      <a href="/hdb-prices/bedok/4-room/">Bedok 4-room flats</a>
+      <a href="/hdb-prices/bukit-batok/4-room/">Bukit Batok 4-room flats</a>
+      <a href="/hdb-prices/bukit-panjang/4-room/">Bukit Panjang 4-room flats</a>
+      <a href="/hdb-prices/central-area/4-room/">Central Area 4-room flats</a>
+      <a href="/hdb-prices/choa-chu-kang/4-room/">Choa Chu Kang 4-room flats</a>
+      <a href="/hdb-prices/clementi/4-room/">Clementi 4-room flats</a>
+      <a href="/hdb-prices/hougang/4-room/">Hougang 4-room flats</a>
+      <a href="/hdb-prices/jurong-west/4-room/">Jurong West 4-room flats</a>
+      <a href="/hdb-prices/pasir-ris/4-room/">Pasir Ris 4-room flats</a>
+      <a href="/hdb-prices/punggol/4-room/">Punggol 4-room flats</a>
+      <a href="/hdb-prices/sembawang/4-room/">Sembawang 4-room flats</a>
+      <a href="/hdb-prices/sengkang/4-room/">Sengkang 4-room flats</a>
+      <a href="/hdb-prices/tampines/4-room/">Tampines 4-room flats</a>
+      <a href="/hdb-prices/woodlands/4-room/">Woodlands 4-room flats</a>
+      <a href="/hdb-prices/yishun/4-room/">Yishun 4-room flats</a></div>
+  </details>
+  <details class="town-range" id="range-5-room">
+    <summary>5-room medians · 26 towns <span>$635,000 to $1,480,000</span></summary>
+    <p>Dec 2025 to Nov 2026 · 10+ sales per town</p>
+    <div class="callouts">
+      <p>Lowest 5-room median <strong>$635,000</strong> <span><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a> · 471 sales</span></p>
+      <p>Highest 5-room median <strong>$1,480,000</strong> <span><a href="/hdb-prices/central-area/#5-room">Central Area</a> · 28 sales</span></p>
+    </div>
+    <a href="/hdb-prices/5-room-flat-prices.html">5-room prices by town, lease and floor</a>
+    <p>Sales by street and floor</p>
+    <div class="town-guides"><a href="/hdb-prices/bukit-batok/5-room/">Bukit Batok 5-room flats</a>
+      <a href="/hdb-prices/bukit-panjang/5-room/">Bukit Panjang 5-room flats</a>
+      <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room flats</a>
+      <a href="/hdb-prices/pasir-ris/5-room/">Pasir Ris 5-room flats</a>
+      <a href="/hdb-prices/sembawang/5-room/">Sembawang 5-room flats</a>
+      <a href="/hdb-prices/sengkang/5-room/">Sengkang 5-room flats</a>
+      <a href="/hdb-prices/tampines/5-room/">Tampines 5-room flats</a>
+      <a href="/hdb-prices/woodlands/5-room/">Woodlands 5-room flats</a>
+      <a href="/hdb-prices/yishun/5-room/">Yishun 5-room flats</a></div>
+  </details>
+  <details class="town-range" id="range-executive">
+    <summary>Executive medians · 21 towns <span>$762,500 to $1,375,000</span></summary>
+    <p>Dec 2025 to Nov 2026 · 10+ sales per town</p>
+    <div class="callouts">
+      <p>Lowest Executive median <strong>$762,500</strong> <span><a href="/hdb-prices/sembawang/#executive">Sembawang</a> · 68 sales</span></p>
+      <p>Highest Executive median <strong>$1,375,000</strong> <span><a href="/hdb-prices/bukit-timah/#executive">Bukit Timah</a> · 11 sales</span></p>
+    </div>
+    <a href="/hdb-prices/executive-flat-prices.html">Executive prices by town, lease and floor</a>
+  </details>
+  </section>
+  <p>For a six-month comparison with remaining lease, see <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">the cheapest towns for 4-room and 5-room resale flats</a>.</p>
+  <p>Sales by flat model · <a href="/hdb-prices/yishun/maisonette/">Yishun maisonettes</a></p>
   <p>2,082 flats sold for $1 million or more in these 12 months. See <a href="/hdb-prices/million-dollar-flats.html">million-dollar HDB flats by town and flat type</a>.</p>
-  <p>For one flat type across Singapore, see <a href="/hdb-prices/2-room-flat-prices.html">2-room flat prices</a>, <a href="/hdb-prices/3-room-flat-prices.html">3-room flat prices</a>, <a href="/hdb-prices/4-room-flat-prices.html">4-room flat prices</a>, <a href="/hdb-prices/5-room-flat-prices.html">5-room flat prices</a> and <a href="/hdb-prices/executive-flat-prices.html">Executive flat prices</a>.</p>
   <script>
   (function () {
     var table = document.getElementById('town-table');
@@ -690,6 +796,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       });
     });
 
+    var rangeLink = document.getElementById('range-link');
+    var ranges = Array.from(document.querySelectorAll('.town-range'));
+    function showRange(selected) {
+      var active = ranges.find(function (item) { return item.id === 'range-' + selected.toLowerCase(); });
+      ranges.forEach(function (item) { item.open = item === active; });
+      rangeLink.setAttribute('href', active ? '#' + active.id : '#town-ranges');
+      rangeLink.textContent = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+    }
+    function openTarget() {
+      // During the first render the URL is available before :target in some browsers.
+      var target = ranges.find(function (item) { return '#' + item.id === location.hash; });
+      if (target) target.open = true;
+      return target;
+    }
     var applied;
     function showView() {
       applied = view.value;
@@ -713,6 +833,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than 10 sales' :
           median + ' median · ' + sg[sales].textContent + ' sales');
       document.getElementById('town-method').hidden = !!col;
+      showRange(selected);
       sortBy(0, true);
     }
 
@@ -751,6 +872,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     view.addEventListener('change', function () { showView(); remember(); });
     showView();
     restoreView();
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+    rangeLink.addEventListener('click', function (event) {
+      // Repeating the same fragment can clear history.state in Firefox without
+      // a popstate event. Keep both comparisons on this history entry.
+      if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          rangeLink.hash !== location.hash) return;
+      event.preventDefault();
+      var target = openTarget();
+      var destination = target ? target.querySelector('summary') : document.getElementById('town-ranges');
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: 'start' });
+    });
     // Let the browser finish restoring form controls on same-page Back/Forward.
     window.addEventListener('popstate', function () { setTimeout(restoreView, 0); });
     window.addEventListener('pageshow', function () { view.value = applied; });
@@ -758,6 +892,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       if (!chosen && view.value === '0' && table.scrollWidth > container.clientWidth) {
         view.value = '1';
         showView();
+        openTarget();
       }
     }
     window.addEventListener('resize', fitTable);

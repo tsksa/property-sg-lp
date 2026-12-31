@@ -179,7 +179,7 @@ async function visitHeading({ top = 42, type = 'navigate', active, managed, hidd
 }
 
 test('a guide section can move below the screen before the search and calculator finish loading', async () => {
-  for (const target of ['#hdb-financing', '#hdb-towns', '#condo-districts', '#bto-assumptions']) {
+  for (const target of ['#hdb-financing', '#hdb-towns', '#condo-districts', '#bto-assumptions', '#town-ranges', '.town-range']) {
     assert.deepEqual(await visitHeading({ target, top: 1240 }), [['start', 'instant']], target);
     assert.deepEqual(await visitHeading({ target, top: 96 }), [], target);
     assert.deepEqual(await visitHeading({ target, top: 1240, cancel: 'wheel' }), [], target);

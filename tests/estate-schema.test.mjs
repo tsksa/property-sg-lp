@@ -1186,7 +1186,7 @@ test('the hub tables every town plus Singapore, and its FAQ names the cheapest t
   for (const label of ['4-room', '5-room']) {
     assert.ok(!faq.mainEntity.some((q) => q.name === `Which town has the cheapest ${label} HDB resale flats?`), `hub FAQ repeats the cheapest-${label} article`);
   }
-  assert.match(html, /<div class="callouts">[\s\S]*?<\/div>\s*<p>[^<]*<a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">cheapest 4-room and 5-room towns explained<\/a>/);
+  assert.match(html, /<div class="callouts">[\s\S]*?<\/section>\s*<p>For a six-month comparison with remaining lease, see <a href="\/insights\/cheapest-4-room-5-room-hdb-resale-flats\.html">the cheapest towns for 4-room and 5-room resale flats<\/a>/);
   assert.ok(html.includes(faqHtml(faq, esc)), 'visible hub FAQ differs from the FAQPage JSON-LD');
   assert.match(html, /<h2>Selling\? Check what flats like yours transacted for<\/h2>[\s\S]*?href="\/valuation\.html"/);
 });
@@ -1735,6 +1735,78 @@ test('keyboard focus in the HDB price table clears fixed bars and the pinned tow
   assert.equal(move(225), 200);
 });
 
+test('the hub names every town tied at each end of the annual median range for its flat type', () => {
+  const html = readHub();
+  const [fields, ...rows] = fs.readFileSync(path.join(ROOT, 'hdb-prices', HUB_CSV), 'utf8')
+    .trimEnd().split('\n').map(row => row.split(','));
+  const types = ['2-room', '3-room', '4-room', '5-room', 'executive'];
+  const groups = [...html.matchAll(/<details class="town-range" id="range-([^"]+)">([\s\S]*?)<\/details>/g)];
+  assert.deepEqual(groups.map(m => m[1]), types);
+  for (const [, id, group] of groups) {
+    const col = fields.indexOf(id.replace('-', '_') + '_median_sgd');
+    const towns = rows.filter(row => row[1] === 'town' && Number(row[col + 1]) >= MIN_TYPE_SALES);
+    const prices = towns.map(row => Number(row[col]));
+    const bounds = [...new Set([Math.min(...prices), Math.max(...prices)])];
+    const cards = [...group.matchAll(/<p>(Lowest|Highest|Shared) ([^ ]+) median <strong>([^<]+)<\/strong>(.*?)<\/p>/g)];
+    assert.ok(group.includes('· ' + towns.length + ' towns '));
+    assert.equal(cards.length, bounds.length);
+    assert.ok(group.includes('href="/hdb-prices/' + id + '-flat-prices.html"'));
+    for (const [i, [, label, type, price, places]] of cards.entries()) {
+      assert.equal(type.toLowerCase(), id);
+      assert.equal(label, bounds.length === 1 ? 'Shared' : ['Lowest', 'Highest'][i]);
+      assert.equal(price, '$' + bounds[i].toLocaleString('en-SG'));
+      const actual = [...places.matchAll(/<a href="\/hdb-prices\/([a-z-]+)\/#([^"]+)">([^<]+)<\/a> · ([\d,]+) sales/g)]
+        .map(([, slug, section, town, count]) => {
+          assert.equal(section, id);
+          assert.ok(readTown(slug).includes('id="' + id + '"'));
+          return [decode(town), count];
+        });
+      const expected = towns.filter(row => Number(row[col]) === bounds[i])
+        .map(row => [row[0], Number(row[col + 1]).toLocaleString('en-SG')]);
+      assert.deepEqual(actual.sort(), expected.sort());
+    }
+    const links = [...group.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([\w-]+)\/"/g)];
+    const expected = townDirs().filter(town => fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html')));
+    assert.ok(links.every(m => m[2] === id));
+    assert.deepEqual(links.map(m => m[1]).sort(), expected.sort());
+  }
+  assert.ok(html.includes('href="/hdb-prices/yishun/maisonette/"'));
+});
+
+test('the price shortcut follows the selected flat type, including a repeated jump and a direct link', () => {
+  const html = readHub();
+  const ranges = ['2-room', '3-room', '4-room', '5-room', 'executive'].map(id => ({ id: 'range-' + id }));
+  const link = { setAttribute(name, value) { assert.equal(name, 'href'); this.hash = value; } };
+  const ctx = {
+    document: {
+      getElementById(id) { assert.equal(id, 'range-link'); return link; },
+      querySelectorAll(selector) { assert.equal(selector, '.town-range'); return ranges; },
+    },
+    location: { hash: '#range-2-room' },
+  };
+  runInNewContext(html.slice(html.indexOf('    var rangeLink ='), html.indexOf('    var applied;')), ctx);
+  assert.equal(ctx.openTarget(), ranges[0]);
+  assert.equal(ranges[0].open, true);
+  for (const type of ['All flats', '2-room', '3-room', '4-room', '5-room', 'Executive', 'All columns']) {
+    ctx.showRange(type);
+    const id = 'range-' + type.toLowerCase();
+    if (type.startsWith('All')) {
+      assert.equal(link.hash, '#town-ranges');
+      assert.ok(ranges.every(r => !r.open));
+    } else {
+      assert.equal(link.hash, '#' + id);
+      assert.ok(link.textContent.includes(type));
+      assert.deepEqual(ranges.filter(r => r.open).map(r => r.id), [id]);
+      const target = ranges.find(r => r.id === id);
+      target.open = false;
+      ctx.location.hash = link.hash;
+      assert.equal(ctx.openTarget(), target);
+      assert.equal(target.open, true);
+    }
+  }
+  assert.match(html, /showRange\(selected\);\s*sortBy\(0, true\);/);
+});
+
 test('the hub carries an explicit ranking to section links and restores each entry on Back', () => {
   const hub = readHub();
   const script = hub.slice(hub.indexOf('    function remember()'), hub.indexOf('    function fitTable()'));
@@ -1750,6 +1822,7 @@ test('the hub carries an explicit ranking to section links and restores each ent
   const ctx = {
     history, view, heads, container: { clientWidth: 320 }, applied: undefined,
     table: { scrollWidth: 800, querySelector: () => heads[sort] },
+    openTarget() {}, rangeLink: { hash: '#range-5-room', addEventListener(name, fn) { events[name] = fn; } },
     document: { querySelector: () => ({}) }, window: { addEventListener: (name, fn) => { events[name] = fn; } },
     setTimeout: fn => fn(),
     sortBy(col, up) { sort = col; asc = up; moves++; },
@@ -1767,6 +1840,19 @@ test('the hub carries an explicit ranking to section links and restores each ent
   assert.equal(history.state.extra, 'keep');
   assert.deepEqual({ ...history.state.townPrices }, first);
   assert.equal(moves, before, 'no reordering while following a section link');
+  // Only a repeated, unmodified jump should bypass fragment navigation.
+  const calls = [];
+  ctx.location = { hash: '#compare-towns' };
+  const event = { preventDefault() { calls.push('prevent'); } };
+  events.click(event);
+  ctx.location.hash = '#range-5-room';
+  events.click({ ...event, ctrlKey: true });
+  assert.deepEqual(calls, []);
+  const summary = { focus() { calls.push('focus'); }, scrollIntoView() { calls.push('scroll'); } };
+  ctx.openTarget = () => ({ querySelector(selector) { assert.equal(selector, 'summary'); return summary; } });
+  events.click(event);
+  assert.deepEqual(calls, ['prevent', 'focus', 'scroll']);
+  assert.deepEqual({ ...history.state.townPrices }, first);
   history.state = { townPrices: { view: '5', sort: 5, asc: true } };
   events.popstate();
   assert.deepEqual([view.value, sort, asc], ['5', 5, true]);
@@ -1781,7 +1867,7 @@ test('the hub carries an explicit ranking to section links and restores each ent
 test('the price selector links only published samples and pairs each median with its own sales count', () => {
   const hub = readHub();
   assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
-  assert.ok(hub.includes('<select id="town-view" aria-controls="town-table">'));
+  assert.ok(hub.includes('<select id="town-view" aria-controls="town-table town-ranges">'));
   assert.ok(hub.includes('class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns"'));
   // Only full views pin the first column. Both views need a readable dark surface.
   assert.match(hub, /\.hub-tbl:where\(:not\(\.town-compact\)\) :is\(th,td\):first-child\{position:sticky/);
