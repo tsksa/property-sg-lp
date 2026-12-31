@@ -158,6 +158,8 @@ const PRICE_TABLE_FOCUS = new Map([
 ]);
 
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
+// Keep the 3- to 5-room comparison when annual 2-room sales fall below the threshold.
+const OPTIONAL_TWO_ROOM_TOWNS = new Set(['Sengkang', 'Tampines', 'Woodlands']);
 const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Jurong East', 'Sembawang', 'Sengkang', 'Tampines',
   ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
 export const linkToAskingPrice = t => BUYER_PRICE_TOWNS.has(t) || compareSmallFlats(t) ||
@@ -352,7 +354,8 @@ export function bukitMerahBudget(types, latestFullMonth, streetName, esc) {
 export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false, annualBudget = false }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
-  const includeTwo = compareSmallFlats(t);
+  const includeTwo = compareSmallFlats(t) ||
+    (OPTIONAL_TWO_ROOM_TOWNS.has(t) && types.some(row => row.id === '2-room'));
   const months = window12.slice(0, recentPriceMonths(t));
   const recentSalesFor = (type) => type.tx.filter(r => months.includes(r.month));
   const cell = (med, n) => `<td><b>${money(med)}</b><br>${n} sales</td>`;
@@ -467,7 +470,7 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
       desc: `Pasir Ris HDB medians ${period}. 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}. Compare sizes and leases of flats sold for ${money(FLOOR_AREA_BUDGET)} or less.`,
     };
   }
-  if ((t === 'Bukit Batok' || t === 'Hougang') && two && three && four && five) {
+  if ((t === 'Bukit Batok' || t === 'Hougang' || OPTIONAL_TWO_ROOM_TOWNS.has(t)) && two && three && four && five) {
     return {
       title: `${t} 2- to 5-Room HDB Resale Prices | PropertySG`,
       desc: `${t} HDB medians ${period}. 2-room ${shortPrice(two)}, 3-room ${shortPrice(three)}, 4-room ${shortPrice(four)}, 5-room ${shortPrice(five)}.`,
@@ -1040,7 +1043,7 @@ const COMPARE_LISTINGS = '<a href="/buy/#compare-listings">Compare two asking pr
 // Keep the shortcuts tied to sections that qualified in this month's data.
 export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, compareThreeSizes, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
-  const showTwo = compareSmallFlats(t) || t === 'Woodlands';
+  const showTwo = compareSmallFlats(t) || OPTIONAL_TWO_ROOM_TOWNS.has(t);
   // The price table already shows the 12-month medians above this section.
   const hasComparison = compareFourSizes || compareThreeSizes;
   const links = hasComparison
