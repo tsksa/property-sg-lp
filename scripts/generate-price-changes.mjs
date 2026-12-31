@@ -42,21 +42,31 @@ const millionRise = Math.round(((national.million - national.millionBefore) / na
 const share = (a, b) => `${((a / b) * 100).toFixed(1)}%`;
 
 const axis = Math.ceil(Math.max(...towns.map((t) => Math.abs(t.similar))));
+const measures = [
+  ['Sales', (t) => num(t.sales)],
+  ['Median price', (t) => money(t.median)],
+  ['Median change', (t) => signed(t.plain)],
+  ['Similar flats', (t) => signed(t.similar)],
+  ['Same street', (t) => signed(t.street)],
+];
 const chart = `<figure class="pc" aria-labelledby="pc-title">
-<figcaption id="pc-title"><strong>Price change for similar flats, by town</strong><span>12 months to November 2026 against the 12 months before</span></figcaption>
+<figcaption id="pc-title"><strong>Price change for similar flats, by town</strong><span>12 months to November 2026 against the 12 months before</span><span>Choose a town to see its median price and sales count.</span></figcaption>
 <ul class="pc-rows">
-${towns.map((t) => `<li title="${t.town}: ${signed(t.similar)} for similar flats, ${num(t.sales)} sales"><span class="pc-t">${t.town}</span><span class="pc-b" aria-hidden="true"><i class="${t.similar < 0 ? 'dn' : 'up'}" style="width:${(Math.abs(t.similar) / axis * 50).toFixed(1)}%"></i></span><span class="pc-v">${signed(t.similar)}</span></li>`).join('\n')}
+${towns.map((t) => `<li><a href="#prices-${t.slug}" title="${num(t.sales)} sales"><span class="pc-t">${t.town.replace('/', '/<wbr>')}</span><span class="pc-b" aria-hidden="true"><i class="${t.similar < 0 ? 'dn' : 'up'}" style="width:${(Math.abs(t.similar) / axis * 50).toFixed(1)}%"></i></span><span class="pc-v">${signed(t.similar)}</span></a></li>`).join('\n')}
 </ul>
 </figure>`;
 
 const CSS = `
-.pc{margin:28px 0;padding:20px 22px;border:1px solid rgba(127,127,127,.28);border-radius:12px}
+.pc{container-type:inline-size;margin:28px 0;padding:20px 22px;border:1px solid rgba(127,127,127,.28);border-radius:12px}
 .pc figcaption{margin-bottom:14px;line-height:1.45}
 .pc figcaption span{display:block;font-size:.86rem;opacity:.85}
 .article-body .pc-rows{list-style:none;margin:0;padding:0}
-.article-body .pc-rows li{display:grid;grid-template-columns:138px 1fr 58px;gap:10px;align-items:center;margin:0;padding:3px 0;font-size:.88rem;line-height:1.3}
+.article-body .pc-rows li{margin:0;padding:0;font-size:.9rem;line-height:1.3}
 .article-body .pc-rows li::before{content:none}
-.article-body .pc-rows li:hover{background:rgba(127,127,127,.12)}
+.article-body .pc-rows a{display:grid;grid-template-columns:8.75rem 1fr 3.75rem;gap:4px 10px;align-items:center;min-height:32px;padding:3px 0;border:0;color:inherit;scroll-margin-block:6rem}
+.pc-t{text-decoration:underline;text-underline-offset:.16em;overflow-wrap:anywhere}
+.pc-rows a:hover{background:rgba(127,127,127,.12)}
+.pc-rows a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .pc-b{position:relative;height:14px}
 .pc-b::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:currentColor;opacity:.35}
 .pc-b i{position:absolute;top:0;height:100%;min-width:2px}
@@ -65,8 +75,22 @@ const CSS = `
 .pc-v{text-align:right;font-variant-numeric:tabular-nums}
 html.jt-theme-dark .pc-b .up{background:#3f8ae0}
 html.jt-theme-dark .pc-b .dn{background:#e0606f}
-.pc-table td:not(:first-child),.pc-table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:480px){.pc{padding:16px 14px}.article-body .pc-rows li{grid-template-columns:104px 1fr 52px;gap:8px;font-size:.82rem}}`;
+@container (width > 42rem){
+  .article-body .pc-table tr>:not(:first-child){text-align:right}
+  /* A jump from the chart can leave the column headings off screen. */
+  .pc-table tr:has(a:target) td{background:var(--cream)}
+  html.jt-theme-dark .pc-table tr:has(a:target) td{background:var(--navy)}
+  .pc-table tr:has(a:target) td::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--figures-muted);font-weight:600;margin-bottom:2px}
+}
+@media(max-width:480px){.pc{padding:16px 14px}}
+@media(pointer:coarse){.article-body .pc-rows a{min-height:44px}}
+@container (max-width:24rem){
+  .article-body .pc-rows a{grid-template-columns:6.5rem 1fr 3.5rem;column-gap:8px}
+}
+@container (max-width:15rem){
+  .article-body .pc-rows a{grid-template-columns:1fr 3.5rem;padding-block:8px}
+  .pc-t{grid-column:1/-1}
+}`;
 
 const body = `
 <div class="callout"><strong>The short answer</strong><p>Similar HDB resale flats cost about the same as a year earlier: ${signed(national.similar)} across Singapore in the 12 months to November 2026. Only ${word(big.length)} of 26 towns moved by more than 2%: ${list(big.map((t) => `${t.town} (${signed(t.similar)})`))}. Prices for similar flats rose in ${up} towns and fell in ${down}.</p></div>
@@ -91,17 +115,20 @@ ${chart}
 
 <h2>Did smaller or larger flats do better?</h2>
 <p>Larger flats held up slightly better. Similar 5-room flats rose ${size(national.byType['5 ROOM'])} and executive flats ${size(national.byType.EXECUTIVE)}. Four-room flats were flat at ${signed(national.byType['4 ROOM'])}, and 3-room flats slipped ${size(national.byType['3 ROOM'])}.</p>
+<p>The town medians below combine all flat types. To compare prices and remaining leases by town, choose <a href="/hdb-prices/3-room-flat-prices.html#by-town">3-room flats</a>, <a href="/hdb-prices/4-room-flat-prices.html#by-town">4-room flats</a>, <a href="/hdb-prices/5-room-flat-prices.html#by-town">5-room flats</a> or <a href="/hdb-prices/executive-flat-prices.html#by-town">executive flats</a>.</p>
 
 <h2>More million-dollar flats, but not because prices jumped</h2>
 <p>${num(national.million)} flats sold for $1 million or more in the 12 months to November 2026, up ${millionRise}% from ${num(national.millionBefore)}. That is ${share(national.million, national.sales)} of all resale flats sold, against ${share(national.millionBefore, national.salesBefore)} a year earlier. ${list(topMillion.map((t) => `${t.town} (${num(t.million)})`))} had the most. See <a href="/hdb-prices/million-dollar-flats.html">million-dollar flats by town, floor and street</a>.</p>
 <p>With similar flats barely changing in price, this suggests that more high-priced flats came up for sale, rather than ordinary flats becoming much dearer.</p>
 
 <h2>Full table: all 26 towns</h2>
-<p>On a small screen, scroll the table sideways. A dash means too few matching sales.</p>
-<div role="region" aria-label="Scrollable table of HDB price changes by town" tabindex="0" style="overflow-x:auto">
-<table class="pc-table" aria-label="HDB resale price changes by town, 12 months to November 2026" style="min-width:620px">
-  <tr><th>Town</th><th>Sales</th><th>Median price</th><th>Median change</th><th>Similar flats</th><th>Same street</th></tr>
-${towns.map((t) => `  <tr><td>${link(t)}</td><td>${num(t.sales)}</td><td>${money(t.median)}</td><td>${signed(t.plain)}</td><td>${signed(t.similar)}</td><td>${signed(t.street)}</td></tr>`).join('\n')}
+<p>Towns are ranked by the price change for similar flats. A dash means too few matching sales. Choose a town for its resale prices by flat type.</p>
+<div class="table-scroll quarterly-figures" role="region" aria-label="HDB price changes by town" tabindex="0" style="overflow-x:auto">
+<table class="pc-table" role="table" aria-label="HDB resale price changes by town, 12 months to November 2026">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Town</th>${measures.map(([name]) => `<th scope="col" role="columnheader">${name}</th>`).join('')}</tr></thead>
+  <tbody role="rowgroup">
+${towns.map((t) => `    <tr role="row"><th scope="row" role="rowheader"><a id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>${measures.map(([name, value]) => `<td role="cell" data-label="${name}">${value(t)}</td>`).join('')}</tr>`).join('\n')}
+  </tbody>
 </table>
 </div>
 
@@ -122,6 +149,7 @@ ${towns.map((t) => `  <tr><td>${link(t)}</td><td>${num(t.sales)}</td><td>${money
 export const ARTICLE = {
   slug: SLUG,
   published: '2026-12-22',
+  modified: '2026-12-31',
   title: 'HDB Resale Price Changes by Town in 2026 | PropertySG',
   headline: 'HDB resale prices by town in 2026: which really rose or fell?',
   description: `Similar HDB flats barely changed in price in the year to November 2026. See which of 26 towns rose or fell, and why Central Area’s ${size(central.plain)} jump misleads.`,
