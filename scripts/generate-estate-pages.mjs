@@ -668,7 +668,7 @@ ${[rent, buyer, nearbyTownsBlock(s, townMeta), newLaunchesBlock(s, t, projectsBy
 ${faqHtml(extraSchema[1], esc)}`;
   // Trim table indentation on towns close to the 68 KiB limit so the
   // shared sales and lease comparisons fit without removing block rows.
-  const compactTables = ['Bukit Batok', 'Kallang/Whampoa', 'Toa Payoh', 'Yishun'].includes(t);
+  const compactTables = ['Bukit Batok', 'Kallang/Whampoa', 'Sembawang', 'Toa Payoh', 'Yishun'].includes(t);
 
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
   const sales = townSalesData(s, window12, types, DATASET);
