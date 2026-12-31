@@ -127,6 +127,16 @@ function setup(panel, list) {
   const network = station?.dataset?.network === 'MRT' ? 'MRT' : 'LRT';
   const summary = limits?.querySelector('summary');
   const summaryText = summary?.textContent;
+  const choices = document.createElement('div');
+  choices.className = 'filter-controls';
+  const useLowest = document.createElement('button');
+  useLowest.type = 'button';
+  useLowest.setAttribute('aria-controls', list.id);
+  useLowest.addEventListener('click', () => {
+    price.value = useLowest.value;
+    update();
+    showResults();
+  });
   const clearLease = document.createElement('button');
   clearLease.type = 'button';
   clearLease.textContent = 'Clear lease filter';
@@ -182,8 +192,11 @@ function setup(panel, list) {
       const keep = saleLimits(other);
       hint = leaseHint(records.filter(s => keep(s) && atAddress(s)), lease.value);
     }
-    if (hint) status.after(clearLease);
-    else clearLease.remove();
+    // Comparable sales already meet every filter except the price limit.
+    // A missing price means we cannot identify the lowest sale reliably.
+    const lowest = !total && comparable.length && comparable.every(s => s.cents > 0)
+      ? Math.min(...comparable.map(s => s.cents)) : null;
+    if (!hint && !lowest) choices.remove();
     list.hidden = !total;
     groups.forEach(({ group, title, rows }, i) => {
       const count = rows.filter(row => !row.hidden).length;
@@ -196,7 +209,27 @@ function setup(panel, list) {
     if (!filtered) previous = null;
     if (!filtered) status.textContent = help;
     else if (!fits) status.textContent = 'Enter a positive price such as 400,000 or 400k.';
-    else if (hint) status.textContent = (near ? 'No matching sales near ' + near + ' ' + network + '. ' : 'No matching sales. ') + hint;
+    else if (lowest || hint) {
+      const place = near ? ' near ' + near + ' ' + network : '';
+      const messages = [`No matching sales${place}.`];
+      choices.style.marginTop = '10px';
+      choices.replaceChildren();
+      if (lowest) {
+        const amount = formatPrice(lowest / 100);
+        const label = comparable.length === 1 ? 'The only sale' : 'The lowest sale';
+        const filters = text || near || size?.value || lease?.value;
+        messages.push(`${label}${filters ? ' matching your other filters' : ''} was $${amount}.`);
+        useLowest.value = amount;
+        useLowest.textContent = `Set limit to $${amount}`;
+        choices.append(useLowest);
+      }
+      if (hint) {
+        messages.push(hint);
+        choices.append(clearLease);
+      }
+      status.textContent = messages.join(' ');
+      status.after(choices);
+    }
     else if (!total && near) status.textContent = 'No matching sales near ' + near + ' ' + network + '. Try a different station or clear the filters.';
     else if (!total && active) status.textContent = 'No matching sales. Widen your price, area or lease range, or clear the filters.';
     else if (!total) status.textContent = 'No matching sales. Try just the block number or a shorter street name.';

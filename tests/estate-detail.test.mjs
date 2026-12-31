@@ -1394,6 +1394,67 @@ test('the flat-type comparison removes only the budget and follows address and l
   assert.deepEqual(medians(), ['Median of matching sales · $450,000']);
 });
 
+test('an empty flat-type budget offers the exact lowest sale without dropping other filters', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  let choices, focused = false;
+  const input = (value = '') => ({
+    value, dataset: {}, style: {}, setAttribute() {}, removeAttribute() {}, replaceWith() {},
+    append(child) { this.buttons.push(child); }, replaceChildren() { this.buttons = []; },
+    remove() { if (choices === this) choices = null; },
+    addEventListener(event, fn) { this[event] = fn; },
+  });
+  const status = { after(el) { choices = el; }, focus() { focused = true; } };
+  const query = input('67 Central'), price = input('400k'), size = input('mid'), lease = input('60plus');
+  const station = input('Central');
+  station.dataset.network = 'MRT';
+  const controls = {
+    '#sale-query': query, '#sale-limits': { querySelector() {} }, '#sale-price': price,
+    '#sale-size': size, '#sale-lease': lease, '#sale-station': station,
+    'button': input(), '[role="status"]': status,
+  };
+  const sale = (amount, years, overrides = {}) => ({
+    dataset: { b: '67', s: 'CENTRAL', size: 'mid', station: 'Central', ...overrides },
+    cells: [null, null, { textContent: years + ' yrs' }, { textContent: amount }],
+  });
+  const rows = [
+    sale('$410,000.05', 60), sale('$410,000.05', 62), sale('$410,000.06', 72),
+    sale('$380,000', 59), sale('$350,000', 70, { size: 'small' }),
+    sale('$320,000', 71, { station: 'West' }), sale('$300,000', 74, { s: 'WEST' }),
+    sale('–', 81, { b: '72' }), sale('$401,000', 75, { b: '72' }),
+  ];
+  const streets = ['CENTRAL', 'WEST'].map(s => ({ ...input(), dataset: { streetSales: s }, textContent: s }));
+  const context = { priceCents, window: { innerHeight: 800, addEventListener() {} }, document: {
+    getElementById: () => null, createElement: () => input(),
+    querySelectorAll: selector => selector === '[data-street-sales]' ? streets : [],
+  } };
+  vm.runInNewContext(source, context);
+  const list = { id: 'sales', querySelectorAll: selector => selector === 'tr[data-b]' ? rows : [] };
+  context.setup({ querySelector: key => controls[key], scrollIntoView() {} }, list);
+  assert.equal(list.hidden, true);
+  assert.match(status.textContent, /near Central MRT.*lowest sale.*\$410,000\.05.*Clear the lease filter to see 1 sale/);
+  assert.deepEqual(choices.buttons.map(b => b.textContent), ['Set limit to $410,000.05', 'Clear lease filter']);
+  assert.equal(price.value, '400k');
+  choices.buttons[0].click();
+  assert.equal(price.value, '410,000.05');
+  assert.deepEqual([query.value, size.value, lease.value, station.value], ['67 Central', 'mid', '60plus', 'Central']);
+  assert.equal(choices, null);
+  assert.equal(focused, true);
+  assert.equal(list.hidden, false);
+  assert.deepEqual(rows.filter(row => !row.hidden), rows.slice(0, 2));
+  price.value = '400k';
+  price.input();
+  choices.buttons[1].click();
+  assert.equal(price.value, '400k');
+  assert.equal(lease.value, '');
+  assert.deepEqual(rows.filter(row => !row.hidden), [rows[3]]);
+  for (const [text, limit] of [['72 Central', '100k'], ['Unknown', '100k'], ['67 Central', 'bad']]) {
+    query.value = text;
+    price.value = limit;
+    price.input();
+    assert.equal(choices, null);
+  }
+});
+
 test('the full list stays separate from the price request and every street can select its sales', () => {
   for (const { html, dir } of pages) {
     assert.ok(html.includes('<script type="module" src="/assets/estate-sales.mjs"></script>'));
