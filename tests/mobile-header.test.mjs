@@ -187,6 +187,16 @@ test('a guide section can move below the screen before the search and calculator
   assert.deepEqual(await visitHeading({ target: '#unrelated', top: 1240 }), []);
 });
 
+test('HDB station links can move below the screen when the buyer uses larger text', async () => {
+  for (const target of ['#mrt-prices', '#lrt-prices', '#mrt-budget']) {
+    const link = { target, top: 1013 };
+    assert.deepEqual(await visitHeading(link), [['start', 'instant']], target);
+    for (const state of [{ top: 96 }, { cancel: 'wheel' }, { cancel: 'touchstart' }, { type: 'back_forward' }]) {
+      assert.deepEqual(await visitHeading({ ...link, ...state }), [], target);
+    }
+  }
+});
+
 test('a direct project enquiry link can recover after the text grows without interrupting the reader', async () => {
   const link = { target: 'form#projectForm', top: 1800 };
   assert.deepEqual(await visitHeading(link), [['start', 'instant']]);

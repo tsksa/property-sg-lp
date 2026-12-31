@@ -138,6 +138,7 @@
         const target = document.querySelector(
           'h2:target, h3:target, .ptbl tr:target, .price-rank:target, .article-body .callout:target, #for-sale:not([data-est]):target, ' +
           '#town-ranges:target, .town-range:target, #hdb-financing:target, #hdb-towns:target, #condo-districts:target, ' +
+          '#mrt-prices:target, #lrt-prices:target, #mrt-budget:target, ' +
           '#bto-assumptions:target, form#projectForm:target'
         );
         if (!target || !target.getClientRects().length) return;

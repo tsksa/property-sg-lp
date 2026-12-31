@@ -149,7 +149,27 @@ export function detailStats(tx) {
   };
 }
 
-const saleText = (r) => `${money(priceOf(r))} for Blk ${r.block} ${streetName(r.street_name)}, storeys ${storeys(r.storey_range)}, in ${monthLabel(r.month)}`;
+const list = new Intl.ListFormat('en-SG');
+
+function saleText(r, streets) {
+  const price = priceOf(r);
+  // Transactions tie at the recorded price, even when the table rounds to dollars.
+  const sales = streets.flatMap(s => s.rows.filter(row => priceOf(row) === price));
+  const address = row => `Blk ${row.block} ${streetName(row.street_name)}`;
+  if (sales.length === 1) {
+    return `${money(price)} for ${address(r)}, storeys ${storeys(r.storey_range)}, in ${monthLabel(r.month)}`;
+  }
+  // Separate registrations can have the same public block, storeys and month.
+  const places = new Map();
+  for (const row of sales) {
+    const place = `${address(row)} (storeys ${storeys(row.storey_range)})`;
+    if (!places.has(place)) places.set(place, new Set());
+    places.get(place).add(row.month);
+  }
+  const examples = Array.from(places, ([place, months]) =>
+    `${place} in ${list.format([...months].sort().map(monthLabel))}`);
+  return `${money(price)}, recorded in ${sales.length} sales at ${list.format(examples)}`;
+}
 
 export function detailCopy({ page, t, st, latestFullMonth, rail }) {
   const subject = page.model ? `${t} Maisonette` : `${t} ${page.type[0]}-Room HDB`;
@@ -477,15 +497,20 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   const method = rail.town === 'Sengkang' && sources.line
     ? `We used exits along the ${exits} line. At Sengkang interchange, LTA lists <a href="https://www.sbstransit.com.sg/Service/TrainInformation?Station=SKG&amp;TrainLine=NEL">exits A to D</a> under Sengkang MRT. We included all four.`
     : `We used only ${exits} exits.`;
-  const low = rail.rows[0], high = rail.rows.at(-1);
-  const near = row => `<strong>${money(row.price)}</strong> near ${esc(row.station)} ${network} (${row.n} sales)`;
+  // Include every station sharing either end of the displayed price range.
+  const bounds = new Set([money(rail.rows[0].price), money(rail.rows.at(-1).price)]);
+  const near = price => {
+    const stops = rail.rows.filter(row => money(row.price) === price)
+      .map(row => `${esc(row.station)} ${network} (${row.n} sales)`);
+    return `<strong>${price}</strong> near ${stops.length === 2 ? 'both ' : ''}${list.format(stops)}`;
+  };
   const prices = rail.rows.map(r => ({ cells: [
     `<span data-station-sales="${esc(r.station)}">${esc(r.station)}</span>`,
     money(r.price), r.n, r.area == null ? '–' : `${r.area} m²`, r.lease == null ? '–' : `${r.lease} yrs`,
   ] }));
   return `  <section id="${prefix}-prices" aria-labelledby="${prefix}-heading">
   <h2 id="${prefix}-heading">What did ${rail.id} flats near ${where} sell for?</h2>
-  <p>From ${span}, the median price was ${near(low)}${low === high ? '' : ` and ${near(high)}`}. Size, floor and remaining lease can also affect prices.</p>
+  <p>From ${span}, the median price was ${Array.from(bounds, near).join(' and ')}. Size, floor and remaining lease can also affect prices.</p>
   <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
@@ -767,14 +792,18 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
   const to = monthLabel(window12[0]);
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
   const busiest = st.streets[0];
+  const leaders = st.streets.filter(s => s.rows.length === busiest.rows.length);
   const split = streetSplit(st);
   const [a, b] = [st.lease.find((l) => l.med !== null), [...st.lease].reverse().find((l) => l.med !== null)];
   const questions = [
     q(page.model ? `How much does a maisonette in ${t} cost?` : `What is the median price of a ${page.type} flat in ${t}?`,
       `${money(st.med)}, from ${st.n} resale transactions in the 12 months to ${to}. Half sold between ${k1000(st.p25)} and ${k1000(st.p75)}.`),
-    q(`What were the lowest and highest prices for ${t} ${plural}?`, `In the 12 months to ${to}, the lowest was ${saleText(st.lowest)}. The highest was ${saleText(st.highest)}.`),
-    q(`Which street in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`,
-      `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}${split ? ', ' + split.prices : '.'}`),
+    q(`What were the lowest and highest prices for ${t} ${plural}?`, priceOf(st.lowest) === priceOf(st.highest)
+      ? `All ${st.n} sales in the 12 months to ${to} were at ${money(priceOf(st.lowest))}.`
+      : `In the 12 months to ${to}, the lowest was ${saleText(st.lowest, st.streets)}. The highest was ${saleText(st.highest, st.streets)}.`),
+    q(`Which ${leaders.length > 1 ? 'streets' : 'street'} in ${t} had the most ${page.model ? 'maisonette' : page.type} sales?`, leaders.length > 1
+      ? `${list.format(leaders.map(s => s.name))} tied for first with ${busiest.rows.length} sales each, out of ${st.n} in the 12 months to ${to}.`
+      : `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}${split ? ', ' + split.prices : '.'}`),
   ];
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));

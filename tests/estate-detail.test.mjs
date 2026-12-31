@@ -214,6 +214,13 @@ test('published street comparisons and FAQ answers use the same sales as the blo
     const counts = new Map();
     for (const { street } of sales) counts.set(street, (counts.get(street) || 0) + 1);
     const [name, n] = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b))[0];
+    const leaders = [...counts].filter(([, count]) => count === n);
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] || []);
+    const answer = graph.find(n => n['@type'] === 'FAQPage').mainEntity.find(q => q.name.startsWith('Which street')).acceptedAnswer.text;
+    assert.ok(html.includes(`<p>${answer}</p>`), dir);
+    for (const [street] of leaders) assert.ok(answer.includes(streetName(street)), dir);
+    if (leaders.length > 1) assert.ok(answer.includes(`${n} sales each, out of ${sales.length} `), dir);
     const section = html.match(/<section id="main-street"[\s\S]*?<\/section>/)?.[0];
     assert.equal(Boolean(section), n >= 5 && 2 * n >= sales.length && sales.length - n >= 5, dir);
     if (!section) continue;
@@ -224,10 +231,7 @@ test('published street comparisons and FAQ answers use the same sales as the blo
     const [onStreet, rest] = groups.map(rows => Math.round(middle(rows.map(r => r.cents)) / 100).toLocaleString('en-SG'));
     const prices = `at a median $${onStreet}. The other ${sales.length - n} sold for a median $${rest}.`;
     assert.ok(section.includes(`${streetName(name)} had ${n} of these ${sales.length} sales</strong>, ${prices}`), dir);
-    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-      .flatMap(m => JSON.parse(m[1])['@graph'] || []);
-    const answer = graph.find(n => n['@type'] === 'FAQPage').mainEntity.find(q => q.name.startsWith('Which street')).acceptedAnswer.text;
-    assert.ok(answer.endsWith(prices) && html.includes(`<p>${answer}</p>`), dir);
+    if (leaders.length === 1) assert.ok(answer.endsWith(prices), dir);
     const rows = [[`Up to $${cap.toLocaleString('en-SG')}`, ...groups.map(g => `${g.filter(s => s.cents <= cap * 100).length} of ${g.length}`)]];
     if (sales.every(s => s.area > 0)) rows.push(['Median area', ...groups.map(g => `${middle(g.map(s => s.area))} m²`)]);
     if (sales.every(s => s.years >= 0)) rows.push(['Median lease left', ...groups.map(g => `${middle(g.map(s => s.years))} yrs`)]);
@@ -282,6 +286,43 @@ test('LRT groups use the correct network, station, town and minimum number of di
   assert.equal(publishedStation(good, { ...b[0], block: '10A' }), '');
   assert.equal(stationComparison('Sembawang', { id: '4-room', tx: [...a, ...b] }, groups, 'LRT'), null);
   assert.throws(() => stationComparison(town, { id: '4-room', tx: a }, [...groups, groups[0]], 'LRT'), /Two LRT assignments/);
+});
+
+test('shared price records keep every sale, grouping repeated block and storey labels by month', () => {
+  const page = DETAIL_PAGES[0];
+  const answers = tx => detailSchema({ page, t: 'Bukit Batok', window12, st: detailStats(tx),
+    canonical: 'https://joetay.com/hdb-prices/bukit-batok/3-room/' })[1].mainEntity.map(q => q.acceptedAnswer.text);
+  const tx = ['11', '12', '13'].flatMap((street, i) =>
+    Array.from({ length: 4 }, (_, j) => sale({ street_name: 'BT BATOK ST ' + street, block: '12' + i,
+      resale_price: String(j ? 400000 + i : 350000), month: j === 2 ? '2026-09' : '2026-10' })));
+  const [, prices, streets] = answers(tx);
+  assert.ok(streets.includes('Bukit Batok Street 11, Bukit Batok Street 12 and Bukit Batok Street 13 tied for first with 4 sales each, out of 12'));
+  assert.ok(prices.includes('the lowest was $350,000, recorded in 3 sales'));
+  for (const block of ['120', '121', '122']) assert.ok(prices.split('The highest')[0].includes('Blk ' + block));
+  assert.ok(prices.endsWith('The highest was $400,002, recorded in 3 sales at Blk 122 Bukit Batok Street 13 (storeys 4 to 6) in Sep 2026 and Oct 2026.'));
+  tx[0].resale_price = '350000.01';
+  assert.ok(answers(tx)[1].includes('the lowest was $350,000, recorded in 2 sales'));
+  assert.ok(answers(tx.map(r => ({ ...r, resale_price: '400000' })))[1].startsWith('All 12 sales'));
+});
+
+test('station answers include ties at either end of the displayed median range only once', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'JURONG WEST' && p.id === '5-room');
+  const t = 'Jurong West';
+  const groups = ['Pioneer', 'Boon Lay', 'Lakeside'].map((station, i) => ({
+    town: t, station, street: 'JURONG WEST ST ' + (i + 1), blocks: ['10', '11', '12'],
+  }));
+  const render = prices => {
+    const tx = groups.flatMap(({ street, blocks }, i) => Array.from({ length: 10 + i }, (_, j) =>
+      sale({ town: page.town, flat_type: page.ft, street_name: street, block: blocks[j % 3], resale_price: String(prices[i]) })));
+    const rail = { ...stationComparison(t, { id: page.id, tx, limit: page.budget }, groups), network: 'MRT' };
+    return detailBody({ page, t, townSlug: 'jurong-west', tx, st: detailStats(tx), rail, window12,
+      compare: [], rent: null, other: null, valueCard: '', esc: String }).split('the median price was ')[1].split('. Size,')[0];
+  };
+  assert.ok(render([630000, 668000, 668000]).includes('near both Boon Lay MRT (11 sales) and Lakeside MRT (12 sales)'));
+  assert.ok(render([630000.01, 630000, 668000]).includes('near both Boon Lay MRT (11 sales) and Pioneer MRT (10 sales)'));
+  const same = render([600000, 600000, 600000]);
+  assert.equal(same.split('$600,000').length, 2);
+  for (const { station } of groups) assert.equal(same.split(station).length, 2);
 });
 
 test('one eligible MRT station keeps its own median and filters without claiming a comparison', () => {
