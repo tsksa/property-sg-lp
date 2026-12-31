@@ -18,10 +18,10 @@ test('the six-month guide separates individual prices from town medians in both 
     .map(match => JSON.parse(match[1]));
   const article = data.find(item => item['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-09-17');
-  assert.equal(article.dateModified, '2026-12-29');
-  assert.match(article.description, /\$390,000.*June to November 2026/);
+  assert.equal(article.dateModified, '2027-01-01');
+  assert.match(article.description, /\$320,000.*Geylang Bahru.*July to December 2026/);
   assert.ok(html.includes(`<meta name="description" content="${article.description}">`));
-  assert.doesNotMatch(html, /March to August 2026|April to September 2026|\$385,000/);
+  assert.doesNotMatch(html, /March to August 2026|April to September 2026|June to November 2026|\$385,000/);
   const feed = name => fs.readFileSync(new URL(`../insights/feed.${name}`, import.meta.url), 'utf8');
   const json = JSON.parse(feed('json')).items.find(item => item.id === article.mainEntityOfPage);
   assert.equal(json.summary, article.description);
@@ -35,9 +35,22 @@ test('the six-month guide separates individual prices from town medians in both 
   for (const item of faq) {
     assert.ok(html.includes(`<h3>${item.name}</h3>\n<p>${item.acceptedAnswer.text}</p>`));
   }
-  assert.match(faq[0].acceptedAnswer.text, /\$390,000.*Hougang.*Woodlands/);
-  assert.match(faq[2].acceptedAnswer.text, /592 four-room sales.*55 had at least 70 years/);
-  assert.match(faq[3].acceptedAnswer.text, /\$420,000.*\$623,000.*\$630,000/);
+  assert.match(faq[0].acceptedAnswer.text, /\$320,000.*Block 97 Geylang Bahru.*51 years and 2 months.*\$879,000/);
+  assert.match(faq[1].acceptedAnswer.text, /Jurong West.*\$530,000.*Jurong East and Woodlands shared second place at \$540,000/);
+  assert.match(faq[2].acceptedAnswer.text, /610 four-room sales.*57 had at least 70 years/);
+  assert.match(faq[3].acceptedAnswer.text, /\$420,000.*\$622,000.*\$630,000/);
+});
+
+test('the six-month price guide keeps flat sizes together and preserves the searchable headline', () => {
+  const html = read(CHEAPEST);
+  const heading = html.match(/<h1 id="article-title">(.*?)<\/h1>/)[1];
+  const crumb = html.match(/<span aria-current="page">(.*?)<\/span><\/div>/)[1];
+  for (const label of ['4-room', '5-room']) {
+    for (const part of [heading, crumb]) assert.ok(part.includes(`<span class="room-label">${label}</span>`));
+  }
+  const title = heading.replace(/<\/?span[^>]*>/g, '');
+  assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+  assert.match(fs.readFileSync(new URL('../insights/blog.css', import.meta.url), 'utf8'), /\.article \.room-label\{white-space:nowrap\}/);
 });
 
 test('both town rankings include every sort choice before the browser restores the form', () => {
@@ -52,8 +65,8 @@ test('both town rankings include every sort choice before the browser restores t
 test('the four budget leaders link to the matching lease and flat size', () => {
   const html = read(CHEAPEST);
   for (const [size, suffix, leader] of [
-    [4, '', 'Yishun · 121 of 592'], [4, '-70', 'Woodlands · 17 of 55'],
-    [5, '', 'Jurong West · 80 of 303'], [5, '-70', 'Sembawang · 45 of 198'],
+    [4, '', 'Yishun · 118 of 610'], [4, '-70', 'Woodlands · 16 of 57'],
+    [5, '', 'Jurong West · 82 of 307'], [5, '-70', 'Sembawang · 42 of 196'],
   ]) {
     const id = `rank-${size}-budget${suffix}`;
     const link = html.split(`href="#${id}"`)[1]?.split('</a>')[0];
@@ -149,7 +162,7 @@ test('older copies with just a lease selector still respond to Back', () => {
 test('both rankings reconcile to the published sales and keep equal medians tied', () => {
   const html = read(CHEAPEST);
   for (const [index, count, qualified, first, first70] of [
-    [0, 5925, 23, 530000, 555000], [1, 3497, 24, 623000, 630000],
+    [0, 5937, 23, 530000, 555000], [1, 3484, 22, 622000, 630000],
   ]) {
     const { heads, rows } = readTable(html, index);
     assert.deepEqual(heads, ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']);
@@ -187,8 +200,9 @@ test('both rankings reconcile to the published sales and keep equal medians tied
     assert.deepEqual([...table.matchAll(/data-low="([\d.]+)"/g)].map(m => Number(m[1])), lows);
     const lowest = rankTowns(prices, 'allLow');
     assert.deepEqual(lowest.filter(x => x.rank === 1).map(x => x.town).sort(),
-      index === 0 ? ['Hougang', 'Woodlands'] : ['Jurong West']);
-    assert.equal(lowest[0].allLow, index === 0 ? 390000 : 420000);
+      index === 0 ? ['Kallang/Whampoa'] : ['Jurong West']);
+    assert.equal(lowest[0].allLow, index === 0 ? 320000 : 420000);
+    if (index === 0) assert.deepEqual([lowest[0].all, lowest[0].sales], [879000, 176]);
     const longLow = rankTowns(prices, 'longLow');
     assert.equal(longLow.filter(x => x.rank !== null).length, qualified);
     assert.deepEqual([longLow[0].town, longLow[0].longLow],
@@ -201,8 +215,8 @@ test('both rankings reconcile to the published sales and keep equal medians tied
     assert.ok(ordered.slice(qualified).every(row => row.rank === null));
     assert.deepEqual(rankTowns(prices, 'all'), prices);
     const expected = index === 0
-      ? [['all', 592, 19, 'Yishun', 121], ['long', 55, 7, 'Woodlands', 17]]
-      : [['all', 303, 14, 'Jurong West', 80], ['long', 198, 9, 'Sembawang', 45]];
+      ? [['all', 610, 20, 'Yishun', 118], ['long', 57, 8, 'Woodlands', 16]]
+      : [['all', 307, 14, 'Jurong West', 82], ['long', 196, 8, 'Sembawang', 42]];
     for (const [basis, total, towns, top, most] of expected) {
       const byCount = rankTowns(prices, basis, true);
       const key = basis + 'Count';
@@ -212,7 +226,10 @@ test('both rankings reconcile to the published sales and keep equal medians tied
       assert.ok(byCount.slice(towns).every(row => row[key] === 0 && row.rank === null));
     }
     assert.equal(table.split(`/#${index + 4}-room"`).length - 1, 26);
-    if (index === 1) assert.deepEqual(ordered.slice(0, 5).map(x => x.rank), [1, 2, 3, 3, 5]);
+    if (index === 0) {
+      assert.deepEqual(prices.slice(0, 4).map(x => x.rank), [1, 2, 2, 4]);
+      assert.deepEqual(prices.slice(1, 3).map(x => [x.town, x.all]), [['Jurong East', 540000], ['Woodlands', 540000]]);
+    }
   }
 });
 
