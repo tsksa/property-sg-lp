@@ -3,7 +3,16 @@ import { priceCents } from './property-amount.mjs';
 // Filter registered sales in place. The separate price check reads the same
 // rows, including the ones currently hidden from the full list.
 const words = text => text.toLowerCase().match(/[a-z]+|\d+[a-z]?/g) || [];
-const formatPrice = dollars => Number(dollars).toLocaleString('en-SG');
+
+// Street and station buttons use whole-dollar budgets at startup.
+// Group those digits without loading locale data for every page visit.
+export function formatPrice(dollars) {
+  const amount = Number(dollars);
+  if (Number.isSafeInteger(amount) && amount > 0) {
+    return String(amount).replace(/\B(?=(\d{3})+$)/g, ',');
+  }
+  return amount.toLocaleString('en-SG');
+}
 
 export function saleFilter(text, streets = []) {
   const terms = words(text.trim()

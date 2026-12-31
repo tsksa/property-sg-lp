@@ -1,16 +1,23 @@
 import { priceCents } from './property-amount.mjs';
-import { leaseHint, matchedLease, matchedMedian, saleFilter } from './estate-sales.mjs';
+import { formatPrice, leaseHint, matchedLease, matchedMedian, saleFilter } from './estate-sales.mjs';
 
 export { matchedMedian };
 
 const pageSize = 6;
 const flatName = type => type === 'executive' ? 'Executive' : type;
-const monthLabel = date => new Date(date + '-01T00:00:00Z').toLocaleDateString('en-SG', {
-  month: 'short', year: 'numeric', timeZone: 'UTC',
-});
-const money = cents => '$' + (cents / 100).toLocaleString('en-SG', {
-  minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2,
-});
+
+// Match the printed table. The records already have a validated YYYY-MM
+// and integer cents, so opening a list needs no date or currency formatter.
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monthLabel(date) {
+  const [year, month] = date.split('-');
+  return `${months[Number(month) - 1]} ${year}`;
+}
+
+function money(cents) {
+  const tail = cents % 100;
+  return '$' + formatPrice(Math.floor(cents / 100)) + (tail ? '.' + String(tail).padStart(2, '0') : '');
+}
 
 const validStreet = street => Array.isArray(street) && street.length === 2 &&
   street.every(name => typeof name === 'string' && name.trim());
@@ -221,7 +228,7 @@ function priceButtons(type, to, show) {
         Number.isSafeInteger(limit) && limit > 0 && Number.isFinite(area) && area > 0) {
       const button = node('button', '', 'ts-comparison');
       button.type = 'button';
-      button.setAttribute('aria-label', `${label} · View ${type} sales at ${money(limit * 100)} or less over 3 months`);
+      button.setAttribute('aria-label', `${label} · View ${type} sales at $${formatPrice(limit)} or less over 3 months`);
       button.append(node('span', label));
       const comparison = { ...recent, limit, within, area, button };
       periods.push(comparison);
@@ -458,14 +465,14 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
       const median = matchedMedian(matches);
       if (median !== null) {
         const label = capped ? 'Median within budget' : `Median of ${count} matching sales`;
-        status.append(node('span', `${label} · $${median.toLocaleString('en-SG')}`, 'ts-median'));
+        status.append(node('span', `${label} · $${formatPrice(median)}`, 'ts-median'));
         const term = capped && matchedLease(matches);
         if (term) status.append(node('span', term, 'ts-lease-hint'));
         if (capped && count < selection.total) {
           const allPrices = matchedMedian(selection.comparable);
           if (allPrices !== null) {
             status.append(node('span',
-              `Median at all prices · $${allPrices.toLocaleString('en-SG')}`,
+              `Median at all prices · $${formatPrice(allPrices)}`,
               'ts-median ts-all-prices'));
           }
         }
@@ -496,7 +503,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
   function setFilters({ cap, comparison, size, near, annual } = {}) {
     address.value = '';
     const limit = comparison?.limit || annual?.limit || (near?.within ? near.limit : null);
-    budget.value = limit ? limit.toLocaleString('en-SG') : cap || '';
+    budget.value = limit ? formatPrice(limit) : cap || '';
     area.value = size ? String(size.minArea) : '';
     storey.value = size?.minStorey ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : annual?.band || 'any';
@@ -730,7 +737,7 @@ function setup({ town, to, counts }) {
       }
       const button = node('button', `See ${type} sales`, 'ts-example');
       button.type = 'button';
-      const cap = Number(example.dataset.tsBudget).toLocaleString('en-SG');
+      const cap = formatPrice(example.dataset.tsBudget);
       button.addEventListener('click', () => reveal({ cap, button }));
       actions.append(button);
     }
@@ -738,7 +745,7 @@ function setup({ town, to, counts }) {
     const limit = sample?.dataset.tsLimit || example?.dataset.tsBudget;
     if (sample && limit) {
       const { tsArea, tsStorey, tsMatches, tsTotal, tsMedian } = sample.dataset;
-      const cap = Number(limit).toLocaleString('en-SG');
+      const cap = formatPrice(limit);
       const openSample = node('button', `See ${tsMatches} matching ${type} sales`, 'ts-example');
       openSample.type = 'button';
       space = { minArea: Number(tsArea), minStorey: Number(tsStorey || 0), count: Number(tsMatches) };
