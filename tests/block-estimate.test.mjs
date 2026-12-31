@@ -283,7 +283,7 @@ test('both surfaces fetch the same block and street records and expose capped sa
   assert.deepEqual(urls.map((u) => JSON.parse(u.searchParams.get('filters'))), [{ block: '123', street_name: 'ANG MO KIO AVE 3' }, { street_name: 'ANG MO KIO AVE 3' }]);
   for (const u of urls) {
     assert.equal(u.searchParams.get('sort'), 'month desc');
-    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price,remaining_lease');
+    assert.equal(u.searchParams.get('fields'), 'month,town,flat_type,block,street_name,storey_range,floor_area_sqm,resale_price,remaining_lease,flat_model');
   }
   for (const rel of ['assets/block-estimate.js', 'neighbour-prices/index.html']) {
     const source = read(rel);
@@ -833,28 +833,85 @@ test('the sold-prices renderer handles empty, thin and invalid samples without m
   assert.doesNotMatch(h.nodes.get('blockTableWrap').textContent, /900,000|NaN/);
 });
 
-test('the Executive median at Block 643 mixes two different flat models', () => {
-  // HDB registration data, 643 YISHUN ST 61, Dec 2025 to Nov 2026.
+test('model counts use complete records and never infer a model from the flat type', () => {
+  const mix = (...models) => core.modelBreakdown(models.map(flat_model => ({ flat_type: 'EXECUTIVE', flat_model })));
+  assert.equal(mix(), '');
+  assert.equal(mix('Apartment', ' Apartment '), '');
+  assert.equal(mix('Maisonette', 'Apartment', 'Maisonette'), 'Flat models · Maisonette (2) · Apartment (1)');
+  for (const value of [null, undefined, '  ', 42, {}]) {
+    assert.equal(core.flatModelLabel(value), '');
+    assert.equal(mix('Apartment', 'Maisonette', value), '');
+  }
+});
+
+test('both result tables show each model and count only the sales behind the median', () => {
+  const h = renderHarness();
+  const addr = { block: '123', road: 'TEST ROAD' };
+  const block = [
+    sale('2026-08', 640000, 'EXECUTIVE', { flat_model: 'Maisonette' }),
+    sale('2026-07', 600000, 'EXECUTIVE', { flat_model: 'Apartment' }),
+    sale('2026-01', 650000, 'EXECUTIVE', { flat_model: 'Maisonette' }),
+    sale('2025-03', 630000, 'EXECUTIVE', { flat_model: 'Adjoined flat' }),
+  ];
+  const street = [...block, sale('2026-06', 665000, 'EXECUTIVE', { block: '124', flat_model: 'Premium Apartment' })];
+  h.neighbour(addr, { block, street }, '');
+  const root = new RenderNode(), result = new RenderNode();
+  result.className = 'jte-result';
+  root.append(result);
+  h.widget(root, { addr, sales: { block, street }, flatType: 'EXECUTIVE', postal: '', now: NOW });
+  for (const view of [h.nodes.get('npSummary'), result.querySelector('.jte-range')]) {
+    assert.ok(view.textContent.includes('Flat models · Maisonette (2) · Apartment (1)'));
+    assert.doesNotMatch(view.textContent, /Adjoined flat|Premium Apartment/);
+  }
+  for (const view of [h.nodes.get('blockTableWrap'), result]) {
+    const rows = view.querySelector('tbody').children;
+    assert.match(rows[0].textContent, /Maisonette.*\$640,000/);
+    assert.match(rows[1].textContent, /Apartment.*\$600,000/);
+    assert.match(rows[3].textContent, /Adjoined flat.*\$630,000/);
+  }
+  assert.match(h.nodes.get('streetTableWrap').textContent, /Premium Apartment.*\$665,000/);
+});
+
+test('the 2026 Executive median at Block 643 falls between two different flat models', async () => {
+  // HDB registration data, 643 YISHUN ST 61, Jan to Dec 2026.
   const rows = [
     ['01', 825000, 'Apartment', 142], ['01', 788000, 'Maisonette', 146],
     ['03', 835000, 'Apartment', 142], ['09', 849000, 'Maisonette', 146],
-    ['11', 870888, 'Apartment', 142],
+    ['11', 870888, 'Apartment', 142], ['12', 858000, 'Maisonette', 146],
   ].map(([month, price, flat_model, area]) => sale('2026-' + month, price, 'EXECUTIVE', {
     block: '643', street_name: 'YISHUN ST 61', flat_model, floor_area_sqm: String(area),
   }));
-  const { range } = summarise({ blockRecords: rows, streetRecords: [], flatType: 'EXECUTIVE', now: new Date('2026-11-30T08:00:00Z') });
-  const middle = rows.find(r => Number(r.resale_price) === range.median);
+  const args = { blockRecords: rows, streetRecords: [], flatType: 'EXECUTIVE' };
+  const annual = summarise({ ...args, now: new Date('2026-12-31T15:59:59Z') });
+  const { range, sampleSales } = annual;
+  assert.equal(range.median, 842000);
+  assert.equal(rows.some(r => Number(r.resale_price) === range.median), false);
+  assert.equal(core.modelBreakdown(sampleSales), 'Flat models · Apartment (3) · Maisonette (3)');
+  assert.doesNotMatch(JSON.stringify(range), /Maisonette|Apartment/);
+  const january = summarise({ ...args, now: new Date('2026-12-31T16:00:00Z') });
+  assert.equal(january.range.count, 4);
+  assert.equal(january.range.median, 854000);
+  assert.equal(core.modelBreakdown(january.sampleSales), 'Flat models · Apartment (2) · Maisonette (2)');
+  const { Control, head, body, context } = saleDialogHarness();
+  const host = new Control();
+  const added = context.offerSales(host, annual, 'Yishun Street 61', {});
+  head.children[0].onload();
+  await added;
+  host.querySelector('button').click();
+  const prices = body.children.at(-1).querySelector('ol').children;
+  const middle = prices.filter(r => r.querySelector('.bss-mark'));
+  assert.equal(middle.length, 2);
+  assert.match(middle[0].textContent, /\$835,000.*Apartment.*142 m²/);
+  assert.match(middle[1].textContent, /\$849,000.*Maisonette.*146 m²/);
   const html = read('neighbour-prices/index.html');
-  assert.equal(middle.flat_model, 'Apartment');
-  assert.equal(rows.filter(r => r.flat_model === 'Maisonette').length, 2);
-  assert.ok(html.includes('two maisonettes and three apartments'));
-  assert.ok(html.includes(`median of $${range.median.toLocaleString('en-SG')} was the price of a ${middle.floor_area_sqm} m² apartment`));
+  assert.ok(html.includes('three 142 m² apartments and three 146 m² maisonettes sold in 2026'));
+  assert.match(html, /\$842,000 median.*\$835,000 apartment.*\$849,000 maisonette/);
 });
 
 test('only Executive summaries point to the model breakdown and the maisonette records', () => {
   const page = read('neighbour-prices/index.html');
   const note = page.split('id="executive-maisonettes"')[1].split('</section>')[0];
-  assert.match(note, /71 Executive flats.*Yishun.*December 2025 to November 2026.*36 were maisonettes, 34 were apartments and one was an adjoined flat/);
+  assert.match(note, /74 Executive resales in Yishun in 2026.*38 maisonettes, 35 apartments and one adjoined flat/);
   assert.ok(note.includes('href="/hdb-prices/yishun/maisonette/#all-sales"'));
   assert.ok(read('hdb-prices/yishun/maisonette/index.html').includes('id="all-sales"'));
   const h = renderHarness();

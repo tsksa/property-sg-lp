@@ -13,7 +13,7 @@
 // ever parsed as HTML.
 
 import {
-  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, groupedAmount, salePriceLabel, leaseAtSale, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
+  blockAddress, normalisePostal, flatTypesByVolume, summarise, validSalesRecords, saleBudget, proceedsInput, basisLabel, groupedAmount, salePriceLabel, leaseAtSale, flatModelLabel, modelBreakdown, MEDIAN_ROUNDING_LABEL, PROCEEDS_DEFAULTS,
 } from './block-estimate-core.mjs';
 import { fetchSales } from './block-sales-data.mjs';
 
@@ -84,9 +84,11 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
   const rows = recent.map((r) => {
     const sqm = Number(r.floor_area_sqm);
     const lease = leaseAtSale(r.remaining_lease);
+    const model = flatModelLabel(r.flat_model);
     return el('tr', {},
       el('td', { text: fmtMonth(r.month) },
         street && r.block && el('span', { class: 'jte-block', text: `Blk ${r.block}` }),
+        model && el('span', { class: 'jte-block', text: model }),
         lease && el('span', { class: 'jte-block', text: lease })),
       el('td', { text: String(r.storey_range || '—').replace(/\s*TO\s*/i, '–') }),
       el('td', { text: Number.isFinite(sqm) && sqm > 0 ? `${sqm} m²` : '—' }),
@@ -279,10 +281,12 @@ function renderResult(root, state) {
   }
 
   if (s.range) {
+    const models = modelBreakdown(s.sampleSales);
     const range = el('div', { class: 'jte-range' },
       el('p', { class: 'jte-range-label', text: `Indicative range, ${flatLabel(flatType)}` }),
       el('p', { class: 'jte-range-value', text: `${money(s.range.low)} – ${money(s.range.high)}` }),
       el('p', { class: 'jte-help', text: `${basisLabel(s.range, roadLabel)} Rounded to the nearest $1,000. Not a valuation.` }),
+      models && el('p', { class: 'jte-help', text: models }),
       rangeDetails(s));
     result.append(range);
     if (window.HTMLDialogElement?.prototype.showModal) {
