@@ -44,6 +44,24 @@ export const titleCase = (s) =>
     .replace(/(?<!')\b[a-z]/g, (c) => c.toUpperCase())
     .replace(/\b(\d+)([a-z])\b/g, (_, digits, letter) => digits + letter.toUpperCase());
 
+// Keep the count of registrations separate from their public descriptions.
+// Two sales in one block can share the same storey range and month.
+export function sharedSaleLocations(sales, showType = false) {
+  const blocks = new Map();
+  const ordered = [...sales].sort((a, b) => a.month.localeCompare(b.month) ||
+    a.street_name.localeCompare(b.street_name) || a.block.localeCompare(b.block));
+  for (const r of ordered) {
+    const block = `Blk ${r.block} ${titleCase(r.street_name)}`;
+    const type = showType ? titleCase(r.flat_type).replace(' Room', '-room') + ', ' : '';
+    const key = block + '|' + type;
+    if (!blocks.has(key)) blocks.set(key, { block, type, dates: new Set() });
+    const floors = r.storey_range.replace(/\b0(\d)/g, '$1').replace(' TO ', '–');
+    blocks.get(key).dates.add(`${floors} in ${monthLabel(r.month)}`);
+  }
+  return listJoin(Array.from(blocks.values(), ({ block, type, dates }) =>
+    `${block} (${type}storeys ${listJoin([...dates])})`));
+}
+
 /**
  * Town facts for the FAQ, counted from the same 12-month records as the page.
  *
@@ -64,7 +82,7 @@ export function townFacts(inWin) {
     .filter(([, sales], i) => i < 3 || (sales === cutoff && i < 5))
     .map(([street, sales]) => ({ street: titleCase(street), sales }));
 
-  // Highest price; ties go to the newer sale, then dataset order.
+  // Keep the most recent example and every sale at the same recorded price.
   const top = inWin.reduce((best, r) => {
     if (!best) return r;
     const diff = Number(r.resale_price) - Number(best.resale_price);
@@ -78,7 +96,8 @@ export function townFacts(inWin) {
     storeyRange: top.storey_range.toLowerCase().replace(/\b0(\d)/g, '$1'), // "07 TO 09" -> "7 to 9"
     month: top.month,
   };
-  return { topStreets, highest };
+  const highestSales = highest ? inWin.filter(r => Number(r.resale_price) === highest.price) : [];
+  return { topStreets, highest, highestSales };
 }
 
 /** Dataset + FAQPage nodes for a single town page. */
@@ -146,7 +165,9 @@ export function buildTownSchema({ t, canonical, generatedAt, window12, cur, yoy,
       yoyQ,
       question(
         `What was the highest HDB resale price in ${t} in the last 12 months?`,
-        `${money(h.price)}, for ${article} ${h.flatType} flat at Blk ${h.block} ${h.street}, storeys ${h.storeyRange}, sold in ${h.month}. It is the highest of ${cur.n} registered resale transactions in ${t} in the 12 months to ${generatedAt}.`,
+        facts.highestSales?.length > 1
+          ? `In the 12 months to ${monthLabel(generatedAt)}, ${facts.highestSales.length} of ${cur.n.toLocaleString('en-SG')} sales in ${t} shared the top price of ${money(h.price)}. They were at ${sharedSaleLocations(facts.highestSales, true)}.`
+          : `${money(h.price)}, for ${article} ${h.flatType} flat at Blk ${h.block} ${h.street}, storeys ${h.storeyRange}, sold in ${h.month}. It is the highest of ${cur.n} registered resale transactions in ${t} in the 12 months to ${generatedAt}.`,
       ),
     ];
   }

@@ -527,7 +527,8 @@ for (const town of towns) {
   const streets = [...byStreet.entries()]
     .filter(([, tx]) => tx.length >= minStreetSales)
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-    .slice(0, 10)
+    // Alphabetical order must not exclude another street tied for tenth.
+    .filter(([, tx], i, ranked) => i < 10 || tx.length === ranked[9][1].length)
     .map(([street, tx]) => {
       const psf = median(tx.map((r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT)).filter(Number.isFinite));
       const four = tx.filter((r) => r.flat_type === '4 ROOM').map((r) => Number(r.resale_price));
@@ -661,6 +662,9 @@ ${[rent, buyer, nearbyTownsBlock(s, townMeta), newLaunchesBlock(s, t, projectsBy
   // the same node that becomes the JSON-LD.
   const bodyWithFaq = `${body}
 ${faqHtml(extraSchema[1], esc)}`;
+  // These three town pages already use compact JSON. Trim table indentation
+  // too so shared sales fit the 68 KiB limit without removing block rows.
+  const compactTables = ['Bukit Batok', 'Kallang/Whampoa', 'Yishun'].includes(t);
 
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
   const sales = townSalesData(s, window12, types, DATASET);
@@ -679,7 +683,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     srcLine: priceTable
       ? `${freshness}. <a href="https://data.gov.sg/datasets/${DATASET}/view">Registered HDB sales</a> cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated. The last ${recentPriceMonths(t)} months are part of that total.`
       : `${freshness} · HDB Resale Flat Prices dataset · figures below cover the 12 months ${monthLabel(window12[11])} to ${monthLabel(generatedAt)} unless stated.`,
-    body: bodyWithFaq,
+    body: compactTables ? bodyWithFaq.replace(/\n +(?=<\/?(?:table|thead|tbody|tr)\b)/g, '\n') : bodyWithFaq,
     breadcrumbName: t,
     extraSchema,
     leadScripts: true,
