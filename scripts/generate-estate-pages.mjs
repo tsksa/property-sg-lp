@@ -564,6 +564,8 @@ for (const town of towns) {
     (page.model ? `<p><a href="${detailPath(page, s)}#by-street">Which ${esc(t)} streets had maisonettes at ${money(page.budget)} or less?</a></p>\n  ` : '') +
     (lowest ? `<p><a href="${detailPath(page, s)}#lowest-prices">Compare the lowest ${page.type} prices by remaining lease</a></p>\n  ` : '') +
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
+  // A sparse month can remove a guide. Link only to pages generated for this window.
+  const listingPaths = Object.fromEntries(detailPages.map(({ page }) => [page.id, detailPath(page, s)]));
   const stationLinks = Object.fromEntries(detailPages.filter(entry => entry.rail).map(({ page, rail }) => [page.id,
     ` <a href="${detailPath(page, s)}#${rail.network.toLowerCase()}-prices">Compare prices near ${rail.rows.length} ${rail.network} stations</a>`]));
   const mrt = mrtComparison(t, types, mrtMap.groups);
@@ -584,8 +586,8 @@ for (const town of towns) {
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
   const detail = [
-    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks }),
-    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes }),
+    flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks, listingPaths }),
+    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes, listingPath: listingPaths.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget) });

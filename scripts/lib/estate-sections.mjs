@@ -510,7 +510,7 @@ export function buyerSearchCopy({ t, types, latestFullMonth, models, n, nearStat
 
 // Keep the draft limited to the public town and flat type. Buyers choose
 // whether to add their listing link in WhatsApp.
-export function priceCheck(t, id) {
+export function priceCheck(t, id, listingPath) {
   const prompts = {
     'Jurong West': {
       '3-room': 'Check the remaining lease against other 3-room flats on the same street.',
@@ -525,10 +525,12 @@ export function priceCheck(t, id) {
   const hint = prompts[t]?.[id];
   if (!hint) return '';
   const home = id === 'maisonette' ? 'maisonette' : `${id} flat`;
+  const listings = listingPath
+    ? `<a class="est-sell-alt" href="${listingPath}#for-sale">Where to find ${home}s for sale</a><br>` : '';
   const message = encodeURIComponent(`Hi Joe, I’m considering a ${home} in ${t}. Could you check the asking price against recent sales? I can share the listing link.`);
   const location = 'estate_' + id.replace('-', '_');
   return `
-  <p>${hint} <a class="est-sell-alt" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta-location="${location}" data-lead-type="hdb_buyer">Ask Joe about this ${home} on WhatsApp</a></p>`;
+  <p>${listings}${hint} <a class="est-sell-alt" href="https://wa.me/6581881488?text=${message}" target="_blank" rel="noopener" data-cta-location="${location}" data-lead-type="hdb_buyer">Ask Joe about this ${home} on WhatsApp</a></p>`;
 }
 
 // Round example budgets, not asking prices or affordability limits. Count
@@ -867,7 +869,7 @@ function oneBedroomAlternative(t, types, inWin, window12) {
  * One section per flat type with MIN_TYPE_SALES sales, headed the way people
  * search ("How much is a 4-room HDB resale flat in Yishun?").
  */
-export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {}, stationLinks = {} }) {
+export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = {}, inWin = [], detailLinks = {}, stationLinks = {}, listingPaths = {} }) {
   const span = `${monthLabel(window12[window12.length - 1])}–${monthLabel(window12[0])}`;
   const two = oneBedroomAlternative(t, types, inWin, window12);
   const smallFlatNote = two ? `  <section data-est="layout" id="one-bedroom">
@@ -887,7 +889,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
       .join('\n      ');
     const section = `  <section data-est="type" id="${s.id}">
   <h2>How much is ${article(s.label)} ${s.label} HDB resale flat in ${esc(t)}?</h2>
-  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}${twoRoomExample(t, s, esc)}
+  <p>${article(s.label) === 'an' ? 'An' : 'A'} ${s.label} resale flat in ${esc(t)} sold for a median <strong>${money(s.med)}</strong> (${Math.round(s.sqm)} sqm, ${s.n.toLocaleString('en-SG')} sales, ${span}). Half sold between ${k1000(s.p25)} and ${k1000(s.p75)}; the median was $${Math.round(s.psf)} psf.${stationLinks[s.id] || ''}</p>${priceCheck(t, s.id, listingPaths[s.id])}${t === 'Hougang' && s.id === '3-room' ? hougangStreetCounts(s.tx) : ''}${budgetExample(t, s, window12[0], esc, types)}${twoRoomExample(t, s, esc)}
   <p class="src">Lowest: ${esc(saleText(s.lowest))}. Highest: ${esc(saleText(s.highest))}.</p>${detailLinks[s.id] ? `
   ${detailLinks[s.id]}` : `${leaseTable(s.tx)}
   <div class="tbl"><table class="mini">
@@ -895,7 +897,7 @@ export function flatTypeSections({ t, types, window12, esc, recent = 3, notes = 
     <tbody>
       ${latest}
     </tbody>
-  </table></div>`}${notes[s.id] || ''}${priceCheck(t, s.id)}
+  </table></div>`}${notes[s.id] || ''}
   </section>`;
     if (s.id === '2-room' && smallFlatNote) return smallFlatNote + section;
     // Leave room for the price comparison without dropping block rows.
@@ -953,7 +955,7 @@ export function yishunMaisonettes({ t, tx, types, window12 }) {
 }
 
 /** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
-export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '', comparison }) {
+export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '', comparison, listingPath }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
   const jumbo = rows.find((row) => row.model === ADJOINED_MODEL);
@@ -982,8 +984,8 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), 
     <tbody>
       ${rows.map((row) => `<tr><td>${row.label}</td><td>${money(median(row.tx.map(priceOf)))}</td><td>${Math.round(median(row.tx.map((r) => Number(r.floor_area_sqm))))} sqm</td><td>${row.tx.length}</td></tr>`).join('\n      ')}
     </tbody>
-  </table></div>${detailLink ? `
-  ${detailLink}` : ''}${hasMaisonette ? priceCheck(t, 'maisonette') : ''}
+  </table></div>${hasMaisonette ? priceCheck(t, 'maisonette', listingPath) : ''}${detailLink ? `
+  ${detailLink}` : ''}
   </section>`;
 }
 

@@ -1729,15 +1729,38 @@ test('buyer snippets fall back without a reliable median and price checks match 
     for (const id of ids) {
       const section = html.split(`id="${id === 'maisonette' ? 'maisonettes' : id}">`)[1]?.split('</section>')[0];
       if (!section || (id === 'maisonette' && !/<td>[^<]*maisonette/i.test(section))) continue;
-      const link = priceCheck(town, id);
+      const detail = `/hdb-prices/${town.toLowerCase().replace(' ', '-')}/${id}/`;
+      const guide = section.includes(`href="${detail}"`) ? detail : undefined;
+      const link = priceCheck(town, id, guide);
       assert.ok(link && section.includes(link), town + ' ' + id);
-      const url = new URL(link.match(/href="([^"]+)"/)[1]);
+      assert.equal(section.split('data-lead-type="hdb_buyer"').length, 2);
+      const after = id === 'maisonette' ? '</table></div>' : '</p>';
+      assert.ok(section.includes(after + link), town + ' ' + id);
+      if (guide) {
+        const page = readTown(guide.slice('/hdb-prices/'.length));
+        assert.match(page, /id="for-sale"[\s\S]*?>Search HDB listings<\/a>/);
+        assert.ok(section.includes(`href="${guide}#for-sale"`));
+      } else {
+        assert.ok(!section.includes(`href="${detail}#for-sale"`));
+      }
+      const url = new URL(link.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
       assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
       assert.ok(url.searchParams.get('text').includes(town));
       assert.ok(url.searchParams.get('text').includes(id));
       assert.match(link, /data-cta-location="estate_[a-z0-9_]+" data-lead-type="hdb_buyer"/);
     }
   }
+});
+
+test('a missing flat guide leaves the same price enquiry without a dead listing link', () => {
+  const guide = '/hdb-prices/jurong-west/5-room/';
+  const withGuide = priceCheck('Jurong West', '5-room', guide);
+  const without = priceCheck('Jurong West', '5-room');
+  const help = `<a class="est-sell-alt" href="${guide}#for-sale">Where to find 5-room flats for sale</a><br>`;
+  assert.ok(withGuide.includes(help));
+  assert.equal(withGuide.replace(help, ''), without);
+  assert.ok(!without.includes('#for-sale'));
+  assert.equal(priceCheck('Bedok', '5-room', guide), '');
 });
 
 test('keyboard focus in the HDB price table clears fixed bars and the pinned town column', () => {
