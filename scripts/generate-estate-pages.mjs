@@ -880,10 +880,11 @@ const singapore = {
 };
 const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 const budgetData = budgetSales({ inWin: allInWin, indexRows, latestFullMonth, types: HUB_TYPES });
-const budgetSalesCss = `#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
-#resale-budgets .budget-view:hover{background:#eaf6ef}
-#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
+const saleButtonCss = (scope) => `${scope} .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+${scope} .budget-view:hover{background:#eaf6ef}
+${scope} .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark ${scope} .budget-view:hover{background:#193d51}`;
+const budgetSalesCss = `${saleButtonCss('#resale-budgets')}
 #resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
 #budget-result th button{font:inherit;line-height:1.3;padding:6px 2px;min-height:44px;color:var(--emerald-text);background:none;text-align:inherit;text-decoration:underline;text-underline-offset:.2em;text-wrap:balance}
 #budget-result th button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
@@ -1016,6 +1017,9 @@ const rangeStyles = `#latest-sales,#latest-sales :is(a,details,summary){scroll-m
 #latest-sales a{text-decoration:underline;text-underline-offset:3px}
 #latest-sales :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 #latest-sales .tbl{margin-bottom:12px}
+${saleButtonCss('#latest-sales')}
+#latest-sales td:has(.budget-view){padding-block:0}
+#latest-sales .budget-view{min-width:44px;text-align:center}
 #latest-sales table{min-width:0;font-size:.9375rem}
 #latest-sales :is(th,td){padding:5px 12px}
 #latest-sales th[scope=row]{padding-block:0;font-size:inherit;text-transform:none;letter-spacing:normal;font-weight:600}

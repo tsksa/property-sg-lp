@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
+import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesInMonth, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { formatPrice, leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits, streetComparison } from '../assets/estate-sales.mjs';
@@ -2518,6 +2518,48 @@ test('keep the native comparison when column labels cannot be assigned unambiguo
     labelTownTable(table);
     assert.equal(JSON.stringify(table), before);
     assert.equal(table.classList.size, 0);
+  }
+});
+
+test('a monthly sale list verifies the source month, town, yearly total, monthly total and median', () => {
+  const type = '3-room';
+  const row = { slug: 'bukit-batok', total: 12, matched: 10, median: 400001 };
+  const tx = [
+    ...Array.from({ length: 5 }, () => sale({ month: window12[0] })),
+    ...Array.from({ length: 5 }, () => sale({ month: window12[0], resale_price: '400001' })),
+    sale({ resale_price: '250000' }), sale({ resale_price: '270000' }),
+  ];
+  const data = townSalesData(row.slug, window12, [{ id: type, tx }], 'source');
+  const args = { row, month: data.to, type };
+  const list = salesInMonth(data, args);
+  assert.equal(list.length, row.matched);
+  assert.ok(list.every(r => r.month === window12[0]));
+  for (const change of [{ slug: 'other' }, { total: 11 }, { matched: 11 }, { median: 400000 }]) {
+    assert.equal(salesInMonth(data, { ...args, row: { ...row, ...change } }), null);
+  }
+  for (const change of [{ type: '4-room' }, { month: window12[1] }]) {
+    assert.equal(salesInMonth(data, { ...args, ...change }), null);
+  }
+  const few = townSalesData(row.slug, window12, [{ id: type, tx: tx.slice(1) }], 'source');
+  assert.equal(salesInMonth(few, { ...args, row: { ...row, total: 11, matched: 9 } }), null);
+});
+
+test('each monthly town and flat type can open exactly the published sales behind the median', () => {
+  const hub = read('hdb-prices/index.html');
+  const month = JSON.parse(read('hdb-prices/budget-sales.json')).to;
+  const latest = hub.split('<section id="latest-sales"')[1].split('</section>')[0];
+  assert.ok(latest.includes(`data-month-sales="${month}" hidden`));
+  const annual = hub.split('<table id="town-table">')[1].split('</table>')[0];
+  const totals = new Map([...annual.matchAll(/data-n="(\d+)"><a href="([^"]+)"/g)].map(([, n, href]) => [href, +n]));
+  const sales = [...latest.matchAll(/<a href="(\/hdb-prices\/([\w-]+)\/#([\w-]+))">[^<]+<\/a><\/th><td>([\d,]+)<\/td><td>\$([\d,]+)<\/td><td>\d+<\/td>/g)];
+  assert.ok(sales.length > 0);
+  assert.equal(sales.length, latest.split('id="month-all"')[1].split('</details>').slice(1).join('').split('<th scope="row">').length - 1);
+  for (const [, href, slug, type, count, price] of sales) {
+    const row = { slug, total: totals.get(href), matched: Number(count.replaceAll(',', '')), median: Number(price.replaceAll(',', '')) };
+    const data = JSON.parse(read(`hdb-prices/${slug}/sales.json`));
+    const shown = salesInMonth(data, { row, type, month });
+    assert.equal(shown?.length, row.matched, href);
+    assert.ok(shown.every(tx => tx.month === month));
   }
 });
 

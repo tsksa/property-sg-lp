@@ -141,7 +141,7 @@ ${body.join('\n')}
     <h2 id="latest-heading">HDB resale transactions in ${month}</h2>
     <p>HDB registered ${num(rows.length)} resale transactions across Singapore in ${month}. The median price was <strong>${money(medPrice(rows))}</strong>. ${most}</p>
     <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below ${MIN_TYPE_SALES} sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
-    <p>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
+    <p><span data-month-sales="${latestFullMonth}" hidden>Select an underlined sales count to see the individual flats. </span>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
 ${[null, ...FLAT_TYPE_PAGES].map(tableFor).filter(Boolean).join('\n')}
   </section>`;
 }
