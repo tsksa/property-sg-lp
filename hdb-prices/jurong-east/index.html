@@ -321,8 +321,6 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
 #jurong-east-mrt{margin:20px 0 8px;scroll-margin-top:88px}
-#medians~a.est-sell-alt{text-decoration:underline}
-@media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -418,6 +416,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="lede">From Sep 2026 to Nov 2026, <strong>26 of 41</strong> 3-room flats in Jurong East sold for $400,000 or less. Those flats had 39 to 58 whole years left on the lease at sale. <a href="#jurong-east-mrt">Compare 12 months of 3-room sales near Jurong East and Chinese Garden MRT</a>.</p>
+  <a class="est-sell-alt" href="#town-ranks">Town rankings</a>
   <a class="est-sell-alt" href="#for-sale">Check an asking price</a>
   <p class="src">Data to Nov 2026 (data.gov.sg). <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">Registered HDB sales</a> cover the 12 months Dec 2025 to Nov 2026 unless stated. The last 3 months are part of that total. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
@@ -468,13 +467,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="#estateLeadForm">Or leave your number for a valuation</a>
     </div>
   </section>
-  <h2>Median price by flat type (last 12 months)</h2>
-  <p>Choose a price to compare towns with at least 10 sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <h2 id="town-ranks" tabindex="-1">Jurong East HDB price rankings</h2>
+  <p>12 months to Nov 2026. Compare towns with 10+ sales per flat type. Rank 1 is the lowest median. Ties share a rank. Sales links show records by street.</p>
   <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
       <tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-jurong-east">$351,000 <small>Rank 8 of 19</small></a></td><td>44 sqm</td><td>10</td></tr>
-      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-jurong-east">$405,000 <small>Rank 4 of 26</small></a></td><td>68 sqm</td><td>185</td></tr>
+      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-jurong-east">$405,000 <small>Rank 4 of 26</small></a></td><td>68 sqm</td><td><a href="/hdb-prices/jurong-east/3-room/#all-sales" aria-label="185 sales of 3-room flats in Jurong East by street">185 sales</a></td></tr>
       <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-jurong-east">$544,000 <small>Rank 2 of 26</small></a></td><td>94 sqm</td><td>144</td></tr>
       <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-jurong-east">$710,000 <small>Rank 8 of 26</small></a></td><td>121 sqm</td><td>119</td></tr>
       <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-jurong-east">$935,000 <small>Rank 11 of 21</small></a></td><td>144 sqm</td><td>37</td></tr>

@@ -16,6 +16,38 @@ const rowsOf = (html, label) => {
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
 
+test('each town links directly to its rankings and only current flat-type guides with matching sales', () => {
+  const hub = read('hdb-prices/index.html');
+  const towns = hubCsv.slice(1).filter(row => row[1] === 'town');
+  assert.ok(towns.length > 0);
+  for (const [name] of towns) {
+    const town = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const html = read(`hdb-prices/${town}/index.html`);
+    const section = html.split('<h2 id="town-ranks" tabindex="-1">');
+    assert.equal(section.length, 2, town);
+    assert.ok(section[0].includes('href="#town-ranks">Town rankings</a>'), town);
+    assert.ok(section[1].startsWith(`${name} HDB price rankings</h2>`), town);
+    const table = section[1].split('</table>')[0];
+    assert.match(table, /12 months to [A-Z][a-z]{2} \d{4}\. Compare towns with 10\+ sales per flat type\./);
+    const rows = [...table.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>[^<]*<\/td><td>(.*?)<\/td><\/tr>/g)];
+    assert.ok(rows.length > 0, town);
+    for (const [, flat, price, sales] of rows) {
+      const type = flat.match(/href="#([^"]+)"/)?.[1];
+      const guide = `/hdb-prices/${town}/${type}/`;
+      const count = Number(sales.replace(/<[^>]+>/g, '').split(' ')[0]);
+      assert.ok(count > 0, town);
+      assert.equal(price.includes('<small>Unranked</small>'), !price.includes('#town-'), town);
+      if (!type || !hub.includes(`href="${guide}"`)) {
+        assert.equal(sales, String(count), guide);
+        continue;
+      }
+      assert.ok(sales.includes(`href="${guide}#all-sales"`), guide);
+      assert.ok(sales.includes(`aria-label="${count} sales of ${type} flats in ${name} by street"`), guide);
+      assert.ok(read(guide.slice(1) + 'index.html').includes(`id="all-sales">All ${count} sales by street`), guide);
+    }
+  }
+});
+
 test('national search titles keep the median when the full dollar price needs more space', () => {
   for (const page of FLAT_TYPE_PAGES) {
     for (const [med, price] of [
@@ -117,7 +149,7 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
       const money = '$' + price.toLocaleString('en-SG');
       assert.equal(source.split(href).length, 2, town);
       const link = source.split(href)[1].split('</a>')[0];
-      assert.ok(link.includes(money) && link.includes(`Rank ${label}`), town);
+      assert.ok(link.includes(money) && link.includes(`<small>${tied ? 'Joint rank' : 'Rank'} ${label}</small>`), town);
       assert.equal(html.split(`id="${target}"`).length, 2, town);
       const destination = html.split(`id="${target}"`)[1].split('</tr>')[0];
       assert.ok(destination.includes(`data-flat="${type}"`), town);

@@ -436,7 +436,8 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
     <tbody>
       ${rows.join('\n      ')}
     </tbody>
-  </table></div>${example}${split}${check}${bedroom}${jumbo}`;
+  </table></div>${example}${split}
+  <a class="est-sell-alt" href="#town-ranks">Town rankings</a>${check}${bedroom}${jumbo}`;
 }
 
 // Match the landing page to the flat types buyers are comparing. Use only
