@@ -57,6 +57,15 @@ function rankTowns(towns, key = 'matched', ascending = false) {
   towns.sort((a, b) => sign * (a[key] - b[key]) || (a.town === b.town ? 0 : a.town < b.town ? -1 : 1));
 }
 
+// Reversing the table changes the reading order, not which town has the most sales.
+function budgetRank(towns, row, key) {
+  const count = row[key];
+  if (!count) return 'Unranked';
+  const position = 1 + towns.filter(town => town[key] > count).length;
+  const shared = towns.some(town => town !== row && town[key] === count);
+  return (shared ? 'Joint rank ' : 'Rank ') + position;
+}
+
 function saleViewer(dialog, month, period) {
   if (!dialog?.showModal) return null;
   const title = dialog.querySelector('h3');
@@ -157,7 +166,11 @@ function setup(finder) {
       button.setAttribute('aria-haspopup', 'dialog');
       const years = longOnly ? ' with at least 60 years left' : '';
       button.setAttribute('aria-label', `${cell.textContent} · View ${row.town} ${option.text} sales within budget${years}`);
-      button.addEventListener('click', () => view(row, option, limit, longOnly, link.href));
+      button.addEventListener('click', () => {
+        // A tap may leave focus on the page. Let the dialog return it to this count.
+        button.focus({ preventScroll: true });
+        view(row, option, limit, longOnly, link.href);
+      });
       cell.replaceChildren(button);
     }
   }
@@ -174,10 +187,18 @@ function setup(finder) {
     }
   }
 
+  const action = view ? 'Select a count to see individual sales.' : 'Select a town for recent sales.';
+
   function rank(order) {
     const key = order === 'long' || order === 'long-asc' ? 'long' : 'matched';
     const ascending = order === 'long-asc' || order === 'matched-asc';
     rankTowns(entries, key, ascending);
+    for (const row of entries) row.place.textContent = budgetRank(entries, row, key);
+    const lease = key === 'long' ? ' with 60+ years left' : '';
+    const hint = entries.some(row => row[key])
+      ? 'Rank 1 has the most sales in budget' + lease + '. Select a heading to sort.'
+      : 'No sales shown had 60+ years left. Select “In budget” to see ranks.';
+    matches.querySelector('p').textContent = hint + ' ' + action;
     rows.replaceChildren(...entries.map(entry => entry.tr));
     for (const th of headings) {
       const active = key === th.dataset.rank;
@@ -190,8 +211,7 @@ function setup(finder) {
 
   function prepareRanking(order) {
     const sortable = entries.length > 1 && headings.length === 2;
-    const hint = sortable ? 'Rank towns by sales in budget or by those with 60+ years left. ' : '';
-    matches.querySelector('p').textContent = hint + (view ? 'Select a count to see individual sales.' : 'Select a town for recent sales.');
+    if (!sortable) matches.querySelector('p').textContent = action;
     for (const th of headings) {
       th.removeAttribute('aria-sort');
       const label = th.textContent;
@@ -240,14 +260,19 @@ function setup(finder) {
       const link = document.createElement('a');
       link.href = '/hdb-prices/' + row.slug + '/#' + option.value;
       link.textContent = row.town;
-      tr.insertCell().append(link);
+      const name = document.createElement('div');
+      name.append(link);
+      const place = document.createElement('small');
+      const town = tr.insertCell();
+      town.append(name);
+      if (towns.length > 1) town.append(place);
       tr.insertCell().textContent = number(row.matched) + ' of ' + number(row.total);
       tr.insertCell().textContent = number(row.long);
       offerSales(tr, row, option, limit);
       // Keep row and column semantics when large text puts the town on its own line.
       tr.setAttribute('role', 'row');
       [...tr.cells].forEach((cell, i) => cell.setAttribute('role', i ? 'cell' : 'rowheader'));
-      entries.push({ tr, town: row.town, matched: row.matched, long: row.long });
+      entries.push({ tr, place, town: row.town, matched: row.matched, long: row.long });
     }
     if (towns.length) prepareRanking(order);
     matches.hidden = !towns.length;
