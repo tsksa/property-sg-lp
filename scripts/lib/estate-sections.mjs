@@ -160,8 +160,8 @@ const PRICE_TABLE_FOCUS = new Map([
 export const compareSmallFlats = (t) => t === 'Bukit Batok' || t === 'Hougang' || t === 'Yishun';
 const BUYER_PRICE_TOWNS = new Set(['Ang Mo Kio', 'Bukit Panjang', 'Jurong East', 'Sembawang', 'Sengkang', 'Tampines',
   ...FOUR_ROOM_BUDGETS.keys(), ...FLOOR_AREA_TOWNS, ...SIX_MONTH_TOWNS]);
-const compareListings = t => compareSmallFlats(t) || t === 'Queenstown' || t === 'Jurong West' || t === 'Woodlands';
-export const linkToAskingPrice = t => BUYER_PRICE_TOWNS.has(t) || compareListings(t);
+export const linkToAskingPrice = t => BUYER_PRICE_TOWNS.has(t) || compareSmallFlats(t) ||
+  t === 'Queenstown' || t === 'Jurong West' || t === 'Woodlands';
 
 // "Below $500k" excludes sales at exactly $500k. A zero count needs the
 // complete register, including any rows omitted from the published medians.
@@ -1035,6 +1035,8 @@ export function findListings(town) {
   return `<a href="https://homes.hdb.gov.sg/home/finding-a-flat" rel="noopener">Search HDB listings</a>. Set Mode of sale to Resale and Location to ${location}.`;
 }
 
+const COMPARE_LISTINGS = '<a href="/buy/#compare-listings">Compare two asking prices</a>';
+
 // Keep the shortcuts tied to sections that qualified in this month's data.
 export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourSizes, compareThreeSizes, esc }) {
   if (!BUYER_TOWNS.has(t)) return '';
@@ -1052,11 +1054,10 @@ export function buyerGuide({ t, types, hasMaisonette, nearStations, compareFourS
   const prices = hasComparison ? shortcuts
     : `<div aria-label="Recent sales by flat type" role="group"><strong>12-month resale medians</strong>${shortcuts}</div>`;
   const wa = encodeURIComponent(`Hi Joe, can you check the asking price for this HDB flat in ${t}?`);
-  const compare = compareListings(t) ? ' <a href="/buy/#compare-listings">Compare two asking prices</a>.' : '';
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${esc(t)}?</h2>
   <p>${findListings(esc(t))}</p>
-  <p>We show registered sales, not live listings. Match flat type, size, storey and lease.${compare}</p>
+  <p>We show registered sales, not live listings. Match flat type, size, storey and lease. ${COMPARE_LISTINGS}.</p>
   ${links.length ? prices : ''}
   <div class="est-sell-actions">
     <a class="est-sell-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" data-cta-location="estate_buyer_price" data-lead-type="hdb_buyer">Check an asking price on WhatsApp</a>
@@ -1073,7 +1074,7 @@ export function buyerSection({ t, esc }) {
   return `  <section data-est="buyer" id="for-sale">
   <h2>Looking at HDB flats for sale in ${town}?</h2>
   <p>${findListings(town)}</p>
-  <p>We show registered sales, not live listings. Already found ${article(t)} ${town} flat for sale? Match street, type and lease.</p>
+  <p>We show registered sales, not live listings. Already found ${article(t)} ${town} flat for sale? Match street, type and lease. ${COMPARE_LISTINGS}.</p>
   <p><a class="est-wa" href="https://wa.me/6581881488?text=${wa}" target="_blank" rel="noopener" data-cta="whatsapp-estate" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-buyer',town:'${town}'});">Ask me to check an asking price on WhatsApp →</a></p>
   </section>`;
 }
