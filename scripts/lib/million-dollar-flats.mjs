@@ -41,6 +41,13 @@ export const address = (r) => `Blk ${r.block} ${streetName(r.street_name).replac
 /** Count of all rows and of those at $1 million or more. */
 const count = (rows) => ({ n: rows.length, million: rows.filter(isMillion).length });
 
+// Rows are already sorted. Secondary sort keys only order tied entries.
+function throughRank(rows, limit, value) {
+  let end = limit;
+  while (end < rows.length && value(rows[end]) === value(rows[limit - 1])) end++;
+  return rows.slice(0, end);
+}
+
 export function millionStats({ all, window12, prior12 }) {
   const rows = all.filter((r) => window12.includes(r.month) && Number.isFinite(priceOf(r)));
   const sold = rows.filter(isMillion);
@@ -69,16 +76,44 @@ export function millionStats({ all, window12, prior12 }) {
       const band = rows.filter((r) => lowFloor(r) >= lo && lowFloor(r) <= hi);
       return { label, ...count(band), years: Math.round(quantile(band.map(remainingYears).filter((y) => y !== null), 0.5)) };
     }),
-    streets: [...streets.values()].map((s) => ({
+    streets: throughRank([...streets.values()].map((s) => ({
       name: streetName(s[0].street_name), town: titleCase(s[0].town), slug: slug(s[0].town), n: s.length, med: quantile(s.map(priceOf), 0.5),
-    })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, TOP),
-    top: [...sold].sort((a, b) => priceOf(b) - priceOf(a) || b.month.localeCompare(a.month) || address(a).localeCompare(address(b))).slice(0, TOP),
+    })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)), TOP, (s) => s.n),
+    top: throughRank([...sold].sort((a, b) => priceOf(b) - priceOf(a) || b.month.localeCompare(a.month) || address(a).localeCompare(address(b))), TOP, priceOf),
   };
 }
 
 const period = (st) => `${monthLabel(st.from)} to ${monthLabel(st.to)}`;
 const saleText = (r) => `${money(priceOf(r))} for ${article(typeName(r.flat_type))} ${typeName(r.flat_type)} flat at ${address(r)}, ${titleCase(r.town)}, on floors ${floors(r)}, in ${monthLabel(r.month)}`;
-const townCount = (t) => `${t.town} (${num(t.million)})`;
+const byCount = (t) => t.million;
+
+function countLeader(st) {
+  const first = throughRank(st.towns, 1, byCount);
+  const towns = list(first.map((t) => t.town));
+  const n = first[0].million;
+  return `${towns} ${first.length === 1 ? 'led' : 'tied for first'} with ${num(n)} ${n === 1 ? 'sale' : 'sales'}${first.length > 1 ? ' each' : ''} at $1 million or more from ${period(st)}.`;
+}
+
+function townSummary(st, towns) {
+  const leaders = throughRank(towns, 5, byCount);
+  const n = leaders.reduce((sum, t) => sum + t.million, 0);
+  const last = leaders.at(-1);
+  const joint = leaders.filter((t) => t.million === last.million);
+  const place = leaders.length - joint.length + 1;
+  const names = ['first', 'second', 'third', 'fourth', 'fifth'];
+  const tie = leaders.length > 5 && place > 1
+    ? ` ${list(joint.map((t) => t.town))} tied for ${names[place - 1]} with ${num(last.million)} ${last.million === 1 ? 'sale' : 'sales'} each.` : '';
+  const top = leaders.length >= 5
+    ? ` Towns ranked fifth or higher accounted for ${num(n)} of ${num(st.million)} million-dollar sales (${share(n, st.million)}).` : '';
+  // Compare exact fractions before rounding percentages for display.
+  const best = towns.reduce((a, b) => a.million * b.n >= b.million * a.n ? a : b);
+  const highest = towns.filter((t) => t.million * best.n === best.million * t.n);
+  const rates = highest.map((t) => `${t.town} (${num(t.million)} of ${num(t.n)})`);
+  return [
+    countLeader(st) + tie + top,
+    `Ranks count sales of $1 million or more. ${list(rates)} had the highest percentage of local resales at that price or higher (${share(best.million, best.n)}).`,
+  ];
+}
 
 export function millionCopy(st) {
   return {
@@ -104,10 +139,16 @@ export function millionBody(st, esc) {
   const without = st.towns.filter((t) => !t.million);
   const latest = st.months.at(-1);
   const before = st.months.at(-2);
-  const topFive = withSales.slice(0, 5);
+  const [sales, rate] = townSummary(st, withSales);
+  function rank(t) {
+    const place = withSales.findIndex((other) => other.million === t.million) + 1;
+    return withSales[place]?.million === t.million ? `Joint ${place}` : num(place);
+  }
   const [high, low] = [st.floors.at(-1), st.floors[0]];
   const [oldest, newest] = [st.lease[0], st.lease.at(-1)];
-  const townLink = (t) => `<a href="/hdb-prices/${t.slug}/">${esc(t.town).replace('/', '/<wbr>')}</a>`;
+  const townName = (t) => esc(t.town).replace('/', '/<wbr>');
+  const townLink = (t) => `<a id="town-${t.slug}" href="/hdb-prices/${t.slug}/">${townName(t)}</a>`;
+  const alphabetical = [...st.towns].sort((a, b) => a.town.localeCompare(b.town));
   const terrace = st.types.find((t) => t.ft === '3 ROOM' && t.terraces === t.million);
   const wa = encodeURIComponent('Hi Joe, can you check what my HDB flat could sell for? It is a [flat type] at Block [number], [street].');
   return `  <nav class="town-nav" aria-label="On this page">
@@ -119,10 +160,20 @@ export function millionBody(st, esc) {
   </nav>
   <p>The latest full month is ${monthLabel(latest.month)}, when ${num(latest.million)} flats reached $1 million. That was ${share(latest.million, latest.n)} of that month’s ${num(latest.n)} sales. ${monthLabel(before.month)} had ${num(before.million)}, or ${share(before.million, before.n)}.</p>
   <h2 id="by-town">Which towns have million-dollar flats?</h2>
-  <p>${list(topFive.map((t) => esc(townCount(t))))} had the most. Together they made up ${share(topFive.reduce((n, t) => n + t.million, 0), st.million)} of the total. ${withSales.length} of ${st.towns.length} towns had at least one.</p>
-${table('Resale flats sold for $1 million or more, by town', ['Town', '$1m or more', 'Share of sales', 'Highest price'],
-    withSales.map((t) => [townLink(t), num(t.million), share(t.million, t.n), money(priceOf(t.highest))]))}
-${without.length ? `  <p>No flat reached $1 million in ${list(without.map((t) => `${townLink(t)} (highest ${money(priceOf(t.highest))})`))}.</p>\n` : ''}  <p>A town’s share depends on which flats sold. <a href="${MILLION_CSV}" download>Download the town figures (CSV)</a>, or compare <a href="/hdb-prices/">median prices in every town</a>.</p>
+  <p>${esc(sales)}</p>
+  <p class="md-gap">${esc(rate)} ${withSales.length} of ${st.towns.length} towns had at least one million-dollar sale.</p>
+  <details class="town-download">
+    <summary>Find your town in the rankings</summary>
+    <nav class="town-nav" aria-label="Million-dollar sales by town">
+      ${alphabetical.map((t) => `<a href="#town-${t.slug}">${townName(t)}</a>`).join('\n      ')}
+    </nav>
+  </details>
+${table('Resale flats sold for $1 million or more, by town', ['Town', '$1m or more', 'Rank', 'Share of sales', 'Highest price'],
+    withSales.map((t) => [townLink(t), num(t.million), rank(t), share(t.million, t.n), money(priceOf(t.highest))]))}
+${without.length ? `  <h3 id="no-million-sales">Towns with no sales at $1 million or more</h3>
+  <ul class="md-below">
+    ${without.map((t) => `<li>${townLink(t)} <span>Highest sale ${money(priceOf(t.highest))}</span></li>`).join('\n    ')}
+  </ul>\n` : ''}  <p>A town’s share depends on which flats sold. <a href="${MILLION_CSV}" download>Download the town figures (CSV)</a>, or compare <a href="/hdb-prices/">median prices in every town</a>.</p>
   <h2 id="by-type">Which flat types sell for $1 million?</h2>
   <p>Most were ${esc(list(st.types.slice(0, 2).map((t) => `${t.name} (${num(t.million)})`)))} flats. The percentage shows how often each type sold for $1 million or more.</p>
 ${table('Resale flats sold for $1 million or more, by flat type', ['Flat type', '$1m or more', 'Share of type', 'Highest price'],
@@ -170,7 +221,6 @@ export function buyerStampDuty(price) {
 
 export function millionSchema({ st, canonical, dateModified, DATASET }) {
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
-  const [first, ...next] = st.towns;
   return [{
     '@type': 'Dataset',
     name: `HDB resale flats sold for $1 million or more, ${period(st)}`,
@@ -189,7 +239,7 @@ export function millionSchema({ st, canonical, dateModified, DATASET }) {
     '@type': 'FAQPage',
     mainEntity: [
       q('How many million-dollar HDB flats have been sold in Singapore?', `${num(st.million)} HDB resale flats sold for $1 million or more from ${period(st)}. That is ${share(st.million, st.n)} of the ${num(st.n)} resale flats sold in those 12 months.`),
-      q('Which town has the most million-dollar HDB flats?', `${first.town}, with ${num(first.million)} sales at $1 million or more from ${period(st)}. ${next.slice(0, 2).map((t) => `${t.town} had ${num(t.million)}`).join(' and ')}.`),
+      q('Which town has the most million-dollar HDB flats?', countLeader(st)),
       q('What is the most expensive HDB resale flat?', `The highest price registered from ${period(st)} was ${saleText(st.top[0])}.`),
       q('Can a 4-room HDB flat sell for $1 million?', fourRoomAnswer(st)),
       q('My neighbour’s flat sold for $1 million. Is mine worth the same?', 'Not necessarily. Floor, size, remaining lease, condition and the date of sale all affect the price. Compare several recent sales of similar flats in your block before you decide on an asking price.'),
@@ -222,7 +272,7 @@ export const priceGrid = (name, rem) => `@container ${name} (max-width:${rem}rem
   .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
 }`;
 
-export const MILLION_CSS = `
+const priceTableCss = (breakpoint) => `
 main h2,main h3,main table{scroll-margin-top:max(88px,3rem)}
 main h3{margin:22px 0 8px;font-size:1.05rem}
 main p+.tbl{margin-top:14px}
@@ -241,7 +291,22 @@ main p+.tbl{margin-top:14px}
   .tbl.md-table table.mini th{text-transform:none;letter-spacing:normal}
   .tbl.md-table td .md-note{white-space:normal}
 }
-${priceGrid('prices', 20)}
+${priceGrid('prices', breakpoint)}
 @container prices (max-width:13rem){
   .md-table table.mini tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 9px}
 }`;
+
+export const MILLION_CSS = priceTableCss(20);
+
+// The extra rank column needs room for joint positions.
+export const MILLION_PAGE_CSS = `${priceTableCss(24)}
+/* This table stacks instead of scrolling. Keep the first row’s scroll margin. */
+.md-table:has(a[id^="town-"]){overflow:visible}
+main a[id^="town-"]{scroll-margin-block:max(96px,4rem)}
+main a[id^="town-"]:target{outline:2px solid currentColor;outline-offset:2px}
+.md-below{margin:0 0 14px;padding:0;container:below / inline-size}
+.md-below li{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:4px 0}
+.md-below span{font-size:.9rem;font-variant-numeric:tabular-nums}
+main .md-below a[id]{display:flex;align-items:center;width:fit-content;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;scroll-margin-top:clamp(96px,48vh,19rem)}
+@container below (max-width:17rem){.md-below li{grid-template-columns:minmax(0,1fr)}}
+.md-table tr:has(:target){background:rgba(22,174,136,.12)}`;

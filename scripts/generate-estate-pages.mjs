@@ -32,7 +32,7 @@ import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title
 import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
-import { MILLION_PATH, MILLION_CSV, MILLION_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
+import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
 import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
@@ -835,7 +835,7 @@ const million = millionStats({ all, window12, prior12 });
     body: `${millionBody(million, esc)}\n${faqHtml(schema[1], esc)}`,
     breadcrumbName: 'Million-dollar flats',
     extraSchema: schema,
-    buyerGuideCss: MILLION_CSS,
+    buyerGuideCss: MILLION_PAGE_CSS,
     footCta: `  <div class="cta">
     <h2>Selling a flat near these prices?</h2>
     <p>Send Joe your block, floor and flat type. He will compare it with the closest recent sales and tell you what they support.</p>

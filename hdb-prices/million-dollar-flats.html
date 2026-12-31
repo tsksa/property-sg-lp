@@ -130,7 +130,7 @@
      "name": "Which town has the most million-dollar HDB flats?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Toa Payoh, with 341 sales at $1 million or more from Jan 2026 to Dec 2026. Queenstown had 292 and Bukit Merah had 240."
+      "text": "Toa Payoh led with 341 sales at $1 million or more from Jan 2026 to Dec 2026."
      }
     },
     {
@@ -287,7 +287,7 @@ main p+.tbl{margin-top:14px}
   .tbl.md-table table.mini th{text-transform:none;letter-spacing:normal}
   .tbl.md-table td .md-note{white-space:normal}
 }
-@container prices (max-width:20rem){
+@container prices (max-width:24rem){
   .md-table table.mini,.md-table table.mini tbody{display:block}
   .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
   .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
@@ -300,6 +300,16 @@ main p+.tbl{margin-top:14px}
 @container prices (max-width:13rem){
   .md-table table.mini tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 9px}
 }
+/* This table stacks instead of scrolling. Keep the first row’s scroll margin. */
+.md-table:has(a[id^="town-"]){overflow:visible}
+main a[id^="town-"]{scroll-margin-block:max(96px,4rem)}
+main a[id^="town-"]:target{outline:2px solid currentColor;outline-offset:2px}
+.md-below{margin:0 0 14px;padding:0;container:below / inline-size}
+.md-below li{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:4px 0}
+.md-below span{font-size:.9rem;font-variant-numeric:tabular-nums}
+main .md-below a[id]{display:flex;align-items:center;width:fit-content;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;scroll-margin-top:clamp(96px,48vh,19rem)}
+@container below (max-width:17rem){.md-below li{grid-template-columns:minmax(0,1fr)}}
+.md-table tr:has(:target){background:rgba(22,174,136,.12)}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -520,36 +530,73 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </nav>
   <p>The latest full month is Dec 2026, when 200 flats reached $1 million. That was 9.7% of that month’s 2,058 sales. Nov 2026 had 203, or 9.6%.</p>
   <h2 id="by-town">Which towns have million-dollar flats?</h2>
-  <p>Toa Payoh (341), Queenstown (292), Bukit Merah (240), Kallang/Whampoa (151) and Bedok (139) had the most. Together they made up 54.4% of the total. 23 of 26 towns had at least one.</p>
+  <p>Toa Payoh led with 341 sales at $1 million or more from Jan 2026 to Dec 2026. Bedok and Ang Mo Kio tied for fifth with 139 sales each. Towns ranked fifth or higher accounted for 1,302 of 2,138 million-dollar sales (60.9%).</p>
+  <p class="md-gap">Ranks count sales of $1 million or more. Bukit Timah (33 of 65) had the highest percentage of local resales at that price or higher (50.8%). 23 of 26 towns had at least one million-dollar sale.</p>
+  <details class="town-download">
+    <summary>Find your town in the rankings</summary>
+    <nav class="town-nav" aria-label="Million-dollar sales by town">
+      <a href="#town-ang-mo-kio">Ang Mo Kio</a>
+      <a href="#town-bedok">Bedok</a>
+      <a href="#town-bishan">Bishan</a>
+      <a href="#town-bukit-batok">Bukit Batok</a>
+      <a href="#town-bukit-merah">Bukit Merah</a>
+      <a href="#town-bukit-panjang">Bukit Panjang</a>
+      <a href="#town-bukit-timah">Bukit Timah</a>
+      <a href="#town-central-area">Central Area</a>
+      <a href="#town-choa-chu-kang">Choa Chu Kang</a>
+      <a href="#town-clementi">Clementi</a>
+      <a href="#town-geylang">Geylang</a>
+      <a href="#town-hougang">Hougang</a>
+      <a href="#town-jurong-east">Jurong East</a>
+      <a href="#town-jurong-west">Jurong West</a>
+      <a href="#town-kallang-whampoa">Kallang/<wbr>Whampoa</a>
+      <a href="#town-marine-parade">Marine Parade</a>
+      <a href="#town-pasir-ris">Pasir Ris</a>
+      <a href="#town-punggol">Punggol</a>
+      <a href="#town-queenstown">Queenstown</a>
+      <a href="#town-sembawang">Sembawang</a>
+      <a href="#town-sengkang">Sengkang</a>
+      <a href="#town-serangoon">Serangoon</a>
+      <a href="#town-tampines">Tampines</a>
+      <a href="#town-toa-payoh">Toa Payoh</a>
+      <a href="#town-woodlands">Woodlands</a>
+      <a href="#town-yishun">Yishun</a>
+    </nav>
+  </details>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="Resale flats sold for $1 million or more, by town">
-    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">$1m or more</th><th scope="col" role="columnheader">Share of sales</th><th scope="col" role="columnheader">Highest price</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">$1m or more</th><th scope="col" role="columnheader">Rank</th><th scope="col" role="columnheader">Share of sales</th><th scope="col" role="columnheader">Highest price</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td role="cell" data-label="$1m or more">341</td><td role="cell" data-label="Share of sales">32.4%</td><td role="cell" data-label="Highest price">$1,620,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/queenstown/">Queenstown</a></td><td role="cell" data-label="$1m or more">292</td><td role="cell" data-label="Share of sales">35.1%</td><td role="cell" data-label="Highest price">$1,818,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-merah/">Bukit Merah</a></td><td role="cell" data-label="$1m or more">240</td><td role="cell" data-label="Share of sales">25.0%</td><td role="cell" data-label="Highest price">$1,728,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a></td><td role="cell" data-label="$1m or more">151</td><td role="cell" data-label="Share of sales">19.5%</td><td role="cell" data-label="Highest price">$1,640,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bedok/">Bedok</a></td><td role="cell" data-label="$1m or more">139</td><td role="cell" data-label="Share of sales">9.9%</td><td role="cell" data-label="Highest price">$1,588,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></td><td role="cell" data-label="$1m or more">139</td><td role="cell" data-label="Share of sales">15.3%</td><td role="cell" data-label="Highest price">$1,380,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/tampines/">Tampines</a></td><td role="cell" data-label="$1m or more">124</td><td role="cell" data-label="Share of sales">5.7%</td><td role="cell" data-label="Highest price">$1,388,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bishan/">Bishan</a></td><td role="cell" data-label="$1m or more">108</td><td role="cell" data-label="Share of sales">23.3%</td><td role="cell" data-label="Highest price">$1,711,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/clementi/">Clementi</a></td><td role="cell" data-label="$1m or more">102</td><td role="cell" data-label="Share of sales">19.5%</td><td role="cell" data-label="Highest price">$1,590,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/geylang/">Geylang</a></td><td role="cell" data-label="$1m or more">73</td><td role="cell" data-label="Share of sales">11.2%</td><td role="cell" data-label="Highest price">$1,368,888</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/hougang/">Hougang</a></td><td role="cell" data-label="$1m or more">68</td><td role="cell" data-label="Share of sales">5.3%</td><td role="cell" data-label="Highest price">$1,292,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/central-area/">Central Area</a></td><td role="cell" data-label="$1m or more">66</td><td role="cell" data-label="Share of sales">34.6%</td><td role="cell" data-label="Highest price">$1,720,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/serangoon/">Serangoon</a></td><td role="cell" data-label="$1m or more">53</td><td role="cell" data-label="Share of sales">13.4%</td><td role="cell" data-label="Highest price">$1,330,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/woodlands/">Woodlands</a></td><td role="cell" data-label="$1m or more">38</td><td role="cell" data-label="Share of sales">2.0%</td><td role="cell" data-label="Highest price">$1,280,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td role="cell" data-label="$1m or more">37</td><td role="cell" data-label="Share of sales">4.8%</td><td role="cell" data-label="Highest price">$1,275,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/punggol/">Punggol</a></td><td role="cell" data-label="$1m or more">34</td><td role="cell" data-label="Share of sales">1.9%</td><td role="cell" data-label="Highest price">$1,470,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td role="cell" data-label="$1m or more">33</td><td role="cell" data-label="Share of sales">50.8%</td><td role="cell" data-label="Highest price">$1,508,888</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sengkang/">Sengkang</a></td><td role="cell" data-label="$1m or more">24</td><td role="cell" data-label="Share of sales">1.4%</td><td role="cell" data-label="Highest price">$1,180,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/marine-parade/">Marine Parade</a></td><td role="cell" data-label="$1m or more">20</td><td role="cell" data-label="Share of sales">14.0%</td><td role="cell" data-label="Highest price">$1,200,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/yishun/">Yishun</a></td><td role="cell" data-label="$1m or more">18</td><td role="cell" data-label="Share of sales">1.1%</td><td role="cell" data-label="Highest price">$1,328,888</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-east/">Jurong East</a></td><td role="cell" data-label="$1m or more">18</td><td role="cell" data-label="Share of sales">3.5%</td><td role="cell" data-label="Highest price">$1,200,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td role="cell" data-label="$1m or more">11</td><td role="cell" data-label="Share of sales">0.8%</td><td role="cell" data-label="Highest price">$1,180,000</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td role="cell" data-label="$1m or more">9</td><td role="cell" data-label="Share of sales">1.1%</td><td role="cell" data-label="Highest price">$1,211,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-toa-payoh" href="/hdb-prices/toa-payoh/">Toa Payoh</a></td><td role="cell" data-label="$1m or more">341</td><td role="cell" data-label="Rank">1</td><td role="cell" data-label="Share of sales">32.4%</td><td role="cell" data-label="Highest price">$1,620,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-queenstown" href="/hdb-prices/queenstown/">Queenstown</a></td><td role="cell" data-label="$1m or more">292</td><td role="cell" data-label="Rank">2</td><td role="cell" data-label="Share of sales">35.1%</td><td role="cell" data-label="Highest price">$1,818,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bukit-merah" href="/hdb-prices/bukit-merah/">Bukit Merah</a></td><td role="cell" data-label="$1m or more">240</td><td role="cell" data-label="Rank">3</td><td role="cell" data-label="Share of sales">25.0%</td><td role="cell" data-label="Highest price">$1,728,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-kallang-whampoa" href="/hdb-prices/kallang-whampoa/">Kallang/<wbr>Whampoa</a></td><td role="cell" data-label="$1m or more">151</td><td role="cell" data-label="Rank">4</td><td role="cell" data-label="Share of sales">19.5%</td><td role="cell" data-label="Highest price">$1,640,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bedok" href="/hdb-prices/bedok/">Bedok</a></td><td role="cell" data-label="$1m or more">139</td><td role="cell" data-label="Rank">Joint 5</td><td role="cell" data-label="Share of sales">9.9%</td><td role="cell" data-label="Highest price">$1,588,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-ang-mo-kio" href="/hdb-prices/ang-mo-kio/">Ang Mo Kio</a></td><td role="cell" data-label="$1m or more">139</td><td role="cell" data-label="Rank">Joint 5</td><td role="cell" data-label="Share of sales">15.3%</td><td role="cell" data-label="Highest price">$1,380,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-tampines" href="/hdb-prices/tampines/">Tampines</a></td><td role="cell" data-label="$1m or more">124</td><td role="cell" data-label="Rank">7</td><td role="cell" data-label="Share of sales">5.7%</td><td role="cell" data-label="Highest price">$1,388,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bishan" href="/hdb-prices/bishan/">Bishan</a></td><td role="cell" data-label="$1m or more">108</td><td role="cell" data-label="Rank">8</td><td role="cell" data-label="Share of sales">23.3%</td><td role="cell" data-label="Highest price">$1,711,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-clementi" href="/hdb-prices/clementi/">Clementi</a></td><td role="cell" data-label="$1m or more">102</td><td role="cell" data-label="Rank">9</td><td role="cell" data-label="Share of sales">19.5%</td><td role="cell" data-label="Highest price">$1,590,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-geylang" href="/hdb-prices/geylang/">Geylang</a></td><td role="cell" data-label="$1m or more">73</td><td role="cell" data-label="Rank">10</td><td role="cell" data-label="Share of sales">11.2%</td><td role="cell" data-label="Highest price">$1,368,888</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-hougang" href="/hdb-prices/hougang/">Hougang</a></td><td role="cell" data-label="$1m or more">68</td><td role="cell" data-label="Rank">11</td><td role="cell" data-label="Share of sales">5.3%</td><td role="cell" data-label="Highest price">$1,292,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-central-area" href="/hdb-prices/central-area/">Central Area</a></td><td role="cell" data-label="$1m or more">66</td><td role="cell" data-label="Rank">12</td><td role="cell" data-label="Share of sales">34.6%</td><td role="cell" data-label="Highest price">$1,720,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-serangoon" href="/hdb-prices/serangoon/">Serangoon</a></td><td role="cell" data-label="$1m or more">53</td><td role="cell" data-label="Rank">13</td><td role="cell" data-label="Share of sales">13.4%</td><td role="cell" data-label="Highest price">$1,330,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-woodlands" href="/hdb-prices/woodlands/">Woodlands</a></td><td role="cell" data-label="$1m or more">38</td><td role="cell" data-label="Rank">14</td><td role="cell" data-label="Share of sales">2.0%</td><td role="cell" data-label="Highest price">$1,280,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-pasir-ris" href="/hdb-prices/pasir-ris/">Pasir Ris</a></td><td role="cell" data-label="$1m or more">37</td><td role="cell" data-label="Rank">15</td><td role="cell" data-label="Share of sales">4.8%</td><td role="cell" data-label="Highest price">$1,275,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-punggol" href="/hdb-prices/punggol/">Punggol</a></td><td role="cell" data-label="$1m or more">34</td><td role="cell" data-label="Rank">16</td><td role="cell" data-label="Share of sales">1.9%</td><td role="cell" data-label="Highest price">$1,470,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bukit-timah" href="/hdb-prices/bukit-timah/">Bukit Timah</a></td><td role="cell" data-label="$1m or more">33</td><td role="cell" data-label="Rank">17</td><td role="cell" data-label="Share of sales">50.8%</td><td role="cell" data-label="Highest price">$1,508,888</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-sengkang" href="/hdb-prices/sengkang/">Sengkang</a></td><td role="cell" data-label="$1m or more">24</td><td role="cell" data-label="Rank">18</td><td role="cell" data-label="Share of sales">1.4%</td><td role="cell" data-label="Highest price">$1,180,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-marine-parade" href="/hdb-prices/marine-parade/">Marine Parade</a></td><td role="cell" data-label="$1m or more">20</td><td role="cell" data-label="Rank">19</td><td role="cell" data-label="Share of sales">14.0%</td><td role="cell" data-label="Highest price">$1,200,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-yishun" href="/hdb-prices/yishun/">Yishun</a></td><td role="cell" data-label="$1m or more">18</td><td role="cell" data-label="Rank">Joint 20</td><td role="cell" data-label="Share of sales">1.1%</td><td role="cell" data-label="Highest price">$1,328,888</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-jurong-east" href="/hdb-prices/jurong-east/">Jurong East</a></td><td role="cell" data-label="$1m or more">18</td><td role="cell" data-label="Rank">Joint 20</td><td role="cell" data-label="Share of sales">3.5%</td><td role="cell" data-label="Highest price">$1,200,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bukit-batok" href="/hdb-prices/bukit-batok/">Bukit Batok</a></td><td role="cell" data-label="$1m or more">11</td><td role="cell" data-label="Rank">22</td><td role="cell" data-label="Share of sales">0.8%</td><td role="cell" data-label="Highest price">$1,180,000</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a id="town-bukit-panjang" href="/hdb-prices/bukit-panjang/">Bukit Panjang</a></td><td role="cell" data-label="$1m or more">9</td><td role="cell" data-label="Rank">23</td><td role="cell" data-label="Share of sales">1.1%</td><td role="cell" data-label="Highest price">$1,211,000</td></tr>
     </tbody>
   </table></div>
-  <p>No flat reached $1 million in <a href="/hdb-prices/jurong-west/">Jurong West</a> (highest $958,888), <a href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a> (highest $950,000) and <a href="/hdb-prices/sembawang/">Sembawang</a> (highest $945,000).</p>
+  <h3 id="no-million-sales">Towns with no sales at $1 million or more</h3>
+  <ul class="md-below">
+    <li><a id="town-jurong-west" href="/hdb-prices/jurong-west/">Jurong West</a> <span>Highest sale $958,888</span></li>
+    <li><a id="town-choa-chu-kang" href="/hdb-prices/choa-chu-kang/">Choa Chu Kang</a> <span>Highest sale $950,000</span></li>
+    <li><a id="town-sembawang" href="/hdb-prices/sembawang/">Sembawang</a> <span>Highest sale $945,000</span></li>
+  </ul>
   <p>A town’s share depends on which flats sold. <a href="/hdb-prices/million-dollar-hdb-flats-by-town.csv" download>Download the town figures (CSV)</a>, or compare <a href="/hdb-prices/">median prices in every town</a>.</p>
   <h2 id="by-type">Which flat types sell for $1 million?</h2>
   <p>Most were 4-room (920) and 5-room (759) flats. The percentage shows how often each type sold for $1 million or more.</p>
@@ -648,7 +695,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <h2>Common questions</h2>
   <div class="faq">
       <details class="faq-item"><summary>How many million-dollar HDB flats have been sold in Singapore?</summary><p>2,138 HDB resale flats sold for $1 million or more from Jan 2026 to Dec 2026. That is 8.2% of the 25,955 resale flats sold in those 12 months.</p></details>
-      <details class="faq-item"><summary>Which town has the most million-dollar HDB flats?</summary><p>Toa Payoh, with 341 sales at $1 million or more from Jan 2026 to Dec 2026. Queenstown had 292 and Bukit Merah had 240.</p></details>
+      <details class="faq-item"><summary>Which town has the most million-dollar HDB flats?</summary><p>Toa Payoh led with 341 sales at $1 million or more from Jan 2026 to Dec 2026.</p></details>
       <details class="faq-item"><summary>What is the most expensive HDB resale flat?</summary><p>The highest price registered from Jan 2026 to Dec 2026 was $1,818,000 for a 5-room flat at Blk 96 Dawson Road, Queenstown, on floors 40 to 42, in Oct 2026.</p></details>
       <details class="faq-item"><summary>Can a 4-room HDB flat sell for $1 million?</summary><p>Yes. 920 did from Jan 2026 to Dec 2026, or 8.1% of the 11,316 4-room flats sold. The highest 4-room price was $1,600,000 in Queenstown.</p></details>
       <details class="faq-item"><summary>My neighbour’s flat sold for $1 million. Is mine worth the same?</summary><p>Not necessarily. Floor, size, remaining lease, condition and the date of sale all affect the price. Compare several recent sales of similar flats in your block before you decide on an asking price.</p></details>
