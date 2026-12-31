@@ -425,6 +425,38 @@ test('MRT counts include both boundaries and distinguish missing lease data from
   assert.match(empty, /No sales in the town were within this budget/);
 });
 
+test('MRT budget answers distinguish price and lease leaders and include every tie', () => {
+  const page = DETAIL_PAGES.find(p => p.town === 'YISHUN' && p.id === '5-room');
+  const t = 'Yishun';
+  const groups = ['Yishun', 'Khatib'].map((station, i) => ({
+    town: t, station, street: `YISHUN ST ${i + 1}`, blocks: ['10', '11', '12'],
+  }));
+  const render = (a, b, missing = false) => {
+    const tx = groups.flatMap(({ street, blocks }, j) => {
+      const [within, long] = j ? b : a;
+      return Array.from({ length: 10 }, (_, i) => sale({
+        town: page.town, flat_type: page.ft, street_name: street, block: blocks[i % 3],
+        resale_price: String(i < within ? page.budget : page.budget + 1),
+        remaining_lease: missing && !j && !i ? null : i < long ? '60 years' : '59 years 11 months',
+      }));
+    });
+    const rail = { ...stationComparison(t, { id: page.id, tx, limit: page.budget }, groups), network: 'MRT' };
+    return detailBody({ page, t, townSlug: 'yishun', tx, st: detailStats(tx), rail, window12,
+      compare: [], rent: null, other: null, valueCard: '', esc: String });
+  };
+  const split = render([8, 1], [6, 5]);
+  assert.ok(split.includes('href="#mrt-budget">Compare sales up to $700,000 by station and remaining lease'));
+  assert.ok(split.includes('From Dec 2025 to Nov 2026, Yishun MRT had the most 5-room sales within 500 m at $700,000 or less (8 of 10).'));
+  assert.ok(split.includes('Khatib MRT had the most (5 sales).'));
+  const both = render([8, 1], [8, 1]);
+  assert.ok(both.includes('Khatib MRT and Yishun MRT tied for the most 5-room sales within 500 m at $700,000 or less (8 sales each).'));
+  assert.ok(both.includes('Khatib MRT and Yishun MRT tied for the most (1 sale each).'));
+  assert.ok(render([8, 2], [5, 2]).includes('tied for the most (2 sales each).'));
+  assert.ok(render([8, 0], [8, 0]).includes('No flat meeting the price limit in these station groups had at least 60 years'));
+  assert.doesNotMatch(render([8, 6], [5, 1]), /href="#mrt-budget"| had the most /);
+  assert.doesNotMatch(render([8, 1], [6, 5], true), /href="#mrt-budget"| had the most | tied for the most /);
+});
+
 test('LRT sale filters combine with price, floor area and lease, including the boundaries', () => {
   const row = { station: 'Pending', size: 'large', years: 60, cents: 55000000 };
   const fits = saleLimits({ station: 'Pending', size: 'large', lease: '60plus', price: '550k' });
@@ -596,6 +628,21 @@ function checkLine(townName, line, id) {
     if (ranking.length) {
       const best = ranking.sort((a, b) => b.longer - a.longer || b.count - a.count)[0];
       const period = section.match(/From (.*?), the median price/)[1];
+      const price = ranking.filter(r => ranking.every(other => r.count >= other.count));
+      const lease = ranking.filter(r => best.longer > 0 && r.longer === best.longer);
+      const split = price.length > 1 || lease.length > 1 || (lease.length === 1 && price[0] !== lease[0]);
+      assert.equal(section.includes('href="#mrt-budget"'), split);
+      if (split) {
+        const [first, second] = budget.split('<p>')[1].split('</p>')[0].split('. ');
+        assert.ok(first.startsWith(`From ${period},`));
+        assert.ok(first.includes(`the most ${id} sales within 500 m at $${cap.toLocaleString('en-SG')} or less`));
+        for (const r of price) assert.ok(first.includes(r.name + ' MRT'));
+        assert.ok(first.includes(price.length === 1 ? price[0].label : `(${price[0].count} sale${price[0].count === 1 ? '' : 's'} each)`));
+        for (const r of lease) assert.ok(second.includes(r.name + ' MRT'));
+        assert.ok(second.includes('at least 60 years left on the lease at sale'));
+        if (lease.length) assert.ok(second.includes(`(${best.longer} sale`));
+        return;
+      }
       const sales = best.count === samples.get(best.name).length ? `all ${best.count}` : best.label;
       assert.ok(budget.includes(`For ${id} flats within 500 m of ${best.name} MRT, ${sales} sales were $${cap.toLocaleString('en-SG')} or less from ${period}.`));
       if (best.count > 1) {
