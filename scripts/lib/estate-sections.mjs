@@ -596,11 +596,12 @@ const BUYER_BUDGETS = {
   'Ang Mo Kio': { '3-room': 400000 },
   'Bukit Batok': { '2-room': 350000, '3-room': 400000 },
   'Bukit Panjang': { '4-room': 550000 },
+  'Choa Chu Kang': { '3-room': 400000 },
   Hougang: { '3-room': 450000 },
   'Jurong East': { '3-room': 400000 },
   'Jurong West': { '3-room': 400000, '5-room': 600000 },
   Queenstown: { '3-room': 500000, '4-room': 1000000 },
-  Sembawang: { '4-room': 550000, '5-room': 600000 },
+  Sembawang: { '3-room': 500000, '4-room': 550000, '5-room': 600000 },
   Sengkang: { '3-room': 500000, '4-room': 550000 },
   Woodlands: { '3-room': 400000 },
   Yishun: { '2-room': 350000, '3-room': 400000 },
@@ -863,8 +864,10 @@ function sizeComparison({ t, id, budget, tx, matches, types, esc }) {
         ? `${count}<br>${values} · ${money(median(leased.map(psfOf)))}\u00a0psf`
         : `${count} · ${values}`;
     };
-    const street = large.leased.length < matches.length ? leadingStreet(large.leased) : null;
-    const where = street ? `<br>${esc(titleCase(street.name))} had ${street.count} of those ${large.leased.length} ${id} sales.` : '';
+    const street = large.leased.length < matches.length ? leadingStreets(large.leased, esc) : null;
+    const where = !street ? '' : street.tied
+      ? `<br>${street.label} tied for the most with ${street.count} of those ${id} sales each.`
+      : `<br>${street.label} had ${street.count} of those ${large.leased.length} ${id} sales.`;
     return [
       question,
       `<span data-ts-budget="${budget}" data-ts-types="${smaller} ${id}">The counts show how many flats with at least 60 years left sold within budget. ${figures}<br><a href="#${smaller}">${smaller}</a> ${line(small)}<br>${id} ${line(large)}${where}</span>${showRate ? '<br>' : ''}`,
@@ -878,13 +881,17 @@ function sizeComparison({ t, id, budget, tx, matches, types, esc }) {
   ];
 }
 
-function leadingStreet(rows) {
+function leadingStreets(rows, esc) {
   const streets = new Map();
   for (const { street_name } of rows) {
-    if (street_name) streets.set(street_name, (streets.get(street_name) || 0) + 1);
+    if (!street_name) return null;
+    streets.set(street_name, (streets.get(street_name) || 0) + 1);
   }
-  const [name, count] = [...streets].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))[0] || [];
-  return count >= MIN_TYPE_SALES ? { name, count } : null;
+  const count = Math.max(0, ...streets.values());
+  if (count < MIN_TYPE_SALES) return null;
+  const names = [...streets].filter(([, n]) => n === count)
+    .map(([name]) => titleCase(name)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return { label: esc(new Intl.ListFormat('en-SG').format(names)), count, tied: names.length > 1 };
 }
 
 export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
@@ -898,14 +905,22 @@ export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
   const leaseNote = leases.includes(null) ? '' : short === matches.length
     ? ' All had under 60 years left on the lease at sale.'
     : ` Of those, ${matches.length - short} had at least 60 years left on the lease at sale.`;
-  const street = leadingStreet(matches);
-  const streetNote = street ? ` ${esc(titleCase(street.name))} accounted for ${street.count} of the ${matches.length}.` : '';
+  const street = leadingStreets(matches, esc);
+  const streetNote = !street ? '' : street.tied
+    ? ` ${street.label} tied for the most with ${street.count} sales each.`
+    : ` ${street.label} accounted for ${street.count} of the ${matches.length}.`;
+  // These counts cover all leases, independently of any 60+ comparison below.
+  const sample = id === '3-room' && ['Ang Mo Kio', 'Choa Chu Kang', 'Sembawang'].includes(t) && annualSample(tx, budget);
+  const attrs = sample
+    ? ` data-ts-flat="${id}" data-ts-total="${tx.length}" data-ts-within="${matches.length}" data-ts-median="${sample.price}" data-ts-area="${sample.area}" data-ts-lease="${sample.lease}"` : '';
   const paragraphs = [
-    `<strong>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${comparison ? '' : leaseNote}${streetNote}`,
+    `<strong${attrs}>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${comparison ? '' : leaseNote}${streetNote}`,
+    ...(comparison || []),
   ];
-  if (comparison) paragraphs.push(...comparison);
-  return `
-  <p>${paragraphs.join('</p>\n  <p>')} <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>`;
+  paragraphs[paragraphs.length - 1] += ' <a href="/buy/#resale-listings">Compare listings and leases</a>.';
+  const lines = paragraphs.map(p => `<p>${p}</p>`);
+  if (sample) lines[0] = `<div data-ts-ceiling="${budget}">${lines[0]}</div>`;
+  return `\n  ${lines.join('\n  ')}`;
 }
 
 // Hougang Central is a street in the register. Its 3-room sample can be

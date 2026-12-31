@@ -1620,6 +1620,45 @@ test('MRT comparisons link both ways, retain source and period, and omit thin sa
   assert.match(readTown('sembawang'), /href="#sembawang-mrt"[\s\S]*id="sembawang-mrt"/);
 });
 
+test('street counts keep tied leaders for all leases and for the separate 60+ sample', () => {
+  const rows = (n, street_name, years = 60, ft = '5 ROOM') => Array.from({ length: n }, () =>
+    sale({ street_name, resale_price: '600000', flat_type: ft, remaining_lease: years + ' years' }));
+  const short = rows(2, 'WEST AVE 10', 59);
+  const first = rows(10, 'WEST AVE 10'), second = rows(10, 'WEST AVE 3');
+  const render = tx => {
+    const types = typeStats(tx);
+    return budgetExample('Jurong West', types.find(s => s.id === '5-room'), '2026-12', esc, types);
+  };
+  const all = [...first, ...second, ...rows(10, 'A & B'), ...rows(9, 'C')];
+  const html = render(all);
+  assert.ok(html.includes('A &amp; B, West Ave 3 and West Ave 10 tied for the most with 10 sales each.'));
+  assert.equal(render(all.reverse()), html);
+  assert.doesNotMatch(render([...all, ...rows(1, null)]), /tied for|accounted for/);
+  assert.doesNotMatch(render([...first.slice(1), ...second.slice(1)]), /tied for|accounted for/);
+  const leases = render([...first, ...second, ...short, ...rows(12, 'SOUTH', 65, '4 ROOM')]);
+  assert.ok(leases.includes('West Ave 10 accounted for 12 of the 22.'));
+  assert.ok(leases.includes('West Ave 3 and West Ave 10 tied for the most with 10 of those 5-room sales each.'));
+});
+
+test('three-room budget links use every qualifying lease and the same prices as the town list', () => {
+  for (const [town, limit] of [['Ang Mo Kio', 400000], ['Choa Chu Kang', 400000], ['Sembawang', 500000]]) {
+    const tx = Array.from({ length: 21 }, (_, i) => sale({
+      flat_type: '3 ROOM', street_name: i % 2 ? 'LANE A' : 'LANE B',
+      remaining_lease: i % 2 ? '59 years 11 months' : '60 years',
+      resale_price: i < 20 ? limit : limit + .01,
+    }));
+    const render = rows => budgetExample(town, { id: '3-room', tx: rows }, '2026-12', esc);
+    const html = render(tx);
+    assert.ok(html.includes(`data-ts-ceiling="${limit}"`));
+    assert.ok(html.includes(`data-ts-flat="3-room" data-ts-total="21" data-ts-within="20" data-ts-median="${limit}" data-ts-area="93" data-ts-lease="59.5"`));
+    assert.ok(html.includes('20 of 21 in the 12 months to Dec 2026. Of those, 10 had at least 60 years'));
+    assert.ok(html.includes('Lane A and Lane B tied for the most with 10 sales each.'));
+    assert.doesNotMatch(render(tx.map(r => ({ ...r, remaining_lease: null }))), /data-ts-ceiling|60 years/);
+    assert.doesNotMatch(render(tx.map(r => ({ ...r, floor_area_sqm: '' }))), /data-ts-ceiling/);
+    assert.equal(render(tx.slice(11)), '');
+  }
+});
+
 test('budget examples count the exact threshold, compare lease years and handle missing evidence', () => {
   const row = { resale_price: '600000', remaining_lease: '60 years 00 months', street_name: 'A & B' };
   const sample = Array.from({ length: 10 }, (_, i) => ({ ...row, remaining_lease: i ? '59 years 11 months' : row.remaining_lease }));
