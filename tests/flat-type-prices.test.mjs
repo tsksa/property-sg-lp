@@ -91,6 +91,11 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     assert.ok(prices.length);
     assert.equal((html.match(/class="price-rank"/g) || []).length, prices.length);
     assert.ok(html.includes('.md-table:has(.price-rank){overflow:visible}'));
+    // Only stacked, linked rows put the town above the type and rank.
+    const rules = html.match(/@container prices \(max-width:20rem\)\{\s*\.price-rank\{[\s\S]*?\n\}/)?.[0] || '';
+    assert.match(rules, /\.price-rank\{scroll-margin-block-start:calc\(var\(--jt-header-height,/);
+    assert.match(rules, /\.price-rank:target\{display:flex;[^}]*flex-wrap:wrap/);
+    assert.match(rules, /\.price-rank:target a\{flex-basis:100%;order:-1\}/);
     assert.ok(html.includes('Rank 1 is the lowest median. Ties share a rank.'));
     for (const row of towns) {
       const town = row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
