@@ -39,7 +39,7 @@ import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths,
-  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  typeStats, flatTypeSections, compareTypeLeases, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
 
@@ -597,7 +597,9 @@ for (const town of towns) {
   if (sizeComparison) notes['5-room'] = sizeComparison;
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
+  const leaseComparison = groupRoomLabels(compareTypeLeases({ t, types, window12, esc }));
   const detail = [
+    leaseComparison,
     flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks, listingPaths }),
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes, listingPath: listingPaths.maisonette }),
   ].filter(Boolean).join('\n');
@@ -664,9 +666,9 @@ ${[rent, buyer, nearbyTownsBlock(s, townMeta), newLaunchesBlock(s, t, projectsBy
   // the same node that becomes the JSON-LD.
   const bodyWithFaq = `${body}
 ${faqHtml(extraSchema[1], esc)}`;
-  // These three town pages already use compact JSON. Trim table indentation
-  // too so shared sales fit the 68 KiB limit without removing block rows.
-  const compactTables = ['Bukit Batok', 'Kallang/Whampoa', 'Yishun'].includes(t);
+  // Trim table indentation on towns close to the 68 KiB limit so the
+  // shared sales and lease comparisons fit without removing block rows.
+  const compactTables = ['Bukit Batok', 'Kallang/Whampoa', 'Toa Payoh', 'Yishun'].includes(t);
 
   fs.mkdirSync(path.join(OUT, s), { recursive: true });
   const sales = townSalesData(s, window12, types, DATASET);
@@ -694,6 +696,7 @@ ${faqHtml(extraSchema[1], esc)}`;
 <script type="module" src="/assets/town-sales.mjs" data-town="${s}" data-to="${generatedAt}" data-counts="${counts}"></script>` : '',
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
+      + (leaseComparison ? `\n[data-est=lease] :is(.room-label,a){white-space:nowrap}[data-est=lease] h3{text-wrap:balance}` : '')
       + (sizeComparison ? `
 #sembawang-canberra{margin:20px 0 8px;text-wrap:balance}
 .callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));column-gap:12px}

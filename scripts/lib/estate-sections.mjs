@@ -103,14 +103,50 @@ function saleText(r, tx) {
   return `${money(price)} at Blk ${r.block} ${titleCase(r.street_name)}, storeys ${storeys(r.storey_range)}, ${monthLabel(r.month)}`;
 }
 
-function leaseTable(tx) {
-  const rows = LEASE_BANDS.map((band) => {
+function leaseRows(tx) {
+  return LEASE_BANDS.map((band) => {
     const inBand = tx.filter((r) => {
       const y = remainingYears(r);
       return y !== null && band.test(y);
     });
     return { band, n: inBand.length, med: inBand.length >= 5 ? median(inBand.map(priceOf)) : null };
   }).filter((row) => row.n);
+}
+
+// Compare the displayed town medians again within the same lease bands.
+// A larger flat type can have a lower overall median but a higher one in a band.
+export function compareTypeLeases({ t, types, window12, esc }) {
+  const notes = [];
+  const span = `${monthLabel(window12[11])} to ${monthLabel(window12[0])}`;
+  for (const [i, ft] of FLAT_TYPES.entries()) {
+    if (ft === 'EXECUTIVE') break;
+    const small = types.find(r => r.ft === ft);
+    const large = types.find(r => r.ft === FLAT_TYPES[i + 1]);
+    if (!small || !large || !(small.sqm < large.sqm)) continue;
+    const gap = Math.round(small.med) - Math.round(large.med);
+    if (gap <= 0) continue;
+    const bands = leaseRows(small.tx);
+    const lines = [];
+    for (const a of leaseRows(large.tx)) {
+      const b = bands.find(row => row.band === a.band);
+      if (a.med === null || b?.med == null) continue;
+      const delta = Math.round(a.med) - Math.round(b.med);
+      const difference = delta ? `${money(Math.abs(delta))} ${delta > 0 ? 'above' : 'below'}` : 'equal to';
+      lines.push(`<p>With ${a.band.label.toLowerCase()} left, the ${large.label} median was ${money(a.med)} (${a.n} sales), ${difference} the ${small.label} median of ${money(b.med)} (${b.n} sales).</p>`);
+    }
+    if (!lines.length) continue;
+    notes.push(`  <section data-est="lease" id="compare-${small.id}-${large.id}">
+  <h3 style="margin:20px 0 8px">Were ${large.label} flats cheaper than ${small.label} flats in ${esc(t)}?</h3>
+  <p>From ${span}, the <a href="#${large.id}">${large.label} median</a> was <strong>${money(gap)} lower</strong> than the <a href="#${small.id}">${small.label} median</a> overall.</p>
+  ${lines.join('\n  ')}
+  <p class="src">We compare remaining leases at sale only where each flat type had at least 5 sales in the group.</p>
+  </section>`);
+  }
+  return notes.join('\n');
+}
+
+function leaseTable(tx) {
+  const rows = leaseRows(tx);
   if (rows.filter((row) => row.med !== null).length < 2) return '';
   return `
   <div class="tbl"><table class="mini">

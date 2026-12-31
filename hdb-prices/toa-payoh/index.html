@@ -148,6 +148,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+[data-est=lease] :is(.room-label,a){white-space:nowrap}[data-est=lease] h3{text-wrap:balance}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -302,71 +303,77 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <h2 id="town-ranks" tabindex="-1">Toa Payoh HDB price rankings</h2>
   <p>12 months to Dec 2026. Compare towns with 10+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.</p>
   <div class="tbl" id="town-prices"><table>
-    <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-toa-payoh">$280,000 <small>Joint rank 1 of 17</small></a></td><td>41 sqm</td><td>25</td></tr>
-      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-toa-payoh">$375,000 <small>Rank 1 of 26</small></a></td><td>67 sqm</td><td>418</td></tr>
-      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-toa-payoh">$1,020,000 <small>Rank 24 of 26</small></a></td><td>93 sqm</td><td>437</td></tr>
-      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-toa-payoh">$1,080,000 <small>Rank 23 of 26</small></a></td><td>120 sqm</td><td>154</td></tr>
-      <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-toa-payoh">$980,000 <small>Joint rank 13 of 21</small></a></td><td>146 sqm</td><td>18</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
+<tbody>
+<tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-toa-payoh">$280,000 <small>Joint rank 1 of 17</small></a></td><td>41 sqm</td><td>25</td></tr>
+<tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-toa-payoh">$375,000 <small>Rank 1 of 26</small></a></td><td>67 sqm</td><td>418</td></tr>
+<tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-toa-payoh">$1,020,000 <small>Rank 24 of 26</small></a></td><td>93 sqm</td><td>437</td></tr>
+<tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-toa-payoh">$1,080,000 <small>Rank 23 of 26</small></a></td><td>120 sqm</td><td>154</td></tr>
+<tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-toa-payoh">$980,000 <small>Joint rank 13 of 21</small></a></td><td>146 sqm</td><td>18</td></tr>
+</tbody>
+</table></div>
   <p style="margin-top:12px">HDB’s value can differ from the median. Buying with CPF or a loan? Submit your <a href="/sell/guide/#hdb-valuation-request">HDB valuation request</a> by the next working day after the Option Date.</p>
   <p style="margin-top:12px">From Jan 2026 to Dec 2026, Toa Payoh <a href="/hdb-prices/million-dollar-flats.html#town-toa-payoh">ranked first by number of million-dollar HDB sales</a>. Of 1,052 resales, 341 (32.4%) reached $1 million.</p>
+  <section data-est="lease" id="compare-5-room-executive">
+  <h3 style="margin:20px 0 8px">Were Executive flats cheaper than <span class="room-label">5-room</span> flats in Toa Payoh?</h3>
+  <p>From Jan 2026 to Dec 2026, the <a href="#executive">Executive median</a> was <strong>$100,000 lower</strong> than the <a href="#5-room">5-room median</a> overall.</p>
+  <p>With 60 to 79 years left, the Executive median was $988,000 (15 sales), $15,000 below the 5-room median of $1,003,000 (63 sales).</p>
+  <p class="src">We compare remaining leases at sale only where each flat type had at least 5 sales in the group.</p>
+  </section>
   <section data-est="type" id="2-room">
   <h2>How much is a 2-room HDB resale flat in Toa Payoh?</h2>
   <p>A 2-room resale flat in Toa Payoh sold for a median <strong>$280,000</strong> (41 sqm, 25 sales, Jan 2026–Dec 2026). Half sold between $273,000 and $295,000; the median was $632 psf.</p>
   <p class="src">Lowest: $248,888 at Blk 120 Lor 2 Toa Payoh, storeys 4 to 6, Oct 2026. Highest: $450,000 at Blk 111B Alkaff Cres, storeys 10 to 12, Oct 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">Blk 161 Lor 1 Toa Payoh</td><td>1 to 3</td><td>$280,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 120 Lor 2 Toa Payoh</td><td>1 to 3</td><td>$290,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 56 Lor 4 Toa Payoh</td><td>4 to 6</td><td>$278,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">Blk 161 Lor 1 Toa Payoh</td><td>1 to 3</td><td>$280,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 120 Lor 2 Toa Payoh</td><td>1 to 3</td><td>$290,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 56 Lor 4 Toa Payoh</td><td>4 to 6</td><td>$278,000</td></tr>
+</tbody>
+</table></div>
   </section>
   <section data-est="type" id="3-room">
   <h2>How much is a 3-room HDB resale flat in Toa Payoh?</h2>
   <p>A 3-room resale flat in Toa Payoh sold for a median <strong>$375,000</strong> (67 sqm, 418 sales, Jan 2026–Dec 2026). Half sold between $343,000 and $700,000; the median was $525 psf.</p>
   <p class="src">Lowest: $280,000 at Blk 56 Lor 4 Toa Payoh, storeys 1 to 3, Mar 2026. Highest: $945,000 at Blk 118A Alkaff Cres, storeys 16 to 18, Jun 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Under 60 years</td><td>$358,000</td><td>305</td></tr>
-      <tr><td>60 to 79 years</td><td>–</td><td>2</td></tr>
-      <tr><td>80 years or more</td><td>$810,000</td><td>111</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
+<tbody>
+<tr><td>Under 60 years</td><td>$358,000</td><td>305</td></tr>
+<tr><td>60 to 79 years</td><td>–</td><td>2</td></tr>
+<tr><td>80 years or more</td><td>$810,000</td><td>111</td></tr>
+</tbody>
+</table></div>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">Blk 113B Alkaff Cres</td><td>13 to 15</td><td>$820,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 114A Alkaff Cres</td><td>7 to 9</td><td>$810,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 115C Alkaff Cres</td><td>13 to 15</td><td>$860,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">Blk 113B Alkaff Cres</td><td>13 to 15</td><td>$820,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 114A Alkaff Cres</td><td>7 to 9</td><td>$810,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 115C Alkaff Cres</td><td>13 to 15</td><td>$860,000</td></tr>
+</tbody>
+</table></div>
   </section>
   <section data-est="type" id="4-room">
   <h2>How much is a 4-room HDB resale flat in Toa Payoh?</h2>
   <p>A 4-room resale flat in Toa Payoh sold for a median <strong>$1,020,000</strong> (93 sqm, 437 sales, Jan 2026–Dec 2026). Half sold between $880,000 and $1,100,000; the median was $1037 psf.</p>
   <p class="src">Lowest: $410,000 (3 sales) at Blk 220 Lor 8 Toa Payoh (storeys 1–3 in Jul 2026), Blk 227 Lor 8 Toa Payoh (storeys 4–6 in Jul 2026) and Blk 228 Lor 8 Toa Payoh (storeys 1–3 in Sep 2026). Highest: $1,388,000 at Blk 131A Lor 1 Toa Payoh, storeys 40 to 42, Nov 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Under 60 years</td><td>$560,000</td><td>63</td></tr>
-      <tr><td>60 to 79 years</td><td>$894,000</td><td>79</td></tr>
-      <tr><td>80 years or more</td><td>$1,070,000</td><td>295</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
+<tbody>
+<tr><td>Under 60 years</td><td>$560,000</td><td>63</td></tr>
+<tr><td>60 to 79 years</td><td>$894,000</td><td>79</td></tr>
+<tr><td>80 years or more</td><td>$1,070,000</td><td>295</td></tr>
+</tbody>
+</table></div>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">Blk 118A Alkaff Cres</td><td>10 to 12</td><td>$1,038,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 118A Alkaff Cres</td><td>7 to 9</td><td>$1,040,800</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 112B Alkaff Cres</td><td>10 to 12</td><td>$1,129,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">Blk 118A Alkaff Cres</td><td>10 to 12</td><td>$1,038,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 118A Alkaff Cres</td><td>7 to 9</td><td>$1,040,800</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 112B Alkaff Cres</td><td>10 to 12</td><td>$1,129,000</td></tr>
+</tbody>
+</table></div>
   <p>Within 500 m of an MRT exit in a straight line, median 4-room prices ranged from $518,000 to $1,140,000 in the 12 months to Dec 2026. <a href="/hdb-prices/#mrt-toa-payoh">Compare all 5 stations</a>.</p>
   </section>
   <section data-est="type" id="5-room">
@@ -374,63 +381,63 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p>A 5-room resale flat in Toa Payoh sold for a median <strong>$1,080,000</strong> (120 sqm, 154 sales, Jan 2026–Dec 2026). Half sold between $876,000 and $1,377,000; the median was $823 psf.</p>
   <p class="src">Lowest: $510,000 at Blk 230 Lor 8 Toa Payoh, storeys 1 to 3, Feb 2026. Highest: $1,620,000 at Blk 109B Bidadari Pk Dr, storeys 13 to 15, Dec 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Under 60 years</td><td>$762,944</td><td>36</td></tr>
-      <tr><td>60 to 79 years</td><td>$1,003,000</td><td>63</td></tr>
-      <tr><td>80 years or more</td><td>$1,450,000</td><td>55</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Lease left at sale</th><th>Median price</th><th>Sales</th></tr></thead>
+<tbody>
+<tr><td>Under 60 years</td><td>$762,944</td><td>36</td></tr>
+<tr><td>60 to 79 years</td><td>$1,003,000</td><td>63</td></tr>
+<tr><td>80 years or more</td><td>$1,450,000</td><td>55</td></tr>
+</tbody>
+</table></div>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">Blk 110B Bidadari Pk Dr</td><td>7 to 9</td><td>$1,480,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 109B Bidadari Pk Dr</td><td>13 to 15</td><td>$1,620,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 107B Bidadari Pk Dr</td><td>7 to 9</td><td>$1,460,888</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">Blk 110B Bidadari Pk Dr</td><td>7 to 9</td><td>$1,480,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 109B Bidadari Pk Dr</td><td>13 to 15</td><td>$1,620,000</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 107B Bidadari Pk Dr</td><td>7 to 9</td><td>$1,460,888</td></tr>
+</tbody>
+</table></div>
   </section>
   <section data-est="type" id="executive">
   <h2>How much is an Executive HDB resale flat in Toa Payoh?</h2>
   <p>An Executive resale flat in Toa Payoh sold for a median <strong>$980,000</strong> (146 sqm, 18 sales, Jan 2026–Dec 2026). Half sold between $961,000 and $1,185,000; the median was $624 psf.</p>
   <p class="src">Lowest: $860,000 at Blk 20 Joo Seng Rd, storeys 1 to 3, Oct 2026. Highest: $1,355,000 at Blk 101A Lor 2 Toa Payoh, storeys 10 to 12, Dec 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">Blk 20 Joo Seng Rd</td><td>7 to 9</td><td>$960,888</td></tr>
-      <tr><td>2026-12</td><td class="l">Blk 101A Lor 2 Toa Payoh</td><td>10 to 12</td><td>$1,355,000</td></tr>
-      <tr><td>2026-11</td><td class="l">Blk 8 Joo Seng Rd</td><td>13 to 15</td><td>$1,200,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Recent sale</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">Blk 20 Joo Seng Rd</td><td>7 to 9</td><td>$960,888</td></tr>
+<tr><td>2026-12</td><td class="l">Blk 101A Lor 2 Toa Payoh</td><td>10 to 12</td><td>$1,355,000</td></tr>
+<tr><td>2026-11</td><td class="l">Blk 8 Joo Seng Rd</td><td>13 to 15</td><td>$1,200,000</td></tr>
+</tbody>
+</table></div>
   </section>
   <section data-est="models" id="maisonettes">
   <h2>Maisonettes and other flat models in Toa Payoh</h2>
   <p class="src">Flat models with at least 5 resale sales in the last 12 months, from the dataset's flat model field. The dataset records most maisonettes as Executive flats.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Flat model</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
-    <tbody>
-      <tr><td>Maisonette</td><td>$971,444</td><td>146 sqm</td><td>12</td></tr>
-      <tr><td>DBSS</td><td>$1,372,500</td><td>114 sqm</td><td>40</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Flat model</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
+<tbody>
+<tr><td>Maisonette</td><td>$971,444</td><td>146 sqm</td><td>12</td></tr>
+<tr><td>DBSS</td><td>$1,372,500</td><td>114 sqm</td><td>40</td></tr>
+</tbody>
+</table></div>
   </section>
   <h2>Toa Payoh HDB resale prices by street</h2>
   <p class="src">The Toa Payoh streets with the most resale sales in the last 12 months (at least 10 each). Median $psf compares flats of different sizes; the 4-room median is shown where a street had at least five 4-room sales.</p>
   <div class="tbl"><table>
-    <thead><tr><th style="text-align:left">Street</th><th>Sales</th><th>Median $psf</th><th>4-room median</th></tr></thead>
-    <tbody>
-      <tr><td style="text-align:left">Bidadari Pk Dr</td><td>202</td><td>$1106</td><td>$1,092,500</td></tr>
-      <tr><td style="text-align:left">Lor 1 Toa Payoh</td><td>142</td><td>$556</td><td>$1,086,500</td></tr>
-      <tr><td style="text-align:left">Alkaff Cres</td><td>120</td><td>$1093</td><td>$1,080,000</td></tr>
-      <tr><td style="text-align:left">Lor 2 Toa Payoh</td><td>76</td><td>$869</td><td>$933,500</td></tr>
-      <tr><td style="text-align:left">Lor 8 Toa Payoh</td><td>53</td><td>$507</td><td>$440,000</td></tr>
-      <tr><td style="text-align:left">Lor 4 Toa Payoh</td><td>49</td><td>$706</td><td>$874,000</td></tr>
-      <tr><td style="text-align:left">Lor 7 Toa Payoh</td><td>49</td><td>$498</td><td>$818,000</td></tr>
-      <tr><td style="text-align:left">Toa Payoh East</td><td>45</td><td>$888</td><td>$1,000,000</td></tr>
-      <tr><td style="text-align:left">Lor 5 Toa Payoh</td><td>44</td><td>$514</td><td>—</td></tr>
-      <tr><td style="text-align:left">Potong Pasir Ave 1</td><td>43</td><td>$634</td><td>$649,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th style="text-align:left">Street</th><th>Sales</th><th>Median $psf</th><th>4-room median</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left">Bidadari Pk Dr</td><td>202</td><td>$1106</td><td>$1,092,500</td></tr>
+<tr><td style="text-align:left">Lor 1 Toa Payoh</td><td>142</td><td>$556</td><td>$1,086,500</td></tr>
+<tr><td style="text-align:left">Alkaff Cres</td><td>120</td><td>$1093</td><td>$1,080,000</td></tr>
+<tr><td style="text-align:left">Lor 2 Toa Payoh</td><td>76</td><td>$869</td><td>$933,500</td></tr>
+<tr><td style="text-align:left">Lor 8 Toa Payoh</td><td>53</td><td>$507</td><td>$440,000</td></tr>
+<tr><td style="text-align:left">Lor 4 Toa Payoh</td><td>49</td><td>$706</td><td>$874,000</td></tr>
+<tr><td style="text-align:left">Lor 7 Toa Payoh</td><td>49</td><td>$498</td><td>$818,000</td></tr>
+<tr><td style="text-align:left">Toa Payoh East</td><td>45</td><td>$888</td><td>$1,000,000</td></tr>
+<tr><td style="text-align:left">Lor 5 Toa Payoh</td><td>44</td><td>$514</td><td>—</td></tr>
+<tr><td style="text-align:left">Potong Pasir Ave 1</td><td>43</td><td>$634</td><td>$649,000</td></tr>
+</tbody>
+</table></div>
   <section data-est="blocks" id="blocks">
   <h2>Toa Payoh HDB resale prices by block</h2>
   <p class="src">Every Toa Payoh block with at least 7 resale sales in the 12 months to Dec 2026 (42 blocks), grouped by street. Tap a street to see its blocks.</p>
@@ -522,22 +529,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <h2>Most recent transactions</h2>
   <div class="tbl"><table>
-    <thead><tr><th>Month</th><th class="l">Flat</th><th>Storey</th><th>Price</th></tr></thead>
-    <tbody>
-      <tr><td>2026-12</td><td class="l">4 Room · Blk 118A Alkaff Cres</td><td>10 TO 12</td><td>$1,038,000</td></tr>
-      <tr><td>2026-12</td><td class="l">4 Room · Blk 118A Alkaff Cres</td><td>07 TO 09</td><td>$1,040,800</td></tr>
-      <tr><td>2026-12</td><td class="l">4 Room · Blk 112B Alkaff Cres</td><td>10 TO 12</td><td>$1,129,000</td></tr>
-      <tr><td>2026-12</td><td class="l">3 Room · Blk 113B Alkaff Cres</td><td>13 TO 15</td><td>$820,000</td></tr>
-      <tr><td>2026-12</td><td class="l">3 Room · Blk 114A Alkaff Cres</td><td>07 TO 09</td><td>$810,000</td></tr>
-      <tr><td>2026-12</td><td class="l">3 Room · Blk 115C Alkaff Cres</td><td>13 TO 15</td><td>$860,000</td></tr>
-      <tr><td>2026-12</td><td class="l">5 Room · Blk 110B Bidadari Pk Dr</td><td>07 TO 09</td><td>$1,480,000</td></tr>
-      <tr><td>2026-12</td><td class="l">5 Room · Blk 109B Bidadari Pk Dr</td><td>13 TO 15</td><td>$1,620,000</td></tr>
-      <tr><td>2026-12</td><td class="l">2 Room · Blk 161 Lor 1 Toa Payoh</td><td>01 TO 03</td><td>$280,000</td></tr>
-      <tr><td>2026-12</td><td class="l">2 Room · Blk 120 Lor 2 Toa Payoh</td><td>01 TO 03</td><td>$290,000</td></tr>
-      <tr><td>2026-12</td><td class="l">Executive · Blk 20 Joo Seng Rd</td><td>07 TO 09</td><td>$960,888</td></tr>
-      <tr><td>2026-12</td><td class="l">Executive · Blk 101A Lor 2 Toa Payoh</td><td>10 TO 12</td><td>$1,355,000</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Month</th><th class="l">Flat</th><th>Storey</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>2026-12</td><td class="l">4 Room · Blk 118A Alkaff Cres</td><td>10 TO 12</td><td>$1,038,000</td></tr>
+<tr><td>2026-12</td><td class="l">4 Room · Blk 118A Alkaff Cres</td><td>07 TO 09</td><td>$1,040,800</td></tr>
+<tr><td>2026-12</td><td class="l">4 Room · Blk 112B Alkaff Cres</td><td>10 TO 12</td><td>$1,129,000</td></tr>
+<tr><td>2026-12</td><td class="l">3 Room · Blk 113B Alkaff Cres</td><td>13 TO 15</td><td>$820,000</td></tr>
+<tr><td>2026-12</td><td class="l">3 Room · Blk 114A Alkaff Cres</td><td>07 TO 09</td><td>$810,000</td></tr>
+<tr><td>2026-12</td><td class="l">3 Room · Blk 115C Alkaff Cres</td><td>13 TO 15</td><td>$860,000</td></tr>
+<tr><td>2026-12</td><td class="l">5 Room · Blk 110B Bidadari Pk Dr</td><td>07 TO 09</td><td>$1,480,000</td></tr>
+<tr><td>2026-12</td><td class="l">5 Room · Blk 109B Bidadari Pk Dr</td><td>13 TO 15</td><td>$1,620,000</td></tr>
+<tr><td>2026-12</td><td class="l">2 Room · Blk 161 Lor 1 Toa Payoh</td><td>01 TO 03</td><td>$280,000</td></tr>
+<tr><td>2026-12</td><td class="l">2 Room · Blk 120 Lor 2 Toa Payoh</td><td>01 TO 03</td><td>$290,000</td></tr>
+<tr><td>2026-12</td><td class="l">Executive · Blk 20 Joo Seng Rd</td><td>07 TO 09</td><td>$960,888</td></tr>
+<tr><td>2026-12</td><td class="l">Executive · Blk 101A Lor 2 Toa Payoh</td><td>10 TO 12</td><td>$1,355,000</td></tr>
+</tbody>
+</table></div>
   <section data-est="rent" id="rent">
   <h2>Toa Payoh HDB rental prices</h2>
   <h3>How much does a 3-room HDB flat in Toa Payoh rent for?</h3>
@@ -548,15 +555,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p>A 5-room flat in Toa Payoh rented for a median <strong>$4,000</strong> a month (189 rentals approved by HDB, Jan 2026–Nov 2026). Half rented for between $3,600 and $4,300.</p>
   <p>Median monthly rent by flat type, from rentals HDB approved from Jan 2026 to Nov 2026.</p>
   <div class="tbl"><table class="mini">
-    <thead><tr><th>Flat type</th><th>Median rent</th><th>Approvals</th><th>Indicative gross yield</th></tr></thead>
-    <tbody>
-      <tr><td>2-room</td><td>$2,400</td><td>24</td><td>10.3%</td></tr>
-      <tr><td>3-room</td><td>$3,000</td><td>777</td><td>9.6%</td></tr>
-      <tr><td>4-room</td><td>$3,750</td><td>365</td><td>4.4%</td></tr>
-      <tr><td>5-room</td><td>$4,000</td><td>189</td><td>4.4%</td></tr>
-      <tr><td>Executive</td><td>$4,200</td><td>15</td><td>5.1%</td></tr>
-    </tbody>
-  </table></div>
+<thead><tr><th>Flat type</th><th>Median rent</th><th>Approvals</th><th>Indicative gross yield</th></tr></thead>
+<tbody>
+<tr><td>2-room</td><td>$2,400</td><td>24</td><td>10.3%</td></tr>
+<tr><td>3-room</td><td>$3,000</td><td>777</td><td>9.6%</td></tr>
+<tr><td>4-room</td><td>$3,750</td><td>365</td><td>4.4%</td></tr>
+<tr><td>5-room</td><td>$4,000</td><td>189</td><td>4.4%</td></tr>
+<tr><td>Executive</td><td>$4,200</td><td>15</td><td>5.1%</td></tr>
+</tbody>
+</table></div>
   <p class="src">Contains information from HDB's <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" target="_blank" rel="noopener">Renting Out of Flats</a> dataset accessed via data.gov.sg, made available under the <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener">Singapore Open Data Licence v1.0</a>. Rents are declared by owners and HDB does not verify them. Indicative gross yield is the median rent × 12 ÷ the 12-month median resale price for the same flat type, before costs, tax and vacant months; flat types with under 10 approvals are left out.</p>
   <p><strong>Thinking of renting out your Toa Payoh flat?</strong> <a href="/rent-out/">How I help HDB landlords rent out →</a></p>
   </section>
