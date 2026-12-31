@@ -63,10 +63,21 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     assert.ok(price > 0, hubCsv[0].join());
     const towns26 = hubCsv.slice(1).filter((r) => r[0] !== 'Singapore');
     const byTown = new Map(towns26.map((r) => [r[0], Number(r[price])]));
-    // Towns under 10 sales are named in the text, not ranked.
+    // Towns under 10 sales keep a named destination outside the ranking.
     const listed = towns26.filter((r) => r[price] !== '');
     assert.equal(towns.length, listed.length);
-    for (const [town] of towns26.filter((r) => r[price] === '')) assert.match(html, new RegExp(`${town}[^<]*(had fewer than 10 sales|\\.)`), town);
+    const missing = towns26.filter(r => !r[price]);
+    assert.equal(html.includes('id="no-town-rank"'), missing.length > 0);
+    const note = html.match(/<nav class="unranked"[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.equal((note.match(/<a /g) || []).length, missing.length);
+    const period = html.match(/<p class="lede">[^<]*sold from (.*?), at a median price/)[1];
+    for (const [town] of missing) {
+      const slug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const target = `id="town-${slug}"`;
+      assert.ok(note.includes(`aria-description="No ${type} rank · ${period}" ${target} href="/hdb-prices/${slug}/">${town}<small>`), town);
+      assert.ok(read(`hdb-prices/${slug}/index.html`).includes('id="town-prices"'), town);
+      assert.ok(!towns.some(row => row[0] === town), town);
+    }
     assert.deepEqual(towns.map((r) => num(r[3])), towns.map((r) => Number(listed.find((x) => x[0] === r[0])[price + 1])));
     for (const [town, med] of towns) assert.ok(Math.abs(byTown.get(town) - num(med)) <= 1, town);
     assert.equal(rowsOf(html, 'HDB resale prices in Singapore by flat type').find((r) => r[0] === type)[1], median);
@@ -87,7 +98,11 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
       const target = `town-${town}`;
       const href = `href="${pagePath}#${target}"`;
       if (!row[column]) {
-        assert.ok(!source.includes(href) && !html.includes(`id="${target}"`), town);
+        assert.ok(!source.includes(href) && !html.includes(`class="price-rank" id="${target}"`), town);
+        assert.equal(html.split(`id="${target}"`).length, 2, town);
+        const note = html.split(`id="${target}"`)[1].split('</a>')[0];
+        assert.match(note, /<small>(1 to 9 sales|No sales)<\/small>$/, town);
+        assert.doesNotMatch(note, /rank|\$/i, town);
         continue;
       }
       const price = Number(row[column]);
@@ -176,8 +191,10 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     assert.ok(html.includes(`data-cta-location="${id.replace('-', '_')}_flat_prices" data-lead-type="valuation"`));
     for (const other of FLAT_TYPE_PAGES) if (other.type !== type) assert.ok(html.includes(`href="${other.path}"`), other.path);
     // The size comparison links to a preset filter in the town section.
-    // All other links still prefer the dedicated flat-type pages.
-    const general = html.replace(/<h2 id="space-and-lease">[\s\S]*?<\/table>/, '');
+    // A town without a rank has no section for this size. Only the
+    // fallback links above go straight to that town’s price overview.
+    const general = html.replace(/<h2 id="space-and-lease">[\s\S]*?<\/table>/, '')
+      .replace(/<nav class="unranked"[\s\S]*?<\/nav>/, '');
     for (const [, town, rest] of general.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
       const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
       if (rest === 'maisonette/') continue;
@@ -268,7 +285,13 @@ test('the wording follows the data', () => {
   assert.equal(st.n, 122);
   assert.match(flatTypeCopy(st).title, /^3-Room HDB Resale Prices 2026: \$500k Median \| PropertySG$/);
   const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: ['/hdb-prices/yishun/3-room/'], esc: String });
-  assert.match(body, /Bishan had fewer than 10 sales/);
+  assert.ok(body.includes('id="town-bishan" href="/hdb-prices/bishan/">Bishan<small>1 to 9 sales</small>'));
+  // One more sale restores the original fragment to the table, with no duplicate ID.
+  const more = flatTypeStats({ all: [...rows, ...sale({ town: 'BISHAN', resale_price: '700000' })], window12, page });
+  const ranked = flatTypeBody({ st: more, others: [more], valueCard: '', detailPaths: [], esc: String });
+  assert.equal(ranked.split('id="town-bishan"').length, 2);
+  assert.ok(ranked.includes('class="price-rank" id="town-bishan"'));
+  assert.ok(!ranked.includes('id="no-town-rank"'));
   const tied = ['BEDOK', 'YISHUN', 'WOODLANDS', 'HOUGANG', 'BISHAN'].flatMap((town, i) =>
     sale({ town, resale_price: String(350000 - i * 1000) }, [30, 25, 20, 20, 9][i]));
   const tieStats = flatTypeStats({ all: tied, window12, page });
@@ -314,7 +337,7 @@ test('Executive wording: no new flats, thin groups and ties', () => {
   assert.match(body, /No Executive flat sold with 80 years or more left\. Executive flats with 60 to 79/);
   assert.match(body, /Higher floors did not sell for more overall: floors 13 to 24/);
   assert.match(body, /data-label="Floor">25 and above<\/td><td role="cell" data-label="Median price">–<\/td>/);
-  assert.match(body, /No Executive flat sold in Punggol\./);
+  assert.ok(body.includes('id="town-punggol" href="/hdb-prices/punggol/">Punggol<small>No sales</small>'));
   assert.match(body, /another 2 maisonette sales as 5-room flats/);
   assert.match(body, /for a maisonette at Blk 1/);
   assert.match(body, /href="\/hdb-prices\/yishun\/maisonette\/"/);

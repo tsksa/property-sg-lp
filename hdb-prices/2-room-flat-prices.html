@@ -317,6 +317,12 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}
+.unranked h3{margin:22px 0 6px;font-size:1.05rem;line-height:1.35}
+.unranked .town-nav{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.unranked .town-nav a{flex-direction:column;justify-content:center;line-height:1.4;text-align:center;scroll-margin-block:clamp(100px,30vh,230px);overflow-wrap:anywhere}
+.unranked small{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.unranked a:target{grid-column:1/-1;outline:3px solid var(--emerald-text);outline-offset:-2px}
+.unranked a:target::after{content:attr(aria-description);font-size:.875rem}
 #resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
 #resale-budgets .budget-view:hover{background:#eaf6ef}
 #resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
@@ -615,7 +621,20 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Town"><span class="price-rank" id="town-tampines" data-flat="2-room"><a href="/hdb-prices/tampines/#2-room">Tampines</a><br><span class="md-note">Rank 19 of 19</span></span></td><td role="cell" data-label="Median price">$426,444<br><span class="md-note">$418,000 to $451,000</span></td><td role="cell" data-label="Lease left">88 yrs</td><td role="cell" data-label="Sales">10</td></tr>
     </tbody>
   </table></div>
-  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale. Central Area, Marine Parade, Clementi and Pasir Ris had fewer than 10 sales, too few for a fair median. No 2-room flat sold in Bishan, Bukit Timah or Serangoon. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download the summary for all towns and flat types (CSV)</a>.</p>
+  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download the summary for all towns and flat types (CSV)</a>.</p>
+  <nav class="unranked" aria-labelledby="no-town-rank">
+    <h3 id="no-town-rank">Towns without a <span class="room-label">2-room</span> rank</h3>
+    <p>Each had fewer than 10 2-room sales from Dec 2025 to Nov 2026. Choose a town to see prices for other flat types.</p>
+    <div class="town-nav">
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-bishan" href="/hdb-prices/bishan/">Bishan<small>No sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-bukit-timah" href="/hdb-prices/bukit-timah/">Bukit Timah<small>No sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-central-area" href="/hdb-prices/central-area/">Central Area<small>1 to 9 sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-clementi" href="/hdb-prices/clementi/">Clementi<small>1 to 9 sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-marine-parade" href="/hdb-prices/marine-parade/">Marine Parade<small>1 to 9 sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-pasir-ris" href="/hdb-prices/pasir-ris/">Pasir Ris<small>1 to 9 sales</small></a>
+      <a aria-description="No 2-room rank · Dec 2025 to Nov 2026" id="town-serangoon" href="/hdb-prices/serangoon/">Serangoon<small>No sales</small></a>
+    </div>
+  </nav>
   <h2 id="budget">How many <span class="room-label">2-room</span> flats sold for $300,000 or less?</h2>
   <p>From Dec 2025 to Nov 2026, 82 of 753 <span class="room-label">2-room</span> resale flats in Singapore (10.9%) sold for $300,000 or less. The towns with the most sales were <a href="/hdb-prices/bukit-merah/#2-room">Bukit Merah</a> (22), <a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a> (16) and <a href="/hdb-prices/geylang/#2-room">Geylang</a> (14).</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="2-room flats sold within each budget">

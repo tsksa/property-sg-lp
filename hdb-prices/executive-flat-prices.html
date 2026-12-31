@@ -317,6 +317,12 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}
+.unranked h3{margin:22px 0 6px;font-size:1.05rem;line-height:1.35}
+.unranked .town-nav{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.unranked .town-nav a{flex-direction:column;justify-content:center;line-height:1.4;text-align:center;scroll-margin-block:clamp(100px,30vh,230px);overflow-wrap:anywhere}
+.unranked small{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.unranked a:target{grid-column:1/-1;outline:3px solid var(--emerald-text);outline-offset:-2px}
+.unranked a:target::after{content:attr(aria-description);font-size:.875rem}
 #resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
 #resale-budgets .budget-view:hover{background:#eaf6ef}
 #resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
@@ -618,7 +624,18 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Town"><span class="price-rank" id="town-bukit-timah" data-flat="Executive"><a href="/hdb-prices/bukit-timah/#executive">Bukit Timah</a><br><span class="md-note">Rank 21 of 21</span></span></td><td role="cell" data-label="Median price">$1,375,000<br><span class="md-note">$1,340,000 to $1,410,000</span></td><td role="cell" data-label="Lease left">61 yrs</td><td role="cell" data-label="Sales">11</td></tr>
     </tbody>
   </table></div>
-  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale. Ang Mo Kio and Queenstown had fewer than 10 sales, too few for a fair median. No Executive flat sold in Bukit Merah, Central Area or Marine Parade. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download the summary for all towns and flat types (CSV)</a>.</p>
+  <p>The smaller figures show the middle half of sale prices, rounded to the nearest $1,000. Lease left is the median at the time of sale. <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download>Download the summary for all towns and flat types (CSV)</a>.</p>
+  <nav class="unranked" aria-labelledby="no-town-rank">
+    <h3 id="no-town-rank">Towns without an Executive rank</h3>
+    <p>Each had fewer than 10 Executive sales from Dec 2025 to Nov 2026. Choose a town to see prices for other flat types.</p>
+    <div class="town-nav">
+      <a aria-description="No Executive rank · Dec 2025 to Nov 2026" id="town-ang-mo-kio" href="/hdb-prices/ang-mo-kio/">Ang Mo Kio<small>1 to 9 sales</small></a>
+      <a aria-description="No Executive rank · Dec 2025 to Nov 2026" id="town-bukit-merah" href="/hdb-prices/bukit-merah/">Bukit Merah<small>No sales</small></a>
+      <a aria-description="No Executive rank · Dec 2025 to Nov 2026" id="town-central-area" href="/hdb-prices/central-area/">Central Area<small>No sales</small></a>
+      <a aria-description="No Executive rank · Dec 2025 to Nov 2026" id="town-marine-parade" href="/hdb-prices/marine-parade/">Marine Parade<small>No sales</small></a>
+      <a aria-description="No Executive rank · Dec 2025 to Nov 2026" id="town-queenstown" href="/hdb-prices/queenstown/">Queenstown<small>1 to 9 sales</small></a>
+    </div>
+  </nav>
   <h2 id="budget">How many Executive flats sold for $750,000 or less?</h2>
   <p>From Dec 2025 to Nov 2026, 118 of 1,714 <span class="room-label">Executive</span> resale flats in Singapore (6.9%) sold for $750,000 or less. The towns with the most sales were <a href="/hdb-prices/jurong-west/#executive">Jurong West</a> (50), <a href="/hdb-prices/sembawang/#executive">Sembawang</a> (31) and <a href="/hdb-prices/bukit-panjang/#executive">Bukit Panjang</a> (19).</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="Executive flats sold within each budget">
