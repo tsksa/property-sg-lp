@@ -7,7 +7,6 @@
 
 const SQM_TO_SQFT = 10.7639;
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const singaporeMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
 export const MEDIAN_ROUNDING_LABEL = 'Median (nearest $1,000)';
 
 // HDB records the lease remaining at registration, sometimes in whole years.
@@ -20,11 +19,19 @@ export function leaseAtSale(value) {
   return [years && years + ' yr', months && months + ' mo'].filter(Boolean).join(' ');
 }
 
+// The monthly count and most sale prices are positive whole numbers. Group
+// their digits without loading a locale formatter on every page visit.
+export function groupedAmount(value) {
+  return Number.isSafeInteger(value) && value > 0
+    ? String(value).replace(/\B(?=(\d{3})+$)/g, ',')
+    : value.toLocaleString('en-SG');
+}
+
 // A registered price can contain cents. Only round calculated estimates.
 export function salePriceLabel(value) {
   const price = Number(value);
   if (!Number.isFinite(price)) return '—';
-  return '$' + price.toLocaleString('en-SG', { minimumFractionDigits: Number.isInteger(price) ? 0 : 2 });
+  return '$' + (Number.isInteger(price) ? groupedAmount(price) : price.toLocaleString('en-SG', { minimumFractionDigits: 2 }));
 }
 
 // OneMap returns full road names ("ANG MO KIO AVENUE 3"); the HDB dataset
@@ -81,12 +88,20 @@ export function quantile(values, q) {
 const roundTo = (value, step) => Math.round(value / step) * step;
 
 function monthIndex(month) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month))) return null;
-  const [year, number] = String(month).split('-').map(Number);
-  return year > 0 ? year * 12 + number - 1 : null;
+  const text = String(month);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(text)) return null;
+  const year = Number(text.slice(0, 4));
+  return year > 0 ? year * 12 + Number(text.slice(5)) - 1 : null;
 }
 
 function currentMonthIndex(now) {
+  // Singapore has used UTC+8 since 1 Jan 1982, before the resale series.
+  // Read the shifted date in UTC so a visitor's timezone cannot move a sale.
+  const local = new Date(Number(now) + 8 * 3600000);
+  const year = local.getUTCFullYear();
+  if (year >= 1982) return year * 12 + local.getUTCMonth();
+  // Earlier dates need the historical timezone rules.
+  const singaporeMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit' });
   const parts = Object.fromEntries(singaporeMonth.formatToParts(now).map(({ type, value }) => [type, value]));
   return Number(parts.year) * 12 + Number(parts.month) - 1;
 }
@@ -120,7 +135,8 @@ export function psf(rec) {
   return Number.isFinite(price) && price > 0 && Number.isFinite(sqm) && sqm > 0 ? price / (sqm * SQM_TO_SQFT) : null;
 }
 
-const byNewest = (a, b) => String(b.month).localeCompare(String(a.month));
+// Validated YYYY-MM values sort directly. Keep the source order within a month.
+const byNewest = (a, b) => a.month < b.month ? 1 : a.month > b.month ? -1 : 0;
 
 /** Flat types sold in the block (else street), most-traded first. */
 export function flatTypesByVolume(records, now = new Date()) {
@@ -181,6 +197,7 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
     : null;
 
   const pool = block.length ? block : street;
+  const recent = [...pool].sort(byNewest).slice(0, 5);
   return {
     flatType,
     range,
@@ -194,8 +211,8 @@ export function summarise({ blockRecords, streetRecords, flatType, now = new Dat
       highest: prices[prices.length - 1],
     } : null,
     change,
-    latest: [...pool].sort(byNewest)[0] || null,
-    recent: [...pool].sort(byNewest).slice(0, 5),
+    latest: recent[0] || null,
+    recent,
     recentScope: block.length ? 'block' : 'street',
     blockCount: block.length,
     streetCount: street.length,
