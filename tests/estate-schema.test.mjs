@@ -1538,18 +1538,23 @@ test('buyers can read the rendered budget comparisons and follow each town link 
   }
 });
 
-test('small flat guides, Queenstown, Jurong West and Woodlands link prices to the two-listing comparison', () => {
+test('every town links its asking price shortcut to the two-listing comparison', () => {
   const buy = fs.readFileSync(path.join(ROOT, 'buy', 'index.html'), 'utf8');
   assert.equal(buy.split('id="compare-listings"').length, 2);
-  for (const town of ['bukit-batok', 'hougang', 'yishun', 'queenstown', 'jurong-west', 'woodlands']) {
+  assert.match(buy, /<h2 id="compare-listings">Compare two asking prices<\/h2>/);
+  for (const town of townDirs()) {
     const html = readTown(town);
     const [before, buyer, extra] = html.split('<section data-est="buyer" id="for-sale">');
     assert.equal(extra, undefined, town);
     assert.ok(buyer && before.includes('id="medians"'), town);
     assert.match(before.split('id="medians"')[1], /href="#for-sale">Check an asking price<\/a>/);
     const section = buyer.split('</section>')[0];
+    assert.equal(section.split('href="/buy/#compare-listings"').length, 2, town);
     assert.match(section, /href="\/buy\/#compare-listings">Compare two asking prices<\/a>/);
-    assert.match(section, /data-cta-location="estate_buyer_price"/);
+    assert.match(section, /data-cta="whatsapp-estate"/);
+    if (section.includes('class="est-sell-wa"')) {
+      assert.match(section, /data-cta-location="estate_buyer_price"/);
+    }
   }
 });
 
