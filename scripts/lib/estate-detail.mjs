@@ -596,7 +596,19 @@ ${groups.filter(Boolean).join('\n')}
   </nav>`;
 }
 
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
+function nationalComparison(page, town, span, median, ranking, esc) {
+  // Compare the rounded figures on the two pages so the difference adds up.
+  const gap = Math.round(median) - Math.round(ranking.median);
+  const difference = gap === 0 ? 'That matched the Singapore median.'
+    : `That was ${money(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} the Singapore median of ${money(ranking.median)}.`;
+  return `  <h2 id="other-towns">How do ${page.type} prices in ${esc(town)} compare?</h2>
+  <p class="town-comparison">From ${span}, the median ${page.type} resale price in ${esc(town)} was ${money(median)}. ${difference}
+    <a href="${esc(ranking.href)}">Compare ${page.type} medians in ${ranking.total} towns</a>
+    <span>Lowest median first. Each town had at least ${MIN_TYPE_SALES} sales.</span></p>
+  <h3>Nearby towns</h3>`;
+}
+
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, ranking, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -672,10 +684,11 @@ ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>`);
 
   if (compare.length) {
-    parts.push(`  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>
-${table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
-    cells: [c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`, money(c.med), c.n],
-  })))}`);
+    parts.push(ranking ? nationalComparison(page, t, span, st.med, ranking, esc)
+      : `  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>`);
+    parts.push(table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
+      cells: [c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`, money(c.med), c.n],
+    }))));
     if (page.added) parts.push('  <p><a href="#more-prices">Browse prices by town and flat size</a></p>');
   }
 
@@ -774,6 +787,17 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
 }
 
 export const PRICE_GUIDE_CSS = `
+.vc-note .vc-comparison{display:inline-flex;min-height:44px;flex-direction:column;justify-content:center;line-height:1.45;text-decoration:none;color:var(--muted)}
+.vc-comparison strong{font-size:.92rem;color:var(--emerald-text);text-decoration:underline;text-underline-offset:.2em}
+.vc-comparison:focus-visible,.town-comparison a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
+#other-towns{line-height:1.3;text-wrap:balance}
+.town-comparison{margin-bottom:12px}
+.town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.town-comparison span{font-size:.9rem;color:var(--muted)}
+.town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
+.town-comparison+h3{font-size:1.05rem;margin-bottom:6px}
+#other-towns~p a[href="#more-prices"]{display:inline-flex;align-items:center;min-height:44px}
 #more-prices,.price-guides :is(a,summary){scroll-margin-block:max(96px,4rem)}
 .price-guides h3{margin:18px 0 8px;font-size:1rem;color:var(--navy)}
 .price-guides div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}

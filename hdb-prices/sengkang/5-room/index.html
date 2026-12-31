@@ -376,6 +376,17 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
   main .tbl.detail-table table:is(.sales,.mini) tbody td:not(:first-child){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;text-align:left;padding-top:5px}
   .detail-table table.sales td:nth-child(4)::before{content:attr(data-label);color:var(--muted);font-size:.75rem}
 }
+.vc-note .vc-comparison{display:inline-flex;min-height:44px;flex-direction:column;justify-content:center;line-height:1.45;text-decoration:none;color:var(--muted)}
+.vc-comparison strong{font-size:.92rem;color:var(--emerald-text);text-decoration:underline;text-underline-offset:.2em}
+.vc-comparison:focus-visible,.town-comparison a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
+#other-towns{line-height:1.3;text-wrap:balance}
+.town-comparison{margin-bottom:12px}
+.town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.town-comparison span{font-size:.9rem;color:var(--muted)}
+.town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
+.town-comparison+h3{font-size:1.05rem;margin-bottom:6px}
+#other-towns~p a[href="#more-prices"]{display:inline-flex;align-items:center;min-height:44px}
 #more-prices,.price-guides :is(a,summary){scroll-margin-block:max(96px,4rem)}
 .price-guides h3{margin:18px 0 8px;font-size:1rem;color:var(--navy)}
 .price-guides div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
@@ -634,7 +645,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p class="src">Data to Nov 2026 (data.gov.sg), <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB Resale Flat Prices</a>. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
     <div class="vc-main">
-      <h2 class="vc-k" id="vc-h">Typical <span class="room-label">5-room</span> price in Sengkang</h2>
+      <h2 class="vc-k" id="vc-h">Median <span class="room-label">5-room</span> price in Sengkang</h2>
       <p class="vc-v" data-vc-median>$695,000</p>
       <p class="vc-range">Half of all sales fell between <strong>$648,000</strong> and <strong>$790,000</strong></p>
       <dl class="vc-facts">
@@ -642,7 +653,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         <div><dt>Median $psf</dt><dd>$572</dd></div>
         <div><dt>Sales</dt><dd>617</dd></div>
       </dl>
-      <p class="vc-note">Median of 617 sales in the 12 months to Nov 2026, 5-room flats only.</p>
+      <p class="vc-note"><a class="vc-comparison" href="#other-towns"><strong>Rank 7 of 26 towns</strong> <span>Lowest median first · Dec 2025–Nov 2026</span></a></p>
     </div>
   </section>
   <nav class="sales-links" aria-label="Resale prices">
@@ -811,7 +822,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>
-  <h2 id="other-towns"><span class="room-label">5-room</span> prices in nearby towns</h2>
+  <h2 id="other-towns">How do <span class="room-label">5-room</span> prices in Sengkang compare?</h2>
+  <p class="town-comparison">From Dec 2025 to Nov 2026, the median 5-room resale price in Sengkang was $695,000. That was $50,000 below the Singapore median of $745,000.
+    <a href="/hdb-prices/5-room-flat-prices.html#town-sengkang">Compare 5-room medians in 26 towns</a>
+    <span>Lowest median first. Each town had at least 10 sales.</span></p>
+  <h3>Nearby towns</h3>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Town</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
     <tbody role="rowgroup">
