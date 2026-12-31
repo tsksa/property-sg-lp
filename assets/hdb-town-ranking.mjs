@@ -28,10 +28,48 @@ export function bindRankingControls(lease, metric, render, view = window) {
     sort = metric?.value;
     render(basis, sort);
   }
-  lease.addEventListener('change', sync);
-  metric?.addEventListener('change', sync);
-  view.addEventListener('pageshow', sync);
-  sync();
+  // The two budget links for each table choose a lease filter and rank by
+  // count. Keep subsequent manual changes local to this history entry.
+  const key = lease.id;
+  const shortcut = '#' + key + '-budget';
+  function openBudget() {
+    const hash = view.location?.hash;
+    if (!key || !metric || (hash !== shortcut && hash !== shortcut + '-70')) return;
+    lease.value = hash === shortcut ? 'all' : 'long';
+    metric.value = 'count';
+  }
+  function remember() {
+    sync();
+    if (!key || !metric) return;
+    try {
+      view.history.replaceState({ ...view.history.state, [key]: { basis, sort } }, '');
+    } catch { /* The controls still work without access to history. */ }
+  }
+  function restore() {
+    const saved = view.history?.state?.[key];
+    if (metric && ['all', 'long'].includes(saved?.basis) && ['price', 'count', 'low'].includes(saved.sort)) {
+      lease.value = saved.basis;
+      metric.value = saved.sort;
+    } else {
+      openBudget();
+    }
+    sync();
+  }
+  lease.addEventListener('change', remember);
+  metric?.addEventListener('change', remember);
+  view.addEventListener('pageshow', restore);
+  view.addEventListener('hashchange', restore);
+  // Following a link to the current fragment does not fire hashchange.
+  for (const link of view.document?.querySelectorAll('.rank-leaders > a') || []) {
+    if (link.hash !== shortcut && link.hash !== shortcut + '-70') continue;
+    link.addEventListener('click', event => {
+      if (link.hash !== view.location.hash || event.defaultPrevented || event.button ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      openBudget();
+      remember();
+    });
+  }
+  restore();
 }
 
 function setup(container) {

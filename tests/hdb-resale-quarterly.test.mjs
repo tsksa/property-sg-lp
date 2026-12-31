@@ -49,6 +49,57 @@ test('both town rankings include every sort choice before the browser restores t
   }
 });
 
+test('the four budget leaders link to the matching lease and flat size', () => {
+  const html = read(CHEAPEST);
+  for (const [size, suffix, leader] of [
+    [4, '', 'Yishun · 121 of 592'], [4, '-70', 'Woodlands · 17 of 55'],
+    [5, '', 'Jurong West · 80 of 303'], [5, '-70', 'Sembawang · 45 of 198'],
+  ]) {
+    const id = `rank-${size}-budget${suffix}`;
+    const link = html.split(`href="#${id}"`)[1]?.split('</a>')[0];
+    assert.ok(link?.includes(`aria-describedby="limit-${size}"`) && link.includes(leader), id);
+    assert.ok(link.includes(suffix ? '70+ years left' : 'All leases'), id);
+    assert.equal(html.split(`id="${id}"`).length, 2, id);
+    const table = html.split(`id="${id}"`)[1].split('</table>')[0];
+    assert.ok(table.includes(`id="rank-by-${size}"`), id);
+  }
+});
+
+test('a budget link selects the matching count, while Back respects later changes', () => {
+  const location = { hash: '#rank-4-budget-70' };
+  const history = { state: { other: 1 }, replaceState(value) { this.state = value; } };
+  const link = Object.assign(new EventTarget(), { hash: location.hash });
+  const view = Object.assign(new EventTarget(), { history, location, document: { querySelectorAll: () => [link] } });
+  const controls = size => {
+    const lease = Object.assign(new EventTarget(), { id: 'rank-' + size, value: 'all' });
+    const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+    const results = [];
+    bindRankingControls(lease, metric, (...choice) => results.push(choice), view);
+    return { lease, metric, results };
+  };
+  const four = controls(4);
+  const five = controls(5);
+  assert.deepEqual(four.results, [['long', 'count']]);
+  assert.deepEqual(five.results, [['all', 'price']]);
+  four.metric.value = 'low';
+  four.metric.dispatchEvent(new Event('change'));
+  assert.equal(history.state.other, 1);
+  four.metric.value = 'price';
+  four.lease.value = 'all';
+  view.dispatchEvent(new Event('pageshow'));
+  assert.deepEqual([four.lease.value, four.metric.value], ['long', 'low']);
+  assert.equal(four.results.length, 2);
+  link.dispatchEvent(Object.assign(new Event('click'), { ctrlKey: true }));
+  assert.equal(four.metric.value, 'low');
+  link.dispatchEvent(new Event('click'));
+  assert.deepEqual(four.results.at(-1), ['long', 'count']);
+  history.state = null;
+  location.hash = '#rank-5-budget';
+  view.dispatchEvent(new Event('hashchange'));
+  assert.deepEqual(five.results.at(-1), ['all', 'count']);
+  assert.equal(four.results.length, 3);
+});
+
 test('the town ranking follows restored controls and leaves an unchanged table alone', () => {
   const view = new EventTarget();
   const lease = Object.assign(new EventTarget(), { value: 'all' });
