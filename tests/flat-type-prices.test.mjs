@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks } from '../scripts/lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,6 +15,71 @@ const rowsOf = (html, label) => {
 };
 const sum = (rows, i) => rows.reduce((n, r) => n + num(r[i]), 0);
 const hubCsv = read('hdb-prices/hdb-resale-prices-by-town.csv').trim().split('\n').map((line) => line.split(','));
+
+const monthRows = (town, price, n, flat_type = '4 ROOM', month = '2026-12') =>
+  Array.from({ length: n }, () => ({ town, resale_price: String(price), flat_type, month }));
+const latestTables = (inWin, indexRows) => monthlyTownTables({ inWin, indexRows, latestFullMonth: '2026-12', esc: String });
+
+test('month tables count the last full month only and separate volume from price rankings', () => {
+  const html = latestTables([
+    ...monthRows('BEDOK', 500000, 10), ...monthRows('TAMPINES', 650000, 10),
+    ...monthRows('SENGKANG', 800000, 3, 'MULTI-GENERATION'),
+    ...monthRows('CLEMENTI', 990000, 30, '4 ROOM', '2026-11'),
+    ...monthRows('WOODLANDS', 880000, 30, '4 ROOM', '2027-01'),
+  ], [{ town: 'Bukit Timah', s: 'bukit-timah' }]);
+  assert.ok(html.includes('Bukit Timah</a></th><td>0</td><td>–</td>'));
+  assert.match(html, /23 resale transactions across Singapore in Dec 2026/);
+  assert.ok(html.includes('Bedok and Tampines had the most registrations (10 each).'));
+  assert.doesNotMatch(html, /Clementi|Woodlands/);
+  const all = html.split('id="month-all"')[1].split('</details>')[0];
+  assert.ok(all.includes('Sengkang</a></th><td>3</td><td>–</td>'));
+  assert.doesNotMatch(all, />Rank</);
+  assert.ok(html.includes('Singapore · 20 sales · $575,000 median'));
+  assert.equal(latestTables(monthRows('BEDOK', 500000, 9)), '');
+});
+
+test('month rankings share places at displayed dollar amounts and skip thin town samples', () => {
+  const rows = [
+    ...monthRows('BEDOK', 550000.2, 10), ...monthRows('YISHUN', 550000, 11),
+    ...monthRows('TAMPINES', 650000, 10), ...monthRows('GEYLANG', 400000, 9),
+  ];
+  const html = latestTables(rows);
+  assert.equal(latestTables(rows.reverse()), html);
+  const four = html.split('id="month-4-room"')[1].split('</details>')[0];
+  assert.ok(four.includes('Singapore · 40 sales · $550,000 median'));
+  assert.doesNotMatch(four, /Geylang/);
+  assert.deepEqual([...four.matchAll(/#4-room">([^<]+)<\/a>.*?<td>(\d+)<\/td><\/tr>/g)]
+    .map(([, town, rank]) => [town, +rank]), [['Bedok', 1], ['Yishun', 1], ['Tampines', 3]]);
+});
+
+test('a national monthly figure without qualifying towns offers the full-year guide', () => {
+  const html = latestTables([...monthRows('BEDOK', 300000, 6, '2 ROOM'), ...monthRows('YISHUN', 400000, 6, '2 ROOM')]);
+  assert.ok(html.includes('Singapore · 12 sales · $350,000 median. No town reached 10 sales.'));
+  assert.ok(html.includes('href="/hdb-prices/2-room-flat-prices.html#by-town"'));
+  assert.doesNotMatch(html, /id="month-2-room"/);
+});
+
+test('the published monthly town ranks and links match the sales behind each town table', () => {
+  const hub = read('hdb-prices/index.html');
+  const month = JSON.parse(read('hdb-prices/budget-sales.json')).to;
+  assert.ok(hub.includes('href="#latest-sales"') && hub.includes('href="/neighbour-prices/#block-search"'));
+  const latest = hub.split('<section id="latest-sales"')[1].split('</section>')[0];
+  const towns = [...latest.split('id="month-all"')[1].split('</details>')[0].matchAll(/\/hdb-prices\/([\w-]+)\/#town-ranks/g)]
+    .map(([, slug]) => JSON.parse(read(`hdb-prices/${slug}/sales.json`)));
+  assert.equal(towns.length, hubCsv.filter(row => row[1] === 'town').length);
+  assert.equal(new Set(towns.map(t => t.town)).size, towns.length);
+  for (const { id } of FLAT_TYPE_PAGES) {
+    const expected = towns.flatMap(({ town, sales }) => {
+      const p = (sales[id] || []).filter(row => row[0] === month).map(row => row[6]).sort((a, b) => a - b);
+      if (p.length < 10) return [];
+      return [[town, p.length, Math.round((p[Math.floor((p.length - 1) / 2)] + p[Math.floor(p.length / 2)]) / 2)]];
+    }).sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0]));
+    const section = latest.split(`id="month-${id}"`)[1]?.split('</details>')[0] || '';
+    const rows = [...section.matchAll(/\/hdb-prices\/([\w-]+)\/#([\w-]+)">[^<]*<\/a><\/th><td>([\d,]+)<\/td><td>(\$[\d,]+)<\/td><td>(\d+)<\/td>/g)];
+    assert.deepEqual(rows.map(([, town, type, n, price, rank]) => [town, type, num(n), num(price), +rank]),
+      expected.map(([town, n, price]) => [town, id, n, price, 1 + expected.findIndex(row => row[2] === price)]), id);
+  }
+});
 
 test('each town links directly to its rankings and only current flat-type guides with matching sales', () => {
   const hub = read('hdb-prices/index.html');

@@ -298,7 +298,41 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl td.l,.tbl th.l{text-align:left}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
-section[data-est] p{margin-bottom:10px}
+section[data-est] p{margin-bottom:10px}#latest-sales,#latest-sales :is(a,details,summary){scroll-margin-block:100px}
+#latest-sales,#latest-sales :is(details,summary){scroll-margin-top:max(70px,3rem)}
+/* Leave room for focus outlines and resize the container when text grows. */
+#latest-sales{container-type:inline-size;padding-inline:.25rem;font-variant-numeric:tabular-nums}
+#latest-sales>p{margin-bottom:12px}
+#latest-sales :is(details,.month-small){border-top:1px solid #bdc9cf}
+#latest-sales .month-small{padding-top:12px}
+#latest-sales summary{cursor:pointer;font-weight:700;min-height:48px;padding:12px 0;color:var(--emerald-text)}
+#latest-sales summary span{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
+#latest-sales a{text-decoration:underline;text-underline-offset:3px}
+#latest-sales :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+#latest-sales .tbl{margin-bottom:12px}
+#latest-sales table{min-width:0;font-size:.9375rem}
+#latest-sales :is(th,td){padding:5px 12px}
+#latest-sales th[scope=row]{padding-block:0;font-size:inherit;text-transform:none;letter-spacing:normal;font-weight:600}
+#latest-sales th a{display:flex;align-items:center;min-height:44px;width:fit-content;overflow-wrap:anywhere}
+#latest-sales thead th{padding-block:12px}
+@container(max-width:28rem){
+  #latest-sales table{font-size:.875rem}
+  #latest-sales :is(th,td){padding-inline:5px;letter-spacing:normal}
+}
+@container(max-width:20rem){
+  #latest-sales :is(th,td){padding-inline:3px}
+  #latest-sales thead th{text-transform:none;font-size:.75rem}
+}
+@container(max-width:17rem){
+  #latest-sales :is(table,thead,tbody){display:block}
+  #latest-sales tr{display:grid;grid-template-columns:2.4rem 1fr 2rem;align-items:center;border-bottom:1px solid #bdc9cf}
+  #latest-sales #month-all tr{grid-template-columns:2.4rem 1fr}
+  #latest-sales tr :is(th,td){border:0}
+  #latest-sales tr>:first-child{grid-column:1/-1}
+  #latest-sales tr>:nth-child(2){text-align:left}
+  #latest-sales thead th{padding-block:4px}
+}
+
 .hub-tbl a:has(small){flex-direction:column;align-items:flex-end;justify-content:center;text-decoration:none;padding-block:5px}
 .hub-tbl a span{text-decoration:underline}
 .hub-tbl a small{font-size:.8125rem;line-height:1.3;font-weight:400;color:var(--muted);text-wrap:balance}
@@ -600,6 +634,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a href="#compare-towns">Flat type</a>
     <a href="#resale-budgets">Budget</a>
     <a href="#near-mrt">Near MRT</a>
+    <a href="#latest-sales">Latest month</a>
+    <a href="/neighbour-prices/#block-search">By block</a>
     <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download="hdb-resale-prices-2026-01-to-2026-12.csv" aria-label="Save CSV of HDB resale prices for all 26 towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save CSV</a>
   </nav>
   <h2 id="compare-towns">Compare 26 towns by flat type</h2>
@@ -948,6 +984,142 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     if (document.fonts) document.fonts.ready.then(fitTable);
   })();
   </script>
+  <section id="latest-sales" tabindex="-1" aria-labelledby="latest-heading">
+    <h2 id="latest-heading">HDB resale transactions in Dec 2026</h2>
+    <p>HDB registered 2,058 resale transactions across Singapore in Dec 2026. The median price was <strong>$638,444</strong>. Tampines had the most registrations (181).</p>
+    <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below 10 sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
+    <p>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
+    <details id="month-all">
+      <summary>All flat types · 26 towns <span>Singapore · 2,058 sales · $638,444 median</span></summary>
+      <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, All flat types">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th></tr></thead>
+        <tbody role="rowgroup">
+<tr role="row"><th scope="row"><a href="/hdb-prices/tampines/#town-ranks">Tampines</a></th><td>181</td><td>$740,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/punggol/#town-ranks">Punggol</a></th><td>166</td><td>$684,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/yishun/#town-ranks">Yishun</a></th><td>138</td><td>$559,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-west/#town-ranks">Jurong West</a></th><td>126</td><td>$570,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/woodlands/#town-ranks">Woodlands</a></th><td>126</td><td>$569,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sengkang/#town-ranks">Sengkang</a></th><td>125</td><td>$668,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bedok/#town-ranks">Bedok</a></th><td>119</td><td>$560,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-batok/#town-ranks">Bukit Batok</a></th><td>108</td><td>$607,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/hougang/#town-ranks">Hougang</a></th><td>108</td><td>$641,500</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/choa-chu-kang/#town-ranks">Choa Chu Kang</a></th><td>94</td><td>$574,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/toa-payoh/#town-ranks">Toa Payoh</a></th><td>88</td><td>$830,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/ang-mo-kio/#town-ranks">Ang Mo Kio</a></th><td>74</td><td>$470,444</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-panjang/#town-ranks">Bukit Panjang</a></th><td>70</td><td>$607,500</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-merah/#town-ranks">Bukit Merah</a></th><td>68</td><td>$855,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/queenstown/#town-ranks">Queenstown</a></th><td>67</td><td>$950,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sembawang/#town-ranks">Sembawang</a></th><td>63</td><td>$635,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/pasir-ris/#town-ranks">Pasir Ris</a></th><td>59</td><td>$758,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/geylang/#town-ranks">Geylang</a></th><td>50</td><td>$524,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bishan/#town-ranks">Bishan</a></th><td>43</td><td>$820,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-east/#town-ranks">Jurong East</a></th><td>43</td><td>$539,888</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/kallang-whampoa/#town-ranks">Kallang/Whampoa</a></th><td>43</td><td>$880,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/clementi/#town-ranks">Clementi</a></th><td>34</td><td>$595,000</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/serangoon/#town-ranks">Serangoon</a></th><td>28</td><td>$736,500</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/marine-parade/#town-ranks">Marine Parade</a></th><td>16</td><td>$566,500</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/central-area/#town-ranks">Central Area</a></th><td>14</td><td>$498,944</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-timah/#town-ranks">Bukit Timah</a></th><td>7</td><td>–</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <p class="month-small"><strong>2-room</strong> · Singapore · 37 sales · $375,000 median. No town reached 10 sales. <a href="/hdb-prices/2-room-flat-prices.html#by-town">Compare 12 months</a></p>
+    <details id="month-3-room">
+      <summary>3-room · 17 towns <span>Singapore · 435 sales · $425,000 median</span></summary>
+      <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, 3-room">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th><th scope="col">Rank</th></tr></thead>
+        <tbody role="rowgroup">
+<tr role="row"><th scope="row"><a href="/hdb-prices/geylang/#3-room">Geylang</a></th><td>32</td><td>$370,000</td><td>1</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-west/#3-room">Jurong West</a></th><td>27</td><td>$375,000</td><td>2</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/woodlands/#3-room">Woodlands</a></th><td>15</td><td>$393,000</td><td>3</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-east/#3-room">Jurong East</a></th><td>16</td><td>$397,500</td><td>4</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-merah/#3-room">Bukit Merah</a></th><td>19</td><td>$400,000</td><td>5</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bedok/#3-room">Bedok</a></th><td>34</td><td>$405,000</td><td>6</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-batok/#3-room">Bukit Batok</a></th><td>19</td><td>$405,000</td><td>6</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/kallang-whampoa/#3-room">Kallang/Whampoa</a></th><td>13</td><td>$408,000</td><td>8</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/ang-mo-kio/#3-room">Ang Mo Kio</a></th><td>38</td><td>$415,000</td><td>9</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/hougang/#3-room">Hougang</a></th><td>27</td><td>$425,000</td><td>10</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a></th><td>34</td><td>$425,000</td><td>10</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/yishun/#3-room">Yishun</a></th><td>36</td><td>$425,000</td><td>10</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/clementi/#3-room">Clementi</a></th><td>12</td><td>$432,500</td><td>13</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-panjang/#3-room">Bukit Panjang</a></th><td>10</td><td>$439,000</td><td>14</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/tampines/#3-room">Tampines</a></th><td>27</td><td>$475,000</td><td>15</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/punggol/#3-room">Punggol</a></th><td>12</td><td>$544,500</td><td>16</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/queenstown/#3-room">Queenstown</a></th><td>23</td><td>$550,000</td><td>17</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details id="month-4-room">
+      <summary>4-room · 22 towns <span>Singapore · 926 sales · $625,000 median</span></summary>
+      <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, 4-room">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th><th scope="col">Rank</th></tr></thead>
+        <tbody role="rowgroup">
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a></th><td>44</td><td>$530,000</td><td>1</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/woodlands/#4-room">Woodlands</a></th><td>68</td><td>$532,500</td><td>2</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/choa-chu-kang/#4-room">Choa Chu Kang</a></th><td>53</td><td>$535,800</td><td>3</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-panjang/#4-room">Bukit Panjang</a></th><td>31</td><td>$545,000</td><td>4</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/yishun/#4-room">Yishun</a></th><td>67</td><td>$570,000</td><td>5</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bedok/#4-room">Bedok</a></th><td>52</td><td>$588,500</td><td>6</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/ang-mo-kio/#4-room">Ang Mo Kio</a></th><td>31</td><td>$590,000</td><td>7</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-batok/#4-room">Bukit Batok</a></th><td>52</td><td>$593,500</td><td>8</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/hougang/#4-room">Hougang</a></th><td>47</td><td>$603,000</td><td>9</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/serangoon/#4-room">Serangoon</a></th><td>12</td><td>$608,000</td><td>10</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/clementi/#4-room">Clementi</a></th><td>15</td><td>$620,000</td><td>11</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/geylang/#4-room">Geylang</a></th><td>13</td><td>$625,000</td><td>12</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sengkang/#4-room">Sengkang</a></th><td>66</td><td>$639,000</td><td>13</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/pasir-ris/#4-room">Pasir Ris</a></th><td>16</td><td>$640,000</td><td>14</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sembawang/#4-room">Sembawang</a></th><td>28</td><td>$660,000</td><td>15</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/punggol/#4-room">Punggol</a></th><td>87</td><td>$665,000</td><td>16</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/tampines/#4-room">Tampines</a></th><td>76</td><td>$709,444</td><td>17</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bishan/#4-room">Bishan</a></th><td>24</td><td>$757,500</td><td>18</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/kallang-whampoa/#4-room">Kallang/Whampoa</a></th><td>21</td><td>$928,000</td><td>19</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-merah/#4-room">Bukit Merah</a></th><td>36</td><td>$935,000</td><td>20</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/toa-payoh/#4-room">Toa Payoh</a></th><td>37</td><td>$1,038,000</td><td>21</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/queenstown/#4-room">Queenstown</a></th><td>30</td><td>$1,100,000</td><td>22</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details id="month-5-room">
+      <summary>5-room · 17 towns <span>Singapore · 484 sales · $753,944 median</span></summary>
+      <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, 5-room">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th><th scope="col">Rank</th></tr></thead>
+        <tbody role="rowgroup">
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a></th><td>37</td><td>$615,000</td><td>1</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/woodlands/#5-room">Woodlands</a></th><td>27</td><td>$628,000</td><td>2</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/choa-chu-kang/#5-room">Choa Chu Kang</a></th><td>23</td><td>$635,000</td><td>3</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/yishun/#5-room">Yishun</a></th><td>27</td><td>$675,000</td><td>4</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-panjang/#5-room">Bukit Panjang</a></th><td>19</td><td>$690,000</td><td>5</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sengkang/#5-room">Sengkang</a></th><td>48</td><td>$700,944</td><td>6</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/pasir-ris/#5-room">Pasir Ris</a></th><td>21</td><td>$730,000</td><td>7</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/sembawang/#5-room">Sembawang</a></th><td>17</td><td>$780,000</td><td>8</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/tampines/#5-room">Tampines</a></th><td>55</td><td>$795,000</td><td>9</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-batok/#5-room">Bukit Batok</a></th><td>21</td><td>$800,000</td><td>10</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/hougang/#5-room">Hougang</a></th><td>19</td><td>$805,000</td><td>11</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/punggol/#5-room">Punggol</a></th><td>58</td><td>$820,000</td><td>12</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bedok/#5-room">Bedok</a></th><td>20</td><td>$878,995</td><td>13</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bishan/#5-room">Bishan</a></th><td>12</td><td>$963,944</td><td>14</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/bukit-merah/#5-room">Bukit Merah</a></th><td>12</td><td>$1,120,000</td><td>15</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/queenstown/#5-room">Queenstown</a></th><td>11</td><td>$1,155,000</td><td>16</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/toa-payoh/#5-room">Toa Payoh</a></th><td>11</td><td>$1,480,000</td><td>17</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details id="month-executive">
+      <summary>Executive · 7 towns <span>Singapore · 175 sales · $918,000 median</span></summary>
+      <div class="tbl"><table role="table" aria-label="Dec 2026 HDB resale prices by town, Executive">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Town</th><th scope="col">Sales</th><th scope="col">Median</th><th scope="col">Rank</th></tr></thead>
+        <tbody role="rowgroup">
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-west/#executive">Jurong West</a></th><td>18</td><td>$819,500</td><td>1</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/choa-chu-kang/#executive">Choa Chu Kang</a></th><td>10</td><td>$850,000</td><td>2</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/woodlands/#executive">Woodlands</a></th><td>15</td><td>$912,888</td><td>3</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/hougang/#executive">Hougang</a></th><td>14</td><td>$937,500</td><td>4</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/pasir-ris/#executive">Pasir Ris</a></th><td>22</td><td>$967,500</td><td>5</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/jurong-east/#executive">Jurong East</a></th><td>10</td><td>$989,444</td><td>6</td></tr>
+<tr role="row"><th scope="row"><a href="/hdb-prices/tampines/#executive">Tampines</a></th><td>22</td><td>$989,444</td><td>6</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </section>
   <section id="resale-budgets">
     <h2>Which towns had the most HDB resale flats within budget?</h2>
     <p>In the 12 months to Dec 2026, 2,852 4-room flats sold for $550,000 or less. Woodlands had the most sales at that price or below (488).</p>
