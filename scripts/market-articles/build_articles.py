@@ -368,6 +368,7 @@ def a3():
                 prices += f' data-long="{long_median}"'
             rows.append(f'    <tr role="row" {prices}>{"".join(cells)}</tr>')
         return f'''<div class="hdb-ranking">
+  <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{size}-room flats · June to November 2026</span></p>
   <div class="rank-options" hidden>
     <label>Lease left<br>
       <select id="rank-{size}" aria-label="Lease left for {size}-room flats">
@@ -393,9 +394,15 @@ def a3():
 </div>'''
 
     body = f'''
-<div class="callout"><strong>Which towns had the most sales within budget?</strong>
-<p>From June to November 2026, Yishun had the most <a href="#cheapest-4-room-resale-flats-by-town">4-room sales at $500,000 or less</a> (121 of 592). Among the 55 flats with at least 70 years left, Woodlands came first with 17 sales.</p>
-<p>Jurong West had the most <a href="#cheapest-5-room-resale-flats-by-town">5-room sales at $600,000 or less</a> (80 of 303). Of the 198 flats with at least 70 years left, Sembawang accounted for the most (45).</p>
+<div class="callout rank-leaders"><strong>Which towns had the most sales within budget?</strong>
+<p>Compare each town’s sales with the Singapore total for June to November 2026.</p>
+<p id="limit-4"><b>4-room flats at $500,000 or less</b></p>
+<a href="#rank-4-budget" aria-describedby="limit-4"><span>All leases</span> <b>Yishun · 121 of 592</b></a>
+<a href="#rank-4-budget-70" aria-describedby="limit-4"><span>70+ years left</span> <b>Woodlands · 17 of 55</b></a>
+<p id="limit-5"><b>5-room flats at $600,000 or less</b></p>
+<a href="#rank-5-budget" aria-describedby="limit-5"><span>All leases</span> <b>Jurong West · 80 of 303</b></a>
+<a href="#rank-5-budget-70" aria-describedby="limit-5"><span>70+ years left</span> <b>Sembawang · 45 of 198</b></a>
+<noscript>The tables are ordered by median price. Each town’s row also shows sales within budget.</noscript>
 <p><a href="#what-the-cheapest-flats-actually-sold-for">See the lowest individual sales</a></p></div>
 
 <h2 id="how-this-ranking-works">How this ranking works</h2>
