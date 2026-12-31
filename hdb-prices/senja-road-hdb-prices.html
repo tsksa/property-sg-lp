@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Senja Road HDB Resale Prices 2026 by Block | PropertySG</title>
-<meta name="description" content="168 HDB flats sold in Senja in the 12 months to Nov 2026. Median 4-room price: $637,444. Compare streets, blocks, lease and floor.">
+<meta name="description" content="4-room flats on Senja Road sold for a median $637,444 from Dec 2025 to Nov 2026 (90 sales). Compare HDB prices by block, lease and floor.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="canonical" href="https://joetay.com/hdb-prices/senja-road-hdb-prices.html">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="Senja Road HDB Resale Prices 2026 by Block | PropertySG">
-<meta property="og:description" content="168 HDB flats sold in Senja in the 12 months to Nov 2026. Median 4-room price: $637,444. Compare streets, blocks, lease and floor.">
+<meta property="og:description" content="4-room flats on Senja Road sold for a median $637,444 from Dec 2025 to Nov 2026 (90 sales). Compare HDB prices by block, lease and floor.">
 <meta property="og:url" content="https://joetay.com/hdb-prices/senja-road-hdb-prices.html">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
@@ -29,7 +29,7 @@
  "@type": "WebPage",
  "name": "Senja Road HDB Resale Prices 2026 by Block | PropertySG",
  "url": "https://joetay.com/hdb-prices/senja-road-hdb-prices.html",
- "description": "168 HDB flats sold in Senja in the 12 months to Nov 2026. Median 4-room price: $637,444. Compare streets, blocks, lease and floor.",
+ "description": "4-room flats on Senja Road sold for a median $637,444 from Dec 2025 to Nov 2026 (90 sales). Compare HDB prices by block, lease and floor.",
  "inLanguage": "en-SG",
  "dateModified": "2026-12-31",
  "isPartOf": {
@@ -269,7 +269,17 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl td.l,.tbl th.l{text-align:left}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
-section[data-est] p{margin-bottom:10px}
+section[data-est] p{margin-bottom:10px}@container street (max-width:26rem){
+  .md-table table.mini,.md-table table.mini tbody{display:block}
+  .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
+  .md-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .tbl.md-table table.mini tbody td{display:block;min-width:0;border:0;padding:0;text-align:left;white-space:normal;font-size:.95rem;line-height:1.42}
+  .md-table table.mini td:first-child{font-weight:700;grid-column:1/-1}
+  .md-table table.mini td:nth-child(2):nth-last-child(3){grid-column:1/-1}
+  .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+}
+
 main h2,main h3,main table{scroll-margin-top:max(88px,3rem)}
 main h3{margin:22px 0 8px;font-size:1.05rem}
 main p+.tbl{margin-top:14px}
@@ -304,7 +314,22 @@ main p+.tbl{margin-top:14px}
 .room-label{white-space:nowrap}
 main section{scroll-margin-top:max(88px,3rem)}
 main section p+p{margin-top:12px}
-#by-block>p{margin-bottom:14px}
+.street-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 1.35rem}
+.street-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.street-links a:focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+#by-street>p:not(.src),#by-block>p{margin-bottom:14px}
+/* A nested scroller can swallow the street link's offset below the fixed header. */
+@supports (container-type:inline-size){#by-street .md-table{container-name:prices street;overflow:clip}}
+#by-street a,#by-block summary{scroll-margin-block:max(164px,7rem)}
+#by-street tr:has(a:target),#by-block summary:target{background:#eaf6ef;box-shadow:inset 4px 0 var(--emerald-text)}
+html.jt-theme-dark #by-street tr:has(a:target),html.jt-theme-dark #by-block summary:target{background:#193d51}
+@container prices (width > 26rem){
+ #by-street a{scroll-margin-top:min(48vh,14rem)}
+ #by-street tr:nth-child(2) a{scroll-margin-top:min(48vh,18rem)}
+ #by-street tr:nth-child(n+3) a{scroll-margin-top:min(61vh,23rem)}
+ #by-street tr:nth-child(n+4) a{scroll-margin-top:min(67vh,25rem)}
+}
+#by-block summary{min-height:44px;align-content:center;padding:6px}
 #by-block table.mini :is(th,td){padding:9px 7px;vertical-align:top}
 #by-block table.mini th{text-transform:none;letter-spacing:normal}
 #by-block .md-note{color:var(--muted);font-size:.85em}
@@ -518,8 +543,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>Senja Road HDB resale prices</h1>
-  <p class="lede">168 resale flats sold on Senja Road and Senja Link from Dec 2025 to Nov 2026. The median 4-room price was $637,444.</p>
+  <p class="lede">4-room flats on Senja Road sold for a median $637,444 from Dec 2025 to Nov 2026 (90 sales). In total, 168 resale flats sold on Senja Road and Senja Link.</p>
   <p class="src">Data to Nov 2026 (data.gov.sg), <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">HDB Resale Flat Prices</a>, counted by month of registration. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
+  <nav class="street-links" aria-label="On this page">
+    <a href="#by-street">Prices by street</a>
+    <a href="#by-block">Sales by block</a>
+    <a href="#est-sell-h">Selling your flat?</a>
+  </nav>
   <section id="by-type">
   <h2>Senja HDB prices by flat type</h2>
   <p>Half of the 90 4-room flats sold for between $589,000 and $669,000. The median 4-room flat in Senja sold for $67,444 more than the Bukit Panjang median of $570,000. The Senja flats had a median 86 years of lease left, against 72 across the town.</p>
@@ -535,42 +565,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   <p class="src">Lease left is the median at the time of sale. A dash means fewer than 10 sales, too few for a fair median.</p>
   </section>
-  <section class="est-sell" aria-labelledby="est-sell-h">
-    <h2 id="est-sell-h">Selling your HDB flat in Senja?</h2>
-    <p><a href="/neighbour-prices/#block-search">Search by block and street</a> for similar flats. Compare type, size, storey, remaining lease and condition.</p>
-    <div class="jte" data-jt-estimate data-context="estate-page">
-      <h3 class="jte-heading" id="est-sell-lookup-h">What did flats in your block sell for?</h3>
-      <form class="jte-form" action="/neighbour-prices/" method="get" novalidate aria-labelledby="est-sell-lookup-h">
-        <label class="jte-label" for="estSellPostal">Your postal code</label>
-        <div class="jte-row">
-          <input class="jte-input" id="estSellPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="e.g. 560123" required>
-          <button type="submit" class="jte-go">Show sold prices</button>
-        </div>
-        <p class="jte-error" role="alert" hidden></p>
-        <p class="jte-status" role="status" aria-live="polite"></p>
-      </form>
-      <section class="jte-result" hidden aria-label="Sold prices for your block"></section>
-    </div>
-    <div class="est-sell-actions">
-      <a class="est-sell-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I'm%20thinking%20of%20selling%20my%20HDB%20flat%20in%20Senja.%20What%20do%20the%20recent%20sales%20in%20my%20block%20say%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate-seller" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-seller-block',town:'Senja'});">WhatsApp Joe about your Senja flat</a>
-      <a class="est-sell-alt" href="#estateLeadForm">Or leave your number for a valuation</a>
-    </div>
-  </section>
   <section id="by-street">
-  <h2>Prices by street</h2>
+  <h2>Median resale prices by street</h2>
+  <p>Choose a street to find its blocks and latest sales from Dec 2025 to Nov 2026.</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="Senja HDB resale prices by street">
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Street</th><th scope="col" role="columnheader">3-room</th><th scope="col" role="columnheader">4-room</th><th scope="col" role="columnheader">5-room</th><th scope="col" role="columnheader">All sales</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Street">Senja Road</td><td role="cell" data-label="3-room">$535,000</td><td role="cell" data-label="4-room">$637,444</td><td role="cell" data-label="5-room">$772,500</td><td role="cell" data-label="All sales">157</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street">Senja Link</td><td role="cell" data-label="3-room">–</td><td role="cell" data-label="4-room">–</td><td role="cell" data-label="5-room">–</td><td role="cell" data-label="All sales">11</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><a id="street-senja-road" href="#blocks-senja-road" aria-label="Senja Road blocks and latest sales">Senja Road</a></td><td role="cell" data-label="3-room">$535,000<br><span class="md-note">11 sales</span></td><td role="cell" data-label="4-room">$637,444<br><span class="md-note">90 sales</span></td><td role="cell" data-label="5-room">$772,500<br><span class="md-note">42 sales</span></td><td role="cell" data-label="All sales">157</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><a id="street-senja-link" href="#blocks-senja-link" aria-label="Senja Link blocks and latest sales">Senja Link</a></td><td role="cell" data-label="3-room">–<br><span class="md-note">0 sales</span></td><td role="cell" data-label="4-room">–<br><span class="md-note">0 sales</span></td><td role="cell" data-label="5-room">–<br><span class="md-note">6 sales</span></td><td role="cell" data-label="All sales">11</td></tr>
     </tbody>
   </table></div>
-  <p class="src">Median price for each flat type. All sales counts every flat type. A dash means fewer than 10 sales, too few for a fair median.</p>
+  <p class="src">Totals include all flat types. A dash means fewer than 10 sales, too few for a fair median.</p>
   </section>
   <section id="by-block">
   <h2>Senja sales by block</h2>
   <p>39 blocks had at least one sale from Dec 2025 to Nov 2026. Open a street to find yours, or <a href="/neighbour-prices/#block-search">look up every sale in your block</a>.</p>
-  <details class="blk"><summary>Senja Road · 35 blocks, 157 sales</summary>
+  <details class="blk"><summary id="blocks-senja-road">Senja Road · 35 blocks, 157 sales</summary>
 <div class="tbl"><table class="mini" aria-label="Senja Road HDB sales by block"><thead><tr><th scope="col" class="l">Block, lease start</th><th scope="col">Sales</th><th scope="col" class="l">Latest sale</th></tr></thead><tbody>
 <tr><td class="l">601<br><span class="md-note">from 1999</span></td><td>5</td><td class="l">Aug 2026 · 4-room · floors 7 to 9 · $600,000</td></tr>
 <tr><td class="l">602<br><span class="md-note">from 1999</span></td><td>2</td><td class="l">Jun 2026 · 4-room · floors 1 to 3 · $600,000</td></tr>
@@ -608,13 +618,34 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <tr><td class="l">655<br><span class="md-note">from 2001</span></td><td>3</td><td class="l">Jul 2026 · 5-room · floors 13 to 15 · $640,000</td></tr>
 <tr><td class="l">656<br><span class="md-note">from 2001</span></td><td>2</td><td class="l">Jul 2026 · 5-room · floors 4 to 6 · $670,000</td></tr>
 </tbody></table></div></details>
-  <details class="blk"><summary>Senja Link · 4 blocks, 11 sales</summary>
+  <details class="blk"><summary id="blocks-senja-link">Senja Link · 4 blocks, 11 sales</summary>
 <div class="tbl"><table class="mini" aria-label="Senja Link HDB sales by block"><thead><tr><th scope="col" class="l">Block, lease start</th><th scope="col">Sales</th><th scope="col" class="l">Latest sale</th></tr></thead><tbody>
 <tr><td class="l">650<br><span class="md-note">from 2001</span></td><td>1</td><td class="l">Feb 2026 · 5-room · floors 16 to 18 · $701,888</td></tr>
 <tr><td class="l">651<br><span class="md-note">from 2001</span></td><td>3</td><td class="l">Aug 2026 · 5-room · floors 10 to 12 · $690,000</td></tr>
 <tr><td class="l">652<br><span class="md-note">from 2001</span></td><td>4</td><td class="l">Jul 2026 · Executive · floors 4 to 6 · $778,000</td></tr>
 <tr><td class="l">653<br><span class="md-note">from 2001</span></td><td>3</td><td class="l">Oct 2026 · Executive · floors 10 to 12 · $838,000</td></tr>
 </tbody></table></div></details>
+  </section>
+  <section class="est-sell" aria-labelledby="est-sell-h">
+    <h2 id="est-sell-h">Selling your HDB flat in Senja?</h2>
+    <p><a href="/neighbour-prices/#block-search">Search by block and street</a> for similar flats. Compare type, size, storey, remaining lease and condition.</p>
+    <div class="jte" data-jt-estimate data-context="estate-page">
+      <h3 class="jte-heading" id="est-sell-lookup-h">What did flats in your block sell for?</h3>
+      <form class="jte-form" action="/neighbour-prices/" method="get" novalidate aria-labelledby="est-sell-lookup-h">
+        <label class="jte-label" for="estSellPostal">Your postal code</label>
+        <div class="jte-row">
+          <input class="jte-input" id="estSellPostal" name="postal" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="e.g. 560123" required>
+          <button type="submit" class="jte-go">Show sold prices</button>
+        </div>
+        <p class="jte-error" role="alert" hidden></p>
+        <p class="jte-status" role="status" aria-live="polite"></p>
+      </form>
+      <section class="jte-result" hidden aria-label="Sold prices for your block"></section>
+    </div>
+    <div class="est-sell-actions">
+      <a class="est-sell-wa" href="https://wa.me/6581881488?text=Hi%20Joe%2C%20I'm%20thinking%20of%20selling%20my%20HDB%20flat%20in%20Senja.%20What%20do%20the%20recent%20sales%20in%20my%20block%20say%3F" target="_blank" rel="noopener" data-cta="whatsapp-estate-seller" onclick="if(typeof gtag==='function')gtag('event','whatsapp_cta_click',{cta_location:'estate-seller-block',town:'Senja'});">WhatsApp Joe about your Senja flat</a>
+      <a class="est-sell-alt" href="#estateLeadForm">Or leave your number for a valuation</a>
+    </div>
   </section>
   <section id="by-lease">
   <h2><span class="room-label">4-room</span> prices by remaining lease</h2>

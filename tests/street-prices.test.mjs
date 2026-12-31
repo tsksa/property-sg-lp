@@ -19,7 +19,7 @@ const esc = (v) => String(v).replaceAll('&', '&amp;');
 for (const page of STREET_PAGES) {
   const file = page.path.slice(1);
   const html = read(file);
-  const total = num(html.match(/<p class="lede">([\d,]+) resale flats sold/)[1]);
+  const total = num(html.match(/<p class="lede">[^<]*?([\d,]+) resale flats sold/)[1]);
 
   test(`${page.name}: every table adds up to the number of sales in the introduction`, () => {
     const types = rowsOf(html, `${page.area} HDB resale prices by flat type`);
@@ -55,12 +55,42 @@ for (const page of STREET_PAGES) {
     assert.ok(read('sitemap.xml').includes(`<loc>https://joetay.com${page.path}</loc>`));
     assert.ok(read('llms.txt').includes(`https://joetay.com${page.path}`));
     const town = page.town.toLowerCase().replace(/ /g, '-');
-    for (const from of ['hdb-prices/index.html', `hdb-prices/${town}/index.html`]) assert.ok(read(from).includes(`href="${page.path}"`), from);
+    assert.ok(read('hdb-prices/index.html').includes(`href="${page.path}"`));
+    assert.ok(read(`hdb-prices/${town}/index.html`).includes(`href="${page.path}#street-`));
     assert.equal(html.split(`id="estateLeadForm" class="est-lead" data-town="${page.area}"`).length, 2);
     assert.match(html, /<script src="\/js\/estate-lead\.js/);
     for (const [, href] of html.matchAll(/href="(\/hdb-prices\/[^"#]*)/g)) {
       assert.ok(fs.existsSync(path.join(ROOT, href.endsWith('/') ? `${href}index.html` : href)), href);
     }
+  });
+
+  test(`${page.name}: town prices lead to the same street, then to its own block list`, () => {
+    assert.ok(html.indexOf('id="by-block"') < html.indexOf('class="est-sell"'), 'the checklist loads below the street and block targets');
+    const nav = html.split('<nav class="street-links"')[1].split('</nav>')[0];
+    for (const id of ['by-street', 'by-block', 'est-sell-h']) {
+      assert.ok(nav.includes(`href="#${id}"`));
+      assert.equal(html.split(`id="${id}"`).length, 2);
+    }
+    const town = read(`hdb-prices/${page.town.toLowerCase().replace(/ /g, '-')}/index.html`);
+    const links = [...town.matchAll(/href="([^"]+)"\s*>([^<]+)<\/a>/g)].filter(([, path]) => path.startsWith(page.path));
+    assert.ok(links.length > 0);
+    for (const [, path, text] of links) {
+      const name = text.replace(/\bRd\b/, 'Road').replace(/\bCres\b/, 'Crescent').replace(/\bSt\b/, 'Street');
+      const id = name.toLowerCase().replace(/ /g, '-');
+      assert.equal(path, `${page.path}#street-${id}`);
+    }
+    const streets = rowsOf(html, `${page.area} HDB resale prices by street`);
+    for (const [street] of streets) {
+      const id = street.toLowerCase().replace(/ /g, '-');
+      assert.equal(html.split(`id="street-${id}"`).length, 2);
+      assert.ok(html.includes(`id="street-${id}" href="#blocks-${id}" aria-label="${street} blocks and latest sales">${street}</a>`));
+      assert.equal(html.split(`id="blocks-${id}"`).length, 2);
+      assert.ok(html.includes(`<summary id="blocks-${id}">${street} · `));
+    }
+    const body = html.split('<section id="by-street">')[1].split('</section>')[0];
+    const prices = [...body.matchAll(/data-label="\d-room">([^<]+)<br><span class="md-note">([\d,]+) sales?<\/span>/g)];
+    assert.equal(prices.length, streets.length * (streets[0].length - 2));
+    for (const [, price, count] of prices) assert.equal(price === '–', num(count) < 10);
   });
 
   test(`${page.name}: the visible answers match the structured data`, () => {
@@ -88,7 +118,7 @@ const build = (all) => {
 test('only the named streets in the right town and months are counted', () => {
   const { st } = build([...many(60), sale({ street_name: 'BEDOK NTH RD' }), sale({ town: 'PUNGGOL' }), sale({ month: '2026-12' })]);
   assert.equal(st.n, 60);
-  assert.equal(streetPath('BEDOK', 'BEDOK RESERVOIR VIEW'), '/hdb-prices/bedok-reservoir-road-hdb-prices.html');
+  assert.equal(streetPath('BEDOK', 'BEDOK RESERVOIR VIEW'), '/hdb-prices/bedok-reservoir-road-hdb-prices.html#street-bedok-reservoir-view');
   assert.equal(streetPath('BEDOK', 'BEDOK NTH RD'), '');
   assert.equal(streetPath('PUNGGOL', 'SENJA RD'), '');
 });
@@ -96,9 +126,22 @@ test('only the named streets in the right town and months are counted', () => {
 test('the named street shows its own median when neighbouring streets change it', () => {
   const view = { street_name: 'BEDOK RESERVOIR VIEW', resale_price: '800000', remaining_lease: '73 years', block: '760' };
   const { copy, schema } = build([...many(30), ...many(40, view)]);
-  assert.match(copy.lede, /70 resale flats sold on Bedok Reservoir View and Bedok Reservoir Road from Oct 2026 to Nov 2026\. The median 4-room price was \$800,000\. On Bedok Reservoir Road alone, it was \$500,000 from 30 sales\.$/);
+  const answer = '4-room flats on Bedok Reservoir Road sold for a median $500,000 from Oct 2026 to Nov 2026 (30 sales).';
+  assert.equal(copy.lede, `${answer} In total, 70 resale flats sold on Bedok Reservoir View and Bedok Reservoir Road. The 4-room median across these streets was $800,000.`);
+  assert.ok(copy.desc.startsWith(answer));
   assert.match(schema[1].mainEntity[0].acceptedAnswer.text, /On Bedok Reservoir Road alone, it was \$500,000/);
   assert.doesNotMatch(build(many(60)).copy.lede, /alone/);
+});
+
+test('the area median stays labelled when a named street has fewer than ten sales', () => {
+  const view = { street_name: 'BEDOK RESERVOIR VIEW', resale_price: '800000' };
+  const { copy, body } = build([...many(9), ...many(50, view)]);
+  assert.match(copy.desc, /59 HDB flats sold in Bedok Reservoir in/);
+  assert.doesNotMatch(copy.desc + copy.lede, /on Bedok Reservoir Road sold|\$500,000/);
+  assert.match(body, /–<br><span class="md-note">9 sales<\/span>/);
+  const exact = build([...many(10), ...many(50, view)]);
+  assert.ok(exact.copy.desc.includes('median $500,000 from Oct 2026 to Nov 2026 (10 sales)'));
+  assert.match(exact.body, /\$500,000<br><span class="md-note">10 sales<\/span>/);
 });
 
 test('small samples show a dash and are left out of the sentences', () => {
