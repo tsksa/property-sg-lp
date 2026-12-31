@@ -210,6 +210,18 @@ export function millionCsv(st, { sourceUrl, licence }) {
   ].map(csvField).join(',')), ''].join('\n');
 }
 
+// Five-column street tables need the same labelled rows a little earlier.
+export const priceGrid = (name, rem) => `@container ${name} (max-width:${rem}rem){
+  .md-table table.mini,.md-table table.mini tbody{display:block}
+  .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
+  .md-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
+  main .tbl.md-table table.mini tbody td{display:block;min-width:0;border:0;padding:0;text-align:left;white-space:normal;font-size:.95rem;line-height:1.42}
+  .md-table table.mini td:first-child{font-weight:700;grid-column:1/-1}
+  .md-table table.mini td:nth-child(2):nth-last-child(3){grid-column:1/-1}
+  .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+}`;
+
 export const MILLION_CSS = `
 main h2,main h3,main table{scroll-margin-top:max(88px,3rem)}
 main h3{margin:22px 0 8px;font-size:1.05rem}
@@ -229,16 +241,7 @@ main p+.tbl{margin-top:14px}
   .tbl.md-table table.mini th{text-transform:none;letter-spacing:normal}
   .tbl.md-table td .md-note{white-space:normal}
 }
-@container prices (max-width:20rem){
-  .md-table table.mini,.md-table table.mini tbody{display:block}
-  .md-table table.mini thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-  .md-table table.mini tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 12px}
-  .md-table table.mini tbody tr+tr{border-top:1px solid rgba(120,135,155,.38)}
-  main .tbl.md-table table.mini tbody td{display:block;min-width:0;border:0;padding:0;text-align:left;white-space:normal;font-size:.95rem;line-height:1.42}
-  .md-table table.mini td:first-child{font-weight:700;grid-column:1/-1}
-  .md-table table.mini td:nth-child(2):nth-last-child(3){grid-column:1/-1}
-  .md-table table.mini td::before{content:attr(data-label);content:attr(data-label) / "";display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:2px}
-}
+${priceGrid('prices', 20)}
 @container prices (max-width:13rem){
   .md-table table.mini tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 9px}
 }`;

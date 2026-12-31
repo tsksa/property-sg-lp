@@ -12,7 +12,7 @@ import { titleCase } from './estate-schema.mjs';
 import { recentSales } from './estate-windows.mjs';
 import { streetName } from './estate-detail.mjs';
 import { FLAT_TYPES, LEASE_BANDS, MIN_TYPE_SALES, findListings, remainingYears, typeLabel } from './estate-sections.mjs';
-import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, slug, table } from './million-dollar-flats.mjs';
+import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceGrid, priceOf, slug, table } from './million-dollar-flats.mjs';
 
 export const STREET_PAGES = [
   { town: 'BUKIT PANJANG', match: /^SENJA /, area: 'Senja', name: 'Senja Road', path: '/hdb-prices/senja-road-hdb-prices.html' },
@@ -36,8 +36,11 @@ const enough = (rows) => rows.length >= MIN_TYPE_SALES;
 const priceOrDash = (rows) => (enough(rows) ? money(medPrice(rows)) : '–');
 const leaseOrDash = (rows) => (enough(rows) ? `${medLease(rows)} yrs` : '–');
 
-/** Link to a town page that covers this street, when there is one. */
-export const streetPath = (town, street) => STREET_PAGES.find((p) => p.town === town && p.match.test(street))?.path || '';
+/** Keep the town table's street in view, even when several streets share a guide. */
+export function streetPath(town, street) {
+  const page = STREET_PAGES.find((p) => p.town === town && p.match.test(street));
+  return page ? `${page.path}#street-${slug(streetName(street))}` : '';
+}
 
 /** "Bedok Reservoir Road, View and Crescent"; two streets keep their full names. */
 function streetList(streets, area) {
@@ -78,10 +81,14 @@ export function streetStats({ all, window12, prior12, page }) {
   };
 }
 
-/** A page named after one street covers its neighbours too, so give that street's own median when it differs. */
+function namedStreetSales({ page, streets, main }) {
+  return streets.find((s) => s.name === page.name)?.rows.filter((r) => r.flat_type === main.ft) || [];
+}
+
+/** An area answer also needs the named street if its sample differs. */
 function ownStreetText(st) {
   const { page, main } = st;
-  const own = st.streets.find((s) => s.name === page.name)?.rows.filter((r) => r.flat_type === main.ft) || [];
+  const own = namedStreetSales(st);
   if (!enough(own) || own.length === main.n) return '';
   return ` On ${page.name} alone, it was ${money(medPrice(own))} from ${sales(own.length)}.`;
 }
@@ -91,11 +98,17 @@ export function streetCopy(st) {
   const price = money(medPrice(main.rows));
   const subject = `${page.name} HDB Resale Prices ${st.to.slice(0, 4)}`;
   const long = `${subject} by Block | PropertySG`;
+  const own = namedStreetSales(st);
+  const street = enough(own) && st.streets.length > 1
+    ? `${main.label} flats on ${page.name} sold for a median ${money(medPrice(own))} from ${period(st)} (${sales(own.length)}).` : '';
+  const area = `${num(st.n)} resale flats sold on ${st.where}`;
   return {
     title: long.length <= 60 ? long : `${subject} | PropertySG`,
-    desc: `${num(st.n)} HDB flats sold in ${page.area} in the 12 months to ${monthLabel(st.to)}. Median ${main.label} price: ${price}. Compare streets, blocks, lease and floor.`,
+    desc: street ? `${street} Compare HDB prices by block, lease and floor.`
+      : `${num(st.n)} HDB flats sold in ${page.area} in the 12 months to ${monthLabel(st.to)}. Median ${main.label} price: ${price}. Compare streets, blocks, lease and floor.`,
     h1: `${page.name} HDB resale prices`,
-    lede: `${num(st.n)} resale flats sold on ${st.where} from ${period(st)}. The median ${main.label} price was ${price}.${ownStreetText(st)}`,
+    lede: street ? `${street} In total, ${area}.${own.length === main.n ? '' : ` The ${main.label} median across these streets was ${price}.`}`
+      : `${area} from ${period(st)}. The median ${main.label} price was ${price}.`,
   };
 }
 
@@ -137,7 +150,7 @@ function blockTables(st, esc) {
       const last = [...tx].sort((a, b) => b.month.localeCompare(a.month) || priceOf(b) - priceOf(a))[0];
       return `<tr><td class="l">${esc(block)}<br><span class="md-note">from ${esc(last.lease_commence_date)}</span></td><td>${tx.length}</td><td class="l">${monthLabel(last.month)} · ${typeLabel(last.flat_type)} · floors ${floors(last)} · ${money(priceOf(last))}</td></tr>`;
     }).join('\n');
-    return `  <details class="blk"><summary>${esc(s.name)} · ${s.blocks.length} ${s.blocks.length === 1 ? 'block' : 'blocks'}, ${sales(s.n)}</summary>
+    return `  <details class="blk"><summary id="blocks-${slug(s.name)}">${esc(s.name)} · ${s.blocks.length} ${s.blocks.length === 1 ? 'block' : 'blocks'}, ${sales(s.n)}</summary>
 <div class="tbl"><table class="mini" aria-label="${esc(s.name)} HDB sales by block"><thead><tr><th scope="col" class="l">Block, lease start</th><th scope="col">Sales</th><th scope="col" class="l">Latest sale</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div></details>`;
@@ -160,25 +173,40 @@ export function streetBody({ st, sellerBlock, detailPaths, esc }) {
   const wa = encodeURIComponent(`Hi Joe, I’m looking at an HDB flat for sale in ${page.area}. Can you compare the asking price with recent sales?`);
   const dash = `A dash means fewer than ${MIN_TYPE_SALES} sales, too few for a fair median.`;
   const floorNote = floorText(st);
-  return `  <section id="by-type">
+  return `  <nav class="street-links" aria-label="On this page">
+    <a href="#by-street">Prices by street</a>
+    <a href="#by-block">Sales by block</a>
+    <a href="#est-sell-h">Selling your flat?</a>
+  </nav>
+  <section id="by-type">
   <h2>${area} HDB prices by flat type</h2>
   <p>Half of the ${num(main.n)} ${main.label} flats sold for between ${thousand(quantile(prices, 0.25))} and ${thousand(quantile(prices, 0.75))}. ${townText(st)}</p>
 ${table(`${area} HDB resale prices by flat type`, ['Flat type', 'Median price', 'Lease left', 'Sales'],
     st.types.map((t) => [t.label, priceOrDash(t.rows), leaseOrDash(t.rows), num(t.n)]))}
   <p class="src">Lease left is the median at the time of sale.${thin.length ? ` ${dash}` : ''}</p>
   </section>
-${sellerBlock}
   <section id="by-street">
-  <h2>Prices by street</h2>
+  <h2>Median resale prices by street</h2>
+  <p>Choose a street to find its blocks and latest sales from ${period(st)}.</p>
 ${table(`${area} HDB resale prices by street`, ['Street', ...columns.map((t) => t.label), 'All sales'],
-    st.streets.map((s) => [esc(s.name), ...columns.map((t) => priceOrDash(s.rows.filter((r) => r.flat_type === t.ft))), num(s.n)]))}
-  <p class="src">Median price for each flat type. All sales counts every flat type. ${dash}</p>
+    st.streets.map((s) => {
+      const name = esc(s.name);
+      const id = slug(s.name);
+      const link = `<a id="street-${id}" href="#blocks-${id}" aria-label="${name} blocks and latest sales">${name}</a>`;
+      const prices = columns.map((t) => {
+        const rows = s.rows.filter((r) => r.flat_type === t.ft);
+        return `${priceOrDash(rows)}<br><span class="md-note">${sales(rows.length)}</span>`;
+      });
+      return [link, ...prices, num(s.n)];
+    }))}
+  <p class="src">Totals include all flat types. ${dash}</p>
   </section>
   <section id="by-block">
   <h2>${area} sales by block</h2>
   <p>${num(st.blocks)} blocks had at least one sale from ${period(st)}. Open a street to find yours, or <a href="/neighbour-prices/#block-search">look up every sale in your block</a>.</p>
 ${blockTables(st, esc)}
   </section>
+${sellerBlock}
   <section id="by-lease">
   <h2>${main.label} prices by remaining lease</h2>
   <p>${leaseText(st)}</p>
@@ -250,11 +278,27 @@ export function streetSchema({ st, canonical, dateModified, DATASET }) {
   }];
 }
 
-export const STREET_CSS = `${MILLION_CSS}
+export const STREET_CSS = `${priceGrid('street', 26)}
+${MILLION_CSS}
 .room-label{white-space:nowrap}
 main section{scroll-margin-top:max(88px,3rem)}
 main section p+p{margin-top:12px}
-#by-block>p{margin-bottom:14px}
+.street-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 1.35rem}
+.street-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.street-links a:focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+#by-street>p:not(.src),#by-block>p{margin-bottom:14px}
+/* A nested scroller can swallow the street link's offset below the fixed header. */
+@supports (container-type:inline-size){#by-street .md-table{container-name:prices street;overflow:clip}}
+#by-street a,#by-block summary{scroll-margin-block:max(164px,7rem)}
+#by-street tr:has(a:target),#by-block summary:target{background:#eaf6ef;box-shadow:inset 4px 0 var(--emerald-text)}
+html.jt-theme-dark #by-street tr:has(a:target),html.jt-theme-dark #by-block summary:target{background:#193d51}
+@container prices (width > 26rem){
+ #by-street a{scroll-margin-top:min(48vh,14rem)}
+ #by-street tr:nth-child(2) a{scroll-margin-top:min(48vh,18rem)}
+ #by-street tr:nth-child(n+3) a{scroll-margin-top:min(61vh,23rem)}
+ #by-street tr:nth-child(n+4) a{scroll-margin-top:min(67vh,25rem)}
+}
+#by-block summary{min-height:44px;align-content:center;padding:6px}
 #by-block table.mini :is(th,td){padding:9px 7px;vertical-align:top}
 #by-block table.mini th{text-transform:none;letter-spacing:normal}
 #by-block .md-note{color:var(--muted);font-size:.85em}
