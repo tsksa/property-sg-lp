@@ -931,8 +931,29 @@ export function qualifyingModels(inWin) {
   }).filter((row) => row.tx.length >= MIN_MODEL_SALES);
 }
 
+// The summary must match both the model table and the dedicated guide.
+// Skip mixed models and any overlap with the 5-room comparison group.
+export function yishunMaisonettes({ t, tx, types, window12 }) {
+  if (t !== 'Yishun' || !tx || tx.length < MIN_TYPE_SALES || window12.length !== 12) return null;
+  const five = types.find(s => s.id === '5-room');
+  if (!five || tx.some(r => r.flat_type !== 'EXECUTIVE' || r.flat_model !== 'Maisonette')) return null;
+  if ([...tx, ...five.tx].some(r => r.town !== 'YISHUN' || !window12.includes(r.month) || !Number.isFinite(priceOf(r)) || priceOf(r) <= 0)) return null;
+  const period = `${monthLabel(window12.at(-1))} to ${monthLabel(window12[0])}`;
+  const price = Math.round(median(tx.map(priceOf)));
+  const gap = price - Math.round(five.med);
+  const difference = gap ? `${money(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than` : 'the same as';
+  const modelYears = tx.map(remainingYears);
+  const fiveYears = five.tx.map(remainingYears);
+  const lease = [...modelYears, ...fiveYears].every(y => y !== null && y >= 0)
+    ? ` The median lease left at sale was ${median(modelYears)} years for maisonettes and ${median(fiveYears)} for 5-room flats.` : '';
+  return {
+    link: `<a class="model-price" href="#maisonettes"><b>Maisonettes</b> <strong>${money(price)} median</strong> <small>${tx.length} sales, ${period}</small></a>`,
+    answer: `<p>From ${period}, ${tx.length} Yishun maisonettes sold for a median of <strong>${money(price)}</strong>. That was ${difference} the median of ${money(five.med)} for ${five.n} 5-room flats.${lease}</p>`,
+  };
+}
+
 /** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
-export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '' }) {
+export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '', comparison }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
   const jumbo = rows.find((row) => row.model === ADJOINED_MODEL);
@@ -941,6 +962,7 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), 
   const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   const heading = joined[0].toUpperCase() + joined.slice(1);
   let intro = `<p class="src">Flat models with at least ${MIN_MODEL_SALES} resale sales in the last 12 months, from the dataset's flat model field. The dataset records most maisonettes as Executive flats.</p>`;
+  if (comparison) intro = `<p class="src">HDB recorded these maisonettes as Executive flats. The table shows models with at least ${MIN_MODEL_SALES} sales.</p>`;
   if (jumbo) {
     const prices = jumbo.tx.map(priceOf);
     const sizes = jumbo.tx.map((r) => Number(r.floor_area_sqm));
@@ -954,7 +976,7 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), 
   }
   return `  <section data-est="models" id="maisonettes">
   <h2>${heading} in ${esc(t)}</h2>
-  ${intro}
+  ${comparison ? comparison.answer + '\n  ' : ''}${intro}
   <div class="tbl"><table class="mini">
     <thead><tr><th>Flat model</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>

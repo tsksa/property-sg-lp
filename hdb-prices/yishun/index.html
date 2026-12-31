@@ -148,6 +148,10 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
+.model-price{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 13px;margin-bottom:12px;background:#e8f4ef;border-radius:10px;color:var(--navy);font-size:.94rem;text-decoration:none;scroll-margin-block:96px}
+.model-price b{color:var(--emerald-text);text-decoration:underline}
+.model-price small{flex-basis:100%;font-size:.82rem}
+html.jt-theme-dark .model-price{background:#193d51;color:#fff}
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
@@ -235,6 +239,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <main id="main" tabindex="-1">
   <div class="eyebrow">Official HDB data · Updated monthly</div>
   <h1>Yishun HDB resale prices</h1>
+  <a class="model-price" href="#maisonettes"><b>Maisonettes</b> <strong>$919,000 median</strong> <small>36 sales, Dec 2025 to Nov 2026</small></a>
   <div class="tbl" id="medians"><table class="mini">
     <caption>Median prices to Nov 2026</caption>
     <thead><tr><th scope="col">Flat type</th><th scope="col">3 months</th><th scope="col">12 months</th></tr></thead>
@@ -384,7 +389,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <section data-est="models" id="maisonettes">
   <h2>Maisonettes and other flat models in Yishun</h2>
-  <p class="src">Flat models with at least 5 resale sales in the last 12 months, from the dataset's flat model field. The dataset records most maisonettes as Executive flats.</p>
+  <p>From Dec 2025 to Nov 2026, 36 Yishun maisonettes sold for a median of <strong>$919,000</strong>. That was $229,000 more than the median of $690,000 for 278 5-room flats. The median lease left at sale was 60 years for maisonettes and 73 for 5-room flats.</p>
+  <p class="src">HDB recorded these maisonettes as Executive flats. The table shows models with at least 5 sales.</p>
   <div class="tbl"><table class="mini">
     <thead><tr><th>Flat model</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>

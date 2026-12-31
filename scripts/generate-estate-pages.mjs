@@ -38,7 +38,7 @@ import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice,
-  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  typeStats, flatTypeSections, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
 
@@ -582,9 +582,10 @@ for (const town of towns) {
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const notes = mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {};
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
+  const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
   const detail = [
     flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks }),
-    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette }),
+    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget) });
@@ -658,7 +659,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     titleTag: buyerCopy?.title ?? fitTitle(`${t} HDB Resale Prices ${dataYear} by Flat Type | PropertySG`, `${t} HDB Resale Prices by Flat Type | PropertySG`),
     desc: esc(desc),
     h1: `${t} HDB resale prices`,
-    priceTable,
+    priceTable: priceTable && maisonettes ? `${maisonettes.link}\n  ${priceTable}` : priceTable,
     // Keep the price comparison within the page budget without dropping block sales.
     schemaIndent: compareFourSizes || compareThreeSizes || (t === 'Woodlands' && priceTable) || (t === 'Queenstown' && nearStations) ? 0 : 1,
     lede: `${t} HDB resale flat prices by flat type, street and block. Every figure comes from registered resale transactions in ${t} — no estimates, no modelling.`,
@@ -681,6 +682,11 @@ ${faqHtml(extraSchema[1], esc)}`;
 .lease-split caption{padding:8px;text-wrap:balance}
 .lease-split tbody th{font:inherit;text-transform:none;letter-spacing:0}
 .lease-split p{margin:6px 0;font-size:.875rem}` : '')
+      + (priceTable && maisonettes ? `
+.model-price{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 13px;margin-bottom:12px;background:#e8f4ef;border-radius:10px;color:var(--navy);font-size:.94rem;text-decoration:none;scroll-margin-block:96px}
+.model-price b{color:var(--emerald-text);text-decoration:underline}
+.model-price small{flex-basis:100%;font-size:.82rem}
+html.jt-theme-dark .model-price{background:#193d51;color:#fff}` : '')
       + (priceTable && linkToAskingPrice(t) ? `
 #medians~a.est-sell-alt{text-decoration:underline}
 @media(max-height:620px){main{padding-top:12px}}` : ''),
