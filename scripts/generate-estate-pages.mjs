@@ -11,7 +11,7 @@
 // Pages are generated to comply with scripts/check-consistency.mjs invariants.
 
 import { streetComparison } from './lib/local-comparisons.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationComparison, stationSales } from './lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, sembawangMrtSizes, stationBudgetRows, stationComparison, stationSales } from './lib/estate-mrt.mjs';
 import fs from 'node:fs';
 import { siteFooterHtml } from './lib/site-footer.mjs';
 import { siteHeaderHtml, SITE_THEME_ASSETS_HTML } from './lib/site-header.mjs';
@@ -593,6 +593,8 @@ for (const town of towns) {
   // block index takes what the others leave, raising its minimum sales per
   // block until it fits (DETAIL_BUDGET; tests/estate-sections.test.mjs).
   const notes = mrt ? { [mrt.id]: mrtNote(mrt, generatedAt, esc) } : {};
+  const sizeComparison = t === 'Sembawang' && sembawangMrtSizes(detailPages, listingPaths, generatedAt);
+  if (sizeComparison) notes['5-room'] = sizeComparison;
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
   const detail = [
@@ -692,6 +694,14 @@ ${faqHtml(extraSchema[1], esc)}`;
 <script type="module" src="/assets/town-sales.mjs" data-town="${s}" data-to="${generatedAt}" data-counts="${counts}"></script>` : '',
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
+      + (sizeComparison ? `
+#sembawang-canberra{margin:20px 0 8px;text-wrap:balance}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));column-gap:12px}
+.callouts p{background:#fff;border:1px solid rgba(11,30,63,0.12);border-radius:12px}
+.callouts p a[href]{display:block;height:100%;padding:12px 16px;color:inherit;text-decoration:none;border-radius:12px}
+.callouts span{color:var(--emerald-text);text-decoration:underline}
+.callouts a:is(:hover,:focus-visible){outline:2px solid var(--emerald-text)}
+.callouts strong{font-size:1.15rem;font-variant-numeric:tabular-nums}` : '')
       + (annualBudget ? `\n#${s}-budget{margin:20px 0;scroll-margin-top:94px}#${s}-budget h3{margin:0 0 8px}#${s}-budget :is(td,th){padding:9px 6px}#${s}-budget strong{white-space:nowrap}` : '')
       + (pairedBudget ? `\n#${s}-budget{text-wrap:pretty}#${s}-budget p{margin-top:16px}` : ''),
   }));

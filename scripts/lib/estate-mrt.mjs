@@ -132,6 +132,27 @@ function stationBudget(a, b, latestFullMonth) {
   <p data-ts-limit="${a.budget}"><strong>How many 4-room flats near each MRT station sold for ${money(a.budget)} or less?</strong> In the 12 months to ${monthLabel(latestFullMonth)}, ${sample(a)} sales within 500 m of a Sembawang MRT exit met this budget, compared with ${sample(b)} near Canberra MRT.${lows.join('')}</p>`;
 }
 
+// Compare the two named markets even when price order changes or a guide
+// has only one qualifying station. Both use the same 12-month window.
+export function sembawangMrtSizes(guides, paths, latestFullMonth) {
+  const group = (id, name) => guides.find(g => g.page.id === id && g.rail?.network === 'MRT')
+    ?.rail.rows.find(row => row.station === name);
+  const five = group('5-room', 'Sembawang');
+  const four = group('4-room', 'Canberra');
+  if ([five, four].some(r => r?.area == null || r.lease == null)) return '';
+
+  const gap = Math.round(five.price) - Math.round(four.price);
+  const answer = gap
+    ? `the median resale price for a 5-room flat near Sembawang MRT was <strong>${money(Math.abs(gap))} ${gap < 0 ? 'lower' : 'higher'}</strong> than for a 4-room flat near Canberra MRT.`
+    : `both groups had the same median resale price of <strong>${money(five.price)}</strong>.`;
+  const summary = (id, r) => `<p><a href="${paths[id]}#mrt-prices"><span>${id} near ${r.station} MRT</span><br><strong>${money(r.price)}</strong> (${r.n} sales)<br>${r.area} m² · ${r.lease} years left</a></p>`;
+  return `
+  <h3 id="sembawang-canberra">5-room near Sembawang MRT or 4-room near Canberra MRT?</h3>
+  <p>In the 12 months to ${monthLabel(latestFullMonth)}, ${answer}</p>
+  <div class="callouts">${summary('5-room', five)}${summary('4-room', four)}</div>
+  <p>Prices, floor areas and remaining leases are medians at sale. We measured up to 500 m in a straight line from each block to the nearest MRT exit. Floor level and lease length can also affect the price.</p>`;
+}
+
 export function mrtNote(comparison, latestFullMonth, esc) {
   if (!comparison) return '';
   const { town, id, anchor, rows } = comparison;

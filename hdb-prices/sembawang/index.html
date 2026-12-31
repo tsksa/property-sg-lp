@@ -321,6 +321,13 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
 #sembawang-mrt{margin:20px 0 8px;scroll-margin-top:88px}
+#sembawang-canberra{margin:20px 0 8px;text-wrap:balance}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));column-gap:12px}
+.callouts p{background:#fff;border:1px solid rgba(11,30,63,0.12);border-radius:12px}
+.callouts p a[href]{display:block;height:100%;padding:12px 16px;color:inherit;text-decoration:none;border-radius:12px}
+.callouts span{color:var(--emerald-text);text-decoration:underline}
+.callouts a:is(:hover,:focus-visible){outline:2px solid var(--emerald-text)}
+.callouts strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -527,6 +534,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <p><span data-ts-budget="600000" data-ts-types="4-room 5-room">The counts show how many flats with at least 60 years left sold within budget. Prices and areas are medians for those sales.<br><a href="#4-room">4-room</a> (200 of 393) · <b>$545,500</b> · 93 m²<br>5-room (70 of 246) · <b>$580,000</b> · 110 m²</span> <a href="/buy/#resale-listings">Compare listings and leases</a>.</p>
   <p class="src">Lowest: $500,000 at Blk 407 Sembawang Dr, storeys 1 to 3, Jul 2026. Highest: $895,000 at Blk 126C Canberra St, storeys 10 to 12, Jul 2026.</p>
   <p><a href="/hdb-prices/sembawang/5-room/">See all 246 Sembawang 5-room flat sales by lease, floor and street</a></p>
+  <h3 id="sembawang-canberra">5-room near Sembawang MRT or 4-room near Canberra MRT?</h3>
+  <p>In the 12 months to Dec 2026, the median resale price for a 5-room flat near Sembawang MRT was <strong>$69,112 lower</strong> than for a 4-room flat near Canberra MRT.</p>
+<div class="callouts"><p><a href="/hdb-prices/sembawang/5-room/#mrt-prices"><span>5-room near Sembawang MRT</span><br><strong>$638,888</strong> (103 sales)<br>111 m² · 73 years left</a></p><p><a href="/hdb-prices/sembawang/4-room/#mrt-prices"><span>4-room near Canberra MRT</span><br><strong>$708,000</strong> (84 sales)<br>93 m² · 91 years left</a></p></div>
+  <p>Prices, floor areas and remaining leases are medians at sale. We measured up to 500 m in a straight line from each block to the nearest MRT exit. Floor level and lease length can also affect the price.</p>
   </section>
   <section data-est="type" id="executive">
   <h2>How much is an Executive HDB resale flat in Sembawang?</h2>

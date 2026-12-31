@@ -9,7 +9,7 @@ import { parseBudget, compareBudget } from '../assets/hdb-budget.mjs';
 
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase } from '../scripts/lib/estate-schema.mjs';
 import { HUB_CSV, townPricesCsv } from '../scripts/lib/estate-csv.mjs';
-import { mrtComparison, mrtNote, mrtTables, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
+import { mrtComparison, mrtNote, mrtTables, sembawangMrtSizes, stationBudgetRows, stationSales } from '../scripts/lib/estate-mrt.mjs';
 import { matchedMedian, matchesAnnualBudget, parseTownSales, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import {
   buyerPriceTable, compareFourRoomLeases, flatTypeSections, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, yishunMaisonettes,
@@ -1385,6 +1385,38 @@ test('station medians match town, street, block and flat type, including repeate
   assert.equal(mrtTables({comparisons:[]}), '');
   assert.equal(buyerSearchCopy({t:town,types:[{id:'4-room',med:500000},{id:'5-room',med:630000}],
     latestFullMonth:'2026-06',models:[],n:200,nearStations:false}), null);
+});
+
+test('Sembawang pairs the named MRT stations and compares rounded medians in either order', () => {
+  const paths = { '4-room': '/four/', '5-room': '/five/' };
+  const guide = (id, rows) => ({ page: { id }, rail: { network: 'MRT', rows } });
+  const five = { station: 'Sembawang', n: 23, price: 640000.5, area: 111.5, lease: 73 };
+  const four = { station: 'Canberra', n: 19, price: 708000, area: 93, lease: 91.5 };
+  const other = { ...five, price: 410000 };
+  const render = price => sembawangMrtSizes([
+    guide('4-room', [other, four]), guide('5-room', [{ ...five, price }]),
+  ], paths, '2026-12');
+  const html = render(five.price);
+  assert.match(html, /12 months to Dec 2026.*\$67,999 lower/);
+  assert.match(html, /href="\/five\/#mrt-prices"><span>5-room near Sembawang MRT.*\$640,001.*23 sales.*111.5 m² · 73 years left<\/a>/);
+  assert.match(html, /href="\/four\/#mrt-prices"><span>4-room near Canberra MRT.*\$708,000.*19 sales.*93 m² · 91.5 years left<\/a>/);
+  assert.match(html, /500 m.*straight line/);
+  assert.doesNotMatch(html, /410,000|data-ts-/);
+  assert.match(render(710000), /\$2,000 higher/);
+  assert.match(render(708000.2), /same median resale price of <strong>\$708,000/);
+});
+
+test('Sembawang omits a size comparison without two matching MRT samples, areas and leases', () => {
+  const sample = { station: 'Canberra', price: 708000, area: 93, lease: 91, n: 15 };
+  const four = { page: { id: '4-room' }, rail: { network: 'MRT', rows: [sample] } };
+  const render = rail => sembawangMrtSizes([four, { page: { id: '5-room' }, rail }], {}, '2026-12');
+  const five = { ...sample, station: 'Sembawang' };
+  assert.equal(sembawangMrtSizes([four], {}, '2026-12'), '');
+  assert.equal(render(null), '');
+  assert.equal(render({ network: 'LRT', rows: [five] }), '');
+  for (const row of [sample, { ...five, area: null }, { ...five, lease: null }]) {
+    assert.equal(render({ network: 'MRT', rows: [row] }), '');
+  }
 });
 
 test('Jurong East uses each named station and only the leases of flats at or below the price limit', () => {
