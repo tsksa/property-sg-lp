@@ -46,12 +46,15 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
   return { total, matched, long, towns };
 }
 
-const number = n => n.toLocaleString('en-SG', { maximumFractionDigits: 2 });
+// Counts and whole-dollar budgets need only grouping. Medians can have fractional cents.
+const number = n => Number.isSafeInteger(n)
+  ? String(n).replace(/\B(?=(\d{3})+$)/g, ',')
+  : n.toLocaleString('en-SG', { maximumFractionDigits: 2 });
 
 // Rank by the count itself. The total after “of” is never the sort key.
 function rankTowns(towns, key = 'matched', ascending = false) {
   const sign = ascending ? 1 : -1;
-  towns.sort((a, b) => sign * (a[key] - b[key]) || a.town.localeCompare(b.town));
+  towns.sort((a, b) => sign * (a[key] - b[key]) || (a.town === b.town ? 0 : a.town < b.town ? -1 : 1));
 }
 
 function saleViewer(dialog, month, period) {

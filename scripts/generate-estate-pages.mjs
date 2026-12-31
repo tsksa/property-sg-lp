@@ -985,12 +985,13 @@ const hubRows = indexRows
   .map((r) => `      <tr><td data-v="${esc(r.town)}"><a href="/hdb-prices/${r.s}/">${esc(r.town)}</a></td>${hubCells(r)}</tr>`)
   .join('\n');
 const rangeStyles = `
-#town-ranges,.town-range,.town-range :is(summary,a),#range-link{scroll-margin-block:max(94px,4rem)}
+#town-ranges,.town-range,.town-range :is(summary,a),.town-jumps a{scroll-margin-block:max(94px,4rem)}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
 #town-ranges>p,#town-ranges,#town-ranges+p,#town-ranges+p+p{margin-bottom:14px}
-#range-link,.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
-#range-link:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.town-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:8px 1.4rem}
+.town-jumps a:not([hidden]),.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
+.town-jumps a:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 .town-range{border-bottom:1px solid #bdc9cf;overflow-wrap:anywhere}
 .town-range summary{min-height:48px;cursor:pointer;padding:14px 0;font-weight:700;color:var(--emerald-text)}
 .town-range summary span{display:block;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1021,7 +1022,7 @@ const ranges = flatTypes.map(({ page, towns, ranks }) => {
     <div class="callouts">
 ${low === high ? card('Shared', low) : card('Lowest', low) + '\n' + card('Highest', high)}
     </div>
-    <a href="${page.path}">${page.type} prices by town, lease and floor</a>${local.length ? `
+    <a href="${page.path}" data-type-guide>${page.type} prices by town, lease and floor</a>${local.length ? `
     <p>Sales by street and floor</p>
     <div class="town-guides">${local.join('\n      ')}</div>` : ''}
   </details>`;
@@ -1052,7 +1053,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span><br><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1089,7 +1090,8 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
     var container = table.parentElement;
     var sales = heads.length - 1;
     var names = heads.map(function (head) { return head.textContent; });
-    var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
+    var townRows = Array.from(body.rows);
+    var records = townRows.concat(table.tFoot.rows[0]).map(function (row) {
       return { row: row, total: row.cells[sales].getAttribute('data-v') };
     });
 
@@ -1111,15 +1113,21 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
     function sortBy(col, asc) {
       heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
       heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-      var rows = Array.from(body.rows);
-      rows.sort(function (a, b) {
-        var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
-        if (x === y) return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
-        if (x === '') return 1;
-        if (y === '') return -1;
-        var cmp = col === 0 ? x.localeCompare(y) : Number(x) - Number(y);
-        return asc ? cmp : -cmp;
-      });
+      // Start with the generated A–Z order each time. Equal prices and missing
+      // values stay in that order, even after a different column was sorted.
+      var rows = townRows.slice();
+      if (col === 0) {
+        if (!asc) rows.reverse();
+      } else {
+        rows.sort(function (a, b) {
+          var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
+          if (x === y) return 0;
+          if (x === '') return 1;
+          if (y === '') return -1;
+          return asc ? Number(x) - Number(y) : Number(y) - Number(x);
+        });
+      }
+      if (rows.every(function (row, i) { return row === body.rows[i]; })) return;
       rows.forEach(function (row) { body.appendChild(row); });
     }
 
@@ -1142,13 +1150,25 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       });
     });
 
+    var rankLink = document.getElementById('rank-link');
     var rangeLink = document.getElementById('range-link');
     var ranges = Array.from(document.querySelectorAll('.town-range'));
     function showRange(selected) {
       var active = ranges.find(function (item) { return item.id === 'range-' + selected.toLowerCase(); });
       ranges.forEach(function (item) { item.open = item === active; });
       rangeLink.setAttribute('href', active ? '#' + active.id : '#town-ranges');
-      rangeLink.textContent = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+      var guide = active && active.querySelector('[data-type-guide]');
+      rankLink.hidden = !guide;
+      if (guide) {
+        rankLink.href = guide.getAttribute('href') + '#by-town';
+        rankLink.textContent = selected + ' ranks';
+        rankLink.setAttribute('aria-label', selected + ' ranks by median price');
+      } else {
+        rankLink.removeAttribute('href');
+      }
+      var bounds = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+      rangeLink.textContent = guide ? 'Lowest and highest' : bounds;
+      rangeLink.setAttribute('aria-label', bounds);
     }
     function openTarget() {
       // During the first render the URL is available before :target in some browsers.
@@ -1170,7 +1190,7 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
         var cells = item.row.cells;
         var count = col > 1 ? cells[col].getAttribute('data-n') : item.total;
         cells[sales].setAttribute('data-v', count || '');
-        cells[sales].textContent = count ? Number(count).toLocaleString('en-SG') : '–';
+        cells[sales].textContent = count ? count.replace(/\\B(?=(\\d{3})+$)/g, ',') : '–';
         heads.forEach(function (th, i) { cells[i].hidden = th.hidden; });
       });
       var sg = table.tFoot.rows[0].cells;
@@ -1211,7 +1231,10 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
         sortBy(saved.sort, saved.asc);
       }
     }
-    view.value = table.scrollWidth > container.clientWidth ? '1' : '0';
+    // The full table is at least 760px wide. On a smaller screen we can
+    // start in compact mode without laying out every column first.
+    var compact = window.innerWidth < 760 || table.scrollWidth > container.clientWidth;
+    view.value = compact ? '1' : '0';
     view.parentElement.hidden = false;
     document.querySelector('.town-help span').hidden = false;
     // Keep an explicit selection, including a request to scroll the full table.

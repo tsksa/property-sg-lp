@@ -1839,38 +1839,77 @@ test('the hub names every town tied at each end of the annual median range for i
   assert.ok(html.includes('href="/hdb-prices/yishun/maisonette/"'));
 });
 
-test('the price shortcut follows the selected flat type, including a repeated jump and a direct link', () => {
+test('the rank and range shortcuts follow the flat type, including a repeated jump and a direct link', () => {
   const html = readHub();
-  const ranges = ['2-room', '3-room', '4-room', '5-room', 'executive'].map(id => ({ id: 'range-' + id }));
-  const link = { setAttribute(name, value) { assert.equal(name, 'href'); this.hash = value; } };
+  const ranges = ['2-room', '3-room', '4-room', '5-room', 'executive'].map(id => {
+    const group = html.split(`id="range-${id}">`)[1].split('</details>')[0];
+    const href = group.match(/<a href="([^"]+)" data-type-guide>/)[1];
+    assert.equal(href, `/hdb-prices/${id}-flat-prices.html`);
+    assert.ok(fs.readFileSync(path.join(ROOT, href), 'utf8').includes('id="by-town"'));
+    return { id: 'range-' + id, querySelector(selector) {
+      assert.equal(selector, '[data-type-guide]');
+      return { getAttribute(name) { assert.equal(name, 'href'); return href; } };
+    } };
+  });
+  const anchor = () => ({
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
+  });
+  const link = anchor(), rank = anchor();
+  assert.ok(html.includes('<a id="rank-link" hidden></a>'));
   const ctx = {
     document: {
-      getElementById(id) { assert.equal(id, 'range-link'); return link; },
+      getElementById(id) { return { 'range-link': link, 'rank-link': rank }[id]; },
       querySelectorAll(selector) { assert.equal(selector, '.town-range'); return ranges; },
     },
     location: { hash: '#range-2-room' },
   };
-  runInNewContext(html.slice(html.indexOf('    var rangeLink ='), html.indexOf('    var applied;')), ctx);
+  runInNewContext(html.slice(html.indexOf('    var rankLink ='), html.indexOf('    var applied;')), ctx);
   assert.equal(ctx.openTarget(), ranges[0]);
   assert.equal(ranges[0].open, true);
   for (const type of ['All flats', '2-room', '3-room', '4-room', '5-room', 'Executive', 'All columns']) {
     ctx.showRange(type);
     const id = 'range-' + type.toLowerCase();
     if (type.startsWith('All')) {
-      assert.equal(link.hash, '#town-ranges');
+      assert.equal(link.href, '#town-ranges');
+      assert.equal(rank.hidden, true);
+      assert.equal(rank.href, undefined);
       assert.ok(ranges.every(r => !r.open));
     } else {
-      assert.equal(link.hash, '#' + id);
-      assert.ok(link.textContent.includes(type));
+      assert.equal(link.href, '#' + id);
+      assert.equal(link['aria-label'], 'Lowest and highest ' + type + ' medians');
+      assert.equal(rank.hidden, false);
+      assert.equal(rank.textContent, type + ' ranks');
+      assert.equal(rank['aria-label'], type + ' ranks by median price');
+      assert.equal(rank.href, '/hdb-prices/' + type.toLowerCase() + '-flat-prices.html#by-town');
       assert.deepEqual(ranges.filter(r => r.open).map(r => r.id), [id]);
       const target = ranges.find(r => r.id === id);
       target.open = false;
-      ctx.location.hash = link.hash;
+      ctx.location.hash = link.href;
       assert.equal(ctx.openTarget(), target);
       assert.equal(target.open, true);
     }
   }
   assert.match(html, /showRange\(selected\);\s*sortBy\(0, true\);/);
+});
+
+test('the hub skips measuring an oversized table on phones and checks the actual fit on larger screens', () => {
+  const html = readHub();
+  assert.match(html, /\.hub-tbl table\{min-width:760px/);
+  const initial = html.slice(html.indexOf('    var compact ='), html.indexOf('    view.parentElement.hidden'));
+  const choose = (innerWidth, clientWidth, tableWidth) => {
+    const view = {};
+    const table = { get scrollWidth() {
+      assert.ok(innerWidth >= 760, 'a smaller viewport already rules out the full table');
+      return tableWidth;
+    } };
+    runInNewContext(initial, { view, window: { innerWidth }, table, container: { clientWidth } });
+    return view.value;
+  };
+  assert.equal(choose(759, 719, 760), '1');
+  assert.equal(choose(760, 720, 760), '1');
+  assert.equal(choose(1024, 940, 940), '0');
+  assert.equal(choose(1024, 940, 1350), '1');
 });
 
 test('the hub carries an explicit ranking to section links and restores each entry on Back', () => {
@@ -2023,6 +2062,47 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
     const corrupted = structuredClone(dataset);
     Object.assign(corrupted.sales['4-room'][0], bad);
     assert.equal(compareBudget(corrupted, opts), null);
+  }
+});
+
+test('sorting the hub keeps tied towns alphabetical and missing samples last after any earlier sort', () => {
+  const html = readHub();
+  const table = html.split('<table id="town-table">')[1].split('</tbody>')[0];
+  const names = [...table.matchAll(/<tr><td data-v="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(names.length, townDirs().length);
+  assert.deepEqual(names, names.slice().sort((a, b) => a.localeCompare(b)));
+  const cell = value => ({ getAttribute() { return value; } });
+  const townRows = [['Bedok', '400000'], ['Bishan', ''], ['Clementi', '400000'], ['Hougang', '350000'], ['Yishun', '']]
+    .map(([town, price]) => ({ town, cells: [cell(town), cell(price)] }));
+  const body = {
+    rows: townRows.slice(),
+    appendChild(row) { this.rows.splice(this.rows.indexOf(row), 1); this.rows.push(row); },
+  };
+  const heads = [0, 1].map(() => ({ removeAttribute() {}, setAttribute() {} }));
+  const sort = runInNewContext(html.slice(html.indexOf('    function sortBy('), html.indexOf('    // Keep the table hierarchy')) + '\nsortBy',
+    { heads, townRows, body });
+  const order = (column, asc) => {
+    sort(column, asc);
+    return body.rows.map(row => row.town);
+  };
+  assert.deepEqual(order(0, false), ['Yishun', 'Hougang', 'Clementi', 'Bishan', 'Bedok']);
+  assert.deepEqual(order(1, false), ['Bedok', 'Clementi', 'Hougang', 'Bishan', 'Yishun']);
+  assert.deepEqual(order(1, true), ['Hougang', 'Bedok', 'Clementi', 'Bishan', 'Yishun']);
+  assert.deepEqual(order(0, true), townRows.map(row => row.town));
+});
+
+test('sale counts and whole-dollar budgets avoid locale setup and keep the same formatting as cents', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const ctx = { calls: 0 };
+  const number = runInNewContext(`
+    const original = Number.prototype.toLocaleString;
+    Number.prototype.toLocaleString = function (...args) { calls++; return original.apply(this, args); };
+    ${script.slice(script.indexOf('const number ='))}
+    number`, ctx);
+  for (const n of [0, 10, 999, 1000, 25922, 400000, 1234567]) assert.equal(number(n), n.toLocaleString('en-SG'));
+  assert.equal(ctx.calls, 0);
+  for (const n of [0.01, 500000.05, 888888.8, 1000000.125]) {
+    assert.equal(number(n), n.toLocaleString('en-SG', { maximumFractionDigits: 2 }));
   }
 });
 

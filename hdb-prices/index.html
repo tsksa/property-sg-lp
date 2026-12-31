@@ -283,12 +283,13 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-#town-ranges,.town-range,.town-range :is(summary,a),#range-link{scroll-margin-block:max(94px,4rem)}
+#town-ranges,.town-range,.town-range :is(summary,a),.town-jumps a{scroll-margin-block:max(94px,4rem)}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
 #town-ranges>p,#town-ranges,#town-ranges+p,#town-ranges+p+p{margin-bottom:14px}
-#range-link,.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
-#range-link:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
+.town-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:8px 1.4rem}
+.town-jumps a:not([hidden]),.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
+.town-jumps a:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
 .town-range{border-bottom:1px solid #bdc9cf;overflow-wrap:anywhere}
 .town-range summary{min-height:48px;cursor:pointer;padding:14px 0;font-weight:700;color:var(--emerald-text)}
 .town-range summary span{display:block;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -593,7 +594,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than 10 sales.<span hidden> Select a heading to sort.</span><br><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></p>
+  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than 10 sales.<span hidden> Select a heading to sort.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -647,7 +648,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>Lowest 2-room median <strong>$280,000</strong> <span><a href="/hdb-prices/geylang/#2-room">Geylang</a> · 17 sales</span> <span><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a> · 21 sales</span></p>
       <p>Highest 2-room median <strong>$426,444</strong> <span><a href="/hdb-prices/tampines/#2-room">Tampines</a> · 10 sales</span></p>
     </div>
-    <a href="/hdb-prices/2-room-flat-prices.html">2-room prices by town, lease and floor</a>
+    <a href="/hdb-prices/2-room-flat-prices.html" data-type-guide>2-room prices by town, lease and floor</a>
     <p>Sales by street and floor</p>
     <div class="town-guides"><a href="/hdb-prices/bukit-batok/2-room/">Bukit Batok 2-room flats</a>
       <a href="/hdb-prices/yishun/2-room/">Yishun 2-room flats</a></div>
@@ -659,7 +660,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>Lowest 3-room median <strong>$375,000</strong> <span><a href="/hdb-prices/toa-payoh/#3-room">Toa Payoh</a> · 424 sales</span></p>
       <p>Highest 3-room median <strong>$609,000</strong> <span><a href="/hdb-prices/pasir-ris/#3-room">Pasir Ris</a> · 20 sales</span></p>
     </div>
-    <a href="/hdb-prices/3-room-flat-prices.html">3-room prices by town, lease and floor</a>
+    <a href="/hdb-prices/3-room-flat-prices.html" data-type-guide>3-room prices by town, lease and floor</a>
     <p>Sales by street and floor</p>
     <div class="town-guides"><a href="/hdb-prices/ang-mo-kio/3-room/">Ang Mo Kio 3-room flats</a>
       <a href="/hdb-prices/bedok/3-room/">Bedok 3-room flats</a>
@@ -682,7 +683,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>Lowest 4-room median <strong>$530,000</strong> <span><a href="/hdb-prices/jurong-west/#4-room">Jurong West</a> · 611 sales</span></p>
       <p>Highest 4-room median <strong>$1,160,000</strong> <span><a href="/hdb-prices/central-area/#4-room">Central Area</a> · 90 sales</span></p>
     </div>
-    <a href="/hdb-prices/4-room-flat-prices.html">4-room prices by town, lease and floor</a>
+    <a href="/hdb-prices/4-room-flat-prices.html" data-type-guide>4-room prices by town, lease and floor</a>
     <p>Sales by street and floor</p>
     <div class="town-guides"><a href="/hdb-prices/ang-mo-kio/4-room/">Ang Mo Kio 4-room flats</a>
       <a href="/hdb-prices/bedok/4-room/">Bedok 4-room flats</a>
@@ -708,7 +709,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>Lowest 5-room median <strong>$635,000</strong> <span><a href="/hdb-prices/jurong-west/#5-room">Jurong West</a> · 471 sales</span></p>
       <p>Highest 5-room median <strong>$1,480,000</strong> <span><a href="/hdb-prices/central-area/#5-room">Central Area</a> · 28 sales</span></p>
     </div>
-    <a href="/hdb-prices/5-room-flat-prices.html">5-room prices by town, lease and floor</a>
+    <a href="/hdb-prices/5-room-flat-prices.html" data-type-guide>5-room prices by town, lease and floor</a>
     <p>Sales by street and floor</p>
     <div class="town-guides"><a href="/hdb-prices/bukit-batok/5-room/">Bukit Batok 5-room flats</a>
       <a href="/hdb-prices/bukit-panjang/5-room/">Bukit Panjang 5-room flats</a>
@@ -727,7 +728,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <p>Lowest Executive median <strong>$762,500</strong> <span><a href="/hdb-prices/sembawang/#executive">Sembawang</a> · 68 sales</span></p>
       <p>Highest Executive median <strong>$1,375,000</strong> <span><a href="/hdb-prices/bukit-timah/#executive">Bukit Timah</a> · 11 sales</span></p>
     </div>
-    <a href="/hdb-prices/executive-flat-prices.html">Executive prices by town, lease and floor</a>
+    <a href="/hdb-prices/executive-flat-prices.html" data-type-guide>Executive prices by town, lease and floor</a>
   </details>
   </section>
   <p>For a six-month comparison with remaining lease, see <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">the cheapest towns for 4-room and 5-room resale flats</a>.</p>
@@ -744,7 +745,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     var container = table.parentElement;
     var sales = heads.length - 1;
     var names = heads.map(function (head) { return head.textContent; });
-    var records = Array.from(body.rows).concat(table.tFoot.rows[0]).map(function (row) {
+    var townRows = Array.from(body.rows);
+    var records = townRows.concat(table.tFoot.rows[0]).map(function (row) {
       return { row: row, total: row.cells[sales].getAttribute('data-v') };
     });
 
@@ -766,15 +768,21 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     function sortBy(col, asc) {
       heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
       heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-      var rows = Array.from(body.rows);
-      rows.sort(function (a, b) {
-        var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
-        if (x === y) return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
-        if (x === '') return 1;
-        if (y === '') return -1;
-        var cmp = col === 0 ? x.localeCompare(y) : Number(x) - Number(y);
-        return asc ? cmp : -cmp;
-      });
+      // Start with the generated A–Z order each time. Equal prices and missing
+      // values stay in that order, even after a different column was sorted.
+      var rows = townRows.slice();
+      if (col === 0) {
+        if (!asc) rows.reverse();
+      } else {
+        rows.sort(function (a, b) {
+          var x = a.cells[col].getAttribute('data-v'), y = b.cells[col].getAttribute('data-v');
+          if (x === y) return 0;
+          if (x === '') return 1;
+          if (y === '') return -1;
+          return asc ? Number(x) - Number(y) : Number(y) - Number(x);
+        });
+      }
+      if (rows.every(function (row, i) { return row === body.rows[i]; })) return;
       rows.forEach(function (row) { body.appendChild(row); });
     }
 
@@ -797,13 +805,25 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       });
     });
 
+    var rankLink = document.getElementById('rank-link');
     var rangeLink = document.getElementById('range-link');
     var ranges = Array.from(document.querySelectorAll('.town-range'));
     function showRange(selected) {
       var active = ranges.find(function (item) { return item.id === 'range-' + selected.toLowerCase(); });
       ranges.forEach(function (item) { item.open = item === active; });
       rangeLink.setAttribute('href', active ? '#' + active.id : '#town-ranges');
-      rangeLink.textContent = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+      var guide = active && active.querySelector('[data-type-guide]');
+      rankLink.hidden = !guide;
+      if (guide) {
+        rankLink.href = guide.getAttribute('href') + '#by-town';
+        rankLink.textContent = selected + ' ranks';
+        rankLink.setAttribute('aria-label', selected + ' ranks by median price');
+      } else {
+        rankLink.removeAttribute('href');
+      }
+      var bounds = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
+      rangeLink.textContent = guide ? 'Lowest and highest' : bounds;
+      rangeLink.setAttribute('aria-label', bounds);
     }
     function openTarget() {
       // During the first render the URL is available before :target in some browsers.
@@ -825,7 +845,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         var cells = item.row.cells;
         var count = col > 1 ? cells[col].getAttribute('data-n') : item.total;
         cells[sales].setAttribute('data-v', count || '');
-        cells[sales].textContent = count ? Number(count).toLocaleString('en-SG') : '–';
+        cells[sales].textContent = count ? count.replace(/\B(?=(\d{3})+$)/g, ',') : '–';
         heads.forEach(function (th, i) { cells[i].hidden = th.hidden; });
       });
       var sg = table.tFoot.rows[0].cells;
@@ -866,7 +886,10 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
         sortBy(saved.sort, saved.asc);
       }
     }
-    view.value = table.scrollWidth > container.clientWidth ? '1' : '0';
+    // The full table is at least 760px wide. On a smaller screen we can
+    // start in compact mode without laying out every column first.
+    var compact = window.innerWidth < 760 || table.scrollWidth > container.clientWidth;
+    view.value = compact ? '1' : '0';
     view.parentElement.hidden = false;
     document.querySelector('.town-help span').hidden = false;
     // Keep an explicit selection, including a request to scroll the full table.
