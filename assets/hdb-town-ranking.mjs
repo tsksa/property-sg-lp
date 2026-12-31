@@ -16,6 +16,24 @@ export function rankTowns(entries, basis, byCount = false) {
   return results;
 }
 
+// Back can restore both selects after setup without firing change events.
+// Avoid moving rows (and losing focus) when the table is already in sync.
+export function bindRankingControls(lease, metric, render, view = window) {
+  let basis, sort;
+  function sync() {
+    // A previous selection can survive even when the current prices are incomplete.
+    if (metric?.selectedOptions[0]?.disabled) metric.value = 'price';
+    if (basis === lease.value && sort === metric?.value) return;
+    basis = lease.value;
+    sort = metric?.value;
+    render(basis, sort);
+  }
+  lease.addEventListener('change', sync);
+  metric?.addEventListener('change', sync);
+  view.addEventListener('pageshow', sync);
+  sync();
+}
+
 function setup(container) {
   const panel = container.querySelector('.rank-options');
   const select = panel.querySelector('select');
@@ -31,16 +49,22 @@ function setup(container) {
     allLow: Number(row.cells[2].querySelector('[data-low]')?.dataset.low),
     longLow: Number(row.cells[3].querySelector('[data-low]')?.dataset.low),
   }));
-  // Earlier copies of the article have medians but no individual prices.
+  // Keep the choice hidden with older scripts. Older HTML may have the prices
+  // but no option, so keep the fallback for those copies too.
   if (metric && entries.length && entries.every(item =>
     item.allLow > 0 && (!Number.isFinite(item.long) || item.longLow > 0))) {
-    metric.add(new Option('Lowest sale', 'low'));
+    const low = metric.querySelector('option[value="low"]');
+    if (low) {
+      low.hidden = false;
+      low.disabled = false;
+    } else {
+      metric.add(new Option('Lowest sale', 'low'));
+    }
   }
 
-  function update() {
-    const basis = select.value;
-    const byCount = metric?.value === 'count';
-    const byLow = metric?.value === 'low';
+  function update(basis, sort) {
+    const byCount = sort === 'count';
+    const byLow = sort === 'low';
     const sorted = rankTowns(entries, byLow ? basis + 'Low' : basis, byCount);
     container.dataset.basis = basis;
     if (byCount !== container.hasAttribute('data-by-count') || byLow !== container.hasAttribute('data-by-low')) {
@@ -76,12 +100,8 @@ function setup(container) {
       : `${ranked} towns ranked by ${measure}. The last ${entries.length - ranked} have fewer than 10 qualifying sales.`;
   }
 
-  select.addEventListener('change', update);
-  if (metric) {
-    metric.addEventListener('change', update);
-    metric.closest('label').hidden = false;
-  }
-  update();
+  if (metric) metric.closest('label').hidden = false;
+  bindRankingControls(select, metric, update);
   panel.hidden = false;
 }
 

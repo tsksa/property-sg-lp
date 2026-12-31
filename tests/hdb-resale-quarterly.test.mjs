@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { readTable } from '../scripts/lib/article-covers.mjs';
-import { rankTowns } from '../assets/hdb-town-ranking.mjs';
+import { bindRankingControls, rankTowns } from '../assets/hdb-town-ranking.mjs';
 
 // The quarterly HDB resale guide gets a new page each quarter (JOE-473). The
 // official figures are typed into scripts/market-articles/build_articles.py by
@@ -38,6 +38,61 @@ test('the six-month guide separates individual prices from town medians in both 
   assert.match(faq[0].acceptedAnswer.text, /\$390,000.*Hougang.*Woodlands/);
   assert.match(faq[2].acceptedAnswer.text, /592 four-room sales.*55 had at least 70 years/);
   assert.match(faq[3].acceptedAnswer.text, /\$420,000.*\$623,000.*\$630,000/);
+});
+
+test('both town rankings include every sort choice before the browser restores the form', () => {
+  const html = read(CHEAPEST);
+  for (const rooms of [4, 5]) {
+    const menu = html.split(`id="rank-by-${rooms}"`)[1].split('</select>')[0];
+    assert.deepEqual([...menu.matchAll(/<option value="(\w+)"/g)].map(m => m[1]), ['price', 'count', 'low']);
+    assert.match(menu, /<option value="low" hidden disabled>Lowest sale<\/option>/);
+  }
+});
+
+test('the town ranking follows restored controls and leaves an unchanged table alone', () => {
+  const view = new EventTarget();
+  const lease = Object.assign(new EventTarget(), { value: 'all' });
+  const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+  const updates = [];
+  bindRankingControls(lease, metric, (basis, sort) => updates.push([basis, sort]), view);
+  view.dispatchEvent(new Event('pageshow'));
+  assert.deepEqual(updates, [['all', 'price']]);
+
+  // Browsers can restore both values without firing change events.
+  lease.value = 'long';
+  metric.value = 'count';
+  view.dispatchEvent(new Event('pageshow'));
+  view.dispatchEvent(new Event('pageshow'));
+  assert.deepEqual(updates, [['all', 'price'], ['long', 'count']]);
+
+  metric.value = 'low';
+  metric.dispatchEvent(new Event('change'));
+  lease.value = 'all';
+  lease.dispatchEvent(new Event('change'));
+  assert.deepEqual(updates.slice(2), [['long', 'low'], ['all', 'low']]);
+});
+
+test('Back cannot restore Lowest sale if the current table has incomplete prices', () => {
+  const view = new EventTarget();
+  const lease = Object.assign(new EventTarget(), { value: 'long' });
+  const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+  const updates = [];
+  bindRankingControls(lease, metric, (basis, sort) => updates.push([basis, sort]), view);
+  metric.value = 'low';
+  metric.selectedOptions = [{ disabled: true }];
+  view.dispatchEvent(new Event('pageshow'));
+  assert.equal(metric.value, 'price');
+  assert.deepEqual(updates, [['long', 'price']]);
+});
+
+test('older copies with just a lease selector still respond to Back', () => {
+  const view = new EventTarget();
+  const lease = Object.assign(new EventTarget(), { value: 'long' });
+  const updates = [];
+  bindRankingControls(lease, null, basis => updates.push(basis), view);
+  lease.value = 'all';
+  view.dispatchEvent(new Event('pageshow'));
+  assert.deepEqual(updates, ['long', 'all']);
 });
 
 test('both rankings reconcile to the published sales and keep equal medians tied', () => {
