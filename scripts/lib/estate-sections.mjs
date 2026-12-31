@@ -618,7 +618,7 @@ ${options.join('\n')}
           <p>Choose a town for recent sales. The last column counts sales within budget with at least 60 years left on the lease.</p>
           <div class="tbl">
             <table role="table" aria-label="Sales at or below your price">
-              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Town</th><th role="columnheader" scope="col">In budget</th><th role="columnheader" scope="col" aria-label="In budget with at least 60 years left on the lease">60+ yrs left</th></tr></thead>
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Town</th><th role="columnheader" scope="col" data-rank="matched">In budget</th><th role="columnheader" scope="col" data-rank="long" aria-label="In budget with at least 60 years left on the lease">60+ yrs left</th></tr></thead>
               <tbody role="rowgroup"></tbody>
             </table>
           </div>
@@ -673,10 +673,17 @@ export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc, 
         ' 4-room flats sold for ' + money(budget) + ' or less. ' + esc(first.town) +
         ' had the most sales at that price or below (' + count(first.n) + ').';
     }
-    const longer = towns.reduce((a, b) => b.long > a.long ? b : a);
-    const comparison = first.long === 0 && longer.long >= MIN_TYPE_SALES
-      ? `
-    <p>All ${count(first.n)} ${typeLabel(ft)} flats sold for ${money(budget)} or less in ${esc(first.town)} had under 60 years left on the lease. In ${esc(longer.town)}, ${count(longer.long)} of ${count(longer.n)} in that price range had at least 60 years left.</p>` : '';
+    // The lease leader may fall outside the six rows ranked by all sales.
+    // Check every town, including those omitted from the table, before naming it.
+    const longer = ranked.reduce((a, b) => b.long > a.long ? b : a);
+    let comparison = '';
+    if (longer.long >= MIN_TYPE_SALES && longer.long > first.long &&
+        [...totals.values()].filter(row => row.long >= longer.long).length === 1) {
+      const contrast = first.long === 0
+        ? ` All ${count(first.n)} sales within budget in ${esc(first.town)} had under 60 years left.` : '';
+      comparison = `
+    <p>${esc(longer.town)} had the most ${typeLabel(ft)} sales at ${money(budget)} or less with at least 60 years left on the lease (${count(longer.long)} of ${count(withLease)} nationwide).${contrast}</p>`;
+    }
     const label = `${typeLabel(ft)} flats at ${money(budget)} or less`;
     const rows = towns.map(row => `      <tr data-slug="${row.s}" data-total="${row.total}" data-matched="${row.n}" data-long="${row.long}"><td class="l"><a href="/hdb-prices/${row.s}/#${typeId(ft)}">${esc(row.town)}</a></td><td>${count(row.n)} of ${count(row.total)}</td><td>${count(row.long)}</td></tr>`);
     panels.push(`    <details class="blk"${panels.length ? '' : ' open'}>
