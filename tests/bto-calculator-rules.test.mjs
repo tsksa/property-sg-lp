@@ -408,7 +408,7 @@ test('the staggered downpayment section cites HDB and adds up to 25%', () => {
   const section = html.match(/<section class="calc-faq calc-explain" aria-labelledby="bto-staggered-title">[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'missing the staggered downpayment section');
   assert.match(section, /<h2 id="bto-staggered-title">Staggered downpayment vs the standard BTO payment schedule<\/h2>/);
-  assert.match(section, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+Annex-B\.pdf"/);
+  assert.match(section, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+Annex-B---Nov-2026-BTO---Final\.pdf"/);
   assert.match(section, /Checked \d{1,2} [A-Z][a-z]+ 20\d\d/);
   const splits = [...section.matchAll(/<td>\$([\d,]+) \(([\d.]+)%\)<\/td><td>\$([\d,]+) \(([\d.]+)%\)<\/td>/g)];
   assert.equal(splits.length, 3);
@@ -420,8 +420,46 @@ test('the staggered downpayment section cites HDB and adds up to 25%', () => {
   }
 });
 
-test('the BTO title is unchanged and the income ceiling matches the August 2026 revision', () => {
-  assert.match(html, /<title>HDB BTO Calculator — Budget &amp; Downpayment 2026 \| PropertySG<\/title>|<title>HDB BTO Calculator — Budget & Downpayment 2026 \| PropertySG<\/title>/);
+test('the four-room comparison uses HDB’s pre-grant prices and the combined Bedok starting price', () => {
+  const section = html.match(/<section [^>]+aria-labelledby="bto-towns-title" data-jt-result-actions>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.match(section, /November 2026 · 4-room starting prices before grants/);
+  assert.match(section, /hdb-launches-7964-flats-across-seven-projects-in-nov-2026-bto-sales-exercise"/);
+  assert.match(section, /Bayshore Sails and Bayshore Oasis · Plus/);
+  assert.match(section, /Sembawang prices include floor finishes/);
+  assert.match(section, /href="\/hdb-prices\/4-room-flat-prices\.html"/);
+  assert.match(html, /class="bto-links".*href="#bto-towns-title"/);
+  const rows = [...section.matchAll(/<th scope="row" role="rowheader">([^<]+)<span>.*?<\/th>\s*<td [^>]*>\$([\d,]+)<\/td>/g)];
+  assert.deepEqual(rows.map(m => [m[1], Number(m[2].replaceAll(',', ''))]), [
+    ['Sembawang', 312000], ['Tengah', 339000], ['Yishun', 353000],
+    ['Geylang', 545000], ['Toa Payoh', 558000], ['Bedok', 559000],
+  ]);
+});
+
+test('all six BTO examples reconcile booking, signing and key payments for both loan types', () => {
+  const table = html.match(/<table class="calc-table bto-towns"[\s\S]*?<\/table>/)?.[0];
+  const rows = [...table.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)];
+  const headings = [...rows.shift()[1].matchAll(/<th [^>]+>([^<]+)<\/th>/g)].slice(1).map(m => m[1]);
+  assert.equal(rows.length, 6);
+  for (const [, row] of rows) {
+    const cells = [...row.matchAll(/<td role="cell" data-label="([^"]+)">\$([\d,]+)<\/td>/g)];
+    assert.deepEqual(cells.map(m => m[1]), headings);
+    const [price, total, hdb, bank, minimum] = cells.map(m => Number(m[2].replaceAll(',', '')));
+    assert.deepEqual([total, hdb, bank, minimum], [25, 10, 20, 5].map(pct => price * pct / 100));
+    for (const type of ['HDB', 'Bank']) {
+      const {get} = btoEstimate(type, {income: 10000, savings: total, bookingCash: minimum});
+      const amount = id => Number(get(id).textContent.match(/\$([\d,]+)/)[1].replaceAll(',', ''));
+      const signed = amount('tlOption') + amount('tlSigning');
+      assert.equal(amount('maxBudget'), price);
+      assert.equal(signed, type === 'HDB' ? hdb : bank);
+      assert.equal(signed + amount('tlKeys'), total);
+      if (type === 'Bank') assert.ok(get('cashCheck').textContent.includes('$' + minimum.toLocaleString('en-SG')));
+    }
+  }
+});
+
+test('the BTO calculator title stays current and the income ceiling matches the August 2026 revision', () => {
+  assert.match(html, /<title>HDB BTO Calculator — Budget &amp; Downpayment \| PropertySG<\/title>/);
   assert.doesNotMatch(html, /income ceiling is \$14,000/);
   assert.match(html, /income ceiling is \$16,000 a month for families buying a new flat/);
 });
