@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { comparisonSales, isTownPage, labelTownTable, matchedMedian, matchesAnnualBudget, matchesStationBudget, parseTownSales, salesWithinBudget, searchTownSales, stationSamples } from '../assets/town-sales.mjs';
 import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
-import { leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits, streetComparison } from '../assets/estate-sales.mjs';
+import { formatPrice, leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits, streetComparison } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
+import { monthLabel } from '../scripts/lib/value-card.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, lowestByLease, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1443,7 +1444,7 @@ function mountTownSales(tx, { samples = () => new Map(), heading = () => {}, cho
     return el;
   }
   const context = {
-    priceCents, leaseHint, matchedLease, matchedMedian, saleFilter, document: { createElement, querySelector: () => null },
+    priceCents, formatPrice, leaseHint, matchedLease, matchedMedian, saleFilter, document: { createElement, querySelector: () => null },
     Option: class { constructor(text, value) { this.text = text; this.value = value; } },
   };
   vm.runInNewContext(source, context);
@@ -1482,6 +1483,20 @@ test('the comparison return respects new input while the sales file loads', () =
   show(true);
   paint();
   assert.deepEqual(events, ['focus', 'scroll']);
+});
+
+test('town results keep the printed month, the machine-readable date and exact cents', () => {
+  const prices = ['390000.01', '754313.10', '918888.88', '1000000'];
+  for (const [index, month] of window12.entries()) {
+    const resale_price = prices[index % prices.length];
+    const items = mountTownSales([sale({ month, resale_price })]);
+    const time = items.find(e => e.tag === 'time');
+    assert.equal(time.dateTime, month);
+    assert.equal(time.textContent, monthLabel(month));
+    const line = items.find(e => e.className === 'ts-line');
+    const digits = resale_price.includes('.') ? 2 : 0;
+    assert.equal(line.children.at(-1).textContent, '$' + Number(resale_price).toLocaleString('en-SG', { minimumFractionDigits: digits }));
+  }
 });
 
 test('town sales keep the result page, address, budget and sort order for a return from the buyer tool', () => {
@@ -2093,6 +2108,20 @@ function townTable() {
   });
 }
 
+test('whole-dollar budgets keep en-SG grouping without loading the locale formatter on startup', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const context = {};
+  vm.runInNewContext(`Number.prototype.toLocaleString = () => { throw Error('unexpected locale lookup'); };\n${source}`, context);
+  for (const value of [1, 999, 1000, 12345, 400000, 678901, 1000000, 1234567890, Number.MAX_SAFE_INTEGER]) {
+    const expected = value.toLocaleString('en-SG');
+    assert.equal(context.formatPrice(value), expected);
+    assert.equal(context.formatPrice(String(value)), expected);
+  }
+  for (const value of [0, -1, 999.99, '0123456.50', 610000.125, NaN]) {
+    assert.equal(formatPrice(value), Number(value).toLocaleString('en-SG'));
+  }
+});
+
 test('only displayed median counts become controls, with the visible text in the accessible name', () => {
   const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const table = townTable();
@@ -2104,7 +2133,7 @@ test('only displayed median counts become controls, with the visible text in the
     addEventListener(name, handler) { this[name] = handler; },
     append(...items) { this.children = items; },
   });
-  const context = { document: { createElement: element, querySelector: () => null }, priceCents, matchedMedian };
+  const context = { document: { createElement: element, querySelector: () => null }, priceCents, matchedMedian, formatPrice };
   vm.runInNewContext(source, context);
   context.document.querySelector = () => table;
   for (const cell of row.cells) {
@@ -2126,6 +2155,19 @@ test('only displayed median counts become controls, with the visible text in the
   assert.equal(chosen.comparison, options[0]);
   assert.equal(chosen.comparison.count, 38);
   assert.equal(chosen.comparison.median, 388000);
+
+  const figure = {
+    textContent: '12 of 38', dataset: { tsArea: '67' },
+    closest: () => ({ dataset: { tsRecent: '400000' } }),
+    replaceChildren(control) { this.button = control; },
+  };
+  table.tHead.rows[0].cells[2].textContent = '3 months';
+  context.document.querySelector = key => key === '#medians table.mini' ? table : figure;
+  context.priceButtons('3-room', '2026-11', choice => { chosen = choice; });
+  assert.equal(figure.button['aria-label'], '12 of 38 · View 3-room sales at $400,000 or less over 3 months');
+  figure.button.click();
+  assert.equal(chosen.comparison.limit, 400000);
+  assert.equal(chosen.comparison.within, 12);
 });
 
 test('narrow comparisons use this table’s labels and retain the original row and column headers', () => {
