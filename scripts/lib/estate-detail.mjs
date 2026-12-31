@@ -465,12 +465,36 @@ ${table(['LRT station', `Up to ${money(budget)}`, 'Share'], rows, 'station-count
   </div>`;
 }
 
-function mrtBudget(rail, span, budget, withinBudget, esc, peer) {
+// A station can lead on price alone and fall behind when buyers also need a longer lease.
+function mrtBudgetLeaders(rail, span, budget, esc) {
+  const rows = rail.rows.filter(r => r.within);
+  if (rows.length < 2 || rows.some(r => r.within60 == null)) return '';
+  const leaders = key => {
+    const high = Math.max(...rows.map(r => r[key]));
+    return rows.filter(r => high > 0 && r[key] === high);
+  };
+  const price = leaders('within');
+  const lease = leaders('within60');
+  if (price.length === 1 && (!lease.length || (lease.length === 1 && price[0] === lease[0]))) return '';
+  const lead = top => {
+    const names = list.format(top.map(r => esc(r.station) + ' MRT'));
+    return names + (top.length > 1 ? ' tied for the most' : ' had the most');
+  };
+  const count = (n, top) => `${n} sale${n === 1 ? '' : 's'}${top.length > 1 ? ' each' : ''}`;
+  const sample = price.length > 1 ? count(price[0].within, price) : `${price[0].within} of ${price[0].n}`;
+  const first = `From ${span}, ${lead(price)} ${rail.id} sales within 500 m at ${money(budget)} or less (${sample}).`;
+  const second = lease.length
+    ? `Among flats that also had at least 60 years left on the lease at sale, ${lead(lease)} (${count(lease[0].within60, lease)}).`
+    : 'No flat meeting the price limit in these station groups had at least 60 years left on the lease at sale.';
+  return first + ' ' + second;
+}
+
+function mrtBudget(rail, span, budget, withinBudget, esc, peer, leaders) {
   // Keep the same row order as the median prices. Lead with the largest sample meeting both limits.
   const best = rail.rows.filter(r => r.within)
     .sort((a, b) => (b.within60 ?? -1) - (a.within60 ?? -1) || b.within - a.within)[0];
-  const answer = [];
-  if (best) {
+  const answer = leaders ? [leaders] : [];
+  if (best && !leaders) {
     const { station, n, within, within60 } = best;
     const sales = within === n ? `all ${n}` : `${within} of ${n}`;
     answer.push(`For ${rail.id} flats within 500 m of ${esc(station)} MRT, ${sales} sales were ${money(budget)} or less from ${span}.`);
@@ -509,6 +533,7 @@ ${table(['MRT station', `Up to ${money(budget)}`, 'Also 60+ yrs'], rows, 'statio
 function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   const { network, accessed } = rail;
   const prefix = network.toLowerCase();
+  const leaders = network === 'MRT' ? mrtBudgetLeaders(rail, span, budget, esc) : '';
   const lrt = network === 'LRT' ? lrtBudget(rail, span, budget, withinBudget, esc) : '';
   const sources = stationSources(rail);
   const where = network === 'LRT' ? `the ${esc(rail.town)} LRT line`
@@ -534,14 +559,15 @@ function stationPrices(rail, span, n, esc, budget, withinBudget, peer) {
   <p>From ${span}, the median price was ${Array.from(bounds, near).join(' and ')}. Size, floor and remaining lease can also affect prices.</p>
   <p>${matchedSales(rail)} of ${n} sales are in the table. We measured up to 500 m in a straight line to the nearest ${stationExit(rail)}. The walk can be longer.</p>
   <p class="src">Price, floor area and years left on the lease are medians at sale. <a href="#${prefix}-sources">How we matched blocks</a></p>${lrt ? `
-  <p><a href="#lrt-budget-heading">Compare sales up to ${money(budget)} by LRT station</a></p>` : ''}
+  <p><a href="#lrt-budget-heading">Compare sales up to ${money(budget)} by LRT station</a></p>` : ''}${leaders ? `
+  <p><a href="#mrt-budget">Compare sales up to ${money(budget)} by station and remaining lease</a></p>` : ''}
 ${table(['Station', 'Price', 'Sales', 'Area', 'Lease'], prices)}
   <details id="${prefix}-method">
     <summary>How we matched blocks to ${network} stations</summary>
     <p id="${prefix}-sources">We matched HDB sales by town, street and block. All mapped addresses for a block must share one postcode and agree on the nearest station within 500 m. ${method} We show a station if it had at least ${MIN_TYPE_SALES} sales across at least three blocks.</p>
     <p>Blocks outside that distance, uncertain matches and smaller samples still count in <a href="#all-sales">all ${n} sales</a>. Check the walking route before a viewing.</p>
     <p class="src">Location data accessed ${esc(accessed)} from <a href="${sources.blocks}">HDB Property Information</a>, <a href="${sources.exits}">LTA MRT Station Exit</a> and Singapore Land Authority addresses via <a href="${sources.addresses}">OpenAddresses</a>. Used under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> and <a href="https://www.onemap.gov.sg/legal/opendatalicence.html">SLA’s open data licence</a>.</p>
-  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer) : lrt}
+  </details>${network === 'MRT' ? mrtBudget(rail, span, budget, withinBudget, esc, peer, leaders) : lrt}
   </section>`;
 }
 
