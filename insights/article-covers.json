@@ -35,10 +35,10 @@
     },
     {
       "slug": "hdb-resale-price-changes-by-town-2026",
-      "title": "Which HDB towns really rose?",
+      "title": "Central Area HDB resale prices in 2026",
       "figures": [
-        {"value": "+27.5%", "label": "Central Area median price"},
-        {"value": "−0.6%", "label": "similar flats in Central Area"}
+        {"value": "+25.8%", "label": "median price of all flats sold"},
+        {"value": "−1.5%", "label": "price per sq ft for similar flats"}
       ]
     },
     {

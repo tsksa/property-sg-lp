@@ -17,7 +17,7 @@ test('the page is current and covers all 26 towns in the chart, table and downlo
   const table = html.match(/<table class="pc-table"[\s\S]*?<\/table>/)[0];
   const jumps = [...html.replaceAll('<wbr>', '').matchAll(/<a href="#prices-([^"]+)"[^>]*><span class="pc-t">([^<]+)<\/span>.*?<span class="pc-v">([^<]+)<\/span><\/a>/g)];
   const rows = [...table.matchAll(/<tr role="row"><th scope="row" role="rowheader">(.+?)<\/tr>/g)];
-  const labels = ['Sales', 'Median price', 'Median change', 'Similar flats', 'Same street'];
+  const labels = ['Rank', 'Sales', 'Median price', 'Median change', 'Similar flats', 'Same street'];
   assert.deepEqual([...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(m => m[1]), ['Town', ...labels]);
   assert.match(html, /class="table-scroll quarterly-figures" role="region" aria-label="HDB price changes by town" tabindex="0"/);
   assert.equal(rows.length, 26);
@@ -32,18 +32,24 @@ test('the page is current and covers all 26 towns in the chart, table and downlo
     assert.ok(rows[i][1].startsWith(`<a id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>`), t.town);
     const cells = [...rows[i][1].matchAll(/<td role="cell" data-label="([^"]+)">([^<]+)<\/td>/g)];
     assert.deepEqual(cells.map(m => m[1]), labels);
+    const rank = 1 + data.towns.filter(other => other.similar > t.similar).length;
+    const tied = data.towns.some(other => other.town !== t.town && other.similar === t.similar);
+    assert.equal(t.rank, rank, t.town);
     assert.deepEqual(cells.map(m => m[2]), [
+      tied ? `Joint ${rank}` : String(rank),
       t.sales.toLocaleString('en-SG'), '$' + t.median.toLocaleString('en-SG'), signed(t.plain), signed(t.similar), signed(t.street),
     ], t.town);
     assert.ok(fs.existsSync(path.join(ROOT, 'hdb-prices', t.slug, 'index.html')), `${t.slug} page missing`);
-    assert.deepEqual([csv[i][0], ...[1, 3, 5, 6, 7].map(col => Number(csv[i][col]))], [t.town, t.sales, t.median, t.plain, t.similar, t.street]);
+    assert.deepEqual([csv[i][0], ...csv[i].slice(1).map(Number)], [
+      t.town, t.sales, t.salesBefore, t.median, t.medianBefore, t.plain, t.similar, t.street, t.million, rank,
+    ], t.town);
   }
   assert.equal(data.towns.reduce((n, t) => n + t.sales, 0), data.national.sales);
 });
 
 test('the flat type comparison leads directly to each guide’s town table', () => {
   const comparison = html.split('<h2 id="did-smaller-or-larger-flats-do-better">')[1].split('<h2')[0];
-  for (const type of ['3-room', '4-room', '5-room', 'executive']) {
+  for (const type of ['2-room', '3-room', '4-room', '5-room', 'executive']) {
     const file = `hdb-prices/${type}-flat-prices.html`;
     assert.ok(comparison.includes(`<a href="/${file}#by-town">${type} flats</a>`));
     assert.match(read(file), /<h2 id="by-town">/);
@@ -57,16 +63,45 @@ test('the headline claims follow from the data', () => {
   assert.equal(data.towns.at(-1).town, 'Yishun');
   assert.ok(town('Yishun').street < -2);
   assert.ok(town('Queenstown').street < 2 && town('Clementi').street < 2);
-  assert.match(text, /\+0\.2% across Singapore/);
-  assert.match(text, /median rose 27\.5%, from \$611,944 to \$780,000/);
+  assert.match(text, /median HDB resale price rose 1\.1% from \$628,000 in 2025 to \$635,000 in 2026/);
+  assert.match(text, /change in price per square foot rounded to 0\.0%/);
+  assert.match(text, /median rose 25\.8%, from \$611,944 to \$770,000/);
+  assert.match(text, /2,138 HDB flats sold for \$1 million or more/);
+  assert.match(text, /Ang Mo Kio \(139\) and Bedok \(139\).*shared fifth place/);
+  assert.equal(data.national.byType['2 ROOM'], 2.2);
+  assert.match(text, /2\.2% for comparable two-room flats/);
+  assert.deepEqual(data.towns.filter(t => t.rank === 15).map(t => t.town), ['Bukit Batok', 'Sengkang', 'Toa Payoh']);
+  assert.equal(town('Bukit Panjang').rank, 18);
   assert.equal(signed(-2.1), '−2.1%');
   assert.equal(signed(null), '–');
 });
 
+test('the calendar-year report and original November download cover separate periods', () => {
+  const old = `/assets/data/${SLUG}.csv`;
+  assert.notEqual(CSV, old);
+  assert.equal(ARTICLE.published, '2026-12-22');
+  assert.equal(ARTICLE.modified, '2027-01-01');
+  assert.equal(ARTICLE.extraSchemas[0].temporalCoverage, '2025-01/2026-12');
+  for (const [file, columns] of [
+    [CSV, 'sales_jan2026_dec2026,sales_jan2025_dec2025'],
+    [old, 'sales_dec2025_nov2026,sales_dec2024_nov2025'],
+  ]) {
+    assert.ok(html.includes(`href="${file}" download`));
+    const [header, ...rows] = read(file.slice(1)).trim().split('\n');
+    assert.ok(header.includes(columns), file);
+    assert.equal(rows.length, 26);
+  }
+  assert.match(text, /original figures for the 12 months to November 2026/);
+  assert.equal(data.towns.reduce((n, t) => n + t.salesBefore, 0), 25084);
+  assert.equal(data.towns.reduce((n, t) => n + t.million, 0), 2138);
+  assert.equal(data.national.sales, 25955);
+  assert.equal(data.national.millionBefore, 1593);
+});
+
 test('the page says how it was worked out and does not pass itself off as the official index', () => {
-  assert.match(text, /not HDB’s Resale Price Index/);
+  assert.match(text, /PropertySG calculated these figures independently\. HDB publishes its Resale Price Index separately/);
   assert.match(text, /too few sales for a firm reading/);
-  assert.match(text, /not a forecast or a valuation/);
+  assert.match(text, /cannot predict future prices or value an individual flat/);
   assert.match(text, /credit “PropertySG analysis of HDB resale data”/);
   const dataset = ARTICLE.extraSchemas[0];
   assert.equal(dataset.distribution[0].contentUrl, `https://joetay.com${CSV}`);

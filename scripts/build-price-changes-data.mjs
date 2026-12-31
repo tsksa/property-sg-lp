@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Works out how HDB resale prices changed in each town over the 12 months to
-// November 2026, against the 12 months before, and writes
+// Compare calendar years 2026 and 2025 across all HDB towns. Keep the
+// November snapshot at its original CSV address for earlier citations.
 //   scripts/content/hdb-price-changes-2026.json   (read by the page generator)
-//   assets/data/hdb-resale-price-changes-by-town-2026.csv   (public download)
+//   assets/data/hdb-resale-price-changes-by-town-2026-calendar-year.csv   (public download)
 //
 //   node scripts/build-price-changes-data.mjs <hdb-cache.json>
 //
@@ -19,8 +19,8 @@
 import fs from 'node:fs';
 import { likeForLikeChange, leaseBand, shiftMonth } from './lib/value-card.mjs';
 
-const LAST = '2026-11';
-const CHECKED = '2026-12-22';
+const LAST = '2026-12';
+const CHECKED = '2027-01-01';
 const cache = process.argv[2];
 if (!cache) { console.error('Usage: node scripts/build-price-changes-data.mjs <hdb-cache.json>'); process.exit(1); }
 const all = JSON.parse(fs.readFileSync(cache, 'utf8'));
@@ -64,6 +64,13 @@ const towns = [...new Set(all.map((r) => r.town))].map((town) => {
   };
 }).sort((a, b) => b.similar - a.similar || a.town.localeCompare(b.town));
 
+// Rank the figures readers can compare at one decimal place. Ties take
+// the same rank, followed by the next position in the full list.
+for (const t of towns) {
+  if (t.similar == null) throw new Error(`Insufficient comparable sales in ${t.town}`);
+  t.rank = towns.findIndex((other) => other.similar === t.similar) + 1;
+}
+
 const nowAll = all.filter(inCurrent);
 const beforeAll = all.filter(inPrior);
 const national = (rows) => round1(likeForLikeChange(current, prior, rows, { ...base, stratumOf: (r) => `${r.town}|${similar(r)}` }));
@@ -75,14 +82,14 @@ const data = {
     sales: nowAll.length, salesBefore: beforeAll.length,
     median: median(nowAll.map(price)), medianBefore: median(beforeAll.map(price)),
     similar: national(all), million: million(nowAll), millionBefore: million(beforeAll),
-    byType: Object.fromEntries(['3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'].map((t) => [t, national(all.filter((r) => r.flat_type === t))])),
+    byType: Object.fromEntries(['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'].map((t) => [t, national(all.filter((r) => r.flat_type === t))])),
   },
   centralAreaPre1980: { now: oldLease(nowAll), before: oldLease(beforeAll) },
   towns,
 };
 fs.writeFileSync('scripts/content/hdb-price-changes-2026.json', `${JSON.stringify(data, null, 2)}\n`);
-fs.writeFileSync('assets/data/hdb-resale-price-changes-by-town-2026.csv', [
-  'town,sales_dec2025_nov2026,sales_dec2024_nov2025,median_price_dec2025_nov2026,median_price_dec2024_nov2025,plain_median_change_pct,similar_flats_change_pct,same_street_change_pct,sales_at_or_above_1m',
-  ...towns.map((t) => [t.town, t.sales, t.salesBefore, t.median, t.medianBefore, t.plain, t.similar, t.street ?? '', t.million].join(',')),
+fs.writeFileSync('assets/data/hdb-resale-price-changes-by-town-2026-calendar-year.csv', [
+  'town,sales_jan2026_dec2026,sales_jan2025_dec2025,median_price_jan2026_dec2026,median_price_jan2025_dec2025,plain_median_change_pct,similar_flats_change_pct,same_street_change_pct,sales_at_or_above_1m,rank_by_similar_flats_change',
+  ...towns.map((t) => [t.town, t.sales, t.salesBefore, t.median, t.medianBefore, t.plain, t.similar, t.street ?? '', t.million, t.rank].join(',')),
 ].join('\n') + '\n');
 console.log(JSON.stringify(data.national), JSON.stringify(data.centralAreaPre1980));
