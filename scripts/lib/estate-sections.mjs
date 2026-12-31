@@ -590,10 +590,10 @@ export function budgetSales({ inWin, indexRows, latestFullMonth, types }) {
   return { to: latestFullMonth, sales };
 }
 
-function budgetFinder({ sales, latestFullMonth, totals }) {
-  if (!sales) return '';
+export function budgetFinder({ sales, latestFullMonth, totals, selected, example = 550000 }) {
+  if (!sales || (selected && (!sales[typeId(selected)] || !totals[selected]))) return '';
   const options = FLAT_TYPES.filter(ft => sales[typeId(ft)] && totals[ft])
-    .map(ft => `            <option value="${typeId(ft)}" data-count="${totals[ft].n}"${ft === '4 ROOM' ? ' selected' : ''}>${typeLabel(ft)}</option>`);
+    .map(ft => `            <option value="${typeId(ft)}" data-count="${totals[ft].n}"${ft === (selected ?? '4 ROOM') ? ' selected' : ''}>${typeLabel(ft)}</option>`);
   if (!options.length) return '';
   return `
     <div class="budget-finder" hidden data-month="${latestFullMonth}" data-period="${monthLabel(latestFullMonth)}" data-min="${MIN_TYPE_SALES}">
@@ -604,7 +604,7 @@ ${options.join('\n')}
           </select>
         </label>
         <label for="budget-price">Maximum price (S$)
-          <input id="budget-price" type="text" inputmode="decimal" placeholder="e.g. 550,000" required aria-describedby="budget-error">
+          <input id="budget-price" type="text" inputmode="decimal" placeholder="e.g. ${example.toLocaleString('en-SG')}" required aria-describedby="budget-error">
         </label>
         <button type="submit" aria-controls="budget-result">Compare towns</button>
       </form>

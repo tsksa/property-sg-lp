@@ -39,7 +39,7 @@ import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLab
 import {
   typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice, BUYER_PRICE_CSS,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, blockIndex, BUYER_GUIDE_CSS, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
-  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetTables,
+  leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
 
 const DATASET = 'd_8b84c4ee58e3cfc0ece0d773c8ca6abc';
@@ -821,10 +821,49 @@ const million = millionStats({ all, window12, prior12 });
   }));
 }
 
+// Shared sales and comparison controls for flat guides and the town index.
+const allInWin = towns.flatMap((town) => stats(byTown.get(town), window12).inWin);
+const sgCur = stats(allInWin, window12);
+const sgYoy = likeForLikeChange(window12, prior12, all, {
+  monthOf: (r) => r.month,
+  psfOf: (r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT),
+  stratumOf: (r) => `${r.town}|${r.flat_type}|${leaseBand(r.lease_commence_date)}`,
+});
+const singapore = {
+  med: sgCur.med, n: sgCur.n, psf: sgCur.psf, yoy: sgYoy,
+  types: Object.fromEntries(typeStats(sgCur.inWin).map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
+};
+const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
+const budgetData = budgetSales({ inWin: allInWin, indexRows, latestFullMonth, types: HUB_TYPES });
+const budgetSalesCss = `#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
+#resale-budgets .budget-view:hover{background:#eaf6ef}
+#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
+#resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
+#budget-sales::backdrop{background:rgba(8,22,47,.62)}
+html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}
+#budget-sales .budget-dismiss{position:sticky;top:0;display:flex;justify-content:flex-end;background:inherit;padding:8px 0}
+#budget-sales button{font:inherit;font-weight:700;color:var(--emerald-text);background:transparent;border:1px solid currentColor;cursor:pointer;min-height:44px;border-radius:8px;max-width:100%;padding:6px 14px}
+#budget-sales button:disabled{opacity:.55;cursor:default}
+#budget-sales :focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
+#budget-sales h3{margin:0;line-height:1.35}
+#budget-sales [role=status]{font-weight:700;scroll-margin-top:calc(2rem + 44px)}
+#budget-sales ul{list-style:none;padding:0;margin:0}
+#budget-sales li{border-top:1px solid #9eacbb;padding:12px 0}
+#budget-sales .ts-line,#budget-sales .budget-pages:not([hidden]){display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+#budget-sales .ts-line strong:last-child{color:var(--emerald-text);font-variant-numeric:tabular-nums}
+#budget-sales li p,#budget-sales-period{font-size:.93rem;color:var(--muted);margin:4px 0}
+#budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}`;
+
 // ── 2-room to Executive flats, all towns ──
 const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
 for (const st of flatTypes) {
   const { path: pagePath, ft, type } = st.page;
+  const finder = budgetFinder({
+    sales: budgetData.sales, latestFullMonth, totals: singapore.types,
+    selected: ft, example: st.budgets[0].budget,
+  });
   const recs = all.filter((r) => r.flat_type === ft);
   const likeForLike = {
     monthOf: (r) => r.month,
@@ -847,10 +886,10 @@ for (const st of flatTypes) {
     h1: copy.h1,
     lede: copy.lede,
     srcLine: `${freshness}, <a href="${schema[0].isBasedOn}">HDB Resale Flat Prices</a>, counted by month of registration.`,
-    body: `${flatTypeBody({ st, others: flatTypes, valueCard, detailPaths, esc })}\n${faqHtml(schema[1], esc)}`,
+    body: `${flatTypeBody({ st, others: flatTypes, valueCard, detailPaths, esc, finder })}\n${faqHtml(schema[1], esc)}`,
     breadcrumbName: `${type} flat prices`,
     extraSchema: schema,
-    buyerGuideCss: FLAT_TYPE_CSS,
+    buyerGuideCss: FLAT_TYPE_CSS + (finder ? '\n' + budgetSalesCss : ''),
     footCta: `  <div class="cta">
     <h2>What would your ${type} flat fetch?</h2>
     <p>These figures cover all of Singapore. Send Joe your block and floor, and he will compare your flat with the closest sales.</p>
@@ -865,18 +904,6 @@ for (const st of flatTypes) {
 // a Singapore row from the same 12-month rows; cells under MIN_TYPE_SALES
 // sales show '–'. The sort script only adds buttons; without it the table is
 // a plain table.
-const allInWin = towns.flatMap((town) => stats(byTown.get(town), window12).inWin);
-const sgCur = stats(allInWin, window12);
-const sgYoy = likeForLikeChange(window12, prior12, all, {
-  monthOf: (r) => r.month,
-  psfOf: (r) => Number(r.resale_price) / (Number(r.floor_area_sqm) * SQM_TO_SQFT),
-  stratumOf: (r) => `${r.town}|${r.flat_type}|${leaseBand(r.lease_commence_date)}`,
-});
-const singapore = {
-  med: sgCur.med, n: sgCur.n, psf: sgCur.psf, yoy: sgYoy,
-  types: Object.fromEntries(typeStats(sgCur.inWin).map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
-};
-const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 const pct = (v) => (v === null ? '–' : Math.abs(v) < 0.05 ? '0.0%' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%`);
 const hubCells = (r) => [
   `<td data-v="${Math.round(r.med)}">${money(r.med)}</td>`,
@@ -905,7 +932,6 @@ ${callout('Most expensive town for a 4-room resale flat', fourRoom[fourRoom.leng
 // The hub FAQ leaves the cheapest 4-room and 5-room towns to this article
 // (HUB_CHEAPEST_SKIP in estate-schema.mjs); link it beside the call-outs.
 const cheapestLink = `  <p>Every town ranked by 4-room and 5-room median, with remaining lease, is in <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns explained</a>.</p>`;
-const budgetData = budgetSales({ inWin: allInWin, indexRows, latestFullMonth, types: HUB_TYPES });
 fs.writeFileSync(path.join(OUT, 'budget-sales.json'), JSON.stringify(budgetData) + '\n');
 const budgets = budgetTables({
   inWin: allInWin, indexRows, latestFullMonth, DATASET, esc,
@@ -1146,26 +1172,7 @@ ${nearMrt}
 #resale-budgets table.mini th{letter-spacing:.4px}
 #resale-budgets table.mini td.l{overflow-wrap:anywhere}
 #resale-budgets table.mini a{text-decoration:underline;text-underline-offset:3px}
-#resale-budgets .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
-#resale-budgets .budget-view:hover{background:#eaf6ef}
-#resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
-#resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
-#budget-sales{margin:auto;width:min(34rem,94vw);max-width:calc(100vw - 20px);max-height:90vh;max-height:90dvh;padding:0 clamp(14px,4vw,24px) 8px;border:1px solid #bbc9d6;border-radius:16px;overflow:auto;overscroll-behavior:contain;color:var(--navy);background:#fff;overflow-wrap:anywhere}
-#budget-sales::backdrop{background:rgba(8,22,47,.62)}
-html.jt-theme-dark #budget-sales{color:#f8fafc;background:#102447;border-color:#617894}
-#budget-sales .budget-dismiss{position:sticky;top:0;display:flex;justify-content:flex-end;background:inherit;padding:8px 0}
-#budget-sales button{font:inherit;font-weight:700;color:var(--emerald-text);background:transparent;border:1px solid currentColor;cursor:pointer;min-height:44px;border-radius:8px;max-width:100%;padding:6px 14px}
-#budget-sales button:disabled{opacity:.55;cursor:default}
-#budget-sales :focus-visible{outline:3px solid var(--emerald-text);outline-offset:2px}
-#budget-sales h3{margin:0;line-height:1.35}
-#budget-sales [role=status]{font-weight:700;scroll-margin-top:calc(2rem + 44px)}
-#budget-sales ul{list-style:none;padding:0;margin:0}
-#budget-sales li{border-top:1px solid #9eacbb;padding:12px 0}
-#budget-sales .ts-line,#budget-sales .budget-pages:not([hidden]){display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
-#budget-sales .ts-line strong:last-child{color:var(--emerald-text);font-variant-numeric:tabular-nums}
-#budget-sales li p,#budget-sales-period{font-size:.93rem;color:var(--muted);margin:4px 0}
-#budget-sales a{display:inline-block;text-decoration:underline;text-underline-offset:.2em;padding:10px 0}
+${budgetSalesCss}
 @media(max-width:380px){#resale-budgets table.mini th{font-size:.65rem;letter-spacing:0}#resale-budgets table.mini :is(th,td){padding:8px 4px}#resale-budgets details.blk{padding:10px 8px}}` : ''),
 }));
 
