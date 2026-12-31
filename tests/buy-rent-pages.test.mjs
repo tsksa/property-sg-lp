@@ -86,7 +86,7 @@ test('the buyer guide distinguishes each deadline and links to the HDB buyer ins
   assert.doesNotMatch(read('rent/index.html'), /hdb-option\.js|id="hdb-option-tool"/);
   const page = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'WebPage');
-  assert.equal(page.dateModified, '2026-12-31');
+  assert.equal(page.dateModified, '2027-01-01');
   for (const source of ['hdbOtp', 'hdbRfv', 'hdbApplication', 'hdbApproval', 'hdbCompletion']) {
     assert.match(SOURCES[source], /\/buying-a-flat\/resale-flats\//);
     assert.ok(page.citation.includes(SOURCES[source]), source);
@@ -253,15 +253,22 @@ test('option fee caps do not become quotes or persist when the input is invalid'
 });
 
 test('the dated two-town example distinguishes price, lease and floor area', () => {
-  const example = read('buy/index.html').split('id="three-room-budget"')[1].split('</details>')[0];
-  assert.match(example, /S\$400,000.*70 m²[\s\S]*60-year minimum for the remaining lease/);
-  assert.match(example, /December 2025 to November 2026/);
-  assert.match(example, /17 sales in Jurong West and five in Bukit Batok/);
-  assert.match(example, /All 17 Jurong West flats measured 73 m².*Twelve.*Street 91 and five.*Street 92/);
+  const html = read('buy/index.html');
+  assert.equal(html.split('id="three-room-budget"').length, 2);
+  assert.ok(html.includes('href="#three-room-budget"'));
+  const example = html.split('<h3 id="three-room-budget">')[1].split('</details>')[0];
+  const answer = example.split('<details')[0];
+  assert.match(answer, /S\$400,000.*3-room HDB.*70 m²/);
+  assert.match(answer, /In 2026, .*17 sales in Jurong West and five in Bukit Batok.*60-year minimum for the remaining lease/);
+  assert.match(answer, /under 70 m².*Bukit Batok had 36 sales and Jurong West had none/);
+  assert.match(example, /<caption>3-room HDB sales, January to December 2026<\/caption>/);
+  assert.match(example, /size and lease limits, 5 of 14 in Bukit Batok and 17 of 25 in Jurong West sold within budget/);
+  assert.match(example, /All 17 Jurong West flats measured 73 m².*Eleven.*Street 91 and six.*Street 92/);
+  assert.match(example, /five in Bukit Batok, three were on Street 34 and one each on Streets 33 and 52/);
   const counts = [...example.matchAll(/data-town="([^"]+)">(\d+)</g)].map(([, town, n]) => [town, Number(n)]);
   assert.deepEqual(counts, [
-    ['Bukit Batok', 118], ['Jurong West', 191],
-    ['Bukit Batok', 46], ['Jurong West', 17],
+    ['Bukit Batok', 118], ['Jurong West', 194],
+    ['Bukit Batok', 41], ['Jurong West', 17],
     ['Bukit Batok', 5], ['Jurong West', 17],
   ]);
   assert.ok(example.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));

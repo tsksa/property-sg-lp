@@ -93,7 +93,7 @@ export const PAGES = [
     path: 'buy/index.html',
     pagePath: '/buy/',
     url: 'https://joetay.com/buy/',
-    modified: '2026-12-31',
+    modified: '2027-01-01',
     citations: [SOURCES.ceaBuying, SOURCES.hdbHfe, SOURCES.hdbOtp, SOURCES.hdbRfv, SOURCES.holidays2026, SOURCES.holidays2027, SOURCES.hdbApplication, SOURCES.hdbApproval, SOURCES.hdbCompletion, SOURCES.hdbListings, SOURCES.hdbListingGuide, SOURCES.cpfLease, SOURCES.cpfUsage],
     crumb: 'Buying a home',
     jumps: `<nav class="seller-jumps" aria-label="Buyer tools">
@@ -146,13 +146,13 @@ html.jt-theme-dark #main .article{background:transparent}
 #listing-answer b{font-size:1.0625rem;display:block}
 .listing-method{margin-bottom:18px;container-type:inline-size}
 #listing-help{scroll-margin-block-start:max(160px,9rem)}
-#three-room-budget{margin-bottom:10px}
+#three-room-budget{margin-bottom:10px;scroll-margin-block:100px}
 .article-body .budget-example{margin:14px 0 18px;table-layout:fixed;font-variant-numeric:tabular-nums}
 .budget-example caption{text-align:left;font-size:.9rem;font-weight:600;margin-bottom:8px}
 .article-body .budget-example :is(th,td){padding:9px 6px;line-height:1.35;text-align:center;text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
 .article-body .budget-example th{font-size:.9rem}
 .article-body .budget-example th:first-child{text-align:left;width:46%}
-.article-body .budget-example tbody th{font-weight:500;background:transparent;color:inherit}
+.article-body .budget-example tbody th{font-weight:500;background:transparent}
 .budget-example tbody tr:last-child{font-weight:700}
 @container (max-width:18rem){
   .article-body .budget-example,.budget-example :is(caption,tbody,tr){display:block}
@@ -266,25 +266,27 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <p>Still looking? <a href="/hdb-prices/#resale-budgets">See which towns had sales within your budget</a>. These are past sales. Check current availability with the seller or their agent.</p>
 </details>
 <ol>
-  <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Compare <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
+  <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Check <a href="#three-room-budget">3-room sales up to S$400,000</a> or look at <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>
   <li><strong>Compare the block.</strong> Use the block number and street in the <a href="/neighbour-prices/">HDB sold price lookup</a>. Match the flat type, floor area, storey range and lease. Ask what work the flat needs before paying a premium.</li>
   <li><strong>Walk to the station.</strong> For example, compare <a href="/hdb-prices/bukit-panjang/4-room/">Bukit Panjang 4-room sales by LRT station</a>. The guide measures 500 m in a straight line to an exit. Check the actual route from the block for road crossings and shelter.</li>
   <li><strong>Check the remaining lease.</strong> Suppose the youngest buyer is 30. A 60-year lease would last to age 90. A 70-year lease would last to age 100. CPF usage can be ${src('cpfLease', 'prorated if the lease falls short of age 95')}. Check the actual dates for both flats in the ${src('cpfUsage', 'CPF housing usage calculator')}.</li>
 </ol>
+<h3 id="three-room-budget">Could S$400,000 buy a 3-room HDB flat of at least 70 m²?</h3>
+<p>Yes. In 2026, <strong>17 sales in Jurong West and five in Bukit Batok</strong> met both limits even with a 60-year minimum for the remaining lease. For flats under 70 m² with the same price and lease limits, Bukit Batok had 36 sales and Jurong West had none.</p>
 <details class="listing-method">
-  <summary id="three-room-budget">Could S$400,000 buy a 3-room flat of at least 70 m²?</summary>
-  <p>Yes. Even with a 60-year minimum for the remaining lease, <strong>17 sales in Jurong West and five in Bukit Batok</strong> met both limits. For smaller flats, Bukit Batok had more sales within the same budget and lease range.</p>
+  <summary>Compare sales by price, remaining lease and size</summary>
   <table class="budget-example" role="table">
-    <caption>3-room sales, December 2025 to November 2026</caption>
+    <caption>3-room HDB sales, January to December 2026</caption>
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Apply each limit in turn</th><th scope="col" role="columnheader">Bukit Batok</th><th scope="col" role="columnheader">Jurong West</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><th scope="row" role="rowheader">S$400,000 or less</th><td role="cell" data-town="Bukit Batok">118</td><td role="cell" data-town="Jurong West">191</td></tr>
-      <tr role="row"><th scope="row" role="rowheader">Also 60 yrs or more left</th><td role="cell" data-town="Bukit Batok">46</td><td role="cell" data-town="Jurong West">17</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">S$400,000 or less</th><td role="cell" data-town="Bukit Batok">118</td><td role="cell" data-town="Jurong West">194</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Also 60 yrs or more left</th><td role="cell" data-town="Bukit Batok">41</td><td role="cell" data-town="Jurong West">17</td></tr>
       <tr role="row"><th scope="row" role="rowheader">Also 70 m² or more</th><td role="cell" data-town="Bukit Batok">5</td><td role="cell" data-town="Jurong West">17</td></tr>
     </tbody>
   </table>
-  <p>All 17 Jurong West flats measured 73 m². Twelve were on Street 91 and five on Street 92.</p>
-  <p>Check the sales in <a href="/hdb-prices/bukit-batok/3-room/#by-size">Bukit Batok</a> or <a href="/hdb-prices/jurong-west/3-room/#by-size">Jurong West</a>. Choose “70 or more” under floor area, enter 400k and select “60 or more” under lease.</p>
+  <p>Of the flats that met the size and lease limits, 5 of 14 in Bukit Batok and 17 of 25 in Jurong West sold within budget.</p>
+  <p>All 17 Jurong West flats measured 73 m². Eleven were on Street 91 and six on Street 92. Of the five in Bukit Batok, three were on Street 34 and one each on Streets 33 and 52.</p>
+  <p>Try the same limits on the latest sales in <a href="/hdb-prices/bukit-batok/3-room/#by-size">Bukit Batok</a> or <a href="/hdb-prices/jurong-west/3-room/#by-size">Jurong West</a>. Select “70 or more” in the floor area table. Enter 400k for the maximum price and choose “60 or more” for the lease.</p>
   <p>Would a smaller flat work? <a href="/hdb-prices/bukit-batok/2-room/">Compare 2-room and 3-room flats in Bukit Batok</a> at the same S$400,000 limit.</p>
   <p>The <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">HDB records</a> show approximate floor areas and leases at registration. Check today’s asking price and remaining lease separately.</p>
 </details>
@@ -351,7 +353,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
       ['How much is the HDB Option Exercise Fee?', 'The buyer and seller agree the fee in the OTP. Subtract the Option Fee already paid from S$5,000 to find the maximum exercise fee. For example, paying S$800 for the option leaves a maximum of S$4,200. Both fees count towards the purchase price.'],
       ['How long does an HDB resale purchase take?', 'The option runs up to 21 calendar days. After you exercise it, both sides submit the resale application, and HDB says completion is about 8 weeks after it accepts the application.'],
     ],
-    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026. Checked when buyers need an HFE letter against HDB’s listing guide and eligibility rules on 29 Dec 2026.`,
+    reviewLine: `Reviewed ${reviewed} against HDB, CEA and IRAS guidance. Checked CPF lease guidance on 23 Dec 2026 and the resale application and completion steps on 24 Dec 2026. Checked the option and valuation deadlines against HDB and the public holiday calendar on 27 Dec 2026. Checked when buyers need an HFE letter against HDB’s listing guide and eligibility rules on 29 Dec 2026. Checked the 2026 three-room sales against HDB records on 1 Jan 2027.`,
   },
   {
     path: 'rent/index.html',
