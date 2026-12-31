@@ -965,9 +965,14 @@ const hubCells = (r) => [
     const sample = r.types[ft];
     if (!sample) return '<td data-v="">–</td>';
     const price = money(sample.med);
-    const value = r.s
-      ? `<a href="/hdb-prices/${r.s}/#${typeId(ft)}" aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}">${price}</a>`
-      : price;
+    let value = price;
+    if (r.s) {
+      // Keep the published rank when readers reorder the table by price, sales or town.
+      const place = flatTypes.find(st => st.page.ft === ft)?.ranks.get(r.s);
+      if (!place) throw new Error(`Missing town rank for ${r.town} ${ft}`);
+      const rank = `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}`;
+      value = `<a href="/hdb-prices/${r.s}/#${typeId(ft)}" aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}, ${rank}"><span>${price}</span><small>${rank}</small></a>`;
+    }
     return `<td data-v="${Math.round(sample.med)}" data-n="${sample.n}">${value}</td>`;
   }),
   `<td data-v="${r.n}">${r.n.toLocaleString('en-SG')}</td>`,
@@ -976,6 +981,12 @@ const hubRows = indexRows
   .map((r) => `      <tr><td data-v="${esc(r.town)}"><a href="/hdb-prices/${r.s}/">${esc(r.town)}</a></td>${hubCells(r)}</tr>`)
   .join('\n');
 const rangeStyles = `
+.hub-tbl a:has(small){flex-direction:column;align-items:flex-end;justify-content:center;text-decoration:none;padding-block:5px}
+.hub-tbl a span{text-decoration:underline}
+.hub-tbl a small{font-size:.8125rem;line-height:1.3;font-weight:400;color:var(--muted);text-wrap:balance}
+@container (max-width:16rem){
+  .hub-tbl.town-compact a:has(small){align-items:flex-start}
+}
 #town-ranges,.town-range,.town-range :is(summary,a),.town-jumps a{scroll-margin-block:max(94px,4rem)}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
@@ -1044,7 +1055,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a town or an underlined price for recent sales. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.<span hidden> Select a heading to sort.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
+  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1190,6 +1201,8 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
         (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than ${MIN_TYPE_SALES} sales' :
           median + ' median · ' + sg[sales].textContent + ' sales');
       document.getElementById('town-method').hidden = !!col;
+      document.getElementById('town-rank-tip').hidden = col !== 1;
+      document.getElementById('town-rank-help').hidden = col === 1;
       showRange(selected);
       sortBy(0, true);
     }
