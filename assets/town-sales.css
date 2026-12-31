@@ -66,7 +66,8 @@ html.jt-theme-dark .town-sales {
 .town-sales .ts-dates { display: block; color: var(--ts-muted); font-weight: 400; font-size: .92rem; }
 .town-sales .ts-dates > span { display: inline-block; max-width: 100%; }
 [data-ts-recent] > span { white-space: nowrap; }
-#medians ~ .est-sell-alt:has(+ a[href="#one-bedroom"]) { margin-inline-end: 1rem; }
+#medians ~ a[href="#town-ranks"],
+#medians ~ .est-sell-alt:has(+ a:is([href="#one-bedroom"],[href="#town-ranks"])) { margin-inline-end: 1rem; }
 #one-bedroom h2 { text-wrap: balance; }
 #one-bedroom h2 span { white-space: nowrap; }
 #one-bedroom .est-sell-actions { margin-top: 0; row-gap: 0; }
@@ -129,6 +130,16 @@ button.ts-example:focus-visible { outline: 3px solid currentColor; outline-offse
 #medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
 #medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
 #medians a{display:inline-block;padding:11px 0;text-decoration:underline}
+#medians~a.est-sell-alt{text-decoration:underline}
+@media(max-height:620px){#main:has(#medians){padding-top:12px}}
+.lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}
+.lease-split caption{padding:8px;text-wrap:balance}
+.lease-split tbody th{font:inherit;text-transform:none;letter-spacing:0}
+.lease-split p{margin:6px 0;font-size:.875rem}
+.model-price{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 13px;margin-bottom:12px;background:#e8f4ef;border-radius:10px;color:var(--navy);font-size:.94rem;text-decoration:none;scroll-margin-block:96px}
+.model-price b{color:var(--emerald-text);text-decoration:underline}
+.model-price small{flex-basis:100%;font-size:.82rem}
+html.jt-theme-dark .model-price{background:#193d51;color:#fff}
 #medians+.lede{color:inherit;text-wrap:balance}
 #medians+.lede strong{white-space:nowrap}
 section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
@@ -136,6 +147,7 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #for-sale>.est-sell-actions{margin:12px 0 28px}
 #for-sale .est-sell-alt{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){#for-sale .est-sell-actions{gap:4px 16px}#for-sale .est-sell-wa{text-align:center}}
+#town-ranks { scroll-margin-top: max(94px, 4rem); text-wrap: balance; overflow-wrap: anywhere; }
 #town-prices { margin-top: 12px; }
 #town-prices a {
   display: inline-flex;
@@ -147,7 +159,9 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
   scroll-margin-block: max(94px, 4rem);
 }
 #town-prices td:nth-child(2) a { font-weight: 600; line-height: 1.45; }
-#town-prices small { font-size: .88em; font-weight: 400; white-space: nowrap; }
+#town-prices small { display: block; font-size: .88em; font-weight: 400; white-space: normal; text-wrap: balance; }
+#town-prices td:last-child a { min-width: 44px; white-space: normal; }
+#main #town-prices td:nth-child(3) { white-space: nowrap; }
 #town-prices a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 
 /* Keep price comparisons in columns when the table itself has room.

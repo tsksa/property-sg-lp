@@ -139,7 +139,7 @@ test('every town page has the seller block under the price card, with a lazily l
     const html = fs.readFileSync(path.join(dir, town, 'index.html'), 'utf8');
     const block = html.match(/<section class="est-sell"[\s\S]*?\n  <\/section>/)?.[0];
     assert.ok(block, `${town}: no seller block`);
-    assert.ok(html.indexOf('class="est-sell"') < html.indexOf('<h2>Median price by flat type'), `${town}: seller block is not above the flat-type table`);
+    assert.ok(html.indexOf('class="est-sell"') < html.indexOf('<h2 id="town-ranks"'), `${town}: seller block is not above the flat-type table`);
     assert.match(block, /<h2 id="est-sell-h">Selling your HDB flat in [^<]+\?<\/h2>/, town);
     const salesLink = 'href="/neighbour-prices/#block-search"';
     assert.ok(block.split('<form')[0].includes(salesLink), town + ': block and street lookup before postal entry');

@@ -115,7 +115,7 @@ test('the HDB price comparisons lead to the buyer’s Request for Value deadline
     assert.equal(main.split(REQUEST_FOR_VALUE).length, 2, page);
     assert.equal(html.split('href="/sell/guide/#hdb-valuation-request"').length, 2, page);
     if (page.split(path.sep).length === 2) {
-      assert.match(main.split(REQUEST_FOR_VALUE)[0], /<h2>Median price by flat type[^<]+<\/h2>[\s\S]*?<\/table><\/div>\s*$/, page);
+      assert.match(main.split(REQUEST_FOR_VALUE)[0], /<h2 id="town-ranks"[^>]*>[^<]+ HDB price rankings<\/h2>[\s\S]*?<\/table><\/div>\s*$/, page);
     } else if (page !== 'index.html') {
       assert.ok(main.split('<section id="for-sale">')[1].split('</section>')[0].includes(REQUEST_FOR_VALUE), page);
     }

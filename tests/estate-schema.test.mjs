@@ -286,8 +286,8 @@ const sale = (extra) => ({
 test('every flat type with enough sales gets its own section, headed the way people search', () => {
   for (const town of townDirs()) {
     const html = readTown(town);
-    const table = html.split('<h2>Median price by flat type (last 12 months)</h2>')[1].split('</table>')[0];
-    const rows = [...table.matchAll(/<tr><td>(?:<a href="#([^"]+)">)?([^<]+)(?:<\/a>)?<\/td><td>.*?<\/td><td>[^<]+<\/td><td>(\d+)<\/td><\/tr>/g)];
+    const table = html.split('id="town-prices"')[1].split('</table>')[0];
+    const rows = [...table.matchAll(/<tr><td>(?:<a href="#([^"]+)">)?([^<]+)(?:<\/a>)?<\/td><td>.*?<\/td><td>[^<]+<\/td><td>(?:<a [^>]+>)?(\d+)(?: sales<\/a>)?<\/td><\/tr>/g)];
     assert.equal(rows.length, (table.match(/<tr><td>/g) || []).length, town);
     assert.ok(rows.length >= 2, `${town}: flat-type table not found`);
     for (const [, id, , n] of rows) {

@@ -38,7 +38,7 @@ import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBo
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
-  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths, linkToAskingPrice,
+  typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths,
   typeStats, flatTypeSections, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
@@ -490,7 +490,7 @@ for (const town of towns) {
   const yoy = likeForLikeChange(window12, prior12, recs, likeForLike);
 
   // per-flat-type table (12m)
-  const typeRows = FLAT_TYPES.map((ft) => {
+  const renderTypeRows = (listingPaths) => FLAT_TYPES.map((ft) => {
     const tx = cur.inWin.filter((r) => r.flat_type === ft);
     if (tx.length < 5) return null;
     const p = median(tx.map((r) => Number(r.resale_price)));
@@ -500,9 +500,13 @@ for (const town of towns) {
     const comparison = flatTypes.find(st => st.page.ft === ft);
     const place = comparison?.ranks.get(s);
     const price = place
-      ? `<a href="${comparison.page.path}#town-${s}">${money(p)} <small>Rank ${place.rank} of ${place.total}</small></a>`
-      : money(p);
-    return `<tr><td>${cell}</td><td>${price}</td><td>${Math.round(area)} sqm</td><td>${tx.length}</td></tr>`;
+      ? `<a href="${comparison.page.path}#town-${s}">${money(p)} <small>${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}</small></a>`
+      : `${money(p)} <small>Unranked</small>`;
+    const path = listingPaths[typeId(ft)];
+    const sales = path
+      ? `<a href="${path}#all-sales" aria-label="${tx.length} sales of ${typeLabel(ft)} flats in ${esc(t)} by street">${tx.length} sales</a>`
+      : tx.length;
+    return `<tr><td>${cell}</td><td>${price}</td><td>${Math.round(area)} sqm</td><td>${sales}</td></tr>`;
   }).filter(Boolean).join('\n      ');
   // JOE-469: per-flat-type sections, FAQ and description (types with ≥10 sales).
   const types = typeStats(cur.inWin);
@@ -624,12 +628,12 @@ for (const town of towns) {
     mixNote: 'Weighted to the year’s mix of flat types and lease ages, so a run of newer flats selling does not show up as a price rise.',
   })}
 ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
-  <h2>Median price by flat type (last 12 months)</h2>
-  <p>Choose a price to compare towns with at least ${MIN_TYPE_SALES} sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <h2 id="town-ranks" tabindex="-1">${esc(t)} HDB price rankings</h2>
+  <p>12 months to ${monthLabel(generatedAt)}. Compare towns with ${MIN_TYPE_SALES}+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.${detailPages.some(d => d.page.ft) ? ' Sales links show records by street.' : ''}</p>
   <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
-      ${typeRows}
+      ${renderTypeRows(listingPaths)}
     </tbody>
   </table></div>
   ${REQUEST_FOR_VALUE}
@@ -680,20 +684,7 @@ ${faqHtml(extraSchema[1], esc)}`;
     leadCapture: leadCaptureHtml(t, esc),
     buyerGuideCss: (nearStations ? `\n#${s}-mrt{margin:20px 0 8px;scroll-margin-top:88px}` : '')
       + (annualBudget ? `\n#${s}-budget{margin:20px 0;scroll-margin-top:94px}#${s}-budget h3{margin:0 0 8px}#${s}-budget :is(td,th){padding:9px 6px}#${s}-budget strong{white-space:nowrap}` : '')
-      + (pairedBudget ? `\n#${s}-budget{text-wrap:pretty}#${s}-budget p{margin-top:16px}` : '')
-      + (compareLeases ? `
-.lease-split summary{font-weight:700;cursor:pointer;padding:10px 0}
-.lease-split caption{padding:8px;text-wrap:balance}
-.lease-split tbody th{font:inherit;text-transform:none;letter-spacing:0}
-.lease-split p{margin:6px 0;font-size:.875rem}` : '')
-      + (priceTable && maisonettes ? `
-.model-price{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 13px;margin-bottom:12px;background:#e8f4ef;border-radius:10px;color:var(--navy);font-size:.94rem;text-decoration:none;scroll-margin-block:96px}
-.model-price b{color:var(--emerald-text);text-decoration:underline}
-.model-price small{flex-basis:100%;font-size:.82rem}
-html.jt-theme-dark .model-price{background:#193d51;color:#fff}` : '')
-      + (priceTable && linkToAskingPrice(t) ? `
-#medians~a.est-sell-alt{text-decoration:underline}
-@media(max-height:620px){main{padding-top:12px}}` : ''),
+      + (pairedBudget ? `\n#${s}-budget{text-wrap:pretty}#${s}-budget p{margin-top:16px}` : ''),
   }));
 
   for (const { page, tx, rail, lowest } of detailPages) {

@@ -320,8 +320,6 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 #rent h3{margin:18px 0 6px;font-size:1.05rem}
 .tbl+.tbl{margin-top:12px}
 section[data-est] p{margin-bottom:10px}
-#medians~a.est-sell-alt{text-decoration:underline}
-@media(max-height:620px){main{padding-top:12px}}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -418,6 +416,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p class="lede" data-ts-recent="550000">From Sep 2026 to Nov 2026, <strong data-ts-flat="3-room" data-ts-area="67.5">14 of 29</strong> <span>3-room</span> flats and <strong data-ts-flat="4-room" data-ts-area="90">23 of 186</strong> <span>4-room</span> flats in Sengkang sold for $550,000 or less. Within that budget, the median floor area was 67.5 m² for <span>3-room</span> flats and 90 m² for <span>4-room</span> flats.</p>
+  <a class="est-sell-alt" href="#town-ranks">Town rankings</a>
   <a class="est-sell-alt" href="#for-sale">Check an asking price</a>
   <p class="src">Data to Nov 2026 (data.gov.sg). <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">Registered HDB sales</a> cover the 12 months Dec 2025 to Nov 2026 unless stated. The last 3 months are part of that total. Medians calculated by <a href="/about-joe/">Joe Tay</a>, ERA, CEA R009618D.</p>
   <section class="vc" data-jt-value-card aria-labelledby="vc-h">
@@ -468,15 +467,15 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <a class="est-sell-alt" href="#estateLeadForm">Or leave your number for a valuation</a>
     </div>
   </section>
-  <h2>Median price by flat type (last 12 months)</h2>
-  <p>Choose a price to compare towns with at least 10 sales of that flat type. Rank 1 is the lowest median. Ties share a rank.</p>
+  <h2 id="town-ranks" tabindex="-1">Sengkang HDB price rankings</h2>
+  <p>12 months to Nov 2026. Compare towns with 10+ sales per flat type. Rank 1 is the lowest median. Ties share a rank. Sales links show records by street.</p>
   <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
       <tr><td><a href="#2-room">2 Room</a></td><td><a href="/hdb-prices/2-room-flat-prices.html#town-sengkang">$390,000 <small>Rank 17 of 19</small></a></td><td>47 sqm</td><td>69</td></tr>
-      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-sengkang">$544,000 <small>Rank 23 of 26</small></a></td><td>68 sqm</td><td>133</td></tr>
-      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-sengkang">$640,000 <small>Rank 14 of 26</small></a></td><td>93 sqm</td><td>863</td></tr>
-      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-sengkang">$695,000 <small>Rank 7 of 26</small></a></td><td>112 sqm</td><td>617</td></tr>
+      <tr><td><a href="#3-room">3 Room</a></td><td><a href="/hdb-prices/3-room-flat-prices.html#town-sengkang">$544,000 <small>Rank 23 of 26</small></a></td><td>68 sqm</td><td><a href="/hdb-prices/sengkang/3-room/#all-sales" aria-label="133 sales of 3-room flats in Sengkang by street">133 sales</a></td></tr>
+      <tr><td><a href="#4-room">4 Room</a></td><td><a href="/hdb-prices/4-room-flat-prices.html#town-sengkang">$640,000 <small>Rank 14 of 26</small></a></td><td>93 sqm</td><td><a href="/hdb-prices/sengkang/4-room/#all-sales" aria-label="863 sales of 4-room flats in Sengkang by street">863 sales</a></td></tr>
+      <tr><td><a href="#5-room">5 Room</a></td><td><a href="/hdb-prices/5-room-flat-prices.html#town-sengkang">$695,000 <small>Rank 7 of 26</small></a></td><td>112 sqm</td><td><a href="/hdb-prices/sengkang/5-room/#all-sales" aria-label="617 sales of 5-room flats in Sengkang by street">617 sales</a></td></tr>
       <tr><td><a href="#executive">Executive (incl. maisonette)</a></td><td><a href="/hdb-prices/executive-flat-prices.html#town-sengkang">$845,000 <small>Rank 5 of 21</small></a></td><td>131 sqm</td><td>126</td></tr>
     </tbody>
   </table></div>
