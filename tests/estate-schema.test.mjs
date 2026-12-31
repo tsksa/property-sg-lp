@@ -1996,6 +1996,42 @@ test('the hub carries an explicit ranking to section links and restores each ent
   assert.equal(sort, 0, 'a hidden column cannot be the new sort key');
 });
 
+test('town comparison ranks match each flat-type download, including shared ranks and omitted towns', () => {
+  const hub = readHub();
+  const table = hub.split('<table id="town-table">')[1].split('</table>')[0];
+  const rows = [...table.matchAll(/<tr><td data-v="([^"]+)">.*?<\/td>(.*?)<\/tr>/g)];
+  assert.equal(rows.length, townDirs().length);
+  assert.match(hub, /Rank 1 is the lowest median for each flat type\. Ties share a rank\./);
+  assert.ok(hub.includes('<span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span>'));
+  assert.ok(hub.includes("document.getElementById('town-rank-tip').hidden = col !== 1;"));
+  assert.ok(hub.includes("document.getElementById('town-rank-help').hidden = col === 1;"));
+  assert.doesNotMatch(table.split('<tfoot>')[1], /<small>|[Rr]ank /);
+  const types = ['2-room', '3-room', '4-room', '5-room', 'Executive'];
+  for (const [index, type] of types.entries()) {
+    const file = path.join(ROOT, 'hdb-prices', type.toLowerCase() + '-town-rankings.csv');
+    const csv = fs.readFileSync(file, 'utf8').trimEnd().split('\n').slice(1).map(row => row.split(','));
+    const byTown = new Map(csv.map(row => [row[0], row]));
+    for (const [, town, body] of rows) {
+      const cells = [...body.matchAll(/<td data-v="([^"]*)"(?: data-n="(\d+)")?>(.*?)<\/td>/g)];
+      const [, price, count, value] = cells[3 + index];
+      const entry = byTown.get(decode(town));
+      if (!entry) {
+        assert.deepEqual([price, count, value], ['', undefined, '–'], town + ' ' + type);
+        continue;
+      }
+      const rank = `${entry[4] === 'yes' ? 'Joint rank' : 'Rank'} ${entry[2]} of ${csv.length}`;
+      const amount = '$' + Number(price).toLocaleString('en-SG');
+      assert.equal(entry[3], String(csv.length));
+      assert.equal(price, entry[5]);
+      assert.equal(count, entry[9]);
+      assert.ok(value.includes(`aria-label="${town} ${type} median ${amount}, ${rank}"`), town + ' ' + type);
+      assert.ok(value.endsWith(`<span>${amount}</span><small>${rank}</small></a>`), town + ' ' + type);
+      byTown.delete(decode(town));
+    }
+    assert.equal(byTown.size, 0);
+  }
+});
+
 test('the price selector links only published samples and pairs each median with its own sales count', () => {
   const hub = readHub();
   assert.ok(hub.includes('<label for="town-view">Flat type</label>'));
@@ -2029,7 +2065,7 @@ test('the price selector links only published samples and pairs each median with
       }
       const amount = '$' + Number(price).toLocaleString('en-SG');
       assert.ok(Number(sales) >= MIN_TYPE_SALES);
-      assert.ok(text.includes('href="/hdb-prices/' + slug + '/#' + id + '"') && text.includes('>' + amount + '</a>'), slug);
+      assert.ok(text.includes('href="/hdb-prices/' + slug + '/#' + id + '"') && text.includes('<span>' + amount + '</span>'), slug);
       const intro = panel.split('</p>')[0];
       assert.ok(intro.includes('<strong>' + amount + '</strong>'), slug + ' ' + label);
       assert.ok(intro.includes(Number(sales).toLocaleString('en-SG') + ' sales'), slug + ' ' + label);
