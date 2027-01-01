@@ -101,7 +101,7 @@ function salesTable({ recent, recentScope, flatType }, road, hintId) {
       el('table', { class: 'jte-table' }, el('caption', { text: caption }), el('thead', {}, head), el('tbody', {}, rows))));
 }
 
-function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
+function proceedsPanel(defaultPrice, idPrefix, flatType, example = false, root) {
   const allowsCents = key => ['loan', 'cpf', 'legal'].includes(key);
   const parse = (key, value) => proceedsInput(value, key === 'rate', allowsCents(key));
   const id = key => `${idPrefix}-${key}`;
@@ -142,8 +142,8 @@ function proceedsPanel(defaultPrice, idPrefix, flatType, example = false) {
     el('p', { class: 'jte-proceeds-label', id: id('label'), text: 'Estimated net cash including deposit' }),
     out, note, breakdown,
     el('p', { class: 'jte-help' }, 'Budget only. Excludes levies, loan penalties, subsidy recovery and other outstanding charges. ',
-      el('a', { href: example ? '#worked-sale-proceeds' : '/insights/selling-hdb-after-mop-singapore.html#worked-sale-proceeds',
-        text: 'See the worked example and CPF rules' }), '.'));
+      comparisonLink(root, example ? '#worked-sale-proceeds' : '/insights/selling-hdb-after-mop-singapore.html#worked-sale-proceeds',
+        'See the worked example and CPF rules'), '.'));
   const inputs = [...Object.values(fields), gst, ...(flat ? [flat] : [])];
   out.setAttribute('for', inputs.map(input => input.id).join(' '));
   out.setAttribute('aria-labelledby', id('label'));
@@ -250,6 +250,13 @@ function rangeDetails({ range, sample }) {
     el('p', { class: 'jte-help', text: 'Check the storey, condition and remaining lease before comparing flats.' }));
 }
 
+// On the valuation guide, following a comparison must keep the in-page
+// estimate, COV budget and proceeds inputs available without storing them.
+function comparisonLink(root, href, text) {
+  if (root?.dataset?.compareInNewTab !== 'true') return el('a', { href, text });
+  return el('a', { href, target: '_blank', rel: 'noopener', text: text + ' (new tab)' });
+}
+
 function renderResult(root, state) {
   const { addr, sales, flatType, postal, now = new Date() } = state;
   const result = root.querySelector('.jte-result');
@@ -331,7 +338,7 @@ function renderResult(root, state) {
       const open = proceedsBtn.getAttribute('aria-expanded') !== 'true';
       proceedsBtn.setAttribute('aria-expanded', String(open));
       if (open && !panel) {
-        panel = proceedsPanel(s.range ? s.range.median : Number(s.latest?.resale_price) || 0, idPrefix, flatType);
+        panel = proceedsPanel(s.range ? s.range.median : Number(s.latest?.resale_price) || 0, idPrefix, flatType, false, root);
         panel.id = `${idPrefix}-panel`;
         proceedsBtn.after(panel);
         track('estimate_cta', { cta: 'proceeds', flat_type: flatType });
@@ -359,8 +366,8 @@ function renderResult(root, state) {
   result.append(el('div', { class: 'jte-actions' }, valuationBtn, proceedsBtn, alertBtn));
   result.append(alertHost);
   result.append(el('p', { class: 'jte-foot' },
-    postal ? el('a', { href: `/neighbour-prices/?postal=${postal}`, text: 'See more sales in this block and street' })
-      : el('a', { href: '/neighbour-prices/#block-search', text: 'Compare other blocks on Sold Prices' }), ' · ',
+    postal ? comparisonLink(root, `/neighbour-prices/?postal=${postal}`, 'See more sales in this block and street')
+      : comparisonLink(root, '/neighbour-prices/#block-search', 'Compare other blocks on Sold Prices'), ' · ',
     el('button', { type: 'button', class: 'jte-link', text: postal ? 'Search another postal code' : 'Search another block', onclick: () => reset(root) })));
   result.append(el('p', { class: 'jte-source' }, 'HDB updates its ',
     el('a', { class: 'jte-link', href: 'https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view',
@@ -602,9 +609,9 @@ function mount(root) {
         }), 'Or ');
       } else {
         setError(timeout ? 'The lookup took too long. Try again or ' : 'The price lookup is temporarily unavailable. You can ');
-        if (!manual) error.append(el('a', {href:'/neighbour-prices/#block-search', text:'search by block and street'}), ', ');
+        if (!manual) error.append(comparisonLink(root, '/neighbour-prices/#block-search', 'search by block and street'), ', ');
       }
-      error.append(el('a', {href:'/hdb-prices/', text:'check prices by town'}), ' or ',
+      error.append(comparisonLink(root, '/hdb-prices/', 'check prices by town'), ' or ',
         el('a', {href:'https://wa.me/6581881488', text:'WhatsApp Joe'}), '.');
     } finally {
       if (current === generation) unlock();
