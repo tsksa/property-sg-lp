@@ -423,12 +423,12 @@ html.jt-theme-dark .proceeds-tool :focus-visible{outline-color:#6ee7c1}
     slug: 'renting-out-hdb-condo-singapore',
     stabilizeAnswerLinks: true,
     title: 'Rent Out HDB or Condo: Eligibility & Approval | PropertySG',
-    modified: '2026-12-30',
+    modified: '2027-01-01',
     citations: [SOURCES.hdbRentEligibility, SOURCES.hdbRentApply, SOURCES.hdbRoomApply, SOURCES.hdbQuota, SOURCES.hdbResaleQuota, SOURCES.hdbRoomEligibility, SOURCES.uraRenting, SOURCES.hdbRentRegulations, SOURCES.hdbRoomRegulations, SOURCES.irasLease, SOURCES.irasPayer],
     headline: 'Renting out an HDB flat or condo in Singapore: the rules, the tax and the steps',
     description: 'Check HDB rental eligibility, the $18 approval fee, the non-citizen quota and room rental rules. Covers condos, ECs, stamp duty and tax on rent too.',
     category: 'Renting out',
-    readTime: '8 min read',
+    readTime: '14 min read',
     breadcrumb: 'Rental rules',
     lede: 'Only Singapore Citizen owners who meet the minimum occupation period can apply to HDB to rent out a whole flat. Plus and Prime flats are excluded.',
     shortcutClass: 'rent-jumps',
@@ -559,19 +559,29 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 
 <h2 id="renting-out-a-whole-hdb-flat">HDB rental eligibility for a whole flat</h2>
 <h3>Who can rent out a flat?</h3>
-<p>HDB allows only Singapore Citizen owners to rent out a whole flat; Singapore Permanent Resident owners may not. You must first meet the 5-year Minimum Occupation Period. For a non-subsidised flat bought on the open market before 30 August 2010 it is 3 years. HDB says owners of Prime and Plus flats are not allowed to rent out the whole flat even after their 10-year MOP.</p>
+<p>Only a Singapore Citizen owner can apply to rent out a whole HDB flat. Singapore Permanent Resident owners cannot. You must meet the Minimum Occupation Period (MOP) first. Even after the 10-year MOP, you cannot rent out a whole Plus or Prime flat.</p>
+<h3 id="hdb-rental-mop">When does my MOP start?</h3>
+<ul>
+  <li><strong>You bought the flat.</strong> The usual MOP is 5 years from purchase. It is 3 years if you bought a resale flat without a housing grant before 30 August 2010.</li>
+  <li><strong>Ownership was transferred to you.</strong> HDB may count from the effective transfer date or the date you became an authorised occupier. <a href="#hdb-rental-application">Check which date applies</a> in MyHDB Page before agreeing on a start date.</li>
+  <li><strong>You bought or sold a share of the flat.</strong> A new MOP starts for the owners on the effective date of the part-share resale.</li>
+</ul>
+<p>See <a href="${SOURCES.hdbRentEligibility}" rel="noopener">HDB’s rules for whole-flat rentals</a>. If you plan to stay in the flat and let a bedroom, check the <a href="#renting-out-hdb-rooms">bedroom rules</a>.</p>
 <h3>When do you need HDB rental approval?</h3>
-<p>Get written approval from HDB online before your tenants move in. Reapply for each new tenancy or renewal. The minimum stay is 6 months per tenant. These limits apply to both <a href="${SOURCES.hdbRentRegulations}" rel="noopener">whole flats</a> and <a href="${SOURCES.hdbRoomRegulations}" rel="noopener">bedrooms</a>.</p>
+<p>Get written approval from HDB before you rent out the flat or a bedroom. Reapply for each new tenancy or renewal. The minimum stay is 6 months per tenant. These limits apply to both <a href="${SOURCES.hdbRentRegulations}" rel="noopener">whole flats</a> and <a href="${SOURCES.hdbRoomRegulations}" rel="noopener">bedrooms</a>.</p>
 <p><strong>Can I offer a three-year lease?</strong> HDB can approve up to 3 years if every tenant is Singaporean or Malaysian. If any tenant is neither, including a non-Malaysian Singapore permanent resident, the maximum is 2 years per approval. Check the dates on the approval letter before handover.</p>
 <h2 id="hdb-rental-application">How to apply for HDB rental approval</h2>
+<p>For a whole flat, start with a <strong>new application</strong> in MyHDB Page or the MyHDB app. Already renting to the same tenants? Choose <strong>renewal</strong> before your approval expires. HDB assesses a renewal as a new application.</p>
 <ol>
-  <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. You can print proof that you qualify to rent out the whole flat.</li>
+  <li><strong>Check your eligibility.</strong> Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> with Singpass. Choose <strong>My Flat → Purchased Flat → Renting Out</strong>. Choose <strong>Renting Out of Flat</strong> to print your eligibility letter.</li>
   <li><strong><a href="/rent/#hdb">Check the tenants’ eligibility</a></strong> and <a href="#hdb-rental-quota">whether the non-citizen quota applies</a> to the household.</li>
-  <li><strong>Apply for the whole flat.</strong> Enter your tenants’ details in MyHDB Page or the MyHDB app. The administrative fee is $18 for each application.</li>
+  <li><strong>Apply for the whole flat.</strong> Enter your tenants’ details. If you’ll be overseas during the tenancy, <a href="#hdb-rental-overseas">prepare the Power of Attorney</a> first. The administrative fee is $18 for each application.</li>
   <li><strong>Wait for written approval</strong> before the tenants move in. The eligibility letter alone does not authorise a tenancy.</li>
   <li><strong>Tell HDB about changes within 7 days,</strong> such as a tenant moving out. A new tenant needs HDB’s approval before moving in.</li>
 </ol>
-<p>Renewing counts as a new application, so apply before the current approval ends. See HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">application process</a>.</p>
+<p>Use the separate <strong>Payment of administrative fee</strong> service only if HDB has given you in-principle approval.</p>
+<h3 id="hdb-rental-overseas">What if I’ll be overseas during the tenancy?</h3>
+<p>Ask a solicitor to prepare a Power of Attorney in HDB’s format. You must lodge a certified true copy with the High Court and include it with your application. See HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">whole-flat application instructions</a>.</p>
 <h3 id="hdb-tenant-list">How do I prove a tenant is registered?</h3>
 <p>Sign in to <a href="${SOURCES.myHdb}" rel="noopener">MyHDB Page</a> and go to My Flat → Purchased Flat → Renting Out. Choose the flat or bedroom option, then <strong>Enquiry on Tenants</strong> to print HDB’s letter listing the registered tenants. Tenants can also <a href="/rent/#hdb-tenant-check">check their own registration with HDB</a>.</p>
 <h3>Who may be your tenant</h3>
@@ -628,7 +638,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 
 <h2 id="renting-out-an-ec">Renting out an executive condominium (EC)</h2>
 <p>You may rent out a whole EC unit only after its Minimum Occupation Period. That is 5 years for most ECs, and 10 years where the land tender closed on or after 8 May 2026. It is counted from the date of the Temporary Occupation Permit.</p>
-<p>Rooms are different. During the MOP you may rent out bedrooms without HDB’s prior approval, but you must register the rental with HDB within 7 days. See HDB’s <a href="${SOURCES.hdbEcConditions}" rel="noopener">conditions after buying an EC</a>.</p>
+<p><strong>Renting out an EC bedroom during the MOP?</strong> You can do so without prior HDB approval. You must register the rental with HDB within 7 days of renting out the room. Tell HDB if you renew or end the tenancy or if your tenants’ details change. See HDB’s <a href="${SOURCES.hdbEcConditions}" rel="noopener">conditions after buying an EC</a>.</p>
 
 <h2 id="renting-out-a-private-condo-or-house">Renting out a private condo or house</h2>
 <p>Every occupant must stay at least three consecutive months. A private home normally houses up to six unrelated people. For seven or eight, the owner must first register an eligible home with URA.</p>
@@ -664,13 +674,15 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h2>Official sources and review date</h2>
 <p>Reviewed ${reviewed} against HDB’s <a href="${SOURCES.hdbRentEligibility}" rel="noopener">Eligibility for renting out a flat</a> (page last updated 1 November 2026) and <a href="${SOURCES.hdbRentRegulations}" rel="noopener">Regulations for renting out a flat</a>, URA’s <a href="${SOURCES.uraRenting}" rel="noopener">Renting property</a> (last updated 6 November 2026), IRAS’s <a href="${SOURCES.irasStampRates}" rel="noopener">stamp duty rates</a> and IRAS’s <a href="${SOURCES.irasRentalIncome}" rel="noopener">Income from property rented out</a> (last updated 15 October 2026). The application, bedroom and EC sections were checked on 23 December 2026 against the HDB pages linked in each section.</p>
 <p>On 24 December 2026, we checked the household exceptions and monthly update schedule in HDB’s rental quota service and reviewed HDB’s separate resale quota guidance.</p>
+<p>On 1 January 2027 we checked HDB’s rules for ownership changes, applications by overseas owners and EC bedroom rentals.</p>
 <p>On 30 December 2026 we checked the approval periods for flats and bedrooms, the Work Permit conditions and the lease duty examples against HDB and IRAS.</p>
 <p>On 27 December 2026, we checked the fees, room limits and lease end dates against HDB’s <a href="${SOURCES.hdbRentApply}" rel="noopener">application process</a> and <a href="${SOURCES.hdbRoomEligibility}" rel="noopener">bedroom rules</a>, plus the separate <a href="${SOURCES.hdbEcConditions}" rel="noopener">EC conditions</a> and <a href="${SOURCES.uraRenting}" rel="noopener">URA occupancy limits</a>.</p>`,
     faqs: [
-      ['Can I rent out my whole HDB flat?', 'Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP.'],
+      ['Can I rent out my whole HDB flat?', 'Only if you are a Singapore Citizen owner who has met the Minimum Occupation Period, and only with HDB’s approval. Singapore Permanent Resident owners may not rent out a whole flat, and HDB says owners of Prime and Plus flats may not do so even after their 10-year MOP. For a transfer or part-share resale, check how HDB counts your MOP before agreeing on a start date.'],
+      ['Can I apply to rent out my HDB flat if I’ll be overseas?', 'Yes, if you meet HDB’s whole-flat rental rules. Ask a solicitor to prepare a Power of Attorney in HDB’s format. A certified true copy must be lodged with the High Court and included with your application.'],
       ['How much does HDB rental approval cost?', 'HDB charges an administrative fee of $18 for each application to rent out a whole flat, and $9 for each bedroom if you rent out rooms. A renewal counts as a new application.'],
       ['Can I rent out a room in my HDB flat?', 'Yes, if you own a 3-room or bigger flat, get HDB’s approval first and keep living there. You may rent out 1 bedroom in a 3-room flat and 2 in a 4-room or bigger flat.'],
-      ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. You may rent out bedrooms during the MOP if you register the rental with HDB within 7 days.'],
+      ['Can I rent out my EC before the MOP?', 'Not the whole unit. HDB allows that only after the Minimum Occupation Period. During the MOP you may rent out bedrooms without prior HDB approval. Register the rental with HDB within 7 days and notify HDB of renewals, terminations and changes to tenants’ details.'],
       ['What is the minimum rental period in Singapore?', 'The minimum is 6 months per tenant for an HDB flat or bedroom and three consecutive months for a private home. HDB approval can cover up to three years if all tenants are Singaporean or Malaysian, or up to two years otherwise. Owners must reapply for renewals.'],
       ['How many tenants can I have?', 'In an HDB flat: 4 in a 1-room or 2-room flat, 6 in a 3-room flat and 8 in a 4-room or bigger flat, reverting to 6 for a rental period that extends beyond 31 December 2028. In a private home smaller than 90 square metres the cap is six unrelated persons; larger homes may house eight until 31 December 2028 if registered with URA.'],
       ['What is the non-citizen quota for HDB rentals?', 'For whole flats, HDB’s limits are 8% at the neighbourhood level and 11% at the block level. Check in the month the owner applies to HDB if a tenant is neither Singaporean nor Malaysian. Bedroom rentals are exempt. A family is exempt if it includes at least one Singaporean and all unrelated tenants are Singaporean or Malaysian.'],

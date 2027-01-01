@@ -103,7 +103,11 @@ test('the FAQ can be searched locally without hiding or replacing its text and l
 test('next steps take each property question to a real section and distinguish a request from a result', () => {
   const steps = [...html.matchAll(/<h3 id="([^"]+)"><a class="faq-question"[^\n]+\n<p>[^\n]+<\/p>\n<a class="faq-next" href="([^"]+)">([^<]+)<\/a>/g)];
   const links = new Map(steps.map(([, id, href]) => [id, href]));
-  assert.equal(links.size, 17);
+  assert.equal(links.size, 21);
+  assert.equal(links.get('can-i-rent-out-my-whole-hdb-flat'), '/insights/renting-out-hdb-condo-singapore.html#renting-out-a-whole-hdb-flat');
+  assert.equal(links.get('can-i-apply-to-rent-out-my-hdb-flat-if-ill-be-overseas'), '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-overseas');
+  assert.equal(links.get('can-i-rent-out-a-room-in-my-hdb-flat'), '/insights/renting-out-hdb-condo-singapore.html#renting-out-hdb-rooms');
+  assert.equal(links.get('can-i-rent-out-my-ec-before-the-mop'), '/insights/renting-out-hdb-condo-singapore.html#renting-out-an-ec');
   assert.equal(links.get('what-is-the-minimum-rental-period-in-singapore'), '/rent/#lease-duty');
   assert.equal(links.get('does-the-option-fee-increase-my-condo-sale-proceeds'), '/insights/how-to-sell-condo-singapore.html#condo-proceeds');
   const [, , href, title] = steps.find(([, id]) => id === 'does-the-option-fee-increase-my-condo-sale-proceeds');
@@ -120,6 +124,26 @@ test('next steps take each property question to a real section and distinguish a
   assert.equal(links.get('where-can-i-check-my-hdb-valuation-result-and-how-long-does-it-take'), '/insights/hdb-valuation-explained.html#hdb-valuation-result');
   assert.equal(links.get('can-a-seller-get-an-official-hdb-valuation-before-listing'), '/insights/hdb-valuation-explained.html#home-valuation');
   assert.equal(links.get('what-is-cash-over-valuation-cov'), '/insights/hdb-valuation-explained.html#cov-calculator');
+});
+
+test('rental searches separate the approval steps and cost and surface the correct owner rules', () => {
+  const tools = [...html.matchAll(/<a class="faq-next" href="([^"]+)">([^<]+)<\/a>/g)]
+    .map(([, href, title]) => ({ href, title, kind: 'Guide or tool', detail: '' }));
+  const answers = loadTopics().flatMap(topic => topic.faqs.map(([title, detail]) => ({ title, detail, href: '#' + questionId(title), kind: 'Answer' })));
+  for (const [query, id] of [
+    ['HDB rental approval', 'hdb-rental-application'],
+    ['HDB rental application', 'hdb-rental-application'],
+    ['HDB rental eligibility', 'renting-out-a-whole-hdb-flat'],
+    ['HDB bedroom rental rules', 'renting-out-hdb-rooms'],
+    ['renting out EC', 'renting-out-an-ec'],
+    ['Power of Attorney', 'hdb-rental-overseas'],
+    ['HDB MOP transfer', 'can-i-rent-out-my-whole-hdb-flat'],
+    ['HDB part-share', 'can-i-rent-out-my-whole-hdb-flat'],
+    ['HDB rental approval cost', 'how-much-does-hdb-rental-approval-cost'],
+  ]) {
+    const [first] = findGuides([...answers, ...tools], query);
+    assert.ok(first?.href?.endsWith('#' + id), query);
+  }
 });
 
 test('valuation questions and guide links agree on submission, fee, result and calculator searches', () => {

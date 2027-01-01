@@ -252,7 +252,11 @@ const nextSteps = {
   'does-the-option-fee-increase-my-condo-sale-proceeds': ['Estimate cash proceeds when you sell a condo', '/insights/how-to-sell-condo-singapore.html#condo-proceeds'],
   'how-much-is-sellers-stamp-duty-in-singapore': ['Seller’s Stamp Duty (SSD) calculator', '/insights/seller-stamp-duty-singapore.html#ssd-calculator'],
   'how-much-is-absd-for-a-singapore-citizen-buying-a-second-property': ['BSD and ABSD calculator', '/stamp-duty-calculator/#purchase-title'],
-  'how-much-does-hdb-rental-approval-cost': ['Check HDB rental application steps', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-application'],
+  'can-i-rent-out-my-whole-hdb-flat': ['Check HDB rental eligibility after an ownership change', '/insights/renting-out-hdb-condo-singapore.html#renting-out-a-whole-hdb-flat'],
+  'can-i-apply-to-rent-out-my-hdb-flat-if-ill-be-overseas': ['Power of Attorney for overseas HDB landlords', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-overseas'],
+  'can-i-rent-out-a-room-in-my-hdb-flat': ['Check HDB bedroom rental rules and limits', '/insights/renting-out-hdb-condo-singapore.html#renting-out-hdb-rooms'],
+  'can-i-rent-out-my-ec-before-the-mop': ['Renting out an EC before or after the MOP', '/insights/renting-out-hdb-condo-singapore.html#renting-out-an-ec'],
+  'how-much-does-hdb-rental-approval-cost': ['HDB rental approval and application steps', '/insights/renting-out-hdb-condo-singapore.html#hdb-rental-application'],
   'what-is-the-minimum-rental-period-in-singapore': ['Check your lease term and stamp duty', '/rent/#lease-duty'],
   'what-is-the-average-rent-for-a-4-room-hdb-flat': ['Compare HDB rents by town', '/insights/singapore-rental-market-3q-2026.html#hdb-median-rents-by-town'],
 };
