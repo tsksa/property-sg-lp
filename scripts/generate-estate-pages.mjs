@@ -39,7 +39,7 @@ import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
 import {
   typeId, budgetSales, buyerPriceTable, pasirRisBudget, bukitMerahBudget, bishanSerangoonBudgets, compareSmallFlats, compareFourRoomLeases, compareFloorAreas, recentPriceMonths,
-  typeStats, flatTypeSections, compareTypeLeases, flatModelBlock, qualifyingModels, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
+  typeStats, flatTypeSections, compareTypeLeases, flatModelBlock, qualifyingModels, ADJOINED_MODEL, yishunMaisonettes, blockIndex, BUYER_GUIDE_ALLOWANCE, buyerGuide, buyerSection, rentalSection, townDescription, buyerSearchCopy,
   leaseProfile, typeLabel, FLAT_TYPES, MIN_TYPE_SALES, RENT_DATASET, rentTown, rentFlatType, MIN_RENT_ANSWER, DETAIL_BUDGET, RENT_ANSWER_ALLOWANCE, budgetFinder, budgetTables,
 } from './lib/estate-sections.mjs';
 
@@ -604,11 +604,12 @@ for (const town of towns) {
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
   const leaseComparison = groupRoomLabels(compareTypeLeases({ t, types, window12, listingPaths, esc }));
-  const detail = [
+  const renderDetail = (includeJumboSales) => [
     leaseComparison,
     flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks, listingPaths }),
-    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes, listingPath: listingPaths.maisonette }),
+    flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes, listingPath: listingPaths.maisonette, includeJumboSales }),
   ].filter(Boolean).join('\n');
+  let detail = renderDetail(false);
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
   const priceTable = buyerPriceTable({
     t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget),
@@ -628,11 +629,19 @@ for (const town of towns) {
   // The million-dollar paragraph is outside the measured data-est sections.
   // Keep its existing buffer and cover every byte of any unranked sections.
   const noteBytes = Math.max(Buffer.byteLength(millionNote), Buffer.byteLength(unranked));
-  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - noteBytes - reserved;
+  const detailBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0);
+  const blockBudget = detailBudget - Buffer.byteLength(detail + rent) - noteBytes - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });
     if (Buffer.byteLength(candidate.html) <= blockBudget) { blocks = candidate; break; }
+  }
+  // Choose the block list first. Only add jumbo sale records if the
+  // measured sections fit alongside it, using the actual buyer copy.
+  if (models.some(row => row.model === ADJOINED_MODEL)) {
+    const expanded = renderDetail(true);
+    const used = Buffer.byteLength(expanded + rent + unranked + blocks.html) + buyerBytes;
+    if (used <= detailBudget) detail = expanded;
   }
   const profile = leaseProfile(cur.inWin);
 

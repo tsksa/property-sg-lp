@@ -1129,6 +1129,43 @@ test('jumbo prices and the shortcut use the same minimum of five adjoined sales 
   assert.ok(render().includes('5 jumbo flats (134 m²) sold for $500,000.'));
 });
 
+test('jumbo records use the adjoined model across flat types and include the $1 million boundary', () => {
+  const homes = ['5 ROOM', '4 ROOM', 'EXECUTIVE', 'EXECUTIVE', '5 ROOM'].map((flat_type, i) =>
+    sale({ flat_type, block: String(i + 1), flat_model: 'Adjoined flat', resale_price: String(1_000_000 + (2 - i) * 5000) }));
+  const regular = sale({ flat_type: 'EXECUTIVE', floor_area_sqm: '190', block: '99' });
+  const render = inWin => flatModelBlock({ t: 'Yishun', inWin, esc, includeJumboSales: true });
+  assert.ok(!render([regular, ...homes.slice(0, 4)]).includes('id="jumbo-sales"'));
+  const html = render([regular, ...homes]);
+  assert.ok(html.includes('3 of 5 sold for $1 million or less.'));
+  const sales = html.split('id="jumbo-sales"')[1].split('</details>')[0];
+  assert.deepEqual([...sales.matchAll(/Blk (\d+)/g)].map(m => m[1]), ['5', '4', '3', '2', '1']);
+  assert.match(sales, /\$1,000,000<\/b> Blk 3 Yishun Ring Rd<br>Jul 2026 · Executive · 93 m² · 61 yrs left/);
+  assert.equal(homes[0].block, '1');
+});
+
+test('jumbo examples keep the cheapest ten, count all sales and omit unknown lease or area', () => {
+  const inWin = Array.from({ length: 12 }, (_, i) => sale({
+    flat_model: 'Adjoined flat', block: String(i + 1), resale_price: String(830000 + i * 10000),
+    remaining_lease: null, floor_area_sqm: '', street_name: 'A & B RD',
+  }));
+  const html = flatModelBlock({ t: 'Yishun', inWin, esc, includeJumboSales: true });
+  assert.ok(html.includes('12 of 12 sold for $1 million or less.'));
+  const sales = html.split('id="jumbo-sales"')[1].split('</details>')[0];
+  assert.ok(sales.includes('10 lowest jumbo prices by block'));
+  assert.equal(sales.match(/<li>/g).length, 10);
+  assert.ok(sales.includes('Blk 10 A &amp; B Rd'));
+  assert.doesNotMatch(sales, /Blk 11|yrs left|m²|NaN/);
+});
+
+test('the optional jumbo list does not change the model table or its counts', () => {
+  const inWin = Array.from({ length: 6 }, () => sale({ flat_model: 'Adjoined flat' }));
+  const render = includeJumboSales => flatModelBlock({ t: 'Yishun', inWin, esc, includeJumboSales });
+  const basic = render(false);
+  assert.ok(!basic.includes('id="jumbo-sales"'));
+  assert.ok(render(true).includes('id="jumbo-sales"'));
+  assert.equal(basic.match(/<table[\s\S]*?<\/table>/)[0], render(true).match(/<table[\s\S]*?<\/table>/)[0]);
+});
+
 test('pages with rents credit the rental dataset under the Open Data Licence', () => {
   const rentUrl = 'https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view';
   let seen = 0;
