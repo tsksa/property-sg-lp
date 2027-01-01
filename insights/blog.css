@@ -340,13 +340,34 @@ html.jt-theme-dark .article-body .hdb-ranking select{border-color:#9db6ca}
 }
 @media(max-width:540px){
   .article-body .resale-compare :is(th,td){padding:10px 6px;line-height:1.4;font-size:.875rem}
-  .article-body .rent-towns tbody th{position:sticky;left:0}
 }
 /* Dark mode: .article-body sets #2a2a2a text, which table cells (plain,
    .table-wrap and .decision-table-wrap alike) kept on the dark article panel.
    Same colours as the shared .tbl rule in assets/site-theme.css. */
 html.jt-theme-dark .article-body :is(th,td){color:#e8ecf3;border-color:rgba(255,255,255,.1)}
 html.jt-theme-dark .article-body th{color:#a3adba;background:#0b1e3f}
+
+/* Fit the four figures for each town under the linked town name on phones. */
+.article-body .table-scroll:has(.rent-towns){container-type:inline-size}
+.article-body .rent-towns a{scroll-margin-block:96px}
+.article-body :is(.table-scroll:has(.rent-towns),.rent-towns a):focus-visible{outline:2px solid var(--emerald-aa);outline-offset:-2px}
+html.jt-theme-dark .article-body :is(.table-scroll:has(.rent-towns),.rent-towns a):focus-visible{outline-color:#6ee7c1}
+@container (max-width:32rem){
+  .article-body .rent-towns{display:block;margin-top:12px}
+  .article-body .rent-towns thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .article-body .rent-towns tbody{display:grid;gap:16px}
+  .article-body .rent-towns tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #dedbd4;border-radius:12px;min-width:0}
+  .article-body .rent-towns tbody :is(th,td){border:0;line-height:1.4;font-size:1rem;overflow-wrap:anywhere;white-space:normal}
+  .article-body .rent-towns tbody th{grid-column:1/-1;padding:0;border-radius:11px 11px 0 0}
+  .article-body .rent-towns a{display:block;padding:12px;min-height:44px;text-decoration:underline;text-underline-offset:.17em;border:0}
+  .article-body .rent-towns td{display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:8px 12px;font-weight:600}
+  .article-body .rent-towns td::before{content:attr(data-label);content:attr(data-label) / "";font-size:.875rem;color:#435573;font-weight:500}
+  html.jt-theme-dark .article-body .rent-towns tbody tr{border-color:#324761}
+  html.jt-theme-dark .article-body .rent-towns td::before{color:#b9cce2}
+}
+@container (max-width:16rem){
+  .article-body .rent-towns tbody tr{grid-template-columns:minmax(0,1fr)}
+}
 
 /* Launch directories and EC comparisons keep the same cells at every size. */
 .article-body .launch-skip{display:inline-block;min-height:44px;padding-block:10px;font-size:.9375rem;line-height:1.5;font-weight:600;text-decoration:underline;text-underline-offset:.17em;border:0;scroll-margin-block:90px}

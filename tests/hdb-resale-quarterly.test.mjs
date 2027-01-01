@@ -496,8 +496,8 @@ test('the rental guide distinguishes applications, public records, means and med
   ]);
   const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(article.datePublished, '2026-10-31');
-  assert.equal(article.dateModified, '2026-12-24');
-  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 24, 2026</time>`));
+  assert.equal(article.dateModified, '2027-01-01');
+  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Jan 1, 2027</time>`));
   const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(([, json]) => JSON.parse(json)).find(doc => doc['@type'] === 'FAQPage');
   const answer = faq.mainEntity.find(item => item.name === 'What is the average rent for a 4-room HDB flat?').acceptedAnswer.text;
@@ -519,10 +519,40 @@ test('published 4-room town rents drive the cover and yields, with links to loca
   assert.match(html, /Marine Parade had only seven/);
   assert.equal(yields.find(([name]) => name === 'Hougang')[2], '$617,444');
   const dollars = value => Number(value.replace(/[$,]/g, ''));
-  for (const [town, rent, price, rate] of yields) {
+  assert.equal(yields.reduce((sum, row) => sum + Number(row[4]), 0), 3254);
+  assert.deepEqual(yields.slice(0, 2).map(row => [row[0], row[4]]), [['Jurong West', '173'], ['Jurong East', '42']]);
+  let previous = Infinity;
+  for (const [town, rent, price, rate, count] of yields) {
+    const gross = dollars(rent) * 12 / dollars(price) * 100;
+    assert.ok(Number(count) >= 20, town);
+    assert.ok(gross <= previous, town);
+    previous = gross;
     assert.equal(rent, towns.find(([name]) => name === town)[2]);
-    assert.equal(rate, `${(dollars(rent) * 12 / dollars(price) * 100).toFixed(1)}%`, town);
+    assert.equal(rate, `${gross.toFixed(1)}%`, town);
   }
+});
+
+test('rental comparisons pair each mobile figure with its heading and identify the linked period', () => {
+  const html = read(RENT_Q3);
+  assert.doesNotMatch(html, /rolling 12-month rental figures/);
+  assert.match(html, /approval months on the town page/);
+  const tables = [...html.matchAll(/<table class="resale-compare rent-towns"[^>]*role="table">([\s\S]*?)<\/table>/g)];
+  assert.equal(tables.length, 2);
+  for (const [i, [, table]] of tables.entries()) {
+    const expected = i === 0
+      ? ['3-room', '4-room', '4-room, year on year', '5-room']
+      : ['Median rent', 'Median resale price', 'Gross yield', 'Resale records'];
+    const headings = [...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)];
+    assert.deepEqual(headings.slice(1).map(m => m[1]), expected);
+    const rows = [...table.matchAll(/<tr role="row"><th scope="row" role="rowheader">(.+?)<\/tr>/g)];
+    assert.equal(rows.length, i === 0 ? 25 : 24);
+    for (const [, row] of rows) {
+      assert.deepEqual([...row.matchAll(/<td role="cell" data-label="([^"]+)">/g)].map(m => m[1]), expected);
+      if (i === 0) assert.match(row, /href="\/hdb-prices\/[a-z-]+\/#rent"/);
+    }
+  }
+  assert.match(html, /class="launch-skip" href="#gross-rental-yield-by-town"/);
+  assert.match(html, /class="launch-skip" href="#rental-renewal"/);
 });
 
 test('landlords can compare a vacant month and check eligibility before offering a whole flat', () => {
