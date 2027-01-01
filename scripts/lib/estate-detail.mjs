@@ -110,12 +110,38 @@ const table = (heads, rows, cls = 'mini') => `  <div class="tbl detail-table"><t
 const band = (label, tx) => ({ label, n: tx.length, med: tx.length >= MIN_BAND_SALES ? median(tx.map(priceOf)) : null });
 const bandRow = (b) => ({ cells: [b.label, b.med === null ? '–' : money(b.med), b.n] });
 
-function maisonetteStreets(page, town, streets, sales, span, esc) {
+// Compare counts at the stated price limit, not the median or the total
+// on each street. Every street tied for the most qualifying sales is named.
+function leadingStreets(streets, sales, counts, esc) {
+  const top = Math.max(0, ...counts.values());
+  if (top < MIN_BAND_SALES || streets.length < 2) return '';
+  const leaders = streets.filter(s => counts.get(s.raw) === top);
+  const names = list.format(leaders.map(s => esc(s.name)));
+  const lead = leaders.length === 1
+    ? ` ${names} had the most sales within budget (${top} of ${leaders[0].rows.length}).`
+    : ` ${names} tied for the most sales within budget, with ${top} each.`;
+  const leases = leaders.map(s => sales.filter(r => r.street_name === s.raw).map(remainingYears));
+  if (leases.some(years => years.some(y => y === null || y < 0))) return lead;
+  const longer = leases.map(years => years.filter(y => y >= 60).length);
+  if (leaders.length > 1) {
+    if (longer.every(n => !n)) return `${lead} All of these flats had less than 60 years left on the lease.`;
+    if (longer.every(n => n === top)) return `${lead} All of these flats had at least 60 years left on the lease.`;
+    const split = leaders.map((s, i) => `${longer[i] || 'none'} on ${esc(s.name)}`);
+    return `${lead} Of those sales, ${list.format(split)} had at least 60 years left on the lease.`;
+  }
+  if (longer[0] === 0) return `${lead} All ${top} had less than 60 years left on the lease.`;
+  const count = longer[0] === top ? `All ${top}` : `${longer[0]} of those ${top}`;
+  return `${lead} ${count} had at least 60 years left on the lease.`;
+}
+
+function streetBudgets(page, town, streets, sales, span, esc) {
   const blocks = new Set(sales.map(r => [r.street_name, r.block].join('|'))).size;
   const counts = new Map();
   for (const r of sales) counts.set(r.street_name, (counts.get(r.street_name) || 0) + 1);
   const budget = money(page.budget);
-  const rows = streets.map(({ raw, name, rows }) => {
+  const ordered = page.model ? streets :
+    [...streets].sort((a, b) => (counts.get(b.raw) || 0) - (counts.get(a.raw) || 0));
+  const rows = ordered.map(({ raw, name, rows }) => {
     const within = counts.get(raw) || 0;
     const label = `<span data-street-sales="${esc(raw)}">${esc(name)}</span>`;
     const { med } = band(label, rows);
@@ -125,10 +151,17 @@ function maisonetteStreets(page, town, streets, sales, span, esc) {
     return { cells: [label, med === null ? '–' : money(med), matches] };
   });
   const where = sales.length ? ` across ${blocks} ${blocks === 1 ? 'block' : 'blocks'} on ${counts.size} ${counts.size === 1 ? 'street' : 'streets'}` : '';
-  const busy = streets.filter(s => counts.get(s.raw) >= MIN_BAND_SALES).slice(0, 2);
-  const examples = busy.map(s => `${counts.get(s.raw)} of ${s.rows.length} sales on ${esc(s.name)}`);
-  return `  <h2 id="by-street">Which ${esc(town)} streets had maisonettes at ${budget} or less?</h2>
-  <p>From ${span}, <strong>${sales.length} ${sales.length === 1 ? 'maisonette sold' : 'maisonettes sold'} for ${budget} or less</strong>${where}.${examples.length ? ` That included ${examples.join(' and ')}.` : ''}</p>
+  const type = page.model ? 'maisonette' : `${page.type} flat`;
+  let example = '';
+  if (page.model) {
+    const busy = streets.filter(s => counts.get(s.raw) >= MIN_BAND_SALES).slice(0, 2);
+    const examples = busy.map(s => `${counts.get(s.raw)} of ${s.rows.length} sales on ${esc(s.name)}`);
+    if (examples.length) example = ` That included ${examples.join(' and ')}.`;
+  } else {
+    example = leadingStreets(streets, sales, counts, esc);
+  }
+  return `  <h2 id="by-street">Which ${esc(town)} streets had ${type}s at ${budget} or less?</h2>
+  <p>From ${span}, <strong>${sales.length} ${type}${sales.length === 1 ? '' : 's'} sold for ${budget} or less</strong>${where}.${example}</p>
 ${table(['Street', 'Median', 'Up to ' + budget], rows)}
   <p class="src">Medians include sales at all prices. A dash means fewer than ${MIN_BAND_SALES} sales on that street. <a href="#for-sale">Find current listings</a>.</p>`;
 }
@@ -755,7 +788,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, ranki
     <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
   const parts = [valueCard, streetSplit(st) ? '' : leaseSplit(st), links, lowest, mainStreet(st, page, span, esc)].filter(Boolean);
-  if (page.model) parts.push(maisonetteStreets(page, t, st.streets, withinBudget, span, esc));
+  if (page.model) parts.push(streetBudgets(page, t, st.streets, withinBudget, span, esc));
   if (nearStations && t === 'Jurong East' && page.id === '3-room') {
     parts.push('  <p><a href="/hdb-prices/jurong-east/#jurong-east-mrt">Compare 3-room prices near Jurong East and Chinese Garden MRT</a></p>');
   }
@@ -804,7 +837,9 @@ ${newerSmaller(tx, bands)}  <p class="src">HDB floor areas are approximate.${row
   <p>${page.model ? `Each range had only ${Math.min(...floorCounts)} to ${Math.max(...floorCounts)} sales, so one unusual flat can move its median. Compare flats in your own block first.` : lowFloor && highFloor && lowFloor !== highFloor ? `Floors ${highFloor.label} sold for a median ${money(highFloor.med)}, against ${money(lowFloor.med)} for floors ${lowFloor.label}. Part of that comes from taller, newer blocks, so compare floors within your own block where you can.` : 'Compare floors within your own block where you can.'}</p>
 ${table(['Floor', 'Median', 'Sales'], st.floors.map(bandRow))}`);
 
-  if (!page.model) parts.push(`  <h2 id="by-street">Prices by street</h2>
+  if (!page.model && page.added) {
+    parts.push(streetBudgets(page, t, st.streets, withinBudget, span, esc));
+  } else if (!page.model) parts.push(`  <h2 id="by-street">Prices by street</h2>
 ${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(`<span data-street-sales="${esc(s.raw)}">${esc(s.name)}</span>`, s.rows))))}
   <p class="src">A dash means fewer than ${MIN_BAND_SALES} sales, too few for a fair median.</p>`);
 
@@ -953,6 +988,8 @@ export const PRICE_GUIDE_CSS = `
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+#by-street+p+.detail-table{margin-block:12px}
+#by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .town-comparison span{font-size:.9rem;color:var(--muted)}
 .town-comparison span,.vc-comparison span{display:block;text-wrap:balance}

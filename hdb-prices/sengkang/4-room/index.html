@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/sengkang/4-room/",
  "description": "Sengkang 4-room flats sold for a median $640,000 in the 12 months to Dec 2026. 470 of 849 sales were $650,000 or less. Compare LRT stations.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-31",
+ "dateModified": "2027-01-01",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -91,7 +91,7 @@
    "url": "https://joetay.com/hdb-prices/sengkang/4-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-31",
+   "dateModified": "2027-01-01",
    "temporalCoverage": "2026-01/2026-12",
    "spatialCoverage": {
     "@type": "Place",
@@ -382,6 +382,8 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+#by-street+p+.detail-table{margin-block:12px}
+#by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .town-comparison span{font-size:.9rem;color:var(--muted)}
 .town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
@@ -824,43 +826,44 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Floor">13 and above</td><td role="cell" data-label="Median">$663,000</td><td role="cell" data-label="Sales">303</td></tr>
     </tbody>
   </table></div>
-  <h2 id="by-street">Prices by street</h2>
+  <h2 id="by-street">Which Sengkang streets had <span class="room-label">4-room</span> flats at $650,000 or less?</h2>
+  <p>From Jan 2026 to Dec 2026, <strong>470 4-room flats sold for $650,000 or less</strong> across 253 blocks on 28 streets. Rivervale Crescent had the most sales within budget (81 of 87). All 81 had at least 60 years left on the lease.</p>
   <div class="tbl detail-table"><table class="mini" role="table">
-    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Up to $650,000</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE RD">Fernvale Road</span></td><td role="cell" data-label="Median">$645,000</td><td role="cell" data-label="Sales">98</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE CRES">Rivervale Crescent</span></td><td role="cell" data-label="Median">$585,000</td><td role="cell" data-label="Sales">87</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE LINK">Fernvale Link</span></td><td role="cell" data-label="Median">$650,000</td><td role="cell" data-label="Sales">81</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE LINK">Compassvale Link</span></td><td role="cell" data-label="Median">$789,888</td><td role="cell" data-label="Sales">49</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE CRES">Compassvale Crescent</span></td><td role="cell" data-label="Median">$678,000</td><td role="cell" data-label="Sales">48</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE RD">Anchorvale Road</span></td><td role="cell" data-label="Median">$651,888</td><td role="cell" data-label="Sales">43</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE DR">Compassvale Drive</span></td><td role="cell" data-label="Median">$630,000</td><td role="cell" data-label="Sales">37</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST WAY">Sengkang West Way</span></td><td role="cell" data-label="Median">$638,000</td><td role="cell" data-label="Sales">35</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE LINK">Anchorvale Link</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Sales">33</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE LANE">Compassvale Lane</span></td><td role="cell" data-label="Median">$628,044</td><td role="cell" data-label="Sales">32</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG CTRL">Sengkang Central</span></td><td role="cell" data-label="Median">$784,444</td><td role="cell" data-label="Sales">30</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE DR">Rivervale Drive</span></td><td role="cell" data-label="Median">$560,000</td><td role="cell" data-label="Sales">27</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE CRES">Anchorvale Crescent</span></td><td role="cell" data-label="Median">$705,888</td><td role="cell" data-label="Sales">25</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE ST">Rivervale Street</span></td><td role="cell" data-label="Median">$570,444</td><td role="cell" data-label="Sales">22</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE LANE">Anchorvale Lane</span></td><td role="cell" data-label="Median">$655,000</td><td role="cell" data-label="Sales">21</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE BOW">Compassvale Bow</span></td><td role="cell" data-label="Median">$758,888</td><td role="cell" data-label="Sales">21</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST AVE">Sengkang East Avenue</span></td><td role="cell" data-label="Median">$826,000</td><td role="cell" data-label="Sales">19</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE WALK">Compassvale Walk</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Sales">18</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE ST">Compassvale Street</span></td><td role="cell" data-label="Median">$578,000</td><td role="cell" data-label="Sales">17</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE ST">Fernvale Street</span></td><td role="cell" data-label="Median">$660,000</td><td role="cell" data-label="Sales">15</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE ST">Anchorvale Street</span></td><td role="cell" data-label="Median">$691,944</td><td role="cell" data-label="Sales">14</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST WAY">Sengkang East Way</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Sales">14</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE DR">Anchorvale Drive</span></td><td role="cell" data-label="Median">$550,000</td><td role="cell" data-label="Sales">11</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE RD">Compassvale Road</span></td><td role="cell" data-label="Median">$580,000</td><td role="cell" data-label="Sales">11</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST RD">Sengkang West Road</span></td><td role="cell" data-label="Median">$660,888</td><td role="cell" data-label="Sales">9</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE LANE">Fernvale Lane</span></td><td role="cell" data-label="Median">$660,000</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE WALK">Rivervale Walk</span></td><td role="cell" data-label="Median">$610,000</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST AVE">Sengkang West Avenue</span></td><td role="cell" data-label="Median">$656,500</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JLN KAYU">Jalan Kayu</span></td><td role="cell" data-label="Median">$646,000</td><td role="cell" data-label="Sales">6</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST RD">Sengkang East Road</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">2</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE CRES">Rivervale Crescent</span></td><td role="cell" data-label="Median">$585,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="RIVERVALE CRES" data-street-limit="650000">81 of 87</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE RD">Fernvale Road</span></td><td role="cell" data-label="Median">$645,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="FERNVALE RD" data-street-limit="650000">55 of 98</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE LINK">Fernvale Link</span></td><td role="cell" data-label="Median">$650,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="FERNVALE LINK" data-street-limit="650000">44 of 81</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE DR">Rivervale Drive</span></td><td role="cell" data-label="Median">$560,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="RIVERVALE DR" data-street-limit="650000">27 of 27</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE LANE">Compassvale Lane</span></td><td role="cell" data-label="Median">$628,044</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE LANE" data-street-limit="650000">24 of 32</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST WAY">Sengkang West Way</span></td><td role="cell" data-label="Median">$638,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="SENGKANG WEST WAY" data-street-limit="650000">23 of 35</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE ST">Rivervale Street</span></td><td role="cell" data-label="Median">$570,444</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="RIVERVALE ST" data-street-limit="650000">22 of 22</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE RD">Anchorvale Road</span></td><td role="cell" data-label="Median">$651,888</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE RD" data-street-limit="650000">21 of 43</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE LINK">Anchorvale Link</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE LINK" data-street-limit="650000">21 of 33</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE DR">Compassvale Drive</span></td><td role="cell" data-label="Median">$630,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE DR" data-street-limit="650000">20 of 37</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE CRES">Compassvale Crescent</span></td><td role="cell" data-label="Median">$678,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE CRES" data-street-limit="650000">17 of 48</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE WALK">Compassvale Walk</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE WALK" data-street-limit="650000">17 of 18</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE ST">Compassvale Street</span></td><td role="cell" data-label="Median">$578,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE ST" data-street-limit="650000">17 of 17</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST WAY">Sengkang East Way</span></td><td role="cell" data-label="Median">$615,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="SENGKANG EAST WAY" data-street-limit="650000">13 of 14</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE DR">Anchorvale Drive</span></td><td role="cell" data-label="Median">$550,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE DR" data-street-limit="650000">11 of 11</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE RD">Compassvale Road</span></td><td role="cell" data-label="Median">$580,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE RD" data-street-limit="650000">11 of 11</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE LANE">Anchorvale Lane</span></td><td role="cell" data-label="Median">$655,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE LANE" data-street-limit="650000">10 of 21</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="RIVERVALE WALK">Rivervale Walk</span></td><td role="cell" data-label="Median">$610,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="RIVERVALE WALK" data-street-limit="650000">8 of 8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE ST">Fernvale Street</span></td><td role="cell" data-label="Median">$660,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="FERNVALE ST" data-street-limit="650000">6 of 15</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="FERNVALE LANE">Fernvale Lane</span></td><td role="cell" data-label="Median">$660,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="FERNVALE LANE" data-street-limit="650000">4 of 8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE ST">Anchorvale Street</span></td><td role="cell" data-label="Median">$691,944</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE ST" data-street-limit="650000">3 of 14</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST AVE">Sengkang West Avenue</span></td><td role="cell" data-label="Median">$656,500</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="SENGKANG WEST AVE" data-street-limit="650000">3 of 8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JLN KAYU">Jalan Kayu</span></td><td role="cell" data-label="Median">$646,000</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="JLN KAYU" data-street-limit="650000">3 of 6</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE LINK">Compassvale Link</span></td><td role="cell" data-label="Median">$789,888</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE LINK" data-street-limit="650000">2 of 49</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="ANCHORVALE CRES">Anchorvale Crescent</span></td><td role="cell" data-label="Median">$705,888</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="ANCHORVALE CRES" data-street-limit="650000">2 of 25</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG WEST RD">Sengkang West Road</span></td><td role="cell" data-label="Median">$660,888</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="SENGKANG WEST RD" data-street-limit="650000">2 of 9</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST RD">Sengkang East Road</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="SENGKANG EAST RD" data-street-limit="650000">2 of 2</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="COMPASSVALE BOW">Compassvale Bow</span></td><td role="cell" data-label="Median">$758,888</td><td role="cell" data-label="Up to $650,000"><span data-budget-street="COMPASSVALE BOW" data-street-limit="650000">1 of 21</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG CTRL">Sengkang Central</span></td><td role="cell" data-label="Median">$784,444</td><td role="cell" data-label="Up to $650,000">0 of 30</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SENGKANG EAST AVE">Sengkang East Avenue</span></td><td role="cell" data-label="Median">$826,000</td><td role="cell" data-label="Up to $650,000">0 of 19</td></tr>
     </tbody>
   </table></div>
-  <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
+  <p class="src">Medians include sales at all prices. A dash means fewer than 5 sales on that street. <a href="#for-sale">Find current listings</a>.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>

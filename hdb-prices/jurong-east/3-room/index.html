@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/jurong-east/3-room/",
  "description": "Jurong East 3-room flats sold for a median $405,000 in the 12 months to Dec 2026. 93 of 189 sales were $400,000 or less. Compare MRT stations.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-31",
+ "dateModified": "2027-01-01",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -90,7 +90,7 @@
    "url": "https://joetay.com/hdb-prices/jurong-east/3-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-31",
+   "dateModified": "2027-01-01",
    "temporalCoverage": "2026-01/2026-12",
    "spatialCoverage": {
     "@type": "Place",
@@ -381,6 +381,8 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+#by-street+p+.detail-table{margin-block:12px}
+#by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .town-comparison span{font-size:.9rem;color:var(--muted)}
 .town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
@@ -789,21 +791,22 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Floor">13 and above</td><td role="cell" data-label="Median">$510,500</td><td role="cell" data-label="Sales">20</td></tr>
     </tbody>
   </table></div>
-  <h2 id="by-street">Prices by street</h2>
+  <h2 id="by-street">Which Jurong East streets had <span class="room-label">3-room</span> flats at $400,000 or less?</h2>
+  <p>From Jan 2026 to Dec 2026, <strong>93 3-room flats sold for $400,000 or less</strong> across 51 blocks on 7 streets. Teban Gdns Road had the most sales within budget (22 of 38). 1 of those 22 had at least 60 years left on the lease.</p>
   <div class="tbl detail-table"><table class="mini" role="table">
-    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Up to $400,000</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 24">Jurong East Street 24</span></td><td role="cell" data-label="Median">$408,000</td><td role="cell" data-label="Sales">41</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TEBAN GDNS RD">Teban Gdns Road</span></td><td role="cell" data-label="Median">$380,000</td><td role="cell" data-label="Sales">38</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 32">Jurong East Street 32</span></td><td role="cell" data-label="Median">$404,000</td><td role="cell" data-label="Sales">36</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 21">Jurong East Street 21</span></td><td role="cell" data-label="Median">$400,000</td><td role="cell" data-label="Sales">33</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 13">Jurong East Street 13</span></td><td role="cell" data-label="Median">$418,000</td><td role="cell" data-label="Sales">21</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="PANDAN GDNS">Pandan Gdns</span></td><td role="cell" data-label="Median">$352,500</td><td role="cell" data-label="Sales">12</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST AVE 1">Jurong East Avenue 1</span></td><td role="cell" data-label="Median">$418,000</td><td role="cell" data-label="Sales">7</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 31">Jurong East Street 31</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">1</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TEBAN GDNS RD">Teban Gdns Road</span></td><td role="cell" data-label="Median">$380,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="TEBAN GDNS RD" data-street-limit="400000">22 of 38</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 24">Jurong East Street 24</span></td><td role="cell" data-label="Median">$408,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="JURONG EAST ST 24" data-street-limit="400000">18 of 41</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 32">Jurong East Street 32</span></td><td role="cell" data-label="Median">$404,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="JURONG EAST ST 32" data-street-limit="400000">18 of 36</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 21">Jurong East Street 21</span></td><td role="cell" data-label="Median">$400,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="JURONG EAST ST 21" data-street-limit="400000">17 of 33</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="PANDAN GDNS">Pandan Gdns</span></td><td role="cell" data-label="Median">$352,500</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="PANDAN GDNS" data-street-limit="400000">12 of 12</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 13">Jurong East Street 13</span></td><td role="cell" data-label="Median">$418,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="JURONG EAST ST 13" data-street-limit="400000">5 of 21</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST AVE 1">Jurong East Avenue 1</span></td><td role="cell" data-label="Median">$418,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="JURONG EAST AVE 1" data-street-limit="400000">1 of 7</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="JURONG EAST ST 31">Jurong East Street 31</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $400,000">0 of 1</td></tr>
     </tbody>
   </table></div>
-  <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
+  <p class="src">Medians include sales at all prices. A dash means fewer than 5 sales on that street. <a href="#for-sale">Find current listings</a>.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>

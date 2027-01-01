@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/bukit-batok/2-room/",
  "description": "Bukit Batok 2-room flats sold for a median $380,000 in the 12 months to Dec 2026. 79 of 93 sales were $400,000 or less. Compare sales by block.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-31",
+ "dateModified": "2027-01-01",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -85,7 +85,7 @@
    "url": "https://joetay.com/hdb-prices/bukit-batok/2-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-31",
+   "dateModified": "2027-01-01",
    "temporalCoverage": "2026-01/2026-12",
    "spatialCoverage": {
     "@type": "Place",
@@ -360,6 +360,8 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+#by-street+p+.detail-table{margin-block:12px}
+#by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .town-comparison span{font-size:.9rem;color:var(--muted)}
 .town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
@@ -716,18 +718,19 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Floor">13 and above</td><td role="cell" data-label="Median">$399,000</td><td role="cell" data-label="Sales">34</td></tr>
     </tbody>
   </table></div>
-  <h2 id="by-street">Prices by street</h2>
+  <h2 id="by-street">Which Bukit Batok streets had <span class="room-label">2-room</span> flats at $400,000 or less?</h2>
+  <p>From Jan 2026 to Dec 2026, <strong>79 2-room flats sold for $400,000 or less</strong> across 24 blocks on 5 streets. Bukit Batok West Avenue 9 had the most sales within budget (40 of 49). All 40 had at least 60 years left on the lease.</p>
   <div class="tbl detail-table"><table class="mini" role="table">
-    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Up to $400,000</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 9">Bukit Batok West Avenue 9</span></td><td role="cell" data-label="Median">$380,000</td><td role="cell" data-label="Sales">49</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 8">Bukit Batok West Avenue 8</span></td><td role="cell" data-label="Median">$375,000</td><td role="cell" data-label="Sales">23</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 6">Bukit Batok West Avenue 6</span></td><td role="cell" data-label="Median">$385,000</td><td role="cell" data-label="Sales">12</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 5">Bukit Batok West Avenue 5</span></td><td role="cell" data-label="Median">$370,000</td><td role="cell" data-label="Sales">5</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 6">Bukit Batok East Avenue 6</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">4</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 9">Bukit Batok West Avenue 9</span></td><td role="cell" data-label="Median">$380,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="BT BATOK WEST AVE 9" data-street-limit="400000">40 of 49</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 8">Bukit Batok West Avenue 8</span></td><td role="cell" data-label="Median">$375,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="BT BATOK WEST AVE 8" data-street-limit="400000">21 of 23</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 6">Bukit Batok West Avenue 6</span></td><td role="cell" data-label="Median">$385,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="BT BATOK WEST AVE 6" data-street-limit="400000">10 of 12</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK WEST AVE 5">Bukit Batok West Avenue 5</span></td><td role="cell" data-label="Median">$370,000</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="BT BATOK WEST AVE 5" data-street-limit="400000">5 of 5</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="BT BATOK EAST AVE 6">Bukit Batok East Avenue 6</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $400,000"><span data-budget-street="BT BATOK EAST AVE 6" data-street-limit="400000">3 of 4</span></td></tr>
     </tbody>
   </table></div>
-  <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
+  <p class="src">Medians include sales at all prices. A dash means fewer than 5 sales on that street. <a href="#for-sale">Find current listings</a>.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
