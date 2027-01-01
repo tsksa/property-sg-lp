@@ -523,39 +523,38 @@ export function recentTownRanks(st) {
   });
   const ranks = townPriceRanks(latest);
   if (ranks.size < 2) return null;
-  return { page: st.page, recent, latest, ranks, annualRanks: st.ranks };
+  return { page: st.page, to: st.to, recent, latest, ranks, annualRanks: st.ranks };
 }
 
-// Include zero sales and link to the national comparison even where
-// this town has too few sales for a rank.
+function periodCell({ med, n } = { n: 0 }, place, compact = false) {
+  const count = n === 1 ? '1 sale' : `${num(n)} sales`;
+  const price = place ? money(med) : 'Unranked';
+  const rank = place ? `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}<br>` : '';
+  const note = rank + count;
+  return price + '<br>' + (compact ? note : `<span class="md-note">${note}</span>`);
+}
+
+// Target the content inside the disclosure. Following a link from the CSV
+// then opens the table natively, including when JavaScript is disabled.
 export function recentRanksForTown(groups, townSlug, town, esc) {
   const comparisons = groups.filter(Boolean);
   if (!comparisons.length) return '';
-  const { label } = comparisons[0].recent;
-  let ranked = 0;
-  const rows = comparisons.map(({ page, latest, ranks }) => {
+  const { recent, to } = comparisons[0];
+  const rows = comparisons.map(({ page, latest, ranks, annualRanks }) => {
     const row = latest.find(t => t.slug === townSlug);
-    const place = ranks.get(townSlug);
-    if (place) ranked++;
-    const price = place
-      ? `${money(row.med)} <small>${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}</small>`
-      : 'Unranked';
     const link = `<a href="${page.path}#recent-towns">${page.type}</a>`;
-    return `<tr><th scope="row">${link}</th><td>${price}</td><td>${num(row?.n ?? 0)}</td></tr>`;
+    const quarter = periodCell(row, ranks.get(townSlug), true);
+    const year = periodCell(row?.annual, annualRanks.get(townSlug), true);
+    return `<tr><th scope="row">${link}</th><td>${quarter}</td><td>${year}</td></tr>`;
   });
-  const note = ranked
-    ? `Rank 1 is the lowest median among towns with at least ${MIN_TYPE_SALES} sales of that flat type. Ties share a rank.`
-    : `No flat type here reached the ${MIN_TYPE_SALES} sales needed for a rank.`;
   return `
-  <details id="recent-ranks">
-    <summary>Compare 3-month prices and ranks in ${esc(town)}</summary>
-    <p>${label}. ${note} Choose a flat type to compare towns.</p>
-    <div class="tbl"><table class="mini">
-      <thead><tr><th scope="col">Flat type</th><th scope="col">Median &amp; rank</th><th scope="col">Sales</th></tr></thead>
-      <tbody>
-        ${rows.join('\n        ')}
-      </tbody>
-    </table></div>
+  <details class="town-comparison">
+    <summary>Compare 3-month and 12-month ranks in ${esc(town)}</summary>
+    <p id="recent-ranks" tabindex="-1">The year to ${monthLabel(to)} includes ${recent.label}. Rank 1 is the lowest median. Ties share a rank. Ranks need at least ${MIN_TYPE_SALES} sales per flat type, town and period.</p>
+    <div class="tbl"><table class="mini" aria-label="${esc(town)} prices and ranks">
+    <thead><tr><th scope="col">Flat type</th><th scope="col">3 months</th><th scope="col">12 months</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table></div>
+    <p>${rankComparisonLink(to)}.</p>
   </details>`;
 }
 
@@ -568,12 +567,6 @@ function recentTownPrices(st, townLink, esc) {
   const leaders = latest.filter(t => ranks.get(t.slug)?.rank === 1);
   const names = list(leaders.map(t => esc(t.annual.town)));
   const lowest = `${names} ${leaders.length > 1 ? 'shared' : 'had'} the lowest median at ${money(leaders[0].med)}.`;
-  const cell = ({ med, n }, place) => {
-    const count = n === 1 ? '1 sale' : `${num(n)} sales`;
-    if (!place) return `Unranked<br><span class="md-note">${count}</span>`;
-    const rank = `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}`;
-    return `${money(med)}<br><span class="md-note">${rank}<br>${count}</span>`;
-  };
   const { type } = st.page;
   return `
   <h2 id="recent-towns" tabindex="-1">Which ${leaders.length === 1 ? 'town' : 'towns'} had the lowest ${type} resale prices in the last 3 months?</h2>
@@ -582,7 +575,7 @@ function recentTownPrices(st, townLink, esc) {
     <summary>Compare 3-month and 12-month prices in all ${latest.length} towns</summary>
     <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
 ${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 months', '12 months'],
-    latest.map(t => [townLink(t.annual), cell(t, ranks.get(t.slug)), cell(t.annual, st.ranks.get(t.slug))]))}
+    latest.map(t => [townLink(t.annual), periodCell(t, ranks.get(t.slug)), periodCell(t.annual, st.ranks.get(t.slug))]))}
     <p>${rankComparisonLink(st.to)} across flat types.</p>
     <p>Prices depend on the mix of flats sold. <a href="#by-town">Compare the typical remaining lease and price range over 12 months</a>.</p>
   </details>`;
