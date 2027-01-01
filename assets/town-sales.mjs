@@ -203,29 +203,42 @@ function firstMonth(to, months) {
   return date.toISOString().slice(0, 7);
 }
 
-function priceButtons(type, to, show) {
-  const table = document.querySelector('#medians table.mini');
-  const row = table?.querySelector(`th a[href="#${type}"]`)?.closest('tr');
+function tableButtons(table, selector, type, show, ranked = false) {
+  const row = table?.querySelector(selector)?.closest('tr');
   const periods = [];
-  if (!row || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return periods;
+  if (!row) return periods;
   for (const cell of Array.from(row.cells).slice(1)) {
     const header = table.tHead?.rows[0]?.cells[cell.cellIndex]?.textContent.trim();
     const months = Number(header?.match(/^(3|6|12) months$/)?.[1]);
     const caption = cell.lastChild?.nodeValue?.trim();
-    const count = Number(caption?.match(/^(\d+) sales$/)?.[1]);
-    const price = cell.querySelector('b')?.textContent;
+    const sales = caption?.match(/^(\d{1,3}(?:,\d{3})+|\d+) sales$/)?.[1];
+    const count = Number(sales?.replaceAll(',', ''));
+    // Ranked cells add a line for the place between the price and sale count.
+    const place = ranked && cell.childNodes[2]?.nodeValue;
+    if (ranked && (cell.childNodes.length !== 5 || cell.childNodes[1].nodeName !== 'BR' ||
+        cell.childNodes[3].nodeName !== 'BR' || !/^(?:Joint rank|Rank) \d+ of \d+$/.test(place))) continue;
+    const price = ranked ? cell.firstChild.nodeValue : cell.querySelector('b')?.textContent;
     const cents = price && priceCents(price);
     // A suppressed median or an unfamiliar layout stays plain text.
     if (!months || !count || count < 10 || !cents || cents % 100) continue;
     const button = node('button', '', 'ts-comparison');
     button.type = 'button';
-    button.setAttribute('aria-label', `${price} ${caption} · View ${type} flat sales over ${header}`);
-    button.append(node('b', price), ' ', node('span', caption));
+    const label = place ? `${price} ${place} ${caption}` : `${price} ${caption}`;
+    button.setAttribute('aria-label', `${label} · View ${flatName(type)} flat sales over ${header}`);
+    button.append(node('b', price));
+    if (place) button.append(node('br'), place);
+    button.append(' ', node('span', caption));
     const comparison = { months, count, median: cents / 100, button };
     periods.push(comparison);
     button.addEventListener('click', () => show({ comparison }));
     cell.replaceChildren(button);
   }
+  return periods;
+}
+
+function priceButtons(type, to, show) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return [];
+  const periods = tableButtons(document.querySelector('#medians table.mini'), `th a[href="#${type}"]`, type, show);
   const figure = document.querySelector(`[data-ts-recent] strong[data-ts-flat="${type}"]`);
   const recent = periods.find(p => p.months === 3);
   if (figure && recent) {
@@ -291,6 +304,16 @@ function stationButtons(section, show) {
   note.append(actions);
 }
 
+function recentWindows(verified, to) {
+  // A town can show a six-month summary and a three-month rank.
+  // Offer each verified window once, even when both tables use it.
+  const windows = new Map();
+  for (const p of verified) {
+    if (p.months < 12 && !p.limit) windows.set(firstMonth(to, p.months), p);
+  }
+  return windows;
+}
+
 function mount(panel, rows, data, type, samples, periods, space, heading, saved) {
   // A street can have sales in another flat type only. Keep its name so
   // the search can return zero instead of picking a similarly named road.
@@ -350,12 +373,13 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     filters.append(info);
   }
   const verified = new Set(periods.filter(p => comparisonSales(rows, data.to, p)));
-  const recent = periods.find(p => p.months < 12 && verified.has(p));
+  const windows = recentWindows(verified, data.to);
   let period;
-  if (recent) {
+  if (windows.size) {
     period = field('Registration period', node('select', '', 'ts-period'));
-    for (const months of [12, recent.months]) {
-      period.add(new Option(`${months} months`, firstMonth(data.to, months)));
+    period.add(new Option('12 months', data.from));
+    for (const [from, { months }] of windows) {
+      period.add(new Option(`${months} months`, from));
     }
   }
   const order = field('Sort by', node('select'));
@@ -416,13 +440,15 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
   tools.append(toggle, back);
   panel.replaceChildren(tools, filters, status, useLowest, clearLease, list, pages, note);
 
-  let page = 0, current = false;
+  let page = 0, current = false, comparingPeriod = false;
   function render(index = 0) {
     if (model) caption.textContent = model.selectedOptions[0].text;
     const selected = station?.value;
     const from = period?.value || data.from;
     const full = from === data.from;
-    const periodTitle = full ? '' : `${type} · ${recent.count} sales over ${recent.months} months`;
+    const recent = windows.get(from);
+    const periodTitle = full && !comparingPeriod ? ''
+      : `${flatName(type)} · ${recent?.count ?? rows.length} sales over ${recent?.months ?? 12} months`;
     heading(selected ? `${flatName(type)} near ${selected} MRT` : periodTitle);
     const local = selected ? samples.get(selected) : rows;
     const sample = full ? local : local.filter(r => r.month >= from);
@@ -470,7 +496,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
         if (hint) status.append(node('span', hint, 'ts-lease-hint'));
         else if (!capped) status.textContent += ' Change or clear the filters.';
       }
-      if (!full || capped) {
+      if (!full || capped || comparingPeriod) {
         const dates = `${monthLabel(from)} to ${monthLabel(data.to)}`;
         const context = capped ? `${flatName(type)} · ${dates}` : dates;
         const line = node('span', context, 'ts-dates');
@@ -537,6 +563,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     }
     if (station) station.value = near?.name || '';
     order.value = near && !near.within ? 'low' : 'newest';
+    comparingPeriod = !!comparison;
     if (period) period.value = data.from;
     const sample = size && townSelection(rows, {
       budget: cap, lease: '60plus', minArea: size.minArea, minStorey: size.minStorey,
@@ -586,6 +613,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     for (const [name, select] of Object.entries(selects)) if (select) filters[name] = select.value;
     return filters;
   }
+  if (period && saved && saved.period === undefined) saved = { ...saved, period: data.from };
   if (model && saved && saved.model === undefined) saved = { ...saved, model: '' };
   if (saved && validInputs(saved.address, saved.budget) && Object.entries(selects).every(([name, select]) =>
     select ? [...select.options].some(option => option.value === saved[name]) : saved[name] === undefined)) {
@@ -770,6 +798,8 @@ function setup({ town, to, counts }) {
       open();
     }
     const periods = priceButtons(type, to, reveal);
+    const ranks = document.querySelector('details.town-comparison table.mini');
+    periods.push(...tableButtons(ranks, `th a[href="/hdb-prices/${type}-flat-prices.html#recent-${town}"]`, type, reveal, true));
     // A single comparison may open lists in two different flat-type sections.
     document.querySelectorAll(`[data-ts-ceiling] [data-ts-flat="${type}"]`)
       .forEach(head => annualBudgetButton(head, type, reveal));
