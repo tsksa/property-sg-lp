@@ -18,14 +18,23 @@ export function townPricesCsv({ indexRows, singapore, window12, flatTypes, sourc
       window12[11], window12[0], row.n, Math.round(row.med), Math.round(row.psf), change];
     for (const type of flatTypes) {
       const sample = row.types[type];
-      if (sample?.n >= MIN_TYPE_SALES) values.push(Math.round(sample.med), sample.n);
-      else values.push('', '');
+      const count = row.typeCounts[type];
+      if (!Number.isInteger(count) || count < 0 || count > row.n ||
+          (sample && sample.n !== count) || (count >= MIN_TYPE_SALES && !sample)) {
+        throw new Error(`Inconsistent ${type} sales for ${national ? 'Singapore' : row.town}`);
+      }
+      values.push(count >= MIN_TYPE_SALES ? Math.round(sample.med) : '', count);
     }
     return [...values, sourceUrl, licence].map(csvField).join(',');
   }
 
   if (window12.length !== 12 || indexRows.reduce((n, row) => n + row.n, 0) !== singapore.n) {
     throw new Error('HDB table has an incomplete period or inconsistent sales totals');
+  }
+  for (const type of flatTypes) {
+    if (indexRows.reduce((sum, row) => sum + row.typeCounts[type], 0) !== singapore.typeCounts[type]) {
+      throw new Error(`Town counts do not add up to Singapore sales for ${type}`);
+    }
   }
   return [columns.join(','), ...indexRows.map(row => record(row, false)), record(singapore, true), ''].join('\n');
 }
