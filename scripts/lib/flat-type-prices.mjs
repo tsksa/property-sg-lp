@@ -192,6 +192,37 @@ export function townRankingsCsv(st, { url, isBasedOn, license }) {
   return [columns.join(','), ...rows, ''].join('\n');
 }
 
+export const RANK_COMPARISON_CSV = 'hdb-town-rankings.csv';
+
+export function rankComparisonLink(to, compact = false) {
+  const label = compact ? 'Ranks CSV' : 'Save 3-month and 12-month town rankings (CSV)';
+  const context = compact ? ` aria-label="Ranks CSV by flat type for the 3 and 12 months to ${monthLabel(to)}"` : '';
+  return `<a href="/hdb-prices/${RANK_COMPARISON_CSV}" download="hdb-town-rankings-to-${to}.csv"${context}>${label}</a>`;
+}
+
+// Each period has its own pool of eligible towns. Preserve the count
+// and the size of that pool even when this town cannot be ranked.
+export function rankComparisonCsv({ groups, window12, url, sourceUrl, licence }) {
+  const fields = ['from_month', 'registered_sales', 'median_price_sgd', 'rank_lowest_median', 'towns_ranked', 'tied'];
+  const columns = ['town', 'flat_type', 'through_month', ...fields.map(f => f + '_3m'), ...fields.map(f => f + '_12m'),
+    'minimum_sales_for_rank', 'town_comparison', 'hdb_source', 'licence'];
+  function period(month, row, ranks) {
+    const place = ranks.get(row.slug);
+    return [month, row.n, place ? Math.round(row.med) : '', place?.rank ?? '',
+      ranks.size, place ? (place.tied ? 'yes' : 'no') : ''];
+  }
+  const rows = [];
+  for (const { page, latest, ranks, annualRanks } of groups) {
+    const towns = [...latest].sort((a, b) => a.annual.town.localeCompare(b.annual.town));
+    for (const row of towns) {
+      rows.push([row.annual.town, page.type, window12[0],
+        ...period(window12[2], row, ranks), ...period(window12[11], row.annual, annualRanks),
+        MIN_TYPE_SALES, `${url}${row.slug}/#recent-ranks`, sourceUrl, licence].map(csvField).join(','));
+    }
+  }
+  return [columns.join(','), ...rows, ''].join('\n');
+}
+
 export function flatTypeStats({ all, window12, page }) {
   const rows = all.filter((r) => r.flat_type === page.ft && window12.includes(r.month) && Number.isFinite(priceOf(r)));
   if (rows.length < 100) throw new Error(`too few ${page.type} sales for a Singapore page (${rows.length})`);
@@ -492,7 +523,7 @@ export function recentTownRanks(st) {
   });
   const ranks = townPriceRanks(latest);
   if (ranks.size < 2) return null;
-  return { page: st.page, recent, latest, ranks };
+  return { page: st.page, recent, latest, ranks, annualRanks: st.ranks };
 }
 
 // Include zero sales and link to the national comparison even where
@@ -552,6 +583,7 @@ function recentTownPrices(st, townLink, esc) {
     <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
 ${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 months', '12 months'],
     latest.map(t => [townLink(t.annual), cell(t, ranks.get(t.slug)), cell(t.annual, st.ranks.get(t.slug))]))}
+    <p>${rankComparisonLink(st.to)} across flat types.</p>
     <p>Prices depend on the mix of flats sold. <a href="#by-town">Compare the typical remaining lease and price range over 12 months</a>.</p>
   </details>`;
 }

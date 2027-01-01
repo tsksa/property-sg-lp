@@ -192,7 +192,7 @@ export function buildTownSchema({ t, canonical, generatedAt, window12, cur, yoy,
 
 /** Dataset + FAQPage nodes for the /hdb-prices/ hub page. */
 export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API, singapore = null, dateModified = null,
-  window12, csvUrl }) {
+  window12, csvUrl, rankCsvUrl }) {
   const sourceUrl = `https://data.gov.sg/datasets/${DATASET}/view`;
   const totalTx = indexRows.reduce((sum, r) => sum + r.n, 0);
   const period = `the 12 months to ${monthLabel(generatedAt)}`;
@@ -208,7 +208,11 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     license: LICENCE,
     isAccessibleForFree: true,
     ...(window12 ? { temporalCoverage: monthRange(window12) } : {}),
-    ...(csvUrl ? { distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: csvUrl }] } : {}),
+    ...(csvUrl ? { distribution: [
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: csvUrl },
+      ...(rankCsvUrl ? [{ '@type': 'DataDownload', name: '3-month and 12-month town rankings by flat type',
+        encodingFormat: 'text/csv', contentUrl: rankCsvUrl }] : []),
+    ] } : {}),
     ...(dateModified ? { dateModified } : {}),
     // The medians are PropertySG's own calculation; isBasedOn names the official data.
     creator: { '@type': 'RealEstateAgent', '@id': 'https://joetay.com/#agent', name: 'PropertySG', url: 'https://joetay.com/' },
@@ -293,7 +297,7 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     ));
     faq.mainEntity.push(question(
       'Can I download HDB resale prices by town and flat type?',
-      `Yes. Choose Save CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file covers 12 months. It gives median prices for 2-room to 5-room and Executive flats, plus sales counts for all seven flat types, including 1-room and multi-generation flats. Below ${HUB_MIN_TYPE_SALES} sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals.`,
+      `Yes. Choose Prices CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file covers 12 months. It gives median prices for 2-room to 5-room and Executive flats, plus sales counts for all seven flat types, including 1-room and multi-generation flats. Below ${HUB_MIN_TYPE_SALES} sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals.${rankCsvUrl ? ' Choose Ranks CSV for the 3-month and 12-month rankings by flat type.' : ''}`,
     ));
   }
   return [dataset, faq];

@@ -1460,6 +1460,9 @@ test('the HDB download, table and dataset describe the same prices, months and s
   const [from, through] = data.temporalCoverage.split('/');
   assert.deepEqual(data.distribution, [{
     '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://joetay.com/hdb-prices/' + HUB_CSV,
+  }, {
+    '@type': 'DataDownload', name: '3-month and 12-month town rankings by flat type',
+    encodingFormat: 'text/csv', contentUrl: 'https://joetay.com/hdb-prices/hdb-town-rankings.csv',
   }]);
   const file = `href="/hdb-prices/${HUB_CSV}" download="hdb-resale-prices-${from}-to-${through}.csv"`;
   assert.equal(html.split(file).length - 1, 2);
