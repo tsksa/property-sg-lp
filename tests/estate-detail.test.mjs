@@ -467,8 +467,8 @@ test('MRT budget answers distinguish price and lease leaders and include every t
   assert.ok(both.includes('Khatib MRT and Yishun MRT tied for the most (1 sale each).'));
   assert.ok(render([8, 2], [5, 2]).includes('tied for the most (2 sales each).'));
   assert.ok(render([8, 0], [8, 0]).includes('No flat meeting the price limit in these station groups had at least 60 years'));
-  assert.doesNotMatch(render([8, 6], [5, 1]), /href="#mrt-budget"| had the most /);
-  assert.doesNotMatch(render([8, 1], [6, 5], true), /href="#mrt-budget"| had the most | tied for the most /);
+  assert.doesNotMatch(render([8, 6], [5, 1]), /href="#mrt-budget"|MRT had the most /);
+  assert.doesNotMatch(render([8, 1], [6, 5], true), /href="#mrt-budget"|MRT had the most |MRT tied for the most /);
 });
 
 test('LRT sale filters combine with price, floor area and lease, including the boundaries', () => {
@@ -904,8 +904,59 @@ test('town and maisonette pages agree on the street link, limit and transaction 
   }
   for (const p of pages) {
     assert.doesNotMatch(p.html, /lease explains little/);
-    if (!p.page.model) assert.doesNotMatch(p.html, /data-budget-street=/);
+    if (!p.page.added && !p.page.model) assert.doesNotMatch(p.html, /data-budget-street=/);
   }
+});
+
+test('flat guides show exact budget counts by street with medians at all prices', () => {
+  for (const { page, html, dir } of pages.filter(p => p.page.added && !p.page.model)) {
+    const section = html.split('id="by-street"')[1].split('id="by-quarter"')[0];
+    const budget = '$' + page.budget.toLocaleString('en-SG');
+    assert.ok(section.includes(`Up to ${budget}`), dir);
+    const sales = [...html.matchAll(/<tr data-b="[^"]+" data-s="([^"]+)".*?data-label="Price">([^<]+)</g)];
+    const streets = [...section.matchAll(/data-street-sales="([^"]+)">([^<]+)<.*?data-label="Median">([^<]+)<.*?data-label="Up to [^"]+">(?:<span [^>]*>)?(\d+) of (\d+)/g)];
+    assert.deepEqual(new Set(streets.map(s => s[1])), new Set(sales.map(s => s[1])), dir);
+    let previous = Infinity;
+    for (const [, raw, name, med, n, total] of streets) {
+      const prices = sales.filter(s => s[1] === raw).map(s => priceCents(s[2])).sort((a, b) => a - b);
+      assert.equal(prices.length, Number(total), name);
+      assert.equal(prices.filter(x => x <= page.budget * 100).length, Number(n), name);
+      assert.ok(Number(n) <= previous, dir);
+      previous = Number(n);
+      assert.equal(section.includes(`data-budget-street="${raw}" data-street-limit="${page.budget}"`), Number(n) > 0, name);
+      const mid = prices.length / 2;
+      if (prices.length < 5) assert.equal(med, '–', name);
+      else assert.equal(priceCents(med), Math.round((prices[Math.floor(mid)] + prices[Math.ceil(mid) - 1]) / 200) * 100, name);
+    }
+  }
+});
+
+function streetExample(rows) {
+  const page = DETAIL_PAGES.find(p => p.town === 'JURONG WEST' && p.id === '5-room');
+  const tx = rows.flatMap(([street, years, n, price = page.budget]) => Array.from({ length: n }, () =>
+    sale({ flat_type: page.ft, street_name: street, remaining_lease: years, resale_price: String(price) })));
+  const body = detailBody({ page, t: 'Jurong West', townSlug: 'jurong-west', tx, st: detailStats(tx),
+    window12, compare: [], rent: null, valueCard: '', esc: String });
+  return body.split('id="by-street"')[1].split('id="by-quarter"')[0];
+}
+
+test('every street tied at the limit is named with its own remaining lease count', () => {
+  const example = streetExample([
+    ['ST 11', '59 years 11 months', 5], ['ST 11', '80 years', 2, 600000.01],
+    ['ST 22', '60 years', 5], ['ST 33', '80 years', 12, 605000],
+  ]);
+  assert.match(example, /Street 11 and Street 22 tied for the most sales within budget, with 5 each/);
+  assert.match(example, /none on Street 11 and 5 on Street 22 had at least 60 years left/);
+  assert.ok(!example.includes('data-budget-street="ST 33"'));
+  assert.match(example, /data-street-sales="ST 33">.*0 of 12/);
+});
+
+test('small or incomplete street samples do not support a lease claim', () => {
+  const small = streetExample([['ST 11', '65 years', 4], ['ST 22', '60 years', 3]]);
+  assert.doesNotMatch(small, /most sales within budget|years left on the lease/);
+  const missing = streetExample([['ST 11', '65 years', 4], ['ST 11', '', 1], ['ST 22', '60 years', 3]]);
+  assert.match(missing, /Street 11 had the most sales within budget \(5 of 5\)/);
+  assert.doesNotMatch(missing, /years left on the lease/);
 });
 
 test('the two flat types use the same inclusive price limit, with complete size and lease samples', () => {

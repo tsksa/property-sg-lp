@@ -31,7 +31,7 @@
  "url": "https://joetay.com/hdb-prices/tampines/5-room/",
  "description": "Tampines 5-room flats sold for a median $815,000 in the 12 months to Dec 2026. 305 of 642 sales were $800,000 or less. Compare MRT stations.",
  "inLanguage": "en-SG",
- "dateModified": "2026-12-31",
+ "dateModified": "2027-01-01",
  "isPartOf": {
   "@type": "WebSite",
   "name": "PropertySG",
@@ -90,7 +90,7 @@
    "url": "https://joetay.com/hdb-prices/tampines/5-room/",
    "license": "https://data.gov.sg/open-data-licence",
    "isAccessibleForFree": true,
-   "dateModified": "2026-12-31",
+   "dateModified": "2027-01-01",
    "temporalCoverage": "2026-01/2026-12",
    "spatialCoverage": {
     "@type": "Place",
@@ -381,6 +381,8 @@ html.jt-theme-dark #sales-filter select{color-scheme:dark}
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+#by-street+p+.detail-table{margin-block:12px}
+#by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .town-comparison span{font-size:.9rem;color:var(--muted)}
 .town-comparison span,.vc-comparison span{display:block;text-wrap:balance}
@@ -794,52 +796,53 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr role="row"><td class="l" role="cell" data-label="Floor">13 and above</td><td role="cell" data-label="Median">$954,000</td><td role="cell" data-label="Sales">69</td></tr>
     </tbody>
   </table></div>
-  <h2 id="by-street">Prices by street</h2>
+  <h2 id="by-street">Which Tampines streets had <span class="room-label">5-room</span> flats at $800,000 or less?</h2>
+  <p>From Jan 2026 to Dec 2026, <strong>305 5-room flats sold for $800,000 or less</strong> across 186 blocks on 32 streets. Simei Street 1 had the most sales within budget (29 of 33). All 29 had at least 60 years left on the lease.</p>
   <div class="tbl detail-table"><table class="mini" role="table">
-    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Street</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Up to $800,000</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 61">Tampines Street 61</span></td><td role="cell" data-label="Median">$932,500</td><td role="cell" data-label="Sales">66</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES NTH DR 1">Tampines North Drive 1</span></td><td role="cell" data-label="Median">$925,000</td><td role="cell" data-label="Sales">43</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES CTRL 7">Tampines Central 7</span></td><td role="cell" data-label="Median">$992,944</td><td role="cell" data-label="Sales">38</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 71">Tampines Street 71</span></td><td role="cell" data-label="Median">$795,000</td><td role="cell" data-label="Sales">34</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 1">Simei Street 1</span></td><td role="cell" data-label="Median">$753,000</td><td role="cell" data-label="Sales">33</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 45">Tampines Street 45</span></td><td role="cell" data-label="Median">$745,000</td><td role="cell" data-label="Sales">32</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 9">Tampines Avenue 9</span></td><td role="cell" data-label="Median">$767,500</td><td role="cell" data-label="Sales">30</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 85">Tampines Street 85</span></td><td role="cell" data-label="Median">$915,000</td><td role="cell" data-label="Sales">25</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 8">Tampines Avenue 8</span></td><td role="cell" data-label="Median">$898,000</td><td role="cell" data-label="Sales">23</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 33">Tampines Street 33</span></td><td role="cell" data-label="Median">$732,500</td><td role="cell" data-label="Sales">22</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 21">Tampines Street 21</span></td><td role="cell" data-label="Median">$735,000</td><td role="cell" data-label="Sales">21</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 32">Tampines Street 32</span></td><td role="cell" data-label="Median">$770,000</td><td role="cell" data-label="Sales">19</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 83">Tampines Street 83</span></td><td role="cell" data-label="Median">$780,000</td><td role="cell" data-label="Sales">19</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 12">Tampines Avenue 12</span></td><td role="cell" data-label="Median">$975,000</td><td role="cell" data-label="Sales">18</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 72">Tampines Street 72</span></td><td role="cell" data-label="Median">$792,500</td><td role="cell" data-label="Sales">18</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 22">Tampines Street 22</span></td><td role="cell" data-label="Median">$690,000</td><td role="cell" data-label="Sales">16</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 34">Tampines Street 34</span></td><td role="cell" data-label="Median">$726,944</td><td role="cell" data-label="Sales">16</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 82">Tampines Street 82</span></td><td role="cell" data-label="Median">$868,000</td><td role="cell" data-label="Sales">15</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 86">Tampines Street 86</span></td><td role="cell" data-label="Median">$892,000</td><td role="cell" data-label="Sales">15</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 12">Tampines Street 12</span></td><td role="cell" data-label="Median">$820,000</td><td role="cell" data-label="Sales">13</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI RD">Simei Road</span></td><td role="cell" data-label="Median">$755,000</td><td role="cell" data-label="Sales">12</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 41">Tampines Street 41</span></td><td role="cell" data-label="Median">$770,000</td><td role="cell" data-label="Sales">12</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 43">Tampines Street 43</span></td><td role="cell" data-label="Median">$735,000</td><td role="cell" data-label="Sales">11</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 4">Tampines Avenue 4</span></td><td role="cell" data-label="Median">$792,500</td><td role="cell" data-label="Sales">10</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 7">Tampines Avenue 7</span></td><td role="cell" data-label="Median">$826,000</td><td role="cell" data-label="Sales">10</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI LANE">Simei Lane</span></td><td role="cell" data-label="Median">$960,000</td><td role="cell" data-label="Sales">9</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES CTRL 8">Tampines Central 8</span></td><td role="cell" data-label="Median">$1,040,000</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 42">Tampines Street 42</span></td><td role="cell" data-label="Median">$760,500</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 91">Tampines Street 91</span></td><td role="cell" data-label="Median">$800,000</td><td role="cell" data-label="Sales">8</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 5">Tampines Avenue 5</span></td><td role="cell" data-label="Median">$811,500</td><td role="cell" data-label="Sales">6</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 84">Tampines Street 84</span></td><td role="cell" data-label="Median">$759,000</td><td role="cell" data-label="Sales">6</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 23">Tampines Street 23</span></td><td role="cell" data-label="Median">$745,000</td><td role="cell" data-label="Sales">5</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 81">Tampines Street 81</span></td><td role="cell" data-label="Median">$818,000</td><td role="cell" data-label="Sales">5</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 2">Simei Street 2</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">4</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 4">Simei Street 4</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">4</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 11">Tampines Street 11</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">3</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 24">Tampines Street 24</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">3</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 5">Simei Street 5</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">1</td></tr>
-      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 44">Tampines Street 44</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Sales">1</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 1">Simei Street 1</span></td><td role="cell" data-label="Median">$753,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="SIMEI ST 1" data-street-limit="800000">29 of 33</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 45">Tampines Street 45</span></td><td role="cell" data-label="Median">$745,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 45" data-street-limit="800000">26 of 32</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 33">Tampines Street 33</span></td><td role="cell" data-label="Median">$732,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 33" data-street-limit="800000">22 of 22</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 71">Tampines Street 71</span></td><td role="cell" data-label="Median">$795,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 71" data-street-limit="800000">21 of 34</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 9">Tampines Avenue 9</span></td><td role="cell" data-label="Median">$767,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES AVE 9" data-street-limit="800000">21 of 30</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 21">Tampines Street 21</span></td><td role="cell" data-label="Median">$735,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 21" data-street-limit="800000">20 of 21</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 22">Tampines Street 22</span></td><td role="cell" data-label="Median">$690,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 22" data-street-limit="800000">16 of 16</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 34">Tampines Street 34</span></td><td role="cell" data-label="Median">$726,944</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 34" data-street-limit="800000">16 of 16</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 32">Tampines Street 32</span></td><td role="cell" data-label="Median">$770,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 32" data-street-limit="800000">14 of 19</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 83">Tampines Street 83</span></td><td role="cell" data-label="Median">$780,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 83" data-street-limit="800000">13 of 19</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 72">Tampines Street 72</span></td><td role="cell" data-label="Median">$792,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 72" data-street-limit="800000">12 of 18</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI RD">Simei Road</span></td><td role="cell" data-label="Median">$755,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="SIMEI RD" data-street-limit="800000">12 of 12</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 43">Tampines Street 43</span></td><td role="cell" data-label="Median">$735,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 43" data-street-limit="800000">11 of 11</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 41">Tampines Street 41</span></td><td role="cell" data-label="Median">$770,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 41" data-street-limit="800000">10 of 12</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 42">Tampines Street 42</span></td><td role="cell" data-label="Median">$760,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 42" data-street-limit="800000">7 of 8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 4">Tampines Avenue 4</span></td><td role="cell" data-label="Median">$792,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES AVE 4" data-street-limit="800000">6 of 10</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 84">Tampines Street 84</span></td><td role="cell" data-label="Median">$759,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 84" data-street-limit="800000">6 of 6</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 82">Tampines Street 82</span></td><td role="cell" data-label="Median">$868,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 82" data-street-limit="800000">5 of 15</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 91">Tampines Street 91</span></td><td role="cell" data-label="Median">$800,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 91" data-street-limit="800000">5 of 8</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 23">Tampines Street 23</span></td><td role="cell" data-label="Median">$745,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 23" data-street-limit="800000">5 of 5</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 12">Tampines Street 12</span></td><td role="cell" data-label="Median">$820,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 12" data-street-limit="800000">4 of 13</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 4">Simei Street 4</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="SIMEI ST 4" data-street-limit="800000">4 of 4</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 2">Simei Street 2</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="SIMEI ST 2" data-street-limit="800000">3 of 4</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 11">Tampines Street 11</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 11" data-street-limit="800000">3 of 3</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 24">Tampines Street 24</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 24" data-street-limit="800000">3 of 3</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 8">Tampines Avenue 8</span></td><td role="cell" data-label="Median">$898,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES AVE 8" data-street-limit="800000">2 of 23</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 7">Tampines Avenue 7</span></td><td role="cell" data-label="Median">$826,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES AVE 7" data-street-limit="800000">2 of 10</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 5">Tampines Avenue 5</span></td><td role="cell" data-label="Median">$811,500</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES AVE 5" data-street-limit="800000">2 of 6</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 81">Tampines Street 81</span></td><td role="cell" data-label="Median">$818,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 81" data-street-limit="800000">2 of 5</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES NTH DR 1">Tampines North Drive 1</span></td><td role="cell" data-label="Median">$925,000</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES NTH DR 1" data-street-limit="800000">1 of 43</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES CTRL 7">Tampines Central 7</span></td><td role="cell" data-label="Median">$992,944</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES CTRL 7" data-street-limit="800000">1 of 38</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 44">Tampines Street 44</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000"><span data-budget-street="TAMPINES ST 44" data-street-limit="800000">1 of 1</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 61">Tampines Street 61</span></td><td role="cell" data-label="Median">$932,500</td><td role="cell" data-label="Up to $800,000">0 of 66</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 85">Tampines Street 85</span></td><td role="cell" data-label="Median">$915,000</td><td role="cell" data-label="Up to $800,000">0 of 25</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES AVE 12">Tampines Avenue 12</span></td><td role="cell" data-label="Median">$975,000</td><td role="cell" data-label="Up to $800,000">0 of 18</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES ST 86">Tampines Street 86</span></td><td role="cell" data-label="Median">$892,000</td><td role="cell" data-label="Up to $800,000">0 of 15</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI LANE">Simei Lane</span></td><td role="cell" data-label="Median">$960,000</td><td role="cell" data-label="Up to $800,000">0 of 9</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="TAMPINES CTRL 8">Tampines Central 8</span></td><td role="cell" data-label="Median">$1,040,000</td><td role="cell" data-label="Up to $800,000">0 of 8</td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Street"><span data-street-sales="SIMEI ST 5">Simei Street 5</span></td><td role="cell" data-label="Median">–</td><td role="cell" data-label="Up to $800,000">0 of 1</td></tr>
     </tbody>
   </table></div>
-  <p class="src">A dash means fewer than 5 sales, too few for a fair median.</p>
+  <p class="src">Medians include sales at all prices. A dash means fewer than 5 sales on that street. <a href="#for-sale">Find current listings</a>.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
   <div class="tbl detail-table"><table class="mini" role="table">
     <thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Months</th><th scope="col" role="columnheader">Median</th><th scope="col" role="columnheader">Sales</th></tr></thead>
