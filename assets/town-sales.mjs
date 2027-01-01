@@ -43,6 +43,14 @@ export function parseTownSales(data, { town, to, type, count }) {
     if (!Number.isSafeInteger(from) || !Number.isSafeInteger(through) || from < 1 || from > through) return null;
     rows.push({ month, block, raw: street[0], street: street[1], floor, area, years, cents });
   }
+  // The model breakdown is optional. A stale or incomplete list must
+  // never hide otherwise valid sales or mislabel part of the sample.
+  const { names, indexes } = data.models?.[type] || {};
+  if (Array.isArray(names) && names.every(name => typeof name === 'string' && name.trim()) &&
+      Array.isArray(indexes) && indexes.length === rows.length &&
+      indexes.every(i => Number.isInteger(i) && i >= 0 && i < names.length)) {
+    rows.forEach((row, i) => { row.model = names[indexes[i]]; });
+  }
   return rows;
 }
 
@@ -66,7 +74,7 @@ export function searchTownSales(rows, filters) {
 // Compare against the same homes before applying the price ceiling.
 // The caller has already restricted the sample to the chosen period and MRT.
 function townSelection(rows, {
-  address = '', streets, budget = '', order = 'newest', lease = 'any', minArea = 0, minStorey = 0,
+  address = '', streets, budget = '', order = 'newest', lease = 'any', model = '', minArea = 0, minStorey = 0,
 } = {}) {
   const limit = budget.trim() ? priceCents(budget) : Infinity;
   if (limit === null) return null;
@@ -78,6 +86,7 @@ function townSelection(rows, {
   const names = address.trim() ? streets ?? streetNames(rows) : undefined;
   const matches = saleFilter(address.replace(/\bc['’]wealth\b/gi, 'Commonwealth'), names);
   const comparable = rows.filter(sale =>
+    (!model || sale.model === model) &&
     (!minArea || sale.area >= minArea) && (!minStorey || firstStorey(sale) >= minStorey) &&
     (lease === 'any' || (sale.years !== null && withinLease(sale.years))) &&
     matches(sale.block, sale.raw, sale.street));
@@ -165,6 +174,7 @@ export function townSaleItem(sale) {
   const facts = node('p');
   facts.append(time, ` · ${sale.area} m² · Storeys ${sale.floor}`);
   if (sale.years !== null) facts.append(` · ${sale.years} years left at sale`);
+  if (sale.model) facts.append(` · ${sale.model}`);
   li.append(line, facts);
   return li;
 }
@@ -288,9 +298,10 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
   const filters = node('div', '', 'ts-filters');
   filters.setAttribute('role', 'search');
   filters.setAttribute('aria-label', `${type} sales`);
-  const field = (title, control) => {
+  const field = (title, control, caption) => {
     const label = node('label', title);
     label.append(control);
+    if (caption) label.append(caption);
     filters.append(label);
     return control;
   };
@@ -314,6 +325,17 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
   }
   const area = minimum('Minimum area', 'ts-area', [...rows.map(r => r.area), space?.minArea], ' m²');
   const storey = minimum('Minimum storey', 'ts-storey', [...rows.map(firstStorey), space?.minStorey], '');
+  const models = [...new Set(rows.map(r => r.model))];
+  let model, caption;
+  if (models.length > 1) {
+    // A native select clips names like Premium Apartment Loft at large
+    // text sizes. Let the visible name wrap, keeping the native control.
+    caption = node('span', '', 'ts-model-name');
+    caption.setAttribute('aria-hidden', 'true');
+    model = field('Flat model', node('select', '', 'ts-model'), caption);
+    model.add(new Option('All models', ''));
+    for (const name of models.sort()) model.add(new Option(name, name));
+  }
   let station;
   if (samples.size) {
     station = field('MRT exit within 500 m', node('select'));
@@ -396,6 +418,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
 
   let page = 0, current = false;
   function render(index = 0) {
+    if (model) caption.textContent = model.selectedOptions[0].text;
     const selected = station?.value;
     const from = period?.value || data.from;
     const full = from === data.from;
@@ -405,7 +428,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     const sample = full ? local : local.filter(r => r.month >= from);
     const criteria = {
       address: address.value, streets, budget: budget.value, order: order.value, lease: lease.value,
-      minArea: Number(area.value), minStorey: Number(storey.value),
+      minArea: Number(area.value), minStorey: Number(storey.value), model: model?.value,
     };
     const selection = townSelection(sample, criteria);
     note.replaceChildren(source, `, ${monthLabel(from)} to ${monthLabel(data.to)}. Floor areas are approximate. These homes have sold. `, compare);
@@ -414,7 +437,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     const count = matches?.length || 0;
     page = Number.isInteger(index) && index > 0 && index < count && index % pageSize === 0 ? index : 0;
     const end = Math.min(page + pageSize, count);
-    clear.disabled = full && !selected && !address.value && !budget.value && !area.value && !storey.value &&
+    clear.disabled = full && !selected && !model?.value && !address.value && !budget.value && !area.value && !storey.value &&
       order.value === 'newest' && lease.value === 'any';
     list.hidden = !count;
     useLowest.hidden = !selection?.lowest;
@@ -459,6 +482,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
         lease.value !== 'any' && `${lease.selectedOptions[0].text} years left at sale`,
         area.value && `${area.value} m² or larger`,
         storey.value && `Storey ${storey.value} or higher`,
+        model?.value,
         address.value.trim(),
       ].filter(Boolean);
       if (limits.length) status.append(node('span', limits.join(' · '), 'ts-limits'));
@@ -507,6 +531,10 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     area.value = size ? String(size.minArea) : '';
     storey.value = size?.minStorey ? String(size.minStorey) : '';
     lease.value = cap ? '60plus' : annual?.band || 'any';
+    if (model) {
+      model.value = '';
+      caption.textContent = model.selectedOptions[0].text;
+    }
     if (station) station.value = near?.name || '';
     order.value = near && !near.within ? 'low' : 'newest';
     if (period) period.value = data.from;
@@ -533,7 +561,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     if (period && comparison) period.value = firstMonth(data.to, comparison.months);
     render();
   }
-  const selects = { lease, area, storey, order, station, period };
+  const selects = { lease, area, storey, order, station, period, model };
   for (const select of Object.values(selects)) select?.addEventListener('change', () => render());
   clear.addEventListener('click', () => {
     setFilters();
@@ -558,6 +586,7 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     for (const [name, select] of Object.entries(selects)) if (select) filters[name] = select.value;
     return filters;
   }
+  if (model && saved && saved.model === undefined) saved = { ...saved, model: '' };
   if (saved && validInputs(saved.address, saved.budget) && Object.entries(selects).every(([name, select]) =>
     select ? [...select.options].some(option => option.value === saved[name]) : saved[name] === undefined)) {
     address.value = saved.address;

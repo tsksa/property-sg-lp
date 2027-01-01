@@ -386,14 +386,23 @@ const newest = (a, b) => b.month.localeCompare(a.month) || a.street_name.localeC
 export function townSalesData(town, window12, types, dataset) {
   const streets = new Map();
   const sales = {};
+  const models = {};
   for (const { id, tx } of types) {
+    // Keep the seven sale columns readable by older clients. Model indexes
+    // follow the same sort as the sales, even for equal prices on one street.
+    const names = new Map();
+    const indexes = [];
     sales[id] = [...tx].sort(newest).map(r => {
+      const model = typeof r.flat_model === 'string' ? r.flat_model.trim() : '';
+      if (!names.has(model)) names.set(model, names.size);
+      indexes.push(names.get(model));
       if (!streets.has(r.street_name)) streets.set(r.street_name, streets.size);
       return [
         r.month, r.block, streets.get(r.street_name), storeys(r.storey_range),
         Number(r.floor_area_sqm), remainingYears(r), priceOf(r),
       ];
     });
+    if (names.size && !names.has('')) models[id] = { names: [...names.keys()], indexes };
   }
   return {
     town, from: window12[window12.length - 1], to: window12[0],
@@ -402,6 +411,7 @@ export function townSalesData(town, window12, types, dataset) {
     columns: ['month', 'block', 'streetIndex', 'storeys', 'sqm', 'leaseYears', 'priceSGD'],
     streets: [...streets.keys()].map(raw => [raw, streetName(raw)]),
     sales,
+    models,
   };
 }
 
