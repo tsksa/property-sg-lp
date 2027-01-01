@@ -460,6 +460,8 @@ function typeCounts(rows) {
   return Object.fromEntries([...HUB_TYPES, ...COUNT_ONLY_TYPES].map(ft => [ft, rows.filter(r => r.flat_type === ft).length]));
 }
 const indexRows = [];
+// A fixed calendar-year analysis can differ from a rolling refresh.
+const annualReport = JSON.parse(fs.readFileSync(new URL('./content/hdb-price-changes-2026.json', import.meta.url), 'utf8'));
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
 const comparisons = [];
 const detailPaths = [];
@@ -646,6 +648,10 @@ for (const town of towns) {
   const profile = leaseProfile(cur.inWin);
 
   const series = rollingPsfSeries(window12, recs, { ...likeForLike, level: cur.psf });
+  const annual = annualReport.towns.find(row => row.slug === s);
+  const annualHref = generatedAt === annualReport.period.to && annual?.sales === cur.n &&
+    annual.median === cur.med && yoy !== null && annual.similar === Number(changeNumber(yoy))
+    ? `/insights/hdb-resale-price-changes-by-town-2026.html#prices-${s}` : null;
   const body = `${valueCardHtml({
     heading: priceTable ? `${t} median for all flat types` : `Typical HDB resale price in ${t}`,
     prices: cur.inWin.map((r) => Number(r.resale_price)).filter(Number.isFinite),
@@ -656,7 +662,8 @@ for (const town of towns) {
     latestFullMonth: generatedAt,
     scope: 'all flat types',
     series,
-    mixNote: 'Weighted to the year’s mix of flat types and lease ages, so a run of newer flats selling does not show up as a price rise.',
+    annualHref, showTrendPeriods: true,
+    mixNote: 'Weighted by flat type and lease age.',
   })}
 ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2 id="town-ranks" tabindex="-1">${esc(t)} HDB price rankings</h2>

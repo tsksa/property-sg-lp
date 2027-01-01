@@ -214,6 +214,32 @@ test('card rounds the range, signs the change and handles a missing prior year',
   assert.doesNotMatch(noPrior, /<svg/, 'no chart without enough data');
 });
 
+test('a town card separates full-year prices from the two rolling periods', () => {
+  const series = Array.from({ length: 12 }, (_, i) => ({
+    month: shiftMonth('2026-01', i), n: 45, psf: i === 11 ? 595 : 600,
+  }));
+  const html = valueCardHtml({
+    heading: 'Sample town', prices: [400000, 500000], med: 450000, n: 2, psf: 597, yoy: 3.9,
+    latestFullMonth: '2026-12', scope: 'all flat types', series, mixNote: 'Same mix.',
+    annualHref: '/insights/example.html#prices-sample', showTrendPeriods: true,
+  });
+  assert.ok(html.includes('Year on year, like for like</dt><dd class="up">+3.9%</dd>'));
+  assert.ok(html.includes('href="/insights/example.html#prices-sample">2026 vs 2025 · Changes in price per sq ft by town</a>'));
+  assert.ok(html.includes('<strong>Down 0.8%</strong> from Nov 2025–Jan 2026 to Oct–Dec 2026. Same mix.'));
+});
+
+test('town trends use the first and last available periods when the chart has gaps', () => {
+  const html = valueCardHtml({
+    heading: 'Sample town', prices: [100], med: 100, n: 1, psf: 600, yoy: null,
+    latestFullMonth: '2026-08', scope: 'all flat types', showTrendPeriods: true, mixNote: 'Same mix.',
+    series: flatSeries([null, null, null, null, 600, 600, 600, 600, 600, 600, 612, null]),
+  });
+  assert.ok(html.includes('<strong>Up 2.0%</strong> from Nov 2025–Jan 2026 to May–Jul 2026.'));
+  assert.ok(html.includes('Gaps mark months with too few comparable sales.'));
+  assert.ok(html.includes('in the 12 months to Aug 2026, all flat types.'));
+  assert.ok(!html.includes('vs 2025'));
+});
+
 test('annual and rolling changes that round to zero carry no sign, colour or direction', () => {
   for (const yoy of [-0.0499, -0, 0, 0.0499]) {
     const html = valueCardHtml({

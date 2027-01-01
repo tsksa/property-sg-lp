@@ -297,3 +297,18 @@ section[data-est] p{margin-bottom:10px}
 .cta a.secondary{border:1px solid rgba(255,255,255,0.35);color:#fff;font-weight:600;padding:12px 22px;border-radius:10px}
 footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
 /* End shared HDB footer */
+
+.vc-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--emerald-text);
+  font-size: .875rem;
+  line-height: 1.45;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-wrap: balance;
+  scroll-margin-block: 98px;
+}
+.vc-note a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

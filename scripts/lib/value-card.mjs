@@ -293,6 +293,12 @@ export function priceMovement(subject, p) {
 const trendText = p => changeNumber(p) === '0.0' ? '0.0% change'
   : `${p > 0 ? 'Up' : 'Down'} ${Math.abs(p).toFixed(1)}%`;
 
+function threeMonthLabel(end) {
+  const from = shiftMonth(end, -2);
+  const start = from.slice(0, 4) === end.slice(0, 4) ? monthLabel(from).split(' ')[0] : monthLabel(from);
+  return `${start}–${monthLabel(end)}`;
+}
+
 /**
  * The card itself.
  *
@@ -306,13 +312,19 @@ const trendText = p => changeNumber(p) === '0.0' ? '0.0% change'
  * @param {string} o.latestFullMonth  'YYYY-MM'
  * @param {string} o.scope      e.g. "all flat types"
  * @param {{id: string, label: string, note: string}} [o.comparison] Link to a comparison on this page, including its period.
+ * @param {boolean} [o.showTrendPeriods] Show the full three-month span behind each endpoint.
+ * @param {string} [o.annualHref] Matching calendar-year comparison for this town.
  * @param {Array} o.series      from rollingPsfSeries()
  * @param {string} o.mixNote    one sentence on how the line is adjusted
  */
-export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMonth, scope, series, mixNote, comparison }) {
-  const note = comparison
+export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMonth, scope, series, mixNote, comparison, showTrendPeriods, annualHref }) {
+  let note = comparison
     ? `<a class="vc-comparison" href="#${escHtml(comparison.id)}"><strong>${escHtml(comparison.label)}</strong> <span>${escHtml(comparison.note)}</span></a>`
     : `Median of ${n.toLocaleString('en-SG')} sales in the 12 months to ${monthLabel(latestFullMonth)}, ${escHtml(scope)}.`;
+  if (annualHref) {
+    const year = Number(latestFullMonth.slice(0, 4));
+    note = `<a href="${escHtml(annualHref)}">${year} vs ${year - 1} · Changes in price per sq ft by town</a>`;
+  }
   const p25 = quantile(prices, 0.25);
   const p75 = quantile(prices, 0.75);
   // Round the range to the nearest $1,000: the quartiles are interpolated, and
@@ -325,8 +337,11 @@ export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMon
     : changeNumber(yoy) === '0.0' ? '<dd>0.0%</dd>'
     : `<dd class="${yoy < 0 ? 'down' : 'up'}">${signedChange(yoy)}</dd>`;
   const gapNote = series.some(p => p.psf === null) ? ' Gaps mark months with too few comparable sales.' : '';
+  const timing = change && (showTrendPeriods
+    ? `from ${threeMonthLabel(change.from.month)} to ${threeMonthLabel(change.to.month)}`
+    : `like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}`);
   const trendLine = change
-    ? `<p class="vc-trend"><strong>${trendText(change.pct)}</strong> like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}. ${escHtml(mixNote)}${gapNote}</p>`
+    ? `<p class="vc-trend"><strong>${trendText(change.pct)}</strong> ${timing}. ${escHtml(mixNote)}${gapNote}</p>`
     : '';
 
   return `  <section class="vc" data-jt-value-card aria-labelledby="vc-h">
