@@ -10,7 +10,7 @@
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
 import { HUB_CSV, COUNT_ONLY_TYPES, csvField } from './estate-csv.mjs';
-import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
+import { ADJOINED_MODEL, qualifyingModels, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
 import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
 
 export const FLAT_TYPE_PAGES = [
@@ -85,6 +85,26 @@ export function townPriceRanks(towns) {
     const rank = prices.indexOf(price) + 1;
     return [t.slug, { rank, total: prices.length, tied: prices[rank] === price }];
   }));
+}
+
+// The dedicated maisonette guide includes 5-room and Executive sales.
+export function maisonetteTownPrices({ all, window12 }) {
+  const recent = all.filter(r => window12.includes(r.month));
+  const sales = recent.filter(r => isMaisonette(r) && Number.isFinite(priceOf(r)) && priceOf(r) > 0);
+  const towns = [...new Set(recent.map(r => r.town))].map(town => {
+    const tx = sales.filter(r => r.town === town);
+    return {
+      name: titleCase(town), slug: slug(town), n: tx.length,
+      med: tx.length ? medPrice(tx) : null,
+      hasModel: qualifyingModels(tx).length > 0,
+    };
+  });
+  return {
+    n: sales.length, med: sales.length ? medPrice(sales) : null,
+    executive: sales.filter(r => r.flat_type === 'EXECUTIVE').length,
+    fiveRoom: sales.filter(r => r.flat_type === '5 ROOM').length,
+    towns, ranks: townPriceRanks(towns),
+  };
 }
 
 // The all-flats figure includes types without a comparison table.
@@ -298,7 +318,7 @@ ${table('Executive HDB resale prices by kind of flat', ['Kind', 'Median price', 
   <p>${[models[1].lowest, models[0].lowest, `Each column ranks towns with at least ${MIN_TYPE_SALES} sales of that model from ${period(st)}. Rank 1 is the lowest median.`].filter(Boolean).join(' ')}</p>
 ${table('Executive apartment and maisonette prices by town', ['Town', 'Apartment', 'Maisonette'],
     st.kindTowns.map((t) => [townLink(t), ...t.kinds.map((stats, i) => cell(stats, models[i].ranks.get(t.slug)))]))}
-  <p>A dash means fewer than ${MIN_TYPE_SALES} sales. Both columns include Premium models.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a>.` : ''}</p>`;
+  <p>A dash means fewer than ${MIN_TYPE_SALES} sales. Both columns include Premium models.${st.otherMaisonettes ? ` HDB records another ${num(st.otherMaisonettes)} maisonette sales as 5-room flats, so they are not counted here.` : ''} An executive condominium (EC) is a different type of home and is not in these figures.${detailPaths.includes(yishun) ? ` See <a href="${yishun}">every Yishun maisonette sale</a> or <a href="${yishun}#other-towns">compare all maisonette models by town</a>.` : ''}</p>`;
 }
 
 /** Compare only sales with HDB's adjoined model, regardless of the flat type or size. */

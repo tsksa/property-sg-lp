@@ -10,6 +10,7 @@ import { compareBudget } from '../assets/hdb-budget.mjs';
 import { priceCents } from '../assets/property-amount.mjs';
 import { formatPrice, leaseHint, matchedLease, matchedMedian as detailMedian, saleFilter, saleLimits, streetComparison } from '../assets/estate-sales.mjs';
 import { publishedStation, stationComparison } from '../scripts/lib/estate-mrt.mjs';
+import { maisonetteTownPrices } from '../scripts/lib/flat-type-prices.mjs';
 import { monthLabel } from '../scripts/lib/value-card.mjs';
 import { DETAIL_PAGES, addedBy, detailBody, detailCopy, detailSchema, detailStats, flatCheckHtml, groupRoomLabels, lowestByLease, matches, streetName, townSalesData } from '../scripts/lib/estate-detail.mjs';
 
@@ -777,6 +778,81 @@ test('the listing shortcut separates available homes from sales within the examp
     assert.ok(buyer.includes(`<strong>${total} of ${prices.length} ${town}`), dir);
     assert.ok(buyer.includes(`sold for $${limit.toLocaleString('en-SG')} or less`));
     assert.equal(buyer.includes(`hidden data-sale-budget="${limit}" aria-controls="sale-records"`), total > 0);
+  }
+});
+
+test('maisonette ranks use the displayed dollars, include other types and skip sparse towns', () => {
+  const rows = (town, n, price, model = 'Maisonette', type = 'EXECUTIVE') =>
+    Array.from({ length: n }, () => sale({ town, flat_model: model, flat_type: type, resale_price: String(price) }));
+  const all = [
+    ...rows('YISHUN', 10, 900000), ...rows('BEDOK', 9, 899999.75), ...rows('BEDOK', 1, 980000, 'Model A-Maisonette', '5 ROOM'),
+    ...rows('PASIR RIS', 9, 750000), ...rows('TAMPINES', 10, 999999, 'Premium Maisonette'),
+    ...rows('SENGKANG', 5, 780000), ...rows('KALLANG/WHAMPOA', 4, 800000, 'Improved-Maisonette', '5 ROOM'),
+    ...rows('BISHAN', 10, 1000000, 'Apartment'), ...rows('BEDOK', 1, 'invalid'), ...rows('YISHUN', 1, 0),
+    sale({ town: 'PASIR RIS', flat_model: 'Maisonette', month: '2025-11' }),
+  ];
+  const prices = maisonetteTownPrices({ all, window12 });
+  assert.equal(prices.n, 48);
+  assert.equal(prices.executive, 43);
+  assert.equal(prices.fiveRoom, 5);
+  assert.deepEqual(prices.ranks.get('bedok'), { rank: 1, total: 3, tied: true });
+  assert.deepEqual(prices.ranks.get('yishun'), prices.ranks.get('bedok'));
+  assert.deepEqual(prices.ranks.get('tampines'), { rank: 3, total: 3, tied: false });
+  assert.equal(prices.towns.find(row => row.slug === 'bishan').n, 0);
+  assert.equal(prices.towns.find(row => row.slug === 'pasir-ris').n, 9);
+  assert.equal(prices.towns.find(row => row.slug === 'kallang-whampoa').hasModel, false);
+});
+
+test('all maisonette sales count towards the national median, including towns without a rank', () => {
+  const page = DETAIL_PAGES.find(p => p.id === 'maisonette');
+  const tx = Array(10).fill(sale({ town: 'YISHUN', flat_type: 'EXECUTIVE', flat_model: 'Maisonette', resale_price: '900000' }));
+  const more = (town, n, price, flat_model = 'Model A-Maisonette') => Array(n).fill(sale({ town, flat_type: '5 ROOM', flat_model, resale_price: String(price) }));
+  const all = [...tx, ...more('BEDOK', 10, 800000), ...more('SENGKANG', 5, 750000),
+    ...more('QUEENSTOWN', 4, 745000), ...more('PUNGGOL', 1, 600000, 'Improved')];
+  const modelPrices = maisonetteTownPrices({ all, window12 });
+  const townMeta = new Set(['yishun', 'sengkang']);
+  const body = detailBody({ page, t: 'Yishun', townSlug: 'yishun', tx, st: detailStats(tx),
+    window12, compare: [], modelPrices, townMeta, valueCard: '', esc: String });
+  const answer = body.split('id="other-towns"')[1];
+  assert.match(answer, /rank 2 of 2 towns.*\$100,000 above the Singapore median of \$800,000 across all 29/);
+  assert.match(answer, /10 of these sales as Executive and 19 as 5-room/);
+  assert.ok(answer.includes('href="/hdb-prices/sengkang/#maisonettes"'));
+  assert.ok(!answer.includes('href="/hdb-prices/bedok/#maisonettes"'));
+  assert.match(answer, /Sengkang.*\$750,000.*Unranked/);
+  assert.ok(answer.includes('Queenstown (4)') && !answer.includes('$745,000'));
+  assert.ok(answer.includes('No recorded maisonette sales in Punggol'));
+});
+
+test('town, national and maisonette guides distinguish all models from Executive only', () => {
+  const { html } = pages.find(p => p.page.id === 'maisonette');
+  const href = 'href="/hdb-prices/yishun/maisonette/#other-towns"';
+  assert.ok(read('hdb-prices/yishun/index.html').includes(href));
+  assert.ok(read('hdb-prices/executive-flat-prices.html').includes(href));
+  assert.ok(html.includes('href="#other-towns">Town rankings</a>'));
+  assert.ok(html.includes('href="/hdb-prices/executive-flat-prices.html#executive-model-ranks"'));
+  const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .flatMap(m => JSON.parse(m[1])['@graph'] || []);
+  const answer = graph.find(n => n['@type'] === 'FAQPage').mainEntity.find(q => q.name.includes('maisonette rank')).acceptedAnswer.text;
+  assert.ok(html.split('id="other-towns"')[1].split('<table')[0].includes(`<p>${answer}</p>`));
+  assert.equal(html.split(`<p>${answer}</p>`).length, 3);
+});
+
+test('each ranked town uses its own median and sales, with ties at the same rank', () => {
+  const { html } = pages.find(p => p.page.id === 'maisonette');
+  const table = html.split('class="mini model-ranks"')[1].split('</table>')[0];
+  const rows = table.split('\n').filter(line => line.includes('data-label="Town"')).map(line => ({
+    line, n: Number(line.match(/data-label="Sales">(?:<a [^>]*>)?(\d+)/)[1]),
+    price: Number(line.match(/data-label="Median">\$([0-9,]+)/)[1].replaceAll(',', '')),
+  }));
+  const prices = rows.filter(row => row.n >= 10).map(row => row.price);
+  assert.ok(prices.length > 1);
+  assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
+  for (const { line, price, n } of rows) {
+    const prefix = prices.filter(x => x === price).length > 1 ? 'Joint rank' : 'Rank';
+    const label = n < 10 ? 'Unranked' : `${prefix} ${prices.indexOf(price) + 1} of ${prices.length}`;
+    assert.ok(line.includes(`<span>${label}</span>`));
+    const town = line.match(/href="\/hdb-prices\/([a-z-]+)\/#maisonettes"/)?.[1];
+    if (town) assert.ok(read(`hdb-prices/${town}/index.html`).includes('id="maisonettes"'));
   }
 });
 

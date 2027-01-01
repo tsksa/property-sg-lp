@@ -336,7 +336,12 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
       .replace(/<nav class="unranked"[\s\S]*?<\/nav>/, '');
     for (const [, town, rest] of general.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
       const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
-      if (rest === 'maisonette/') continue;
+      if (rest === 'maisonette/' || rest === 'maisonette/#other-towns') {
+        assert.equal(id, 'executive');
+        assert.equal(town, 'yishun');
+        assert.ok(read('hdb-prices/yishun/maisonette/index.html').includes('id="other-towns"'));
+        continue;
+      }
       if (rest === '#maisonettes') {
         assert.equal(id, 'executive');
         const block = read(`hdb-prices/${town}/index.html`).split('id="maisonettes">')[1]?.split('</section>')[0];
