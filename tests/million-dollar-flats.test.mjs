@@ -19,15 +19,17 @@ test('each value keeps its column label when price tables reflow on a narrow scr
   const guides = [html, ...['2-room', '3-room', '4-room', '5-room', 'executive']
     .map(type => read(`hdb-prices/${type}-flat-prices.html`))];
   for (const guide of guides) {
-    const tables = [...guide.matchAll(/<div class="tbl md-table"><table class="mini" role="table" aria-label="([^"]+)">([\s\S]*?)<\/table>/g)];
+    const tables = [...guide.matchAll(/<div class="tbl md-table"><table class="mini" role="table" aria-label="([^"]+)"(?: data-[a-z-]+="[^"]*")*>([\s\S]*?)<\/table>/g)];
     assert.ok(tables.length >= 7);
     assert.equal(tables.length, guide.split('class="tbl md-table"').length - 1);
     assert.ok(guide.includes('@container prices') && guide.includes('content:attr(data-label)'));
     for (const [, name, table] of tables) {
       const headers = [...table.matchAll(/<th scope="col" role="columnheader"[^>]*>([^<]+)<\/th>/g)].map(m => m[1]);
       assert.ok(headers.length >= 3, name);
-      const rows = table.split('<tbody role="rowgroup">')[1].match(/<tr role="row">.*?<\/tr>/g);
+      const body = table.split('<tbody role="rowgroup">')[1];
+      const rows = body.match(/<tr role="row"(?: data-[a-z-]+="[^"]*")*>.*?<\/tr>/g);
       assert.ok(rows.length > 0, name);
+      assert.equal(rows.length, body.split('<tr ').length - 1, name);
       for (const row of rows) {
         const labels = [...row.matchAll(/<td[^>]*role="cell" data-label="([^"]+)">/g)].map(m => m[1]);
         assert.deepEqual(labels, headers, name);
