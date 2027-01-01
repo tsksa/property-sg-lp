@@ -113,6 +113,29 @@
 
   document.querySelectorAll(HEADER_SELECTOR).forEach(enhanceHeader);
 
+  // Chromium can restore the scroll position with the linked table closed.
+  // Remember the reader's choice in this history entry, including a manual close.
+  function rememberTownRanks() {
+    const { pathname, hash } = window.location;
+    if (!pathname.startsWith('/hdb-prices/')) return;
+    const panel = document.querySelector('details.town-comparison, details.recent-prices');
+    if (!panel) return;
+    let open;
+    try {
+      open = window.history.state?.townRanksOpen;
+    } catch { /* Keep fragment navigation available in restricted browsers. */ }
+    if (typeof open === 'boolean') panel.open = open;
+    else if (hash && panel.contains(document.getElementById(hash.slice(1)))) panel.open = true;
+
+    panel.addEventListener('toggle', () => {
+      try {
+        const history = window.history;
+        history.replaceState({ ...history.state, townRanksOpen: panel.open }, '');
+      } catch { /* History changes may be restricted. */ }
+    });
+  }
+  rememberTownRanks();
+
   // Font changes can move a linked heading out of view after
   // the browser positions it. Leave history, reader input and pages with
   // their own initial link handling alone.
