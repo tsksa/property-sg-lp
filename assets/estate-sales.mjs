@@ -183,8 +183,9 @@ function setup(panel, list) {
       const { row } = sale;
       const included = fits && fitsOtherFilters(sale) && atAddress(sale);
       if (capped && included) comparable.push(sale);
-      row.hidden = !included || !fits(sale);
-      if (!row.hidden) matching.push(sale);
+      const hidden = !included || !fits(sale);
+      if (row.hidden !== hidden) row.hidden = hidden;
+      if (!hidden) matching.push(sale);
     }
     const total = matching.length;
     let hint = '';
@@ -201,10 +202,12 @@ function setup(panel, list) {
     groups.forEach(({ group, title, rows }, i) => {
       const count = rows.filter(row => !row.hidden).length;
       const name = names.get(rows[0].dataset.s);
-      group.hidden = !count;
-      title.textContent = name + ' (' + count + ')';
-      if (filtered) group.open = count > 0 && (count === total || total <= 40);
-      else if (previous) group.open = previous[i];
+      const hidden = count === 0;
+      if (group.hidden !== hidden) group.hidden = hidden;
+      const label = name + ' (' + count + ')';
+      if (title.textContent !== label) title.textContent = label;
+      const open = filtered ? !hidden && (count === total || total <= 40) : previous?.[i];
+      if (open !== undefined && group.open !== open) group.open = open;
     });
     if (!filtered) previous = null;
     if (!filtered) status.textContent = help;

@@ -37,6 +37,10 @@ html.jt-theme-dark .fc .fc-street button{color:#6ee7c1}
 .fc .fc-err{margin-top:12px;font-weight:600;color:#b42318}
 .fc .fc-done{scroll-margin:110px;padding:16px;border-radius:12px;background:#065f46;color:#fff;font-weight:600}
 @media(max-width:600px){.fc{padding:20px 16px}.fc-row{grid-template-columns:1fr}.fc button{width:100%}}
+/* A closed street has no visible columns to size. Keep each price on
+   its own line so WebKit can find a text fragment and open the street. */
+#sale-records > details.blk:not([open]) > .detail-table{container:none}
+#sale-records > details.blk:not([open]) .sales td{display:block}
 /* Let long town names fit at 200% text size on narrow phones. */
 @media(max-width:520px){
   main:has(#sale-records) h1{font-size:clamp(1.4rem,.3rem + 11vw,1.8rem)}
