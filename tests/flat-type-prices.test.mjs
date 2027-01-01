@@ -267,6 +267,21 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
       }
       const periods = rowsOf(html, `${type} HDB resale prices by 3-month period`);
       assert.equal(total, length === 3 ? num(periods[0][2]) : sum(periods, 2));
+      if (length === 3) {
+        const [months, median, count] = periods[0];
+        const answer = html.split('id="recent-towns"')[1].split('<details')[0].replace(/<[^>]+>/g, '');
+        const ranked = [...expected.values()].reduce((n, [, sales]) => n + sales, 0);
+        const minimum = Math.min(...prices);
+        assert.ok(answer.includes(`From ${months}, ${expected.size} of ${towns.length} towns had at least 10 sales`));
+        assert.ok(answer.includes(`lowest median among those towns at $${minimum.toLocaleString('en-SG')}`));
+        assert.ok(answer.includes(`Singapore’s median was ${median} across all ${count} sales.`));
+        assert.equal(answer.includes('Why was the national median lower?'), num(median) < minimum);
+        assert.ok(answer.includes(total === ranked ? 'All sales were in ranked towns.'
+          : `${ranked.toLocaleString('en-SG')} were in ranked towns and ${(total - ranked).toLocaleString('en-SG')} in towns`));
+        const group = read('hdb-prices/index.html').split(`id="range-${id}"`)[1].split('</details>')[0];
+        assert.ok(group.includes(`href="${pagePath}#recent-towns"`));
+        assert.ok(group.includes(`${months} · ${expected.size} of ${towns.length} towns had at least 10 sales`));
+      }
     }
   });
 
@@ -779,10 +794,30 @@ test('all national low-price answers agree with the interactive sales at the cut
 
 test('three-month comparisons preserve tied displayed prices and leave nine sales unranked', () => {
   const html = recentExample(10).split('id="recent-towns"')[1].split('</details>')[0];
-  assert.match(html, /Bedok and Yishun shared the lowest median at \$450,000/);
+  assert.ok(html.includes('Bedok (10 sales) and Yishun (10 sales) shared the lowest median among those towns at <strong>$450,000</strong>'));
   assert.equal(html.match(/Joint rank 1 of 3/g).length, 2);
   assert.ok(html.includes('Rank 3 of 3'));
   assert.match(html, /Geylang<\/a>.*3 months">Unranked<br>.*9 sales/);
+});
+
+test('a national median can sit below all ranked towns because small samples still count', () => {
+  const base = recentStats(10);
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const answer = all => {
+    const st = flatTypeStats({ all, window12, page: base.page });
+    return flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String })
+      .split('id="recent-towns"')[1].split('<details')[0];
+  };
+  const small = base.rows.filter(row => row.town === 'GEYLANG');
+  const others = ['WOODLANDS', 'ANG MO KIO', 'CHOA CHU KANG'].flatMap(town => small.map(row => ({ ...row, town })));
+  const lower = answer([...base.rows, ...others]);
+  assert.ok(lower.includes('3 of 7 towns had at least 10 sales'));
+  assert.ok(lower.includes('Why was the national median lower?'));
+  assert.ok(lower.includes('Singapore’s median was $350,000 across all 66 sales.'));
+  assert.ok(lower.includes('30 were in ranked towns and 36 in towns with fewer than 10 sales each.'));
+  const complete = answer(base.rows.filter(row => row.town !== 'GEYLANG'));
+  assert.ok(complete.includes('All sales were in ranked towns.'));
+  assert.ok(!complete.includes('Why was the national median lower?'));
 });
 
 test('recent town links open a specific row while the general section link stays available', () => {
