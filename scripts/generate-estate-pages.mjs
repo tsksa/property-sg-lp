@@ -496,13 +496,18 @@ for (const town of towns) {
   };
   const yoy = likeForLikeChange(window12, prior12, recs, likeForLike);
 
-  // per-flat-type table (12m)
-  const renderTypeRows = (listingPaths) => FLAT_TYPES.map((ft) => {
-    const tx = cur.inWin.filter((r) => r.flat_type === ft);
-    if (tx.length < 5) return null;
+  // Count every sale in the town total. Keep the existing coverage for
+  // medians (five sales, excluding 1-room) and national ranks (ten sales).
+  const tableGroups = ['1 ROOM', ...FLAT_TYPES].map(ft => {
+    const tx = cur.inWin.filter(r => r.flat_type === ft);
+    return { ft, tx, countOnly: ft === '1 ROOM' || tx.length < 5 };
+  }).filter(group => group.tx.length);
+  const countNote = tableGroups.some(g => g.countOnly) ? ' A dash means only the sales count is shown.' : '';
+  const renderTypeRows = (listingPaths) => tableGroups.map(({ ft, tx, countOnly }) => {
+    const label = ft === 'EXECUTIVE' ? 'Executive (incl. maisonette)' : title(ft);
+    if (countOnly) return `<tr><td>${label}</td><td>– <small>Unranked</small></td><td>–</td><td>${tx.length}</td></tr>`;
     const p = median(tx.map((r) => Number(r.resale_price)));
     const area = median(tx.map((r) => Number(r.floor_area_sqm)));
-    const label = ft === 'EXECUTIVE' ? 'Executive (incl. maisonette)' : title(ft);
     const cell = tx.length >= MIN_TYPE_SALES ? `<a href="#${typeLabel(ft).toLowerCase()}">${label}</a>` : label;
     const comparison = flatTypes.find(st => st.page.ft === ft);
     const place = comparison?.ranks.get(s);
@@ -514,7 +519,7 @@ for (const town of towns) {
       ? `<a href="${path}#all-sales" aria-label="${tx.length} sales of ${typeLabel(ft)} flats in ${esc(t)} by street">${tx.length} sales</a>`
       : tx.length;
     return `<tr><td>${cell}</td><td>${price}</td><td>${Math.round(area)} sqm</td><td>${sales}</td></tr>`;
-  }).filter(Boolean).join('\n      ');
+  }).join('\n      ');
   // JOE-469: per-flat-type sections, FAQ and description (types with ≥10 sales).
   const types = typeStats(cur.inWin);
   // A saved flat-type link should survive a month when the full section drops out.
@@ -656,7 +661,7 @@ for (const town of towns) {
   })}
 ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2 id="town-ranks" tabindex="-1">${esc(t)} HDB price rankings</h2>
-  <p>12 months to ${monthLabel(generatedAt)}. Compare towns with ${MIN_TYPE_SALES}+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.${detailPages.some(d => d.page.ft) ? ' Sales links show records by street.' : ''}</p>${unranked}
+  <p>12 months to ${monthLabel(generatedAt)}. Compare towns with ${MIN_TYPE_SALES}+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.${countNote}${detailPages.some(d => d.page.ft) ? ' Sales links show records by street.' : ''}</p>${unranked}
   <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>

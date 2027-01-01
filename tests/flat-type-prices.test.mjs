@@ -113,6 +113,27 @@ test('each town links directly to its rankings and only current flat-type guides
   }
 });
 
+test('town ranking rows account for the full annual total, including types without medians', () => {
+  const total = hubCsv[0].indexOf('registered_sales');
+  assert.ok(total >= 0);
+  for (const row of hubCsv.slice(1).filter(r => r[1] === 'town')) {
+    const town = row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const html = read(`hdb-prices/${town}/index.html`);
+    const section = html.split('id="town-ranks"')[1].split('</table>')[0];
+    const body = section.split('<tbody>')[1].split('</tbody>')[0].replace(/<a [^>]+>|<\/a>/g, '');
+    const rows = [...body.matchAll(/<tr><td>([^<]+)<\/td><td>(.*?)<\/td><td>([^<]+)<\/td><td>(\d+)(?: sales)?<\/td><\/tr>/g)];
+    assert.equal(rows.length, (body.match(/<tr>/g) || []).length, town);
+    assert.equal(new Set(rows.map(r => r[1])).size, rows.length, town);
+    assert.equal(rows.reduce((n, r) => n + Number(r[4]), 0), Number(row[total]), town);
+    const countOnly = rows.filter(([, label, , , n]) => label === '1 Room' || Number(n) < 5);
+    assert.equal(section.includes('A dash means only the sales count is shown.'), countOnly.length > 0, town);
+    for (const [, , price, size] of countOnly) {
+      assert.equal(price, '– <small>Unranked</small>', town);
+      assert.equal(size, '–', town);
+    }
+  }
+});
+
 test('national search titles keep the median when the full dollar price needs more space', () => {
   for (const page of FLAT_TYPE_PAGES) {
     for (const [med, price] of [
