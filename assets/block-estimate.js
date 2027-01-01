@@ -268,8 +268,11 @@ function renderResult(root, state) {
     heading.setAttribute('aria-describedby', id);
     result.append(el('p', { id, class: 'jte-help', text: 'Showing this block only. The street comparison is temporarily unavailable.' }));
   }
-  if (!postal && !sales.block.length) {
-    result.append(el('p', { class: 'jte-help', text: 'No sales matched this block. Check the block number. The figures below cover the street.' }));
+  const matchedBlock = sales.block.length > 0;
+  if (!matchedBlock) {
+    const message = postal ? 'No sales matched this block. The HDB sales below are from other blocks on the same street.'
+      : 'No sales matched this block. Check the block number. The figures below cover the street.';
+    result.append(el('p', { class: 'jte-help', text: message }));
   }
 
   if (types.length > 1) {
@@ -307,12 +310,14 @@ function renderResult(root, state) {
   if (s.recent.length) result.append(salesTable(s, roadLabel, `${idPrefix}-table-hint`));
 
   const onValuation = root.dataset?.context === 'valuation';
-  const matchedBlock = sales.block.length > 0;
   const valuationBtn = postal ? el('button', {
     type: 'button', class: 'jte-primary', text: "Get Joe's valuation",
     onclick: () => {
       track('estimate_cta', { cta: 'valuation', flat_type: flatType });
-      root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail: { postal, block: addr.block, road: addr.road, flatType, propType: 'HDB', range: s.range } }));
+      // Nearby HDB sales alone do not identify the property at this postal code.
+      const detail = { postal, block: addr.block, road: addr.road,
+        flatType: matchedBlock ? flatType : '', propType: matchedBlock ? 'HDB' : '', range: matchedBlock ? s.range : null };
+      root.dispatchEvent(new CustomEvent('jte:valuation', { bubbles: true, detail }));
     },
   }) : el('a', {
     class: 'jte-primary', text: "Get Joe's valuation",
