@@ -653,7 +653,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 <h2>Steps to rent out your home</h2>
 <ol>
   <li>Confirm you are allowed to: citizenship and MOP for an HDB flat, and the non-citizen quota for your block.</li>
-  <li>Set the rent from recent rentals in your town or project. The <a href="/insights/singapore-rental-market-3q-2026.html">rental market report</a> has the median HDB rent for every town.</li>
+  <li>Set a rent using recent rentals in your town or project. Compare <a href="/insights/singapore-rental-market-3q-2026.html#hdb-median-rents-by-town">HDB rents by flat type in 25 towns</a> for July to September 2026.</li>
   <li>Check each prospective tenant’s identity and pass, and that the number of occupants is within the cap.</li>
   <li>Sign the tenancy agreement and have it stamped.</li>
   <li>For an HDB flat, obtain HDB’s approval before the tenants move in.</li>
@@ -745,7 +745,7 @@ export const HUB = {
       intro: 'Renting has its own rules, and they differ for HDB flats and private homes.',
       links: [
         ['/insights/renting-out-hdb-condo-singapore.html', 'Renting out an HDB flat or condo', 'Who may rent out, minimum periods, occupancy caps, stamp duty and tax.'],
-        ['/insights/singapore-rental-market-3q-2026.html', 'Rental market 3Q 2026', 'Median HDB rents for every town and gross yields.'],
+        ['/insights/singapore-rental-market-3q-2026.html#gross-rental-yield-by-town', 'HDB rental yields in 3Q 2026', 'Compare estimated 4-room gross yields in 24 towns and see how many sales support each median price.'],
       ],
     },
   ],

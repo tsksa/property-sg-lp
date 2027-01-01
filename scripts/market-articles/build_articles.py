@@ -634,7 +634,7 @@ def a4():
                 desc='Compare HDB rental prices by town and flat type in 3Q 2026, check October and November rents and see when renewing beats a month of vacancy.',
                 og_desc='The median 4-room HDB rent was $3,400 in 3Q 2026. Compare rents by town, gross yields and the cost of waiting for a higher offer.',
                 lede='Four-room HDB flats in Singapore rented for an average of $3,419 a month from July to September 2026. The median was $3,400. Private rents rose 1.3% from the previous quarter as vacancy reached 7.2%.',
-                card='Official HDB and URA figures, median HDB rents and gross yields for every town, and what landlords should expect into 2027.',
+                card='Compare 3Q 2026 HDB rents in 25 towns and 4-room gross yields in 24. Check how a vacant month affects a renewal.',
                 body=body, faqs=faqs,
                 disclaimer='This guide is general market information, not tax, legal or investment advice. Rental approval, quotas and tax are decided by HDB and IRAS on your own case. Check the official pages linked above before signing a tenancy.',
                 related_top=[('/rent-out/', 'Rent out your flat with Joe'), ('/hdb-prices/', 'HDB resale prices by town')])
