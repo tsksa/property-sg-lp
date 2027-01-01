@@ -38,6 +38,19 @@ test('month tables count the last full month only and separate volume from price
   assert.equal(latestTables(monthRows('BEDOK', 500000, 9)), '');
 });
 
+test('small national counts and types without a ranking stay in the monthly sales explanation', () => {
+  const html = latestTables([
+    ...monthRows('BEDOK', 500000, 10), ...monthRows('WOODLANDS', 361000, 1, '2 ROOM'),
+    ...monthRows('BUKIT MERAH', 240000, 1, '1 ROOM'), ...monthRows('YISHUN', 910000, 2, 'MULTI-GENERATION'),
+  ]);
+  assert.ok(html.includes('14 resale transactions across Singapore'));
+  assert.ok(html.includes('The total includes 1-room flats (1 sale) and multi-generation flats (2 sales).'));
+  assert.ok(html.includes('2-room</strong> · Singapore · 1 sale. Fewer than 10 sales.'));
+  assert.ok(html.includes('href="/hdb-prices/2-room-flat-prices.html#by-town"'));
+  assert.doesNotMatch(html, /\$(?:361|240|910),000|id="month-2-room"/);
+  assert.doesNotMatch(latestTables(monthRows('BEDOK', 500000, 10)), /The total includes/);
+});
+
 test('month rankings share places at displayed dollar amounts and skip thin town samples', () => {
   const rows = [
     ...monthRows('BEDOK', 550000.2, 10), ...monthRows('YISHUN', 550000, 11),
