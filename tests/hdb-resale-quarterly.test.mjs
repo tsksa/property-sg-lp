@@ -182,6 +182,74 @@ test('a budget link selects the matching count, while Back respects later change
   assert.equal(four.results.length, 3);
 });
 
+test('all twelve share links round-trip the flat size, lease and sort without changing other state', () => {
+  const html = read(CHEAPEST);
+  for (const id of ['rank-4', 'rank-5']) {
+    const location = { hash: '' };
+    const history = {
+      state: { other: 8 },
+      replaceState(next, title, hash) {
+        this.state = next;
+        location.hash = hash;
+      },
+    };
+    const document = { querySelectorAll: () => [], getElementById: id => html.includes('id="' + id + '"') };
+    const controls = view => {
+      const lease = Object.assign(new EventTarget(), { id, value: 'all' });
+      const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+      const results = [];
+      bindRankingControls(lease, metric, (...pair) => results.push(pair), view);
+      return { lease, metric, results };
+    };
+    const sender = controls(Object.assign(new EventTarget(), { location, history, document }));
+    for (const [sort, name] of [['count', 'budget'], ['low', 'lowest'], ['price', 'median']]) {
+      sender.metric.value = sort;
+      sender.metric.dispatchEvent(new Event('change'));
+      for (const basis of ['long', 'all']) {
+        sender.lease.value = basis;
+        sender.lease.dispatchEvent(new Event('change'));
+        const fragment = id + '-' + name + (basis === 'long' ? '-70' : '');
+        assert.equal(location.hash, '#' + fragment);
+        assert.equal(html.split('id="' + fragment + '"').length, 2);
+        assert.equal(history.state.other, 8);
+        const view = Object.assign(new EventTarget(), { location: { ...location }, document });
+        const recipient = controls(view);
+        assert.deepEqual(recipient.results, [[basis, sort]], fragment);
+        view.location.hash = id === 'rank-4' ? '#rank-5-budget' : '#rank-4-median-70';
+        view.dispatchEvent(new Event('hashchange'));
+        assert.equal(recipient.results.length, 1);
+      }
+    }
+  }
+});
+
+test('older HTML and blocked history still allow local sorting without a broken fragment', () => {
+  const writes = [];
+  const history = {
+    state: {},
+    replaceState(state, title, href) {
+      writes.push(href);
+      throw new Error('History blocked');
+    },
+  };
+  const document = { querySelectorAll: () => [], getElementById: () => null };
+  const location = { hash: '#rank-4-budget-70' };
+  const view = Object.assign(new EventTarget(), { history, document, location });
+  const lease = Object.assign(new EventTarget(), { id: 'rank-4', value: 'all' });
+  const metric = Object.assign(new EventTarget(), { value: 'price', selectedOptions: [] });
+  const results = [];
+  bindRankingControls(lease, metric, (...pair) => results.push(pair), view);
+  metric.value = 'low';
+  metric.dispatchEvent(new Event('change'));
+  assert.deepEqual(results.at(-1), ['long', 'low']);
+  assert.equal(writes.length, 1);
+  assert.ok(!writes[0]);
+  assert.equal(location.hash, '#rank-4-budget-70');
+  location.hash = '#rank-4-unknown-70';
+  view.dispatchEvent(new Event('hashchange'));
+  assert.equal(results.length, 2);
+});
+
 test('the town ranking follows restored controls and leaves an unchanged table alone', () => {
   const view = new EventTarget();
   const lease = Object.assign(new EventTarget(), { value: 'all' });
