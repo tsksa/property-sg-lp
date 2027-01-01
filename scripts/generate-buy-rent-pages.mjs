@@ -360,7 +360,7 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
     path: 'rent/index.html',
     pagePath: '/rent/',
     url: 'https://joetay.com/rent/',
-    modified: '2026-12-30',
+    modified: '2027-01-01',
     citations: [SOURCES.hdbTenantEligibility, SOURCES.hdbTenantRules, SOURCES.hdbRoomEligibility, SOURCES.hdbBedrooms, SOURCES.ceaTenant, SOURCES.hdbQuota, SOURCES.hdbRentRegulations, SOURCES.uraRenting, SOURCES.irasLease, SOURCES.irasPayer, SOURCES.irasWhenToPay],
     crumb: 'Renting a home',
     jumps: `<nav class="seller-jumps" aria-label="Tenant checks">
@@ -500,7 +500,7 @@ html.jt-theme-dark .lease-tool{--lease-line:#527775;--lease-bg:#0a3040;--lease-a
 <h2 id="guides">Useful for tenants</h2>
 <p>Renting a workspace? Compare the monthly cost of two quotes, including fit-out, at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex in Ubi</a>.</p>
 <ul class="sg-links">
-  <li><a href="/insights/singapore-rental-market-3q-2026.html">Rental market 3Q 2026</a><span>Median HDB rent for every town, by flat type.</span></li>
+  <li><a href="/insights/singapore-rental-market-3q-2026.html#hdb-median-rents-by-town">HDB rents by town in 3Q 2026</a><span>Compare monthly rents by flat type in 25 towns.</span></li>
   <li><a href="/insights/renting-out-hdb-condo-singapore.html">The rules from the landlord’s side</a><span>Approval, minimum periods, occupancy caps, stamp duty and tax.</span></li>
   <li><a href="/faq/">Selling and renting FAQ</a><span>Short answers to the questions owners and tenants ask most.</span></li>
   <li><a href="/glossary/">Property glossary</a><span>Terms such as OTP, MOP and COV explained.</span></li>
