@@ -2323,28 +2323,58 @@ test('the hub skips measuring an oversized table on phones and checks the actual
   assert.equal(choose(1024, 940, 1350), '1');
 });
 
+test('every shared town comparison points to an available column and order', () => {
+  const hub = readHub();
+  const orders = new Map([...hub.matchAll(/<span id="(compare-[^"]+)" data-order="([^"]+)"><\/span>/g)]
+    .map(([, id, order]) => [order, id]));
+  const ids = new Set(orders.values());
+  assert.equal(orders.size, 56);
+  assert.equal(ids.size, orders.size);
+  for (const view of [0, 1, 4, 5, 6, 7, 8]) {
+    const columns = view ? [0, view, 9] : Array.from({ length: 10 }, (_, i) => i);
+    for (const col of columns) {
+      for (const dir of ['asc', 'desc']) {
+        const key = [view, col, dir].join(' ');
+        const id = orders.get(key);
+        assert.ok(id, key);
+        assert.equal(hub.split('id="' + id + '"').length, 2);
+      }
+    }
+  }
+  assert.equal(orders.get('7 7 asc'), 'compare-5-room');
+  assert.equal(orders.get('8 9 desc'), 'compare-executive-sales-desc');
+  assert.equal(orders.get('0 2 asc'), 'compare-columns-change-asc');
+  assert.equal(orders.get('1 1 desc'), 'compare-all-flats-median-desc');
+});
+
 test('the hub carries an explicit ranking to section links and restores each entry on Back', () => {
   const hub = readHub();
-  const script = hub.slice(hub.indexOf('    function remember()'), hub.indexOf('    function fitTable()'));
+  const script = hub.slice(hub.indexOf('    var orders = Array.from('), hub.indexOf('    function fitTable()'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'scripts/generate-estate-pages.mjs'), 'utf8').includes(script));
   const first = { view: '7', sort: 7, asc: false };
-  const history = { state: { townPrices: first }, replaceState(next) { this.state = next; } };
+  const history = { state: { townPrices: first }, replaceState(next, title, hash) { this.state = next; this.hash = hash; } };
+  const links = [...hub.matchAll(/<span id="(compare-[^"]+)" data-order="([^"]+)"><\/span>/g)]
+    .map(([, id, order]) => ({ id, dataset: { order } }));
   const view = { options: ['0', '1', '5', '7'].map(value => ({ value })), parentElement: {}, addEventListener() {} };
-  const events = {};
+  const events = {}, notice = { hidden: true };
   let sort, asc, moves = 0;
   const heads = Array.from({ length: 10 }, (_, cellIndex) => ({
     cellIndex, getAttribute: () => sort !== cellIndex ? null : asc ? 'ascending' : 'descending',
   }));
   const ctx = {
-    history, view, heads, container: { clientWidth: 320 }, applied: undefined,
+    history, view, heads, location: { hash: '' }, container: { clientWidth: 320 }, applied: undefined,
     table: { scrollWidth: 800, querySelector: () => heads[sort] },
     openTarget() {}, rangeLink: { hash: '#range-5-room', addEventListener(name, fn) { events[name] = fn; } },
-    document: { querySelector: () => ({}) }, window: { addEventListener: (name, fn) => { events[name] = fn; } },
+    document: {
+      querySelector: () => ({}), querySelectorAll: () => links,
+      getElementById: id => id === 'town-link-note' ? notice : null,
+    },
+    window: { addEventListener: (name, fn) => { events[name] = fn; } },
     setTimeout: fn => fn(),
     sortBy(col, up) { sort = col; asc = up; moves++; },
     showView() {
       ctx.applied = view.value;
-      heads.forEach(h => { h.hidden = ![0, Number(view.value), 9].includes(h.cellIndex); });
+      heads.forEach(h => { h.hidden = view.value !== '0' && ![0, Number(view.value), 9].includes(h.cellIndex); });
       ctx.sortBy(Number(view.value) > 1 ? Number(view.value) : 0, true);
     },
   };
@@ -2354,6 +2384,7 @@ test('the hub carries an explicit ranking to section links and restores each ent
   history.state = { extra: 'keep' };
   events.popstate();
   assert.equal(history.state.extra, 'keep');
+  assert.equal(history.hash, null, 'preserve the new section link');
   assert.deepEqual({ ...history.state.townPrices }, first);
   assert.equal(moves, before, 'no reordering while following a section link');
   // Only a repeated, unmodified jump should bypass fragment navigation.
@@ -2378,6 +2409,55 @@ test('the hub carries an explicit ranking to section links and restores each ent
   history.state = { townPrices: { view: '5', sort: 7, asc: true } };
   events.popstate();
   assert.deepEqual([sort, asc], [5, true], 'a hidden column must leave the new flat type in rank order');
+  history.state = { unrelated: 'keep' };
+  ctx.location.hash = '#compare-5-room-sales-desc';
+  events.popstate();
+  assert.deepEqual([view.value, sort, asc], ['7', 9, false]);
+  ctx.sortBy(7, true);
+  ctx.remember();
+  assert.equal(history.hash, '#compare-5-room');
+  assert.equal(history.state.unrelated, 'keep');
+  assert.deepEqual({ ...history.state.townPrices }, { view: '7', sort: 7, asc: true });
+  const write = history.replaceState;
+  history.replaceState = () => { throw new Error('history blocked'); };
+  ctx.sortBy(7, false);
+  ctx.remember();
+  assert.equal(notice.hidden, false);
+  assert.deepEqual([view.value, sort, asc], ['7', 7, false]);
+  history.replaceState = write;
+  ctx.remember();
+  assert.equal(notice.hidden, true);
+  assert.equal(history.hash, '#compare-5-room-median-desc');
+  ctx.location.hash = '#compare-3-room';
+  events.popstate();
+  assert.deepEqual([view.value, sort, asc], ['5', 5, true], 'a shared link wins over unrelated saved choices');
+  let ready, pinned = true, width = 80;
+  ctx.document.readyState = 'loading';
+  ctx.document.addEventListener = (name, fn) => { events[name] = fn; };
+  ctx.document.fonts = { ready: { then: fn => { ready = fn; } } };
+  ctx.getComputedStyle = () => ({ position: pinned ? 'sticky' : 'static' });
+  ctx.container.scrollLeft = 0;
+  ctx.container.getBoundingClientRect = () => ({ right: 320 });
+  for (const h of heads) h.getBoundingClientRect = () => {
+    const left = h.cellIndex ? h.cellIndex * width - ctx.container.scrollLeft : 0;
+    return { left, right: left + width };
+  };
+  ctx.location.hash = '#compare-columns-sales-asc';
+  events.popstate();
+  assert.deepEqual([view.value, sort, asc], ['0', 9, true]);
+  assert.equal(ctx.container.scrollLeft, 0);
+  ctx.document.readyState = 'interactive';
+  events.DOMContentLoaded();
+  assert.equal(heads[9].getBoundingClientRect().right, 320);
+  width = 100;
+  ready();
+  assert.equal(heads[9].getBoundingClientRect().right, 300, 'account for fonts changing column widths');
+  ctx.container.scrollLeft = 40;
+  ready();
+  assert.equal(ctx.container.scrollLeft, 40, 'leave manual scrolling alone');
+  pinned = false;
+  events.popstate();
+  assert.equal(ctx.container.scrollLeft, 0, 'start at the town names with enlarged text');
 });
 
 test('town comparison ranks match each flat-type download, including shared ranks and omitted towns', () => {
@@ -2427,7 +2507,7 @@ test('the price selector links only published samples and pairs each median with
   assert.ok(hub.includes('html.jt-theme-dark .hub-tbl :is(th,td):first-child{background:#102447}'));
   // Sorting on desktop is an explicit choice too, even if fonts finish loading later.
   assert.match(hub, /sortBy\(col, th\.getAttribute\('aria-sort'\) !== 'ascending'\);\s*remember\(\);/);
-  assert.match(hub, /function remember\(\) \{\s*chosen = true;/);
+  assert.match(hub, /function remember\(keepSection\) \{\s*chosen = true;/);
   const table = hub.split('<table id="town-table">')[1].split('</table>')[0];
   const columns = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m => m[1]);
   const choices = [...hub.split('<select id="town-view"')[1].split('</select>')[0]
@@ -2520,7 +2600,7 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
 
 test('choosing a flat type orders towns by median and counts only published ranks', () => {
   const hub = readHub();
-  const script = hub.slice(hub.indexOf('    var applied;'), hub.indexOf('    // On Back, some browsers'));
+  const script = hub.slice(hub.indexOf('    var applied;'), hub.indexOf('    var orders = Array.from('));
   const heads = Array.from({ length: 10 }, () => ({ firstChild: {} }));
   const row = price => ({ cells: heads.map(() => ({
     textContent: '$450,000',
@@ -2576,16 +2656,20 @@ test('sorting the hub keeps tied towns alphabetical and missing samples last aft
     appendChild(row) { this.rows.splice(this.rows.indexOf(row), 1); this.rows.push(row); },
   };
   const heads = [0, 1].map(() => ({ removeAttribute() {}, setAttribute() {} }));
+  const hint = {};
   const sort = runInNewContext(html.slice(html.indexOf('    function sortBy('), html.indexOf('    // Keep the table hierarchy')) + '\nsortBy',
-    { heads, townRows, body });
+    { heads, townRows, body, applied: '0', names: ['Town', 'Median'], container: { querySelector: () => hint } });
   const order = (column, asc) => {
     sort(column, asc);
     return body.rows.map(row => row.town);
   };
   assert.deepEqual(order(0, false), ['Yishun', 'Hougang', 'Clementi', 'Bishan', 'Bedok']);
   assert.deepEqual(order(1, false), ['Bedok', 'Clementi', 'Hougang', 'Bishan', 'Yishun']);
+  assert.match(hint.textContent, /Median, highest first/);
   assert.deepEqual(order(1, true), ['Hougang', 'Bedok', 'Clementi', 'Bishan', 'Yishun']);
+  assert.match(hint.textContent, /Median, lowest first/);
   assert.deepEqual(order(0, true), townRows.map(row => row.town));
+  assert.match(hint.textContent, /Town, A to Z/);
 });
 
 test('sale counts and whole-dollar budgets avoid locale setup and keep the same formatting as cents', () => {

@@ -1082,6 +1082,12 @@ ${saleButtonCss('#latest-sales')}
 @container (max-width:16rem){
   .hub-tbl.town-compact a:has(small){align-items:flex-start}
 }
+/* Even at 320px the full table can keep the town and one price
+   together. Release the pin when enlarged text needs more room. */
+@container (min-width:17rem){
+  .hub-tbl:not(.town-compact) #town-table :is(th,td):first-child{position:sticky;box-shadow:1px 0 0 #94a3b8,5px 0 7px -4px rgba(11,30,63,.3)}
+}
+#compare-towns [data-order]{display:block;scroll-margin-block:max(94px,4rem)}
 #town-ranges,.town-range,.town-range :is(summary,a),.town-jumps a{scroll-margin-block:max(94px,4rem)}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
@@ -1138,13 +1144,29 @@ const nearMrt = mrtTables({ comparisons, latestFullMonth, accessed: mrtMap.acces
 const csvPath = `/hdb-prices/${HUB_CSV}`;
 const csvName = `hdb-resale-prices-${window12[11]}-to-${generatedAt}.csv`;
 const monthly = monthlyTownTables({ inWin: allInWin, latestFullMonth, indexRows, esc });
+// Each sort has a native destination at the table heading. A shared
+// link still reaches the full price table without browser scripting.
+const priceTypes = HUB_TYPES.map(ft => typeLabel(ft).toLowerCase());
+const fields = ['town', 'median', 'change', 'psf', ...priceTypes, 'sales'];
+const views = ['columns', 'all-flats', null, null, ...priceTypes];
+const comparisonLinks = views.flatMap((name, view) => {
+  if (!name) return [];
+  const columns = view ? [0, view, fields.length - 1] : fields.map((_, i) => i);
+  const initial = view > 1 ? view : 0;
+  return columns.flatMap(col => ['asc', 'desc'].map(direction => {
+    const field = view && col === view ? 'median' : fields[col];
+    const suffix = col === initial && direction === 'asc' ? '' : '-' + field + '-' + direction;
+    return `<span id="compare-${name}${suffix}" data-order="${view} ${col} ${direction}"></span>`;
+  }));
+}).join('');
 const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
     <a href="#compare-towns">Flat type</a>${budgets ? '\n    <a href="#resale-budgets">Budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
     ${monthly ? '<a href="#latest-sales">Latest month</a>' : ''}
     <a href="/neighbour-prices/#block-search">By block</a>
     <a href="${csvPath}" download="${csvName}" aria-label="Prices CSV for 12 months of HDB sales in all ${indexRows.length} towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Prices CSV</a>
   </nav>
-  <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
+  <h2 id="compare-towns">${comparisonLinks}Compare ${indexRows.length} towns by flat type</h2>
+  <noscript><p>The table shows all flat types in town name order. Scroll across for the other columns.</p></noscript>
   <div class="town-tools" hidden>
     <label for="town-view">Flat type</label>
     <select id="town-view" aria-controls="town-table town-ranges">
@@ -1154,6 +1176,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
+  <p id="town-link-note" role="status" hidden>The address didn’t update. A shared link may show a different ranking.</p>
   <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a>${recentRanks.length ? rankComparisonLink(generatedAt, true) : ''}</span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
@@ -1216,6 +1239,11 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
     function sortBy(col, asc) {
       heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
       heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      if (applied === '0') {
+        var heading = col > 3 && col < sales ? names[col] + ' median' : names[col];
+        var order = col ? (asc ? 'lowest first' : 'highest first') : (asc ? 'A to Z' : 'Z to A');
+        container.querySelector('.town-scroll').textContent = heading + ', ' + order + '. Scroll sideways for more columns.';
+      }
       // Start with the generated A–Z order each time. Equal prices and missing
       // values stay in that order, even after a different column was sorted.
       var rows = townRows.slice();
@@ -1316,23 +1344,38 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       sortBy(col > 1 ? col : 0, true);
     }
 
-    // On Back, some browsers restore the select but not the table it controls.
-    function remember() {
+    var orders = Array.from(document.querySelectorAll('#compare-towns [data-order]'), function (anchor) {
+      var fields = anchor.dataset.order.split(' ');
+      return { hash: '#' + anchor.id, view: fields[0], sort: Number(fields[1]), asc: fields[2] === 'asc' };
+    });
+    // A filter or sort updates the address in place. Following a different
+    // section link should keep its destination as well as the current table.
+    function remember(keepSection) {
       chosen = true;
       var sorted = table.querySelector('th[aria-sort]');
       var state = { view: applied, sort: sorted.cellIndex, asc: sorted.getAttribute('aria-sort') === 'ascending' };
+      var link = !keepSection && orders.find(function (o) {
+        return o.view === state.view && o.sort === state.sort && o.asc === state.asc;
+      });
       try {
-        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '');
-      } catch (_) { /* The selector still works with restricted history. */ }
+        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '', link ? link.hash : null);
+        if (link) document.getElementById('town-link-note').hidden = true;
+      } catch (_) {
+        if (link) document.getElementById('town-link-note').hidden = false;
+      }
     }
     var chosen = false;
     function restoreView() {
-      var saved = history.state && history.state.townPrices;
+      var saved = orders.find(function (o) { return o.hash === location.hash; });
+      if (!saved) {
+        try { saved = history.state && history.state.townPrices; }
+        catch (_) { /* Keep the current table if history is unavailable. */ }
+      }
       if (!saved || !Array.from(view.options).some(function (o) { return o.value === saved.view; })) {
         // A section link creates a fresh entry. Keep the explicit comparison
         // there too, so opening a town and coming back retains the ranking.
         view.value = applied;
-        if (chosen && !saved) remember();
+        if (chosen && !saved) remember(true);
         return;
       }
       chosen = true;
@@ -1342,6 +1385,33 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       if (Number.isInteger(saved.sort) && head && !head.hidden && typeof saved.asc === 'boolean' &&
           head.getAttribute('aria-sort') !== (saved.asc ? 'ascending' : 'descending')) {
         sortBy(saved.sort, saved.asc);
+      }
+      // A shared desktop sort can put the relevant column off a phone's screen.
+      if (saved.hash && saved.view === '0') {
+        var previous = container.scrollLeft;
+        function revealColumn() {
+          if (location.hash !== saved.hash || container.scrollLeft !== previous) return;
+          if (!saved.sort || getComputedStyle(heads[0]).position !== 'sticky') {
+            container.scrollLeft = 0;
+          } else {
+            var left = heads[0].getBoundingClientRect().right;
+            var space = container.getBoundingClientRect().right - left;
+            var end = head.getBoundingClientRect().right;
+            // Keep whole prices beside the pinned town wherever they fit.
+            var start = saved.sort;
+            while (start > 1 && end - heads[start - 1].getBoundingClientRect().left <= space) start--;
+            container.scrollLeft += heads[start].getBoundingClientRect().left - left;
+          }
+          previous = container.scrollLeft;
+        }
+        // Let the page settle, then account for a late change in font widths.
+        // Leave the scroll position alone if the reader has moved the table.
+        function alignTable() {
+          revealColumn();
+          if (document.fonts) document.fonts.ready.then(revealColumn);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alignTable, { once: true });
+        else alignTable();
       }
     }
     // The full table is at least 760px wide. On a smaller screen we can
