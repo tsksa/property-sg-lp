@@ -53,8 +53,8 @@ function median(values) {
  * alone fell 8%. So each point is a stratified median: sales are grouped into
  * like-for-like strata (flat type × lease age for HDB, size × tenure for
  * condos), each stratum's median is taken, and the strata are weighted by
- * their share of sales across the whole window, the same weights at every
- * point. Each point also pools its month with the two before it, because a
+ * their share of sales in the 12 reporting months, the same weights at
+ * every point. Each point also pools its month with the two before it, because a
  * single month is too thin to split this way.
  *
  * Strata with fewer than `minStratum` sales in a point's pool are left out and
@@ -78,6 +78,7 @@ export function rollingPsfSeries(window12, recs, {
   const months = [...window12].sort();
   const pooledMonths = (m) => Array.from({ length: span }, (_, i) => shiftMonth(m, -i));
   const inScope = new Set(months.flatMap(pooledMonths));
+  const reporting = new Set(months);
 
   const byMonth = new Map();
   const weights = new Map();
@@ -89,6 +90,8 @@ export function rollingPsfSeries(window12, recs, {
     const k = stratumOf(r);
     if (!byMonth.has(m)) byMonth.set(m, []);
     byMonth.get(m).push({ k, v });
+    // Earlier sales help price the first pools, but do not set the year's mix.
+    if (!reporting.has(m)) continue;
     weights.set(k, (weights.get(k) ?? 0) + 1);
     total += 1;
   }
@@ -106,11 +109,12 @@ export function rollingPsfSeries(window12, recs, {
     let covered = 0;
     let sum = 0;
     for (const [k, vals] of groups) {
-      if (vals.length < minStratum) continue;
-      covered += weights.get(k);
-      sum += weights.get(k) * median(vals);
+      const weight = weights.get(k);
+      if (!weight || vals.length < minStratum) continue;
+      covered += weight;
+      sum += weight * median(vals);
     }
-    const psf = total && covered / total >= minCoverage ? sum / covered : null;
+    const psf = covered && covered / total >= minCoverage ? sum / covered : null;
     return { month, n, psf };
   });
 
@@ -232,23 +236,30 @@ export function trendSvg(series, { idBase = 'vc' } = {}) {
     .map((seg) => `<path class="vc-area" d="M${seg[0][0]} ${r1(y(yMin))} L${seg.map(([a, b]) => `${a} ${b}`).join(' L')} L${seg[seg.length - 1][0]} ${r1(y(yMin))} Z"/>`)
     .join('');
 
+  // A lone SVG move draws nothing. Mark isolated months as well as the last price.
+  const dots = segments
+    .filter((seg, i) => seg.length === 1 || i === segments.length - 1)
+    .map((seg) => {
+      const [cx, cy] = seg.at(-1);
+      return `<circle class="vc-dot" cx="${cx}" cy="${cy}" r="4"/>`;
+    }).join('');
+
   const ticks = [];
   for (let v = yMin; v <= yMax + step / 2; v += step) ticks.push(v);
   const grid = ticks
     .map((v) => `<line class="vc-grid" x1="${L}" x2="${W - R}" y1="${r1(y(v))}" y2="${r1(y(v))}"/><text class="vc-axis" x="${L - 6}" y="${r1(y(v) + 4)}" text-anchor="end">${money(v)}</text>`)
     .join('');
 
-  const lastIdx = series.map((p) => p.psf !== null).lastIndexOf(true);
-  const last = series[lastIdx];
+  const last = pts.at(-1);
   const first = series[0];
   const final = series[n - 1];
 
   return `<svg class="vc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${idBase}-t" preserveAspectRatio="xMidYMid meet">
-      <title id="${idBase}-t">Price per square foot, like for like, ${escHtml(monthLabel(first.month))} to ${escHtml(monthLabel(final.month))}: 3-month rolling medians weighted to the year's mix of sales. Latest ${money(last.psf)} psf.</title>
+      <title id="${idBase}-t">Price per square foot, like for like, ${escHtml(monthLabel(first.month))} to ${escHtml(monthLabel(final.month))}: 3-month rolling medians weighted to the year's mix of sales. Adjusted price in ${escHtml(monthLabel(last.month))} was ${money(last.psf)} psf.</title>
       ${grid}
       ${areas}
       <path class="vc-line" d="${line}"/>
-      <circle class="vc-dot" cx="${r1(x(lastIdx))}" cy="${r1(y(last.psf))}" r="4"/>
+      ${dots}
       <text class="vc-axis" x="${L}" y="${H - 6}" text-anchor="start">${escHtml(monthLabel(first.month))}</text>
       <text class="vc-axis" x="${W - R}" y="${H - 6}" text-anchor="end">${escHtml(monthLabel(final.month))}</text>
     </svg>`;
@@ -313,8 +324,9 @@ export function valueCardHtml({ heading, prices, med, psf, n, yoy, latestFullMon
     ? '<dd>—</dd>'
     : changeNumber(yoy) === '0.0' ? '<dd>0.0%</dd>'
     : `<dd class="${yoy < 0 ? 'down' : 'up'}">${signedChange(yoy)}</dd>`;
+  const gapNote = series.some(p => p.psf === null) ? ' Gaps mark months with too few comparable sales.' : '';
   const trendLine = change
-    ? `<p class="vc-trend"><strong>${trendText(change.pct)}</strong> like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}. ${escHtml(mixNote)}</p>`
+    ? `<p class="vc-trend"><strong>${trendText(change.pct)}</strong> like for like between ${monthLabel(change.from.month)} and ${monthLabel(change.to.month)}. ${escHtml(mixNote)}${gapNote}</p>`
     : '';
 
   return `  <section class="vc" data-jt-value-card aria-labelledby="vc-h">

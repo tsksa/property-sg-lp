@@ -58,6 +58,40 @@ test('rolling series pools each month with the two before it and leaves thin mon
   assert.equal(s[3].psf, null, 'an empty pool is a gap, not a point drawn from nothing');
 });
 
+test('the reporting year sets the weights even when the first price pools include earlier sales', () => {
+  const recs = [
+    ...many(9, { m: '2025-07', v: 400, k: 'a' }),
+    ...many(3, { m: '2025-09', v: 600, k: 'a' }),
+    ...many(3, { m: '2025-09', v: 800, k: 'b' }),
+    ...many(3, { m: '2026-08', v: 600, k: 'a' }),
+    ...many(3, { m: '2026-08', v: 800, k: 'b' }),
+  ];
+  const s = rollingPsfSeries([...WINDOW].reverse(), recs, opts);
+  assert.deepEqual(s[0], { month: '2025-09', n: 15, psf: 600 });
+  assert.equal(s[1].psf, 700, 'earlier sales no longer affect the second pool');
+  assert.equal(s.at(-1).psf, 700, 'the last pool uses the same 50/50 weights');
+});
+
+test('a group absent from the reporting year has no weight or coverage in any pool', () => {
+  const old = many(30, { m: '2025-08', v: 9000, k: 'retired' });
+  const current = many(3, { m: '2025-09', v: 500, k: 'a' });
+  const s = rollingPsfSeries(WINDOW, [...old, ...current], { ...opts, minCoverage: 1 });
+  assert.deepEqual(s[0], { month: '2025-09', n: 33, psf: 500 });
+  assert.equal(s[2].psf, 500);
+  assert.ok(rollingPsfSeries(WINDOW, old, { ...opts, minCoverage: 0 }).every(p => p.psf === null));
+});
+
+test('earlier sales cannot carry a thin group over the annual coverage threshold', () => {
+  const recs = [
+    ...many(30, { m: '2025-08', v: 500, k: 'a' }),
+    ...many(3, { m: '2025-09', v: 500, k: 'a' }),
+    ...many(7, { m: '2026-08', v: 700, k: 'b' }),
+  ];
+  const s = rollingPsfSeries(WINDOW, recs, { ...opts, span: 2 });
+  assert.equal(s[0].psf, null, 'the early group covers only 30% of the year');
+  assert.equal(s.at(-1).psf, 700, 'the late group covers 70%');
+});
+
 test('a shift towards newer flats does not show up as a price rise', () => {
   // The Toa Payoh pattern: old flats hold at $600 psf and new flats at $900,
   // but new flats go from a quarter of sales to three quarters.
@@ -137,6 +171,21 @@ test('the line breaks at a gap instead of bridging it', () => {
   const d = svg.match(/class="vc-line" d="([^"]+)"/)[1];
   assert.equal((d.match(/M/g) || []).length, 2);
   assert.match(svg, /<title id="vc-t">Price per square foot, like for like, Sep 2025 to Aug 2026/);
+});
+
+test('isolated chart points stay visible without joining across gaps or doubling the final marker', () => {
+  const series = flatSeries([600, null, 620, null, null, 640, 650, 660, 670, 680, null, 700]);
+  const svg = trendSvg(series);
+  const line = svg.match(/class="vc-line" d="([^"]+)"/)[1];
+  assert.equal(line.split('M').length - 1, 4);
+  const points = [...svg.matchAll(/<circle class="vc-dot" cx="([\d.]+)"/g)].map(m => Number(m[1]));
+  assert.deepEqual(points, [46, 93.6, 308]);
+  assert.equal((svg.match(/class="vc-area"/g) || []).length, 1);
+  const html = valueCardHtml({
+    heading: 'Test area', prices: [500000, 550000, 600000], n: 3, med: 550000, psf: 630, yoy: null,
+    latestFullMonth: WINDOW.at(-1), scope: 'all flats', series, mixNote: 'Same mix.',
+  });
+  assert.match(html, /Gaps mark months with too few comparable sales/);
 });
 
 test('card rounds the range, signs the change and handles a missing prior year', () => {
