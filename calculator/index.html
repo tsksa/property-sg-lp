@@ -312,7 +312,7 @@ a:hover{text-decoration:underline}
 #compareTownSales,#townSales button,#townSales select{min-height:44px;padding:8px 12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:inherit;background:transparent;border:1px solid currentColor}
 #compareTownSales{margin-top:14px;color:#87f4ce;font-size:.92rem;line-height:1.35}
 #compareTownSales:hover,#compareTownSales:focus-visible{background:#87f4ce;color:var(--navy)}
-#townSales{--paper:#fff;--accent:var(--emerald-aa);width:min(34rem,94vw);max-height:88vh;max-height:88dvh;margin:auto;border:0;border-radius:16px;overscroll-behavior:contain;background:var(--paper);color:var(--navy);line-height:1.5;overflow-wrap:anywhere}
+#townSales{--paper:#fff;--accent:var(--emerald-aa);width:min(34rem,94vw);max-width:calc(100vw - 20px);container-type:inline-size;max-height:88vh;max-height:88dvh;margin:auto;border:0;border-radius:16px;overscroll-behavior:contain;background:var(--paper);color:var(--navy);line-height:1.5;overflow-wrap:anywhere}
 html.jt-theme-dark #townSales{--paper:#122341;--accent:#87f4ce;color-scheme:dark;color:#eef3ff}
 #townSales::backdrop{background:rgba(6,20,48,.62)}
 body:has(#townSales[open]){overflow:hidden}
@@ -324,12 +324,29 @@ body:has(#townSales[open]){overflow:hidden}
 #townSales select{min-width:48%;max-width:100%;background:var(--paper)}
 #townSales p{margin:12px 0;font-size:.94rem}
 #townSalesStatus{font-weight:700}
+#townSalesTable[hidden]+#townSalesCoverage,#townSalesCoverage:empty{display:none}
 #townSales a,#town-sales-example a{color:var(--accent,var(--emerald-aa));text-decoration:underline;text-underline-offset:.17em}
 #townSales a,#townSales button,#townSales select{scroll-margin-block:8rem 1rem}
 #townSales a{display:inline-flex;align-items:center;min-height:44px}
-#townSales table{width:100%;border-collapse:collapse;font-size:.95rem;text-align:left}
+#townSales table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.95rem;text-align:left}
+#townSales thead th:first-child{width:40%}
+#townSales tr>:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+#townSales th button{color:var(--accent);border:0;background:transparent;text-align:inherit;max-width:100%;padding:4px 0;line-height:1.3;text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
+#townSales th[aria-sort] button{text-decoration:none}
+#townSales th[aria-sort="descending"] button::after{content:"\a0↓";content:"\a0↓" / ""}
+#townSales th[aria-sort="ascending"] button::after{content:"\a0↑";content:"\a0↑" / ""}
+#townSales th small{display:block;font-weight:400;line-height:1.3;margin:-4px 0 6px}
+#townSales th a{max-width:100%}
+@container(max-width:17rem){
+  .town-sales-head{position:static;align-items:flex-start}
+  .town-sales-head h2{flex-basis:100%;font-size:1.05rem}
+  #townSales table:not([hidden]),#townSales caption,#townSales thead,#townSales tbody{display:block}
+  #townSales tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-bottom:1px solid rgba(127,127,127,.32)}
+  #townSales tr>:nth-child(n){border:0;min-width:0}
+  #townSales tr>:first-child,#townSales thead th:first-child{grid-column:1/-1;width:100%}
+  #townSales tr>:nth-child(2){text-align:left}
+}
 #townSales th,#townSales td{padding:4px;border-bottom:1px solid rgba(127,127,127,.32)}
-#townSales tr>:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #townSales thead{font-size:.85rem}
 #townSales caption{text-align:left;font-size:.88rem;margin-bottom:12px}
 #town-sales-example{scroll-margin-top:96px;margin:16px 0;font-size:.95rem}
@@ -1244,6 +1261,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <div id="town-sales-example" tabindex="-1" data-month="2026-12" data-period="Dec 2026" data-min="10">
       <h4>Where did 4-room HDB flats sell for S$520,000 or less?</h4>
       <p>In the 12 months to Dec 2026, <strong>1,652 of 11,316</strong> 4-room HDB resale flats sold for S$520,000 or less across Singapore. The most sales in this range were in <a href="/hdb-prices/yishun/#4-room">Yishun (287)</a>, <a href="/hdb-prices/jurong-west/#4-room">Jurong West (276)</a> and <a href="/hdb-prices/woodlands/#4-room">Woodlands (263)</a>.</p>
+      <p>Of the 1,652 sales in budget, 778 had at least 60 years left on the lease at sale. Among towns with at least 10 sales in budget, Jurong West had the most (193).</p>
       <p>These are <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered sales</a>. Current listings and asking prices may differ.</p>
       <h4>Rank towns by median resale price</h4>
       <div class="town-price-links"><a href="/hdb-prices/2-room-flat-prices.html#by-town" data-type="2-room" data-count="729">2-room</a> <a href="/hdb-prices/3-room-flat-prices.html#by-town" data-type="3-room" data-count="5840">3-room</a> <a href="/hdb-prices/4-room-flat-prices.html#by-town" data-type="4-room" data-count="11316">4-room</a> <a href="/hdb-prices/5-room-flat-prices.html#by-town" data-type="5-room" data-count="6276">5-room</a> <a href="/hdb-prices/executive-flat-prices.html#by-town" data-type="executive" data-count="1774">Executive</a></div>
@@ -1339,11 +1357,16 @@ html.jt-theme-dark .jt-pl .jt-pl-districts a{color:inherit}
     <p id="townSalesStatus" role="status"></p>
     <button id="townSalesRetry" type="button" hidden>Try again</button>
     <div><a id="townSalesMedians" href="/hdb-prices/4-room-flat-prices.html#by-town">4-room median price rankings</a></div>
-    <table id="townSalesTable" hidden>
+    <table id="townSalesTable" role="table" aria-describedby="townSalesCoverage" hidden>
       <caption id="townSalesCaption"></caption>
-      <thead><tr><th scope="col">Town</th><th scope="col">Sales in budget</th></tr></thead>
-      <tbody></tbody>
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">Town</th>
+        <th role="columnheader" scope="col" data-rank="matched">In budget</th>
+        <th role="columnheader" scope="col" data-rank="long">60+ yrs left</th>
+      </tr></thead>
+      <tbody role="rowgroup"></tbody>
     </table>
+    <p id="townSalesCoverage"></p>
     <p>These are registered sales. Availability, valuation and loan eligibility can differ.</p>
     <div><a href="/hdb-prices/#resale-budgets">Compare a different budget</a></div>
   </div>

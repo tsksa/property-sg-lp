@@ -53,6 +53,8 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
   return result;
 }
 
+export { budgetCoverage, prepareBudgetRanking };
+
 // Counts and whole-dollar budgets need only grouping. Medians can have fractional cents.
 const number = n => Number.isSafeInteger(n)
   ? String(n).replace(/\B(?=(\d{3})+$)/g, ',')
@@ -81,6 +83,52 @@ function budgetCoverage({ towns, matched, long }) {
   const leases = towns.reduce((sum, row) => sum + row.long, 0);
   const share = long ? ', including ' + number(leases) + ' of ' + number(long) + ' with 60+ years left' : '';
   return ' The table covers ' + number(shown) + ' of ' + number(matched) + ' sales' + share + '.';
+}
+
+// The price guides and the affordability calculator rank the same qualifying
+// towns. Only the guides save a buyer's chosen sort in the current history entry.
+function prepareBudgetRanking({ entries, rows, headings, description, action, order, onSort }) {
+  function rank(order) {
+    const key = order === 'long' || order === 'long-asc' ? 'long' : 'matched';
+    const ascending = order === 'long-asc' || order === 'matched-asc';
+    rankTowns(entries, key, ascending);
+    for (const row of entries) row.place.textContent = budgetRank(entries, row, key);
+    const lease = key === 'long' ? ' with 60+ years left' : '';
+    const hint = entries.some(row => row[key])
+      ? 'Rank 1 has the most sales in budget' + lease + ' among the towns shown. Select a heading to sort.'
+      : 'No sales shown had 60+ years left. Select “In budget” to see ranks.';
+    description.textContent = hint + ' ' + action;
+    rows.replaceChildren(...entries.map(entry => entry.tr));
+    for (const th of headings) {
+      const active = key === th.dataset.rank;
+      if (active) th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      const label = th.textContent;
+      th.querySelector('button').setAttribute('aria-label', label + (active && !ascending ? ', sort fewest first' : ', sort most first'));
+    }
+  }
+
+  const sortable = entries.length > 1 && headings.length === 2;
+  if (!sortable) description.textContent = action;
+  for (const th of headings) {
+    th.removeAttribute('aria-sort');
+    const label = th.textContent;
+    if (!sortable) {
+      th.textContent = label;
+      continue;
+    }
+    const button = rows.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      const by = th.dataset.rank;
+      const nextOrder = th.getAttribute('aria-sort') === 'descending' ? by + '-asc' : by;
+      rank(nextOrder);
+      onSort?.(nextOrder);
+    });
+    th.replaceChildren(button);
+  }
+  if (sortable) rank(order);
 }
 
 function saleViewer(dialog, month, period) {
@@ -252,51 +300,6 @@ function setup(finder) {
 
   const action = view ? 'Select a count to see individual sales.' : 'Select a town for recent sales.';
 
-  function rank(order) {
-    const key = order === 'long' || order === 'long-asc' ? 'long' : 'matched';
-    const ascending = order === 'long-asc' || order === 'matched-asc';
-    rankTowns(entries, key, ascending);
-    for (const row of entries) row.place.textContent = budgetRank(entries, row, key);
-    const lease = key === 'long' ? ' with 60+ years left' : '';
-    const hint = entries.some(row => row[key])
-      ? 'Rank 1 has the most sales in budget' + lease + ' among the towns shown. Select a heading to sort.'
-      : 'No sales shown had 60+ years left. Select “In budget” to see ranks.';
-    matches.querySelector('p').textContent = hint + ' ' + action;
-    rows.replaceChildren(...entries.map(entry => entry.tr));
-    for (const th of headings) {
-      const active = key === th.dataset.rank;
-      if (active) th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
-      else th.removeAttribute('aria-sort');
-      const label = th.textContent;
-      th.querySelector('button').setAttribute('aria-label', label + (active && !ascending ? ', sort fewest first' : ', sort most first'));
-    }
-  }
-
-  function prepareRanking(order) {
-    const sortable = entries.length > 1 && headings.length === 2;
-    if (!sortable) matches.querySelector('p').textContent = action;
-    for (const th of headings) {
-      th.removeAttribute('aria-sort');
-      const label = th.textContent;
-      if (!sortable) {
-        th.textContent = label;
-        continue;
-      }
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', () => {
-        const by = th.dataset.rank;
-        const nextOrder = th.getAttribute('aria-sort') === 'descending' ? by + '-asc' : by;
-        rank(nextOrder);
-        comparison = { ...comparison, order: nextOrder };
-        remember(comparison);
-      });
-      th.replaceChildren(button);
-    }
-    if (sortable) rank(order);
-  }
-
   function clear() {
     if (dialog?.open) dialog.close();
     pending?.abort();
@@ -358,7 +361,13 @@ function setup(finder) {
       [...tr.cells].forEach((cell, i) => cell.setAttribute('role', i ? 'cell' : 'rowheader'));
       entries.push({ tr, place, town: row.town, matched: row.matched, long: row.long });
     }
-    if (towns.length) prepareRanking(order);
+    if (towns.length) prepareBudgetRanking({
+      entries, rows, headings, description: matches.querySelector('p'), action, order,
+      onSort(nextOrder) {
+        comparison = { ...comparison, order: nextOrder };
+        remember(comparison);
+      },
+    });
     matches.hidden = !towns.length;
     next.hidden = false;
     status.textContent = facts + detail + budgetCoverage(result);

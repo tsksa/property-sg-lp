@@ -137,9 +137,14 @@ function calculatorBudget(root) {
   const top = example.towns.filter((row, i, rows) => i < 3 || row.matched === rows[2].matched);
   const towns = top.map(row => `<a href="/hdb-prices/${row.slug}/#4-room">${esc(row.town)} (${number(row.matched)})</a>`);
   const lead = towns.length ? ` The most sales in this range were in ${new Intl.ListFormat('en-SG').format(towns)}.` : '';
+  const mostLong = Math.max(0, ...example.towns.map(row => row.long));
+  const names = example.towns.filter(row => row.long === mostLong).map(row => esc(row.town));
+  const leader = mostLong ? ` Among towns with at least ${min} sales in budget, ${new Intl.ListFormat('en-SG').format(names)} ${names.length === 1 ? 'had the most' : 'tied for the most'} (${number(mostLong)}${names.length === 1 ? '' : ' each'}).` : '';
+  const lease = example.matched ? `
+      <p>Of the ${number(example.matched)} sales in budget, ${number(example.long)} had at least 60 years left on the lease at sale.${leader}</p>` : '';
   return `    <div id="town-sales-example" tabindex="-1" data-month="${month}" data-period="${esc(period)}" data-min="${min}">
       <h4>Where did 4-room HDB flats sell for S$${number(limit)} or less?</h4>
-      <p>In the 12 months to ${esc(period)}, <strong>${number(example.matched)} of ${number(example.total)}</strong> 4-room HDB resale flats sold for S$${number(limit)} or less across Singapore.${lead}</p>
+      <p>In the 12 months to ${esc(period)}, <strong>${number(example.matched)} of ${number(example.total)}</strong> 4-room HDB resale flats sold for S$${number(limit)} or less across Singapore.${lead}</p>${lease}
       <p>These are <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view">registered sales</a>. Current listings and asking prices may differ.</p>
       <h4>Rank towns by median resale price</h4>
       <div class="town-price-links">${links.join(' ')}</div>
