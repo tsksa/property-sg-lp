@@ -354,7 +354,11 @@ def a3():
             long_median = x['med70'] if x['n70'] >= 10 else None
             long_price = money(long_median) if long_median is not None else '—'
             town = x['town']
-            link = f'<a href="/hdb-prices/{town_slug(town)}/#{size}-room">{town_label(town)}</a>'
+            base = f'hdb-prices/{town_slug(town)}'
+            guide = f'{base}/{size}-room'
+            href = f'/{guide}/' if (ROOT / guide / 'index.html').is_file() else f'/{base}/#{size}-room'
+            name = town_label(town)
+            link = f'<a href="{href}" aria-label="{name} {size}-room sales over 12 months">{name}</a>'
             values = [rank, link, price_cell(money(x['med']), x['n'], x['within'], x['low']),
                       price_cell(long_price, x['n70'], x['within70'], x['low70']), f'{x["lease"]:.1f} yrs', f'{x["sqm"]:g} m²']
             cells = []
@@ -368,7 +372,8 @@ def a3():
                 prices += f' data-long="{long_median}"'
             rows.append(f'    <tr role="row" {prices}>{"".join(cells)}</tr>')
         return f'''<div class="hdb-ranking">
-  <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{size}-room flats · July to December 2026</span></p>
+  <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{size}-room flats · July to December 2026</span>
+    <small>Choose a town to see 12 months of sales across all leases.</small></p>
   <div class="rank-options" hidden>
     <label>Lease left<br>
       <select id="rank-{size}" aria-label="Lease left for {size}-room flats">
