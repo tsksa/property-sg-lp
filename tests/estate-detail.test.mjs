@@ -964,7 +964,8 @@ test('the size and lease shortcut selects the advertised 2-room sales and median
 
 test('the lease shortcut opens exactly the recorded longer leases at or below the published limit', () => {
   const selected = pages.filter(({ page }) => page.compareLeases);
-  assert.equal(selected.length, 21);
+  assert.equal(selected.length, 22);
+  assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/bukit-batok/3-room'));
   assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/jurong-west/3-room'));
   assert.ok(selected.some(({ dir }) => dir === 'hdb-prices/yishun/maisonette'));
   for (const route of ['hougang/3-room', 'pasir-ris/5-room', 'sengkang/5-room', 'jurong-east/3-room', 'punggol/4-room', 'yishun/5-room', 'bukit-panjang/3-room', 'bukit-panjang/5-room', 'sembawang/5-room', 'choa-chu-kang/4-room', 'ang-mo-kio/4-room', 'clementi/3-room', 'clementi/4-room']) {
