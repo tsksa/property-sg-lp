@@ -474,6 +474,48 @@ function unrankedTowns(st, esc) {
   </nav>`;
 }
 
+// Use individual sales in the last three complete months. The annual
+// comparison includes those sales, and each period has its own minimum.
+function recentTownPrices(st, townLink, esc) {
+  const recent = st.quarters.at(-1);
+  if (recent.n < MIN_TYPE_SALES * 2) return '';
+  const sales = new Map();
+  for (const r of recent.rows) {
+    const key = slug(r.town);
+    if (!sales.has(key)) sales.set(key, []);
+    sales.get(key).push(priceOf(r));
+  }
+  const towns = [...st.towns, ...st.noSales.map(town => ({ town, slug: slug(town), n: 0 }))];
+  const latest = towns.map(annual => {
+    const prices = sales.get(annual.slug) || [];
+    return { annual, slug: annual.slug, n: prices.length, med: prices.length ? med(prices) : null };
+  });
+  const ranks = townPriceRanks(latest);
+  if (ranks.size < 2) return '';
+  const position = t => ranks.get(t.slug)?.rank ?? towns.length + 1;
+  latest.sort((a, b) => position(a) - position(b) || a.annual.town.localeCompare(b.annual.town));
+  const leaders = latest.filter(t => ranks.get(t.slug)?.rank === 1);
+  const names = list(leaders.map(t => esc(t.annual.town)));
+  const lowest = `${names} ${leaders.length > 1 ? 'shared' : 'had'} the lowest median at ${money(leaders[0].med)}.`;
+  const cell = ({ med, n }, place) => {
+    const count = n === 1 ? '1 sale' : `${num(n)} sales`;
+    if (!place) return `Unranked<br><span class="md-note">${count}</span>`;
+    const rank = `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}`;
+    return `${money(med)}<br><span class="md-note">${rank}<br>${count}</span>`;
+  };
+  const { type } = st.page;
+  return `
+  <h2 id="recent-towns" tabindex="-1">Which ${leaders.length === 1 ? 'town' : 'towns'} had the lowest ${type} resale prices in the last 3 months?</h2>
+  <p>From ${recent.label}, the median <span class="room-label">${type}</span> resale price in Singapore was <strong>${money(recent.med)}</strong> across ${num(recent.n)} sales. ${lowest} ${ranks.size} of ${towns.length} towns had at least ${MIN_TYPE_SALES} sales, compared with ${st.ranks.size} over 12 months.</p>
+  <details class="recent-prices">
+    <summary>Compare 3-month and 12-month prices in all ${towns.length} towns</summary>
+    <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
+${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 months', '12 months'],
+    latest.map(t => [townLink(t.annual), cell(t, ranks.get(t.slug)), cell(t.annual, st.ranks.get(t.slug))]))}
+    <p>Prices depend on the mix of flats sold. <a href="#by-town">Compare the typical remaining lease and price range over 12 months</a>.</p>
+  </details>`;
+}
+
 export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder = '' }) {
   const { type } = st.page;
   const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
@@ -496,20 +538,21 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
     .sort((a, b) => b.count - a.count || a.town.localeCompare(b.town));
   const leaders = ranked.filter((t, i) => i < 3 || t.count === ranked[2].count);
   const leadingTowns = list(leaders.map(t => `${townLink(t)} (${num(t.count)})`));
+  const recent = recentTownPrices(st, townLink, esc);
   const space = twoRoomComparison(st, esc);
   const leases = threeRoomComparison(st, townLink, esc);
   const wa = encodeURIComponent(`Hi Joe, can you check what my ${type} HDB flat could sell for? It is at Block [number], [street].`);
   const terrace = st.highest !== st.highestFlat;
   return `${valueCard}
   <nav class="town-nav" aria-label="On this page">
-    <a href="#by-town">By town</a>
+    <a href="#by-town">By town</a>${recent ? '\n    <a href="#recent-towns">3-month ranks</a>' : ''}
     <a href="#budget">Budget</a>${leases ? '\n    <a href="#budget-by-lease">$400k and lease</a>' : ''}${space ? '\n    <a href="#space-and-lease">Size and lease</a>' : ''}${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
     <a href="${st.page.csv}" download="hdb-${st.page.id}-town-rankings-${st.from}-to-${st.to}.csv" aria-label="Save ranks (CSV) for ${type} HDB resale prices by town"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save ranks (CSV)</a>
   </nav>
-  <h2 id="by-town">${type} resale prices by town</h2>
+  <h2 id="by-town">${type} resale prices by town over 12 months</h2>
   <p>${esc(tied(enough, cheapest))} had the lowest median at ${money(cheapest.med)}, then ${esc(tied(enough, next))} at ${money(next.med)}. ${esc(tied(enough, dearest))} had the highest at ${money(dearest.med)}. Only towns with at least ${MIN_TYPE_SALES} sales qualify. Rank 1 is the lowest median. Ties share a rank. Choose a town for its ${type} sales.</p>
 ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease left', 'Sales'],
     enough.map((t) => [rankedTown(t), `${money(t.med)}<br><span class="md-note">${thousand(t.p25)} to ${thousand(t.p75)}</span>`, `${t.years} yrs`, num(t.n)]))}
@@ -538,7 +581,7 @@ ${table(`Lowest ${type} HDB resale prices`, ['Flat', 'Price', 'Size', 'Lease lef
   <h2 id="by-quarter">Prices over the last 12 months</h2>
 ${table(`${type} HDB resale prices by 3-month period`, ['Months', 'Median price', 'Sales'],
     [...st.quarters].reverse().map((q) => [q.label, money(q.med), num(q.n)]))}
-  <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>
+  <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>${recent}
   <h2 id="other-types">Compare flat types</h2>
 ${table('HDB resale prices in Singapore by flat type', ['Flat type', 'Median price', 'Median size', 'Sales'],
     others.map((o) => [o.page === st.page ? `<strong>${o.page.type}</strong>` : `<a href="${o.page.path}">${o.page.type}</a>`, money(o.med), sqm(o.size.med), num(o.n)]))}${st.kinds ? jumboFlats(st, esc) : jumboLink(st, others)}
@@ -616,6 +659,14 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 @container prices (width > 20rem){
   .md-table tr:has(.price-rank:target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
 }
+#recent-towns,.recent-prices summary{scroll-margin-block:max(96px,6rem)}
+#recent-towns{text-wrap:balance}
+.recent-prices{margin:12px 0 24px}
+.recent-prices summary{padding:12px 14px;min-height:44px;border:1px solid #bdc9cf;border-radius:10px;cursor:pointer;color:var(--emerald-text);font-weight:600;line-height:1.45}
+.recent-prices summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.recent-prices[open] summary{margin-bottom:14px}
+.recent-prices td .md-note{white-space:normal;line-height:1.4;font-size:max(.8125rem,.85em);text-wrap:balance}
+html.jt-theme-dark .recent-prices summary{border-color:#7692ab;color:#6ee7c1}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}`;
