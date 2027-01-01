@@ -1340,6 +1340,56 @@ test('block checks compare the entire selected street, including hidden sales an
   assert.ok(rows.every(r => r.row.hidden), 'no filters change just because the visitor checks a block');
 });
 
+test('editing a sales filter only changes affected rows and street summaries', () => {
+  const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const writes = [];
+  function watch(obj) {
+    return new Proxy(obj, { set(target, key, value) {
+      writes.push([key, value]);
+      target[key] = value;
+      return true;
+    } });
+  }
+  const control = () => ({
+    value: '', addEventListener(event, handler) { this[event] = handler; },
+    remove() {}, replaceWith() {}, setAttribute() {},
+  });
+  const rows = ['101', '102', '103'].map(b => watch({
+    hidden: false, dataset: { b, s: 'EAST RD' },
+    cells: [null, null, { textContent: '62 yrs' }, { textContent: '390000' }],
+  }));
+  const title = watch({ textContent: 'East Road (3)' });
+  const group = watch({ hidden: false, open: false, querySelector: () => title, querySelectorAll: () => rows });
+  const street = { ...control(), dataset: { streetSales: 'EAST RD' }, textContent: 'East Road' };
+  const query = control();
+  const controls = { '#sale-query': query, 'button': control(), '[role="status"]': { textContent: 'Search' } };
+  const context = { priceCents, document: {
+    getElementById: () => null, createElement: control,
+    querySelectorAll: key => key === '[data-street-sales]' ? [street] : [],
+  } };
+  vm.runInNewContext(source, context);
+  context.setup({ querySelector: key => controls[key] }, {
+    querySelectorAll: key => key === 'tr[data-b]' ? rows : [group],
+  });
+  assert.deepEqual(writes, []);
+  query.value = '101';
+  query.input();
+  assert.deepEqual(rows.map(row => row.hidden), [false, true, true]);
+  assert.equal(title.textContent, 'East Road (1)');
+  assert.ok(group.open);
+  writes.length = 0;
+  query.value = '101 East';
+  query.input();
+  assert.deepEqual(writes, []);
+  query.value = '102';
+  query.input();
+  assert.deepEqual(writes, [['hidden', true], ['hidden', false]]);
+  query.value = '';
+  query.input();
+  assert.equal(title.textContent, 'East Road (3)');
+  assert.ok(!group.open && rows.every(row => !row.hidden));
+});
+
 test('returning to recorded sales reconciles restored controls and keeps only a valid search in this history entry', () => {
   const source = read('assets/estate-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
   const input = (value = '') => ({
@@ -1796,6 +1846,20 @@ test('an empty flat-type budget offers the exact lowest sale without dropping ot
     price.value = limit;
     price.input();
     assert.equal(choices, null);
+  }
+});
+
+test('closed street tables remain searchable and open tables keep their size queries', () => {
+  const css = read('assets/flat-check.css');
+  const closed = '#sale-records > details.blk:not([open])';
+  assert.ok(css.includes(closed + ' > .detail-table{container:none}'));
+  assert.ok(css.includes(closed + ' .sales td{display:block}'));
+  for (const { html, dir } of pages) {
+    const blocks = html.split('<details class="blk">').slice(1);
+    for (const block of blocks) {
+      assert.match(block, /^<summary>[^<]+<\/summary>\s*<div class="tbl detail-table"><table class="sales"/, dir);
+    }
+    if (blocks.length) assert.ok(html.includes('.detail-table{container:detail / inline-size}'), dir);
   }
 });
 
