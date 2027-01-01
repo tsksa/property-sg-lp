@@ -146,7 +146,7 @@ button.ts-example:focus-visible { outline: 3px solid currentColor; outline-offse
 
 /* Keep the price comparison rules in this shared file so a rank link
    can fit on every town page without reducing the block list. */
-#medians{margin-bottom:12px;scroll-margin-top:72px}
+#medians{margin-bottom:12px;scroll-margin-top:max(72px,3rem)}
 #medians caption{padding:12px 6px 4px;font-size:1rem;font-weight:700;text-wrap:balance}
 #medians :is(td,th){padding:6px clamp(5px,2vw,22px)}
 #medians tbody th{font:inherit;letter-spacing:0;text-transform:none}
