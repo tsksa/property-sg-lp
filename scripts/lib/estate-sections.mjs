@@ -1060,8 +1060,25 @@ export function yishunMaisonettes({ t, tx, types, window12 }) {
   };
 }
 
+// Include the HDB flat type alongside each price. Adjoined flats can
+// appear under more than one flat type in the same town.
+function jumboSales(sales, esc) {
+  if (sales.some(r => !r.block || !r.street_name || !r.flat_type || !r.month)) return '';
+  const byPrice = [...sales].sort((a, b) => priceOf(a) - priceOf(b) || b.month.localeCompare(a.month));
+  const entries = byPrice.slice(0, 10).map(r => {
+    const years = remainingYears(r);
+    const area = Number(r.floor_area_sqm);
+    const info = [monthLabel(r.month), esc(typeLabel(r.flat_type))];
+    if (area > 0 && Number.isFinite(area)) info.push(`${area} m²`);
+    if (years !== null && years >= 0) info.push(`${years} yrs left`);
+    return `<li><b>${money(priceOf(r))}</b> Blk ${esc(r.block)} ${esc(titleCase(r.street_name))}<br>${info.join(' · ')}</li>`;
+  });
+  const label = sales.length > entries.length ? `${entries.length} lowest jumbo prices` : 'Jumbo sales';
+  return `<details id="jumbo-sales"><summary>${label} by block · lease at sale</summary><ul>${entries.join('')}</ul></details>`;
+}
+
 /** Maisonettes, jumbo flats and other named models with MIN_MODEL_SALES sales; '' if none. */
-export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '', comparison, listingPath }) {
+export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), detailLink = '', comparison, listingPath, includeJumboSales = false }) {
   if (!rows.length) return '';
   const hasMaisonette = rows.some((row) => /maisonette/i.test(row.model));
   const jumbo = rows.find((row) => row.model === ADJOINED_MODEL);
@@ -1080,7 +1097,9 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), 
     const min = Math.min(...prices);
     const max = Math.max(...prices);
     const range = min === max ? money(min) : `${money(min)} to ${money(max)}`;
-    intro = `<p>${MIN_MODEL_SALES}+ sales per model in 12 months. ${jumbo.tx.length} jumbo flats${size} sold for ${range}. <a href="/hdb-prices/executive-flat-prices.html#jumbo-flats">Jumbo prices and rules</a>.</p>`;
+    const within = prices.filter(p => p <= 1_000_000).length;
+    const count = includeJumboSales ? ` ${within} of ${prices.length} sold for $1 million or less.` : '';
+    intro = `<p>${MIN_MODEL_SALES}+ sales per model in 12 months. ${jumbo.tx.length} jumbo flats${size} sold for ${range}.${count} <a href="/hdb-prices/executive-flat-prices.html#jumbo-flats">Jumbo prices and rules</a>.</p>`;
   }
   return `  <section data-est="models" id="maisonettes">
   <h2>${heading} in ${esc(t)}</h2>
@@ -1090,7 +1109,7 @@ export function flatModelBlock({ t, inWin, esc, rows = qualifyingModels(inWin), 
     <tbody>
       ${rows.map((row) => `<tr><td>${row.label}</td><td>${money(median(row.tx.map(priceOf)))}</td><td>${Math.round(median(row.tx.map((r) => Number(r.floor_area_sqm))))} sqm</td><td>${row.tx.length}</td></tr>`).join('\n      ')}
     </tbody>
-  </table></div>${hasMaisonette ? priceCheck(t, 'maisonette', listingPath) : ''}${detailLink ? `
+  </table></div>${jumbo && includeJumboSales ? jumboSales(jumbo.tx, esc) : ''}${hasMaisonette ? priceCheck(t, 'maisonette', listingPath) : ''}${detailLink ? `
   ${detailLink}` : ''}
   </section>`;
 }

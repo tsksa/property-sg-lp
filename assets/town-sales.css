@@ -173,6 +173,13 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #recent-ranks a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 #recent-ranks small { display: block; white-space: normal; text-wrap: balance; }
 
+#jumbo-sales { margin-top: 12px; }
+#jumbo-sales summary { padding-block: 12px; text-wrap: balance; cursor: pointer; font-weight: 700; scroll-margin-block: max(96px,4rem); }
+#jumbo-sales summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#jumbo-sales ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: 0 22px; }
+#jumbo-sales li { display: block; padding-block: 10px; font-size: .94rem; border-top: 1px solid rgba(120,135,155,.38); }
+#jumbo-sales b { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--emerald-text); }
+
 /* Keep price comparisons in columns when the table itself has room.
    The block lists inside disclosures are narrower than the page. */
 main .tbl { container: town-table / inline-size; overflow-wrap: normal; }
