@@ -757,8 +757,11 @@ ${faqHtml(extraSchema[1], esc)}`;
     const national = page.added && !page.model && compare.length
       ? flatTypes.find(item => item.page.ft === page.ft) : null;
     const place = national?.ranks.get(s);
+    const comparison = place && recentRanks.find(item => item.page.ft === page.ft);
+    const recent = comparison?.latest.find(row => row.slug === s);
     const ranking = place && {
       ...place, median: national.med, href: `${national.page.path}#town-${s}`,
+      recent: recent && { n: recent.n, med: recent.med, place: comparison.ranks.get(s) },
     };
     const valueCard = valueCardHtml({
       heading: page.model ? `Typical ${t} maisonette price` : `${ranking ? 'Median' : 'Typical'} ${page.type} price in ${t}`,

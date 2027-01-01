@@ -727,16 +727,41 @@ ${groups.filter(Boolean).join('\n')}
   </nav>`;
 }
 
-function nationalComparison(page, town, span, median, ranking, esc) {
+// These are overlapping periods. Local medians need five sales, but the
+// position comes from the same 10-sale comparison as the national guide.
+function rankPeriods(window12, st, ranking) {
+  if (!ranking.recent) return '';
+  const row = (months, { n, med }, place) => {
+    const start = window12[months - 1];
+    const end = window12[0];
+    const from = start.slice(0, 4) === end.slice(0, 4) ? monthLabel(start).slice(0, 3) : monthLabel(start);
+    const price = n >= MIN_BAND_SALES ? money(med) : '–';
+    const count = n === 1 ? '1 sale' : `${n.toLocaleString('en-SG')} sales`;
+    const position = place ? `${place.rank} of ${place.total}${place.tied ? ' <small>Joint rank</small>' : ''}` : 'Unranked';
+    return { cells: [
+      `${months} months <small>${from}–${monthLabel(end)}</small>`,
+      `${price} <small>${count}</small>`,
+      position,
+    ] };
+  };
+  return table(['Period', 'Median', 'Town rank'], [
+    row(3, ranking.recent, ranking.recent.place),
+    row(12, st, ranking),
+  ], 'mini period-ranks') + '\n';
+}
+
+function nationalComparison(page, town, span, window12, st, ranking, esc) {
   // Compare the rounded figures on the two pages so the difference adds up.
-  const gap = Math.round(median) - Math.round(ranking.median);
+  const gap = Math.round(st.med) - Math.round(ranking.median);
   const difference = gap === 0 ? 'That matched the Singapore median.'
     : `That was ${money(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} the Singapore median of ${money(ranking.median)}.`;
+  const sample = ranking.recent?.n < MIN_TYPE_SALES
+    ? ` A median needs at least ${MIN_BAND_SALES} sales.` : '';
   return `  <h2 id="other-towns">How do ${page.type} prices in ${esc(town)} compare?</h2>
-  <p class="town-comparison">From ${span}, the median ${page.type} resale price in ${esc(town)} was ${money(median)}. ${difference}
+${rankPeriods(window12, st, ranking)}  <p class="town-comparison">From ${span}, the median ${page.type} resale price in ${esc(town)} was ${money(st.med)}. ${difference}
     <a href="${esc(ranking.href)}">Compare ${page.type} medians in ${ranking.total} towns</a>
-    <span>Lowest median first. Each town had at least ${MIN_TYPE_SALES} sales.</span></p>
-  <h3>Nearby towns</h3>`;
+    <span>Rank 1 is the lowest median. Ties share a rank. A town needs at least ${MIN_TYPE_SALES} sales in a period to rank.${sample}</span></p>
+  <h3>Nearby towns over 12 months</h3>`;
 }
 
 function maisonetteAnswer(town, townSlug, span, st, prices) {
@@ -860,7 +885,7 @@ ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
   if (modelPrices) {
     parts.push(maisonetteComparison(t, townSlug, span, st, modelPrices, townMeta, esc));
   } else if (compare.length) {
-    parts.push(ranking ? nationalComparison(page, t, span, st.med, ranking, esc)
+    parts.push(ranking ? nationalComparison(page, t, span, window12, st, ranking, esc)
       : `  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>`);
     parts.push(table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
       cells: [c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`, money(c.med), c.n],
@@ -998,6 +1023,9 @@ export const PRICE_GUIDE_CSS = `
 #other-towns,.vc-comparison,.town-comparison a{scroll-margin-block:max(98px,4rem)}
 #other-towns{line-height:1.3;text-wrap:balance}
 .town-comparison{margin-bottom:12px}
+.tbl+.town-comparison{margin-top:12px}
+.tbl .period-ranks small{display:block;font-size:.83rem;color:var(--muted)}
+.tbl table.period-ranks :is(th,td):last-child{white-space:normal}
 #by-street+p+.detail-table{margin-block:12px}
 #by-street+p+.detail-table td:first-child,#by-street+p+.detail-table td:first-child .show-street{text-wrap:balance}
 .town-comparison a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
