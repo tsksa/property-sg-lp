@@ -72,6 +72,128 @@ export function bindRankingControls(lease, metric, render, view = window) {
   restore();
 }
 
+// Only show evidence for the period and lease column the reader chose.
+// A newer annual file may still cover the window, but revisions can change it.
+export function rankingSales(rows, { from, to, long, total, limit, within, median, lowest }) {
+  if (!Array.isArray(rows) || !Number.isInteger(total) || total < 1 ||
+      !Number.isSafeInteger(limit) || limit <= 0 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(to)) return null;
+  const start = new Date(to + '-01T00:00:00Z');
+  start.setUTCMonth(start.getUTCMonth() - 5);
+  if (start.toISOString().slice(0, 7) !== from) return null;
+  const period = rows.filter(row => row.month >= from && row.month <= to);
+  if (long && period.some(row => !Number.isInteger(row.years))) return null;
+  const sales = period.filter(row => !long || row.years >= 70)
+    .sort((a, b) => a.cents - b.cents);
+  if (sales.length !== total || sales.filter(row => row.cents <= limit).length !== within) return null;
+  if (total >= 10) {
+    const middle = sales[Math.floor(total / 2)].cents + sales[Math.floor((total - 1) / 2)].cents;
+    if (middle !== median * 200 || sales[0].cents !== lowest * 100) return null;
+  } else if (Number.isFinite(median) || Number.isFinite(lowest)) return null;
+  return sales;
+}
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+}
+
+function showSales(entry, windowInfo, long, budgetOnly) {
+  const { type, from, to, budget, period } = windowInfo;
+  const basis = long ? 'long' : 'all';
+  const limit = Number(budget.replace(/[$,]/g, '')) * 100;
+  const total = entry[basis + 'Total'];
+  const within = entry[basis + 'Count'];
+  const link = entry.row.cells[1].querySelector('a');
+  const town = link.pathname.split('/')[2];
+  const dialog = element('dialog');
+  dialog.className = 'rank-records';
+  const header = element('div');
+  const title = element('strong', link.textContent + ' · ' + type + ' sales');
+  title.id = 'rank-records-title';
+  dialog.setAttribute('aria-labelledby', title.id);
+  const close = element('button', 'Close');
+  close.type = 'button';
+  close.addEventListener('click', () => dialog.close());
+  header.append(title, close);
+  const description = element('p', period + (long ? ' · 70+ years left at sale' : ' · All leases'));
+  description.id = 'rank-records-period';
+  dialog.setAttribute('aria-describedby', description.id);
+  const status = element('p', 'Loading registered sales…');
+  status.setAttribute('role', 'status');
+  status.tabIndex = -1;
+  dialog.append(header, description, status);
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.showModal();
+
+  const retry = element('button', 'Try again');
+  retry.type = 'button';
+  retry.addEventListener('click', load);
+  async function load() {
+    if (dialog.contains(retry)) close.focus();
+    retry.remove();
+    status.textContent = 'Loading registered sales…';
+    try {
+      const { loadTown, parseTownSales, townSaleItem } = await import('./town-sales.mjs');
+      if (!dialog.open) return;
+      const data = await loadTown(town);
+      if (!dialog.open) return;
+      const rows = parseTownSales(data, { town, type, count: data.sales?.[type]?.length, to: data.to });
+      const sales = rows && data.from <= from && data.to >= to && rankingSales(rows, {
+        from, to, long, total, limit, within, median: entry[basis], lowest: entry[basis + 'Low'],
+      });
+      if (!sales) {
+        status.textContent = 'The available records do not match this six-month table. Use the town link for the latest year of sales.';
+        return;
+      }
+      const control = element('label');
+      const only = element('input');
+      only.type = 'checkbox';
+      only.checked = budgetOnly;
+      control.append(only, 'Show only sales at ' + budget + ' or less (' + within + ' of ' + total + ')');
+      const list = element('ul');
+      const pages = element('div');
+      const prev = element('button', 'Previous');
+      const next = element('button', 'Next');
+      prev.type = next.type = 'button';
+      pages.append(prev, next);
+      status.before(control);
+      dialog.append(list, pages);
+      const size = 5;
+      function render(first) {
+        const count = only.checked ? within : total;
+        const end = Math.min(first + size, count);
+        status.textContent = count ? 'Showing ' + (first + 1) + '–' + end + ' of ' + count +
+          (count === 1 ? ' sale.' : ' sales, lowest price first.') : 'No sales at this price. Clear the checkbox to see all prices.';
+        list.replaceChildren(...sales.slice(first, end).map(townSaleItem));
+        list.hidden = !count;
+        pages.hidden = count <= size;
+        prev.disabled = !first;
+        next.disabled = end === count;
+        function turn(offset) {
+          render(offset);
+          if (dialog.scrollHeight > dialog.clientHeight) {
+            status.focus({ preventScroll: true });
+            dialog.scrollTop = status.offsetTop - 12;
+          } else if (prev.disabled || next.disabled) {
+            (prev.disabled ? next : prev).focus();
+          }
+        }
+        prev.onclick = () => turn(first - size);
+        next.onclick = () => turn(end);
+      }
+      only.addEventListener('change', () => render(0));
+      render(0);
+    } catch {
+      if (!dialog.open) return;
+      status.textContent = 'Could not load these sales. The ranking table is still available.';
+      dialog.append(retry);
+    }
+  }
+  load();
+}
+
 function setup(container) {
   const panel = container.querySelector('.rank-options');
   const select = panel.querySelector('select');
@@ -82,6 +204,8 @@ function setup(container) {
   const headers = table.tHead.rows[0].cells;
   const entries = Array.from(body.rows, row => ({
     row, all: Number(row.dataset.all), long: Number(row.dataset.long),
+    allTotal: Number(row.cells[2].querySelector('[data-total]')?.dataset.total),
+    longTotal: Number(row.cells[3].querySelector('[data-total]')?.dataset.total),
     allCount: Number(row.cells[2].querySelector('small b')?.textContent),
     longCount: Number(row.cells[3].querySelector('small b')?.textContent),
     allLow: Number(row.cells[2].querySelector('[data-low]')?.dataset.low),
@@ -97,6 +221,26 @@ function setup(container) {
       low.disabled = false;
     } else {
       metric.add(new Option('Lowest sale', 'low'));
+    }
+  }
+
+  // Older HTML keeps its year-long town links and all sorting controls.
+  const { type, from, to } = panel.dataset;
+  if (metric && from && to && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    const period = container.querySelector('.rank-period span').textContent.split(' · ')[1];
+    const info = { type, from, to, period, budget: metric.dataset.budget };
+    container.querySelector('.rank-period small').textContent =
+      '“See sales” uses these six months and your lease filter. Town links show a full year across all leases.';
+    for (const entry of entries) {
+      const heading = entry.row.cells[1];
+      const open = element('button', 'See sales');
+      open.type = 'button';
+      open.className = 'rank-open';
+      open.setAttribute('aria-haspopup', 'dialog');
+      open.setAttribute('aria-label', 'See sales for ' + heading.textContent + ' ' + type + ' flats, ' + period);
+      open.addEventListener('click', () => showSales(entry, info, select.value === 'long', metric.value === 'count'));
+      heading.append(open);
+      entry.open = open;
     }
   }
 
@@ -122,7 +266,8 @@ function setup(container) {
     for (const header of headers) header.removeAttribute('aria-sort');
     headers[basis === 'long' ? 3 : 2].setAttribute('aria-sort', byCount ? 'descending' : 'ascending');
     const ranked = sorted.filter(item => item.rank !== null).length;
-    for (const { row, rank } of sorted) {
+    for (const { row, rank, open, allTotal, longTotal } of sorted) {
+      if (open) open.hidden = !(basis === 'long' ? longTotal : allTotal);
       row.cells[0].textContent = rank ?? '—';
       body.append(row);
     }

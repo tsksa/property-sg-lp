@@ -382,9 +382,9 @@ def a3():
 
         def price_cell(amount, count, matches, lowest):
             if not count:
-                return '<span>Median —</span><small><b>0</b> sales</small>'
+                return '<span>Median —</span><small data-total="0"><b>0</b> sales</small>'
             low = f'<small data-low="{lowest}">Lowest {money(lowest)}</small>' if count >= 10 else ''
-            return f'<span>Median {amount}</span><small><b>{matches}</b> of {count} sales at ${budget // 1000}k or less</small>{low}'
+            return f'<span>Median {amount}</span><small data-total="{count}"><b>{matches}</b> of {count} sales at ${budget // 1000}k or less</small>{low}'
 
         columns = ['Rank', 'Town', 'All leases', '70+ years left', 'Lease, all sales', 'Size, all sales']
         heads = ''.join(f'<th scope="col" role="columnheader">{name}</th>' for name in columns)
@@ -417,7 +417,7 @@ def a3():
         return f'''<div class="hdb-ranking">
   <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{size}-room flats · July to December 2026</span>
     <small>Choose a town to see 12 months of sales across all leases.</small></p>
-  <div class="rank-options" hidden>
+  <div class="rank-options" data-type="{size}-room" data-from="{cheap['months'][0]}" data-to="{cheap['months'][-1]}" hidden>
     <label>Lease left<br>
       <select id="rank-{size}" aria-label="Lease left for {size}-room flats">
         <option value="all">All leases</option>
