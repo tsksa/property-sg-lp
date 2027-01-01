@@ -1163,6 +1163,42 @@ test('the calculator has a crawlable explanation, no-script example and a separa
   assert.match(read('insights/blog.css'), /\.article-lede a\{text-decoration:underline/);
 });
 
+test('checking comparable sales keeps the proceeds calculator available with the original inputs', () => {
+  const html = read('insights/selling-hdb-after-mop-singapore.html');
+  const guide = html.split('<nav class="seller-jumps"')[1].split('id="step-4-')[0];
+  const blockLinks = [...guide.matchAll(/<a href="\/neighbour-prices\/#block-search"([^>]*)>([^<]+)<\/a>/g)];
+  assert.equal(blockLinks.length, 3);
+  for (const [, attrs, text] of blockLinks) {
+    assert.match(attrs, /target="_blank"/);
+    assert.match(attrs, /rel="noopener"/);
+    assert.match(text, /\(new tab\)/);
+  }
+  const example = guide.split('id="same-block-sales"')[1];
+  assert.ok(guide.includes('href="#same-block-sales"'));
+  assert.ok(example.includes('href="#hdb-sale-proceeds-calculator"'));
+  assert.ok(example.includes('href="/hdb-prices/jurong-west/4-room/#all-sales"'));
+  assert.ok(read('hdb-prices/jurong-west/4-room/index.html').includes('id="all-sales"'));
+  assert.ok(guide.includes('href="/hdb-prices/#compare-towns"'));
+});
+
+test('the Jurong West comparison uses registered prices and the same illustrative deductions', () => {
+  // HDB resale register, Dec 2026, 561B Jurong West St 42. Keep the dated
+  // illustration independent of the rolling 12 months in the town guide.
+  const html = read('insights/selling-hdb-after-mop-singapore.html');
+  const example = html.split('id="same-block-sales"')[1].split('<aside')[0];
+  assert.match(example, /December 2026.*561B Jurong West Street 42/);
+  assert.match(example, /93 m².*90 years and 3 months/);
+  assert.match(example, /storeys 4 to 6.*\$600,000.*storeys 10 to 12.*\$635,000/);
+  assert.ok(html.includes('https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view'));
+  const cash = salePrice => core.saleBudget({ salePrice, outstandingLoan: 150000,
+    cpfRefund: 200000, deposit: 5000, flatType: '4 ROOM' });
+  const low = cash(600000);
+  const high = cash(635000);
+  for (const value of [low.cash, high.cash, high.cash - low.cash, high.commission - low.commission]) {
+    assert.ok(example.includes(core.salePriceLabel(value)), value);
+  }
+});
+
 test('the MOP guide example reconciles with production proceeds calculations without double-counting the deposit', () => {
   const guide = read('insights/selling-hdb-after-mop-singapore.html');
   const table = guide.match(/<table id="mop-proceeds-example"[\s\S]*?<tbody role="rowgroup">([\s\S]*?)<\/tbody>/)?.[1];
