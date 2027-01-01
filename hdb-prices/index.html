@@ -351,6 +351,12 @@ html.jt-theme-dark #latest-sales .budget-view:hover{background:#193d51}
 @container (max-width:16rem){
   .hub-tbl.town-compact a:has(small){align-items:flex-start}
 }
+/* Even at 320px the full table can keep the town and one price
+   together. Release the pin when enlarged text needs more room. */
+@container (min-width:17rem){
+  .hub-tbl:not(.town-compact) #town-table :is(th,td):first-child{position:sticky;box-shadow:1px 0 0 #94a3b8,5px 0 7px -4px rgba(11,30,63,.3)}
+}
+#compare-towns [data-order]{display:block;scroll-margin-block:max(94px,4rem)}
 #town-ranges,.town-range,.town-range :is(summary,a),.town-jumps a{scroll-margin-block:max(94px,4rem)}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
@@ -653,7 +659,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a href="/neighbour-prices/#block-search">By block</a>
     <a href="/hdb-prices/hdb-resale-prices-by-town.csv" download="hdb-resale-prices-2026-01-to-2026-12.csv" aria-label="Prices CSV for 12 months of HDB sales in all 26 towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Prices CSV</a>
   </nav>
-  <h2 id="compare-towns">Compare 26 towns by flat type</h2>
+  <h2 id="compare-towns"><span id="compare-columns" data-order="0 0 asc"></span><span id="compare-columns-town-desc" data-order="0 0 desc"></span><span id="compare-columns-median-asc" data-order="0 1 asc"></span><span id="compare-columns-median-desc" data-order="0 1 desc"></span><span id="compare-columns-change-asc" data-order="0 2 asc"></span><span id="compare-columns-change-desc" data-order="0 2 desc"></span><span id="compare-columns-psf-asc" data-order="0 3 asc"></span><span id="compare-columns-psf-desc" data-order="0 3 desc"></span><span id="compare-columns-2-room-asc" data-order="0 4 asc"></span><span id="compare-columns-2-room-desc" data-order="0 4 desc"></span><span id="compare-columns-3-room-asc" data-order="0 5 asc"></span><span id="compare-columns-3-room-desc" data-order="0 5 desc"></span><span id="compare-columns-4-room-asc" data-order="0 6 asc"></span><span id="compare-columns-4-room-desc" data-order="0 6 desc"></span><span id="compare-columns-5-room-asc" data-order="0 7 asc"></span><span id="compare-columns-5-room-desc" data-order="0 7 desc"></span><span id="compare-columns-executive-asc" data-order="0 8 asc"></span><span id="compare-columns-executive-desc" data-order="0 8 desc"></span><span id="compare-columns-sales-asc" data-order="0 9 asc"></span><span id="compare-columns-sales-desc" data-order="0 9 desc"></span><span id="compare-all-flats" data-order="1 0 asc"></span><span id="compare-all-flats-town-desc" data-order="1 0 desc"></span><span id="compare-all-flats-median-asc" data-order="1 1 asc"></span><span id="compare-all-flats-median-desc" data-order="1 1 desc"></span><span id="compare-all-flats-sales-asc" data-order="1 9 asc"></span><span id="compare-all-flats-sales-desc" data-order="1 9 desc"></span><span id="compare-2-room-town-asc" data-order="4 0 asc"></span><span id="compare-2-room-town-desc" data-order="4 0 desc"></span><span id="compare-2-room" data-order="4 4 asc"></span><span id="compare-2-room-median-desc" data-order="4 4 desc"></span><span id="compare-2-room-sales-asc" data-order="4 9 asc"></span><span id="compare-2-room-sales-desc" data-order="4 9 desc"></span><span id="compare-3-room-town-asc" data-order="5 0 asc"></span><span id="compare-3-room-town-desc" data-order="5 0 desc"></span><span id="compare-3-room" data-order="5 5 asc"></span><span id="compare-3-room-median-desc" data-order="5 5 desc"></span><span id="compare-3-room-sales-asc" data-order="5 9 asc"></span><span id="compare-3-room-sales-desc" data-order="5 9 desc"></span><span id="compare-4-room-town-asc" data-order="6 0 asc"></span><span id="compare-4-room-town-desc" data-order="6 0 desc"></span><span id="compare-4-room" data-order="6 6 asc"></span><span id="compare-4-room-median-desc" data-order="6 6 desc"></span><span id="compare-4-room-sales-asc" data-order="6 9 asc"></span><span id="compare-4-room-sales-desc" data-order="6 9 desc"></span><span id="compare-5-room-town-asc" data-order="7 0 asc"></span><span id="compare-5-room-town-desc" data-order="7 0 desc"></span><span id="compare-5-room" data-order="7 7 asc"></span><span id="compare-5-room-median-desc" data-order="7 7 desc"></span><span id="compare-5-room-sales-asc" data-order="7 9 asc"></span><span id="compare-5-room-sales-desc" data-order="7 9 desc"></span><span id="compare-executive-town-asc" data-order="8 0 asc"></span><span id="compare-executive-town-desc" data-order="8 0 desc"></span><span id="compare-executive" data-order="8 8 asc"></span><span id="compare-executive-median-desc" data-order="8 8 desc"></span><span id="compare-executive-sales-asc" data-order="8 9 asc"></span><span id="compare-executive-sales-desc" data-order="8 9 desc"></span>Compare 26 towns by flat type</h2>
+  <noscript><p>The table shows all flat types in town name order. Scroll across for the other columns.</p></noscript>
   <div class="town-tools" hidden>
     <label for="town-view">Flat type</label>
     <select id="town-view" aria-controls="town-table town-ranges">
@@ -667,6 +674,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
+  <p id="town-link-note" role="status" hidden>The address didn’t update. A shared link may show a different ranking.</p>
   <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than 10 sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a><a href="/hdb-prices/hdb-town-rankings.csv" download="hdb-town-rankings-to-2026-12.csv" aria-label="Ranks CSV by flat type for the 3 and 12 months to Dec 2026">Ranks CSV</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
@@ -844,6 +852,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     function sortBy(col, asc) {
       heads.forEach(function (h) { h.removeAttribute('aria-sort'); });
       heads[col].setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      if (applied === '0') {
+        var heading = col > 3 && col < sales ? names[col] + ' median' : names[col];
+        var order = col ? (asc ? 'lowest first' : 'highest first') : (asc ? 'A to Z' : 'Z to A');
+        container.querySelector('.town-scroll').textContent = heading + ', ' + order + '. Scroll sideways for more columns.';
+      }
       // Start with the generated A–Z order each time. Equal prices and missing
       // values stay in that order, even after a different column was sorted.
       var rows = townRows.slice();
@@ -944,23 +957,38 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       sortBy(col > 1 ? col : 0, true);
     }
 
-    // On Back, some browsers restore the select but not the table it controls.
-    function remember() {
+    var orders = Array.from(document.querySelectorAll('#compare-towns [data-order]'), function (anchor) {
+      var fields = anchor.dataset.order.split(' ');
+      return { hash: '#' + anchor.id, view: fields[0], sort: Number(fields[1]), asc: fields[2] === 'asc' };
+    });
+    // A filter or sort updates the address in place. Following a different
+    // section link should keep its destination as well as the current table.
+    function remember(keepSection) {
       chosen = true;
       var sorted = table.querySelector('th[aria-sort]');
       var state = { view: applied, sort: sorted.cellIndex, asc: sorted.getAttribute('aria-sort') === 'ascending' };
+      var link = !keepSection && orders.find(function (o) {
+        return o.view === state.view && o.sort === state.sort && o.asc === state.asc;
+      });
       try {
-        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '');
-      } catch (_) { /* The selector still works with restricted history. */ }
+        history.replaceState(Object.assign({}, history.state, { townPrices: state }), '', link ? link.hash : null);
+        if (link) document.getElementById('town-link-note').hidden = true;
+      } catch (_) {
+        if (link) document.getElementById('town-link-note').hidden = false;
+      }
     }
     var chosen = false;
     function restoreView() {
-      var saved = history.state && history.state.townPrices;
+      var saved = orders.find(function (o) { return o.hash === location.hash; });
+      if (!saved) {
+        try { saved = history.state && history.state.townPrices; }
+        catch (_) { /* Keep the current table if history is unavailable. */ }
+      }
       if (!saved || !Array.from(view.options).some(function (o) { return o.value === saved.view; })) {
         // A section link creates a fresh entry. Keep the explicit comparison
         // there too, so opening a town and coming back retains the ranking.
         view.value = applied;
-        if (chosen && !saved) remember();
+        if (chosen && !saved) remember(true);
         return;
       }
       chosen = true;
@@ -970,6 +998,33 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       if (Number.isInteger(saved.sort) && head && !head.hidden && typeof saved.asc === 'boolean' &&
           head.getAttribute('aria-sort') !== (saved.asc ? 'ascending' : 'descending')) {
         sortBy(saved.sort, saved.asc);
+      }
+      // A shared desktop sort can put the relevant column off a phone's screen.
+      if (saved.hash && saved.view === '0') {
+        var previous = container.scrollLeft;
+        function revealColumn() {
+          if (location.hash !== saved.hash || container.scrollLeft !== previous) return;
+          if (!saved.sort || getComputedStyle(heads[0]).position !== 'sticky') {
+            container.scrollLeft = 0;
+          } else {
+            var left = heads[0].getBoundingClientRect().right;
+            var space = container.getBoundingClientRect().right - left;
+            var end = head.getBoundingClientRect().right;
+            // Keep whole prices beside the pinned town wherever they fit.
+            var start = saved.sort;
+            while (start > 1 && end - heads[start - 1].getBoundingClientRect().left <= space) start--;
+            container.scrollLeft += heads[start].getBoundingClientRect().left - left;
+          }
+          previous = container.scrollLeft;
+        }
+        // Let the page settle, then account for a late change in font widths.
+        // Leave the scroll position alone if the reader has moved the table.
+        function alignTable() {
+          revealColumn();
+          if (document.fonts) document.fonts.ready.then(revealColumn);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alignTable, { once: true });
+        else alignTable();
       }
     }
     // The full table is at least 760px wide. On a smaller screen we can
