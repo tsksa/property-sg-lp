@@ -1105,6 +1105,9 @@ ${saleButtonCss('#latest-sales')}
 .town-range[open] summary span{display:none}
 .town-range>p{font-size:.9rem;color:var(--muted)}
 .town-range>a{font-weight:600;margin-bottom:6px}
+.range-recent{border-top:1px solid #bdc9cf;padding:4px 0 14px}
+.range-recent a{font-weight:600;text-wrap:balance}
+.range-recent p{font-size:.9rem;color:var(--muted);text-wrap:pretty}
 .town-range .town-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px;margin:4px 0 12px}
 .town-range .town-guides a{padding:6px 0}
 .town-range .callouts{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px;margin:10px 0}
@@ -1123,6 +1126,12 @@ const ranges = flatTypes.map(({ page, towns, ranks }) => {
     return `      <p>${label} ${page.type} median <strong>${money(price)}</strong> ${links.join(' ')}</p>`;
   };
   const local = detailHubLinks.filter(g => g.ft === page.ft).map(g => g.link);
+  const quarter = recentRanks.find(group => group.page.id === page.id);
+  const recentLink = quarter ? `
+    <div class="range-recent">
+      <a href="${page.path}#recent-towns">${page.type} rankings over 3 months</a>
+      <p>${quarter.recent.label} · ${quarter.ranks.size} of ${quarter.latest.length} towns had at least ${MIN_TYPE_SALES} sales</p>
+    </div>` : '';
   return `  <details class="town-range" id="range-${page.id}">
     <summary>${page.type} medians · ${eligible.length} towns <span>${money(low)} to ${money(high)}</span></summary>
     <p>${monthLabel(window12[11])} to ${monthLabel(generatedAt)} · ${MIN_TYPE_SALES}+ sales per town</p>
@@ -1131,7 +1140,7 @@ ${low === high ? card('Shared', low) : card('Lowest', low) + '\n' + card('Highes
     </div>
     <a href="${page.path}" data-type-guide>${page.type} prices by town, lease and floor</a>${local.length ? `
     <p>Sales by street and floor</p>
-    <div class="town-guides">${local.join('\n      ')}</div>` : ''}
+    <div class="town-guides">${local.join('\n      ')}</div>` : ''}${recentLink}
   </details>`;
 }).join('\n');
 const modelLinks = detailHubLinks.filter(g => !g.ft).map(g => g.link);

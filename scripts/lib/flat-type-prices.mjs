@@ -565,18 +565,27 @@ function recentTownPrices(st, townLink, esc) {
   const position = t => ranks.get(t.slug)?.rank ?? latest.length + 1;
   latest.sort((a, b) => position(a) - position(b) || a.annual.town.localeCompare(b.annual.town));
   const leaders = latest.filter(t => ranks.get(t.slug)?.rank === 1);
-  const names = list(leaders.map(t => esc(t.annual.town)));
-  const lowest = `${names} ${leaders.length > 1 ? 'shared' : 'had'} the lowest median at ${money(leaders[0].med)}.`;
+  const names = list(leaders.map(t => `${esc(t.annual.town)} (${num(t.n)} sales)`));
+  const lowest = `${names} ${leaders.length > 1 ? 'shared' : 'had'} the lowest median among those towns at <strong>${money(leaders[0].med)}</strong>.`;
+  // The national median includes every sale, even when a town has too
+  // few sales to rank. It can be lower than the lowest qualifying median.
+  const rankedSales = latest.reduce((total, t) => total + (ranks.has(t.slug) ? t.n : 0), 0);
+  const outside = recent.n - rankedSales;
+  const lower = Math.round(recent.med) < Math.round(leaders[0].med);
+  const coverage = outside
+    ? ` Of these, ${num(rankedSales)} were in ranked towns and ${num(outside)} in towns with fewer than ${MIN_TYPE_SALES} sales each.`
+    : ' All sales were in ranked towns.';
   const { type } = st.page;
   // A target inside the disclosure opens the right row even without JavaScript.
   // Repeat the flat type and period there when the table heading is off screen.
   const townTarget = t => `<span class="price-rank recent-rank" id="recent-${t.slug}" data-flat="${type} prices to ${monthLabel(st.to)}">${townLink(t.annual)}</span>`;
   return `
-  <h2 id="recent-towns" tabindex="-1">Which ${leaders.length === 1 ? 'town' : 'towns'} had the lowest ${type} resale prices in the last 3 months?</h2>
-  <p>From ${recent.label}, the median <span class="room-label">${type}</span> resale price in Singapore was <strong>${money(recent.med)}</strong> across ${num(recent.n)} sales. ${lowest} ${ranks.size} of ${latest.length} towns had at least ${MIN_TYPE_SALES} sales, compared with ${st.ranks.size} over 12 months.</p>
+  <h2 id="recent-towns" tabindex="-1">Which ${leaders.length === 1 ? 'town' : 'towns'} had the lowest median ${type} HDB resale price in the last 3 months?</h2>
+  <p>From ${recent.label}, ${ranks.size} of ${latest.length} towns had at least ${MIN_TYPE_SALES} sales of <span class="room-label">${type}</span> flats. ${lowest}</p>
+  <p>${lower ? '<strong>Why was the national median lower?</strong> ' : ''}Singapore’s median was ${money(recent.med)} across all ${num(recent.n)} sales.${coverage}</p>
   <details class="recent-prices">
     <summary>Compare 3-month and 12-month prices in all ${latest.length} towns</summary>
-    <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
+    <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Over 12 months, ${st.ranks.size} towns qualified. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
 ${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 months', '12 months'],
     latest.map(t => [townTarget(t), periodCell(t, ranks.get(t.slug)), periodCell(t.annual, st.ranks.get(t.slug))]))}
     <p>${rankComparisonLink(st.to)} across flat types.</p>
