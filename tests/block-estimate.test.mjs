@@ -587,6 +587,26 @@ function renderHarness(salesLookup = fetchSales) {
   return { nodes, link, handoffs, runLookup:neighbour.runLookup, widget: widget.renderWidget, neighbour: neighbour.renderNeighbour };
 }
 
+test('only opted-in block comparisons open separately and announce the new tab', () => {
+  const h = renderHarness();
+  for (const optedIn of [true, false]) {
+    for (const postal of ['', '560640']) {
+      const root = new RenderNode(), result = new RenderNode();
+      root.dataset = optedIn ? {compareInNewTab: 'true'} : {};
+      result.className = 'jte-result';
+      root.append(result);
+      h.widget(root, {addr:{block:'125',road:'TEST ROAD'}, sales:{block:[sale('2026-08',515000)], street:[]},
+        flatType:'4 ROOM', postal, now:NOW});
+      const link = result.querySelector('.jte-foot').querySelector('a');
+      assert.equal(link.attributes.href, postal ? '/neighbour-prices/?postal=560640' : '/neighbour-prices/#block-search');
+      assert.equal(link.attributes.target, optedIn ? '_blank' : undefined);
+      assert.equal(link.attributes.rel, optedIn ? 'noopener' : undefined);
+      assert.equal(link.textContent.endsWith('(new tab)'), optedIn);
+      assert.equal(result.querySelector('.jte-primary').attributes.target, undefined);
+    }
+  }
+});
+
 test('range details explain the actual sample, even if the table shows just one block sale', () => {
   const { widget } = renderHarness();
   const root = new RenderNode(), result = new RenderNode();
@@ -1042,7 +1062,7 @@ test('a cent can change the CPF, loan, selling cost and deposit checks', () => {
   assert.equal(core.saleBudget({ ...close, outstandingLoan: 594919.91, deposit: 5000 }).balance, -.01);
 });
 
-function renderProceeds(example = false) {
+function renderProceeds(example = false, root) {
   const document = {
     querySelectorAll: () => [],
     createElement(tag) {
@@ -1058,8 +1078,8 @@ function renderProceeds(example = false) {
   };
   const imports = /^import[\s\S]*?from ['"][^'"]+['"];\s*/gm;
   const js = read('assets/block-estimate.js').replace(imports, '');
-  const panel = vm.runInNewContext(js + '\nproceedsPanel(example ? 600000 : 560000, "test", "4 ROOM", example);',
-    { ...core, document, example });
+  const panel = vm.runInNewContext(js + '\nproceedsPanel(example ? 600000 : 560000, "test", "4 ROOM", example, root);',
+    { ...core, document, example, root });
   const nodes = descend(panel);
   const field = key => nodes.find(node => node.id === `test-${key}`);
   const out = nodes.find(node => node.tagName === 'output');
@@ -1070,6 +1090,18 @@ function renderProceeds(example = false) {
   };
   return { field, out, enter, panel };
 }
+
+test('a seller can read the worked example without closing a valuation guide comparison', () => {
+  const { panel } = renderProceeds(false, {dataset:{compareInNewTab:'true'}});
+  const link = panel.querySelector('a');
+  assert.equal(link.attributes.href, '/insights/selling-hdb-after-mop-singapore.html#worked-sale-proceeds');
+  assert.equal(link.attributes.target, '_blank');
+  assert.equal(link.attributes.rel, 'noopener');
+  assert.ok(link.textContent.endsWith('(new tab)'));
+  const jump = renderProceeds(true).panel.querySelector('a');
+  assert.equal(jump.attributes.href, '#worked-sale-proceeds');
+  assert.equal(jump.attributes.target, undefined);
+});
 
 test('a sale price cannot imply zero loan or CPF, but an explicit zero is valid', () => {
   const { field, out, enter, panel } = renderProceeds();
@@ -1159,7 +1191,7 @@ test('the calculator has a crawlable explanation, no-script example and a separa
   const widget = read('assets/block-estimate.js').split('function proceedsPanel(')[1].split('function renderResult(')[0];
   assert.match(widget, /saleBudget\(/);
   assert.doesNotMatch(widget, /\b(?:fetch|track|gtag|localStorage|sessionStorage|sendBeacon)\b/);
-  assert.match(read('assets/block-estimate.js'), /proceedsPanel\(s\.range[\s\S]*?, idPrefix, flatType\);/);
+  assert.match(read('assets/block-estimate.js'), /proceedsPanel\(s\.range[\s\S]*?, idPrefix, flatType, false, root\);/);
   assert.match(read('insights/blog.css'), /\.article-lede a\{text-decoration:underline/);
 });
 

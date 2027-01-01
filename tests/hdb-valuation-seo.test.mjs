@@ -273,6 +273,25 @@ test('sellers can check block sales directly from the valuation guide', () => {
   assert.doesNotMatch(html, /src="\/assets\/block-estimate\.js"/);
 });
 
+test('buyers can check block sales and return to COV without leaving the valuation guide', () => {
+  const cov = visible.split('id="cov-calculator"')[1].split('<h2')[0];
+  assert.match(cov, /last sale price.*owe COV\?.*No\..*href="#home-valuation".*agreed price with HDB’s official value/);
+  assert.ok(cov.includes('href="#hdb-valuation-calculator"'));
+  const lookup = visible.split('id="home-valuation"')[1].split('</section>')[0];
+  assert.match(lookup, /href="#cov-calculator".*cash over valuation/);
+  assert.match(lookup, /id="guide-estimate"[^>]+data-compare-in-new-tab="true"/);
+  const section = visible.split('id="cov-calculator"')[1].split('id="a-worked-example"')[0];
+  for (const href of ['/neighbour-prices/#block-example', '/neighbour-prices/#block-search',
+    '/hdb-prices/#compare-towns', '/calculator/#resaleCashPanel']) {
+    const links = [...section.matchAll(/<a [^>]*>[^<]*<\/a>/g)].map(m => m[0]).filter(a => a.includes('href="' + href + '"'));
+    assert.ok(links.length, href);
+    for (const link of links) {
+      assert.ok(link.includes('target="_blank"') && link.includes('rel="noopener"'), link);
+      assert.match(text(link), /\(new tab\)$/);
+    }
+  }
+});
+
 test('the sales lookup skips reCAPTCHA but the checklist form still loads it on intent', () => {
   const handlers = {}, scripts = [], fields = [];
   const form = (isSearch) => ({
