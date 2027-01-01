@@ -29,7 +29,7 @@ test('the page is current and covers all 26 towns in the chart, table and downlo
   for (const [i, t] of data.towns.entries()) {
     assert.deepEqual(jumps[i].slice(1), [t.slug, t.town, signed(t.similar)]);
     assert.ok(i === 0 || data.towns[i - 1].similar >= t.similar, t.town);
-    assert.ok(rows[i][1].startsWith(`<a id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>`), t.town);
+    assert.ok(rows[i][1].startsWith(`<a class="price-rank" id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>`), t.town);
     const cells = [...rows[i][1].matchAll(/<td role="cell" data-label="([^"]+)">([^<]+)<\/td>/g)];
     assert.deepEqual(cells.map(m => m[1]), labels);
     const rank = 1 + data.towns.filter(other => other.similar > t.similar).length;
@@ -45,6 +45,27 @@ test('the page is current and covers all 26 towns in the chart, table and downlo
     ], t.town);
   }
   assert.equal(data.towns.reduce((n, t) => n + t.sales, 0), data.national.sales);
+});
+
+test('town change links lead to the matching calendar year and highlight the like-for-like figure', () => {
+  assert.ok(html.includes('aria-describedby="change-ranking"'));
+  assert.ok(html.includes('id="change-ranking">Rank 1 is the largest rise in price per square foot for similar flats.'));
+  assert.ok(html.includes('2026 vs 2025 · Similar flats ranked by change in price per sq ft, highest first'));
+  assert.ok(html.includes('.pc-table tr:has(a:target) td[data-label="Similar flats"]'));
+  const ending = new RegExp(`"temporalCoverage":\\s*"${data.period.from}/${data.period.to}"`);
+  for (const t of data.towns) {
+    const page = read(`hdb-prices/${t.slug}/index.html`);
+    const card = page.split('data-jt-value-card')[1].split('</section>')[0];
+    const href = `/insights/${SLUG}.html#prices-${t.slug}`;
+    const matches = ending.test(page) && card.includes(`data-vc-median>$${t.median.toLocaleString('en-SG')}<`) &&
+      card.includes(`<dt>Sales</dt><dd>${t.sales.toLocaleString('en-SG')}</dd>`) &&
+      card.includes(`>${signed(t.similar)}</dd>`);
+    assert.equal(card.includes(`href="${href}"`), matches, t.town);
+    if (matches) {
+      assert.ok(card.includes('2026 vs 2025 · Changes in price per sq ft by town'), t.town);
+      assert.ok(html.includes(`id="prices-${t.slug}" href="/hdb-prices/${t.slug}/"`), t.town);
+    }
+  }
 });
 
 test('the flat type comparison leads directly to each guide’s town table', () => {

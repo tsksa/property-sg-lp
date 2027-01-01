@@ -46,6 +46,8 @@ const millionRise = Math.round(((national.million - national.millionBefore) / na
 const share = (a, b) => `${((a / b) * 100).toFixed(1)}%`;
 
 const axis = Math.ceil(Math.max(...towns.map((t) => Math.abs(t.similar))));
+// Use the shared price-rank target on each town link so mobile-header.js
+// restores that row after a late font or text resize on direct visits.
 const measures = [
   ['Rank', (t) => towns.some((other) => other !== t && other.rank === t.rank) ? `Joint ${t.rank}` : String(t.rank)],
   ['Sales', (t) => num(t.sales)],
@@ -91,6 +93,8 @@ html.jt-theme-dark .pc-b .dn{background:#e0606f}
   .pc-table tr:has(a:target) td::before{display:block;content:attr(data-label);content:attr(data-label) / "";font-size:.8rem;color:var(--figures-muted);font-weight:600;margin-bottom:2px}
 }
 @media(max-width:480px){.pc{padding:16px 14px}}
+.pc-table th:has(a:target)::after{content:"2026 vs 2025 · Similar flats ranked by change in price per sq ft, highest first";display:block;font-weight:500;font-size:.84rem;line-height:1.4;color:var(--figures-muted);white-space:normal;text-wrap:balance;padding:4px 0}
+.pc-table tr:has(a:target) td[data-label="Similar flats"]{font-weight:700;box-shadow:inset 3px 0 var(--emerald-aa);background-color:rgba(16,185,129,.1)}
 @media(pointer:coarse){.article-body .pc-rows a{min-height:44px}}
 @container (max-width:24rem){
   .article-body .pc-rows a{grid-template-columns:6.5rem 1fr 3.5rem;column-gap:8px}
@@ -130,12 +134,12 @@ ${chart}
 <p>${list(millionLeaders.map((t) => `${t.town} (${num(t.million)})`))} took the first five places by sales count. Ang Mo Kio and Bedok shared fifth place. See <a href="/hdb-prices/million-dollar-flats.html">million-dollar flats by town, floor and street</a>.</p>
 
 <h2 id="full-table-all-26-towns">2026 HDB resale price changes in all 26 towns</h2>
-<p>Rank 1 is the largest rise in price per square foot for similar flats. Towns with the same change rounded to one decimal place share a rank. The median and sales count cover all 2026 resales. Select a town for current prices by flat type.</p>
+<p id="change-ranking">Rank 1 is the largest rise in price per square foot for similar flats. Towns with the same change rounded to one decimal place share a rank. The median and sales count cover all 2026 resales. Select a town for current prices by flat type.</p>
 <div class="table-scroll quarterly-figures" role="region" aria-label="HDB price changes by town" tabindex="0" style="overflow-x:auto">
-<table class="pc-table" role="table" aria-label="HDB resale price changes by town, 2026 compared with 2025">
+<table class="pc-table" role="table" aria-describedby="change-ranking" aria-label="HDB resale price changes by town, 2026 compared with 2025">
   <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Town</th>${measures.map(([name]) => `<th scope="col" role="columnheader">${name}</th>`).join('')}</tr></thead>
   <tbody role="rowgroup">
-${towns.map((t) => `    <tr role="row"><th scope="row" role="rowheader"><a id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>${measures.map(([name, value]) => `<td role="cell" data-label="${name}">${value(t)}</td>`).join('')}</tr>`).join('\n')}
+${towns.map((t) => `    <tr role="row"><th scope="row" role="rowheader"><a class="price-rank" id="prices-${t.slug}" href="/hdb-prices/${t.slug}/">${t.town}</a></th>${measures.map(([name, value]) => `<td role="cell" data-label="${name}">${value(t)}</td>`).join('')}</tr>`).join('\n')}
   </tbody>
 </table>
 </div>
