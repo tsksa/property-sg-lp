@@ -99,16 +99,21 @@ function saleViewer(dialog, month, period) {
   dialog.querySelector('[data-dismiss]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { if (!dialog.open) reset(); });
 
-  return async (row, option, limit, longOnly, href) => {
+  return async (row, option, limit, narrowed, href) => {
+    const longOnly = !row.space && narrowed;
+    const allPrices = row.space && !narrowed;
+    const criteria = row.space ? ` · ${row.space.area} m² or larger · 60+ years left at sale`
+      : longOnly ? ' · 60+ years left at sale' : '';
     reset();
     const current = {};
     request = current;
     title.textContent = row.monthly
       ? `${row.town} · ${option.text} sales in ${period}`
+      : allPrices ? `${row.town} · ${option.text} sales at all prices`
       : `${row.town} · ${option.text} sales up to S$${number(limit)}`;
     dates.textContent = row.monthly
       ? `Registered HDB sales in ${period}. The rank compares town medians for this month only.`
-      : `HDB sales · 12 months to ${period}${longOnly ? ' · 60+ years left at sale' : ''}. Newest first.`;
+      : `HDB sales · 12 months to ${period}${criteria}. Newest first.`;
     status.textContent = 'Loading registered sales…';
     townLink.href = href;
     townLink.textContent = row.monthly
@@ -117,12 +122,13 @@ function saleViewer(dialog, month, period) {
     dialog.showModal();
     dialog.scrollTop = 0;
     try {
-      const { loadTown, salesWithinBudget, salesInMonth, matchedMedian, townSaleItem } = await import('./town-sales.mjs');
+      const { loadTown, salesWithinBudget, salesBySpace, salesInMonth, matchedMedian, townSaleItem } = await import('./town-sales.mjs');
       if (request !== current || !dialog.open) return;
       const data = cached?.town === row.slug ? cached : await loadTown(row.slug);
       if (request !== current || !dialog.open) return;
       const sales = row.monthly
         ? salesInMonth(data, { row, type: option.value, month })
+        : row.space ? salesBySpace(data, { row, type: option.value, month, limit, allPrices })
         : salesWithinBudget(data, { row, type: option.value, month, limit, longOnly });
       if (!sales?.length) throw new Error('Sales do not match the comparison');
       cached = data;
@@ -174,21 +180,22 @@ function setup(finder) {
     if (!view) return;
     const link = tr.querySelector('a');
     for (const i of [1, 2]) {
-      const longOnly = i === 2;
-      if (longOnly && !row.long) continue;
+      if (i === 2 && !row.long && !row.space) continue;
       const cell = tr.cells[i];
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'budget-view';
       button.textContent = cell.textContent;
       button.setAttribute('aria-haspopup', 'dialog');
-      const years = longOnly ? ' with at least 60 years left' : '';
-      const scope = row.monthly ? `in ${period}` : `within budget${years}`;
+      const years = i === 2 ? ' with at least 60 years left' : '';
+      const scope = row.monthly ? `in ${period}`
+        : row.space ? `of at least ${row.space.area} m² with 60+ years left ${i === 1 ? 'at all prices' : 'up to S$' + number(limit)}`
+        : `within budget${years}`;
       button.setAttribute('aria-label', `${cell.textContent} · View ${row.town} ${option.text} sales ${scope}`);
       button.addEventListener('click', () => {
         // A tap may leave focus on the page. Let the dialog return it to this count.
         button.focus({ preventScroll: true });
-        view(row, option, limit, longOnly, link.href);
+        view(row, option, limit, i === 2, link.href);
       });
       cell.replaceChildren(button);
     }
@@ -213,6 +220,17 @@ function setup(finder) {
         offerSales(tr, { town: link.textContent, slug, total, matched, median, monthly: true }, option);
         hint.hidden = false;
       }
+    }
+    for (const group of document.querySelectorAll('#resale-budgets [data-space-example]')) {
+      const option = [...type.options].find(o => o.value === group.dataset.spaceExample);
+      if (!option) continue;
+      for (const link of group.querySelectorAll('a[data-town]')) {
+        const { town, total, matched, comparable, median } = link.dataset;
+        const space = { area: Number(group.dataset.area), comparable: Number(comparable), median: Number(median) };
+        const row = { town: link.textContent, slug: town, total: Number(total), matched: Number(matched), space };
+        offerSales(link.closest('tr'), row, option, Number(group.dataset.limit));
+      }
+      group.querySelector('[data-space-hint]').hidden = false;
     }
     for (const table of document.querySelectorAll('#resale-budgets table[data-budget-example]')) {
       const option = [...type.options].find(o => o.value === table.dataset.budgetExample);

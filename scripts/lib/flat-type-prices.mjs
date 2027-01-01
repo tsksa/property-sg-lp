@@ -354,19 +354,31 @@ function twoRoomComparison(st, esc) {
   })).filter(t => t.matches.length >= MIN_TYPE_SALES)
     .sort((a, b) => b.matches.length - a.matches.length || a.town.localeCompare(b.town));
   const first = sample.lowerTotal >= MIN_TYPE_SALES
-    ? `At ${money(lower)} or less, ${num(sample.lowerMatches)} of ${num(sample.lowerTotal)} met both conditions.`
+    ? ` At ${money(lower)} or less, ${num(sample.lowerMatches)} of ${num(sample.lowerTotal)} sales met both conditions.`
     : '';
+  const heading = `
+  <h3 id="space-and-lease">Which towns had the most 2-room sales up to ${money(upper)} with at least ${area} m² and 60 years left?</h3>`;
+  const national = `In Singapore, ${num(sample.comparable.length)} 2-room flats sold from ${period(st)} had at least ${area} m² and 60 years left on the lease at sale. Of these, <strong>${num(sample.matches.length)} sold for ${money(upper)} or less</strong>, at a median of ${money(sample.median)}.`;
+  if (!groups.length) return `${heading}
+  <p>${national} No town had ${MIN_TYPE_SALES} matching sales.</p>`;
+  const count = groups[0].matches.length;
+  const leaders = groups.filter(t => t.matches.length === count).map(t => esc(t.town));
+  const lead = leaders.length === 1 ? `${leaders[0]} had the most qualifying sales (${num(count)}).`
+    : `${list(leaders)} tied for the most with ${num(count)} sales each.`;
   const omitted = sample.matches.length - groups.reduce((sum, t) => sum + t.matches.length, 0);
-  const note = omitted ? ` The national total includes ${num(omitted)} more ${omitted === 1 ? 'sale' : 'sales'} in towns with fewer than ${MIN_TYPE_SALES} matches.` : '';
-  const tableHtml = groups.length ? `
-  <p>Choose a town to see the sales. Each row shows how many flats meeting both conditions sold within budget and the median price of those sales.${note}</p>
-${table('2-room sales with at least ' + area + ' m² and 60 years left for up to ' + money(upper),
-    ['Town', 'Up to ' + money(upper), 'Median price'],
-    groups.map(t => [`<a href="/hdb-prices/${t.slug}/#2-room">${esc(t.town).replace('/', '/<wbr>')}</a>`,
-      `${num(t.matches.length)} of ${num(t.comparable.length)}`, money(t.median)]))}` : '';
-  return `
-  <h2 id="space-and-lease">Which towns had 2-room flats of ${area} m² or more for ${money(upper)} or less?</h2>
-  <p>Of the ${num(sample.within)} 2-room HDB flats sold for ${money(upper)} or less in Singapore from ${period(st)}, <strong>${num(sample.matches.length)} had at least ${area} m² and 60 years left on the lease</strong> at sale.${first ? ' ' + first : ''} Floor areas are approximate.</p>${tableHtml}`;
+  const note = omitted ? `The national total of ${num(sample.matches.length)} includes ${num(omitted)} more ${omitted === 1 ? 'sale' : 'sales'} in towns with fewer than ${MIN_TYPE_SALES} matches. ` : '';
+  return `${heading}
+  <p>${lead} ${national}</p>
+  <div data-space-example="2-room" data-area="${area}" data-limit="${upper}">
+  <p>Both counts use the same size and lease limits. The median covers only sales within budget. Floor areas are approximate.<span data-space-hint hidden> Select a count to see the sales or <a href="#budget-price">set your own budget</a>.</span></p>
+${table('2-room sales with at least ' + area + ' m² and 60 years left',
+    ['Town', 'All prices', 'Up to ' + money(upper), 'Median in budget'],
+    groups.map(t => [
+      `<a href="/hdb-prices/${t.slug}/#2-room" data-town="${t.slug}" data-total="${t.n}" data-comparable="${t.comparable.length}" data-matched="${t.matches.length}" data-median="${t.median}">${esc(t.town).replace('/', '/<wbr>')}</a>`,
+      num(t.comparable.length), num(t.matches.length), money(t.median),
+    ]))}
+  </div>
+  <p>${note}Across all sizes and leases, ${num(sample.within)} 2-room flats sold for ${money(upper)} or less.${first}</p>`;
 }
 
 // Rank sales meeting both conditions. Towns with fewer than ten matches
@@ -487,9 +499,9 @@ ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease lef
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
     st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
   <p>A town counts in the last column if at least half its sales were within budget.</p>${finder ? `
-  <div id="resale-budgets">${leases}${finder}
-  </div>` : leases}
-  <p${leases ? ' class="md-gap"' : ''}><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths, esc }) : ''}
+  <div id="resale-budgets">${leases}${space}${finder}
+  </div>` : leases + space}
+  <p${leases || space ? ' class="md-gap"' : ''}><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${st.kinds ? kindsHtml({ st, townLink, detailPaths, esc }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],
