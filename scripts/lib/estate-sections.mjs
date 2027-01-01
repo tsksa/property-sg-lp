@@ -701,7 +701,7 @@ ${options.join('\n')}
         <button type="button" data-prev>Previous</button>
         <button type="button" data-next>Next</button>
       </div>
-      <p><a data-town-sales>See all sales in this town</a></p>
+      <p><a data-town-sales href="/hdb-prices/#compare-towns">Compare sales across towns</a></p>
     </dialog>
     <script type="module" src="/assets/hdb-budget.mjs"></script>`;
 }

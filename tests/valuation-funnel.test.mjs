@@ -97,6 +97,12 @@ test('the valuation page exposes direct contact until the POST handler and steps
   assert.match(html.slice(activate),/fields.hidden=false;[\s\S]*form\.querySelector\('\.val-direct'\).hidden=true;/);
 });
 
+test('the condo valuation source has a working district search before a project is chosen', () => {
+  assert.match(html, /<a id="cv-source" href="\/condo-prices\/#districts">/);
+  const directory = fs.readFileSync(path.join(ROOT, 'condo-prices/index.html'), 'utf8');
+  assert.match(directory, /id="districts"/);
+});
+
 test('the condo estimate links can set the property type only on an empty first step', () => {
   const handler = html.match(/document\.querySelectorAll\('#condo-valuation a\[href="#valForm"\]'\)[\s\S]*?\n\}\);/)?.[0];
   assert.ok(handler);

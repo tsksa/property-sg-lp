@@ -2233,6 +2233,16 @@ test('the hub names every town tied at each end of the annual median range for i
   assert.ok(html.includes('href="/hdb-prices/yishun/maisonette/"'));
 });
 
+test('the HDB sales dialogs link to town comparisons before a buyer selects a town', () => {
+  const hub = readHub();
+  assert.match(hub, /id="compare-towns"/);
+  const pages = ['2-room', '3-room', '4-room', '5-room', 'executive'].map(type =>
+    fs.readFileSync(path.join(ROOT, 'hdb-prices', type + '-flat-prices.html'), 'utf8'));
+  for (const page of [hub, ...pages]) {
+    assert.ok(page.includes('<a data-town-sales href="/hdb-prices/#compare-towns">Compare sales across towns</a>'));
+  }
+});
+
 test('the rank and range shortcuts follow the flat type, including a repeated jump and a direct link', () => {
   const html = readHub();
   const ranges = ['2-room', '3-room', '4-room', '5-room', 'executive'].map(id => {
@@ -2250,10 +2260,18 @@ test('the rank and range shortcuts follow the flat type, including a repeated ju
     removeAttribute(name) { delete this[name]; },
   });
   const link = anchor(), rank = anchor();
-  assert.ok(html.includes('<a id="rank-link" hidden></a>'));
+  assert.ok(!html.includes('<a id="rank-link"'));
+  link.before = (el) => {
+    assert.equal(el, rank);
+    assert.equal(el.id, 'rank-link');
+    assert.ok(el.href && el.textContent);
+    el.isConnected = true;
+  };
+  rank.remove = () => { rank.isConnected = false; };
   const ctx = {
     document: {
-      getElementById(id) { return { 'range-link': link, 'rank-link': rank }[id]; },
+      createElement(tag) { assert.equal(tag, 'a'); return rank; },
+      getElementById(id) { assert.equal(id, 'range-link'); return link; },
       querySelectorAll(selector) { assert.equal(selector, '.town-range'); return ranges; },
     },
     location: { hash: '#range-2-room' },
@@ -2266,13 +2284,12 @@ test('the rank and range shortcuts follow the flat type, including a repeated ju
     const id = 'range-' + type.toLowerCase();
     if (type.startsWith('All')) {
       assert.equal(link.href, '#town-ranges');
-      assert.equal(rank.hidden, true);
-      assert.equal(rank.href, undefined);
+      assert.equal(rank.isConnected, false);
       assert.ok(ranges.every(r => !r.open));
     } else {
       assert.equal(link.href, '#' + id);
       assert.equal(link['aria-label'], 'Lowest and highest ' + type + ' medians');
-      assert.equal(rank.hidden, false);
+      assert.equal(rank.isConnected, true);
       assert.equal(rank.textContent, type + ' ranks');
       assert.equal(rank['aria-label'], type + ' ranks by median price');
       assert.equal(rank.href, '/hdb-prices/' + type.toLowerCase() + '-flat-prices.html#by-town');
