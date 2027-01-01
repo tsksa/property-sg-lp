@@ -263,7 +263,8 @@ html.jt-theme-dark .otp-fields input:focus-visible{outline-color:#6ee7c1}`,
   <summary>What if Find a Flat won’t open?</summary>
   <p id="listing-help">Have one listing? <a href="/neighbour-prices/#block-search">Check sales in the same block</a> using the block number and street. Leave out the unit number.</p>
   <p>If you saved two listings, <a href="#compare-listings">compare their asking prices</a> using the price and floor area of each flat.</p>
-  <p>Still looking? <a href="/hdb-prices/#resale-budgets">See which towns had sales within your budget</a>. These are past sales. Check current availability with the seller or their agent.</p>
+  <p>No listing yet? <a href="/hdb-prices/#resale-budgets">Compare towns by budget and lease</a> using past sales. Check current availability with the seller or their agent.</p>
+  <p>Want help finding a flat? <a href="${whatsapp('Hi Joe, could you help me shortlist HDB resale flats?')}" target="_blank" rel="noopener" data-cta-location="buy_hdb_shortlist" data-lead-type="hdb_buyer">Ask Joe for a shortlist on WhatsApp</a>. Mention your preferred towns, flat type, budget and move-in month.</p>
 </details>
 <ol>
   <li><strong>Check which sales fit your budget.</strong> <a href="/hdb-prices/#resale-budgets">Compare towns at your price</a>. Check <a href="#three-room-budget">3-room sales up to S$400,000</a> or look at <a href="/hdb-prices/jurong-west/5-room/">Jurong West 5-room sales</a> at S$600,000 or less by block and remaining lease. For a 4-room flat at S$1 million or less, see <a href="/hdb-prices/queenstown/#4-room">Queenstown sales</a>. These counts show past purchases. Availability changes as sellers list or withdraw homes.</li>

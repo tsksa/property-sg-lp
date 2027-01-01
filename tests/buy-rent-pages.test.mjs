@@ -307,7 +307,9 @@ test('the listing fallback offers saved price comparisons and registered sales w
   assert.ok(html.includes('#listing-help{scroll-margin-block-start:max(160px,9rem)}'));
   assert.match(help, /Find a Flat won’t open/);
   assert.match(help, /block number and street.*Leave out the unit number/);
-  assert.deepEqual([...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [
+  const links = [...help.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(links.length, 4);
+  assert.deepEqual(links.slice(0, 3), [
     '/neighbour-prices/#block-search', '#compare-listings', '/hdb-prices/#resale-budgets',
   ]);
   assert.ok(read('neighbour-prices/index.html').includes('id="block-search"'));
@@ -333,6 +335,17 @@ test('buyers can go from a listing to registered sales, CPF limits and a price c
   const [, link] = section.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_compare_listings" data-lead-type="hdb_buyer"/);
   assert.equal(new URL(link).origin, 'https://wa.me');
   assert.match(new URL(link).searchParams.get('text'), /compare two HDB resale listings/);
+});
+
+test('buyers without a listing can ask about a shortlist after checking past sales', () => {
+  const help = read('buy/index.html').split('id="listing-help"')[1].split('</details>')[0];
+  const [, link] = help.match(/href="([^"]+)" target="_blank" rel="noopener" data-cta-location="buy_hdb_shortlist" data-lead-type="hdb_buyer"/);
+  assert.ok(help.indexOf('/hdb-prices/#resale-budgets') < help.indexOf(link));
+  assert.match(help, /shortlist on WhatsApp.*preferred towns, flat type, budget and move-in month/);
+  const url = new URL(link);
+  assert.equal(url.origin + url.pathname, 'https://wa.me/6581881488');
+  assert.deepEqual([...url.searchParams], [['text', 'Hi Joe, could you help me shortlist HDB resale flats?']]);
+  assert.doesNotMatch(read('rent/index.html'), /buy_hdb_shortlist/);
 });
 
 test('the rent page agrees with the landlord guide and its lease duty example adds up', () => {
