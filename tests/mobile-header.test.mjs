@@ -142,6 +142,42 @@ test('direct answer links clear the sticky header without overriding local offse
   assert.match(css, /\.ptbl tr:target\{outline:2px solid/);
 });
 
+test('returning through history keeps a ranking open or closed without extra Back steps', () => {
+  const target = {};
+  let toggle;
+  const panel = {
+    open: false,
+    contains: el => el === target,
+    addEventListener(name, fn) { assert.equal(name, 'toggle'); toggle = fn; },
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector === 'details.town-comparison, details.recent-prices' ? panel : null,
+    getElementById: id => id === 'recent-bedok' ? target : null,
+  };
+  const history = { state: { extra: 'keep' }, replaceState(next) { this.state = next; } };
+  const visit = (hash, pathname = '/hdb-prices/3-room-flat-prices.html') => {
+    panel.open = false;
+    const window = { location: { hash, pathname }, history, matchMedia: () => ({}) };
+    vm.runInNewContext(js, { window, document });
+    return panel.open;
+  };
+  assert.equal(visit('#recent-bedok', '/insights/'), false);
+  assert.equal(toggle, undefined);
+  assert.equal(visit('#recent-towns'), false);
+  assert.equal(visit('#recent-bedok'), true);
+  toggle();
+  assert.deepEqual({ ...history.state }, { extra: 'keep', townRanksOpen: true });
+  assert.equal(visit(''), true);
+  panel.open = false;
+  toggle();
+  assert.equal(visit('#recent-bedok'), false);
+  history.replaceState = () => { throw new Error('restricted'); };
+  assert.doesNotThrow(toggle);
+  Object.defineProperty(history, 'state', { get() { throw new Error('restricted'); } });
+  assert.equal(visit('#recent-bedok'), true);
+});
+
 async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
   const window = new EventTarget();
   window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };

@@ -219,7 +219,7 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
   test(`${type}: three-month ranks use pooled sales and keep every annual figure separate`, () => {
     const data = html.split('<details class="recent-prices">')[1]?.split('</details>')[0];
     assert.ok(data && html.includes('href="#recent-towns"'));
-    const rows = [...data.matchAll(/<tr role="row"><td class="l"[^>]*><a href="\/hdb-prices\/([\w-]+)\/[^"]*">.*?<\/td>(.*?)<\/tr>/g)]
+    const rows = [...data.matchAll(/<tr role="row"><td class="l"[^>]*><span class="price-rank recent-rank"[^>]*><a href="\/hdb-prices\/([\w-]+)\/[^"]*">.*?<\/td>(.*?)<\/tr>/g)]
       .map(([, town, cells]) => [town, ...[...cells.matchAll(/<td[^>]+>(.*?)<\/td>/g)]
         .map(([, cell]) => cell.replaceAll('<br>', ' ').replace(/<[^>]*>/g, ''))]);
     const towns = hubCsv.slice(1).filter(r => r[1] === 'town');
@@ -647,7 +647,11 @@ test('CSV links land inside a town comparison with both national rankings and co
     assert.equal(rows.length, FLAT_TYPE_PAGES.length, name);
     rows.forEach(([, href, label, quarter, year], i) => {
       const page = FLAT_TYPE_PAGES[i];
-      assert.equal(href, page.path + '#recent-towns');
+      assert.equal(href, page.path + '#recent-' + slug);
+      const target = 'id="recent-' + slug + '"';
+      assert.equal(national[i].split(target).length, 2, name);
+      const cell = national[i].split(target)[1].split('</td>')[0];
+      assert.ok(cell.includes('href="/hdb-prices/' + slug + '/'), name);
       assert.equal(label, page.type);
       const row = national[i].replaceAll('<span class="md-note">', '').replaceAll('</span>', '').split(`href="/hdb-prices/${slug}/`)[1].split('</tr>')[0];
       assert.equal(quarter, row.split('data-label="3 months">')[1].split('</td>')[0], name);
@@ -779,6 +783,20 @@ test('three-month comparisons preserve tied displayed prices and leave nine sale
   assert.equal(html.match(/Joint rank 1 of 3/g).length, 2);
   assert.ok(html.includes('Rank 3 of 3'));
   assert.match(html, /Geylang<\/a>.*3 months">Unranked<br>.*9 sales/);
+});
+
+test('recent town links open a specific row while the general section link stays available', () => {
+  const html = recentExample(10);
+  assert.equal(html.split('id="recent-towns"').length, 2);
+  const section = html.split('<details class="recent-prices">')[1].split('</details>')[0];
+  for (const town of ['bedok', 'yishun', 'bishan', 'geylang']) {
+    const target = 'id="recent-' + town + '"';
+    assert.equal(html.split(target).length, 2);
+    assert.ok(section.includes(target + ' data-flat="3-room prices to Dec 2026"'));
+    const row = section.split(target)[1].split('</tr>')[0];
+    assert.ok(row.includes('href="/hdb-prices/' + town + '/#3-room"'));
+    assert.ok(row.includes('data-label="3 months"') && row.includes('data-label="12 months"'));
+  }
 });
 
 test('a single qualifying town cannot win a three-month comparison', () => {

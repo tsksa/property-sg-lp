@@ -542,7 +542,7 @@ export function recentRanksForTown(groups, townSlug, town, esc) {
   const { recent, to } = comparisons[0];
   const rows = comparisons.map(({ page, latest, ranks, annualRanks }) => {
     const row = latest.find(t => t.slug === townSlug);
-    const link = `<a href="${page.path}#recent-towns">${page.type}</a>`;
+    const link = `<a href="${page.path}#recent-${townSlug}">${page.type}</a>`;
     const quarter = periodCell(row, ranks.get(townSlug), true);
     const year = periodCell(row?.annual, annualRanks.get(townSlug), true);
     return `<tr><th scope="row">${link}</th><td>${quarter}</td><td>${year}</td></tr>`;
@@ -568,6 +568,9 @@ function recentTownPrices(st, townLink, esc) {
   const names = list(leaders.map(t => esc(t.annual.town)));
   const lowest = `${names} ${leaders.length > 1 ? 'shared' : 'had'} the lowest median at ${money(leaders[0].med)}.`;
   const { type } = st.page;
+  // A target inside the disclosure opens the right row even without JavaScript.
+  // Repeat the flat type and period there when the table heading is off screen.
+  const townTarget = t => `<span class="price-rank recent-rank" id="recent-${t.slug}" data-flat="${type} prices to ${monthLabel(st.to)}">${townLink(t.annual)}</span>`;
   return `
   <h2 id="recent-towns" tabindex="-1">Which ${leaders.length === 1 ? 'town' : 'towns'} had the lowest ${type} resale prices in the last 3 months?</h2>
   <p>From ${recent.label}, the median <span class="room-label">${type}</span> resale price in Singapore was <strong>${money(recent.med)}</strong> across ${num(recent.n)} sales. ${lowest} ${ranks.size} of ${latest.length} towns had at least ${MIN_TYPE_SALES} sales, compared with ${st.ranks.size} over 12 months.</p>
@@ -575,7 +578,7 @@ function recentTownPrices(st, townLink, esc) {
     <summary>Compare 3-month and 12-month prices in all ${latest.length} towns</summary>
     <p>Both periods end in ${monthLabel(st.to)}. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than ${MIN_TYPE_SALES} sales are unranked.</p>
 ${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 months', '12 months'],
-    latest.map(t => [townLink(t.annual), periodCell(t, ranks.get(t.slug)), periodCell(t.annual, st.ranks.get(t.slug))]))}
+    latest.map(t => [townTarget(t), periodCell(t, ranks.get(t.slug)), periodCell(t.annual, st.ranks.get(t.slug))]))}
     <p>${rankComparisonLink(st.to)} across flat types.</p>
     <p>Prices depend on the mix of flats sold. <a href="#by-town">Compare the typical remaining lease and price range over 12 months</a>.</p>
   </details>`;
@@ -745,7 +748,8 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
   .md-table td .price-rank:target .md-note{padding-bottom:0}
 }
 @container prices (width > 20rem){
-  .md-table tr:has(.price-rank:target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
+  .md-table tr:has(.price-rank:not(.recent-rank):target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
+  .recent-prices tr:has(.recent-rank:target) td:not(:first-child)::before{content:attr(data-label);content:attr(data-label) / "";display:block;color:var(--muted);font-size:.875em;font-weight:600}
 }
 #recent-towns,.recent-prices summary{scroll-margin-block:max(96px,6rem)}
 #recent-towns{text-wrap:balance}
@@ -753,6 +757,7 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 .recent-prices summary{padding:12px 14px;min-height:44px;border:1px solid #bdc9cf;border-radius:10px;cursor:pointer;color:var(--emerald-text);font-weight:600;line-height:1.45}
 .recent-prices summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .recent-prices[open] summary{margin-bottom:14px}
+.recent-rank:target::before{text-wrap:balance}
 .recent-prices td .md-note{white-space:normal;line-height:1.4;font-size:max(.8125rem,.85em);text-wrap:balance}
 html.jt-theme-dark .recent-prices summary{border-color:#7692ab;color:#6ee7c1}
 .room-label{white-space:nowrap}
