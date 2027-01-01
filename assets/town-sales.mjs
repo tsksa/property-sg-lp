@@ -228,7 +228,7 @@ function tableButtons(table, selector, type, show, ranked = false) {
     button.append(node('b', price));
     if (place) button.append(node('br'), place);
     button.append(' ', node('span', caption));
-    const comparison = { months, count, median: cents / 100, button };
+    const comparison = { months, count, median: cents / 100, ranked, button };
     periods.push(comparison);
     button.addEventListener('click', () => show({ comparison }));
     cell.replaceChildren(button);
@@ -604,14 +604,35 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
       typeof text === 'string' && text.length <= 80 && (!text || (/^[a-z0-9 .#'’-]+$/i.test(text) &&
         searchTownSales(rows, { address: text, streets }).length > 0));
   }
+  // The same period can occur in the price table, the rankings and a
+  // budget example. Match an existing verified button, never a saved URL.
+  function comparisonKey(p) {
+    return [p.ranked ? 'rank' : 'price', p.months, p.count, p.median, p.limit, p.within, p.area].join('/');
+  }
+  let sourcePeriod;
+  function navigation(button, expanded) {
+    tools.hidden = !button;
+    expand(expanded);
+    back.onclick = button ? () => {
+      const group = button.closest('details');
+      if (group) group.open = true;
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'center' });
+    } : null;
+  }
   function snapshot() {
     const text = address.value.trim(), price = budget.value.trim();
     if (!current || !validInputs(text, price)) return null;
-    const filters = { address: text, budget: price, page };
-    if (comparing) filters.comparing = true;
+    const state = { address: text, budget: price, page };
+    if (sourcePeriod && verified.has(sourcePeriod)) {
+      state.returnTo = comparisonKey(sourcePeriod);
+      state.filtersOpen = !filters.hidden;
+      state.showPeriod = comparingPeriod;
+    }
+    if (comparing) state.comparing = true;
     comparing = false;
-    for (const [name, select] of Object.entries(selects)) if (select) filters[name] = select.value;
-    return filters;
+    for (const [name, select] of Object.entries(selects)) if (select) state[name] = select.value;
+    return state;
   }
   if (period && saved && saved.period === undefined) saved = { ...saved, period: data.from };
   if (model && saved && saved.model === undefined) saved = { ...saved, model: '' };
@@ -620,16 +641,17 @@ function mount(panel, rows, data, type, samples, periods, space, heading, saved)
     address.value = saved.address;
     budget.value = saved.budget;
     for (const [name, select] of Object.entries(selects)) if (select) select.value = saved[name];
+    sourcePeriod = [...verified].find(p => p.button && comparisonKey(p) === saved.returnTo);
+    if (sourcePeriod) {
+      comparingPeriod = saved.showPeriod === true;
+      navigation(sourcePeriod.button, saved.filtersOpen === true);
+    }
     render(saved.page);
   } else render();
   function apply(choice) {
     const button = choice.comparison?.button || choice.button;
-    tools.hidden = !button;
-    expand(!button);
-    back.onclick = button ? () => {
-      button.focus({ preventScroll: true });
-      button.scrollIntoView({ block: 'center' });
-    } : null;
+    sourcePeriod = choice.comparison;
+    navigation(button, !button);
     setFilters(choice);
   }
   return { apply, snapshot };
@@ -731,9 +753,14 @@ function comparisonReturn() {
     function reveal() {
       if (stop.signal.aborted) return;
       stop.abort();
-      if (!details.open || !status?.isConnected || document.activeElement !== document.body) return;
+      if (!details.open || !status?.isConnected) return;
+      // WebKit can focus the original fragment during a history restore.
+      // Respect other focus and all new input, including a change of hash.
+      if (document.activeElement !== document.body && !document.activeElement?.matches?.('#recent-ranks:target')) return;
       status.focus({ preventScroll: true });
-      status.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const compact = details.querySelector?.('.ts-tools:not([hidden]) .ts-toggle[aria-expanded="false"]');
+      const start = compact ? details.querySelector('summary') : status;
+      start.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
     // Let the browser finish restoring layout and text size before scrolling.
     const ready = async () => {
