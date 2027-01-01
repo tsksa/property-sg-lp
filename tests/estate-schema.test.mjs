@@ -2244,7 +2244,7 @@ test('the rank and range shortcuts follow the flat type, including a repeated ju
       assert.equal(target.open, true);
     }
   }
-  assert.match(html, /showRange\(selected\);\s*sortBy\(0, true\);/);
+  assert.match(html, /showRange\(selected\);/);
 });
 
 test('the hub skips measuring an oversized table on phones and checks the actual fit on larger screens', () => {
@@ -2288,7 +2288,7 @@ test('the hub carries an explicit ranking to section links and restores each ent
     showView() {
       ctx.applied = view.value;
       heads.forEach(h => { h.hidden = ![0, Number(view.value), 9].includes(h.cellIndex); });
-      ctx.sortBy(0, true);
+      ctx.sortBy(Number(view.value) > 1 ? Number(view.value) : 0, true);
     },
   };
   runInNewContext(script, ctx);
@@ -2320,7 +2320,7 @@ test('the hub carries an explicit ranking to section links and restores each ent
   assert.deepEqual([view.value, sort, asc], ['7', 7, false]);
   history.state = { townPrices: { view: '5', sort: 7, asc: true } };
   events.popstate();
-  assert.equal(sort, 0, 'a hidden column cannot be the new sort key');
+  assert.deepEqual([sort, asc], [5, true], 'a hidden column must leave the new flat type in rank order');
 });
 
 test('town comparison ranks match each flat-type download, including shared ranks and omitted towns', () => {
@@ -2454,6 +2454,50 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
     const corrupted = structuredClone(dataset);
     Object.assign(corrupted.sales['4-room'][0], bad);
     assert.equal(compareBudget(corrupted, opts), null);
+  }
+});
+
+test('choosing a flat type orders towns by median and counts only published ranks', () => {
+  const hub = readHub();
+  const script = hub.slice(hub.indexOf('    var applied;'), hub.indexOf('    // On Back, some browsers'));
+  const heads = Array.from({ length: 10 }, () => ({ firstChild: {} }));
+  const row = price => ({ cells: heads.map(() => ({
+    textContent: '$450,000',
+    getAttribute(name) { return name === 'data-n' ? (price ? '10' : '9') : price; },
+    setAttribute() {},
+  })) });
+  const townRows = [row('450000'), row('450000'), row('')];
+  const sg = row('450000');
+  sg.cells[5].getAttribute = key => key === 'data-n' ? '29' : '450000';
+  const nodes = {};
+  const get = id => nodes[id] ??= {};
+  const view = { selectedIndex: 0, options: [{ text: '3-room' }] };
+  const sorts = [];
+  const show = runInNewContext(script + '\nshowView', {
+    heads, view, names: [], townRows, sales: 9, table: { tFoot: { rows: [sg] } },
+    records: [...townRows, sg].map(row => ({ row, total: '100' })),
+    container: { classList: { toggle() {} } },
+    document: { querySelector: get, getElementById: get },
+    showRange(label) { sorts.push(label); },
+    sortBy(col, asc) { sorts.push([col, asc]); },
+  });
+  view.value = '5';
+  show();
+  assert.deepEqual(sorts, ['3-room', [5, true]]);
+  assert.match(get('.town-summary').textContent, /29 sales · 2 of 3 towns ranked$/);
+  assert.equal(get('town-small-sample').hidden, false);
+  townRows[2].cells[5].getAttribute = key => key === 'data-n' ? '10' : '460000';
+  sg.cells[5].getAttribute = key => key === 'data-n' ? '30' : '450000';
+  show();
+  assert.match(get('.town-summary').textContent, /30 sales · All 3 towns ranked$/);
+  assert.equal(get('town-small-sample').hidden, true);
+  for (const value of ['1', '0']) {
+    view.value = value;
+    view.options[0].text = value === '1' ? 'All flats' : 'All columns';
+    show();
+    assert.deepEqual(sorts.slice(-2), [view.options[0].text, [0, true]]);
+    assert.doesNotMatch(get('.town-summary').textContent, /towns ranked/);
+    assert.equal(get('town-small-sample').hidden, false);
   }
 });
 
