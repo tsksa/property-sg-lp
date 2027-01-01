@@ -204,12 +204,12 @@ function setup(finder) {
   if (view) {
     const hint = document.querySelector('#latest-sales [data-month-sales]');
     if (hint && hint.dataset.monthSales === month) {
-      // The same flat type has the same town URL in both comparisons, even after sorting.
+      // A ranked price can open a dedicated guide. Match the monthly row by town section even after sorting.
       const totals = new Map([...document.querySelectorAll('#town-table tbody td[data-n] a')]
-        .map(link => [link.href, Number(link.closest('td').dataset.n)]));
+        .map(link => [link.dataset.townSection || link.getAttribute('href'), Number(link.closest('td').dataset.n)]));
       for (const tr of document.querySelectorAll('#latest-sales tbody tr')) {
         const link = tr.querySelector('a');
-        const total = totals.get(link?.href);
+        const total = totals.get(link?.getAttribute('href'));
         if (!total) continue;
         const option = [...type.options].find(o => '#' + o.value === link.hash);
         const matched = Number(tr.cells[1].textContent.replaceAll(',', ''));

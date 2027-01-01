@@ -95,6 +95,19 @@ test('each flat-type search title, preview and AI link give the same median as t
   }
 });
 
+test('town rankings open every matching flat guide at the same price and sales count', () => {
+  const table = read('hdb-prices/index.html').split('<table id="town-table">')[1].split('</table>')[0];
+  const direct = [...table.matchAll(/data-v="(\d+)" data-n="(\d+)"><a href="([^"]+)" data-town-section="([^"]+)"/g)];
+  const guides = pages.filter(({ page }) => !page.model);
+  assert.deepEqual(direct.map(m => m[3]).sort(), guides.map(({ dir }) => `/${dir}/`).sort());
+  for (const [, price, sales, href, section] of direct) {
+    const { html, page } = guides.find(({ dir }) => `/${dir}/` === href);
+    assert.equal(section, `/hdb-prices/${slug(page.town)}/#${page.id}`);
+    assert.equal(priceCents(html.match(/data-vc-median>([^<]+)/)[1]), Number(price) * 100);
+    assert.equal(salePrices(html).length, Number(sales), href);
+  }
+});
+
 test('flat guides compare the same period and price with the matching national row, including tied ranks', () => {
   const money = n => '$' + n.toLocaleString('en-SG');
   for (const { page, dir, html } of pages) {
@@ -2627,7 +2640,7 @@ test('each monthly town and flat type can open exactly the published sales behin
   const latest = hub.split('<section id="latest-sales"')[1].split('</section>')[0];
   assert.ok(latest.includes(`data-month-sales="${month}" hidden`));
   const annual = hub.split('<table id="town-table">')[1].split('</table>')[0];
-  const totals = new Map([...annual.matchAll(/data-n="(\d+)"><a href="([^"]+)"/g)].map(([, n, href]) => [href, +n]));
+  const totals = new Map([...annual.matchAll(/data-n="(\d+)"><a href="([^"]+)"(?: data-town-section="([^"]+)")?/g)].map(([, n, href, section]) => [section || href, +n]));
   const sales = [...latest.matchAll(/<a href="(\/hdb-prices\/([\w-]+)\/#([\w-]+))">[^<]+<\/a><\/th><td>([\d,]+)<\/td><td>\$([\d,]+)<\/td><td>\d+<\/td>/g)];
   assert.ok(sales.length > 0);
   assert.equal(sales.length, latest.split('id="month-all"')[1].split('</details>').slice(1).join('').split('<th scope="row">').length - 1);

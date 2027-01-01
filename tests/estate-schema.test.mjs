@@ -2394,7 +2394,11 @@ test('the price selector links only published samples and pairs each median with
       }
       const amount = '$' + Number(price).toLocaleString('en-SG');
       assert.ok(Number(sales) >= MIN_TYPE_SALES);
-      assert.ok(text.includes('href="/hdb-prices/' + slug + '/#' + id + '"') && text.includes('<span>' + amount + '</span>'), slug);
+      const guide = `/hdb-prices/${slug}/${id}/`;
+      const section = `/hdb-prices/${slug}/#${id}`;
+      const target = fs.existsSync(path.join(ROOT, guide, 'index.html')) ? guide : section;
+      assert.ok(text.includes(`href="${target}"`) && text.includes('<span>' + amount + '</span>'), slug);
+      assert.equal(text.includes(`data-town-section="${section}"`), target === guide, slug);
       const intro = panel.split('</p>')[0];
       assert.ok(intro.includes('<strong>' + amount + '</strong>'), slug + ' ' + label);
       assert.ok(intro.includes(Number(sales).toLocaleString('en-SG') + ' sales'), slug + ' ' + label);
@@ -2719,7 +2723,7 @@ test('the on-demand budget file matches the sale period, samples and links in th
       minimum: MIN_TYPE_SALES, limit: Number.MAX_SAFE_INTEGER });
     assert.equal(whole.matched, Number(count));
     const targets = [...hub.split('<table id="town-table">')[1].split('</table>')[0]
-      .matchAll(/<td data-v="\d+" data-n="(\d+)"><a href="\/hdb-prices\/([a-z-]+)\/#([^"]+)"/g)]
+      .matchAll(/<td data-v="\d+" data-n="(\d+)"><a href="\/hdb-prices\/([a-z-]+)\/#?([a-z0-9-]+)\/?"/g)]
       .filter(m => m[3] === type).map(m => m[2] + ' ' + m[1]).sort();
     assert.deepEqual(whole.towns.map(row => row.slug + ' ' + row.total).sort(), targets);
   }

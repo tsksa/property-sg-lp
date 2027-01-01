@@ -1024,7 +1024,14 @@ const hubCells = (r) => [
       const place = flatTypes.find(st => st.page.ft === ft)?.ranks.get(r.s);
       if (!place) throw new Error(`Missing town rank for ${r.town} ${ft}`);
       const rank = `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}`;
-      value = `<a href="/hdb-prices/${r.s}/#${typeId(ft)}" aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}, ${rank}"><span>${price}</span><small>${rank}</small></a>`;
+      const id = typeId(ft);
+      const section = `/hdb-prices/${r.s}/#${id}`;
+      const guide = `/hdb-prices/${r.s}/${id}/`;
+      // Monthly rows still link to the town section and use it to find the annual count.
+      const target = detailPaths.includes(guide)
+        ? `href="${guide}" data-town-section="${section}"`
+        : `href="${section}"`;
+      value = `<a ${target} aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}, ${rank}"><span>${price}</span><small>${rank}</small></a>`;
     }
     return `<td data-v="${Math.round(sample.med)}" data-n="${r.typeCounts[ft]}">${value}</td>`;
   }),
@@ -1149,7 +1156,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
+  <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
