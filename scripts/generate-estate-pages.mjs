@@ -616,14 +616,17 @@ for (const town of towns) {
   if (sizeComparison) notes['5-room'] = sizeComparison;
   if (budgetNote) notes['4-room'] = budgetNote + (notes['4-room'] || '');
   const maisonettes = yishunMaisonettes({ t, types, window12, tx: detailPages.find(d => d.page.id === 'maisonette')?.tx });
-  const leaseComparison = groupRoomLabels(compareTypeLeases({ t, types, window12, esc }));
+  const leaseComparison = groupRoomLabels(compareTypeLeases({ t, types, window12, listingPaths, esc }));
   const detail = [
     leaseComparison,
     flatTypeSections({ t, types, window12, inWin: cur.inWin, esc, notes, detailLinks, stationLinks, listingPaths }),
     flatModelBlock({ t, rows: models, esc, detailLink: detailLinks.maisonette, comparison: maisonettes, listingPath: listingPaths.maisonette }),
   ].filter(Boolean).join('\n');
   const rent = rentalSection({ t, rents: rentByTown.get(town), rentMonths, types, esc });
-  const priceTable = buyerPriceTable({ t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget) });
+  const priceTable = buyerPriceTable({
+    t, types, window12, inWin: cur.inWin, nearStations, annualBudget: annualBudget || Boolean(pairedBudget),
+    compareByLease: leaseComparison.includes('id="compare-4-room-5-room"'),
+  });
   const compareFourSizes = compareSmallFlats(t) && Boolean(priceTable);
   const compareLeases = compareFourRoomLeases(t) && Boolean(priceTable);
   const compareThreeSizes = compareLeases || (compareFloorAreas(t) && Boolean(priceTable));

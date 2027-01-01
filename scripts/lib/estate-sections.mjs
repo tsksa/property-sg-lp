@@ -115,7 +115,7 @@ function leaseRows(tx) {
 
 // Compare the displayed town medians again within the same lease bands.
 // A larger flat type can have a lower overall median but a higher one in a band.
-export function compareTypeLeases({ t, types, window12, esc }) {
+export function compareTypeLeases({ t, types, window12, listingPaths = {}, esc }) {
   const notes = [];
   const span = `${monthLabel(window12[11])} to ${monthLabel(window12[0])}`;
   for (const [i, ft] of FLAT_TYPES.entries()) {
@@ -124,7 +124,11 @@ export function compareTypeLeases({ t, types, window12, esc }) {
     const large = types.find(r => r.ft === FLAT_TYPES[i + 1]);
     if (!small || !large || !(small.sqm < large.sqm)) continue;
     const gap = Math.round(small.med) - Math.round(large.med);
-    if (gap <= 0) continue;
+    // In Sengkang the overall 4-room to 5-room gap can be smaller than
+    // either gap within a lease band. Link to the two underlying tables.
+    const comparePair = t === 'Sengkang' && ft === '4 ROOM' && listingPaths[small.id] && listingPaths[large.id]
+      && [small, large].every(row => row.tx.every(sale => remainingYears(sale) !== null));
+    if (gap <= 0 && !comparePair) continue;
     const bands = leaseRows(small.tx);
     const lines = [];
     for (const a of leaseRows(large.tx)) {
@@ -134,10 +138,19 @@ export function compareTypeLeases({ t, types, window12, esc }) {
       const difference = delta ? `${money(Math.abs(delta))} ${delta > 0 ? 'above' : 'below'}` : 'equal to';
       lines.push(`<p>With ${a.band.label.toLowerCase()} left, the ${large.label} median was ${money(a.med)} (${a.n} sales), ${difference} the ${small.label} median of ${money(b.med)} (${b.n} sales).</p>`);
     }
-    if (!lines.length) continue;
+    const showPair = comparePair && lines.length >= 2;
+    if (!lines.length || (!showPair && gap <= 0)) continue;
+    const heading = showPair ? 'How do 4-room and 5-room HDB prices compare in Sengkang?'
+      : `Were ${large.label} flats cheaper than ${small.label} flats in ${esc(t)}?`;
+    const link = row => showPair ? `${listingPaths[row.id]}#by-lease` : `#${row.id}`;
+    const longLeases = showPair && [small, large].map(row => row.tx.filter(r => remainingYears(r) >= 80).length);
+    const share = (row, n) => `<strong>${Math.round(100 * n / row.n)}%</strong> of <span class="room-label">${row.label}</span> flats (${n} of ${row.n})`;
+    const mix = longLeases && longLeases.every(n => n >= 5)
+      ? `<p>At least 80 years of lease remained on ${share(small, longLeases[0])} and ${share(large, longLeases[1])}. Size, floor and location also vary.</p>` : '';
+    const difference = gap ? `${money(Math.abs(gap))} ${gap > 0 ? 'lower' : 'higher'}` : 'the same';
     notes.push(`  <section data-est="lease" id="compare-${small.id}-${large.id}">
-  <h3 style="margin:20px 0 8px">Were ${large.label} flats cheaper than ${small.label} flats in ${esc(t)}?</h3>
-  <p>From ${span}, the <a href="#${large.id}">${large.label} median</a> was <strong>${money(gap)} lower</strong> than the <a href="#${small.id}">${small.label} median</a> overall.</p>
+  <h3 style="margin:20px 0 8px">${heading}</h3>
+  <p>From ${span}, the <a href="${link(large)}">${large.label} median</a> was <strong>${difference}</strong> ${gap ? 'than' : 'as'} the <a href="${link(small)}">${small.label} median</a> overall.</p>${mix}
   ${lines.join('\n  ')}
   <p class="src">We compare remaining leases at sale only where each flat type had at least 5 sales in the group.</p>
   </section>`);
@@ -398,7 +411,7 @@ export function bukitMerahBudget(types, latestFullMonth, streetName, esc) {
 
 // Give buyers a comparison by flat size before the town-wide median. Both
 // columns end in the same complete month and pool individual transactions.
-export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false, annualBudget = false }) {
+export function buyerPriceTable({ t, types, window12, inWin = [], nearStations = false, annualBudget = false, compareByLease = false }) {
   const focus = PRICE_TABLE_FOCUS.get(t);
   if (!focus || window12.length !== 12) return '';
   const includeTwo = compareSmallFlats(t) ||
@@ -481,6 +494,7 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
     example += `
   <a class="est-sell-alt" href="#${t.toLowerCase()}-budget">Compare Bishan and Serangoon at ${money(BISHAN_SERANGOON_LIMIT)}</a>`;
   }
+  const compare = compareByLease ? '\n  <a class="est-sell-alt" href="#compare-4-room-5-room">4-room vs 5-room by lease</a>' : '';
   const hasJumbo = inWin.filter((r) => r.flat_model === ADJOINED_MODEL).length >= MIN_MODEL_SALES;
   const check = linkToAskingPrice(t) ? `\n  <a class="est-sell-alt"${hasJumbo ? ' style="margin-right:1em"' : ''} href="#for-sale">Check an asking price</a>` : '';
   const bedroom = oneBedroomAlternative(t, types, inWin, window12)
@@ -492,7 +506,7 @@ export function buyerPriceTable({ t, types, window12, inWin = [], nearStations =
     <tbody>
       ${rows.join('\n      ')}
     </tbody>
-  </table></div>${example}${split}
+  </table></div>${example}${split}${compare}
   <a class="est-sell-alt" href="#town-ranks">Town rankings</a>${check}${bedroom}${jumbo}`;
 }
 
