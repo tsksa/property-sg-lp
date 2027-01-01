@@ -414,9 +414,12 @@ def a3():
             if long_median is not None:
                 prices += f' data-long="{long_median}"'
             rows.append(f'    <tr role="row" {prices}>{"".join(cells)}</tr>')
+        targets = ''.join(f'<span id="rank-{size}-{sort}{lease}"></span>'
+                          for sort in ('median', 'lowest') for lease in ('', '-70'))
         return f'''<div class="hdb-ranking">
-  <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{size}-room flats · July to December 2026</span>
-    <small>Choose a town to see 12 months of sales across all leases.</small></p>
+  <p class="rank-period" id="rank-{size}-budget"><span id="rank-{size}-budget-70">{targets}{size}-room flats · July to December 2026</span>
+    <small>Choose a town to see 12 months of sales across all leases.</small>
+    <noscript>Ranks use the median for all leases. Both lease groups are shown.</noscript></p>
   <div class="rank-options" data-type="{size}-room" data-from="{cheap['months'][0]}" data-to="{cheap['months'][-1]}" hidden>
     <label>Lease left<br>
       <select id="rank-{size}" aria-label="Lease left for {size}-room flats">

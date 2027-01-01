@@ -22,27 +22,34 @@ export function bindRankingControls(lease, metric, render, view = window) {
   let basis, sort;
   function sync() {
     // A previous selection can survive even when the current prices are incomplete.
-    if (metric?.selectedOptions[0]?.disabled) metric.value = 'price';
+    if (metric && (!metric.value || metric.selectedOptions[0]?.disabled)) metric.value = 'price';
     if (basis === lease.value && sort === metric?.value) return;
     basis = lease.value;
     sort = metric?.value;
     render(basis, sort);
   }
-  // The two budget links for each table choose a lease filter and rank by
-  // count. Keep subsequent manual changes local to this history entry.
+  // Keep the existing budget links and give every other view its own
+  // fragment. Changing a filter should not scroll or add a Back step.
   const key = lease.id;
-  const shortcut = '#' + key + '-budget';
-  function openBudget() {
-    const hash = view.location?.hash;
-    if (!key || !metric || (hash !== shortcut && hash !== shortcut + '-70')) return;
-    lease.value = hash === shortcut ? 'all' : 'long';
-    metric.value = 'count';
+  const links = key && metric ? [
+    ['count', 'budget'], ['price', 'median'], ['low', 'lowest'],
+  ].flatMap(([sort, name]) => ['all', 'long'].map(basis => ({
+    sort, basis, hash: '#' + key + '-' + name + (basis === 'long' ? '-70' : ''),
+  }))) : [];
+  function openLink() {
+    const link = links.find(item => item.hash === view.location?.hash);
+    if (!link) return;
+    lease.value = link.basis;
+    metric.value = link.sort;
   }
   function remember() {
     sync();
     if (!key || !metric) return;
     try {
-      view.history.replaceState({ ...view.history.state, [key]: { basis, sort } }, '');
+      const link = links.find(item => item.basis === basis && item.sort === sort);
+      // An older copy of the article may only have the budget anchors.
+      const target = link && view.document?.getElementById?.(link.hash.slice(1));
+      view.history.replaceState({ ...view.history.state, [key]: { basis, sort } }, '', target ? link.hash : null);
     } catch { /* The controls still work without access to history. */ }
   }
   function restore() {
@@ -51,7 +58,7 @@ export function bindRankingControls(lease, metric, render, view = window) {
       lease.value = saved.basis;
       metric.value = saved.sort;
     } else {
-      openBudget();
+      openLink();
     }
     sync();
   }
@@ -61,11 +68,11 @@ export function bindRankingControls(lease, metric, render, view = window) {
   view.addEventListener('hashchange', restore);
   // Following a link to the current fragment does not fire hashchange.
   for (const link of view.document?.querySelectorAll('.rank-leaders > a') || []) {
-    if (link.hash !== shortcut && link.hash !== shortcut + '-70') continue;
+    if (!links.some(item => item.hash === link.hash)) continue;
     link.addEventListener('click', event => {
       if (link.hash !== view.location.hash || event.defaultPrevented || event.button ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      openBudget();
+      openLink();
       remember();
     });
   }
