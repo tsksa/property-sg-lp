@@ -2830,6 +2830,86 @@ test('only displayed median counts become controls, with the visible text in the
   assert.equal(chosen.comparison.within, 12);
 });
 
+test('only ranked prices open registrations, retaining the place and the matching period', () => {
+  const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const table = townTable();
+  const row = table.tBodies[0].rows[0];
+  table.tHead.rows[0].cells[1].textContent = '3 months';
+  table.querySelector = () => ({ closest: () => row });
+  const element = tag => ({
+    tag,
+    setAttribute(name, value) { this[name] = value; },
+    addEventListener(name, handler) { this[name] = handler; },
+    append() {},
+  });
+  const context = { document: { createElement: element, querySelector: () => null }, priceCents, matchedMedian };
+  vm.runInNewContext(source, context);
+  function setCell(cell, ...lines) {
+    const br = { nodeName: 'BR' };
+    cell.childNodes = lines.flatMap((nodeValue, i) => i ? [br, { nodeValue }] : [{ nodeValue }]);
+    cell.firstChild = cell.childNodes[0];
+    cell.lastChild = cell.childNodes.at(-1);
+    cell.replaceChildren = button => { cell.button = button; };
+  }
+  setCell(row.cells[1], 'Unranked', '4 sales');
+  setCell(row.cells[2], '$363,000', 'Joint rank 9 of 17', '45 sales');
+  let chosen;
+  const buttons = () => context.tableButtons(table, 'th a', '2-room', arg => { chosen = arg.comparison; }, true);
+  assert.equal(buttons().length, 1);
+  assert.equal(row.cells[1].button, undefined);
+  const button = row.cells[2].button;
+  assert.equal(button.type, 'button');
+  assert.equal(button['aria-label'], '$363,000 Joint rank 9 of 17 45 sales · View 2-room flat sales over 12 months');
+  button.click();
+  assert.deepEqual({ ...chosen }, { months: 12, count: 45, median: 363000, button });
+  setCell(row.cells[1], '$350,000', 'Rank 2 of 4', '10 sales');
+  setCell(row.cells[2], '$359,000', 'Rank 3 of 5', '1,002 sales');
+  assert.deepEqual([...buttons()].map(p => [p.months, p.count]), [[3, 10], [12, 1002]]);
+  setCell(row.cells[1], '$350,000', 'Rank 2 of 4', '9 sales');
+  setCell(row.cells[2], '$363,000', 'Rank unknown', '45 sales');
+  assert.equal(buttons().length, 0);
+});
+
+test('a six-month summary and a three-month ranking keep distinct registration periods', () => {
+  const source = read('assets/town-sales.mjs').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const context = { matchedMedian };
+  vm.runInNewContext(source, context);
+  const six = { months: 6, count: 34 };
+  const three = { months: 3, count: 20 };
+  const verified = new Set([six, { months: 12, count: 67 }, three, { ...three }, { ...three, limit: 500000, within: 11 }]);
+  const windows = context.recentWindows(verified, '2027-01');
+  assert.deepEqual([...windows.keys()], ['2026-08', '2026-11']);
+  assert.deepEqual(windows.get('2026-08'), six);
+  assert.deepEqual(windows.get('2026-11'), three);
+  assert.equal(context.recentWindows([{ months: 12 }, { ...three, limit: 500000 }], '2027-01').size, 0);
+});
+
+test('every price in the town rankings agrees with the period in the searchable sales file', () => {
+  let ranked = 0;
+  for (const town of fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true })) {
+    if (!town.isDirectory()) continue;
+    const html = read(`hdb-prices/${town.name}/index.html`);
+    const table = html.match(/<details class="town-comparison">([\s\S]*?)<\/table>/)?.[1];
+    if (!table) continue;
+    const data = JSON.parse(read(`hdb-prices/${town.name}/sales.json`));
+    const periods = [...table.matchAll(/>(\d+) months<\/th>/g)].map(m => Number(m[1]));
+    assert.deepEqual(periods, [3, 12]);
+    for (const [, type, cells] of table.matchAll(/href="\/hdb-prices\/([\w-]+)-flat-prices\.html#recent-[\w-]+">[^<]+<\/a><\/th>(.*?)<\/tr>/g)) {
+      const values = [...cells.matchAll(/<td>(.*?)<\/td>/g)];
+      assert.equal(values.length, periods.length);
+      for (const [i, [, value]] of values.entries()) {
+        if (value.startsWith('Unranked')) continue;
+        const [, amount, count] = value.match(/^\$([\d,]+)<br>(?:Joint rank|Rank) \d+ of \d+<br>([\d,]+) sales$/);
+        const expected = { months: periods[i], median: Number(amount.replaceAll(',', '')), count: Number(count.replaceAll(',', '')) };
+        const rows = parseTownSales(data, { town: town.name, to: data.to, type, count: data.sales[type].length });
+        assert.equal(comparisonSales(rows, data.to, expected)?.length, expected.count, `${town.name} ${type} ${periods[i]} months`);
+        ranked++;
+      }
+    }
+  }
+  assert.ok(ranked > 0);
+});
+
 test('narrow comparisons use this table’s labels and retain the original row and column headers', () => {
   const table = townTable();
   const head = table.tHead.rows[0];

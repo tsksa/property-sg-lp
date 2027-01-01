@@ -97,7 +97,7 @@ html.jt-theme-dark .town-sales {
 .town-sales .ts-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin-bottom: 12px; }
 .town-sales .ts-toggle { padding-inline: 10px; font-size: .92rem; }
 .town-sales .ts-back { padding: 4px 0; border: 0; text-align: left; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }
-:is(#medians, [data-ts-recent]) .ts-comparison {
+:is(#medians, [data-ts-recent], .town-comparison) .ts-comparison {
   cursor: pointer;
   border: none;
   border-radius: 6px;
@@ -111,9 +111,9 @@ html.jt-theme-dark .town-sales {
   padding: 0;
   scroll-margin-block: 100px;
 }
-:is(#medians, [data-ts-recent]) .ts-comparison span { display: block; color: var(--emerald-text); text-decoration: underline; text-underline-offset: 3px; }
-:is(#medians, [data-ts-recent]) .ts-comparison:focus-visible { outline: 2px solid var(--emerald-text); outline-offset: 2px; }
-:is(#medians, [data-ts-recent]) .ts-comparison:hover span { text-decoration-thickness: 2px; }
+:is(#medians, [data-ts-recent], .town-comparison) .ts-comparison span { display: block; color: var(--emerald-text); text-decoration: underline; text-underline-offset: 3px; }
+:is(#medians, [data-ts-recent], .town-comparison) .ts-comparison:focus-visible { outline: 2px solid var(--emerald-text); outline-offset: 2px; }
+:is(#medians, [data-ts-recent], .town-comparison) .ts-comparison:hover span { text-decoration-thickness: 2px; }
 [data-ts-station] { white-space: nowrap; font-weight: 700; }
 .ts-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: fit-content; max-width: 100%; }
 button.ts-example {
