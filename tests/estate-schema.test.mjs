@@ -1299,8 +1299,9 @@ test('pages show the data month and mark dateModified on the WebPage and Dataset
   assert.ok(home.some((n) => n['@id'] === 'https://joetay.com/#agent' && n['@type'] === 'RealEstateAgent'));
 });
 
-test('the download keeps small samples blank, rounds once and separates Singapore from the towns', () => {
+test('the download counts small samples without a median, rounds once and separates Singapore from the towns', () => {
   const sample = { med: 500000.5, psf: 529.9, yoy: -1.33, n: 19,
+    typeCounts: { '3 ROOM': 9, '4 ROOM': 10 },
     types: { '3 ROOM': { med: 345000, n: 9 }, '4 ROOM': { med: 493500.5, n: 10 } } };
   const settings = {
     indexRows: [{ town: 'Jurong East', ...sample }], singapore: { ...sample, yoy: null },
@@ -1308,14 +1309,29 @@ test('the download keeps small samples blank, rounds once and separates Singapor
   };
   const [header, first, total] = townPricesCsv(settings).trimEnd().split('\n');
   assert.ok(header.includes('3_room_median_sgd,3_room_sales,4_room_median_sgd,4_room_sales'));
-  assert.match(first, /^Jurong East,town,2025-08,2026-07,19,500001,530,-1\.3,,,493501,10,/);
-  assert.match(total, /^Singapore,country,2025-08,2026-07,19,500001,530,,,,493501,10,/);
+  assert.match(first, /^Jurong East,town,2025-08,2026-07,19,500001,530,-1\.3,,9,493501,10,/);
+  assert.match(total, /^Singapore,country,2025-08,2026-07,19,500001,530,,,9,493501,10,/);
   const render = values => townPricesCsv({ ...settings, indexRows: [{ ...settings.indexRows[0], ...values }] });
   assert.match(render({ town: 'Test, "Area"', yoy: -0.01 }), /"Test, ""Area""",town,.*530,0\.0,/);
   assert.throws(() => render({ town: '=1+2' }), /Invalid field/);
   assert.throws(() => render({ med: NaN }), /Invalid field/);
   assert.throws(() => render({ n: 17 }), /inconsistent/);
   assert.throws(() => townPricesCsv({ ...settings, window12: window12.slice(1) }), /incomplete/);
+});
+
+test('a town with zero sales is distinct from a missing count and the counts must reconcile', () => {
+  const town = { town: 'Bedok', n: 21, med: 543000, psf: 583, yoy: null, types: {}, typeCounts: { '2 ROOM': 0 } };
+  const settings = { window12, flatTypes: ['2 ROOM'], sourceUrl: 'https://data.gov.sg/', licence: 'https://data.gov.sg/' };
+  const csv = (a, b) => townPricesCsv({ ...settings, indexRows: [a], singapore: b });
+  assert.deepEqual(csv(town, town).trimEnd().split('\n')[1].split(',').slice(8, 10), ['', '0']);
+  const changed = n => ({ ...town, typeCounts: { '2 ROOM': n } });
+  assert.throws(() => csv(town, changed(1)), /do not add up/);
+  assert.throws(() => csv({ ...town, typeCounts: {} }, town), /do not add up/);
+  for (const count of [-1, 0.5, 10]) {
+    assert.throws(() => csv(changed(count), changed(count)), /Inconsistent 2 ROOM/);
+  }
+  const wrong = { ...town, types: { '2 ROOM': { n: 10, med: 350000 } } };
+  assert.throws(() => csv(wrong, town), /Inconsistent 2 ROOM/);
 });
 
 test('the HDB download, table and dataset describe the same prices, months and sales counts', () => {
@@ -1328,6 +1344,7 @@ test('the HDB download, table and dataset describe the same prices, months and s
   const file = `href="/hdb-prices/${HUB_CSV}" download="hdb-resale-prices-${from}-to-${through}.csv"`;
   assert.equal(html.split(file).length - 1, 2);
   assert.ok(html.includes('Can I download HDB resale prices by town and flat type?'));
+  assert.ok(html.includes('Below 10 sales, the file shows the count and leaves the median blank.'));
   const raw = fs.readFileSync(path.join(ROOT, 'hdb-prices', HUB_CSV), 'utf8');
   const [names, ...rows] = raw.trimEnd().split('\n').map(line => line.split(','));
   const table = html.split('<table id="town-table">')[1].split('</table>')[0];
@@ -1335,6 +1352,13 @@ test('the HDB download, table and dataset describe the same prices, months and s
   assert.equal(rows.length, townDirs().length + 1);
   assert.equal(records.length, rows.length);
   assert.equal(new Set(names).size, 20);
+  for (const col of [9, 11, 13, 15, 17]) {
+    for (const row of rows) {
+      assert.match(row[col], /^\d+$/);
+      assert.equal(row[col - 1] === '', Number(row[col]) < 10);
+    }
+    assert.equal(rows.slice(0, -1).reduce((sum, row) => sum + Number(row[col]), 0), Number(rows.at(-1)[col]));
+  }
   let total = 0;
   for (const [i, row] of rows.entries()) {
     const [, area, body] = records[i];
@@ -2219,7 +2243,8 @@ test('town comparison ranks match each flat-type download, including shared rank
       const [, price, count, value] = cells[3 + index];
       const entry = byTown.get(decode(town));
       if (!entry) {
-        assert.deepEqual([price, count, value], ['', undefined, '–'], town + ' ' + type);
+        assert.deepEqual([price, value], ['', '–'], town + ' ' + type);
+        assert.match(count, /^[0-9]$/, town + ' ' + type);
         continue;
       }
       const rank = `${entry[4] === 'yes' ? 'Joint rank' : 'Rank'} ${entry[2]} of ${csv.length}`;
@@ -2263,7 +2288,8 @@ test('the price selector links only published samples and pairs each median with
       const id = label.toLowerCase();
       const panel = source.split('<section data-est="type" id="' + id + '">')[1]?.split('</section>')[0];
       if (!panel) {
-        assert.deepEqual([price, sales, text], ['', undefined, '–'], slug + ' ' + label);
+        assert.deepEqual([price, text], ['', '–'], slug + ' ' + label);
+        assert.match(sales, /^[0-9]$/, slug + ' ' + label);
         continue;
       }
       const amount = '$' + Number(price).toLocaleString('en-SG');

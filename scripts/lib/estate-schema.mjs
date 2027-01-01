@@ -293,7 +293,7 @@ export function buildHubSchema({ canonical, generatedAt, indexRows, DATASET, API
     ));
     faq.mainEntity.push(question(
       'Can I download HDB resale prices by town and flat type?',
-      `Yes. Choose Save CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Exclude the Singapore row when adding town totals.`,
+      `Yes. Choose Save CSV above the table for all ${indexRows.length} towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Below ${HUB_MIN_TYPE_SALES} sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals.`,
     ));
   }
   return [dataset, faq];

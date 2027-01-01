@@ -466,6 +466,12 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 // The town summaries and national tables share one set of annual ranks.
 const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
 const million = millionStats({ all, window12, prior12 });
+const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
+// A town can have registrations without enough sales for a price or rank.
+// Keep these counts separate from the eligible samples used by the budget tables.
+function typeCounts(rows) {
+  return Object.fromEntries(HUB_TYPES.map(ft => [ft, rows.filter(r => r.flat_type === ft).length]));
+}
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
 const comparisons = [];
@@ -837,7 +843,7 @@ ${faqHtml(schema[1], esc)}`;
     detailHubLinks.push({ ft: page.ft, link: `<a href="${pagePath}">${esc(copy.lower)}</a>` });
   }
   indexRows.push({
-    town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy,
+    town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy, typeCounts: typeCounts(cur.inWin),
     types: Object.fromEntries(types.map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
   });
 }
@@ -875,10 +881,9 @@ const sgYoy = likeForLikeChange(window12, prior12, all, {
   stratumOf: (r) => `${r.town}|${r.flat_type}|${leaseBand(r.lease_commence_date)}`,
 });
 const singapore = {
-  med: sgCur.med, n: sgCur.n, psf: sgCur.psf, yoy: sgYoy,
+  med: sgCur.med, n: sgCur.n, psf: sgCur.psf, yoy: sgYoy, typeCounts: typeCounts(sgCur.inWin),
   types: Object.fromEntries(typeStats(sgCur.inWin).map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
 };
-const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 const budgetData = budgetSales({ inWin: allInWin, indexRows, latestFullMonth, types: HUB_TYPES });
 const saleButtonCss = (scope) => `${scope} .budget-view{display:block;text-align:inherit;width:100%;border:0;border-radius:6px;padding:4px 2px;min-height:44px;background:transparent;color:var(--emerald-text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;overflow-wrap:anywhere;cursor:pointer;scroll-margin-block:94px}
 ${scope} .budget-view:hover{background:#eaf6ef}
@@ -988,7 +993,7 @@ const hubCells = (r) => [
   `<td data-v="${Math.round(r.psf)}">$${Math.round(r.psf)}</td>`,
   ...HUB_TYPES.map((ft) => {
     const sample = r.types[ft];
-    if (!sample) return '<td data-v="">–</td>';
+    if (!sample) return `<td data-v="" data-n="${r.typeCounts[ft]}">–</td>`;
     const price = money(sample.med);
     let value = price;
     if (r.s) {
@@ -998,7 +1003,7 @@ const hubCells = (r) => [
       const rank = `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}`;
       value = `<a href="/hdb-prices/${r.s}/#${typeId(ft)}" aria-label="${esc(r.town)} ${typeLabel(ft)} median ${price}, ${rank}"><span>${price}</span><small>${rank}</small></a>`;
     }
-    return `<td data-v="${Math.round(sample.med)}" data-n="${sample.n}">${value}</td>`;
+    return `<td data-v="${Math.round(sample.med)}" data-n="${r.typeCounts[ft]}">${value}</td>`;
   }),
   `<td data-v="${r.n}">${r.n.toLocaleString('en-SG')}</td>`,
 ].join('');
@@ -1120,7 +1125,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. A dash for a flat type means fewer than ${MIN_TYPE_SALES} sales.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
+  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1136,7 +1141,7 @@ ${hubRows}
   <details class="town-download" id="town-download">
     <summary>How to read the resale price CSV</summary>
     <p><a href="${csvPath}" download="${csvName}">Download all ${indexRows.length} towns and Singapore (CSV)</a> for ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
-    <p>Totals include every HDB flat type. The five price columns cover 2-room to 5-room and Executive flats. A blank price and count mean fewer than ${MIN_TYPE_SALES} sales for that type. The Singapore figures include those sales.</p>
+    <p>The five price columns cover 2-room to 5-room and Executive flats. The overall total also includes 1-room and multi-generation flats. Below ${MIN_TYPE_SALES} sales, the price is blank and the count still appears. A zero means there were no sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
   </details>
   <section id="town-ranges" aria-labelledby="range-heading" tabindex="-1">
