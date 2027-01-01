@@ -333,6 +333,8 @@ html.jt-theme-dark .recent-prices summary{border-color:#7692ab;color:#6ee7c1}
 #resale-budgets .budget-view:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 html.jt-theme-dark #resale-budgets .budget-view:hover{background:#193d51}
 #resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-result [role=status]:not(:empty){margin-block:12px 8px;overflow-wrap:anywhere}
+#budget-result .budget-next button{max-width:100%;overflow-wrap:anywhere;text-align:start}
 #budget-result th button{font:inherit;line-height:1.3;padding:6px 2px;min-height:44px;color:var(--emerald-text);background:none;text-align:inherit;text-decoration:underline;text-underline-offset:.2em;text-wrap:balance}
 #budget-result th button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 #budget-result th[aria-sort] button{background:#eaf6ef;text-decoration:none}
@@ -728,6 +730,8 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p>One low sale is not the going rate for a town. For the lowest prices in each town over the last 6 months, see <a href="/insights/cheapest-4-room-5-room-hdb-resale-flats.html">cheapest 4-room and 5-room towns</a>.</p>
+  <h3 id="low-budget">How common were <span class="room-label">5-room</span> sales at $525,000 or less?</h3>
+  <p>From Jan 2026 to Dec 2026, Singapore recorded 39 such sales. <a href="/hdb-prices/jurong-west/5-room/">Jurong West</a> had 10, including 5 with at least 60 years left at sale. At any lower price limit, every town had fewer than 10 sales.</p>
   <h2 id="by-quarter">Prices over the last 12 months</h2>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="5-room HDB resale prices by 3-month period">
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Months</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Sales</th></tr></thead>

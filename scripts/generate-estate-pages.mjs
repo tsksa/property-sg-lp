@@ -910,6 +910,8 @@ ${scope} .budget-view:focus-visible{outline:2px solid currentColor;outline-offse
 html.jt-theme-dark ${scope} .budget-view:hover{background:#193d51}`;
 const budgetSalesCss = `${saleButtonCss('#resale-budgets')}
 #resale-budgets table[data-budget-example] td:has(.budget-view){padding-block:2px;white-space:normal}
+#budget-result [role=status]:not(:empty){margin-block:12px 8px;overflow-wrap:anywhere}
+#budget-result .budget-next button{max-width:100%;overflow-wrap:anywhere;text-align:start}
 #budget-result th button{font:inherit;line-height:1.3;padding:6px 2px;min-height:44px;color:var(--emerald-text);background:none;text-align:inherit;text-decoration:underline;text-underline-offset:.2em;text-wrap:balance}
 #budget-result th button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 #budget-result th[aria-sort] button{background:#eaf6ef;text-decoration:none}
