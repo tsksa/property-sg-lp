@@ -33,7 +33,7 @@ import { HUB_CSV, COUNT_ONLY_TYPES, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MAISONETTE_CSS, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, maisonetteTownPrices, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, recentTownRanks, recentRanksForTown, maisonetteTownPrices, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -180,6 +180,19 @@ function fitTitle(preferred, short) {
   return decoded.length <= 60 ? preferred : short;
 }
 
+// Town guides already load these rules in town-sales.css. Inline the same
+// rules on other HDB guides so none of the pages needs another stylesheet.
+const townStyles = fs.readFileSync(new URL('../assets/town-sales.css', import.meta.url), 'utf8');
+function sharedStyles(name) {
+  const start = `/* Shared ${name} */`;
+  const end = `/* End shared ${name} */`;
+  const [before, section, extra] = townStyles.split(start);
+  if (!before || !section?.includes(end) || extra !== undefined) throw new Error(`Missing or duplicate shared ${name} styles`);
+  return section.split(end)[0].trim();
+}
+const tableStyles = sharedStyles('HDB tables');
+const footerStyles = sharedStyles('HDB footer');
+
 // Text colours (JOE-472): --emerald (#10b981) is only 2.5:1 on the cream page, so
 // links and the eyebrow use --emerald-text (#047857 light, #6ee7c1 dark, the
 // JOE-461 tokens) and small grey text uses --muted (#6b6b6b, 5.1:1; #c1cad8 dark).
@@ -188,6 +201,7 @@ function fitTitle(preferred, short) {
 // button carries the dark --emerald-ink label.
 function pageShell({ path: pagePath, titleTag, desc, h1, lede, priceTable, srcLine, body, breadcrumbName, extraSchema, leadScripts, leadCapture, buyerGuideCss = '', schemaIndent = 1, parent = null, headHtml = '', footCta = '' }) {
   const canonical = `${SITE}${pagePath}`;
+  const inlineStyles = !headHtml.includes('href="/assets/town-sales.css"');
   return `<!DOCTYPE html>
 <html lang="en-SG">
 <head>
@@ -260,23 +274,7 @@ ${VALUE_CARD_CSS}
 h2{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--navy);letter-spacing:-0.3px;margin:34px 0 14px}
 .tbl{overflow-x:auto;background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:14px}
 .faq{margin-top:8px}${LEAD_CAPTURE_CSS}${SELLER_BLOCK_CSS}
-.faq-item{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
-.faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
-.faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
-.faq-item p{margin-top:8px;color:#444}
-table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
-th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
-td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
-tr:last-child td{border-bottom:none}
-td:nth-child(n+2),th:nth-child(n+2){text-align:right}
-.tbl table.mini{min-width:0}
-.tbl table.mini th,.tbl table.mini td{padding:9px 12px}
-.tbl table.mini td{white-space:nowrap}
-.tbl table.mini td.l,details.blk td:nth-child(4){white-space:normal}
-.tbl td.l,.tbl th.l{text-align:left}
-#rent h3{margin:18px 0 6px;font-size:1.05rem}
-.tbl+.tbl{margin-top:12px}
-section[data-est] p{margin-bottom:10px}${buyerGuideCss}
+${inlineStyles ? tableStyles : ''}${buyerGuideCss}
 details.blk{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
 details.blk summary{cursor:pointer;font-weight:600;color:var(--navy)}
 details.blk summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
@@ -408,19 +406,7 @@ html.jt-theme-dark .hub-tbl:not(.town-compact) :is(th,td):first-child{box-shadow
 .callouts p{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:14px 16px}`}
 html.jt-theme-dark :is(.callouts p,details.blk){background:#102447;border-color:rgba(255,255,255,.12);color:#c1cad8;box-shadow:none}
 html.jt-theme-dark :is(.callouts strong,details.blk summary){color:#f8fafc}
-.town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.town-card{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:16px 18px;display:block;color:inherit}
-.town-card:hover{border-color:rgba(16,185,129,0.4);text-decoration:none}
-.town-card .t{font-weight:700;color:var(--navy)}
-.town-card .m{font-size:0.82rem;color:var(--muted);margin-top:3px}
-.cta{background:linear-gradient(135deg,var(--navy),var(--navy-2));border-radius:16px;color:#fff;padding:28px;margin-top:40px}
-.cta h2{color:#fff;margin:0 0 8px}
-.cta p{color:rgba(255,255,255,0.85);max-width:560px;margin-bottom:16px}
-.cta .btns{display:flex;gap:10px;flex-wrap:wrap}
-.cta a.primary{background:var(--emerald);color:var(--emerald-ink);font-weight:700;padding:12px 22px;border-radius:10px}
-.cta a.secondary{border:1px solid rgba(255,255,255,0.35);color:#fff;font-weight:600;padding:12px 22px;border-radius:10px}
-footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
-a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
+${inlineStyles ? footerStyles + '\n' : ''}a:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
 ${ESTATE_LINKING_CSS}
 </style>
 </head>
@@ -465,6 +451,7 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 // The town summaries and national tables share one set of annual ranks.
 const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
+const recentRanks = flatTypes.map(recentTownRanks);
 const million = millionStats({ all, window12, prior12 });
 const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 // A town can have registrations without enough sales for a price or rank.
@@ -671,7 +658,7 @@ ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
       ${renderTypeRows(listingPaths)}
     </tbody>
   </table></div>
-  ${REQUEST_FOR_VALUE}${millionNote}
+  ${REQUEST_FOR_VALUE}${recentRanksForTown(recentRanks, s, t, esc)}${millionNote}
 ${detail}${streetTable}
 ${blocks.html}
   <h2>Most recent transactions</h2>

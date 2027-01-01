@@ -10,7 +10,11 @@ const sourceCache = new Map();
 
 function source(file) {
   if (!sourceCache.has(file)) {
-    sourceCache.set(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    // HDB towns now share table and footer rules. Only use them when
+    // the document actually loads the stylesheet with its colour tokens.
+    const link = '<link rel="stylesheet" href="/assets/town-sales.css">';
+    sourceCache.set(file, text.replace(link, () => source('assets/town-sales.css')));
   }
   return sourceCache.get(file);
 }

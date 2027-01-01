@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, recentTownRanks, recentRanksForTown, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 import { salesBySpace } from '../assets/town-sales.mjs';
 
@@ -606,7 +606,7 @@ test('3-room budget counts, lease medians and sale links agree with the town rec
   assert.deepEqual(actual, expected);
 });
 
-const recentExample = (otherSales) => {
+const recentStats = (otherSales) => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
   const page = FLAT_TYPE_PAGES.find(p => p.id === '3-room');
   const sales = (town, price, n, month, lease) => Array.from({ length: n }, () => ({
@@ -619,9 +619,53 @@ const recentExample = (otherSales) => {
     ...sales('YISHUN', 510000, 40, '2026-04', 90), ...sales('YISHUN', 450000.3, otherSales, '2026-11', 80),
     ...sales('BISHAN', 710000, otherSales, '2026-12', 90), ...sales('GEYLANG', 350000, 9, '2026-10', 50),
   ];
-  const st = flatTypeStats({ all, window12, page });
+  return flatTypeStats({ all, window12, page });
+};
+
+const recentExample = (otherSales) => {
+  const st = recentStats(otherSales);
   return flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String });
 };
+
+test('town comparisons use the national three-month prices, counts and links for each flat type', () => {
+  const towns = hubCsv.slice(1).filter(row => row[1] === 'town');
+  const national = FLAT_TYPE_PAGES.map(page =>
+    read(page.path.slice(1)).split('<details class="recent-prices">')[1].split('</details>')[0]);
+  for (const [name] of towns) {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const html = read(`hdb-prices/${slug}/index.html`);
+    const section = html.split('<details id="recent-ranks">')[1].split('</details>')[0];
+    assert.ok(section.includes(`Compare 3-month prices and ranks in ${name}`));
+    const rows = [...section.matchAll(/<th scope="row"><a href="([^"]+)">([^<]+)<\/a><\/th><td>(.*?)<\/td><td>([\d,]+)<\/td>/g)];
+    assert.equal(rows.length, FLAT_TYPE_PAGES.length, name);
+    rows.forEach(([, href, label, price, count], i) => {
+      const page = FLAT_TYPE_PAGES[i];
+      assert.equal(href, page.path + '#recent-towns');
+      assert.equal(label, page.type);
+      const row = national[i].split(`href="/hdb-prices/${slug}/`)[1].split('</tr>')[0];
+      const cell = row.split('data-label="3 months">')[1].split('</td>')[0];
+      const expected = cell.replaceAll('<br>', ' ').replace(/<[^>]+>/g, '');
+      const sold = count === '1' ? 'sale' : 'sales';
+      assert.equal(`${price.replace(/<[^>]+>/g, '')} ${count} ${sold}`, expected, name);
+    });
+  }
+});
+
+test('recent town rankings include every tied town and suppress prices for small or empty groups', () => {
+  const group = recentTownRanks(recentStats(10));
+  const render = (slug) => recentRanksForTown([group], slug, 'Town', String);
+  assert.ok(render('yishun').includes('$450,000 <small>Joint rank 1 of 3</small>'));
+  assert.ok(render('bishan').includes('$710,000 <small>Rank 3 of 3</small>'));
+  assert.ok(render('geylang').includes('<td>Unranked</td><td>9</td>'));
+  assert.ok(render('missing').includes('<td>Unranked</td><td>0</td>'));
+  assert.ok(render('missing').includes('No flat type here reached the 10 sales'));
+});
+
+test('town guides omit comparisons with only one qualifying town', () => {
+  const group = recentTownRanks(recentStats(9));
+  assert.equal(group, null);
+  assert.equal(recentRanksForTown([group], 'bedok', 'Bedok', String), '');
+});
 
 test('three-month comparisons preserve tied displayed prices and leave nine sales unranked', () => {
   const html = recentExample(10).split('id="recent-towns"')[1].split('</details>')[0];
