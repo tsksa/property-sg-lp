@@ -66,6 +66,16 @@ function budgetRank(towns, row, key) {
   return (shared ? 'Joint rank ' : 'Rank ') + position;
 }
 
+// The minimum applies to all sales within budget, before checking the lease.
+// A town below the cutoff can have more long leases than any displayed town.
+function budgetCoverage({ towns, matched, long }) {
+  const shown = towns.reduce((sum, row) => sum + row.matched, 0);
+  if (!towns.length || shown === matched) return '';
+  const leases = towns.reduce((sum, row) => sum + row.long, 0);
+  const share = long ? ', including ' + number(leases) + ' of ' + number(long) + ' with 60+ years left' : '';
+  return ' The table covers ' + number(shown) + ' of ' + number(matched) + ' sales' + share + '.';
+}
+
 function saleViewer(dialog, month, period) {
   if (!dialog?.showModal) return null;
   const title = dialog.querySelector('h3');
@@ -224,7 +234,7 @@ function setup(finder) {
     for (const row of entries) row.place.textContent = budgetRank(entries, row, key);
     const lease = key === 'long' ? ' with 60+ years left' : '';
     const hint = entries.some(row => row[key])
-      ? 'Rank 1 has the most sales in budget' + lease + '. Select a heading to sort.'
+      ? 'Rank 1 has the most sales in budget' + lease + ' among the towns shown. Select a heading to sort.'
       : 'No sales shown had 60+ years left. Select “In budget” to see ranks.';
     matches.querySelector('p').textContent = hint + ' ' + action;
     rows.replaceChildren(...entries.map(entry => entry.tr));
@@ -305,7 +315,7 @@ function setup(finder) {
     if (towns.length) prepareRanking(order);
     matches.hidden = !towns.length;
     next.hidden = false;
-    status.textContent = facts + detail;
+    status.textContent = facts + detail + budgetCoverage(result);
   }
 
   // Keep this comparison in its own history entry. No price in the URL,

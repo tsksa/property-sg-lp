@@ -2532,6 +2532,35 @@ test('budget positions use the selected lease count, skip shared middle places a
   assert.equal(rank(rows, rows[0], 'matched'), 'Rank 1');
 });
 
+test('the budget table distinguishes national sales from towns that meet the minimum', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const { budgetCoverage, budgetRank } = runInNewContext(script.slice(script.indexOf('const number =')) +
+    '\n({ budgetCoverage, budgetRank })');
+  const source = { to: '2026-12', sales: { '3-room': [
+    { town: 'Bedok', slug: 'bedok', prices: [[350000, 10, 0]] },
+    { town: 'Yishun', slug: 'yishun', prices: [[350000, 11, 1]] },
+    { town: 'Bukit Batok', slug: 'bukit-batok', prices: [[350000, 8, 5], [370000, 12, 4]] },
+  ] } };
+  const result = compareBudget(source, { month: source.to, type: '3-room', count: 41, limit: 350000, minimum: 10 });
+  assert.deepEqual(result.towns.map(x => x.town), ['Yishun', 'Bedok']);
+  const note = ' The table covers 21 of 29 sales, including 1 of 6 with 60+ years left.';
+  assert.equal(budgetCoverage(result), note);
+  assert.equal(budgetRank(result.towns, result.towns[0], 'long'), 'Rank 1');
+  result.towns.reverse();
+  assert.equal(budgetCoverage(result), note);
+  assert.match(script, /among the towns shown/);
+});
+
+test('coverage handles missing towns, absent long leases and complete results', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
+  const coverage = runInNewContext(script.slice(script.indexOf('const number =')) + '\nbudgetCoverage');
+  const towns = [{ matched: 1000, long: 0 }];
+  assert.equal(coverage({ towns, matched: 1004, long: 0 }), ' The table covers 1,000 of 1,004 sales.');
+  assert.match(coverage({ towns, matched: 1004, long: 3 }), /including 0 of 3 with 60\+ years left/);
+  assert.equal(coverage({ towns, matched: 1000, long: 0 }), '');
+  assert.equal(coverage({ towns: [], matched: 4, long: 3 }), '');
+});
+
 test('tapping a budget sale count sets the return focus before opening sale details', () => {
   const script = fs.readFileSync(path.join(ROOT, 'assets/hdb-budget.mjs'), 'utf8');
   const events = [];
