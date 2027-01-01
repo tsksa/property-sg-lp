@@ -517,6 +517,14 @@ for (const town of towns) {
   }).filter(Boolean).join('\n      ');
   // JOE-469: per-flat-type sections, FAQ and description (types with ≥10 sales).
   const types = typeStats(cur.inWin);
+  // A saved flat-type link should survive a month when the full section drops out.
+  const registered = typeCounts(cur.inWin);
+  const unranked = flatTypes.filter(st => registered[st.page.ft] < MIN_TYPE_SALES).map(({ page }) => {
+    const n = registered[page.ft];
+    const sales = n === 1 ? '1 sale' : `${n || 'no'} sales`;
+    return `
+  <section data-est="unranked" id="${page.id}" tabindex="-1"><p>${page.type} flats in ${esc(t)} · <strong>${sales}</strong>, ${monthLabel(window12.at(-1))} to ${monthLabel(generatedAt)}. <a href="${page.path}#by-town">${page.type} ranks (${MIN_TYPE_SALES}+ sales)</a></p></section>`;
+  }).join('');
 
   // Prices by street (JOE-345): the town pages shared one template and differed
   // only in their figures, and Google crawled Bedok on 15 Oct 2026 but chose
@@ -622,7 +630,10 @@ for (const town of towns) {
   // Keep that original floor fixed. The rendered layout already includes listing help.
   const reserved = compareThreeSizes ? Math.max(buyerBytes, Buffer.byteLength(buyerSection({ t, esc, showHelp: false }))) : buyerBytes;
   const millionNote = millionTownNote(million, s, esc);
-  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent + millionNote) - reserved;
+  // The million-dollar paragraph is outside the measured data-est sections.
+  // Keep its existing buffer and cover every byte of any unranked sections.
+  const noteBytes = Math.max(Buffer.byteLength(millionNote), Buffer.byteLength(unranked));
+  const blockBudget = DETAIL_BUDGET + (rent ? RENT_ANSWER_ALLOWANCE : 0) - Buffer.byteLength(detail + rent) - noteBytes - reserved;
   let blocks = { html: '', blocks: 0 };
   for (let minSales = 2; minSales <= 20; minSales += 1) {
     const candidate = blockIndex({ t, inWin: cur.inWin, latestFullMonth: generatedAt, esc, minSales });
@@ -645,7 +656,7 @@ for (const town of towns) {
   })}
 ${guide ? guide + pairedBudget + '\n' : ''}${sellerBlockHtml(t, esc)}
   <h2 id="town-ranks" tabindex="-1">${esc(t)} HDB price rankings</h2>
-  <p>12 months to ${monthLabel(generatedAt)}. Compare towns with ${MIN_TYPE_SALES}+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.${detailPages.some(d => d.page.ft) ? ' Sales links show records by street.' : ''}</p>
+  <p>12 months to ${monthLabel(generatedAt)}. Compare towns with ${MIN_TYPE_SALES}+ sales per flat type. Rank 1 is the lowest median. Ties share a rank.${detailPages.some(d => d.page.ft) ? ' Sales links show records by street.' : ''}</p>${unranked}
   <div class="tbl" id="town-prices"><table>
     <thead><tr><th>Flat type</th><th>Median price</th><th>Median size</th><th>Sales</th></tr></thead>
     <tbody>
@@ -843,7 +854,7 @@ ${faqHtml(schema[1], esc)}`;
     detailHubLinks.push({ ft: page.ft, link: `<a href="${pagePath}">${esc(copy.lower)}</a>` });
   }
   indexRows.push({
-    town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy, typeCounts: typeCounts(cur.inWin),
+    town: t, s, med: cur.med, n: cur.n, psf: cur.psf, yoy, typeCounts: registered,
     types: Object.fromEntries(types.map((ts) => [ts.ft, { med: ts.med, n: ts.n }])),
   });
 }

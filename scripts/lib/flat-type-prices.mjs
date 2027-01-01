@@ -361,19 +361,24 @@ ${table('2-room sales with at least ' + area + ' m² and 60 years left for up to
 // Keep its fragment on the current status until it qualifies again.
 function unrankedTowns(st, esc) {
   const towns = [
-    ...st.towns.filter(t => !st.ranks.has(t.slug)).map(t => ({ town: t.town, label: `1 to ${MIN_TYPE_SALES - 1} sales` })),
-    ...st.noSales.map(town => ({ town, label: 'No sales' })),
+    ...st.towns.filter(t => !st.ranks.has(t.slug)),
+    ...st.noSales.map(town => ({ town, n: 0 })),
   ].sort((a, b) => a.town.localeCompare(b.town));
   if (!towns.length) return '';
   const { type } = st.page;
-  const links = towns.map(({ town, label }) => {
+  const omitted = towns.reduce((sum, t) => sum + t.n, 0);
+  const totals = omitted
+    ? ` The ranked towns accounted for ${num(st.n - omitted)} of Singapore’s ${num(st.n)} sales. ${omitted === 1 ? 'One sale fell' : `${num(omitted)} sales fell`} outside the ranking.`
+    : '';
+  const links = towns.map(({ town, n }) => {
+    const label = n === 1 ? '1 sale' : `${n || 'No'} sales`;
     const id = slug(town);
-    return `<a aria-description="No ${type} rank · ${period(st)}" id="town-${id}" href="/hdb-prices/${id}/">${esc(town)}<small>${label}</small></a>`;
+    return `<a aria-description="No ${type} rank · ${period(st)}" id="town-${id}" href="/hdb-prices/${id}/#${st.page.id}">${esc(town)}<small>${label}</small></a>`;
   });
   return `
   <nav class="unranked" aria-labelledby="no-town-rank">
     <h3 id="no-town-rank">Towns without ${an(type)} ${type} rank</h3>
-    <p>Each had fewer than ${MIN_TYPE_SALES} ${type} sales from ${period(st)}. Choose a town to see prices for other flat types.</p>
+    <p>Each had fewer than ${MIN_TYPE_SALES} ${type} sales from ${period(st)}.${totals} Choose a town to compare flat types.</p>
     <div class="town-nav">
       ${links.join('\n      ')}
     </div>
