@@ -31,9 +31,9 @@ import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mj
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
 import { HUB_CSV, COUNT_ONLY_TYPES, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
-import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
+import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MAISONETTE_CSS, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, maisonetteTownPrices, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -587,7 +587,7 @@ for (const town of towns) {
       return { page, tx, lowest: lowestByLease(t, page, tx, window12, esc), rail: stations && { ...stations, network, accessed: map.accessed } };
     });
   const detailLinks = Object.fromEntries(detailPages.map(({ page, tx, lowest }) => [page.id,
-    (page.model ? `<p><a href="${detailPath(page, s)}#by-street">Which ${esc(t)} streets had maisonettes at ${money(page.budget)} or less?</a></p>\n  ` : '') +
+    (page.model ? `<p><a href="${detailPath(page, s)}#by-street">Which ${esc(t)} streets had maisonettes at ${money(page.budget)} or less?</a></p>\n  <p><a href="${detailPath(page, s)}#other-towns">Compare maisonette prices by town</a></p>\n  ` : '') +
     (lowest ? `<p><a href="${detailPath(page, s)}#lowest-prices">Compare the lowest ${page.type} prices by remaining lease</a></p>\n  ` : '') +
     `<p><a href="${detailPath(page, s)}">See all ${tx.length} ${esc(t)} ${page.noun} sales by ${splits(page)}</a></p>`]));
   // A sparse month can remove a guide. Link only to pages generated for this window.
@@ -741,17 +741,21 @@ ${faqHtml(extraSchema[1], esc)}`;
     const pagePath = detailPath(page, s);
     const pageCanonical = `${SITE}${pagePath}`;
     const copy = detailCopy({ page, t, st, latestFullMonth: generatedAt, rail });
-    // Same flat type in nearby towns; maisonettes are rare, so every town with enough sales.
-    const compare = (page.model ? towns : towns.filter((other) => (NEARBY_TOWNS[s] || []).includes(slug(other))))
-      .filter((other) => other !== town && townMeta.has(slug(other)))
-      .map((other) => {
+    const modelPrices = page.model ? maisonetteTownPrices({ all, window12 }) : null;
+    const compare = page.model ? [] : towns.filter(other => (NEARBY_TOWNS[s] || []).includes(slug(other)))
+      .filter(other => other !== town && townMeta.has(slug(other)))
+      .map(other => {
         const sales = stats(byTown.get(other), window12).inWin.filter(matches(page));
-        return { name: title(other), href: DETAIL_PAGES.some((p) => p.town === other && p.id === page.id && addedBy(page)(p)) ? detailPath(page, slug(other)) : `/hdb-prices/${slug(other)}/${page.model ? '' : `#${page.id}`}`, n: sales.length, med: median(sales.map((r) => Number(r.resale_price))) };
+        const guide = DETAIL_PAGES.some(p => p.town === other && p.id === page.id && addedBy(page)(p));
+        return {
+          name: title(other), href: guide ? detailPath(page, slug(other)) : `/hdb-prices/${slug(other)}/#${page.id}`,
+          n: sales.length, med: median(sales.map(r => Number(r.resale_price))),
+        };
       })
-      .filter((row) => row.n >= (page.model ? MIN_BAND_SALES : MIN_TYPE_SALES));
+      .filter(row => row.n >= MIN_TYPE_SALES);
     const rentRows = (rentByTown.get(town) || []).filter((r) => rentFlatType(r.flat_type) === page.rentFt).map((r) => Number(r.monthly_rent)).filter(Number.isFinite);
     const other = types.find((row) => row.ft === page.compare);
-    const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET, rail });
+    const schema = detailSchema({ page, t, st, canonical: pageCanonical, window12, dateModified: today, DATASET, rail, modelPrices, townSlug: s });
     // Keep the first three guides in their original comparison group. A model
     // such as a maisonette cannot use the rank of the broader Executive type.
     const national = page.added && !page.model && compare.length
@@ -771,7 +775,7 @@ ${faqHtml(extraSchema[1], esc)}`;
       yoy: likeForLikeChange(window12, prior12, recs.filter(matches(page)), likeForLike),
       latestFullMonth: generatedAt, scope: `${page.noun}s only`, series: [], mixNote: '',
     });
-    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, ranking, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length, months: rentMonths } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
+    const detailHtml = `${detailBody({ page, t, townSlug: s, tx, st, window12, compare, ranking, modelPrices, townMeta, valueCard, esc, rent: rentRows.length >= MIN_RENT_ANSWER ? { med: median(rentRows), n: rentRows.length, months: rentMonths } : null, other: other || null, rail, peer: peer?.page, nearStations, lowest })}
 ${faqHtml(schema[1], esc)}`;
     fs.mkdirSync(path.join(OUT, s, page.slug), { recursive: true });
     const guide = pageShell({
@@ -790,7 +794,7 @@ ${faqHtml(schema[1], esc)}`;
 <script src="/js/recaptcha-helper.js" defer></script>
 <script src="/js/flat-check.js" defer></script>
 <script type="module" src="/assets/estate-sales.mjs"></script>`,
-      buyerGuideCss: DETAIL_CSS + (page.added ? PRICE_GUIDE_CSS : '') + (lowest ? `
+      buyerGuideCss: DETAIL_CSS + (page.added ? PRICE_GUIDE_CSS : '') + (page.model ? MAISONETTE_CSS : '') + (lowest ? `
 #lowest-prices h2{text-wrap:balance}
 #lowest-prices p+p,#lowest-prices .sales-links{margin-top:12px}
 #lowest-prices button{scroll-margin-block:max(96px,3rem)}

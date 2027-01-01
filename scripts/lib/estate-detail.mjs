@@ -696,7 +696,48 @@ function nationalComparison(page, town, span, median, ranking, esc) {
   <h3>Nearby towns</h3>`;
 }
 
-export function detailBody({ page, t, townSlug, tx, st, window12, compare, ranking, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
+function maisonetteAnswer(town, townSlug, span, st, prices) {
+  const place = prices.ranks.get(townSlug);
+  const position = place && place.total > 1
+    ? ` That put ${town} at ${place.tied ? 'joint ' : ''}rank ${place.rank} of ${place.total} towns with at least ${MIN_TYPE_SALES} sales, lowest median first.` : '';
+  const gap = Math.round(st.med) - Math.round(prices.med);
+  const difference = gap ? `${money(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'}` : 'equal to';
+  return `From ${span}, ${town} recorded ${st.n} maisonette sales at a median of ${money(st.med)}.${position} The local median was ${difference} the Singapore median of ${money(prices.med)} across all ${prices.n} maisonette sales.`;
+}
+
+function maisonetteComparison(town, townSlug, span, st, prices, townMeta, esc) {
+  const { towns, ranks, n, executive, fiveRoom } = prices;
+  const rows = towns.filter(row => row.n >= MIN_BAND_SALES).sort((a, b) =>
+    Number(ranks.has(b.slug)) - Number(ranks.has(a.slug)) || a.med - b.med || a.name.localeCompare(b.name));
+  const counts = towns.filter(row => row.n > 0 && row.n < MIN_BAND_SALES)
+    .map(row => `${esc(row.name)} (${row.n})`).sort();
+  const none = towns.filter(row => !row.n).map(row => esc(row.name)).sort();
+  const split = executive && fiveRoom && n === executive + fiveRoom
+    ? `HDB classified ${executive} of these sales as Executive and ${fiveRoom} as 5-room.`
+    : 'This comparison includes all flat types recorded as maisonettes.';
+  const body = rows.map(row => {
+    const place = ranks.get(row.slug);
+    const label = place ? `${place.tied ? 'Joint rank' : 'Rank'} ${place.rank} of ${place.total}` : 'Unranked';
+    const name = esc(row.name).replace('/', '/<wbr>');
+    const current = row.slug === townSlug;
+    const href = `/hdb-prices/${row.slug}/${row.hasModel ? '#maisonettes' : ''}`;
+    const link = townMeta?.has(row.slug) ? `<a href="${href}">${name}</a>` : name;
+    const sales = current ? `<a href="#all-sales" aria-label="See all ${row.n} ${esc(town)} maisonette sales">${row.n}</a>` : row.n;
+    return { cells: [
+      current ? `<strong>${name}</strong>` : link,
+      `${money(row.med)}<br><span>${label}</span>`, sales,
+    ] };
+  });
+  return `  <h2 id="other-towns">How do ${esc(town)} maisonette prices compare?</h2>
+  <p>${esc(maisonetteAnswer(town, townSlug, span, st, prices))}</p>
+  <p>${split} <a href="/hdb-prices/executive-flat-prices.html#executive-model-ranks">Compare Executive maisonettes only</a>.</p>
+  <p class="src">Ties share a rank. Towns with ${MIN_BAND_SALES} to ${MIN_TYPE_SALES - 1} sales have a median but no rank.</p>
+${table(['Town', 'Median', 'Sales'], body, 'mini model-ranks')}
+${counts.length ? `  <p class="src">HDB recorded fewer than ${MIN_BAND_SALES} maisonette sales in ${list.format(counts)}. We show only the counts for these towns.</p>` : ''}
+${none.length ? `  <p class="src">No recorded maisonette sales in ${list.format(none)}.</p>` : ''}`;
+}
+
+export function detailBody({ page, t, townSlug, tx, st, window12, compare, ranking, modelPrices, townMeta, rent, other, valueCard, esc, rail, peer, nearStations, lowest }) {
   const span = `${monthLabel(window12[window12.length - 1])} to ${monthLabel(window12[0])}`;
   const plural = page.model ? 'maisonettes' : `${page.type} flats`;
   const known = st.lease.filter((b) => b.med !== null);
@@ -709,7 +750,7 @@ export function detailBody({ page, t, townSlug, tx, st, window12, compare, ranki
     ? `<button type="button" hidden data-sale-budget="${page.budget}" aria-controls="sale-records">Sales up to ${money(page.budget)}</button>` : '';
   const links = `  <nav class="sales-links" aria-label="Resale prices">
     <a href="#all-sales">Sales by block</a>${rail ? `\n    <a href="#${rail.network.toLowerCase()}-prices">By ${rail.network} station</a>` : ''}
-    <a href="#by-street">Street prices</a>
+    <a href="#by-street">Street prices</a>${modelPrices ? '\n    <a href="#other-towns">Town rankings</a>' : ''}
     ${budgetAction}
     <a href="#for-sale">Find flats for sale</a>${rail ? '\n    <a href="#check-price">Check a flat</a>' : ''}
   </nav>`;
@@ -771,7 +812,9 @@ ${table(['Street', 'Median', 'Sales'], st.streets.map((s) => bandRow(band(`<span
 ${table(['Months', 'Median', 'Sales'], quarterRows(tx, window12).map(bandRow))}
   <p class="src">These medians move with which flats happened to sell, not only with the market.</p>`);
 
-  if (compare.length) {
+  if (modelPrices) {
+    parts.push(maisonetteComparison(t, townSlug, span, st, modelPrices, townMeta, esc));
+  } else if (compare.length) {
     parts.push(ranking ? nationalComparison(page, t, span, st.med, ranking, esc)
       : `  <h2 id="other-towns">${page.model ? 'Maisonette' : page.type} prices in ${page.model ? 'other' : 'nearby'} towns</h2>`);
     parts.push(table(['Town', 'Median', 'Sales'], [{ name: t, med: st.med, n: st.n }, ...compare].sort((a, b) => a.med - b.med).map((c) => ({
@@ -835,7 +878,7 @@ ${table(['Block', ...SALE_HEADS], [...s.rows].sort(newest).map((r) => saleRow(r,
 }
 
 /** Dataset and FAQPage nodes; the FAQ is rendered on the page from the same node. */
-export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET, rail }) {
+export function detailSchema({ page, t, st, canonical, window12, dateModified, DATASET, rail, modelPrices, townSlug }) {
   const plural = page.model ? 'maisonettes' : `${page.type} HDB flats`;
   const to = monthLabel(window12[0]);
   const q = (name, text) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } });
@@ -853,6 +896,11 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
       ? `${list.format(leaders.map(s => s.name))} tied for first with ${busiest.rows.length} sales each, out of ${st.n} in the 12 months to ${to}.`
       : `${busiest.name}, with ${busiest.rows.length} of the ${st.n} sales in the 12 months to ${to}${split ? ', ' + split.prices : '.'}`),
   ];
+  if (modelPrices) {
+    const span = `${monthLabel(window12.at(-1))} to ${to}`;
+    questions.push(q(`How does the median price of a ${t} maisonette rank in Singapore?`,
+      maisonetteAnswer(t, townSlug, span, st, modelPrices)));
+  }
   if (a && b && a !== b) {
     questions.push(q(`How do ${t} ${page.type} prices change with remaining lease?`, st.lease.filter((l) => l.med !== null).map((l) => `${l.label}: median ${money(l.med)} from ${l.n} sales`).join('. ') + '.'));
   }
@@ -881,6 +929,22 @@ export function detailSchema({ page, t, st, canonical, window12, dateModified, D
     ],
   }, { '@type': 'FAQPage', mainEntity: questions }];
 }
+
+export const MAISONETTE_CSS = `
+#other-towns,.model-ranks a{scroll-margin-block:max(98px,4rem)}
+#other-towns{line-height:1.3;text-wrap:balance}
+#other-towns+p+p{margin-top:12px}
+#other-towns+p+p a{font-weight:600}
+#other-towns+p+p+.src{margin-top:8px}
+.tbl .model-ranks :is(th,td){white-space:normal;overflow-wrap:anywhere}
+.model-ranks td span{display:block;color:var(--muted);font-size:.85rem;line-height:1.4}
+.model-ranks a{display:inline-flex;align-items:center;min-height:44px;line-height:1.35}
+.model-ranks td:last-child a{min-width:44px;justify-content:flex-end}
+.model-ranks a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.model-ranks tr:has(strong){background:rgba(5,150,105,.09)}
+@container detail (max-width:22rem){
+  .tbl table.model-ranks :is(td,th){padding-inline:4px}
+}`;
 
 export const PRICE_GUIDE_CSS = `
 .vc-note .vc-comparison{display:inline-flex;min-height:44px;flex-direction:column;justify-content:center;line-height:1.45;text-decoration:none;color:var(--muted)}
