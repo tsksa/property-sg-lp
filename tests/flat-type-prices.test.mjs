@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
+import { salesBySpace } from '../assets/town-sales.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -331,7 +332,7 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     // The size comparison links to a preset filter in the town section.
     // A town without a rank has no section for this size. Only the
     // fallback links above go straight to that town’s price overview.
-    const general = html.replace(/<h2 id="space-and-lease">[\s\S]*?<\/table>/, '')
+    const general = html.replace(/<h3 id="space-and-lease">[\s\S]*?<\/table>/, '')
       .replace(/<nav class="unranked"[\s\S]*?<\/nav>/, '');
     for (const [, town, rest] of general.matchAll(/href="\/hdb-prices\/([a-z-]+)\/([^"]*)"/g)) {
       const own = fs.existsSync(path.join(ROOT, 'hdb-prices', town, id, 'index.html'));
@@ -374,7 +375,13 @@ test('2-room examples include the boundaries and suppress a median for a thin or
 
 test('the national 2-room table and town shortcuts agree with the individual sales', () => {
   const html = read('hdb-prices/2-room-flat-prices.html');
+  // Revealing the budget form must not shift this anchor after navigation.
+  assert.ok(html.indexOf('id="space-and-lease"') < html.indexOf('class="budget-finder"'));
+  assert.ok(html.includes('href="#budget-price"'));
   const section = html.split('id="space-and-lease"')[1].split('<h2')[0];
+  const hub = read('hdb-prices/index.html');
+  assert.ok(hub.includes('href="/hdb-prices/2-room-flat-prices.html#space-and-lease">Compare 2-room sales up to $400,000'));
+  assert.ok(html.includes('href="#space-and-lease"'));
   const links = [...section.matchAll(/href="\/hdb-prices\/([a-z-]+)\/#2-room"/g)].map(m => m[1]);
   const expected = [];
   for (const entry of fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true })) {
@@ -399,9 +406,51 @@ test('the national 2-room table and town shortcuts agree with the individual sal
   expected.sort((a, b) => b.n - a.n || a.town.localeCompare(b.town));
   assert.ok(expected.length);
   assert.deepEqual(links, expected.map(r => r.town));
-  const actual = rowsOf(html, '2-room sales with at least 45 m² and 60 years left for up to \\$400,000');
-  assert.deepEqual(actual.map(([, count, price]) => [count, num(price)]),
-    expected.map(r => [`${r.n} of ${r.total}`, r.middle]));
+  const actual = rowsOf(html, '2-room sales with at least 45 m² and 60 years left');
+  assert.deepEqual(actual.map(([, all, count, price]) => [num(all), num(count), num(price)]),
+    expected.map(r => [r.total, r.n, r.middle]));
+});
+
+test('both columns open the individual 2-room sales that meet the printed area and lease limits', () => {
+  const html = read('hdb-prices/2-room-flat-prices.html');
+  assert.match(html, /data-space-example="2-room" data-area="45" data-limit="400000"/);
+  const rows = [...html.matchAll(/data-town="([a-z-]+)" data-total="(\d+)" data-comparable="(\d+)" data-matched="(\d+)" data-median="(\d+)"/g)];
+  const month = JSON.parse(read('hdb-prices/budget-sales.json')).to;
+  assert.ok(rows.length);
+  for (const [, slug, total, comparable, matched, median] of rows) {
+    const data = JSON.parse(read(`hdb-prices/${slug}/sales.json`));
+    const space = { area: 45, comparable: Number(comparable), median: Number(median) };
+    const row = { slug, total: Number(total), matched: Number(matched), space };
+    const args = { month, type: '2-room', row, limit: 400000 };
+    const all = data.sales['2-room'].filter(r => r[4] >= 45 && r[5] >= 60);
+    for (const allPrices of [true, false]) {
+      const wanted = all.filter(r => allPrices || r[6] <= args.limit);
+      const shown = salesBySpace(data, { ...args, allPrices });
+      assert.deepEqual(shown.map(r => [r.month, r.block, r.raw, r.floor, r.area, r.years, r.cents]),
+        wanted.map(([m, b, i, f, a, y, p]) => [m, b, data.streets[i][0], f, a, y, Math.round(p * 100)]), slug);
+    }
+  }
+});
+
+test('2-room lists reject stale counts or medians, unknown leases and sales outside the period', () => {
+  const sale = ['2026-09', '123', 0, '01 to 03', 45, 60, 400000];
+  const sales = [...Array(10).fill(sale), [...sale.slice(0, 6), 400000.01]];
+  const data = { town: 'test', from: '2025-10', to: '2026-09', streets: [['ST', 'Street']], sales: { '2-room': sales } };
+  const space = { area: 45, comparable: 11, median: 400000 };
+  const row = { slug: 'test', total: 11, matched: 10, space };
+  for (const allPrices of [false, true]) {
+    const args = { month: data.to, type: '2-room', row, limit: 400000, allPrices };
+    assert.equal(salesBySpace(data, args).length, allPrices ? 11 : 10);
+    for (const change of [{ total: 10 }, { matched: 9 }, { space: { ...space, comparable: 10 } },
+      { space: { ...space, median: 399999 } }, { space: { ...space, area: 0 } }]) {
+      assert.equal(salesBySpace(data, { ...args, row: { ...row, ...change } }), null);
+    }
+    assert.equal(salesBySpace(data, { ...args, month: '2026-10' }), null);
+    assert.equal(salesBySpace(data, { ...args, limit: NaN }), null);
+    const invalid = structuredClone(data);
+    invalid.sales['2-room'][10][5] = null;
+    assert.equal(salesBySpace(invalid, args), null);
+  }
 });
 
 test('missing flat data never switches a guide to another flat type', () => {

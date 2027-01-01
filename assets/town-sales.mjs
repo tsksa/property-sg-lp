@@ -584,6 +584,19 @@ export function salesInMonth(data, { row, month, type }) {
   return rows && comparisonSales(rows, month, { months: 1, count: row.matched, median: row.median });
 }
 
+// Start both columns with the same size and lease criteria as the town page.
+// Reject a stale file even when the annual town total still matches.
+export function salesBySpace(data, { row, month, type, limit, allPrices }) {
+  const rows = parseTownSales(data, { town: row.slug, to: month, type, count: row.total });
+  const { area, comparable, median } = row.space;
+  if (!rows || rows.some(r => r.years === null || r.years > 99) ||
+      !Number.isFinite(area) || area <= 0 || !Number.isSafeInteger(limit) || limit <= 0) return null;
+  const sample = townSelection(rows, { minArea: area, lease: '60plus', budget: String(limit) });
+  if (!sample || sample.total !== comparable || sample.sales.length !== row.matched ||
+      sample.sales.length < 10 || matchedMedian(sample.sales) !== median) return null;
+  return allPrices ? sample.comparable : sample.sales;
+}
+
 // The directory and town data can be cached independently. Only display a
 // sample that explains both counts in the selected row for the same period.
 export function salesWithinBudget(data, { row, month, type, limit, longOnly }) {
