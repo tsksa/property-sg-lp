@@ -264,16 +264,17 @@ test('budget ranks allow small counts, share ties and do not reorder the source'
 test('3Q 2026 resale guide quotes HDB’s final 3Q 2026 figures and release', () => {
   const html = read(Q3);
   // HDB, "3rd Quarter 2026 Public Housing Data and Upcoming Flat Supply", 23 October 2026, paras 1–2.
-  assert.ok(html.includes('<tr><th scope="row">Resale Price Index</th><td>202.5</td><td>−0.1% on 2Q 2026 (202.8)</td></tr>'));
-  assert.ok(html.includes('<tr><th scope="row">Resale transactions</th><td>7,645</td><td>+19.5% on 2Q (6,396); +5.9% on 3Q 2025 (7,221)</td></tr>'));
+  const official = readTable(html, 0).rows;
+  assert.deepEqual(official[0], ['Resale Price Index', '202.5', '−0.1% on 2Q 2026 (202.8)']);
+  assert.deepEqual(official[1], ['Resale transactions', '7,645', '+19.5% on 2Q (6,396); +5.9% on 3Q 2025 (7,221)']);
   assert.ok(html.includes('https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply'));
   assert.ok(html.includes('23 October 2026'));
   const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((m) => JSON.parse(m[1])).find((s) => s['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, `https://joetay.com/insights/${Q3}.html`);
   assert.equal(article.datePublished, '2026-10-31');
-  assert.equal(article.dateModified, '2026-12-27');
-  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Dec 27, 2026</time>`));
+  assert.equal(article.dateModified, '2027-01-01');
+  assert.ok(html.includes(`Updated <time datetime="${article.dateModified}">Jan 1, 2027</time>`));
   const feed = JSON.parse(fs.readFileSync(new URL('../insights/feed.json', import.meta.url), 'utf8'));
   const item = feed.items.find(i => i.url === article.mainEntityOfPage);
   assert.equal(item.date_modified, article.dateModified + 'T00:00:00+08:00');
@@ -331,18 +332,65 @@ test('quarterly floor areas are dated separately from each town’s rolling sale
   }
 });
 
-test('the October link still works and the monthly table stops at November', () => {
+test('the October link now compares all three registration months with the 4Q medians', () => {
   const html = read(Q3);
-  assert.ok(html.includes('id="october-early-read"'));
+  assert.match(html, /href="#october-early-read">see 4Q resale prices/);
+  assert.match(html, /<h2 id="october-early-read">What were HDB resale prices in 4Q 2026\?/);
   const monthly = readTable(html, 5);
-  assert.deepEqual(monthly.heads, ['Measure', 'Oct 2026', 'Nov 2026']);
+  assert.deepEqual(monthly.heads, ['Measure', 'Oct 2026', 'Nov 2026', 'Dec 2026', '4Q 2026']);
   assert.deepEqual(monthly.rows, [
-    ['All sales', '2,167', '2,105'],
-    ['3-room median', '$430,000', '$440,000'],
-    ['4-room median', '$629,444', '$625,000'],
-    ['5-room median', '$760,000', '$750,000'],
-    ['Sales at $1m or more', '238', '203'],
+    ['All sales', '2,166', '2,105', '2,058', '6,329'],
+    ['Median, all flats', '$650,000', '$641,000', '$638,444', '$645,000'],
+    ['3-room median', '$430,000', '$440,000', '$425,000', '$430,000'],
+    ['4-room median', '$629,444', '$625,000', '$625,000', '$625,000'],
+    ['5-room median', '$760,000', '$750,000', '$753,944', '$755,000'],
+    ['Sales at $1m or more', '238', '203', '200', '641'],
   ]);
+  assert.match(html, /4Q comparison uses the same dataset downloaded on <time datetime="2027-01-01">/);
+  assert.doesNotMatch(html, /2,167|October and November 2026/);
+});
+
+test('4Q town prices and buyer examples match the visible answer and feed description', () => {
+  const html = read(Q3);
+  const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  const article = data.find(s => s['@type'] === 'Article');
+  const faq = data.find(s => s['@type'] === 'FAQPage').mainEntity.find(q => q.name.includes('4Q 2026'));
+  assert.match(faq.acceptedAnswer.text, /\$625,000 across 2,672 .*Jurong West.*\$519,000 across 140 sales.*24 towns/);
+  assert.ok(html.includes(`<h3>${faq.name}</h3>\n<p>${faq.acceptedAnswer.text}</p>`));
+  assert.match(html, /Geylang<\/a> at \$371,500 \(70 sales\)/);
+  assert.match(html, /5-room\/.+Jurong West<\/a> had the lowest median at \$620,000 \(119 sales\).*tied for second at \$650,000/);
+  assert.match(html, /45 of the 119 5-room sales.*39 had at least 60 years/);
+  assert.match(html, /33 of 92 4-room flats.*28 with at least 60 years/);
+  const feed = JSON.parse(fs.readFileSync(new URL('../insights/feed.json', import.meta.url), 'utf8'));
+  const entry = feed.items.find(i => i.url === article.mainEntityOfPage);
+  assert.match(article.description, /4Q medians from 6,329 public sales/);
+  assert.equal(entry.summary, article.description);
+  assert.equal(entry.content_text, article.description);
+  const atom = fs.readFileSync(new URL('../insights/feed.xml', import.meta.url), 'utf8');
+  assert.ok(atom.includes(`<summary type="text">${article.description}</summary>`));
+});
+
+test('the 3Q town menu reaches all 26 rows and narrow tables retain their column labels', () => {
+  const html = read(Q3);
+  const jumps = [...html.matchAll(/<a href="#q3-([a-z-]+)">([^<]+)<\/a>/g)];
+  assert.equal(new Set(jumps.map(m => m[1])).size, 26);
+  for (const [, slug, name] of jumps) {
+    assert.ok(html.includes(`<a id="q3-${slug}" href="/hdb-prices/${slug}/">${name}</a>`));
+  }
+  const tables = [...html.matchAll(/class="table-scroll quarterly-figures" role="region" aria-label="([^"]+)" tabindex="0"[^>]*>\s*<table role="table" aria-label="\1">([\s\S]+?)<\/table>/g)];
+  assert.equal(tables.length, 6);
+  for (const [, label, table] of tables) {
+    const headers = [...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(m => m[1]);
+    assert.ok(headers.length >= 3, label);
+    const rows = [...table.split('<tbody role="rowgroup">')[1].matchAll(/<tr role="row">([\s\S]+?)<\/tr>/g)];
+    assert.ok(rows.length > 0, label);
+    for (const [, row] of rows) {
+      assert.match(row, /<th scope="row" role="rowheader">/);
+      const labels = [...row.matchAll(/<td role="cell" data-label="([^"]+)">/g)].map(m => m[1]);
+      assert.deepEqual(labels, headers.slice(1), label);
+    }
+  }
 });
 
 test('2Q separates official volume from registered sales and includes every 4-room lease', () => {
