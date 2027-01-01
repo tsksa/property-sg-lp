@@ -325,6 +325,14 @@ html.jt-theme-dark .md-table tr:has(.price-rank:target){background:#193d51}
 @container prices (width > 20rem){
   .md-table tr:has(.price-rank:target) td:last-child::after{content:"sales";display:block;font-size:.85em;color:var(--muted)}
 }
+#recent-towns,.recent-prices summary{scroll-margin-block:max(96px,6rem)}
+#recent-towns{text-wrap:balance}
+.recent-prices{margin:12px 0 24px}
+.recent-prices summary{padding:12px 14px;min-height:44px;border:1px solid #bdc9cf;border-radius:10px;cursor:pointer;color:var(--emerald-text);font-weight:600;line-height:1.45}
+.recent-prices summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.recent-prices[open] summary{margin-bottom:14px}
+.recent-prices td .md-note{white-space:normal;line-height:1.4;font-size:max(.8125rem,.85em);text-wrap:balance}
+html.jt-theme-dark .recent-prices summary{border-color:#7692ab;color:#6ee7c1}
 .room-label{white-space:nowrap}
 #your-flat ~ p + p{margin-top:14px}
 @media(max-width:360px){.tbl.md-table table.mini :is(th,td){padding-inline:5px}.tbl.md-table td .md-note{white-space:normal}}
@@ -599,6 +607,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </section>
   <nav class="town-nav" aria-label="On this page">
     <a href="#by-town">By town</a>
+    <a href="#recent-towns">3-month ranks</a>
     <a href="#budget">Budget</a>
     <a href="#space-and-lease">Size and lease</a>
     <a href="#by-lease">Lease</a>
@@ -606,7 +615,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     <a href="#your-flat">Your flat</a>
     <a href="/hdb-prices/2-room-town-rankings.csv" download="hdb-2-room-town-rankings-2026-01-to-2026-12.csv" aria-label="Save ranks (CSV) for 2-room HDB resale prices by town"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save ranks (CSV)</a>
   </nav>
-  <h2 id="by-town"><span class="room-label">2-room</span> resale prices by town</h2>
+  <h2 id="by-town"><span class="room-label">2-room</span> resale prices by town over 12 months</h2>
   <p>Geylang and Toa Payoh had the lowest median at $280,000, then Bukit Merah at $285,944. Queenstown had the highest at $502,500. Only towns with at least 10 sales qualify. Rank 1 is the lowest median. Ties share a rank. Choose a town for its 2-room sales.</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="2-room HDB resale prices by town">
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Lease left</th><th scope="col" role="columnheader">Sales</th></tr></thead>
@@ -773,6 +782,44 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </tbody>
   </table></div>
   <p>These medians move with which flats happened to sell. The year-on-year figure at the top compares similar flats.</p>
+  <h2 id="recent-towns" tabindex="-1">Which town had the lowest <span class="room-label">2-room</span> resale prices in the last 3 months?</h2>
+  <p>From Oct 2026 to Dec 2026, the median <span class="room-label">2-room</span> resale price in Singapore was <strong>$375,000</strong> across 143 sales. Sembawang had the lowest median at $386,000. 3 of 26 towns had at least 10 sales, compared with 17 over 12 months.</p>
+  <details class="recent-prices">
+    <summary>Compare 3-month and 12-month prices in all 26 towns</summary>
+    <p>Both periods end in Dec 2026. The last 3 months are part of the full year. Rank 1 is the lowest median. Ties share a rank. Towns with fewer than 10 sales are unranked.</p>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="2-room HDB resale prices by town over 3 and 12 months">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">3 months</th><th scope="col" role="columnheader">12 months</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sembawang/#2-room">Sembawang</a></td><td role="cell" data-label="3 months">$386,000<br><span class="md-note">Rank 1 of 3<br>14 sales</span></td><td role="cell" data-label="12 months">$380,000<br><span class="md-note">Joint rank 11 of 17<br>82 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-batok/2-room/">Bukit Batok</a></td><td role="cell" data-label="3 months">$387,500<br><span class="md-note">Rank 2 of 3<br>18 sales</span></td><td role="cell" data-label="12 months">$380,000<br><span class="md-note">Joint rank 11 of 17<br>93 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/punggol/#2-room">Punggol</a></td><td role="cell" data-label="3 months">$390,000<br><span class="md-note">Rank 3 of 3<br>29 sales</span></td><td role="cell" data-label="12 months">$395,000<br><span class="md-note">Rank 16 of 17<br>132 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/ang-mo-kio/#2-room">Ang Mo Kio</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">5 sales</span></td><td role="cell" data-label="12 months">$323,000<br><span class="md-note">Rank 4 of 17<br>23 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bedok/#2-room">Bedok</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">9 sales</span></td><td role="cell" data-label="12 months">$325,000<br><span class="md-note">Rank 5 of 17<br>26 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bishan/#2-room">Bishan</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">0 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-merah/#2-room">Bukit Merah</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">6 sales</span></td><td role="cell" data-label="12 months">$285,944<br><span class="md-note">Rank 3 of 17<br>32 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-panjang/#2-room">Bukit Panjang</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">6 sales</span></td><td role="cell" data-label="12 months">$380,000<br><span class="md-note">Joint rank 11 of 17<br>13 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-timah/#2-room">Bukit Timah</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">0 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/central-area/#2-room">Central Area</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">3 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">7 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/choa-chu-kang/#2-room">Choa Chu Kang</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">6 sales</span></td><td role="cell" data-label="12 months">$361,500<br><span class="md-note">Rank 8 of 17<br>18 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/clementi/#2-room">Clementi</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">1 sale</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">6 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/geylang/#2-room">Geylang</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">3 sales</span></td><td role="cell" data-label="12 months">$280,000<br><span class="md-note">Joint rank 1 of 17<br>15 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/hougang/#2-room">Hougang</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">8 sales</span></td><td role="cell" data-label="12 months">$385,000<br><span class="md-note">Rank 14 of 17<br>38 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-east/#2-room">Jurong East</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">1 sale</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">9 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-west/#2-room">Jurong West</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">5 sales</span></td><td role="cell" data-label="12 months">$360,000<br><span class="md-note">Rank 7 of 17<br>26 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/kallang-whampoa/#2-room">Kallang/<wbr>Whampoa</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">$329,000<br><span class="md-note">Rank 6 of 17<br>10 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/marine-parade/#2-room">Marine Parade</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">0 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/pasir-ris/#2-room">Pasir Ris</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">6 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/queenstown/#2-room">Queenstown</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">9 sales</span></td><td role="cell" data-label="12 months">$502,500<br><span class="md-note">Rank 17 of 17<br>24 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/sengkang/2-room/">Sengkang</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">5 sales</span></td><td role="cell" data-label="12 months">$389,000<br><span class="md-note">Rank 15 of 17<br>64 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/serangoon/#2-room">Serangoon</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">0 sales</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">0 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/tampines/#2-room">Tampines</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">1 sale</span></td><td role="cell" data-label="12 months">Unranked<br><span class="md-note">9 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/toa-payoh/#2-room">Toa Payoh</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">7 sales</span></td><td role="cell" data-label="12 months">$280,000<br><span class="md-note">Joint rank 1 of 17<br>25 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/woodlands/#2-room">Woodlands</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">3 sales</span></td><td role="cell" data-label="12 months">$376,000<br><span class="md-note">Rank 10 of 17<br>26 sales</span></td></tr>
+      <tr role="row"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/yishun/2-room/">Yishun</a></td><td role="cell" data-label="3 months">Unranked<br><span class="md-note">4 sales</span></td><td role="cell" data-label="12 months">$363,000<br><span class="md-note">Rank 9 of 17<br>45 sales</span></td></tr>
+    </tbody>
+  </table></div>
+    <p>Prices depend on the mix of flats sold. <a href="#by-town">Compare the typical remaining lease and price range over 12 months</a>.</p>
+  </details>
   <h2 id="other-types">Compare flat types</h2>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="HDB resale prices in Singapore by flat type">
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Flat type</th><th scope="col" role="columnheader">Median price</th><th scope="col" role="columnheader">Median size</th><th scope="col" role="columnheader">Sales</th></tr></thead>

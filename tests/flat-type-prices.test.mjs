@@ -215,6 +215,60 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     assert.equal(rowsOf(html, 'HDB resale prices in Singapore by flat type').find((r) => r[0] === type)[1], median);
   });
 
+  test(`${type}: three-month ranks use pooled sales and keep every annual figure separate`, () => {
+    const data = html.split('<details class="recent-prices">')[1]?.split('</details>')[0];
+    assert.ok(data && html.includes('href="#recent-towns"'));
+    const rows = [...data.matchAll(/<tr role="row"><td class="l"[^>]*><a href="\/hdb-prices\/([\w-]+)\/[^"]*">.*?<\/td>(.*?)<\/tr>/g)]
+      .map(([, town, cells]) => [town, ...[...cells.matchAll(/<td[^>]+>(.*?)<\/td>/g)]
+        .map(([, cell]) => cell.replaceAll('<br>', ' ').replace(/<[^>]*>/g, ''))]);
+    const towns = hubCsv.slice(1).filter(r => r[1] === 'town');
+    const count = hubCsv[0].indexOf(id.replace('-', '_') + '_sales');
+    assert.ok(count > 0);
+    const annual = new Map(towns.map(r => [r[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'), num(r[count])]));
+    assert.equal(rows.length, annual.size);
+    assert.deepEqual(new Set(rows.map(r => r[0])), new Set(annual.keys()));
+    const cutoff = new Date(towns[0][3] + '-01T00:00:00Z');
+    cutoff.setUTCMonth(cutoff.getUTCMonth() - 2);
+    const first = cutoff.toISOString().slice(0, 7);
+    for (const length of [3, 12]) {
+      const expected = new Map();
+      for (const [town, n] of annual) {
+        const sales = JSON.parse(read(`hdb-prices/${town}/sales.json`)).sales[id] || [];
+        // Tiny annual samples have no transaction file for this flat type.
+        if (n < 10) continue;
+        assert.equal(sales.length, n);
+        const prices = sales.filter(r => length === 12 || r[0] >= first).map(r => r[6]).sort((a, b) => a - b);
+        if (prices.length < 10) continue;
+        const mid = prices.length / 2;
+        expected.set(town, [Math.round((prices[Math.floor(mid)] + prices[Math.ceil(mid) - 1]) / 2), prices.length]);
+      }
+      const prices = [...expected.values()].map(([price]) => price).sort((a, b) => a - b);
+      let total = 0, previous = 0;
+      for (const [town, recent, year] of rows) {
+        const cell = length === 3 ? recent : year;
+        const n = num(cell.match(/([\d,]+) sales?$/)[1]);
+        total += n;
+        if (length === 12) assert.equal(n, annual.get(town));
+        assert.ok(n <= annual.get(town));
+        const [price, sales] = expected.get(town) || [];
+        if (length === 3) {
+          const order = price ?? Infinity;
+          assert.ok(order >= previous, town);
+          previous = order;
+        }
+        if (!price) {
+          assert.match(cell, /^Unranked [0-9] sales?$/);
+          continue;
+        }
+        const rank = prices.indexOf(price) + 1;
+        const prefix = prices[rank] === price ? 'Joint rank' : 'Rank';
+        assert.equal(cell, `$${price.toLocaleString('en-SG')} ${prefix} ${rank} of ${prices.length} ${sales.toLocaleString('en-SG')} sales`, town);
+      }
+      const periods = rowsOf(html, `${type} HDB resale prices by 3-month period`);
+      assert.equal(total, length === 3 ? num(periods[0][2]) : sum(periods, 2));
+    }
+  });
+
   test(`${type}: each town price links to its own annual rank and matches the sales CSV`, () => {
     const column = hubCsv[0].indexOf(id.replace('-', '_') + '_median_sgd');
     assert.ok(column > 0);
@@ -550,6 +604,37 @@ test('3-room budget counts, lease medians and sale links agree with the town rec
       return [town, Number(total), ...figures];
     });
   assert.deepEqual(actual, expected);
+});
+
+const recentExample = (otherSales) => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const page = FLAT_TYPE_PAGES.find(p => p.id === '3-room');
+  const sales = (town, price, n, month, lease) => Array.from({ length: n }, () => ({
+    month, town, flat_type: '3 ROOM', block: '1', street_name: 'TEST ST', floor_area_sqm: '68',
+    storey_range: lease === 50 ? '01 TO 03' : '25 TO 27', flat_model: 'New Generation',
+    remaining_lease: lease + ' years', resale_price: String(price),
+  }));
+  const all = [
+    ...sales('BEDOK', 395000, 50, '2026-09', 50), ...sales('BEDOK', 450000, 10, '2026-10', 65),
+    ...sales('YISHUN', 510000, 40, '2026-04', 90), ...sales('YISHUN', 450000.3, otherSales, '2026-11', 80),
+    ...sales('BISHAN', 710000, otherSales, '2026-12', 90), ...sales('GEYLANG', 350000, 9, '2026-10', 50),
+  ];
+  const st = flatTypeStats({ all, window12, page });
+  return flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String });
+};
+
+test('three-month comparisons preserve tied displayed prices and leave nine sales unranked', () => {
+  const html = recentExample(10).split('id="recent-towns"')[1].split('</details>')[0];
+  assert.match(html, /Bedok and Yishun shared the lowest median at \$450,000/);
+  assert.equal(html.match(/Joint rank 1 of 3/g).length, 2);
+  assert.ok(html.includes('Rank 3 of 3'));
+  assert.match(html, /Geylang<\/a>.*3 months">Unranked<br>.*9 sales/);
+});
+
+test('a single qualifying town cannot win a three-month comparison', () => {
+  const html = recentExample(9);
+  assert.ok(!html.includes('href="#recent-towns"') && !html.includes('id="recent-towns"'));
+  assert.ok(html.includes('id="town-bedok"'));
 });
 
 test('the wording follows the data', () => {
