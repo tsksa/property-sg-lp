@@ -197,6 +197,7 @@ async function visitHeading({ top = 42, barHeight = 0, type = 'navigate', active
       if (selector === '.jt-bb:not([hidden])') return barHeight ? { offsetHeight: barHeight } : null;
       if (!selector.split(', ').includes(`${target}:target`)) return null;
       return {
+        closest: selector => selector === '.rank-period' && target.startsWith('.rank-period'),
         getClientRects: () => hidden ? [] : [{}],
         getBoundingClientRect: () => ({ top }),
         scrollIntoView: opts => calls.push([opts.block, opts.behavior]),
@@ -255,6 +256,29 @@ test('shared HDB links recover the selected result after the text grows', async 
     }
   }
   assert.deepEqual(await visitHeading({ target: 'a' }), []);
+});
+
+test('a shared ranking link shows the selected period, town or price comparison', async () => {
+  for (const target of ['.rank-period', '.rank-period span', '.quarterly-figures a', '#medians',
+    '#check-price', '#mrt-sources', '#lrt-sources', 'section#by-street', 'section#by-block', '#by-block summary']) {
+    const link = { target, top: 3612 };
+    assert.deepEqual(await visitHeading(link), [['start', 'instant']], target);
+    for (const state of [{ top: 116 }, { hidden: true }, { type: 'back_forward' },
+      { cancel: 'keydown' }, { cancel: 'wheel' }, { changed: true }]) {
+      assert.deepEqual(await visitHeading({ ...link, ...state }), [], target);
+    }
+  }
+  assert.deepEqual(await visitHeading({ target: 'summary' }), []);
+});
+
+test('a ranking link leaves room for the filters and first result when a font shifts the table down', async () => {
+  for (const target of ['.rank-period', '.rank-period span']) {
+    const link = { target, top: 410 };
+    assert.deepEqual(await visitHeading(link), [['start', 'instant']]);
+    assert.deepEqual(await visitHeading({ ...link, top: 104 }), []);
+    assert.deepEqual(await visitHeading({ ...link, cancel: 'touchstart' }), []);
+  }
+  assert.deepEqual(await visitHeading({ target: '#medians', top: 410 }), []);
 });
 
 test('a heading behind the mobile contact bar is outside the visible area', async () => {

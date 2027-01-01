@@ -161,6 +161,9 @@
         const target = document.querySelector(
           'h2:target, h3:target, .ptbl tr:target, .price-rank:target, .article-body .callout:target, #for-sale:not([data-est]):target, ' +
           'main a[id^="town-"]:target, #by-street a[id^="street-"]:target, #lowest-prices:target, ' +
+          '.rank-period:target, .rank-period span:target, .quarterly-figures a:target, ' +
+          '#medians:target, #check-price:target, #mrt-sources:target, #lrt-sources:target, ' +
+          'section#by-street:target, section#by-block:target, #by-block summary:target, ' +
           '#valuation-deadlines:target, #client-stories:target, ' +
           '#town-ranges:target, .town-range:target, #hdb-financing:target, #hdb-towns:target, #condo-districts:target, ' +
           '#mrt-prices:target, #lrt-prices:target, #mrt-budget:target, ' +
@@ -170,7 +173,10 @@
         const top = target.getBoundingClientRect().top;
         const bar = document.querySelector('.jt-bb:not([hidden])');
         const bottom = window.innerHeight - (bar?.offsetHeight || 0);
-        if (top < header.getBoundingClientRect().bottom - 1 || top >= bottom) {
+        const headerBottom = header.getBoundingClientRect().bottom;
+        // Keep room for the lease and ranking controls below a shared period.
+        const rankingShifted = top > headerBottom + 64 && target.closest('.rank-period');
+        if (top < headerBottom - 1 || top >= bottom || rankingShifted) {
           target.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
       });

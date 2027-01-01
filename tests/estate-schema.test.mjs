@@ -1009,7 +1009,7 @@ test('the first price comparison links to each flat type and repeats its publish
     assert.ok([...byPrice, 'bukit-batok', 'hougang', 'jurong-west', 'queenstown', 'woodlands', 'yishun'].includes(town));
     compared++;
     assert.ok(html.includes('href="/assets/town-sales.css"'), town);
-    assert.match(townCss, /#medians\{[^}]*scroll-margin-top:72px/, town);
+    assert.match(townCss, /#medians\{[^}]*scroll-margin-top:max\(72px,3rem\)/, town);
     assert.ok(townCss.includes('#medians tbody th') && html.indexOf(summary) < html.indexOf('data-jt-value-card'));
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
@@ -2100,7 +2100,7 @@ test('buyer shortcuts match the same town sales and only link to published secti
     if (compareFourSizes || compareThreeSizes) {
       assert.ok(guide.includes(`href="#medians">Compare ${compareFourSizes ? 2 : 3}- to 5-room prices`));
       assert.doesNotMatch(guide, /12-month resale medians/);
-      assert.match(townCss, /#medians\{[^}]*scroll-margin-top:72px/);
+      assert.match(townCss, /#medians\{[^}]*scroll-margin-top:max\(72px,3rem\)/);
       assert.match(html, /href="#for-sale">Check an asking price/);
     } else {
       assert.match(guide, /href="#5-room"/);
