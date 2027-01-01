@@ -686,7 +686,7 @@ html.jt-theme-dark :is(.rent-jumps a,.rent-choice summary):focus-visible{outline
 export const HUB = {
   path: 'sell/guide/index.html',
   url: 'https://joetay.com/sell/guide/',
-  modified: '2026-12-29',
+  modified: '2027-01-01',
   title: 'HDB Valuation Request, $120 Fee & Selling Steps | PropertySG',
   headline: 'HDB valuation request and selling steps',
   description: 'Submit your HDB valuation request by the next working day after the Option Date. Have your HFE reference and OTP scan ready. The buyer pays $120.',
@@ -1012,15 +1012,15 @@ ${BYLINE}</header>
 ${steps}
 <h2 id="valuation-request-details">HDB valuation request fee and deadlines</h2>
 <dl class="sg-request-facts" aria-label="HDB valuation request facts">
-  <div><dt>What is the HDB valuation fee?</dt><dd>$120 including GST, paid to HDB.</dd></div>
-  <div><dt>When is the request due?</dt><dd>By the next working day after the Option Date.</dd></div>
-  <div><dt>How long does it take?</dt><dd>The outcome is typically ready within 10 working days of submission. HDB emails the buyer.</dd></div>
-  <div><dt>How long is it valid?</dt><dd>3 months from the day it appears in My Flat Dashboard.</dd></div>
-  <div><dt>Who submits the request?</dt><dd>The buyer or the buyer’s appointed salesperson.</dd></div>
-  <div><dt>What do you upload?</dt><dd>A scan of page 1 of the Option to Purchase.</dd></div>
+  <div><dt>What is the HDB valuation fee?</dt><dd>The buyer pays HDB $120 including GST for the Request for Value.</dd></div>
+  <div><dt>When is the Request for Value due?</dt><dd>Apply by the next working day after the Option Date on your OTP.</dd></div>
+  <div><dt>How long does HDB take?</dt><dd>The valuation result is typically ready within 10 working days of submission. HDB emails the buyer.</dd></div>
+  <div><dt>How long is the HDB valuation valid?</dt><dd>3 months from the day it appears in My Flat Dashboard. The buyer and seller must each submit their part of the resale application within that period.</dd></div>
+  <div><dt>Who submits the request?</dt><dd>The buyer submits it through My Flat Dashboard. The buyer’s appointed salesperson can also submit it.</dd></div>
+  <div><dt>What do I upload for the request?</dt><dd>A scan of page 1 of the Option to Purchase (OTP).</dd></div>
 </dl>
 <nav class="sg-request-links" aria-label="HDB valuation request steps">
-  <a href="/buy/#hdb-option-calculator">Calculate my OTP deadlines</a>
+  <a href="#valuation-deadlines">Calculate my OTP deadlines</a>
   <a href="#hdb-valuation-request">How to submit the request</a>
 </nav>
 <section id="valuation-checklist" aria-labelledby="valuation-checklist-heading" tabindex="-1">

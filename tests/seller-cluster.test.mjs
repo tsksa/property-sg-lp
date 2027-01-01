@@ -363,7 +363,7 @@ test('the seller guide routes buyer valuation requests to HDB before the selling
   assert.ok(answer.includes('https://www.hdb.gov.sg/buying-a-flat/resale-flats/process-for-buying-a-resale-flat/option-to-purchase/request-for-value'));
   assert.match(answer, /My Flat Dashboard[\s\S]*page 1 of the OTP/);
   assert.ok(html.indexOf('id="hdb-valuation-request"') < html.indexOf('id="step-1"'));
-  // HDB, Request for Value and resale terms, clause 4.6 (6 Feb 2026), checked 27 Dec.
+  // HDB, Request for Value and resale terms, clause 4.6 (6 Feb 2026), checked 1 Jan 2027.
   const details = html.split('id="valuation-request-details"')[1].split('id="questions"')[0];
   assert.match(details, /typically ready within 10 working days/);
   assert.match(details, /3 months from the day it appears in My Flat Dashboard/);
@@ -386,11 +386,11 @@ test('valuation facts pair each question with its answer in reading order withou
   const list = details.split('<dl class="sg-request-facts"')[1].split('</dl>')[0];
   const rows = [...list.matchAll(/<div><dt>([^<]+)<\/dt><dd>([^<]+)<\/dd><\/div>/g)];
   const expected = [
-    [/valuation fee/, /\$120 including GST/],
+    [/valuation fee/, /buyer pays HDB \$120 including GST/],
     [/due/, /next working day after the Option Date/],
     [/take/, /10 working days of submission/],
-    [/valid/, /3 months.*My Flat Dashboard/],
-    [/submits/, /buyer.*appointed salesperson/],
+    [/valuation valid/, /3 months.*My Flat Dashboard.*buyer and seller.*resale application/],
+    [/submits/, /buyer.*My Flat Dashboard.*appointed salesperson/],
     [/upload/, /page 1 of the Option to Purchase/],
   ];
   assert.equal(rows.length, expected.length);
@@ -398,8 +398,19 @@ test('valuation facts pair each question with its answer in reading order withou
     assert.match(question, expected[i][0]);
     assert.match(answer, expected[i][1]);
   }
-  assert.ok(details.includes('href="/buy/#hdb-option-calculator"'));
+  assert.ok(details.includes('href="#valuation-deadlines"'));
   assert.ok(details.includes('href="#hdb-valuation-request"'));
+});
+
+test('the fee and deadline links return to the same Option Date field', () => {
+  const html = read(HUB.path);
+  const calculator = html.split('id="valuation-deadlines"')[1].split('</aside>')[0];
+  const facts = html.split('id="valuation-request-details"')[1].split('id="valuation-checklist"')[0];
+  assert.equal(html.match(/id="otp-date"/g).length, 1);
+  assert.ok(calculator.includes('id="otp-date"'));
+  assert.ok(calculator.includes('href="#valuation-request-details">Fee, inspection and validity</a>'));
+  assert.ok(facts.includes('href="#valuation-deadlines">Calculate my OTP deadlines</a>'));
+  assert.ok(calculator.includes('href="/buy/#hdb-option-calculator">Check the exercise fee</a>'));
 });
 
 test('the request answer connects the HDB buyer dashboard, the two deadlines and the result', () => {
@@ -416,8 +427,8 @@ test('the request answer connects the HDB buyer dashboard, the two deadlines and
   const hub = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/g)]
     .map(m => JSON.parse(m[1])).find(node => node['@type'] === 'CollectionPage');
   assert.equal(hub.name, HUB.headline);
-  assert.equal(hub.dateModified, '2026-12-29');
-  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Dec 29, 2026</time>`));
+  assert.equal(hub.dateModified, '2027-01-01');
+  assert.ok(html.includes(`<time datetime="${hub.dateModified}">Jan 1, 2027</time>`));
 });
 
 test('buyers can check the HDB valuation requirements before signing in without entering any details here', () => {
