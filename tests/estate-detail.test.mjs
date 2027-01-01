@@ -143,6 +143,56 @@ test('flat guides compare the same period and price with the matching national r
   }
 });
 
+test('the two periods on flat guides agree with local sales and national ranks, including joint places', () => {
+  const rows = read('hdb-prices/hdb-town-rankings.csv').trim().split('\n').slice(1).map(line => line.split(','));
+  for (const { page, dir, html } of pages) {
+    const match = html.match(/<table class="mini period-ranks"[\s\S]*?<tbody[^>]*>([\s\S]*?)<\/tbody>/);
+    const record = rows.find(([name, type]) => name.toUpperCase() === page.town && type === page.type);
+    if (!page.added || page.model || !record) {
+      assert.ok(!match, dir);
+      continue;
+    }
+    const periods = [...match[1].matchAll(/<tr role="row">(.+?)<\/tr>/g)].map(m => m[1]);
+    assert.equal(periods.length, 2, dir);
+    const latest = html.split('id="by-quarter"')[1].match(/data-label="Median">([^<]+).*?data-label="Sales">(\d+)/);
+    const annual = html.match(/data-vc-median>([^<]+)/)[1];
+    for (const [i, start] of [4, 10].entries()) {
+      const [n, price, rank, total, tied] = record.slice(start, start + 5);
+      const local = i ? annual : latest[1];
+      assert.equal(Number(n), i ? salePrices(html).length : Number(latest[2]), dir);
+      if (price) assert.equal(priceCents(local), Number(price) * 100, dir);
+      const count = Number(n) === 1 ? '1 sale' : `${Number(n).toLocaleString('en-SG')} sales`;
+      const place = rank ? `${rank} of ${total}${tied === 'yes' ? ' <small>Joint rank</small>' : ''}` : 'Unranked';
+      assert.ok(periods[i].includes(`data-label="Period">${i ? 12 : 3} months `), dir);
+      assert.ok(periods[i].includes(`data-label="Median">${local} <small>${count}</small>`), dir);
+      assert.ok(periods[i].includes(`data-label="Town rank">${place}</td>`), dir);
+    }
+    assert.ok(html.includes('<h3>Nearby towns over 12 months</h3>'), dir);
+  }
+});
+
+test('recent ranks distinguish a local median from eligibility and keep the year across December', () => {
+  const page = DETAIL_PAGES.find(p => p.added && p.ft === '3 ROOM');
+  const months = ['2027-01', '2026-12', ...window12.slice(0, 10)];
+  const render = n => {
+    const tx = Array.from({ length: 12 }, (_, i) => sale({ town: page.town, month: i < n ? '2027-01' : '2026-08', resale_price: '450000' }));
+    const place = n >= 10 ? { rank: 2, total: 8, tied: true } : undefined;
+    const ranking = { median: 500000, rank: 1, total: 20, href: '/example', recent: { n, med: 450000, place } };
+    const html = detailBody({ page, t: 'Test', townSlug: slug(page.town), tx, st: detailStats(tx), window12: months,
+      compare: [{ name: 'Bedok', n: 15, med: 410000 }], ranking, valueCard: '', esc: String });
+    const table = html.split('class="mini period-ranks"')[1].split('</table>')[0];
+    assert.ok(table.includes('Feb 2026–Jan 2027'));
+    assert.ok(table.includes('Nov 2026–Jan 2027'));
+    return table.split('<tbody role="rowgroup">')[1].split('</tr>')[0];
+  };
+  for (const n of [0, 1, 4, 5, 9, 10]) {
+    const row = render(n);
+    assert.ok(row.includes(`data-label="Median">${n < 5 ? '–' : '$450,000'} `));
+    assert.ok(row.includes(`<small>${n} ${n === 1 ? 'sale' : 'sales'}</small>`));
+    assert.ok(row.includes(n < 10 ? 'Unranked' : '2 of 8 <small>Joint rank</small>'));
+  }
+});
+
 test('a rounded match has no one-dollar gap and an unavailable rank leaves nearby prices intact', () => {
   const page = DETAIL_PAGES[0];
   const tx = Array(12).fill(sale({ resale_price: '400000.45' }));
