@@ -178,9 +178,10 @@ test('returning through history keeps a ranking open or closed without extra Bac
   assert.equal(visit('#recent-bedok'), true);
 });
 
-async function visitHeading({ top = 42, barHeight = 0, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
+async function visitHeading({ top = 42, height = 60, labelTop, barHeight = 0, landing = false, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
   const window = new EventTarget();
-  window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
+  window.location = landing ? { pathname: '/sell/', hash: '#seller-questions' }
+    : { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
   window.innerHeight = 780;
   window.matchMedia = () => ({ matches: true });
   window.navigator = { userActivation: { hasBeenActive: active } };
@@ -192,14 +193,15 @@ async function visitHeading({ top = 42, barHeight = 0, type = 'navigate', active
     fonts: { ready: fonts.promise },
     querySelectorAll: () => [],
     querySelector(selector) {
-      if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
+      if (selector === 'header[data-jt-site-header]') return landing ? null : { getBoundingClientRect: () => ({ bottom: 83 }) };
       if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
       if (selector === '.jt-bb:not([hidden])') return barHeight ? { offsetHeight: barHeight } : null;
       if (!selector.split(', ').includes(`${target}:target`)) return null;
       return {
+        labels: labelTop == null ? undefined : [{ getBoundingClientRect: () => ({ top: labelTop }) }],
         closest: selector => selector === '.rank-period' && target.startsWith('.rank-period'),
         getClientRects: () => hidden ? [] : [{}],
-        getBoundingClientRect: () => ({ top }),
+        getBoundingClientRect: () => ({ top, height }),
         scrollIntoView: opts => calls.push([opts.block, opts.behavior]),
       };
     },
@@ -281,10 +283,31 @@ test('a ranking link leaves room for the filters and first result when a font sh
   assert.deepEqual(await visitHeading({ target: '#medians', top: 410 }), []);
 });
 
+test('calculator and valuation shortcuts land in view when the page reflows', async () => {
+  for (const target of ['#btoInputs', '#btoResults', '#bookingCash', '#dutyInputs', '#dutyResults',
+    '#dutyInputs #price', '#dutyInputs #marketValue', '#renoFields', '#foreign-buyer',
+    '#valuation-checklist', '.lp-section']) {
+    const link = { target, top: 1310, landing: target === '.lp-section' };
+    assert.deepEqual(await visitHeading(link), [['start', 'instant']], target);
+    for (const state of [{ top: 112 }, { cancel: 'wheel' }, { cancel: 'keydown' },
+      { cancel: 'touchstart' }, { type: 'back_forward' }, { hidden: true }, { managed: true }]) {
+      assert.deepEqual(await visitHeading({ ...link, ...state }), [], target);
+    }
+  }
+  const field = { target: '#dutyInputs #marketValue', top: 145 };
+  assert.deepEqual(await visitHeading({ ...field, labelTop: 42 }), [['start', 'instant']], 'show the field label too');
+  assert.deepEqual(await visitHeading({ ...field, labelTop: 90 }), []);
+  assert.deepEqual(await visitHeading({ landing: true, target: '.lp-section', top: 0 }), []);
+  assert.deepEqual(await visitHeading({ target: 'input', top: 870 }), []);
+});
+
 test('a heading behind the mobile contact bar is outside the visible area', async () => {
   const link = { target: '#hdb-financing', top: 728 };
   assert.deepEqual(await visitHeading({ ...link, barHeight: 89 }), [['start', 'instant']]);
   assert.deepEqual(await visitHeading({ ...link, barHeight: 89, top: 490 }), []);
+  assert.deepEqual(await visitHeading({ target: '#btoInputs', top: 684, height: 2200, barHeight: 89 }),
+    [['start', 'instant']], 'seven pixels above the bar do not show the heading');
+  assert.deepEqual(await visitHeading({ target: 'h3', top: 655, height: 28, barHeight: 89 }), []);
   assert.deepEqual(await visitHeading({ ...link, barHeight: 89, cancel: 'pointerdown' }), []);
   assert.deepEqual(await visitHeading(link), []);
 });

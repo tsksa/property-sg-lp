@@ -10,7 +10,8 @@
 (function () {
   const hash = window.location.hash;
   const destinations = ['#hdb-budget', '#repaymentPanel', '#home-loan-rate-change', '#refinancing-savings', '#loan-from-payment',
-    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#bank-loan-by-age', '#loan-rules'];
+    '#resaleCashPanel', '#resaleCashTitle', '#resaleCashForm', '#cash-after-deposit', '#bank-cash-example', '#worked-example-title', '#bank-loan-example', '#bank-loan-by-age', '#loan-rules',
+    '#joint-loan-age', '#town-sales-example', '#repaymentOutput', '#calculatorModes'];
   if (!destinations.includes(hash) || performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
   const guard = new AbortController();
   const stop = () => guard.abort();

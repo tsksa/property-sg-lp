@@ -52,7 +52,8 @@ test('a guide link stays on the cash or repayment section after the initial resu
     await new Promise(resolve => setImmediate(resolve));
     return calls;
   }
-  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title', '#bank-loan-by-age', '#hdb-budget']) {
+  for (const hash of ['#resaleCashPanel', '#repaymentPanel', '#worked-example-title', '#bank-loan-by-age', '#hdb-budget',
+    '#joint-loan-age', '#town-sales-example', '#repaymentOutput', '#calculatorModes']) {
     assert.deepEqual(await visit({hash}), [['start', 'instant']]);
   }
   for (const cancel of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'pagehide', 'hashchange']) {

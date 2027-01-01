@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(ROOT, 'stamp-duty-calculator', 'index.html'), 'utf8');
 
+test('linked price fields leave room for the label below the header', () => {
+  assert.ok(html.includes('#price:target,#marketValue:target{scroll-margin-block-start:max(150px,7rem)}'));
+});
+
 const BSD_TIERS = [
   { upTo: 180000, rate: 0.01 },
   { upTo: 360000, rate: 0.02 },

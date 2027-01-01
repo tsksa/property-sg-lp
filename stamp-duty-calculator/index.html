@@ -270,6 +270,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .duty-links a,.calc-rates a,.duty-hint a,.calc-main noscript a{color:var(--emerald-aa);text-decoration:underline;text-underline-offset:.18em}
 .duty-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:600}
 #stamp-duty-rates-title,#first-home-duty,#foreign-buyer,#dutyInputs,#dutyResults,#price-or-value,.calc-field :is(input,select){scroll-margin-block:86px 124px}
+#price:target,#marketValue:target{scroll-margin-block-start:max(150px,7rem)}
 .first-home{container:first-home/inline-size}
 .first-home caption{padding:10px;font-weight:600;line-height:1.4}
 html.jt-theme-dark .first-home th{color:#e8ecf3;border-color:rgba(255,255,255,.12)}
@@ -337,7 +338,7 @@ html.jt-theme-dark .calc-field :is(input,select):focus-visible{outline-color:#6e
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

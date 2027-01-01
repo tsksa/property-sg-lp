@@ -444,13 +444,21 @@ async function covTool({ legacy = false, offline = false } = {}) {
   const window = { jtTrackCalculator: (...args) => tracked.push(args) };
   fields['cov-tool'] = { hidden: true, addEventListener(event, fn) { listeners[event] = fn; } };
   const result = fields['cov-result'] = {};
-  fields['cov-help'] = { textContent: visible.match(/<p id="cov-help">([^<]+)</)[1] };
+  fields['cov-help'] = {
+    dataset: {},
+    replaceChildren(child) { this.textContent = child.textContent; },
+    textContent: visible.match(/<p id="cov-help">([^<]+)</)[1],
+  };
   if (!legacy) {
     fields['cov-limit'] = { hidden: true };
     fields['cov-comparison'] = {};
   }
   const script = read('assets/hdb-cov.js').replace("import('./property-amount.mjs')", 'moduleLoad');
-  await vm.runInNewContext(script, { window, document: { getElementById: id => fields[id] },
+  const document = {
+    getElementById: id => fields[id],
+    createElement(tag) { assert.equal(tag, 'span'); return {}; },
+  };
+  await vm.runInNewContext(script, { window, document,
     moduleLoad: offline ? Promise.reject(new Error('offline')) : Promise.resolve({ dollarCents }) });
   return { fields, result, update: listeners.input, listeners, tracked };
 }
@@ -544,6 +552,17 @@ test('COV budget compares only the cash gap and gives a minimum HDB value withou
   assert.equal(comparison.textContent, '');
   listeners.change();
   assert.deepEqual(tracked.at(-1), ['hdb_cov', 'result']);
+});
+
+test('upgrading the COV example keeps the original hint’s space above later answers', async () => {
+  const fallback = (await covTool({ offline: true })).fields['cov-help'];
+  const ready = (await covTool()).fields['cov-help'];
+  assert.equal(fallback.dataset.original, undefined);
+  assert.equal(ready.dataset.original, fallback.textContent);
+  assert.match(ready.textContent, /600k/);
+  assert.ok(html.includes('#cov-help{display:grid}'));
+  assert.ok(html.includes('#cov-help::before,#cov-help span{grid-area:1 / 1}'));
+  assert.ok(html.includes('#cov-help::before{content:attr(data-original);visibility:hidden}'));
 });
 
 test('COV calculations still work on older pages and without the optional amount parser', async () => {

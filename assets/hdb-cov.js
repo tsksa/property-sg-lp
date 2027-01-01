@@ -80,7 +80,13 @@
   return import('./property-amount.mjs').catch(() => null).then(parser => {
     if (!parser?.dollarCents) return;
     dollarCents = parser.dollarCents;
-    document.getElementById('cov-help').textContent = 'Try 600,000 or 600k.';
+    // Keep the space for the initial hint when the shorter example wraps
+    // onto fewer lines. A link to a later answer may already be in view.
+    const help = document.getElementById('cov-help');
+    help.dataset.original = help.textContent;
+    const example = document.createElement('span');
+    example.textContent = 'Try 600,000 or 600k.';
+    help.replaceChildren(example);
     update();
   });
 })();

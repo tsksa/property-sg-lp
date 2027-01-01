@@ -12,14 +12,15 @@ const INSIGHTS = path.join(ROOT, 'insights');
 // Exercise the published code. The initial fragment can be positioned before
 // the web fonts have changed line wrapping near the top of a long article.
 function linkVisit({ y = 25, type = 'navigate', hash = '#hdb-rental-quota', target = true } = {}) {
-  const files = ['faq/index.html', 'insights/renting-out-hdb-condo-singapore.html'];
+  const files = ['faq/index.html', 'insights/renting-out-hdb-condo-singapore.html',
+    'insights/hdb-valuation-explained.html', 'insights/sell-hdb-first-or-buy-condo-first.html'];
   const scripts = files.map(file => {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const matches = [...html.matchAll(/<script data-jt-answer-link>([\s\S]*?)<\/script>/g)];
     assert.equal(matches.length, 1, file);
     return matches[0][1];
   });
-  assert.equal(scripts[0], scripts[1]);
+  for (const script of scripts) assert.equal(script, scripts[0]);
   const window = new EventTarget();
   window.location = { hash };
   const calls = [];
@@ -34,7 +35,7 @@ function linkVisit({ y = 25, type = 'navigate', hash = '#hdb-rental-quota', targ
     document: {
       fonts: { ready: fonts.promise },
       querySelector: selector => {
-        assert.equal(selector, '.article-body h2:target, .article-body h3:target');
+        assert.equal(selector, '.article-body h2:target, .article-body h3:target, .article-body section:target');
         return target ? heading : null;
       },
     },

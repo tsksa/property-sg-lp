@@ -109,7 +109,7 @@ html.jt-theme-dark .upgrade-tool :focus-visible{outline-color:#6ee7c1}
       if (guard.signal.aborted) return;
       stop();
       if (window.location.hash !== fragment) return;
-      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target, .article-body section:target');
       if (!heading) return;
       const top = heading.getBoundingClientRect().top;
       const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);

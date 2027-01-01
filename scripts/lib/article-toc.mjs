@@ -29,7 +29,7 @@ export const ANSWER_LINK_SCRIPT = `<script data-jt-answer-link>
       if (guard.signal.aborted) return;
       stop();
       if (window.location.hash !== fragment) return;
-      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target, .article-body section:target');
       if (!heading) return;
       const top = heading.getBoundingClientRect().top;
       const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);

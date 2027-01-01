@@ -145,7 +145,8 @@
     if (window.performance?.getEntriesByType?.('navigation')[0]?.type !== 'navigate') return;
     if (document.querySelector('script[data-jt-answer-link], script[data-jt-loan-link], script[data-home-section-link]')) return;
     const header = document.querySelector(HEADER_SELECTOR);
-    if (!header) return;
+    // The owner question sections use a static header.
+    if (!header && !['#seller-questions', '#rental-questions'].includes(fragment)) return;
     const guard = new AbortController();
     const stop = () => guard.abort();
     for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange']) {
@@ -164,19 +165,22 @@
           '.rank-period:target, .rank-period span:target, .quarterly-figures a:target, ' +
           '#medians:target, #check-price:target, #mrt-sources:target, #lrt-sources:target, ' +
           'section#by-street:target, section#by-block:target, #by-block summary:target, ' +
-          '#valuation-deadlines:target, #client-stories:target, ' +
+          '#valuation-deadlines:target, #valuation-checklist:target, #client-stories:target, .lp-section:target, ' +
+          '#dutyInputs:target, #dutyResults:target, #dutyInputs #price:target, #dutyInputs #marketValue:target, ' +
+          '#btoInputs:target, #btoResults:target, #bookingCash:target, #renoFields:target, #foreign-buyer:target, ' +
           '#town-ranges:target, .town-range:target, #hdb-financing:target, #hdb-towns:target, #condo-districts:target, ' +
           '#mrt-prices:target, #lrt-prices:target, #mrt-budget:target, ' +
           '#bto-assumptions:target, form#projectForm:target'
         );
         if (!target || !target.getClientRects().length) return;
-        const top = target.getBoundingClientRect().top;
+        const { top, height } = target.getBoundingClientRect();
+        const labelTop = target.labels?.[0]?.getBoundingClientRect().top ?? top;
         const bar = document.querySelector('.jt-bb:not([hidden])');
         const bottom = window.innerHeight - (bar?.offsetHeight || 0);
-        const headerBottom = header.getBoundingClientRect().bottom;
+        const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
         // Keep room for the lease and ranking controls below a shared period.
         const rankingShifted = top > headerBottom + 64 && target.closest('.rank-period');
-        if (top < headerBottom - 1 || top >= bottom || rankingShifted) {
+        if (Math.min(top, labelTop) < headerBottom - 1 || top + Math.min(height, 44) >= bottom || rankingShifted) {
           target.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
       });
