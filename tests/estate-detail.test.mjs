@@ -2143,6 +2143,17 @@ test('the comparison return respects new input while the sales file loads', () =
   show(true);
   paint();
   assert.deepEqual(events, ['focus', 'scroll']);
+  // WebKit may focus the original link target without a new user action.
+  document.activeElement = { matches: sel => sel === '#recent-ranks:target' };
+  const summary = { scrollIntoView() { events.push('summary'); } };
+  const compact = { open: true, querySelector: sel => sel === 'summary' ? summary : {} };
+  context.comparisonReturn()(compact, status);
+  paint();
+  assert.deepEqual(events.slice(2), ['focus', 'summary']);
+  context.comparisonReturn()(compact, status);
+  window.dispatchEvent(new Event('hashchange'));
+  paint();
+  assert.equal(events.length, 4);
 });
 
 test('town results keep the printed month, the machine-readable date and exact cents', () => {
@@ -2208,6 +2219,67 @@ test('town sales keep the result page, address, budget and sort order for a retu
   assert.equal(initial.snapshot(), null);
   address.value = '101';
   assert.equal(initial.snapshot().address, '101');
+});
+
+test('Back restores the exact verified comparison, annual dates and filter visibility', () => {
+  const tx = Array.from({ length: 16 }, () => sale({}));
+  const group = { open: false };
+  const focus = [];
+  const button = name => ({
+    closest: selector => selector === 'details' && name === 'rank' ? group : null,
+    focus() { focus.push(name); }, scrollIntoView() {},
+  });
+  const annual = { months: 12, count: 16, median: 400000, button: button('price') };
+  const rank = { ...annual, ranked: true, button: button('rank') };
+  const recent = { ...annual, months: 3, button: button('recent') };
+  const ceiling = { ...recent, limit: 400000, within: 16, area: 67, button: button('budget') };
+  const periods = [annual, rank, recent, ceiling];
+  for (const [comparison, source] of [[rank, 'rank'], [annual, 'price'], [recent, 'recent'], [ceiling, 'budget']]) {
+    const view = {};
+    const initial = mountTownSales(tx, { view, periods, choice: { comparison } });
+    const expanded = source !== 'rank';
+    if (expanded) initial.find(el => el.className === 'ts-toggle').click();
+    initial.find(el => el.textContent === 'Next').click();
+    initial.find(el => el.className === 'ts-compare').click({});
+    const saved = view.snapshot();
+    let title;
+    const resumed = {};
+    const controls = mountTownSales(tx, {
+      view: resumed, saved, periods: [...periods].reverse(), heading: t => { title = t; },
+    });
+    assert.equal(title, `3-room · 16 sales over ${comparison.months} months`);
+    assert.equal(resumed.snapshot().page, 6);
+    assert.equal(controls.find(el => el.className === 'ts-tools').hidden, false);
+    assert.equal(controls.find(el => el.className === 'ts-filters').hidden, !expanded);
+    const dates = controls.find(el => el.className === 'ts-dates');
+    assert.ok(dates.textContent.endsWith(comparison.months === 12 ? 'Dec 2025 to Nov 2026' : 'Sep 2026 to Nov 2026'));
+    group.open = false;
+    controls.find(el => el.className === 'ts-back').onclick();
+    assert.equal(group.open, source === 'rank');
+    assert.equal(focus.pop(), source);
+  }
+});
+
+test('old, missing and unverified comparison targets leave the normal search controls available', () => {
+  const tx = Array.from({ length: 12 }, () => sale({}));
+  const rank = { months: 12, count: 12, median: 400000, ranked: true, button: {} };
+  const view = {};
+  mountTownSales(tx, { view, periods: [rank], choice: { comparison: rank } });
+  const saved = view.snapshot();
+  assert.ok(saved.returnTo);
+  for (const [periods, returnTo] of [
+    [[], saved.returnTo],
+    [[{ ...rank, ranked: false }], saved.returnTo],
+    [[rank], undefined],
+    [[rank], '#other'],
+    [[{ ...rank, median: 405000 }], saved.returnTo.replace('400000', '405000')],
+  ]) {
+    const next = {};
+    const controls = mountTownSales(tx, { periods, saved: { ...saved, returnTo }, view: next });
+    assert.equal(controls.find(el => el.className === 'ts-tools').hidden, true);
+    assert.ok(!controls.find(el => el.className === 'ts-filters').hidden);
+    assert.equal(next.snapshot().returnTo, undefined);
+  }
 });
 
 test('a street with no sales of the selected flat type does not fall back to the north street', () => {
@@ -2861,7 +2933,7 @@ test('only ranked prices open registrations, retaining the place and the matchin
   assert.equal(button.type, 'button');
   assert.equal(button['aria-label'], '$363,000 Joint rank 9 of 17 45 sales · View 2-room flat sales over 12 months');
   button.click();
-  assert.deepEqual({ ...chosen }, { months: 12, count: 45, median: 363000, button });
+  assert.deepEqual({ ...chosen }, { months: 12, count: 45, median: 363000, ranked: true, button });
   setCell(row.cells[1], '$350,000', 'Rank 2 of 4', '10 sales');
   setCell(row.cells[2], '$359,000', 'Rank 3 of 5', '1,002 sales');
   assert.deepEqual([...buttons()].map(p => [p.months, p.count]), [[3, 10], [12, 1002]]);
