@@ -1,12 +1,16 @@
-import { compareBudget, parseBudget } from './hdb-budget.mjs';
+import { compareBudget, parseBudget, budgetCoverage, prepareBudgetRanking } from './hdb-budget.mjs';
 
 let cached;
 const number = value => value.toLocaleString('en-SG');
 
 function townSummary(sales, { label, limit, period, minimum }) {
   const first = `${number(sales.matched)} of ${number(sales.total)} ${label} HDB flats sold for S$${number(limit)} or less across Singapore in the 12 months to ${period}.`;
-  if (sales.matched && !sales.towns.length) return `${first} No town recorded ${minimum} or more sales in this range.`;
-  return first;
+  let detail = '';
+  if (sales.matched) detail = sales.long ? ` Of these, ${number(sales.long)} had at least 60 years left at sale.` :
+    ' None had 60 years or more left at sale.';
+  if (sales.matched && !sales.towns.length) detail += ` No town recorded ${minimum} or more sales in this range.`;
+  if (sales.firstLimit) detail += ` The lowest limit with at least ${minimum} sales in one town was S$${number(sales.firstLimit)}.`;
+  return first + detail;
 }
 
 export async function compareTownSales(dialog, example, price, signal) {
@@ -32,12 +36,13 @@ export async function compareTownSales(dialog, example, price, signal) {
   }
   cached = source;
   dialog.querySelector('#townSalesStatus').textContent = townSummary(sales, { label, limit, period, minimum });
+  dialog.querySelector('#townSalesCoverage').textContent = budgetCoverage(sales).trim();
   const table = dialog.querySelector('table');
   const document = dialog.ownerDocument;
   const body = table.tBodies[0];
   body.replaceChildren();
-  table.caption.textContent = `Towns with at least ${minimum} sales in budget, most first. Select a town for its ${label} prices.`;
-  for (const { slug, town, matched } of sales.towns) {
+  const entries = [];
+  for (const { slug, town, matched, long } of sales.towns) {
     const row = body.insertRow();
     const link = document.createElement('a');
     link.href = `/hdb-prices/${slug}/#${type}`;
@@ -45,8 +50,18 @@ export async function compareTownSales(dialog, example, price, signal) {
     const heading = document.createElement('th');
     heading.scope = 'row';
     heading.append(link);
+    const place = document.createElement('small');
+    if (sales.towns.length > 1) heading.append(place);
     row.append(heading);
     row.insertCell().textContent = number(matched);
+    row.insertCell().textContent = number(long);
+    row.setAttribute('role', 'row');
+    [...row.cells].forEach((cell, i) => cell.setAttribute('role', i ? 'cell' : 'rowheader'));
+    entries.push({ tr: row, place, town, matched, long });
   }
-  table.hidden = !sales.towns.length;
+  if (entries.length) prepareBudgetRanking({
+    entries, rows: body, headings: [...table.querySelectorAll('th[data-rank]')], description: table.caption,
+    action: `Towns need at least ${minimum} sales in budget. Select a town for its ${label} prices.`,
+  });
+  table.hidden = !entries.length;
 }

@@ -80,11 +80,21 @@ test('the calculator links the age example to registered sales and the matching 
     if (type !== '4-room') continue;
     const amounts = rows.map(({ town, slug, prices }) => ({
       town, slug, n: prices.reduce((sum, [price, count]) => sum + (price <= 520000 ? count : 0), 0),
+      long: prices.reduce((sum, [price, , n]) => sum + (price <= 520000 ? n : 0), 0),
     }));
     const matched = amounts.reduce((sum, row) => sum + row.n, 0);
     assert.ok(example.includes(`${number(matched)} of ${number(total)}</strong> 4-room HDB resale flats sold for S$520,000 or less`));
     const ranked = amounts.filter(row => row.slug && row.n >= min).sort((a, b) => b.n - a.n || a.town.localeCompare(b.town, 'en'));
     const leaders = ranked.filter(row => row.n >= (ranked[2]?.n || min));
+    const long = amounts.reduce((sum, row) => sum + row.long, 0);
+    const most = Math.max(0, ...ranked.map(row => row.long));
+    const top = ranked.filter(row => row.long === most);
+    assert.ok(example.includes(`Of the ${number(matched)} sales in budget, ${number(long)} had at least 60 years left`));
+    if (most) {
+      const names = new Intl.ListFormat('en-SG').format(top.map(row => row.town));
+      const lead = top.length > 1 ? 'tied for the most' : 'had the most';
+      assert.ok(example.includes(`Among towns with at least ${min} sales in budget, ${names} ${lead} (${number(most)}`));
+    }
     assert.deepEqual([...example.matchAll(/href="\/hdb-prices\/([a-z-]+)\/#4-room">([^<]+)</g)].map(m => m.slice(1)),
       leaders.map(row => [row.slug, `${row.town} (${number(row.n)})`]));
   }
