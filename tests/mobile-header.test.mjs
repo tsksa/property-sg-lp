@@ -178,7 +178,7 @@ test('returning through history keeps a ranking open or closed without extra Bac
   assert.equal(visit('#recent-bedok'), true);
 });
 
-async function visitHeading({ top = 42, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
+async function visitHeading({ top = 42, barHeight = 0, type = 'navigate', active, managed, hidden, cancel, changed, target = 'h2' } = {}) {
   const window = new EventTarget();
   window.location = { pathname: '/hdb-prices/jurong-west/5-room/', hash: '#all-sales' };
   window.innerHeight = 780;
@@ -194,6 +194,7 @@ async function visitHeading({ top = 42, type = 'navigate', active, managed, hidd
     querySelector(selector) {
       if (selector === 'header[data-jt-site-header]') return { getBoundingClientRect: () => ({ bottom: 83 }) };
       if (selector.includes('script[data-jt-answer-link]')) return managed ? {} : null;
+      if (selector === '.jt-bb:not([hidden])') return barHeight ? { offsetHeight: barHeight } : null;
       if (!selector.split(', ').includes(`${target}:target`)) return null;
       return {
         getClientRects: () => hidden ? [] : [{}],
@@ -241,6 +242,27 @@ test('a direct project enquiry link can recover after the text grows without int
     assert.deepEqual(await visitHeading({ ...link, ...state }), []);
   }
   assert.deepEqual(await visitHeading({ ...link, target: 'form' }), []);
+});
+
+test('shared HDB links recover the selected result after the text grows', async () => {
+  for (const target of ['main a[id^="town-"]', '#by-street a[id^="street-"]', '#lowest-prices',
+    '#valuation-deadlines', '#client-stories']) {
+    const link = { target, top: 2360 };
+    assert.deepEqual(await visitHeading(link), [['start', 'instant']], target);
+    for (const state of [{ top: 128 }, { cancel: 'wheel' }, { cancel: 'touchstart' },
+      { cancel: 'keydown' }, { type: 'back_forward' }, { changed: true }, { managed: true }]) {
+      assert.deepEqual(await visitHeading({ ...link, ...state }), [], target);
+    }
+  }
+  assert.deepEqual(await visitHeading({ target: 'a' }), []);
+});
+
+test('a heading behind the mobile contact bar is outside the visible area', async () => {
+  const link = { target: '#hdb-financing', top: 728 };
+  assert.deepEqual(await visitHeading({ ...link, barHeight: 89 }), [['start', 'instant']]);
+  assert.deepEqual(await visitHeading({ ...link, barHeight: 89, top: 490 }), []);
+  assert.deepEqual(await visitHeading({ ...link, barHeight: 89, cancel: 'pointerdown' }), []);
+  assert.deepEqual(await visitHeading(link), []);
 });
 
 test('a fresh link reveals a target hidden behind the header or off screen after font loading', async () => {

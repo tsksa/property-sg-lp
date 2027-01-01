@@ -160,13 +160,17 @@
         // Town pages handle their own [data-est] sections in estate-lead.js.
         const target = document.querySelector(
           'h2:target, h3:target, .ptbl tr:target, .price-rank:target, .article-body .callout:target, #for-sale:not([data-est]):target, ' +
+          'main a[id^="town-"]:target, #by-street a[id^="street-"]:target, #lowest-prices:target, ' +
+          '#valuation-deadlines:target, #client-stories:target, ' +
           '#town-ranges:target, .town-range:target, #hdb-financing:target, #hdb-towns:target, #condo-districts:target, ' +
           '#mrt-prices:target, #lrt-prices:target, #mrt-budget:target, ' +
           '#bto-assumptions:target, form#projectForm:target'
         );
         if (!target || !target.getClientRects().length) return;
         const top = target.getBoundingClientRect().top;
-        if (top < header.getBoundingClientRect().bottom - 1 || top >= window.innerHeight) {
+        const bar = document.querySelector('.jt-bb:not([hidden])');
+        const bottom = window.innerHeight - (bar?.offsetHeight || 0);
+        if (top < header.getBoundingClientRect().bottom - 1 || top >= bottom) {
           target.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
       });
