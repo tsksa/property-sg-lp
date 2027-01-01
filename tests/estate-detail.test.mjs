@@ -1838,6 +1838,100 @@ test('the full list stays separate from the price request and every street can s
   }
 });
 
+test('models stay with their sales after sorting and leave the original sale columns intact', () => {
+  const tx = [
+    sale({ flat_model: 'Model A', month: '2026-08' }),
+    sale({ flat_model: 'New Generation', month: '2026-09' }),
+    sale({ flat_model: 'Simplified', month: '2026-09', block: '124' }),
+    sale({ flat_model: 'Model A2', month: '2026-11', resale_price: '410000' }),
+  ];
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  assert.equal(data.columns.length, 7);
+  assert.ok(data.sales['3-room'].every(row => row.length === 7));
+  const rows = parseTownSales(data, { town: 'test', to: '2026-11', type: '3-room', count: 4 });
+  assert.deepEqual(rows.map(r => [r.month, r.block, r.model]), [
+    ['2026-11', '123', 'Model A2'], ['2026-09', '123', 'New Generation'],
+    ['2026-09', '124', 'Simplified'], ['2026-08', '123', 'Model A'],
+  ]);
+  assert.deepEqual(searchTownSales(rows, { model: 'Model A' }), [rows[3]]);
+  assert.deepEqual(searchTownSales(rows, { model: 'Simplified', budget: '399999' }), []);
+  assert.deepEqual(searchTownSales(rows, { model: 'New Generation', lease: 'under60', address: '123' }), [rows[1]]);
+});
+
+test('a missing or incomplete model breakdown never removes sales or labels a partial set', () => {
+  const tx = [sale({}), sale({ flat_model: '   ' })];
+  const data = townSalesData('test', window12, [{ id: '3-room', tx }], 'source');
+  assert.equal(data.models['3-room'], undefined);
+  const options = { town: 'test', to: '2026-11', type: '3-room', count: 2 };
+  delete data.models;
+  const plain = parseTownSales(data, options);
+  assert.equal(plain.length, 2);
+  assert.equal(plain.some(r => r.model), false);
+  for (const indexes of [[0], [0, 1], [0, -1], [0, '0'], [0, 0.5], null]) {
+    const models = { '3-room': { names: ['Improved'], indexes } };
+    assert.deepEqual(parseTownSales({ ...data, models }, options), plain);
+  }
+  const models = { '3-room': { names: ['Improved', ' '], indexes: [0, 1] } };
+  assert.deepEqual(parseTownSales({ ...data, models }, options), plain);
+  for (const sample of [tx, [sale({}), sale({})]]) {
+    assert.ok(!mountTownSales(sample).some(el => el.className === 'ts-model'));
+  }
+});
+
+test('model choice restricts the price comparison and resets for a new comparison', () => {
+  const tx = Array.from({ length: 12 }, (_, i) => sale({
+    flat_model: i < 6 ? 'Model A' : 'Improved', resale_price: String(400000 + 1000 * i),
+  }));
+  const view = {};
+  const controls = mountTownSales(tx, { view });
+  const model = controls.find(el => el.className === 'ts-model');
+  const caption = controls.find(el => el.className === 'ts-model-name');
+  assert.equal(caption.textContent, 'All models');
+  assert.deepEqual(model.options.map(o => o.value), ['', 'Improved', 'Model A']);
+  const status = controls.find(el => el.className === 'ts-count');
+  const clear = controls.find(el => el.textContent === 'Clear');
+  model.value = 'Model A';
+  model.change();
+  assert.equal(clear.disabled, false);
+  assert.equal(caption.textContent, 'Model A');
+  assert.equal(status.children.find(el => el.className === 'ts-limits').textContent, 'Model A');
+  const budget = controls.find(el => el.inputMode === 'decimal');
+  budget.value = '404000';
+  budget.input();
+  assert.equal(status.textContent, '5 of 6 sales at $404,000 or less');
+  assert.equal(status.children.find(el => el.className === 'ts-median').textContent, 'Median within budget · $402,000');
+  assert.equal(status.children.find(el => el.className === 'ts-median ts-all-prices').textContent,
+    'Median at all prices · $402,500');
+  view.apply({});
+  assert.equal(caption.textContent, 'All models');
+  assert.equal(model.value, '');
+  assert.equal(clear.disabled, true);
+  model.value = 'Improved';
+  model.change();
+  clear.click();
+  assert.equal(model.value, '');
+  assert.equal(clear.disabled, true);
+});
+
+test('Back restores an exact model and still accepts earlier saved searches without a model', () => {
+  const tx = [sale({}), sale({ flat_model: 'Model A' })];
+  const view = {};
+  const controls = mountTownSales(tx, { view });
+  const model = controls.find(el => el.className === 'ts-model');
+  model.value = 'New Generation';
+  const budget = controls.find(el => el.inputMode === 'decimal');
+  budget.value = '422000';
+  model.change();
+  const saved = view.snapshot();
+  assert.equal(saved.model, model.value);
+  const resume = () => mountTownSales(tx, { saved });
+  assert.equal(resume().find(el => el.className === 'ts-model').value, model.value);
+  saved.model = 'Unknown';
+  assert.equal(resume().find(el => el.className === 'ts-model').value, '');
+  delete saved.model;
+  assert.equal(resume().find(el => el.inputMode === 'decimal').value, '422000');
+});
+
 test('lease filters use whole years at sale, include both endpoints and exclude unknown leases', () => {
   const tx = ['', '59 years 11 months', '60 years', '79 years 11 months', '80 years', '90 years'].map(
     (remaining_lease, i) => sale({ remaining_lease, resale_price: String(400000 + i), block: '12' + i }));
@@ -2817,6 +2911,7 @@ test('each town offers exactly the registered sales in its published flat types 
       assert.ok(count >= 10);
       const rows = parseTownSales(data, { town, type, count, to: data.to });
       assert.equal(rows?.length, count, town + ' ' + type);
+      assert.ok(rows.every(r => typeof r.model === 'string' && r.model.trim()), town + ' ' + type);
       const section = html.split(`<section data-est="type" id="${type}">`)[1].split('</section>')[0];
       const sample = section.match(/data-ts-area="(\d+)" data-ts-storey="(\d+)" data-ts-matches="(\d+)"/);
       if (sample) {

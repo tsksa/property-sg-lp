@@ -42,7 +42,7 @@ html.jt-theme-dark .town-sales {
 .town-sales .ts-distance a { text-decoration: underline; text-underline-offset: 3px; }
 .town-sales label { min-width: 0; flex: 1 1 12rem; font-size: .9rem; font-weight: 700; }
 .town-sales label:has(.ts-area,.ts-storey) { flex-basis: 8rem; }
-.town-sales :is(input,select,button) {
+.town-sales :is(input,select,button,.ts-model-name) {
   min-height: 44px;
   min-width: 0;
   max-width: 100%;
@@ -54,6 +54,27 @@ html.jt-theme-dark .town-sales {
   font: 400 1rem/1.4 "DM Sans", sans-serif;
 }
 .town-sales :is(input,select) { width: 100%; display: block; margin-top: 4px; }
+.town-sales .ts-model-name { display: none; }
+.town-sales label:has(.ts-model-name) { display: grid; grid-template-columns: minmax(0,1fr); flex-basis: 15rem; }
+.town-sales select.ts-model { grid-area: 2/1; align-self: stretch; }
+.town-sales label:has(.ts-model) .ts-model-name:not(:empty) {
+  grid-area: 2/1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+.town-sales .ts-model-name::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
 .town-sales input::placeholder { color: var(--ts-muted); opacity: 1; }
 .town-sales input[aria-invalid] { border-color: var(--ts-error); }
 .town-sales button { padding-inline: 16px; font-weight: 700; cursor: pointer; color: var(--emerald-text); border-color: currentColor; }
