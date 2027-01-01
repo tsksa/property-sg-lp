@@ -1152,7 +1152,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a>${recentRanks.length ? rankComparisonLink(generatedAt, true) : ''}</span></p>
+  <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a>${recentRanks.length ? rankComparisonLink(generatedAt, true) : ''}</span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1251,7 +1251,8 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       });
     });
 
-    var rankLink = document.getElementById('rank-link');
+    var rankLink = document.createElement('a');
+    rankLink.id = 'rank-link';
     var rangeLink = document.getElementById('range-link');
     var ranges = Array.from(document.querySelectorAll('.town-range'));
     function showRange(selected) {
@@ -1259,13 +1260,13 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       ranges.forEach(function (item) { item.open = item === active; });
       rangeLink.setAttribute('href', active ? '#' + active.id : '#town-ranges');
       var guide = active && active.querySelector('[data-type-guide]');
-      rankLink.hidden = !guide;
       if (guide) {
         rankLink.href = guide.getAttribute('href') + '#by-town';
         rankLink.textContent = selected + ' ranks';
         rankLink.setAttribute('aria-label', selected + ' ranks by median price');
+        if (!rankLink.isConnected) rangeLink.before(rankLink);
       } else {
-        rankLink.removeAttribute('href');
+        rankLink.remove();
       }
       var bounds = active ? 'Lowest and highest ' + selected + ' medians' : 'Lowest and highest medians by flat type';
       rangeLink.textContent = guide ? 'Lowest and highest' : bounds;
