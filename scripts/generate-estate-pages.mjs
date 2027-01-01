@@ -1081,6 +1081,7 @@ ${saleButtonCss('#latest-sales')}
 /* Keep the previous flat type's numbers above the sticky header on a jump. */
 .town-range,.town-range summary{scroll-margin-top:max(70px,3rem)}
 #town-ranges>p,#town-ranges,#town-ranges+p,#town-ranges+p+p{margin-bottom:14px}
+.town-summary{text-wrap:balance;}
 .town-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:8px 1.4rem}
 .town-jumps a:not([hidden]),.town-range a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:underline;text-underline-offset:3px}
 .town-jumps a:focus-visible,.town-range :is(a,summary):focus-visible{outline:2px solid var(--emerald-text);outline-offset:2px}
@@ -1148,7 +1149,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
+  <p class="town-help">Open a town or price for recent sales.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1290,14 +1291,21 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
       });
       var sg = table.tFoot.rows[0].cells;
       var median = sg[col || 1].textContent;
+      var ranked = col > 1 ? townRows.filter(function (row) {
+        return row.cells[col].getAttribute('data-v') !== '';
+      }).length : 0;
+      var coverage = ranked === townRows.length ? 'All ' + ranked : ranked + ' of ' + townRows.length;
       document.querySelector('.town-summary').textContent = 'Singapore · ' +
         (col > 1 ? selected + ' ' : '') + (median === '–' ? 'fewer than ${MIN_TYPE_SALES} sales' :
-          median + ' median · ' + sg[sales].textContent + ' sales');
+          median + ' median · ' + sg[sales].textContent + ' sales') +
+        (col > 1 ? ' · ' + coverage + ' towns ranked' : '');
+      document.getElementById('town-small-sample').hidden = col > 1 && ranked === townRows.length;
       document.getElementById('town-method').hidden = !!col;
       document.getElementById('town-rank-tip').hidden = col !== 1;
       document.getElementById('town-rank-help').hidden = col === 1;
       showRange(selected);
-      sortBy(0, true);
+      // Individual flat types have ranks. The two overview modes start A–Z.
+      sortBy(col > 1 ? col : 0, true);
     }
 
     // On Back, some browsers restore the select but not the table it controls.
