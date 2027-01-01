@@ -164,6 +164,15 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #main #town-prices td:nth-child(3) { white-space: nowrap; }
 #town-prices a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 
+#recent-ranks { margin-top: 14px; border-block: 1px solid rgba(120,135,155,.38); }
+#recent-ranks summary { cursor: pointer; font-weight: 700; padding-block: 12px; text-wrap: balance; }
+#recent-ranks :is(summary,a) { scroll-margin-block: max(96px,4rem); }
+#recent-ranks :is(summary,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#recent-ranks .tbl { margin-block: 10px 14px; }
+#recent-ranks tbody th { font: inherit; letter-spacing: 0; text-transform: none; }
+#recent-ranks a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#recent-ranks small { display: block; white-space: normal; text-wrap: balance; }
+
 /* Keep price comparisons in columns when the table itself has room.
    The block lists inside disclosures are narrower than the page. */
 main .tbl { container: town-table / inline-size; overflow-wrap: normal; }
@@ -222,3 +231,38 @@ main .tbl { container: town-table / inline-size; overflow-wrap: normal; }
   #main .tbl .ts-labelled tbody [data-ts-label] { text-align: left; }
   #main .tbl .ts-labelled [data-ts-label]::before { display: block; float: none; margin: 0; font-size: .8rem; }
 }
+
+/* Shared HDB tables */
+.faq-item{border:1px solid rgba(11,30,63,0.12);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
+.faq-item summary{cursor:pointer;font-weight:600;color:var(--navy)}
+.faq-item summary:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+.faq-item p{margin-top:8px;color:#444}
+table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:520px}
+th{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid rgba(11,30,63,0.08)}
+td{padding:11px 16px;border-bottom:1px solid rgba(11,30,63,0.05)}
+tr:last-child td{border-bottom:none}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.tbl table.mini{min-width:0}
+.tbl table.mini th,.tbl table.mini td{padding:9px 12px}
+.tbl table.mini td{white-space:nowrap}
+.tbl table.mini td.l,details.blk td:nth-child(4){white-space:normal}
+.tbl td.l,.tbl th.l{text-align:left}
+#rent h3{margin:18px 0 6px;font-size:1.05rem}
+.tbl+.tbl{margin-top:12px}
+section[data-est] p{margin-bottom:10px}
+/* End shared HDB tables */
+
+/* Shared HDB footer */
+.town-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.town-card{background:#fff;border:1px solid rgba(11,30,63,0.08);border-radius:12px;padding:16px 18px;display:block;color:inherit}
+.town-card:hover{border-color:rgba(16,185,129,0.4);text-decoration:none}
+.town-card .t{font-weight:700;color:var(--navy)}
+.town-card .m{font-size:0.82rem;color:var(--muted);margin-top:3px}
+.cta{background:linear-gradient(135deg,var(--navy),var(--navy-2));border-radius:16px;color:#fff;padding:28px;margin-top:40px}
+.cta h2{color:#fff;margin:0 0 8px}
+.cta p{color:rgba(255,255,255,0.85);max-width:560px;margin-bottom:16px}
+.cta .btns{display:flex;gap:10px;flex-wrap:wrap}
+.cta a.primary{background:var(--emerald);color:var(--emerald-ink);font-weight:700;padding:12px 22px;border-radius:10px}
+.cta a.secondary{border:1px solid rgba(255,255,255,0.35);color:#fff;font-weight:600;padding:12px 22px;border-radius:10px}
+footer{max-width:1000px;margin:0 auto;padding:0 24px 40px;font-size:0.78rem;color:var(--muted)}
+/* End shared HDB footer */
