@@ -53,6 +53,28 @@ test('the six-month price guide keeps flat sizes together and preserves the sear
   assert.match(fs.readFileSync(new URL('../insights/blog.css', import.meta.url), 'utf8'), /\.article \.room-label\{white-space:nowrap\}/);
 });
 
+test('six-month rankings link each town to its 12-month sales for the same flat type', () => {
+  const html = read(CHEAPEST);
+  for (const size of [4, 5]) {
+    const section = html.split('id="rank-' + size + '-budget"')[1].split('</table>')[0];
+    assert.ok(section.includes('12 months of sales across all leases'));
+    const links = [...section.matchAll(/<th scope="row"[^>]*><a href="([^"]+)" aria-label="([^"]+)">([^<]+)<\/a>/g)];
+    assert.equal(links.length, 26);
+    for (const [, href, label, name] of links) {
+      const town = name.toLowerCase().replace(/[ /]/g, '-');
+      const base = '/hdb-prices/' + town + '/';
+      const guide = base + size + '-room/';
+      const hasGuide = fs.existsSync(new URL('..' + guide + 'index.html', import.meta.url));
+      assert.equal(href, hasGuide ? guide : base + '#' + size + '-room', name);
+      assert.equal(label, name + ' ' + size + '-room sales over 12 months');
+      if (!hasGuide) {
+        const page = fs.readFileSync(new URL('..' + base + 'index.html', import.meta.url), 'utf8');
+        assert.ok(page.includes('id="' + size + '-room"'), href);
+      }
+    }
+  }
+});
+
 test('both town rankings include every sort choice before the browser restores the form', () => {
   const html = read(CHEAPEST);
   for (const rooms of [4, 5]) {
@@ -225,7 +247,6 @@ test('both rankings reconcile to the published sales and keep equal medians tied
       assert.equal(byCount.filter(row => row.rank !== null).length, towns);
       assert.ok(byCount.slice(towns).every(row => row[key] === 0 && row.rank === null));
     }
-    assert.equal(table.split(`/#${index + 4}-room"`).length - 1, 26);
     if (index === 0) {
       assert.deepEqual(prices.slice(0, 4).map(x => x.rank), [1, 2, 2, 4]);
       assert.deepEqual(prices.slice(1, 3).map(x => [x.town, x.all]), [['Jurong East', 540000], ['Woodlands', 540000]]);
