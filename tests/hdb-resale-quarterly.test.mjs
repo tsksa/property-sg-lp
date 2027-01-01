@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { readTable } from '../scripts/lib/article-covers.mjs';
-import { bindRankingControls, rankTowns } from '../assets/hdb-town-ranking.mjs';
+import { bindRankingControls, rankingSales, rankTowns } from '../assets/hdb-town-ranking.mjs';
 
 // The quarterly HDB resale guide gets a new page each quarter (JOE-473). The
 // official figures are typed into scripts/market-articles/build_articles.py by
@@ -11,6 +11,53 @@ const read = (slug) => fs.readFileSync(new URL(`../insights/${slug}.html`, impor
 const Q3 = 'hdb-resale-prices-3q-2026-by-town';
 const Q2 = 'hdb-resale-prices-2q-2026-by-town';
 const CHEAPEST = 'cheapest-4-room-5-room-hdb-resale-flats';
+
+test('ranked sales include the six complete months and the active lease cutoff, lowest price first', () => {
+  const options = {
+    from: '2026-07', to: '2026-12', long: true, limit: 50000000,
+    total: 10, within: 6, median: 495000, lowest: 450000,
+  };
+  const sale = (month, years, amount) => ({ month, years, cents: amount * 100 });
+  const eligible = Array.from({ length: 10 }, (_, i) =>
+    sale(i ? '2026-12' : '2026-07', 70 + i, 450000 + 10000 * i));
+  const shorter = sale('2026-08', 69, 430000);
+  const rows = [sale('2027-01', 80, 395000), shorter, ...eligible.slice().reverse(), sale('2026-06', 80, 399000)];
+  const original = rows.slice();
+  assert.deepEqual(rankingSales(rows, options), eligible);
+  assert.deepEqual(rankingSales(rows, {
+    ...options, long: false, total: 11, within: 7, median: 490000, lowest: 430000,
+  }), [shorter, ...eligible]);
+  assert.deepEqual(rows, original);
+  for (const change of [
+    { from: '2026-06' }, { to: '2026-13' }, { total: 11 }, { within: 7 },
+    { median: 495001 }, { lowest: 445000 }, { limit: 49999999 }, { limit: NaN },
+  ]) assert.equal(rankingSales(rows, { ...options, ...change }), null);
+  assert.equal(rankingSales([...rows, sale('2026-12', null, 399000)], options), null);
+});
+
+test('a small lease group can show its sales without a published median or rank', () => {
+  const group = [{ month: '2026-12', years: 71, cents: 65000000 }];
+  const options = { from: '2026-07', to: '2026-12', long: true, limit: 60000000, total: 1, within: 0 };
+  assert.deepEqual(rankingSales(group, options), group);
+  assert.equal(rankingSales(group, { ...options, median: 650000 }), null);
+  assert.equal(rankingSales(group, { ...options, lowest: 650000 }), null);
+  assert.equal(rankingSales([], { ...options, total: 0 }), null);
+});
+
+test('both tables keep the period and both lease counts on their matching cells', () => {
+  const tables = read(CHEAPEST).split('<div class="hdb-ranking">').slice(1);
+  assert.equal(tables.length, 2);
+  for (const [i, table] of tables.entries()) {
+    const part = table.split('</table>')[0];
+    assert.ok(part.includes('data-type="' + (i + 4) + '-room" data-from="2026-07" data-to="2026-12"'));
+    const counts = [...part.matchAll(/<small data-total="(\d+)"><b>(\d+)<\/b>(?: of (\d+))? sales/g)];
+    assert.equal(counts.length, 52);
+    for (const [, total, within, shown] of counts) {
+      assert.equal(total, shown ?? '0');
+      assert.ok(Number(within) <= Number(total));
+    }
+  }
+});
 
 test('the six-month guide separates individual prices from town medians in both feeds and FAQs', () => {
   const html = read(CHEAPEST);

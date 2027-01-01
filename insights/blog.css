@@ -338,6 +338,27 @@ html.jt-theme-dark .article-body .hdb-ranking select{border-color:#9db6ca}
   .article-body .hdb-ranking tbody td:nth-child(n+3){grid-column:1/3}
   .hdb-ranking select{width:100%;padding-inline:4px}
 }
+.hdb-ranking .rank-open,.rank-records button{min-height:44px;font:inherit;font-weight:600;line-height:1.3;cursor:pointer;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px 12px}
+.hdb-ranking .rank-open{font-size:.875rem;padding-inline:8px;margin:2px 0 6px;scroll-margin-block:96px}
+.hdb-ranking .rank-open:hover,.rank-records button:enabled:hover{text-decoration:underline;text-underline-offset:3px}
+.rank-records{width:min(32rem,94vw);max-width:94vw;max-height:88vh;max-height:88dvh;box-sizing:border-box;overscroll-behavior:contain;border:0;border-radius:14px;background:#fff;color:#142947;font-size:1rem;line-height:1.45;overflow-wrap:anywhere;padding:16px;margin:auto}
+.rank-records::backdrop{background:rgba(6,18,37,.65)}
+html.jt-theme-dark .rank-records{background:#0b1e3f;color:#e8ecf3}
+html:has(.rank-records[open]){overflow:hidden}
+.rank-records[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:8px}
+.rank-records>div:not([hidden]),.rank-records .ts-line{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.rank-records>div:first-child strong{flex:1;min-width:6em;font-size:1.1em}
+.rank-records p,.rank-records ul{margin:0;font-size:.925em;line-height:1.45}
+.rank-records label{display:flex;min-height:44px;gap:10px;align-items:center;cursor:pointer}
+.rank-records input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--emerald-text)}
+.rank-records ul{list-style:none;padding:0}
+.rank-records li{padding:10px 0;border-top:1px solid #8f9caa}
+.rank-records button:disabled{opacity:.55;cursor:default}
+.rank-records :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@container (max-width:42rem){
+  .article-body .hdb-ranking tbody th{align-content:center}
+  .hdb-ranking .rank-open{float:right;margin:4px 0 4px 6px}
+}
 @media(max-width:540px){
   .article-body .resale-compare :is(th,td){padding:10px 6px;line-height:1.4;font-size:.875rem}
 }
