@@ -20,7 +20,7 @@ export function groupRoomLabels(html) {
 }
 
 export const DETAIL_PAGES = [
-  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, network: 'MRT' },
+  { town: 'BUKIT BATOK', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT' },
   { town: 'JURONG WEST', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 400000, compareLeases: true, network: 'MRT' },
   { town: 'YISHUN', slug: 'maisonette', id: 'maisonette', noun: 'maisonette', type: 'Maisonette', model: /maisonette/i, rentFt: 'EXECUTIVE', compare: '4 ROOM', budget: 900000, compareLeases: true },
   { town: 'TAMPINES', slug: '3-room', id: '3-room', noun: '3-room flat', type: '3-room', ft: '3 ROOM', rentFt: '3 ROOM', compare: '4 ROOM', budget: 500000, network: 'MRT', added: '2026-12-28' },

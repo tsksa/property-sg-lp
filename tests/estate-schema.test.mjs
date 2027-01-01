@@ -1769,6 +1769,20 @@ test('three-room budget links use every qualifying lease and the same prices as 
   }
 });
 
+test('only matching 3-room budget examples link to the national lease comparison', () => {
+  const link = 'href="/hdb-prices/3-room-flat-prices.html#budget-by-lease"';
+  const tx = Array.from({ length: 10 }, () => sale({ flat_type: '3 ROOM', resale_price: '400000', remaining_lease: '59 years' }));
+  const render = (town, id, rows = tx) => budgetExample(town, { id, tx: rows }, '2026-12', esc);
+  for (const town of ['Jurong West', 'Bukit Batok', 'Jurong East', 'Yishun', 'Woodlands', 'Choa Chu Kang', 'Ang Mo Kio']) {
+    const example = render(town, '3-room');
+    assert.equal(example.split(link).length, 2, town);
+    assert.ok(example.includes('href="/buy/#resale-listings"'), town);
+    assert.ok(!render(town, '3-room', tx.slice(1)).includes(link), town);
+  }
+  assert.ok(!render('Jurong West', '5-room', tx.map(r => ({ ...r, flat_type: '5 ROOM' }))).includes(link));
+  assert.ok(!render('Sengkang', '3-room').includes(link));
+});
+
 test('budget examples count the exact threshold, compare lease years and handle missing evidence', () => {
   const row = { resale_price: '600000', remaining_lease: '60 years 00 months', street_name: 'A & B' };
   const sample = Array.from({ length: 10 }, (_, i) => ({ ...row, remaining_lease: i ? '59 years 11 months' : row.remaining_lease }));

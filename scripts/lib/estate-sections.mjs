@@ -934,6 +934,9 @@ export function budgetExample(t, { id, tx }, latestFullMonth, esc, types = []) {
     `<strong${attrs}>How many ${id} flats in ${esc(t)} sold for ${money(budget)} or less?</strong> ${matches.length} of ${tx.length} in the 12 months to ${monthLabel(latestFullMonth)}.${comparison ? '' : leaseNote}${streetNote}`,
     ...(comparison || []),
   ];
+  if (id === '3-room' && budget === 400000) {
+    paragraphs[paragraphs.length - 1] += '<br><a class="est-sell-alt" href="/hdb-prices/3-room-flat-prices.html#budget-by-lease">3-room sales by town (60+ years)</a><br>';
+  }
   paragraphs[paragraphs.length - 1] += ' <a href="/buy/#resale-listings">Compare listings and leases</a>.';
   const lines = paragraphs.map(p => `<p>${p}</p>`);
   if (sample) lines[0] = `<div data-ts-ceiling="${budget}">${lines[0]}</div>`;
