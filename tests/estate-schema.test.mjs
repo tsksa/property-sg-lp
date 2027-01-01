@@ -947,7 +947,7 @@ test('the first price comparison links to each flat type and repeats its publish
     const month = html.match(/Data to (\w+ \d{4}) \(data.gov.sg\)/)[1];
     assert.ok(summary.includes(`<caption>Median prices to ${month}</caption>`));
     assert.match(html, /median for all flat types<\/h2>/);
-    const optionalTwo = ['sengkang', 'tampines', 'woodlands'].includes(town) && html.includes('id="2-room"');
+    const optionalTwo = ['sengkang', 'tampines', 'woodlands'].includes(town) && html.includes('<section data-est="type" id="2-room">');
     if (byPrice.includes(town)) {
       if (town === 'bukit-merah' && html.includes('id="bukit-merah-budget"')) {
         assert.match(html, /<title>Bukit Merah HDB Resale Prices by Lease \| PropertySG<\/title>/);
@@ -1250,12 +1250,12 @@ test('titles carry the flat-type wording; no title or H1 says "for sale"', () =>
         queenstown: 'Queenstown HDB Resale Prices by Block and Type | PropertySG',
         sembawang: html.includes('id="sembawang-mrt"') ? 'Sembawang HDB Resale Prices by Type and MRT | PropertySG'
           : 'Sembawang 3- to 5-Room HDB Resale Prices | PropertySG',
-        sengkang: `Sengkang ${html.includes('id="2-room"') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
+        sengkang: `Sengkang ${html.includes('<section data-est="type" id="2-room">') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
         serangoon: 'Serangoon 3- to 5-Room HDB Resale Prices | PropertySG',
-        tampines: `Tampines ${html.includes('id="2-room"') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
+        tampines: `Tampines ${html.includes('<section data-est="type" id="2-room">') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
         'toa-payoh': 'Toa Payoh 3- to 5-Room HDB Resale Prices | PropertySG',
-        woodlands: `Woodlands ${html.includes('id="2-room"') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
-        yishun: html.includes('id="2-room"') && html.includes('id="3-room"')
+        woodlands: `Woodlands ${html.includes('<section data-est="type" id="2-room">') ? 2 : 3}- to 5-Room HDB Resale Prices | PropertySG`,
+        yishun: html.includes('<section data-est="type" id="2-room">') && html.includes('<section data-est="type" id="3-room">')
           ? 'Yishun 2- to 5-Room HDB and Maisonette Prices | PropertySG'
           : 'Yishun 5-Room HDB and Maisonette Prices | PropertySG',
       };

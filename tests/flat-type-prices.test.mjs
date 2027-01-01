@@ -171,7 +171,7 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
     for (const [town] of missing) {
       const slug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const target = `id="town-${slug}"`;
-      assert.ok(note.includes(`aria-description="No ${type} rank · ${period}" ${target} href="/hdb-prices/${slug}/">${town}<small>`), town);
+      assert.ok(note.includes(`aria-description="No ${type} rank · ${period}" ${target} href="/hdb-prices/${slug}/#${id}">${town}<small>`), town);
       assert.ok(read(`hdb-prices/${slug}/index.html`).includes('id="town-prices"'), town);
       assert.ok(!towns.some(row => row[0] === town), town);
     }
@@ -203,7 +203,9 @@ for (const { type, id, path: pagePath } of FLAT_TYPE_PAGES) {
         assert.ok(!source.includes(href) && !html.includes(`class="price-rank" id="${target}"`), town);
         assert.equal(html.split(`id="${target}"`).length, 2, town);
         const note = html.split(`id="${target}"`)[1].split('</a>')[0];
-        assert.match(note, /<small>(1 to 9 sales|No sales)<\/small>$/, town);
+        const n = Number(row[column + 1]);
+        const text = n === 1 ? '1 sale' : `${n || 'No'} sales`;
+        assert.ok(note.endsWith(`<small>${text}</small>`), town);
         assert.doesNotMatch(note, /rank|\$/i, town);
         continue;
       }
@@ -374,6 +376,28 @@ test('missing flat data never switches a guide to another flat type', () => {
   assert.match(budgetFinder(data), /value="4-room" data-count="120" selected/);
 });
 
+test('a saved town link opens the full flat type or an exact count when the town cannot rank', () => {
+  for (const { type, id, path } of FLAT_TYPE_PAGES) {
+    const column = hubCsv[0].indexOf(id.replace('-', '_') + '_sales');
+    assert.ok(column > 0);
+    for (const row of hubCsv.slice(1).filter(r => r[1] === 'town')) {
+      const town = row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const html = read(`hdb-prices/${town}/index.html`);
+      assert.equal(html.split(`id="${id}"`).length, 2, town + ' ' + id);
+      const n = Number(row[column]);
+      const fallback = html.split(`<section data-est="unranked" id="${id}" tabindex="-1">`)[1]?.split('</section>')[0];
+      if (n >= 10) {
+        assert.ok(!fallback && html.includes(`<section data-est="type" id="${id}">`), town);
+        continue;
+      }
+      const count = n === 1 ? '1 sale' : `${n || 'no'} sales`;
+      assert.ok(fallback?.includes(`${type} flats in ${row[0]} · <strong>${count}</strong>,`), town);
+      assert.ok(fallback.includes(`href="${path}#by-town">${type} ranks (10+ sales)`), town);
+      assert.doesNotMatch(fallback, /\$|Rank \d/);
+    }
+  }
+});
+
 test('the wording follows the data', () => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
   const page = FLAT_TYPE_PAGES.find((p) => p.type === '3-room');
@@ -387,7 +411,13 @@ test('the wording follows the data', () => {
   assert.equal(st.n, 122);
   assert.match(flatTypeCopy(st).title, /^3-Room HDB Resale Prices 2026: \$500k Median \| PropertySG$/);
   const body = flatTypeBody({ st, others: [st], valueCard: '', detailPaths: ['/hdb-prices/yishun/3-room/'], esc: String });
-  assert.ok(body.includes('id="town-bishan" href="/hdb-prices/bishan/">Bishan<small>1 to 9 sales</small>'));
+  assert.ok(body.includes('id="town-bishan" href="/hdb-prices/bishan/#3-room">Bishan<small>9 sales</small>'));
+  assert.ok(body.includes('The ranked towns accounted for 113 of Singapore’s 122 sales.'));
+  const withoutBishan = rows.filter(r => r.town !== 'BISHAN');
+  const one = flatTypeStats({ all: [...withoutBishan, ...sale({ town: 'BISHAN' })], window12, page });
+  const single = flatTypeBody({ st: one, others: [one], valueCard: '', detailPaths: [], esc: String });
+  assert.ok(single.includes('Bishan<small>1 sale</small>'));
+  assert.ok(single.includes('One sale fell outside the ranking.'));
   // One more sale restores the original fragment to the table, with no duplicate ID.
   const more = flatTypeStats({ all: [...rows, ...sale({ town: 'BISHAN', resale_price: '700000' })], window12, page });
   const ranked = flatTypeBody({ st: more, others: [more], valueCard: '', detailPaths: [], esc: String });
@@ -439,7 +469,7 @@ test('Executive wording: no new flats, thin groups and ties', () => {
   assert.match(body, /No Executive flat sold with 80 years or more left\. Executive flats with 60 to 79/);
   assert.match(body, /Higher floors did not sell for more overall: floors 13 to 24/);
   assert.match(body, /data-label="Floor">25 and above<\/td><td role="cell" data-label="Median price">–<\/td>/);
-  assert.ok(body.includes('id="town-punggol" href="/hdb-prices/punggol/">Punggol<small>No sales</small>'));
+  assert.ok(body.includes('id="town-punggol" href="/hdb-prices/punggol/#executive">Punggol<small>No sales</small>'));
   assert.match(body, /another 2 maisonette sales as 5-room flats/);
   assert.match(body, /for a maisonette at Blk 1/);
   assert.match(body, /href="\/hdb-prices\/yishun\/maisonette\/"/);
