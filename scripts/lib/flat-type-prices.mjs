@@ -369,6 +369,51 @@ ${table('2-room sales with at least ' + area + ' m² and 60 years left for up to
   <p>Of the ${num(sample.within)} 2-room HDB flats sold for ${money(upper)} or less in Singapore from ${period(st)}, <strong>${num(sample.matches.length)} had at least ${area} m² and 60 years left on the lease</strong> at sale.${first ? ' ' + first : ''} Floor areas are approximate.</p>${tableHtml}`;
 }
 
+// Rank sales meeting both conditions. Towns with fewer than ten matches
+// still contribute to the Singapore count and median.
+function threeRoomComparison(st, townLink, esc) {
+  if (st.page.id !== '3-room') return '';
+  const limit = 400_000;
+  const within = st.rows.filter(r => priceOf(r) <= limit);
+  const heading = `
+  <h3 id="budget-by-lease">Which towns had the most 3-room sales up to ${money(limit)} with 60+ years left?</h3>`;
+  if (within.some(r => !r.town || priceOf(r) <= 0 || remainingYears(r) === null || remainingYears(r) < 0)) {
+    return heading + '<p>Some sale records are incomplete. Check the lease and price on the individual town pages.</p>';
+  }
+  if (!within.length) return `${heading}\n  <p>No 3-room flats sold at this price or below in Singapore from ${period(st)}.</p>`;
+  const matches = within.filter(r => remainingYears(r) >= 60);
+  const groups = st.towns.map(t => ({
+    ...t, within: within.filter(r => slug(r.town) === t.slug).length,
+    sales: matches.filter(r => slug(r.town) === t.slug),
+  })).filter(t => t.sales.length >= MIN_TYPE_SALES)
+    .sort((a, b) => b.sales.length - a.sales.length || a.town.localeCompare(b.town));
+  const national = `In Singapore, <strong>${num(matches.length)} of ${num(within.length)}</strong> <span class="room-label">3-room</span> ${within.length === 1 ? 'flat' : 'flats'} sold for ${money(limit)} or less from ${period(st)} had at least 60 years left on the lease at sale.`;
+  const median = matches.length >= MIN_TYPE_SALES ? ` The median for those ${num(matches.length)} sales was ${money(medPrice(matches))}.` : '';
+  if (!groups.length) return `${heading}
+  <p>${national}${median} No town had ${MIN_TYPE_SALES} sales meeting both conditions.</p>`;
+  const count = groups[0].sales.length;
+  const leaders = groups.filter(t => t.sales.length === count).map(t => esc(t.town));
+  const lead = leaders.length === 1 ? `${leaders[0]} had the most qualifying sales (${num(count)}).`
+    : `${list(leaders)} tied for the most with ${num(count)} sales each.`;
+  const missing = matches.length - groups.reduce((n, t) => n + t.sales.length, 0);
+  const omitted = missing ? ` The Singapore total includes ${num(missing)} more ${missing === 1 ? 'sale' : 'sales'} in towns with fewer than ${MIN_TYPE_SALES} matches.` : '';
+  // Match the budget finder’s sales dialog. The two counts open different lists.
+  const labels = ['Town', 'In budget', '60+ years left', 'Median, 60+ yrs'];
+  const rows = groups.map(t => {
+    const cells = [townLink(t), num(t.within), num(t.sales.length), money(medPrice(t.sales))];
+    return `      <tr role="row" data-slug="${t.slug}" data-total="${t.n}" data-matched="${t.within}" data-long="${t.sales.length}">${cells.map((c, i) => `<td${i ? '' : ' class="l"'} role="cell" data-label="${labels[i]}">${c}</td>`).join('')}</tr>`;
+  });
+  return `${heading}
+  <p>${lead} ${national}${median}</p>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room sales up to ${money(limit)} by remaining lease" data-budget-example="3-room" data-limit="${limit}">
+    <thead role="rowgroup"><tr role="row">${labels.map((label, i) => `<th scope="col" role="columnheader"${i ? '' : ' class="l"'}>${label}</th>`).join('')}</tr></thead>
+    <tbody role="rowgroup">
+${rows.join('\n')}
+    </tbody>
+  </table></div>
+  <p>“In budget” includes all leases. The median covers only sales in budget with 60+ years left.${omitted}</p>`;
+}
+
 // Saved table links and CSVs can outlive a town’s place in the ranking.
 // Keep its fragment on the current status until it qualifies again.
 function unrankedTowns(st, esc) {
@@ -420,12 +465,13 @@ export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder =
   const leaders = ranked.filter((t, i) => i < 3 || t.count === ranked[2].count);
   const leadingTowns = list(leaders.map(t => `${townLink(t)} (${num(t.count)})`));
   const space = twoRoomComparison(st, esc);
+  const leases = threeRoomComparison(st, townLink, esc);
   const wa = encodeURIComponent(`Hi Joe, can you check what my ${type} HDB flat could sell for? It is at Block [number], [street].`);
   const terrace = st.highest !== st.highestFlat;
   return `${valueCard}
   <nav class="town-nav" aria-label="On this page">
     <a href="#by-town">By town</a>
-    <a href="#budget">Budget</a>${space ? '\n    <a href="#space-and-lease">Size and lease</a>' : ''}${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
+    <a href="#budget">Budget</a>${leases ? '\n    <a href="#budget-by-lease">$400k and lease</a>' : ''}${space ? '\n    <a href="#space-and-lease">Size and lease</a>' : ''}${st.kinds ? '\n    <a href="#maisonettes">Maisonettes</a>' : ''}${st.adjoined?.length ? '\n    <a href="#jumbo-flats">Jumbo flats</a>' : ''}
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
@@ -441,9 +487,9 @@ ${table(`${type} HDB resale prices by town`, ['Town', 'Median price', 'Lease lef
 ${table(`${type} flats sold within each budget`, ['Budget', 'Sold within it', 'Share', 'Towns'],
     st.budgets.map((b) => [money(b.budget), num(b.n), share(b.n, st.n), `${b.towns} of ${enough.length}`]))}
   <p>A town counts in the last column if at least half its sales were within budget.</p>${finder ? `
-  <div id="resale-budgets">${finder}
-  </div>` : ''}
-  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths, esc }) : ''}
+  <div id="resale-budgets">${leases}${finder}
+  </div>` : leases}
+  <p${leases ? ' class="md-gap"' : ''}><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>${space}${st.kinds ? kindsHtml({ st, townLink, detailPaths, esc }) : ''}
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>${esc(leaseText(st))}</p>
 ${table(`${type} HDB resale prices by remaining lease`, ['Lease left at sale', 'Median price', 'Sales'],

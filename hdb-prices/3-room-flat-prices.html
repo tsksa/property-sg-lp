@@ -586,6 +586,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <nav class="town-nav" aria-label="On this page">
     <a href="#by-town">By town</a>
     <a href="#budget">Budget</a>
+    <a href="#budget-by-lease">$400k and lease</a>
     <a href="#by-lease">Lease</a>
     <a href="#by-floor">Floor</a>
     <a href="#your-flat">Your flat</a>
@@ -639,6 +640,17 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   </table></div>
   <p>A town counts in the last column if at least half its sales were within budget.</p>
   <div id="resale-budgets">
+  <h3 id="budget-by-lease">Which towns had the most <span class="room-label">3-room</span> sales up to $400,000 with 60+ years left?</h3>
+  <p>Bukit Batok had the most qualifying sales (41). In Singapore, <strong>92 of 1,851</strong> <span class="room-label">3-room</span> flats sold for $400,000 or less from Jan 2026 to Dec 2026 had at least 60 years left on the lease at sale. The median for those 92 sales was $390,000.</p>
+  <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room sales up to $400,000 by remaining lease" data-budget-example="3-room" data-limit="400000">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="l">Town</th><th scope="col" role="columnheader">In budget</th><th scope="col" role="columnheader">60+ years left</th><th scope="col" role="columnheader">Median, 60+ yrs</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row" data-slug="bukit-batok" data-total="318" data-matched="118" data-long="41"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/bukit-batok/3-room/">Bukit Batok</a></td><td role="cell" data-label="In budget">118</td><td role="cell" data-label="60+ years left">41</td><td role="cell" data-label="Median, 60+ yrs">$385,000</td></tr>
+      <tr role="row" data-slug="yishun" data-total="421" data-matched="90" data-long="19"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/yishun/3-room/">Yishun</a></td><td role="cell" data-label="In budget">90</td><td role="cell" data-label="60+ years left">19</td><td role="cell" data-label="Median, 60+ yrs">$395,000</td></tr>
+      <tr role="row" data-slug="jurong-west" data-total="308" data-matched="194" data-long="17"><td class="l" role="cell" data-label="Town"><a href="/hdb-prices/jurong-west/3-room/">Jurong West</a></td><td role="cell" data-label="In budget">194</td><td role="cell" data-label="60+ years left">17</td><td role="cell" data-label="Median, 60+ yrs">$393,000</td></tr>
+    </tbody>
+  </table></div>
+  <p>“In budget” includes all leases. The median covers only sales in budget with 60+ years left. The Singapore total includes 15 more sales in towns with fewer than 10 matches.</p>
     <div class="budget-finder" hidden data-month="2026-12" data-period="Dec 2026" data-min="10">
       <form aria-label="Compare recorded sales by budget" autocomplete="off" novalidate>
         <label for="budget-type">Flat type
@@ -684,7 +696,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
     </dialog>
     <script type="module" src="/assets/hdb-budget.mjs"></script>
   </div>
-  <p><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>
+  <p class="md-gap"><a href="/hdb-prices/#resale-budgets">See budget examples for other flat types</a>.</p>
   <h2 id="by-lease">Prices by remaining lease</h2>
   <p>3-room flats with 80 years or more left sold for a median $565,000. Those with under 60 years left sold for $410,000. Newer flats are often in different towns and taller blocks, so lease is not the only reason for the gap.</p>
   <div class="tbl md-table"><table class="mini" role="table" aria-label="3-room HDB resale prices by remaining lease">

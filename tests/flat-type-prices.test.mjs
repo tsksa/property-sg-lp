@@ -432,6 +432,72 @@ test('a saved town link opens the full flat type or an exact count when the town
   }
 });
 
+test('3-room budget and lease leaders include ties and require ten matches for a town median', () => {
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const page = FLAT_TYPE_PAGES.find(p => p.type === '3-room');
+  const sales = (town, n, lease, price) => Array.from({ length: n }, (_, i) => ({
+    town, month: window12[i % 12], flat_type: '3 ROOM', block: '1', street_name: 'ST 1',
+    storey_range: '04 TO 06', floor_area_sqm: '67', flat_model: 'New Generation',
+    remaining_lease: lease, resale_price: String(price),
+  }));
+  const render = (rows) => {
+    const all = [...sales('YISHUN', 50, '75 years', 400001), ...sales('BEDOK', 50, '59 years 11 months', 330000), ...rows];
+    const st = flatTypeStats({ all, window12, page });
+    return flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String })
+      .split('id="budget-by-lease">')[1].split('<h2')[0];
+  };
+  const nine = sales('WOODLANDS', 9, '80 years', 350000);
+  const html = render([...nine, ...sales('YISHUN', 10, '60 years', 400000), ...sales('BEDOK', 10, '70 years', 375000)]);
+  assert.match(html, /Bedok and Yishun tied for the most with 10 sales each/);
+  assert.match(html, /29 of 79<\/strong>/);
+  assert.match(html, /median for those 29 sales was \$375,000/);
+  assert.match(html, /9 more sales in towns with fewer than 10 matches/);
+  assert.match(html, /data-slug="bedok" data-total="60" data-matched="60" data-long="10"/);
+  assert.doesNotMatch(html, /data-slug="woodlands"/);
+  const small = render(nine);
+  assert.match(small, /No town had 10 sales/);
+  assert.doesNotMatch(small, /<table|median/);
+  const missing = render([...nine, ...sales('YISHUN', 10, '', 400000)]);
+  assert.match(missing, /incomplete/);
+  assert.doesNotMatch(missing, /<table|median/);
+});
+
+test('3-room budget counts, lease medians and sale links agree with the town records', () => {
+  const html = read('hdb-prices/3-room-flat-prices.html');
+  assert.ok(read('hdb-prices/index.html').includes('href="/hdb-prices/3-room-flat-prices.html#budget-by-lease"'));
+  assert.ok(html.includes('href="#budget-by-lease"'));
+  const section = html.split('id="budget-by-lease">')[1].split('<h2')[0];
+  const expected = [];
+  const all = [];
+  let within = 0;
+  const middle = prices => {
+    const sorted = [...prices].sort((a, b) => a - b);
+    return Math.round((sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2);
+  };
+  for (const entry of fs.readdirSync(path.join(ROOT, 'hdb-prices'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const town = entry.name;
+    const sales = JSON.parse(read(`hdb-prices/${town}/sales.json`)).sales['3-room'] || [];
+    const matched = sales.filter(r => r[6] <= 400000);
+    const prices = matched.filter(r => r[5] >= 60).map(r => r[6]);
+    within += matched.length;
+    all.push(...prices);
+    if (prices.length >= 10) expected.push([town, sales.length, matched.length, prices.length, middle(prices)]);
+  }
+  expected.sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0]));
+  assert.ok(section.includes(`${all.length.toLocaleString('en-SG')} of ${within.toLocaleString('en-SG')}</strong>`));
+  if (all.length >= 10) assert.ok(section.includes(`$${middle(all).toLocaleString('en-SG')}`));
+  if (expected.length) assert.ok(section.includes('data-budget-example="3-room" data-limit="400000"'));
+  const actual = [...section.matchAll(/data-slug="([^"]+)" data-total="(\d+)" data-matched="(\d+)" data-long="(\d+)">(.*?)<\/tr>/g)]
+    .map(([, town, total, matched, long, cells]) => {
+      assert.ok(cells.includes(`href="/hdb-prices/${town}/`));
+      const figures = [...cells.matchAll(/>([\d,$]+)<\/td>/g)].map(m => num(m[1]));
+      assert.deepEqual(figures.slice(0, 2), [Number(matched), Number(long)]);
+      return [town, Number(total), ...figures];
+    });
+  assert.deepEqual(actual, expected);
+});
+
 test('the wording follows the data', () => {
   const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
   const page = FLAT_TYPE_PAGES.find((p) => p.type === '3-room');

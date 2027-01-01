@@ -750,6 +750,9 @@ export function budgetTables({ inWin, indexRows, latestFullMonth, DATASET, esc, 
     <p>${esc(longer.town)} had the most ${typeLabel(ft)} sales at ${money(budget)} or less with at least 60 years left on the lease (${count(longer.long)} of ${count(withLease)} nationwide).${contrast}</p>`;
     }
     const label = `${typeLabel(ft)} flats at ${money(budget)} or less`;
+    if (ft === '3 ROOM') {
+      comparison += '\n    <p><a href="/hdb-prices/3-room-flat-prices.html#budget-by-lease">Compare 3-room prices with at least 60 years left</a></p>';
+    }
     const rows = towns.map(row => `      <tr data-slug="${row.s}" data-total="${row.total}" data-matched="${row.n}" data-long="${row.long}"><td class="l"><a href="/hdb-prices/${row.s}/#${typeId(ft)}">${esc(row.town)}</a></td><td>${count(row.n)} of ${count(row.total)}</td><td>${count(row.long)}</td></tr>`);
     panels.push(`    <details class="blk"${panels.length ? '' : ' open'}>
     <summary>${label}</summary>
