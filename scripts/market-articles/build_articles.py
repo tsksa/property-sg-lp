@@ -486,6 +486,23 @@ ARTICLES.append(('cheapest-4-room-5-room-hdb-resale-flats', a3))
 # The 2Q 2026 edition (singapore-rental-market-2q-2026.html) is kept as a static page:
 # its prose quotes 2Q figures, so it is no longer rebuilt from the current quarter's data.
 def a4():
+    def town_table(label, columns, data):
+        # Use one set of headings for both the desktop columns and phone labels.
+        headers = ''.join(f'<th scope="col" role="columnheader">{esc(name)}</th>' for name in columns)
+        rows = []
+        for link, *values in data:
+            assert len(values) == len(columns) - 1
+            cells = ''.join(f'<td role="cell" data-label="{esc(name)}">{esc(value)}</td>'
+                            for name, value in zip(columns[1:], values))
+            rows.append(f'    <tr role="row"><th scope="row" role="rowheader">{link}</th>{cells}</tr>')
+        body = '\n'.join(rows)
+        return f'''<table class="resale-compare rent-towns" aria-label="{esc(label)}" role="table">
+  <thead role="rowgroup"><tr role="row">{headers}</tr></thead>
+  <tbody role="rowgroup">
+{body}
+  </tbody>
+</table>'''
+
     rows = []
     towns = sorted(t2.keys())
     for town in towns:
@@ -497,11 +514,15 @@ def a4():
         ch = ch.replace('+0.0%', '0.0%').replace('-', '−')
         f = lambda v: money(v) if v else '—'
         rental_link = f'<a href="/hdb-prices/{town_slug(town)}/#rent">{town_label(town)}</a>'
-        rows.append(f"    <tr><th scope=\"row\">{rental_link}</th><td>{f(r3)}</td><td>{f(r4)}</td><td>{ch}</td><td>{f(r5)}</td></tr>")
-    rent_table = '\n'.join(rows)
+        rows.append((rental_link, f(r3), f(r4), ch, f(r5)))
+    rent_table = town_table('HDB median monthly rent by town and flat type, 3Q 2026',
+                            ('Town', '3-room', '4-room', '4-room, year on year', '5-room'), rows)
     y4 = sorted([('4 ROOM', t, rent_of(RENT_QUARTER, t, '4-RM'), int(rec['4 ROOM']['med']), rec['4 ROOM']['n'], rent_of(RENT_QUARTER, t, '4-RM') * 12 / rec['4 ROOM']['med'] * 100)
                  for t, rec in t2.items() if rec['4 ROOM']['n'] >= MIN_DEALS_YIELD and rent_of(RENT_QUARTER, t, '4-RM')], key=lambda y: -y[5])
-    yrows = '\n'.join(f"    <tr><th scope=\"row\">{town_link(y[1])}</th><td>{money(y[2])}</td><td>{money(y[3])}</td><td>{y[5]:.1f}%</td></tr>" for y in y4)
+    yield_table = town_table('Indicative gross rental yield for 4-room HDB flats by town, 3Q 2026',
+                             ('Town (4-room)', 'Median rent', 'Median resale price', 'Gross yield', 'Resale records'),
+                             [(town_link(town), money(rent), money(price), f'{rate:.1f}%', str(count))
+                              for _, town, rent, price, count, rate in y4])
     body = f'''
 <div class="callout"><strong>How much does it cost to rent a 4-room HDB flat?</strong><p>In 3Q 2026, the middle half of monthly rents in Singapore’s public 4-room records fell between <strong>$3,100 and $3,700</strong>. HDB’s town medians ranged from $3,000 in Bukit Panjang to $4,800 in the Central Area.</p>
 <p><a href="#hdb-median-rents-by-town">Check rents by town</a>, <a href="#hdb-rents-after-september">see October and November rents</a> or <a href="#rental-renewal">compare a renewal with a month of vacancy</a>.</p></div>
@@ -533,15 +554,9 @@ def a4():
 
 <h2 id="hdb-median-rents-by-town">HDB median rents by town</h2>
 <p>These are <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">HDB’s published monthly rents</a> for July to September 2026. The change compares the same quarter a year earlier. A dash means HDB did not publish a median. <a href="https://www.hdb.gov.sg/managing-my-home/home-ownership/renting-out-a-flat-or-bedrooms/renting-out-a-flat/rental-statistics" rel="noopener">HDB rounds to the nearest $10</a> and withholds medians for fewer than 20 transactions.</p>
-<p>Select a town to see its rolling 12-month rental figures and record counts. The quarterly and 12-month figures cover different periods.</p>
-<div class="table-scroll" style="overflow-x:auto">
-<table class="resale-compare rent-towns" aria-label="HDB median monthly rent by town and flat type, 3Q 2026">
-  <thead><tr><th scope="col">Town</th><th scope="col">3-room</th><th scope="col">4-room</th><th scope="col">4-room, year on year</th><th scope="col">5-room</th></tr></thead>
-  <tbody>
+<p>Select a town for median rents and rental counts by flat type. Check the approval months on the town page before comparing them with this quarter.</p>
+<a class="launch-skip" href="#gross-rental-yield-by-town">Skip to 4-room rental yields</a>
 {rent_table}
-  </tbody>
-</table>
-</div>
 <p>Four-room rents rose year on year in 19 of the 25 towns with a published median. Five were unchanged and only Ang Mo Kio fell. Queenstown’s median was $4,300, compared with $3,600 in Jurong West. That $700 monthly difference adds up to $8,400 over a year.</p>
 <h3>Why does Jurong West show both $3,600 and $3,500?</h3>
 <p>HDB published $3,600 for a 4-room flat in Jurong West in 3Q 2026. The median of the 263 public records for the same town, flat type and quarter was $3,500. The public file covers fewer rentals across Singapore than HDB’s headline total. The figures alone do not explain the full difference. The town table and gross yields here use HDB’s published rent.</p>
@@ -573,15 +588,10 @@ def a4():
 
 <h2 id="gross-rental-yield-by-town">Gross rental yield by town</h2>
 <p>Multiply HDB’s monthly 4-room rent by 12 and divide by the median 4-room sale price in the same town. The sale prices come from <a href="hdb-resale-prices-3q-2026-by-town.html#3q-2026-resale-prices-by-town">public resale records for 3Q 2026</a>. The two groups of flats can differ in age, condition and location.</p>
+<p>Jurong West (8.0%) and Jurong East (7.8%) had the highest estimated gross yields in 3Q 2026. The table ranks towns by yield before rounding and shows how many 4-room sales each median price is based on.</p>
 <p>Of the 25 towns with a published 4-room rent, 24 had at least 20 public sales. Marine Parade had only seven, so it appears in the rent table but has no yield estimate.</p>
-<div class="table-scroll" style="overflow-x:auto">
-<table class="resale-compare rent-towns" aria-label="Indicative gross rental yield for 4-room HDB flats by town, 3Q 2026">
-  <thead><tr><th scope="col">Town (4-room)</th><th scope="col">Median rent</th><th scope="col">Median resale price</th><th scope="col">Gross yield</th></tr></thead>
-  <tbody>
-{yrows}
-  </tbody>
-</table>
-</div>
+<a class="launch-skip" href="#rental-renewal">Skip to the lease renewal example</a>
+{yield_table}
 <p>For Jurong West, $3,600 a month gives $43,200 a year. Dividing by $538,000 gives about 8.0% gross. Queenstown’s rent was higher, but its $1,065,000 median sale price brings the ratio down to 4.8%. Neither figure accounts for tax, maintenance, agent fees or empty months.</p>
 
 <h2 id="what-private-landlords-are-seeing">What private landlords are seeing</h2>
@@ -608,7 +618,7 @@ def a4():
 <p><a href="/rent-out/">List your flat for rent with me</a> or <a href="/#book">book a call</a> to compare renting with selling on your own flat. <a href="property-agent-commission-singapore.html">The commission guide</a> covers what a rental agent's fee should include. Looking for a home to rent instead? See <a href="/rent/">how a tenant’s agent helps</a>.</p>
 
 <h2 id="sources-and-review-date">Sources and review date</h2>
-<p>Updated <time datetime="2026-12-24">24 December 2026</time>. HDB’s <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> and URA’s <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a> were released on 23 October 2026.</p>
+<p>Town comparisons updated <time datetime="2027-01-01">1 January 2027</time>. HDB’s <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply" rel="noopener">3rd Quarter 2026 public housing data</a> and URA’s <a href="https://www.ura.gov.sg/news/media/pr26-73/" rel="noopener">3rd Quarter 2026 real estate statistics</a> were released on 23 October 2026.</p>
 <p>Calculations use HDB’s <a href="https://data.gov.sg/datasets/d_23000a00c52996c55106084ed0339566/view" rel="noopener">town rent medians</a>, <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view" rel="noopener">individual rental records</a> and <a href="https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view" rel="noopener">resale prices</a> downloaded on 24 December 2026 under the <a href="https://data.gov.sg/open-data-licence" rel="noopener">Singapore Open Data Licence</a>. Rental records use approval dates and resale records use registration dates. Public files can change after publication.</p>
 '''
     faqs = [
@@ -618,7 +628,7 @@ def a4():
         ('Did private condo rents rise in 3Q 2026?', 'URA’s private rental index rose 1.3% in 3Q 2026. Non-landed rents rose 3.1% in the suburbs and 1.5% in the city fringe and fell 0.3% in the city centre, while vacancy of completed private homes rose to 7.2%.'),
     ]
     return dict(slug='singapore-rental-market-3q-2026', title='Singapore Rental Market 3Q 2026: Landlord Guide', cat='Renting out', mins=8,
-                published='2026-10-31', modified='2026-12-24',
+                published='2026-10-31', modified='2027-01-01',
                 headline='Singapore’s rental market in 3Q 2026: HDB rents by town, yields, and what landlords can expect',
                 crumb='Rental market 3Q 2026',
                 desc='Compare HDB rental prices by town and flat type in 3Q 2026, check October and November rents and see when renewing beats a month of vacancy.',
