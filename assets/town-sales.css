@@ -185,14 +185,17 @@ section[data-est][id],#estateLeadForm{scroll-margin-top:88px}
 #main #town-prices td:nth-child(3) { white-space: nowrap; }
 #town-prices a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 
-#recent-ranks { margin-top: 14px; border-block: 1px solid rgba(120,135,155,.38); }
-#recent-ranks summary { cursor: pointer; font-weight: 700; padding-block: 12px; text-wrap: balance; }
-#recent-ranks :is(summary,a) { scroll-margin-block: max(96px,4rem); }
-#recent-ranks :is(summary,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-#recent-ranks .tbl { margin-block: 10px 14px; }
-#recent-ranks tbody th { font: inherit; letter-spacing: 0; text-transform: none; }
-#recent-ranks a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-#recent-ranks small { display: block; white-space: normal; text-wrap: balance; }
+.town-comparison { margin-top: 14px; border-block: 1px solid rgba(120,135,155,.38); }
+.town-comparison summary { cursor: pointer; font-weight: 700; padding-block: 12px; text-wrap: balance; }
+.town-comparison :is(summary,a) { scroll-margin-block: max(96px,4rem); }
+.town-comparison :is(summary,a,#recent-ranks):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.town-comparison .tbl { margin-block: 10px 14px; }
+.town-comparison tbody th { font: inherit; letter-spacing: 0; text-transform: none; }
+.town-comparison a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.town-comparison td { font-variant-numeric: tabular-nums; white-space: normal; text-wrap: balance; }
+.town-comparison td::first-line { font-weight: 600; }
+.town-comparison p:last-child { margin-bottom: 10px; }
+#recent-ranks { scroll-margin-block-start: max(164px,10rem); }
 
 #jumbo-sales { margin-top: 12px; }
 #jumbo-sales summary { padding-block: 12px; text-wrap: balance; cursor: pointer; font-weight: 700; scroll-margin-block: max(96px,4rem); }

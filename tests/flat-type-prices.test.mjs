@@ -628,26 +628,30 @@ const recentExample = (otherSales) => {
   return flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String });
 };
 
-test('town comparisons use the national three-month prices, counts and links for each flat type', () => {
+test('CSV links land inside a town comparison with both national rankings and counts', () => {
   const towns = hubCsv.slice(1).filter(row => row[1] === 'town');
   const national = FLAT_TYPE_PAGES.map(page =>
     read(page.path.slice(1)).split('<details class="recent-prices">')[1].split('</details>')[0]);
+  const csv = read('hdb-prices/' + RANK_COMPARISON_CSV);
+  const to = csv.split('\n')[1].split(',')[2];
   for (const [name] of towns) {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const html = read(`hdb-prices/${slug}/index.html`);
-    const section = html.split('<details id="recent-ranks">')[1].split('</details>')[0];
-    assert.ok(section.includes(`Compare 3-month prices and ranks in ${name}`));
-    const rows = [...section.matchAll(/<th scope="row"><a href="([^"]+)">([^<]+)<\/a><\/th><td>(.*?)<\/td><td>([\d,]+)<\/td>/g)];
+    const section = html.split('<details class="town-comparison">')[1].split('</details>')[0];
+    assert.ok(section.includes(`Compare 3-month and 12-month ranks in ${name}`));
+    assert.ok(section.includes('</summary>\n    <p id="recent-ranks" tabindex="-1">'));
+    assert.equal(html.match(/id="recent-ranks"/g).length, 1);
+    assert.ok(section.includes(`href="/hdb-prices/${RANK_COMPARISON_CSV}" download="hdb-town-rankings-to-${to}.csv"`));
+    assert.ok(section.includes('<th scope="col">3 months</th><th scope="col">12 months</th>'));
+    const rows = [...section.matchAll(/<th scope="row"><a href="([^"]+)">([^<]+)<\/a><\/th><td>(.*?)<\/td><td>(.*?)<\/td>/g)];
     assert.equal(rows.length, FLAT_TYPE_PAGES.length, name);
-    rows.forEach(([, href, label, price, count], i) => {
+    rows.forEach(([, href, label, quarter, year], i) => {
       const page = FLAT_TYPE_PAGES[i];
       assert.equal(href, page.path + '#recent-towns');
       assert.equal(label, page.type);
-      const row = national[i].split(`href="/hdb-prices/${slug}/`)[1].split('</tr>')[0];
-      const cell = row.split('data-label="3 months">')[1].split('</td>')[0];
-      const expected = cell.replaceAll('<br>', ' ').replace(/<[^>]+>/g, '');
-      const sold = count === '1' ? 'sale' : 'sales';
-      assert.equal(`${price.replace(/<[^>]+>/g, '')} ${count} ${sold}`, expected, name);
+      const row = national[i].replaceAll('<span class="md-note">', '').replaceAll('</span>', '').split(`href="/hdb-prices/${slug}/`)[1].split('</tr>')[0];
+      assert.equal(quarter, row.split('data-label="3 months">')[1].split('</td>')[0], name);
+      assert.equal(year, row.split('data-label="12 months">')[1].split('</td>')[0], name);
     });
   }
 });
@@ -712,11 +716,12 @@ test('all five comparison tables and the hub link the same two-period download',
 test('recent town rankings include every tied town and suppress prices for small or empty groups', () => {
   const group = recentTownRanks(recentStats(10));
   const render = (slug) => recentRanksForTown([group], slug, 'Town', String);
-  assert.ok(render('yishun').includes('$450,000 <small>Joint rank 1 of 3</small>'));
-  assert.ok(render('bishan').includes('$710,000 <small>Rank 3 of 3</small>'));
-  assert.ok(render('geylang').includes('<td>Unranked</td><td>9</td>'));
-  assert.ok(render('missing').includes('<td>Unranked</td><td>0</td>'));
-  assert.ok(render('missing').includes('No flat type here reached the 10 sales'));
+  assert.ok(render('yishun').includes('$450,000<br>Joint rank 1 of 3<br>10 sales'));
+  assert.ok(render('yishun').includes('$510,000<br>Rank 2 of 3<br>50 sales'));
+  assert.ok(render('bishan').includes('$710,000<br>Rank 3 of 3<br>10 sales'));
+  assert.equal(render('geylang').match(/Unranked<br>9 sales/g).length, 2);
+  assert.equal(render('missing').match(/Unranked<br>0 sales/g).length, 2);
+  assert.doesNotMatch(render('missing'), /\$|undefined|NaN/);
 });
 
 test('town guides omit comparisons with only one qualifying town', () => {

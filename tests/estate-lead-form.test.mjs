@@ -309,7 +309,8 @@ async function linkedTown({ top = -114, hash = '#rent', type = 'navigate', early
     querySelector: selector => {
       const anchor = {
         '#rent': 'section[data-est]', '#3-room': 'section[data-est]', '#estateLeadForm': '#estateLeadForm',
-        '#town-ranks': '#town-ranks', '#queenstown-mrt': 'section[data-est] > h3[id$="-mrt"]',
+        '#town-ranks': '#town-ranks', '#recent-ranks': '#recent-ranks',
+        '#queenstown-mrt': 'section[data-est] > h3[id$="-mrt"]',
         '#pasir-ris-budget': 'section[data-est] > [data-ts-ceiling]', '#medians': '#medians',
       }[hash];
       return target && anchor && selector.split(', ').includes(anchor + ':target') ? section : null;
@@ -340,7 +341,7 @@ test('a displaced price or valuation link settles once after the checklist and f
 });
 
 test('shared ranking, MRT and budget links settle after the seller checklist without overriding input', async () => {
-  for (const hash of ['#town-ranks', '#queenstown-mrt', '#pasir-ris-budget']) {
+  for (const hash of ['#town-ranks', '#recent-ranks', '#queenstown-mrt', '#pasir-ris-budget']) {
     assert.deepEqual(await linkedTown({ hash, top: 590 }), [['start', 'instant']], hash);
     assert.deepEqual(await linkedTown({ hash, top: 96 }), [], hash);
     assert.deepEqual(await linkedTown({ hash, top: 590, late: 'wheel' }), [], hash);

@@ -99,10 +99,10 @@
         if (guard.signal.aborted) return;
         guard.abort();
         if (window.location.hash !== fragment) return;
-        // The rankings heading and the MRT and budget comparisons sit below
+        // The rankings and the MRT and budget comparisons sit below
         // the checklist too. A shared link can point directly into a section.
         var target = document.querySelector(
-          'section[data-est]:target, #estateLeadForm:target, #town-ranks:target, ' +
+          'section[data-est]:target, #estateLeadForm:target, #town-ranks:target, #recent-ranks:target, ' +
           'section[data-est] > h3[id$="-mrt"]:target, section[data-est] > [data-ts-ceiling]:target'
         );
         if (!target) return;
