@@ -325,8 +325,11 @@ test('every flat type with enough sales gets its own section, headed the way peo
     const rows = [...table.matchAll(/<tr><td>(?:<a href="#([^"]+)">)?([^<]+)(?:<\/a>)?<\/td><td>.*?<\/td><td>[^<]+<\/td><td>(?:<a [^>]+>)?(\d+)(?: sales<\/a>)?<\/td><\/tr>/g)];
     assert.equal(rows.length, (table.match(/<tr><td>/g) || []).length, town);
     assert.ok(rows.length >= 2, `${town}: flat-type table not found`);
-    for (const [, id, , n] of rows) {
-      if (Number(n) < MIN_TYPE_SALES) continue;
+    for (const [, id, label, n] of rows) {
+      if (label === '1 Room' || Number(n) < MIN_TYPE_SALES) {
+        assert.equal(id, undefined, town);
+        continue;
+      }
       assert.ok(id, `${town}: a flat type with ${n} sales is not linked to a section`);
       const h2 = html.match(new RegExp(`<section data-est="type" id="${id}">\\s*<h2>How much is an? [^<]+ HDB resale flat in [^<]+\\?</h2>`));
       assert.ok(h2, `${town}: no "How much is a … HDB resale flat" section for #${id}`);
