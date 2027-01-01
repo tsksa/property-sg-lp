@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, RANK_COMPARISON_CSV, rankComparisonCsv, recentTownRanks, recentRanksForTown, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
+import { compareBudget } from '../assets/hdb-budget.mjs';
 import { salesBySpace } from '../assets/town-sales.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -722,6 +723,49 @@ test('town guides omit comparisons with only one qualifying town', () => {
   const group = recentTownRanks(recentStats(9));
   assert.equal(group, null);
   assert.equal(recentRanksForTown([group], 'bedok', 'Bedok', String), '');
+});
+
+test('low-price examples count every sale at the cutoff and explain the lease mix only for qualifying towns', () => {
+  const base = recentStats(10);
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const answer = (st) => flatTypeBody({ st, others: [st], valueCard: '', detailPaths: [], esc: String })
+    .split('id="low-budget">')[1].split('</p>')[0];
+  const one = answer(base);
+  assert.match(one, /3-room sales at \$395,000 or less\?.*?\n.*59 such sales/);
+  assert.ok(one.includes('>Bedok</a> had 50, all with under 60 years left at sale.'));
+  assert.doesNotMatch(one, /Geylang|Yishun/);
+  const all = base.rows.map(r => r.resale_price === '395000' ? { ...r, resale_price: '450000.30' } : r);
+  const tied = answer(flatTypeStats({ all, window12, page: base.page }));
+  assert.ok(tied.includes('$450,000 or less?'));
+  assert.ok(tied.includes('19 such sales.'));
+  const both = answer(flatTypeStats({
+    all: all.filter(r => r.resale_price !== '450000'), window12, page: base.page,
+  }));
+  assert.match(both, /\$450,000\.3 or less\?.*?\n.*69 such sales/);
+  assert.ok(both.includes('>Bedok</a> had 50, all with under 60 years left at sale.'));
+  assert.ok(both.includes('>Yishun</a> had 10, including 10 with at least 60 years left at sale.'));
+  assert.doesNotMatch(both, /Geylang|Bishan/);
+});
+
+test('all national low-price answers agree with the interactive sales at the cutoff and a cent below', () => {
+  const source = JSON.parse(read('hdb-prices/budget-sales.json'));
+  for (const page of FLAT_TYPE_PAGES) {
+    const html = read(page.path.slice(1));
+    const answer = html.split('id="low-budget">')[1].split('</p>')[0];
+    const limit = num(answer.match(/sales at (\$[\d,.]+) or less/)[1]);
+    const count = Number(html.match(new RegExp('value="' + page.id + '" data-count="(\\d+)"'))[1]);
+    const args = { month: source.to, type: page.id, count, minimum: 10 };
+    const below = compareBudget(source, { ...args, limit: limit - .01 });
+    assert.deepEqual(below.towns, []);
+    assert.equal(below.firstLimit, limit);
+    const exact = compareBudget(source, { ...args, limit });
+    assert.equal(num(answer.match(/recorded ([\d,]+) such sales/)[1]), exact.matched);
+    assert.equal(answer.match(/<a href=/g).length, exact.towns.length);
+    for (const { town, matched, long } of exact.towns) {
+      const note = long ? 'including ' + long + ' with at least 60 years' : 'all with under 60 years';
+      assert.ok(answer.replaceAll('<wbr>', '').includes('>' + town + '</a> had ' + matched + ', ' + note));
+    }
+  }
 });
 
 test('three-month comparisons preserve tied displayed prices and leave nine sales unranked', () => {

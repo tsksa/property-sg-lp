@@ -2501,9 +2501,9 @@ test('budget sales preserve cents, exact lease years, ties and unpublished towns
   assert.deepEqual(compareBudget(build(inWin.slice().reverse()), opts), expected);
   assert.equal(compareBudget(dataset, { ...opts, limit: 500000.01 }).matched, 31);
   assert.deepEqual(compareBudget(dataset, { ...opts, limit: 499999 }),
-    { total: 34, matched: 10, long: 10, towns: [] });
+    { total: 34, matched: 10, long: 10, towns: [], firstLimit: 500000 });
   assert.deepEqual(compareBudget(dataset, { ...opts, limit: 1 }),
-    { total: 34, matched: 0, long: 0, towns: [] });
+    { total: 34, matched: 0, long: 0, towns: [], firstLimit: 500000 });
   for (const bad of [{ town: null }, { resale_price: '' }, { remaining_lease: '' }]) {
     assert.deepEqual(build([sale(bad), ...inWin]).sales, {});
   }
@@ -2649,6 +2649,26 @@ test('budget positions use the selected lease count, skip shared middle places a
   assert.deepEqual(rows.map(row => rank(rows, row, 'long')),
     ['Unranked', 'Joint rank 2', 'Rank 4', 'Rank 1', 'Joint rank 2', 'Unranked']);
   assert.equal(rank(rows, rows[0], 'matched'), 'Rank 1');
+});
+
+test('a small budget shows the first qualifying price without combining sparse towns or rounding cents', () => {
+  const groups = [
+    { town: null, slug: null, prices: [[200000, 12, 8]] },
+    { town: 'Bedok', slug: 'bedok', prices: [[250000, 9, 3], [390000, 6, 0]] },
+    { town: 'Bishan', slug: 'bishan', prices: [[260000, 9, 9]] },
+    { town: 'Yishun', slug: 'yishun', prices: [[305000, 7, 1], [305000.01, 5, 5]] },
+  ];
+  const source = { to: '2026-12', sales: { '3-room': groups } };
+  const opts = { month: source.to, type: '3-room', count: 48, minimum: 10 };
+  const low = compareBudget(source, { ...opts, limit: 305000 });
+  assert.deepEqual(low, { total: 48, matched: 37, long: 21, towns: [], firstLimit: 305000.01 });
+  const result = compareBudget(source, { ...opts, limit: low.firstLimit });
+  assert.equal(result.firstLimit, undefined);
+  assert.deepEqual(result.towns, [{ town: 'Yishun', slug: 'yishun', total: 12, matched: 12, long: 6 }]);
+  assert.equal(compareBudget(source, { ...opts, minimum: 16, limit: 100000 }).firstLimit, undefined);
+  assert.equal(compareBudget(source, { ...opts, minimum: 9, limit: 100000 }).firstLimit, 250000);
+  groups[3].prices[1][0] = 305000.001;
+  assert.equal(compareBudget(source, { ...opts, limit: 305000 }).firstLimit, undefined);
 });
 
 test('the budget table distinguishes national sales from towns that meet the minimum', () => {

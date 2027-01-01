@@ -588,6 +588,29 @@ ${table(`${type} HDB resale prices by town over 3 and 12 months`, ['Town', '3 mo
   </details>`;
 }
 
+// A single cheap sale need not be typical. Include every tie at the first
+// price where one town has enough sales for the budget comparison.
+function lowBudgetAnswer(st, enough, townLink) {
+  const limit = Math.min(...enough.map(t => [...t.prices].sort((a, b) => a - b)[MIN_TYPE_SALES - 1]));
+  if (!Number.isFinite(limit) || limit <= 0 || Math.round(limit * 100) / 100 !== limit) return '';
+  const amount = '$' + limit.toLocaleString('en-SG', { maximumFractionDigits: 2 });
+  const within = st.rows.filter(r => priceOf(r) <= limit);
+  const towns = enough.map(t => ({ ...t, rows: within.filter(r => slug(r.town) === t.slug) }))
+    .filter(t => t.rows.length >= MIN_TYPE_SALES)
+    .sort((a, b) => b.rows.length - a.rows.length || a.town.localeCompare(b.town));
+  const detail = towns.map(t => {
+    const leases = t.rows.map(remainingYears);
+    const long = leases.filter(years => years >= 60).length;
+    let note = '';
+    if (!leases.includes(null)) note = long ? ', including ' + num(long) + ' with at least 60 years left at sale' :
+      ', all with under 60 years left at sale';
+    return `${townLink(t)} had ${num(t.rows.length)}${note}.`;
+  });
+  return `
+  <h3 id="low-budget">How common were ${st.page.type} sales at ${amount} or less?</h3>
+  <p>From ${period(st)}, Singapore recorded ${num(within.length)} such sales. ${detail.join(' ')} At any lower price limit, every town had fewer than ${MIN_TYPE_SALES} sales.</p>`;
+}
+
 export function flatTypeBody({ st, others, valueCard, detailPaths, esc, finder = '' }) {
   const { type } = st.page;
   const enough = st.towns.filter((t) => t.n >= MIN_TYPE_SALES);
@@ -649,7 +672,7 @@ ${table(`${type} HDB resale prices by floor`, ['Floor', 'Median price', 'Lease l
   <p>The highest ${type} price was ${money(priceOf(st.highest))} for ${terrace ? 'an HDB terrace house' : isMaisonette(st.highest) ? 'a maisonette' : 'a flat'} at ${esc(address(st.highest))}, ${esc(titleCase(st.highest.town))}.${terrace ? ` The highest for a flat in a block was ${money(priceOf(st.highestFlat))} at ${esc(address(st.highestFlat))}, ${esc(titleCase(st.highestFlat.town))}.` : ''} These were the ${LOWEST} lowest:</p>
 ${table(`Lowest ${type} HDB resale prices`, ['Flat', 'Price', 'Size', 'Lease left'],
     st.lowest.map((r) => [`${esc(address(r))}, ${esc(titleCase(r.town)).replace('/', '/<wbr>')}<br><span class="md-note">Floors ${floors(r)}, ${monthLabel(r.month)}</span>`, money(priceOf(r)), sqm(area(r)), `${remainingYears(r)} yrs`]))}
-  <p>One low sale is not the going rate for a town.${!['4-room', '5-room'].includes(type) ? ' Before you buy an older flat, check <a href="/insights/use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects your CPF use</a>.' : ` For the lowest prices in each town over the last 6 months, see <a href="${CHEAPEST_GUIDE}">cheapest 4-room and 5-room towns</a>.`}</p>
+  <p>One low sale is not the going rate for a town.${!['4-room', '5-room'].includes(type) ? ' Before you buy an older flat, check <a href="/insights/use-cpf-buy-hdb-flat-singapore.html">how the remaining lease affects your CPF use</a>.' : ` For the lowest prices in each town over the last 6 months, see <a href="${CHEAPEST_GUIDE}">cheapest 4-room and 5-room towns</a>.`}</p>${lowBudgetAnswer(st, enough, townLink)}
   <h2 id="by-quarter">Prices over the last 12 months</h2>
 ${table(`${type} HDB resale prices by 3-month period`, ['Months', 'Median price', 'Sales'],
     [...st.quarters].reverse().map((q) => [q.label, money(q.med), num(q.n)]))}

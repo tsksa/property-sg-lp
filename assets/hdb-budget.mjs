@@ -15,6 +15,7 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
   const towns = [];
   const seen = new Set();
   let total = 0, matched = 0, long = 0;
+  let firstLimit = Infinity;
   for (const group of groups) {
     if (!Array.isArray(group?.prices) || !group.prices.length) return null;
     const { town, slug, prices } = group;
@@ -30,6 +31,8 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
       if (!Number.isFinite(price) || price <= lastPrice || !Number.isSafeInteger(n) || n < 1 ||
         !Number.isSafeInteger(lease) || lease < 0 || lease > n) return null;
       lastPrice = price;
+      // Count sales, not distinct prices. The unnamed group can span several towns.
+      if (slug && row.total < minimum && row.total + n >= minimum) firstLimit = Math.min(firstLimit, price);
       row.total += n;
       if (price <= limit) {
         row.matched += n;
@@ -43,7 +46,11 @@ export function compareBudget(source, { month, type, count, limit, minimum }) {
   }
   if (total !== count) return null;
   rankTowns(towns);
-  return { total, matched, long, towns };
+  const result = { total, matched, long, towns };
+  if (!towns.length && Number.isFinite(firstLimit) && parseBudget(number(firstLimit)) === firstLimit) {
+    result.firstLimit = firstLimit;
+  }
+  return result;
 }
 
 // Counts and whole-dollar budgets need only grouping. Medians can have fractional cents.
@@ -173,7 +180,7 @@ function setup(finder) {
   const { month, period, min } = finder.dataset;
   const dialog = document.getElementById('budget-sales');
   const view = saleViewer(dialog, month, period);
-  let data, pending, comparison;
+  let data, pending, comparison, tryLimit;
   const entries = [];
 
   function offerSales(tr, row, option, limit) {
@@ -300,6 +307,8 @@ function setup(finder) {
     error.textContent = '';
     entries.length = 0;
     rows.replaceChildren();
+    tryLimit?.remove();
+    tryLimit = null;
     matches.hidden = next.hidden = true;
   }
 
@@ -307,10 +316,29 @@ function setup(finder) {
     const { matched, total, long, towns } = result;
     const facts = number(matched) + ' of ' + number(total) + ' ' + option.text + ' flats sold for $' +
       number(limit) + ' or less in the 12 months to ' + period + '.';
-    let detail = ' Of these, ' + number(long) + ' had at least 60 years left at sale.';
-    if (!matched) detail = ' Try a higher price or another flat type.';
-    else if (!towns.length) detail += ' No town had ' + min + ' sales within this budget.';
-    else detail += ' ' + towns.length + (towns.length === 1 ? ' town had ' : ' towns had ') + 'at least ' + min + ' sales within budget.';
+    let detail = '';
+    if (matched) detail = long ? ' Of these, ' + number(long) + ' had at least 60 years left at sale.' :
+      ' None had 60 years or more left at sale.';
+    if (towns.length) {
+      detail += ' ' + towns.length + (towns.length === 1 ? ' town had ' : ' towns had ') + 'at least ' + min + ' sales within budget.';
+    } else if (result.firstLimit) {
+      const amount = '$' + number(result.firstLimit);
+      detail += ' The lowest price limit with at least ' + min + ' sales in one town was ' + amount + '.';
+      tryLimit = document.createElement('button');
+      tryLimit.type = 'button';
+      tryLimit.textContent = 'Compare at ' + amount;
+      tryLimit.setAttribute('aria-controls', 'budget-result');
+      tryLimit.addEventListener('click', () => {
+        price.value = number(result.firstLimit);
+        compare();
+        status.tabIndex = -1;
+        status.focus({ preventScroll: true });
+        status.scrollIntoView({ block: 'start' });
+      });
+      next.prepend(tryLimit);
+    } else {
+      detail += ' No town had ' + min + ' sales within this budget. Try another flat type.';
+    }
     for (const row of towns) {
       const tr = rows.insertRow();
       const link = document.createElement('a');
