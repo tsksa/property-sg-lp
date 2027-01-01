@@ -187,6 +187,35 @@ test('owners have separate instructions for eligibility, approval and proof of r
   assert.match(rooms, /href="https:\/\/www\.hdb\.gov\.sg\/[^"]+\/renting-out-bedrooms\/application-process"/);
 });
 
+test('whole-flat rental eligibility distinguishes ownership changes and links to the application steps', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  const eligibility = guide.split('<h2 id="renting-out-a-whole-hdb-flat">')[1].split('<h2')[0];
+  assert.ok(eligibility.includes('href="' + SOURCES.hdbRentEligibility + '"'));
+  assert.match(eligibility, /5 years from purchase.*3 years.*without a housing grant before 30 August 2010/);
+  assert.match(eligibility, /effective transfer date or the date you became an authorised occupier/);
+  assert.match(eligibility, /new MOP.*effective date of the part-share resale/);
+  assert.match(eligibility, /cannot rent out a whole Plus or Prime flat/);
+  assert.ok(eligibility.includes('href="#hdb-rental-application"'));
+  assert.ok(eligibility.includes('href="#renting-out-hdb-rooms"'));
+});
+
+test('overseas owners and EC landlords can check distinct steps with the relevant authority', () => {
+  const guide = read('insights/renting-out-hdb-condo-singapore.html');
+  const application = guide.split('<h2 id="hdb-rental-application">')[1].split('<h2')[0];
+  const ec = guide.split('<h2 id="renting-out-an-ec">')[1].split('<h2')[0];
+  assert.match(application, /renewal.*before your approval expires.*new application/);
+  assert.ok(application.includes('href="#hdb-rental-overseas"') && application.includes('id="hdb-rental-overseas"'));
+  assert.match(application, /Payment of administrative fee.*only if.*in-principle approval/);
+  assert.match(application, /solicitor.*Power of Attorney.*certified true copy.*High Court.*with your application/);
+  assert.ok(application.includes('href="' + SOURCES.hdbRentApply + '"'));
+  assert.doesNotMatch(application, /immediate/i);
+  assert.match(ec, /without prior HDB approval.*within 7 days.*renew or end the tenancy.*tenants’ details change/);
+  assert.ok(ec.includes('href="' + SOURCES.hdbEcConditions + '"'));
+  const { faqs } = ARTICLES.find(({ slug }) => slug === 'renting-out-hdb-condo-singapore');
+  assert.match(faqs.find(([q]) => q.includes('overseas'))[1], /Power of Attorney.*High Court/);
+  assert.match(faqs.find(([q]) => q.includes('my EC'))[1], /7 days.*renewals, terminations and changes/);
+});
+
 test('the rental comparison separates whole-flat tenants from bedroom occupants', () => {
   const guide = read('insights/renting-out-hdb-condo-singapore.html');
   const links = guide.match(/<nav class="rent-jumps"[\s\S]*?<\/nav>/)[0];
