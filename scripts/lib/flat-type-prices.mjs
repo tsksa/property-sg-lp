@@ -9,7 +9,7 @@
 
 import { monthLabel, quantile } from './value-card.mjs';
 import { titleCase, HUB_FLAT_YOY } from './estate-schema.mjs';
-import { HUB_CSV, csvField } from './estate-csv.mjs';
+import { HUB_CSV, COUNT_ONLY_TYPES, csvField } from './estate-csv.mjs';
 import { ADJOINED_MODEL, remainingYears, LEASE_BANDS, MIN_MODEL_SALES, MIN_TYPE_SALES, typeLabel, TWO_ROOM_SPACE, twoRoomSpace } from './estate-sections.mjs';
 import { FLOORS, MILLION_CSS, address, floors, list, lowFloor, money, num, priceOf, share, slug, table } from './million-dollar-flats.mjs';
 
@@ -87,6 +87,15 @@ export function townPriceRanks(towns) {
   }));
 }
 
+// The all-flats figure includes types without a comparison table.
+export function countOnlyNote(rows) {
+  const parts = COUNT_ONLY_TYPES.map(ft => {
+    const n = rows.filter(r => r.flat_type === ft).length;
+    return n ? `${typeLabel(ft).toLowerCase()} flats (${num(n)} ${n === 1 ? 'sale' : 'sales'})` : '';
+  }).filter(Boolean);
+  return parts.length ? ` The total includes ${list(parts)}.` : '';
+}
+
 // Keep monthly registrations separate from the rolling 12-month rankings and CSV.
 export function monthlyTownTables({ inWin, latestFullMonth, indexRows = [], esc }) {
   const rows = inWin.filter(r => r.month === latestFullMonth && priceOf(r) > 0 && Number.isFinite(priceOf(r)));
@@ -112,8 +121,11 @@ export function monthlyTownTables({ inWin, latestFullMonth, indexRows = [], esc 
   const most = `${list(leaders)} had the most registrations (${num(all[0].n)}${leaders.length > 1 ? ' each' : ''}).`;
   const tableFor = (page) => {
     const sales = page ? rows.filter(r => r.flat_type === page.ft) : rows;
-    if (sales.length < MIN_TYPE_SALES) return '';
+    if (!sales.length) return '';
     const label = page ? page.type : 'All flat types';
+    if (sales.length < MIN_TYPE_SALES) {
+      return `    <p class="month-small"><strong>${label}</strong> · Singapore · ${num(sales.length)} ${sales.length === 1 ? 'sale' : 'sales'}. Fewer than ${MIN_TYPE_SALES} sales. <a href="${page.path}#by-town">Compare 12 months</a></p>`;
+    }
     const id = page ? page.id : 'all';
     const byTown = page ? towns(sales).filter(t => t.n >= MIN_TYPE_SALES)
       .sort((a, b) => Math.round(a.med) - Math.round(b.med) || a.town.localeCompare(b.town)) : all;
@@ -140,7 +152,7 @@ ${body.join('\n')}
   return `  <section id="latest-sales" tabindex="-1" aria-labelledby="latest-heading">
     <h2 id="latest-heading">HDB resale transactions in ${month}</h2>
     <p>HDB registered ${num(rows.length)} resale transactions across Singapore in ${month}. The median price was <strong>${money(medPrice(rows))}</strong>. ${most}</p>
-    <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below ${MIN_TYPE_SALES} sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
+    <p>The first table shows sales volume.${countOnlyNote(rows)} In the flat type tables, rank 1 is the lowest median. Ties share a rank. Below ${MIN_TYPE_SALES} sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
     <p><span data-month-sales="${latestFullMonth}" hidden>Select an underlined sales count to see the individual flats. </span>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
 ${[null, ...FLAT_TYPE_PAGES].map(tableFor).filter(Boolean).join('\n')}
   </section>`;

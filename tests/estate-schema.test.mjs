@@ -1368,7 +1368,7 @@ test('pages show the data month and mark dateModified on the WebPage and Dataset
 
 test('the download counts small samples without a median, rounds once and separates Singapore from the towns', () => {
   const sample = { med: 500000.5, psf: 529.9, yoy: -1.33, n: 19,
-    typeCounts: { '3 ROOM': 9, '4 ROOM': 10 },
+    typeCounts: { '3 ROOM': 9, '4 ROOM': 10, '1 ROOM': 0, 'MULTI-GENERATION': 0 },
     types: { '3 ROOM': { med: 345000, n: 9 }, '4 ROOM': { med: 493500.5, n: 10 } } };
   const settings = {
     indexRows: [{ town: 'Jurong East', ...sample }], singapore: { ...sample, yoy: null },
@@ -1387,11 +1387,12 @@ test('the download counts small samples without a median, rounds once and separa
 });
 
 test('a town with zero sales is distinct from a missing count and the counts must reconcile', () => {
-  const town = { town: 'Bedok', n: 21, med: 543000, psf: 583, yoy: null, types: {}, typeCounts: { '2 ROOM': 0 } };
+  const town = { town: 'Bedok', n: 21, med: 543000, psf: 583, yoy: null, types: {},
+    typeCounts: { '2 ROOM': 0, '1 ROOM': 1, 'MULTI-GENERATION': 20 } };
   const settings = { window12, flatTypes: ['2 ROOM'], sourceUrl: 'https://data.gov.sg/', licence: 'https://data.gov.sg/' };
   const csv = (a, b) => townPricesCsv({ ...settings, indexRows: [a], singapore: b });
   assert.deepEqual(csv(town, town).trimEnd().split('\n')[1].split(',').slice(8, 10), ['', '0']);
-  const changed = n => ({ ...town, typeCounts: { '2 ROOM': n } });
+  const changed = n => ({ ...town, typeCounts: { ...town.typeCounts, '2 ROOM': n } });
   assert.throws(() => csv(town, changed(1)), /do not add up/);
   assert.throws(() => csv({ ...town, typeCounts: {} }, town), /do not add up/);
   for (const count of [-1, 0.5, 10]) {
@@ -1399,6 +1400,21 @@ test('a town with zero sales is distinct from a missing count and the counts mus
   }
   const wrong = { ...town, types: { '2 ROOM': { n: 10, med: 350000 } } };
   assert.throws(() => csv(wrong, town), /Inconsistent 2 ROOM/);
+});
+
+test('count-only sales complete each town total and reconcile to Singapore independently', () => {
+  const town = { town: 'Bedok', n: 15, med: 500000, psf: 583, yoy: null, types: {},
+    typeCounts: { '2 ROOM': 3, '1 ROOM': 1, 'MULTI-GENERATION': 11 } };
+  const csv = (row, singapore = row) => townPricesCsv({ window12, flatTypes: ['2 ROOM'], indexRows: [row],
+    singapore, sourceUrl: 'https://data.gov.sg/', licence: 'https://data.gov.sg/' });
+  const [header, row] = csv(town).trimEnd().split('\n');
+  assert.ok(header.endsWith('2_room_sales,hdb_source,licence,1_room_sales,multi_generation_sales'));
+  assert.ok(row.endsWith(',1,11'));
+  assert.throws(() => csv({ ...town, n: 14 }), /counts do not add up/);
+  const changed = n => ({ ...town, typeCounts: { ...town.typeCounts, '1 ROOM': n } });
+  assert.throws(() => csv(changed(-1)), /Inconsistent 1 ROOM/);
+  assert.throws(() => csv(changed(1.5)), /Inconsistent 1 ROOM/);
+  assert.throws(() => csv(town, changed(0)), /do not add up.*1 ROOM/);
 });
 
 test('the HDB download, table and dataset describe the same prices, months and sales counts', () => {
@@ -1418,11 +1434,13 @@ test('the HDB download, table and dataset describe the same prices, months and s
   const records = [...table.matchAll(/<tr><td(?: data-v="[^"]+")?>(.*?)<\/td>(.*?)<\/tr>/g)];
   assert.equal(rows.length, townDirs().length + 1);
   assert.equal(records.length, rows.length);
-  assert.equal(new Set(names).size, 20);
-  for (const col of [9, 11, 13, 15, 17]) {
+  assert.equal(new Set(names).size, 22);
+  assert.deepEqual(names.slice(20), ['1_room_sales', 'multi_generation_sales']);
+  const counts = [9, 11, 13, 15, 17, 20, 21];
+  for (const col of counts) {
     for (const row of rows) {
       assert.match(row[col], /^\d+$/);
-      assert.equal(row[col - 1] === '', Number(row[col]) < 10);
+      if (col < 18) assert.equal(row[col - 1] === '', Number(row[col]) < 10);
     }
     assert.equal(rows.slice(0, -1).reduce((sum, row) => sum + Number(row[col]), 0), Number(rows.at(-1)[col]));
   }
@@ -1436,7 +1454,8 @@ test('the HDB download, table and dataset describe the same prices, months and s
     assert.deepEqual(row.slice(4, 7), [cells[8][1], cells[0][1], cells[2][1]]);
     assert.equal(row[7], cells[1][1] === '-0.0' ? '0.0' : cells[1][1]);
     assert.deepEqual(row.slice(8, 18), cells.slice(3, 8).flatMap(cell => [cell[1], cell[2] || '']));
-    assert.deepEqual(row.slice(18), [data.isBasedOn, data.license]);
+    assert.deepEqual(row.slice(18, 20), [data.isBasedOn, data.license]);
+    assert.equal(counts.reduce((sum, col) => sum + Number(row[col]), 0), Number(row[4]), row[0]);
     if (national) assert.equal(Number(row[4]), total);
     else total += Number(row[4]);
   }

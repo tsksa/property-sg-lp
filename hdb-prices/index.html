@@ -184,7 +184,7 @@
      "name": "Can I download HDB resale prices by town and flat type?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Below 10 sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals."
+      "text": "Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file covers 12 months. It gives median prices for 2-room to 5-room and Executive flats, plus sales counts for all seven flat types, including 1-room and multi-generation flats. Below 10 sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals."
      }
     }
    ]
@@ -695,11 +695,11 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <tr><td>Singapore</td><td data-v="635000">$635,000</td><td data-v="0.0">0.0%</td><td data-v="601">$601</td><td data-v="372800" data-n="729">$372,800</td><td data-v="438000" data-n="5840">$438,000</td><td data-v="628000" data-n="11316">$628,000</td><td data-v="745444" data-n="6276">$745,444</td><td data-v="912444" data-n="1774">$912,444</td><td data-v="25955">25,955</td></tr>
     </tfoot>
   </table></div>
-  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
+  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales cover all flat types. The total includes 1-room flats (9 sales) and multi-generation flats (11 sales).</p>
   <details class="town-download" id="town-download">
     <summary>How to read the resale price CSV</summary>
     <p><a href="/hdb-prices/hdb-resale-prices-by-town.csv" download="hdb-resale-prices-2026-01-to-2026-12.csv">Download all 26 towns and Singapore (CSV)</a> for Jan 2026 to Dec 2026. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
-    <p>The five price columns cover 2-room to 5-room and Executive flats. The overall total also includes 1-room and multi-generation flats. Below 10 sales, the price is blank and the count still appears. A zero means there were no sales.</p>
+    <p>The five price columns cover 2-room to 5-room and Executive flats. The last two columns give sales counts for 1-room and multi-generation flats. Add the seven counts to match the total for each town. Below 10 sales, the price is blank and the count still appears. A zero means there were no sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
   </details>
   <section id="town-ranges" aria-labelledby="range-heading" tabindex="-1">
@@ -993,7 +993,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
   <section id="latest-sales" tabindex="-1" aria-labelledby="latest-heading">
     <h2 id="latest-heading">HDB resale transactions in Dec 2026</h2>
     <p>HDB registered 2,058 resale transactions across Singapore in Dec 2026. The median price was <strong>$638,444</strong>. Tampines had the most registrations (181).</p>
-    <p>The first table shows sales volume. For each flat type, rank 1 is the lowest median. Ties share a rank. Below 10 sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
+    <p>The first table shows sales volume. The total includes multi-generation flats (1 sale). In the flat type tables, rank 1 is the lowest median. Ties share a rank. Below 10 sales, we omit the town median (–) and rank but count the sales in Singapore’s figures.</p>
     <p><span data-month-sales="2026-12" hidden>Select an underlined sales count to see the individual flats. </span>Open a town for its 12-month prices or <a href="/neighbour-prices/#block-search">check recent sales in your block</a>.</p>
     <details id="month-all">
       <summary>All flat types · 26 towns <span>Singapore · 2,058 sales · $638,444 median</span></summary>
@@ -1510,7 +1510,7 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
       <details class="faq-item"><summary>Which towns had the lowest median prices for 3-room HDB flats?</summary><p>Toa Payoh (418 sales) had the lowest median resale price for 3-room flats at $375,000 in the 12 months to Dec 2026. Geylang followed at $380,000. We compared 26 towns, each with at least 10 sales of this flat type.</p></details>
       <details class="faq-item"><summary>Which towns had the lowest median prices for Executive HDB flats?</summary><p>Sembawang (70 sales) had the lowest median resale price for Executive flats at $760,000 in the 12 months to Dec 2026. Jurong West followed at $776,500. We compared 21 towns, each with at least 10 sales of this flat type.</p></details>
       <details class="faq-item"><summary>How are HDB towns ranked by resale price?</summary><p>Rank 1 goes to the town with the lowest median price for that flat type in the 12 months to Dec 2026. A town needs at least 10 sales of that type. Medians that match to the nearest dollar share a rank. If two towns tie for first, the next town ranks third.</p></details>
-      <details class="faq-item"><summary>Can I download HDB resale prices by town and flat type?</summary><p>Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file includes 12 months of median prices and sales counts, even when the table shows one flat type. Below 10 sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals.</p></details>
+      <details class="faq-item"><summary>Can I download HDB resale prices by town and flat type?</summary><p>Yes. Choose Save CSV above the table for all 26 towns and a separate Singapore summary. The file covers 12 months. It gives median prices for 2-room to 5-room and Executive flats, plus sales counts for all seven flat types, including 1-room and multi-generation flats. Below 10 sales, the file shows the count and leaves the median blank. Exclude the Singapore row when adding town totals.</p></details>
   </div>
   <div class="cta">
     <h2>What would <em>your</em> flat fetch?</h2>

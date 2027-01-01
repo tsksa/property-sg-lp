@@ -29,11 +29,11 @@ import {
 
 import { monthsBack, resolveWindows, recentSales } from './lib/estate-windows.mjs';
 import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title } from './lib/estate-schema.mjs';
-import { HUB_CSV, townPricesCsv } from './lib/estate-csv.mjs';
+import { HUB_CSV, COUNT_ONLY_TYPES, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MIN_BAND_SALES, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
 import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables } from './lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -470,7 +470,7 @@ const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 // A town can have registrations without enough sales for a price or rank.
 // Keep these counts separate from the eligible samples used by the budget tables.
 function typeCounts(rows) {
-  return Object.fromEntries(HUB_TYPES.map(ft => [ft, rows.filter(r => r.flat_type === ft).length]));
+  return Object.fromEntries([...HUB_TYPES, ...COUNT_ONLY_TYPES].map(ft => [ft, rows.filter(r => r.flat_type === ft).length]));
 }
 const indexRows = [];
 const mrtMap = JSON.parse(fs.readFileSync(new URL('./lib/hdb-mrt-blocks.json', import.meta.url), 'utf8'));
@@ -1156,11 +1156,11 @@ ${hubRows}
       <tr><td>Singapore</td>${hubCells(singapore)}</tr>
     </tfoot>
   </table></div>
-  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales counts cover all flat types in this view.</p>
+  <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales cover all flat types.${countOnlyNote(sgCur.inWin)}</p>
   <details class="town-download" id="town-download">
     <summary>How to read the resale price CSV</summary>
     <p><a href="${csvPath}" download="${csvName}">Download all ${indexRows.length} towns and Singapore (CSV)</a> for ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
-    <p>The five price columns cover 2-room to 5-room and Executive flats. The overall total also includes 1-room and multi-generation flats. Below ${MIN_TYPE_SALES} sales, the price is blank and the count still appears. A zero means there were no sales.</p>
+    <p>The five price columns cover 2-room to 5-room and Executive flats. The last two columns give sales counts for 1-room and multi-generation flats. Add the seven counts to match the total for each town. Below ${MIN_TYPE_SALES} sales, the price is blank and the count still appears. A zero means there were no sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
   </details>
   <section id="town-ranges" aria-labelledby="range-heading" tabindex="-1">
