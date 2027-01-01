@@ -32,8 +32,8 @@ import { buildTownSchema, buildHubSchema, faqHtml, townFacts, titleCase as title
 import { HUB_CSV, COUNT_ONLY_TYPES, townPricesCsv } from './lib/estate-csv.mjs';
 import { leadCaptureHtml, LEAD_CAPTURE_CSS, sellerBlockHtml, SELLER_BLOCK_CSS, TOWN_LINK_GUARD } from './lib/estate-lead-capture.mjs';
 import { DETAIL_PAGES, DETAIL_CSS, PRICE_GUIDE_CSS, MAISONETTE_CSS, addedBy, matches, splits, detailPath, detailStats, detailCopy, detailBody, detailSchema, groupRoomLabels, townSalesData, streetName, lowestByLease } from './lib/estate-detail.mjs';
-import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv } from './lib/million-dollar-flats.mjs';
-import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, recentTownRanks, recentRanksForTown, maisonetteTownPrices, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
+import { MILLION_PATH, MILLION_CSV, MILLION_PAGE_CSS, millionStats, millionTownNote, millionCopy, millionBody, millionSchema, millionCsv, list } from './lib/million-dollar-flats.mjs';
+import { FLAT_TYPE_PAGES, flatTypeCss, flatTypeStats, recentTownRanks, recentRanksForTown, maisonetteTownPrices, flatTypeCopy, flatTypeBody, flatTypeSchema, townRankingsCsv, RANK_COMPARISON_CSV, rankComparisonCsv, rankComparisonLink, monthlyTownTables, countOnlyNote } from './lib/flat-type-prices.mjs';
 import { STREET_PAGES, STREET_CSS, streetPath, streetStats, streetCopy, streetBody, streetSchema } from './lib/street-prices.mjs';
 import { fontLinksHtml } from './lib/self-hosted-fonts.mjs';
 import { valueCardHtml, rollingPsfSeries, likeForLikeChange, leaseBand, monthLabel, changeNumber, signedChange, VALUE_CARD_CSS } from './lib/value-card.mjs';
@@ -451,7 +451,7 @@ const projectsByDistrict = projectsByDistrictFromFile(projectsJson);
 
 // The town summaries and national tables share one set of annual ranks.
 const flatTypes = FLAT_TYPE_PAGES.map((page) => flatTypeStats({ all, window12, page }));
-const recentRanks = flatTypes.map(recentTownRanks);
+const recentRanks = flatTypes.map(recentTownRanks).filter(Boolean);
 const million = millionStats({ all, window12, prior12 });
 const HUB_TYPES = ['2 ROOM', '3 ROOM', '4 ROOM', '5 ROOM', 'EXECUTIVE'];
 // A town can have registrations without enough sales for a price or rank.
@@ -1140,7 +1140,7 @@ const hubTable = `  <nav class="town-nav" aria-label="Price comparisons">
     <a href="#compare-towns">Flat type</a>${budgets ? '\n    <a href="#resale-budgets">Budget</a>' : ''}${nearMrt ? '\n    <a href="#near-mrt">Near MRT</a>' : ''}
     ${monthly ? '<a href="#latest-sales">Latest month</a>' : ''}
     <a href="/neighbour-prices/#block-search">By block</a>
-    <a href="${csvPath}" download="${csvName}" aria-label="Save CSV of HDB resale prices for all ${indexRows.length} towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save CSV</a>
+    <a href="${csvPath}" download="${csvName}" aria-label="Prices CSV for 12 months of HDB sales in all ${indexRows.length} towns and Singapore"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Prices CSV</a>
   </nav>
   <h2 id="compare-towns">Compare ${indexRows.length} towns by flat type</h2>
   <div class="town-tools" hidden>
@@ -1152,7 +1152,7 @@ ${HUB_TYPES.map((ft, i) => `      <option value="${i + 4}">${typeLabel(ft)}</opt
     </select>
   </div>
   <p class="town-summary" role="status" aria-live="polite"></p>
-  <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a></span></p>
+  <p class="town-help">Choose a price for sales of that flat type, or a town for all flat types.<span hidden> Select a heading to sort.</span> <span id="town-rank-tip" hidden>Choose a flat type to see town rankings.</span><span id="town-rank-help">Rank 1 is the lowest median for each flat type. Ties share a rank. <span id="town-small-sample">A dash means fewer than ${MIN_TYPE_SALES} sales. We count those sales but leave the town unranked.</span></span><span class="town-jumps"><a id="rank-link" hidden></a><a id="range-link" href="#town-ranges">Lowest and highest medians by flat type</a>${recentRanks.length ? rankComparisonLink(generatedAt, true) : ''}</span></p>
   <div class="tbl hub-tbl" tabindex="0" role="region" aria-labelledby="compare-towns">
     <p class="town-scroll">Scroll sideways to see all columns.</p>
     <table id="town-table">
@@ -1166,7 +1166,9 @@ ${hubRows}
   </table></div>
   <p id="town-method">Year on year compares sales of similar flat types and lease ages with the previous year. Median $psf is the median price per square foot. Sales cover all flat types.${countOnlyNote(sgCur.inWin)}</p>
   <details class="town-download" id="town-download">
-    <summary>How to read the resale price CSV</summary>
+    <summary>Download rankings and prices (CSV)</summary>${recentRanks.length ? `
+    <p>${rankComparisonLink(generatedAt)} for ${list(recentRanks.map(group => group.page.type))} flats. Both periods end in ${monthLabel(generatedAt)}. The last 3 months are part of the 12 months.</p>
+    <p>Rank 1 is the lowest median. Ties share a rank. For fewer than ${MIN_TYPE_SALES} sales in a period, the file shows the count and leaves the median and rank blank.</p>` : ''}
     <p><a href="${csvPath}" download="${csvName}">Download all ${indexRows.length} towns and Singapore (CSV)</a> for ${monthLabel(window12[11])} to ${monthLabel(generatedAt)}. The file includes all columns, whatever you select above. Leave out the Singapore summary when adding town totals.</p>
     <p>The five price columns cover 2-room to 5-room and Executive flats. The last two columns give sales counts for 1-room and multi-generation flats. Add the seven counts to match the total for each town. Below ${MIN_TYPE_SALES} sales, the price is blank and the count still appears. A zero means there were no sales.</p>
     <p>Prices are in Singapore dollars. The annual percentage change compares price per square foot for similar flat types and lease ages. A blank change means too few comparable sales.</p>
@@ -1377,7 +1379,11 @@ ${cheapestLink}${modelLinks.length ? `\n  <p>Sales by flat model · ${modelLinks
   })();
   </script>`;
 const hubSchema = buildHubSchema({ canonical: `${SITE}/hdb-prices/`, generatedAt, indexRows, DATASET, API, singapore,
-  dateModified: today, window12, csvUrl: SITE + csvPath });
+  dateModified: today, window12, csvUrl: SITE + csvPath,
+  rankCsvUrl: recentRanks.length ? `${SITE}/hdb-prices/${RANK_COMPARISON_CSV}` : null });
+fs.writeFileSync(path.join(OUT, RANK_COMPARISON_CSV), rankComparisonCsv({
+  groups: recentRanks, window12, url: hubSchema[0].url, sourceUrl: hubSchema[0].isBasedOn, licence: hubSchema[0].license,
+}));
 fs.writeFileSync(path.join(OUT, HUB_CSV), townPricesCsv({
   indexRows, singapore, window12, flatTypes: HUB_TYPES, sourceUrl: hubSchema[0].isBasedOn, licence: hubSchema[0].license,
 }));

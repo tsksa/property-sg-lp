@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, recentTownRanks, recentRanksForTown, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
+import { FLAT_TYPE_PAGES, flatTypeBody, flatTypeCopy, flatTypeSchema, flatTypeStats, townPriceRanks, RANK_COMPARISON_CSV, rankComparisonCsv, recentTownRanks, recentRanksForTown, monthlyTownTables } from '../scripts/lib/flat-type-prices.mjs';
 import { budgetFinder, twoRoomSpace } from '../scripts/lib/estate-sections.mjs';
 import { salesBySpace } from '../assets/town-sales.mjs';
 
@@ -648,6 +648,63 @@ test('town comparisons use the national three-month prices, counts and links for
       const sold = count === '1' ? 'sale' : 'sales';
       assert.equal(`${price.replace(/<[^>]+>/g, '')} ${count} ${sold}`, expected, name);
     });
+  }
+});
+
+test('the rankings CSV separates each window, including ties, small samples and towns with no sales', () => {
+  const st = recentStats(10);
+  st.noSales.push('Clementi');
+  const window12 = Array.from({ length: 12 }, (_, i) => `2026-${String(12 - i).padStart(2, '0')}`);
+  const raw = rankComparisonCsv({
+    groups: [recentTownRanks(st)], window12, url: 'https://joetay.com/hdb-prices/', sourceUrl: 'source', licence: 'licence',
+  });
+  const [header, ...rows] = raw.trim().split('\n').map(line => line.split(','));
+  assert.deepEqual(header, ['town', 'flat_type', 'through_month', 'from_month_3m', 'registered_sales_3m',
+    'median_price_sgd_3m', 'rank_lowest_median_3m', 'towns_ranked_3m', 'tied_3m', 'from_month_12m',
+    'registered_sales_12m', 'median_price_sgd_12m', 'rank_lowest_median_12m', 'towns_ranked_12m', 'tied_12m',
+    'minimum_sales_for_rank', 'town_comparison', 'hdb_source', 'licence']);
+  assert.deepEqual(rows.map(row => row[0]), ['Bedok', 'Bishan', 'Clementi', 'Geylang', 'Yishun']);
+  assert.deepEqual(rows[4], ['Yishun', '3-room', '2026-12', '2026-10', '10', '450000', '1', '3', 'yes',
+    '2026-01', '50', '510000', '2', '3', 'no', '10', 'https://joetay.com/hdb-prices/yishun/#recent-ranks', 'source', 'licence']);
+  assert.deepEqual(rows[0].slice(4, 9), ['10', '450000', '1', '3', 'yes']);
+  assert.deepEqual(rows[1].slice(4, 9), ['10', '710000', '3', '3', 'no']);
+  for (const [row, n] of [[rows[2], '0'], [rows[3], '9']]) {
+    for (const start of [4, 10]) assert.deepEqual(row.slice(start, start + 5), [n, '', '', '3', '']);
+  }
+});
+
+test('all five comparison tables and the hub link the same two-period download', () => {
+  const [header, ...rows] = read('hdb-prices/' + RANK_COMPARISON_CSV).trim().split('\n').map(line => line.split(','));
+  const towns = hubCsv.slice(1).filter(r => r[1] === 'town');
+  assert.equal(rows.length, towns.length * FLAT_TYPE_PAGES.length);
+  const to = towns[0][3];
+  const link = `href="/hdb-prices/hdb-town-rankings.csv" download="hdb-town-rankings-to-${to}.csv"`;
+  const hub = read('hdb-prices/index.html');
+  assert.equal(hub.split(link).length - 1, 2);
+  assert.ok(hub.split('<table id="town-table">')[0].includes('>Ranks CSV</a>'));
+  assert.ok(hub.includes('>Prices CSV</a>'));
+  for (const { type, path } of FLAT_TYPE_PAGES) {
+    const table = read(path.slice(1)).split('<details class="recent-prices">')[1].split('</details>')[0];
+    assert.ok(table.includes(link));
+    const subset = rows.filter(r => r[1] === type);
+    assert.deepEqual(subset.map(r => r[0]).sort(), towns.map(r => r[0]).sort());
+    for (const row of subset) {
+      const slug = row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      assert.equal(row.length, header.length);
+      assert.equal(row[2], to);
+      assert.equal(row[9], towns[0][2]);
+      assert.deepEqual(row.slice(15), ['10', `https://joetay.com/hdb-prices/${slug}/#recent-ranks`, ...towns[0].slice(18, 20)]);
+      const cells = table.split(`href="/hdb-prices/${slug}/`)[1].split('</tr>')[0];
+      for (const [months, start] of [[3, 4], [12, 10]]) {
+        const [n, price, rank, total, tied] = row.slice(start, start + 5);
+        const cell = cells.split(`data-label="${months} months">`)[1].split('</td>')[0];
+        const label = tied === 'yes' ? 'Joint rank' : 'Rank';
+        const value = Number(n) < 10 ? 'Unranked' : `$${Number(price).toLocaleString('en-SG')} ${label} ${rank} of ${total}`;
+        const sales = Number(n).toLocaleString('en-SG') + (n === '1' ? ' sale' : ' sales');
+        assert.equal(cell.replaceAll('<br>', ' ').replace(/<[^>]*>/g, ''), `${value} ${sales}`, slug);
+        if (Number(n) < 10) assert.deepEqual([price, rank, tied], ['', '', '']);
+      }
+    }
   }
 });
 
