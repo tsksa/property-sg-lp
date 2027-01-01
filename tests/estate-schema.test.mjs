@@ -383,6 +383,70 @@ test('lease comparisons respect displayed prices, missing leases and Executive f
   assert.equal(render(larger.map(r => ({ ...r, remaining_lease: null }))), '');
 });
 
+test('Sengkang compares the 4-room and 5-room medians across the same lease bands', () => {
+  const group = (flat_type, n, years, price) => Array.from({ length: n }, () => sale({
+    flat_type, remaining_lease: years + ' years', resale_price: String(price),
+    floor_area_sqm: flat_type === '4 ROOM' ? '93' : '112',
+  }));
+  // More 4-room flats have longer leases, so the overall gap can be smaller
+  // than either of the differences within the two lease bands.
+  const rows = [...group('4 ROOM', 5, 79, 578000), ...group('4 ROOM', 10, 80, 670000),
+    ...group('5 ROOM', 10, 79, 660000), ...group('5 ROOM', 5, 80, 820000)];
+  const listingPaths = { '4-room': '/four/', '5-room': '/five/' };
+  const render = (tx, paths = listingPaths, t = 'Sengkang') =>
+    compareTypeLeases({ t, types: typeStats(tx), window12, listingPaths: paths, esc });
+  const html = render(rows);
+  assert.equal((html.match(/id="compare-4-room-5-room"/g) || []).length, 1);
+  assert.match(html, /From Aug 2025 to Jul 2026.*\$10,000 lower/);
+  // Raise the overall 5-room median, leaving the two lease groups intact.
+  const shifted = rows.map(r => r.flat_type === '5 ROOM'
+    ? { ...r, resale_price: String(Number(r.resale_price) + 65000) } : r);
+  const comparison = render(shifted);
+  assert.match(comparison, /4-room.*5-room.*Sengkang/);
+  const text = comparison.replace(/<[^>]+>/g, '');
+  assert.match(text, /80 years of lease remained on 67% of 4-room flats \(10 of 15\) and 33% of 5-room flats \(5 of 15\)/);
+  const level = rows.map(r => r.flat_type === '5 ROOM'
+    ? { ...r, resale_price: String(Number(r.resale_price) + 10000) } : r);
+  assert.match(render(level), /was <strong>the same<\/strong> as/);
+  assert.equal(render([...shifted, sale({ remaining_lease: null })]), '');
+  assert.match(comparison, /From Aug 2025 to Jul 2026.*\$55,000 higher/);
+  assert.match(comparison, /With 60 to 79 years left.*\$725,000 \(10 sales\).*?\$147,000 above.*\$578,000 \(5 sales\)/);
+  assert.match(comparison, /With 80 years or more left.*\$885,000 \(5 sales\).*?\$215,000 above.*\$670,000 \(10 sales\)/);
+  assert.ok(comparison.includes('href="/four/#by-lease"') && comparison.includes('href="/five/#by-lease"'));
+  assert.equal(render(shifted, listingPaths, 'Elsewhere'), '');
+  assert.equal(render(shifted.slice(1)), '');
+  assert.equal(render(shifted.map(r => ({ ...r, remaining_lease: null }))), '');
+  assert.equal(render(shifted, { '4-room': '/four/' }), '');
+});
+
+test('Sengkang lease comparisons agree with the two current resale guides', () => {
+  const html = readTown('sengkang');
+  const note = html.split('id="compare-4-room-5-room"')[1]?.split('</section>')[0];
+  const shortcuts = html.split('data-jt-value-card')[0];
+  assert.equal(shortcuts.includes('href="#compare-4-room-5-room"'), Boolean(note));
+  const { sales } = JSON.parse(fs.readFileSync(path.join(ROOT, 'hdb-prices/sengkang/sales.json'), 'utf8'));
+  const sizes = ['4-room', '5-room'];
+  const groups = [[0, 60], [60, 80], [80, 100]].map(([lo, hi]) => sizes.map(size =>
+    (sales[size] || []).filter(r => r[5] != null && r[5] >= lo && r[5] < hi).map(r => r[6])
+  )).filter(pair => pair.every(prices => prices.length >= 5));
+  if (groups.length < 2 || sizes.some(size => sales[size].some(row => row[5] == null))) return;
+  assert.ok(note, 'compare both flat types with the same lease left');
+  for (const [i, size] of sizes.entries()) {
+    const guide = '/hdb-prices/sengkang/' + size + '/';
+    const target = fs.readFileSync(path.join(ROOT, guide, 'index.html'), 'utf8');
+    assert.ok(note.includes('href="' + guide + '#by-lease"'));
+    const table = target.split('id="by-lease"')[1].split('</table>')[0];
+    for (const pair of groups) {
+      const values = pair[i].sort((a, b) => a - b);
+      const mid = Math.floor(values.length / 2);
+      const price = Math.round((values[mid] + values[values.length - 1 - mid]) / 2);
+      const label = '$' + price.toLocaleString('en-SG');
+      assert.ok(note.includes(label + ' (' + values.length + ' sales)'), size);
+      assert.ok(table.includes('>' + label + '</td>'), size);
+    }
+  }
+});
+
 test('town record answers include all sales at the high, including two sales in one block', () => {
   const tx = [
     sale({ block: '2', street_name: 'YISHUN ST 11', flat_type: 'EXECUTIVE', resale_price: '900000' }),
