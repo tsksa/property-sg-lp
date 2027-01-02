@@ -348,7 +348,7 @@ class RenderNode {
   appendChild(child) { this.append(child); return child; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   removeAttribute(name) { delete this.attributes[name]; }
-  addEventListener() {}
+  addEventListener(type, callback) { this[type] = callback; }
   focus() {}
   scrollIntoView() {}
   querySelector(selector) { return descend(this).find((n) => selector.startsWith('.') ? n.className.split(' ').includes(selector.slice(1)) : n.tagName === selector) || null; }
@@ -578,7 +578,7 @@ function renderHarness(salesLookup = fetchSales) {
   class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : [NOW])); } }
   const context = { ...core, fetchSales, document, window: {}, location: { search: '' }, URLSearchParams, Date: FixedDate };
   const imports = /^import[\s\S]*?from ['"][^'"]+['"];\s*/gm;
-  const widget = { ...context };
+  const widget = { ...context, CustomEvent };
   vm.runInNewContext(read('assets/block-estimate.js').replace(imports, '') + '\nglobalThis.renderWidget = renderResult;', widget);
   const neighbour = { ...context, fetchSales:salesLookup, window:{jtBindWrittenValuation:(...args)=>handoffs.push(args)} };
   const page = read('neighbour-prices/index.html').match(/<script type="module">([\s\S]*?)<\/script>/)[1];
@@ -705,6 +705,32 @@ test('a street-only result labels its scope and does not assume the property is 
   assert.ok(links.includes('/valuation.html#valForm'));
   assert.ok(links.includes('/neighbour-prices/#block-search'));
   assert.doesNotMatch(links.join(' '), /propType=|postal=|125|TEST/);
+});
+
+test('postal valuation keeps the address but only suggests an HDB flat for a matched block', () => {
+  const { widget } = renderHarness();
+  const street = [500000, 535000, 540000].map(n => sale('2026-08', n));
+  for (const block of [[], street]) {
+    const root = new RenderNode(), result = new RenderNode();
+    let event;
+    root.dispatchEvent = e => { event = e; };
+    result.className = 'jte-result';
+    root.append(result);
+    widget(root, {addr:{block:block.length ? '123' : '125', road:'TEST ROAD'}, sales:{block, street},
+      flatType:'4 ROOM', postal:'123456', now:NOW});
+    result.querySelector('.jte-primary').click();
+    assert.equal(event.type, 'jte:valuation');
+    const { postal, propType, flatType, range } = event.detail;
+    assert.equal(postal, '123456');
+    if (block.length) {
+      assert.doesNotMatch(result.textContent, /No sales matched/);
+      assert.deepEqual([propType, flatType, range.median], ['HDB', '4 ROOM', 535000]);
+    } else {
+      assert.deepEqual([propType, flatType, range], ['', '', null]);
+      assert.match(result.textContent, /No sales matched this block.*other blocks on the same street/);
+      assert.match(result.textContent, /Indicative range, 4-room/i);
+    }
+  }
 });
 
 test('a block match links to HDB without the address and keeps valuation visitors on their current form', () => {
