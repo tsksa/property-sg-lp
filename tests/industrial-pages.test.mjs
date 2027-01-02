@@ -4,6 +4,7 @@ import test from 'node:test';
 import { servicePage } from '../scripts/generate-buy-rent-pages.mjs';
 import { compareLease } from '../assets/industrial-comparison.mjs';
 import { deliveryCost } from '../assets/industrial-delivery.mjs';
+import { effectiveRent } from '../assets/industrial-rent.mjs';
 import { rentalYield } from '../assets/commercial-yield.mjs';
 import { calculatorValue, comparisonValues } from '../assets/calculator-input.mjs';
 import { industrialHub, industrialPages, researchPages } from '../scripts/generate-industrial-pages.mjs';
@@ -255,5 +256,47 @@ test('project-specific sales and street-level rental evidence are kept separate'
     assert.match(page.body, /<button type="button" class="clear-example" hidden>Clear example<\/button>/);
     assert.match(page.body, /<summary>Example for two 2,000 sq ft units<\/summary>/);
     assert.match(page.body, /S\$162,000 in total.*S\$156,600.*S\$5,400/);
+  }
+});
+
+test('industrial rent example matches the form, the visible answer and the two lease tools', () => {
+  const html = read('industrial/transactions-rents/index.html');
+  assert.match(html, /href="#effective-rent"/);
+  assert.equal(html.split('id="effective-rent"').length, 2);
+  assert.ok(html.includes('href="https://stats.jtc.gov.sg/content/static/rental-sub-page.html"'));
+  const form = html.split('data-industrial-rent hidden')[1].split('</form>')[0];
+  const example = readComparison(form, {});
+  const unit = html.match(/<select name="unit"><option value="(\w+)"/)[1];
+  const result = effectiveRent({ ...example, unit });
+  const shorthand = readComparison(form, { rent: '4k', charge: 'SGD 200' });
+  assert.deepEqual(effectiveRent({ ...shorthand, unit }), result);
+  assert.deepEqual(readComparison(form, { rent: 'S$4,000.00', charge: '0' }), { ...example, charge: 0 });
+  assert.equal(result.total, 92800);
+  assert.equal(result.savings, 8000);
+  assert.equal(result.monthly.toFixed(2), '3866.67');
+  assert.equal(result.psf.toFixed(2), '1.93');
+  assert.match(html, /S\$92,800.*S\$3,866\.67.*S\$1\.93/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, body]) => JSON.parse(body)).find(data => data['@type'] === 'FAQPage');
+  const answer = faq.mainEntity.find(q => q.name.includes('service charge'));
+  assert.ok(html.includes('<h3>' + answer.name + '</h3>\n<p>' + answer.acceptedAnswer.text + '</p>'));
+  for (const page of industrialPages) {
+    assert.ok(html.includes('href="' + page.pagePath + '#compare"'));
+    assert.match(page.body, /id="compare"/);
+  }
+  assert.doesNotMatch(read('assets/industrial-rent.mjs'), /fetch\(|sendBeacon|localStorage|location\./);
+});
+
+test('rent-free periods waive only rent and monthly rates use the full term', () => {
+  const quote = { area: 2000, unit: 'sqft', months: 24, free: 2, rent: 4000, charge: 0 };
+  assert.equal(effectiveRent(quote).total, 88000);
+  assert.equal(effectiveRent({ ...quote, free: 0 }).psf, 2);
+  assert.equal(effectiveRent({ ...quote, free: 24, charge: 100.25 }).monthly, 100.25);
+  assert.equal(effectiveRent({ ...quote, area: 100, unit: 'sqm' }).psf.toFixed(2), '3.41');
+  assert.equal(effectiveRent({ ...quote, rent: 0.29, charge: 0.01 }).total, 6.62);
+  for (const invalid of [{ free: 25 }, { free: -1 }, { free: 0.5 }, { months: 0 },
+    { months: 1.5 }, { area: 0 }, { unit: 'acres' }, { rent: 1.001 }, { rent: Infinity },
+    { charge: -1 }, { charge: NaN }, { rent: Number.MAX_SAFE_INTEGER }]) {
+    assert.equal(effectiveRent({ ...quote, ...invalid }), null);
   }
 });

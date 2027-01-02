@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Singapore Industrial Transactions &amp; Rent PSF | PropertySG</title>
-<meta name="description" content="Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.">
+<meta name="description" content="Calculate industrial rent per sq ft after rent-free months and service charges. Compare sale prices and rents at Tradehub 21 and Vertex in Singapore.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0b1e3f">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,20 +14,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PropertySG">
 <meta property="og:title" content="How to compare industrial sales and rents in Singapore">
-<meta property="og:description" content="Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.">
+<meta property="og:description" content="Calculate industrial rent per sq ft after rent-free months and service charges. Compare sale prices and rents at Tradehub 21 and Vertex in Singapore.">
 <meta property="og:url" content="https://joetay.com/industrial/transactions-rents/">
 <meta property="og:locale" content="en_SG">
 <meta property="og:image" content="https://joetay.com/joetay-social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to compare industrial sales and rents in Singapore">
-<meta name="twitter:description" content="Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.">
+<meta name="twitter:description" content="Calculate industrial rent per sq ft after rent-free months and service charges. Compare sale prices and rents at Tradehub 21 and Vertex in Singapore.">
 <meta name="twitter:image" content="https://joetay.com/joetay-social-preview.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "How to compare industrial sales and rents in Singapore",
-  "description": "Check industrial sale prices and monthly rent per square foot. See how a Tradehub 21 buyer brief and a Vertex sale changed what Joe Tay looks for.",
+  "description": "Calculate industrial rent per sq ft after rent-free months and service charges. Compare sale prices and rents at Tradehub 21 and Vertex in Singapore.",
   "url": "https://joetay.com/industrial/transactions-rents/",
   "inLanguage": "en-SG",
   "author": {
@@ -44,11 +44,12 @@
     "url": "https://joetay.com/",
     "alternateName": "Joe Tay"
   },
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-30",
   "citation": [
     "https://stats.jtc.gov.sg/content/static/price-sub-page.html",
     "https://stats.jtc.gov.sg/content/static/rental-sub-page.html",
-    "https://eservice.ura.gov.sg/reis/"
+    "https://eservice.ura.gov.sg/reis/",
+    "https://www.jtc.gov.sg/find-space/jtc-food-hub-senoko"
   ]
 }
 </script>
@@ -111,6 +112,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Use JTC’s sales map for recent industrial caveats by project and its rental map for street-level rents by property type. The median is the middle rent on that street. Compare floor area, access and lease terms before using it for a particular unit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I include a service charge during rent-free months?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check which charges the landlord waives. If only base rent is waived, multiply base rent by the paid months, add the service charge for every month and divide the total by the full lease term in months. Divide that monthly average by the floor area in square feet to get the monthly cost per sq ft."
       }
     },
     {
@@ -186,7 +195,9 @@ html.jt-theme-dark .article-body ul.sg-links span{color:#c3cede}
 .lease-compare button:focus-visible{outline-color:#159a80}
 .lease-compare [role=status]{white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}
 .lease-compare [role=status]:not(:empty){margin-top:18px;padding-top:12px;border-top:1px solid #8296a5}
-.lease-compare [role=status]::first-line{font-weight:700}</style>
+.lease-compare [role=status]::first-line{font-weight:700}
+#effective-rent{scroll-margin-top:96px}
+[data-industrial-rent] select{display:block;box-sizing:border-box;width:100%;min-height:46px;border:1px solid #8296a5;border-radius:8px;font:inherit;font-size:max(1rem,16px);margin-top:5px;padding:8px;scroll-margin-block:110px 100px}</style>
 <link rel="alternate" type="application/atom+xml" title="PropertySG Insights" href="https://joetay.com/insights/feed.xml">
 <link rel="alternate" type="application/feed+json" title="PropertySG Insights (JSON Feed)" href="https://joetay.com/insights/feed.json">
 <script src="/assets/analytics-loader.js" defer data-meta="false"></script>
@@ -267,11 +278,31 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p><strong>Older sales.</strong> Check <a href="https://eservice.ura.gov.sg/reis/">URA’s REALIS subscription service</a>. The <a href="https://ura.gov.sg/-/media/Corporate/Property/REALIS/User%20Guide/REALIS_eBrochure.pdf">REALIS guide</a> explains which industrial data URA and JTC publish.</p>
 <p>For rent, ask for recent signed terms for comparable units, with personal details removed. Label each figure as an asking rent or an agreed rent. A listing on <a href="https://www.jtc.gov.sg/find-space">JTC Find Space</a> can help you check competing premises. Record its quoted rate separately from agreed rents.</p>
 <h2 id="rates">How to compare two units on the same basis</h2>
+<p>Comparing lease offers? <a href="#effective-rent">Calculate monthly rent per sq ft after rent-free months and service charges</a>.</p>
 <p>Start with the same block, similar remaining tenure and a similar floor area. Record the transaction month and whether a tenant is in place. Then compare how the buyer or tenant can use the space.</p>
 <div class="callout"><strong>Worked example for a 2,000 sq ft unit</strong>
 <p>These figures are invented for the calculation. A S$1,000,000 sale works out to S$500 per sq ft. A monthly rent of S$4,000 works out to S$2 per sq ft per month.</p>
 <p>Suppose the first two months of a 24-month lease are rent-free. The tenant pays S$88,000 over the full term. That averages S$3,666.67 a month, or about S$1.83 per sq ft per month, before separate charges.</p></div>
 <p>If the second offer includes a service charge, put that charge on the same basis for both offers. When the area is in square metres, multiply it by 10.764 to estimate square feet. Divide a rate per square metre by 10.764 to get a rate per square foot.</p>
+<h2 id="effective-rent">What do two rent-free months save?</h2>
+<p>At S$4,000 a month, two free months save S$8,000 in base rent. If a separate S$200 monthly service charge still applies for all 24 months, add S$4,800 to the S$88,000 above. That brings the total to <strong>S$92,800</strong>, or <strong>S$3,866.67 a month</strong> and <strong>S$1.93 per sq ft per month</strong> for 2,000 sq ft.</p>
+<p>Check the quote first. For example, <a href="https://www.jtc.gov.sg/find-space/jtc-food-hub-senoko">JTC’s Food Hub listing</a> shows rent and service charge separately and a monthly gross rent that includes both. Adding the charge again would count it twice.</p>
+<form class="lease-compare" data-industrial-rent hidden aria-label="Effective industrial rent calculator">
+<fieldset><legend>Calculate effective rent per sq ft</legend>
+<p>Enter monthly totals for the whole unit on the same GST basis. Use a fixed base rent and a service charge payable every month. Enter zero if there is no separate charge. For the example below, 4000, S$4,000 and 4k all mean the same monthly rent.</p>
+<div class="lease-pair">
+<label>Floor area<input id="area" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" value="2000" required></label>
+<label>Area unit<select name="unit"><option value="sqft">Square feet</option><option value="sqm">Square metres</option></select></label>
+<label>Monthly base rent (S$)<input id="rent" type="text" data-sgd-min="0.01" data-sgd-max="100000000" autocomplete="off" spellcheck="false" inputmode="decimal" value="4000" required></label>
+<label>Monthly service charge (S$)<input id="charge" type="text" data-sgd-min="0" data-sgd-max="100000000" autocomplete="off" spellcheck="false" inputmode="decimal" value="200" required></label>
+<label>Lease length (months)<input id="months" type="number" min="1" max="1200" step="1" inputmode="numeric" value="24" required></label>
+<label>Rent-free months<input id="free" type="number" min="0" max="1200" step="1" inputmode="numeric" value="2" required></label>
+</div></fieldset>
+<button type="submit">Calculate rent</button>
+<div role="status" aria-atomic="true"></div>
+</form>
+<script type="module" src="/assets/industrial-rent.mjs"></script>
+<p>For stepped rent or a partial waiver, add up the rent and charges actually due each month, then divide by the lease length in months. Use that monthly average to compare fit-out costs at <a href="/industrial/tradehub-21/#compare">Tradehub 21</a> or <a href="/industrial/vertex/#compare">Vertex</a>. Leave out charges you already included.</p>
 <h2 id="tradehub">Tradehub 21 buyer brief — more than 4,000 sq ft</h2>
 <p>I worked with buyers looking for more than 4,000 sq ft at Tradehub 21. That was the search requirement. The first question I would ask another buyer with that brief is whether all the space has to be connected.</p>
 <p>For example, a 4,200 sq ft unit and two 2,100 sq ft units have the same total area. Sketch the travel path between packing, storage and dispatch. If goods must pass through a shared corridor, check whether that route works throughout your operating hours. Compare <a href="/industrial/tradehub-21/">Tradehub 21 blocks and loading routes</a> before using either layout as a pricing benchmark.</p>
@@ -285,11 +316,13 @@ html.jt-theme-dark .jt-sh .jt-mh-toggle{color:#fff}
 <p>Multiply the monthly rent by the number of paid months and divide by the full lease months. For stepped rents, add the payments across the lease first. Include separate charges on the same basis for both units.</p>
 <h3>Where can I check Singapore industrial sale prices and rents?</h3>
 <p>Use JTC’s sales map for recent industrial caveats by project and its rental map for street-level rents by property type. The median is the middle rent on that street. Compare floor area, access and lease terms before using it for a particular unit.</p>
+<h3>How do I include a service charge during rent-free months?</h3>
+<p>Check which charges the landlord waives. If only base rent is waived, multiply base rent by the paid months, add the service charge for every month and divide the total by the full lease term in months. Divide that monthly average by the floor area in square feet to get the monthly cost per sq ft.</p>
 <h3>Can I use an advertised industrial price as evidence of a sale?</h3>
 <p>An advertised price tells you what an owner hopes to get. Look for recorded sales in the same building and check transaction dates, floor area, remaining tenure and access.</p>
 <h3>How do I compare monthly rents quoted in different units?</h3>
 <p>Divide the monthly rate per square metre by 10.764 to get the approximate monthly rate per square foot. Check whether both quotes include the same fees.</p>
-<p><em>Reviewed on 19 December 2026. JTC sales and rental sources checked on 27 December 2026.</em></p>
+<p><em>Reviewed on 19 December 2026. JTC sales and rental sources checked on 27 December 2026. Rent calculator and service charge example checked on 30 December 2026.</em></p>
 <div class="callout"><strong>Important</strong><p>Examples illustrate the calculations. Actual transactions, expenses and achievable rents vary. Seek independent advice before committing.</p></div>
 <div class="article-cta">
   <h3>Which sale or lease fits your unit?</h3>
