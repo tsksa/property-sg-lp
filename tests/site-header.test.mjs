@@ -131,7 +131,7 @@ test('the shared assets enhance the shared header, not the retired variants', ()
 test('glossary quick-jump targets reserve space below the sticky header', () => {
   const html = read('glossary/index.html');
   // Use the same input and history guards exercised in article-toc.test.mjs.
-  const script = ANSWER_LINK_SCRIPT.replace('.article-body h2:target, .article-body h3:target', '.g-term:target');
+  const script = ANSWER_LINK_SCRIPT.replace('.article-body h2:target, .article-body h3:target, .article-body section:target', '.g-term:target');
   assert.ok(html.split('</head>')[0].includes(script), 'a late font can move the requested definition');
   const toc = html.match(/<ul class="g-toc-grid"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(toc, 'glossary quick-jump list is present');

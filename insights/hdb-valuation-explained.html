@@ -152,7 +152,7 @@
       if (guard.signal.aborted) return;
       stop();
       if (window.location.hash !== fragment) return;
-      const heading = document.querySelector('.article-body h2:target, .article-body h3:target');
+      const heading = document.querySelector('.article-body h2:target, .article-body h3:target, .article-body section:target');
       if (!heading) return;
       const top = heading.getBoundingClientRect().top;
       const offset = parseFloat(getComputedStyle(heading).scrollMarginTop);
@@ -201,6 +201,9 @@
 #cov-tool .cov-ask:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
 #cov-tool{line-height:1.45;overflow-wrap:anywhere}
 #cov-tool p{margin:0 0 12px}
+#cov-help{display:grid}
+#cov-help::before,#cov-help span{grid-area:1 / 1}
+#cov-help::before{content:attr(data-original);visibility:hidden}
 #cov-tool :is(input,summary,output){scroll-margin-block:96px}
 #cov-tool output{display:block;margin-top:12px;font-weight:700;font-variant-numeric:tabular-nums}
 #cov-result{font-size:1.1rem}

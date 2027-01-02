@@ -37,6 +37,9 @@ test('external browser findings remain visible without keeping CI permanently re
 test('reduced motion keeps jump links aligned while enlarged text reflows', () => {
   // Even 0.01ms on every element can leave a browser measuring the old text size.
   const pages = [
+    'sell/index.html',
+    'rent-out/index.html',
+    'stamp-duty-calculator/index.html',
     'index.html',
     'valuation.html',
     'insights/hdb-valuation-explained.html',

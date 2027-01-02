@@ -297,6 +297,11 @@ test('family grant steps, rounded totals and project caveats survive copying', (
   assert.equal(get('ehgValue').textContent, '');
 });
 
+test('BTO shortcuts clear the enlarged header and leave room for the cash field label', () => {
+  assert.match(html, /#btoInputs,#btoResults,[^{]+\{scroll-margin-top:max\(78px,3rem\)/);
+  assert.match(html, /#bookingCash\{scroll-margin-top:max\(150px,7rem\)/);
+});
+
 test('a static budget and schedule stay reachable when interactive estimates are unavailable', () => {
   assert.match(html, /<fieldset class="calc-form" id="btoInputs" [^>]*disabled>/);
   assert.match(html, /<noscript>[^]*?href="#bto-examples-title"[^]*?href="#bto-staggered-title"[^]*?<\/noscript>/);
