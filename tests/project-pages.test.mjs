@@ -1191,6 +1191,32 @@ test('confirmed launch dates are not described as still unconfirmed', () => {
   assert.match(chencharu, /The developer has yet to confirm individual preview and booking dates/);
 });
 
+test('Dorset Gardens separates the provisional preview and competing estimates from bookable units', () => {
+  const project = DATA.projects.find(p => p.slug === 'dorset-road');
+  assert.equal(project.launchWindow, '2027-H1');
+  assert.equal(project.previewDate, null);
+  assert.equal(project.bookingDate, null);
+  const html = pageFor(project);
+  const card = read('new-launches/index.html').split('href="/new-launches/dorset-road.html" class="nl-card"')[1].split('</li>')[0];
+  assert.ok(card.includes('<dt>Units</dt><dd>about 428</dd>'));
+  assert.ok(html.includes('class="project-stat-value">about 428<'));
+  assert.ok(html.includes('class="project-factsheet-val">about 428<'));
+  const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  assert.equal(nodes.find(n => n['@type'] === 'Residence').numberOfAccommodationUnits, undefined);
+  const faq = nodes.find(n => n['@type'] === 'FAQPage').mainEntity;
+  const visible = html.split('id="search-intent-dorset-road"')[1].split('</section>')[0];
+  for (const entry of faq) assert.ok(visible.includes(entry.acceptedAnswer.text));
+  const answers = faq.map(entry => entry.acceptedAnswer.text).join(' ');
+  assert.match(answers, /March 2027.*target.*preview.*booking day is still unconfirmed/);
+  assert.match(answers, /Singapore Land Group.*about 428.*ERA.*425.*whole development/);
+  for (const id of ['era-dorset-gardens', 'singland-dorset-2025']) {
+    const url = DATA.sources[id].url;
+    assert.ok(visible.includes(url));
+    assert.ok(nodes.find(n => n['@type'] === 'WebPage').citation.includes(url));
+  }
+});
+
 test('upcoming projects keep the precision of the cited launch guidance in timelines and buyer answers', () => {
   for (const [slug, label, section] of [
     ['dorset-road', '1H 2027', 'search-intent'],
