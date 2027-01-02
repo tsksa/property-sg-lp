@@ -1742,6 +1742,49 @@ test('weekly page comparison separates missing pages, zero clicks and fragment r
   assert.ok(dashboard.includes('| Recovery | /insights/hfe-letter-singapore-guide.html | — / 16 | — / 0 |'));
 });
 
+test('goal comparisons keep exact Singapore web pairs apart from page totals and other URLs', () => {
+  const page = 'https://joetay.com/';
+  const query = 'singapore property agent';
+  const guide = '/insights/hdb-valuation-explained.html';
+  const inputs = {
+    currentSingaporeTotalRows: [], priorSingaporeTotalRows: [],
+    currentGlobalTotalRows: [], priorGlobalTotalRows: [],
+    currentPages: [row({page, impressions: 80, clicks: 2}), row({page: page + '#book'})],
+    priorPages: [row({page: page + 'valuation.html', clicks: 0})],
+    currentRows: [
+      row({query, page: page + 'about-joe/'}), row({query, page: page + '#book'}),
+      row({query: 'best ' + query, page}),
+      row({query, page, impressions: 1, clicks: 0, position: 10}),
+      row({query: 'home valuation', page: 'https://joetay.com' + guide, impressions: 25, clicks: 2, position: 10.01}),
+    ],
+    priorRows: [row({query: 'home valuation', page: page + 'valuation.html', position: 37})],
+  };
+  const report = buildReport(inputs);
+  const goals = JSON.parse(serializeReport(report)).goalComparison;
+  const home = goals.find(item => item.page === '/');
+  assert.deepEqual(home.current, {impressions: 80, clicks: 2, ctr: 0.025, position: 5});
+  assert.equal(home.prior, null);
+  assert.deepEqual(home.queries, [{
+    query, current: {impressions: 1, clicks: 0, ctr: 0, position: 10}, prior: null,
+  }]);
+  const form = goals.find(item => item.page === '/valuation.html');
+  assert.equal(form.prior.ctr, 0);
+  const valuation = item => item.queries.find(q => q.query === 'home valuation');
+  assert.equal(valuation(form).current, null);
+  assert.equal(valuation(form).prior.position, 37);
+  const hdb = goals.find(item => item.page === guide);
+  assert.deepEqual(hdb.queries.find(q => q.query === 'hdb valuation fee'), {
+    query: 'hdb valuation fee', current: null, prior: null,
+  });
+  assert.equal(hdb.current, null);
+  assert.equal(valuation(hdb).prior, null);
+  assert.deepEqual(valuation(hdb).current, {impressions: 25, clicks: 2, ctr: 0.08, position: 10.01});
+  assert.deepEqual([...new Set(goals.flatMap(item => item.queries.map(q => q.query)))].sort(), [
+    'chuan grove launch date', 'hdb valuation calculator', 'hdb valuation fee',
+    'home valuation', 'sell hdb singapore', 'singapore property agent',
+  ]);
+});
+
 test('weekly follow-up keeps missing and sparse pairs separate from top-ten results', () => {
   const page = 'https://joetay.com/calculator/';
   const prior = query => row({page, query, position: 12, impressions: 10, clicks: 0});
