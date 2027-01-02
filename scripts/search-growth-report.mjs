@@ -1644,6 +1644,49 @@ const RECOVERY_PAGES = [
   '/new-launches/hougang-central-residences.html', '/new-launches/narra-residences.html',
 ];
 
+function searchMetrics(row) {
+  if (!row) return null;
+  const { clicks, impressions, position } = row;
+  return { clicks, impressions, position, ctr: impressions ? clicks / impressions : null };
+}
+
+// Keep the homepage and supporting searches separate from the fixed weekly
+// cohorts. One search can surface on several pages, including different pages
+// in each window. Do not add their impressions or pick the best position.
+const GOAL_PAGES = [
+  ['/', ['singapore property agent']],
+  ['/valuation.html', ['home valuation', 'hdb valuation calculator']],
+  ['/insights/hdb-valuation-explained.html', ['home valuation', 'hdb valuation calculator', 'hdb valuation fee']],
+  ['/sell/guide/', ['hdb valuation fee', 'sell hdb singapore']],
+  ['/sell/', ['sell hdb singapore']],
+  ['/sell-hdb/singapore/', ['sell hdb singapore']],
+  ['/insights/how-to-sell-hdb-flat-singapore.html', ['sell hdb singapore']],
+  ['/insights/selling-hdb-after-mop-singapore.html', ['sell hdb singapore']],
+  ['/new-launches/chuan-grove.html', ['chuan grove launch date']],
+  ['/insights/new-condo-launches-2026-2027-calendar.html', ['chuan grove launch date']],
+];
+
+function goalComparison(currentRows, priorRows, currentPages, priorPages) {
+  return GOAL_PAGES.map(([page, queries]) => {
+    const url = 'https://joetay.com' + page;
+    // The page-only export includes searches absent from the query export.
+    const matchesPage = row => row.page === url;
+    return {
+      page,
+      current: searchMetrics(currentPages?.find(matchesPage)),
+      prior: searchMetrics(priorPages?.find(matchesPage)),
+      queries: queries.map(query => {
+        const matchesPair = row => matchesPage(row) && row.query === query;
+        return {
+          query,
+          current: searchMetrics(currentRows.find(matchesPair)),
+          prior: searchMetrics(priorRows.find(matchesPair)),
+        };
+      }),
+    };
+  });
+}
+
 function pageComparison(currentPages, priorPages) {
   if (!currentPages || !priorPages) return null;
   // Use exact production URLs. Search Console also reports fragment links
@@ -1651,18 +1694,13 @@ function pageComparison(currentPages, priorPages) {
   const index = rows => new Map(rows.map(row => [row.page, row]));
   const current = index(currentPages);
   const prior = index(priorPages);
-  function metrics(row) {
-    if (!row) return null;
-    const { clicks, impressions, position } = row;
-    return { clicks, impressions, position, ctr: impressions ? clicks / impressions : null };
-  }
   return [...CLICK_PAGES, ...RECOVERY_PAGES, ...LEAD_PAGES].map(page => {
     const url = 'https://joetay.com' + page;
     return {
       page,
       group: CLICK_PAGES.includes(page) ? 'Clicks' : LEAD_PAGES.includes(page) ? 'Enquiries' : 'Recovery',
-      current: metrics(current.get(url)),
-      prior: metrics(prior.get(url)),
+      current: searchMetrics(current.get(url)),
+      prior: searchMetrics(prior.get(url)),
     };
   });
 }
@@ -1794,6 +1832,7 @@ export function buildReport({
     visibilityWatchlist,
     prioritySearches: prioritySearches(currentQueries, priorQueries),
     generativeAi,
+    goalComparison: goalComparison(currentRows, priorRows, currentPages, priorPages),
     pageComparison: pageComparison(currentPages, priorPages),
     nearTenFollowUp: followNearTen(currentRows, priorRows),
     coverage: summarizeCoverage(currentRows, priorRows, indexablePages, currentPages, priorPages),
