@@ -405,8 +405,22 @@ test('the homepage keeps proof near the top and drops the sections that repeated
   for (const id of ['heroForm', 'finalForm', 'valPopupForm', 'exitForm', 'footerNewsletter']) assert.match(homepage, new RegExp(`id="${id}"`), `lead form ${id} missing`);
 });
 
+test('the homepage links the agent registration to the independent checks on Joe’s profile', () => {
+  const html = read('index.html');
+  const profile = read('about-joe/index.html');
+  const agent = schemasOf(html).find(node => node['@id'] === 'https://joetay.com/#agent');
+  const person = schemasOf(profile).find(node => node['@type'] === 'ProfilePage').mainEntity;
+  const credential = agent.founder.hasCredential;
+  assert.equal(credential.credentialCategory, 'registration');
+  assert.equal(credential.identifier, person.hasCredential.identifier);
+  assert.ok(agent.sameAs.includes(`https://www.era.com.sg/agent/${credential.identifier}-joe-tay`));
+  const advisor = html.split('id="advisor"')[1].split('</section>')[0];
+  assert.ok(advisor.includes(`href="/about-joe/#verify-agent">Verify CEA registration ${credential.identifier}</a>`));
+  assert.ok(profile.includes('id="verify-agent"'));
+});
+
 test('homepage, seller and landlord FAQ data match the visible questions and answers', () => {
-  for (const [rel, count] of [['index.html', 7], ['sell/index.html', 8], ['rent-out/index.html', 5]]) {
+  for (const [rel, count] of [['index.html', 8], ['sell/index.html', 8], ['rent-out/index.html', 5]]) {
     const html = read(rel);
     const faq = schemasOf(html).find((s) => s['@type'] === 'FAQPage');
     assert.ok(faq, `${rel}: FAQPage missing`);
@@ -531,6 +545,7 @@ test('homepage valuation and rental answers are readable in HTML and link to the
     [/estimate my HDB flat/, ['#block-sales-example', '/neighbour-prices/#block-search', '/insights/hdb-valuation-explained.html#how-an-indicative-valuation-gets-built']],
     [/Request for Value/, ['/sell/guide/#valuation-request-details', '/insights/hdb-valuation-explained.html#cov-calculator']],
     [/asking rent/, ['/insights/renting-out-hdb-condo-singapore.html']],
+    [/choose a Singapore property agent/, ['https://eservices.cea.gov.sg/aceas/public-register/', '/neighbour-prices/#block-search']],
   ]) {
     const item = items.find((block) => question.test(block));
     for (const href of links) assert.ok(item?.includes('href="' + href + '"'), href);
